@@ -1,6 +1,7 @@
 import { Text, type ColorValue } from 'react-native';
 import { Tabs } from 'expo-router/js-tabs';
 import { C } from '../../components/ui';
+import { useWide } from '../../components/layout';
 
 const icon = (glyph: string) =>
   function TabIcon({ color }: { color: ColorValue }) {
@@ -8,9 +9,13 @@ const icon = (glyph: string) =>
   };
 
 export default function TabsLayout() {
+  const wide = useWide();
   return (
     <Tabs
+      // Wide screens use the sidebar (see components/Sidebar) instead of a tab bar.
+      tabBar={wide ? () => null : undefined}
       screenOptions={{
+        headerShown: !wide,
         tabBarActiveTintColor: C.primary,
         headerStyle: { backgroundColor: C.bg },
         sceneStyle: { backgroundColor: C.bg },

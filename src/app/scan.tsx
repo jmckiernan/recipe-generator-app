@@ -1,7 +1,7 @@
 // Scan groceries in: barcode (camera + Open Food Facts) or receipt photo (Claude reads it).
 
 import { useRef, useState } from 'react';
-import { ActivityIndicator, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, Text, View } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
@@ -13,21 +13,21 @@ import type { Location } from '../domain/types';
 import { aiConfigured, scanReceipt } from '../ai/client';
 import { shrinkForUpload } from '../lib/shrinkImage';
 import * as repo from '../db/repo';
-import { Button, C, Card, Chip, H1, H2, Input, Muted, Row } from '../components/ui';
+import { Button, C, Card, Chip, H2, Input, Muted, Row } from '../components/ui';
+import { Page } from '../components/layout';
 
 type Mode = 'barcode' | 'receipt';
 
 export default function Scan() {
   const [mode, setMode] = useState<Mode>('barcode');
   return (
-    <ScrollView contentContainerStyle={{ padding: 16, gap: 14 }} keyboardShouldPersistTaps="handled">
-      <H1>Scan groceries</H1>
+    <Page title="Scan groceries" subtitle="Add food by barcode or a photo of your receipt." maxWidth={820}>
       <Row>
         <Chip label="Barcode" active={mode === 'barcode'} onPress={() => setMode('barcode')} />
         <Chip label="Receipt" active={mode === 'receipt'} onPress={() => setMode('receipt')} />
       </Row>
       {mode === 'barcode' ? <BarcodeScan /> : <ReceiptScan />}
-    </ScrollView>
+    </Page>
   );
 }
 

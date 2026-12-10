@@ -3,20 +3,11 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps, type ViewStyle } from 'react-native';
 import { daysUntil } from '../domain/shelfLife';
+import { useWide, type PressState } from './layout';
 
-export const C = {
-  bg: '#F7F5F0',
-  card: '#FFFFFF',
-  text: '#1F2421',
-  muted: '#6B716D',
-  border: '#E4E1D8',
-  primary: '#2F7D5B',
-  primarySoft: '#DDEFE6',
-  danger: '#C2410C',
-  dangerSoft: '#FDE6D8',
-  warn: '#B45309',
-  warnSoft: '#FEF3C7',
-};
+import { C } from './theme';
+
+export { C };
 
 export function Card({ children, style }: { children: React.ReactNode; style?: ViewStyle }) {
   return <View style={[s.card, style]}>{children}</View>;
@@ -66,6 +57,7 @@ export function Button({
   kind?: 'primary' | 'secondary' | 'danger';
   disabled?: boolean;
 }) {
+  const wide = useWide();
   const bg = kind === 'primary' ? C.primary : kind === 'danger' ? C.dangerSoft : C.primarySoft;
   const fg = kind === 'primary' ? '#fff' : kind === 'danger' ? C.danger : C.primary;
   return (
@@ -73,7 +65,12 @@ export function Button({
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
-      style={({ pressed }) => [s.btn, { backgroundColor: bg, opacity: disabled ? 0.5 : pressed ? 0.8 : 1 }]}
+      style={({ pressed, hovered }: PressState) => [
+        s.btn,
+        // Full-width buttons suit phones; on desktop they size to their label.
+        wide && { alignSelf: 'flex-start', paddingHorizontal: 20, paddingVertical: 10 },
+        { backgroundColor: bg, opacity: disabled ? 0.5 : pressed ? 0.8 : hovered ? 0.92 : 1 },
+      ]}
     >
       <Text style={[s.btnText, { color: fg }]}>{label}</Text>
     </Pressable>

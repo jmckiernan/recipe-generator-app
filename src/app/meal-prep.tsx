@@ -1,13 +1,14 @@
 // Meal prep / batch cooking planner (feature #13).
 
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text } from 'react-native';
+import { Pressable, Text } from 'react-native';
 import { Link } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData } from '../state';
 import { planMealPrep } from '../domain/mealPrep';
 import * as repo from '../db/repo';
-import { Button, C, Card, Chip, H1, H2, Muted, Row } from '../components/ui';
+import { Button, C, Card, Chip, H2, Muted, Row } from '../components/ui';
+import { Page } from '../components/layout';
 
 export default function MealPrep() {
   const db = useSQLiteContext();
@@ -32,8 +33,7 @@ export default function MealPrep() {
   }
 
   return (
-    <ScrollView contentContainerStyle={{ padding: 16, gap: 14 }}>
-      <H1>Prep for the week</H1>
+    <Page title="Meal prep" maxWidth={980}>
       <Muted>Cook a few dishes at once and eat from them all week.</Muted>
 
       <Card>
@@ -105,6 +105,6 @@ export default function MealPrep() {
           )}
         </>
       )}
-    </ScrollView>
+    </Page>
   );
 }

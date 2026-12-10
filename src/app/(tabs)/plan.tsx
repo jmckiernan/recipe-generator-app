@@ -1,7 +1,7 @@
 // "Plan": dinners for the coming week from what you have, using what expires first.
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text } from 'react-native';
 import { Link } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData } from '../../state';
@@ -9,6 +9,7 @@ import { planWeek, type PlannedDay } from '../../domain/weekPlan';
 import { addDays, daysUntil, toISODate } from '../../domain/shelfLife';
 import * as repo from '../../db/repo';
 import { Button, C, Card, Chip, H2, Muted, Row } from '../../components/ui';
+import { Columns, Grid, Page, Segmented, useMainColumns, useWide } from '../../components/layout';
 
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -28,6 +29,8 @@ export default function PlanScreen() {
   const [maxMinutes, setMaxMinutes] = useState<number | undefined>(45);
   const [note, setNote] = useState<string>();
   const today = toISODate(new Date());
+  const wide = useWide();
+  const planCols = useMainColumns(320, 260);
 
   useEffect(() => {
     repo.getWeekPlan(db).then(setState);
@@ -95,38 +98,36 @@ export default function PlanScreen() {
 
   if (!state || outdated) {
     return (
-      <ScrollView contentContainerStyle={{ padding: 16, gap: 14 }}>
-        <Card>
+      <Page title="Week plan" subtitle="A dinner for each night, using what expires first" maxWidth={820}>
+        <Card style={wide ? { padding: 24, gap: 12 } : undefined}>
           <H2>Plan this week&apos;s dinners</H2>
           <Muted>
             Picks a dinner for each of the next 7 nights from what you have, using whatever expires first. You can swap any night or take
             a night off.
           </Muted>
-          <Muted>Willing to buy per dinner:</Muted>
-          <Row>
-            {[0, 1, 2, 3].map((n) => (
-              <Chip key={n} label={n === 0 ? 'Nothing' : `Up to ${n}`} active={canBuy === n} onPress={() => setCanBuy(n)} />
-            ))}
-          </Row>
-          <Muted>Weeknight time limit:</Muted>
-          <Row>
-            {([30, 45, 60, undefined] as (number | undefined)[]).map((m) => (
-              <Chip key={m ?? 'any'} label={m ? `${m} min` : 'Any'} active={maxMinutes === m} onPress={() => setMaxMinutes(m)} />
-            ))}
-          </Row>
+          <Segmented
+            label="Willing to buy per dinner"
+            options={[0, 1, 2, 3].map((n) => ({ label: n === 0 ? 'Nothing' : `Up to ${n}`, value: n }))}
+            value={canBuy}
+            onChange={setCanBuy}
+          />
+          <Segmented
+            label="Weeknight time limit"
+            options={([30, 45, 60, undefined] as (number | undefined)[]).map((m) => ({ label: m ? `${m} min` : 'Any', value: m }))}
+            value={maxMinutes}
+            onChange={setMaxMinutes}
+          />
           <Button label="Plan my week" onPress={makePlan} disabled={items.length === 0} />
           {items.length === 0 && <Muted>Add some food in My Food first.</Muted>}
         </Card>
-      </ScrollView>
+      </Page>
     );
   }
 
-  return (
-    <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
-      {upcoming.map((d) => {
+  const dayCards = upcoming.map((d) => {
         const off = state.skip.includes(d.date);
         return (
-          <Card key={d.date}>
+          <Card key={d.date} style={{ flex: 1 }}>
             <Row style={{ justifyContent: 'space-between' }}>
               <Text style={{ fontSize: 13, fontWeight: '700', color: d.date === today ? C.primary : C.muted, textTransform: 'uppercase' }}>
                 {dayLabel(d.date)}
@@ -154,8 +155,10 @@ export default function PlanScreen() {
             </Row>
           </Card>
         );
-      })}
+  });
 
+  const sideCol = (
+    <>
       {view && view.shopping.length > 0 && (
         <Card>
           <H2>To buy this week</H2>
@@ -175,9 +178,13 @@ export default function PlanScreen() {
         </Card>
       )}
       {note && <Text style={{ color: C.primary }}>{note}</Text>}
-      <View style={{ gap: 8 }}>
-        <Button label="Re-plan the week" kind="secondary" onPress={() => save(null)} />
-      </View>
-    </ScrollView>
+      <Button label="Re-plan the week" kind="secondary" onPress={() => save(null)} />
+    </>
+  );
+
+  return (
+    <Page title="Week plan" subtitle="Dinners stay put; what you need and what's expiring update as your food changes.">
+      <Columns main={<Grid columns={planCols}>{dayCards}</Grid>} side={sideCol} sideWidth={320} />
+    </Page>
   );
 }

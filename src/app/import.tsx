@@ -2,7 +2,7 @@
 // on your favorite sites that use what's in your fridge. Always links back to the source.
 
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, Linking, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, Platform, Pressable, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData } from '../state';
@@ -14,7 +14,8 @@ import { violatesAllergies } from '../domain/taste';
 import type { Recipe } from '../domain/types';
 import { aiConfigured, fetchRecipeHtml, findOnSites, type FoundRecipe } from '../ai/client';
 import * as repo from '../db/repo';
-import { Button, C, Card, Chip, H1, H2, Input, Muted, Row } from '../components/ui';
+import { Button, C, Card, Chip, H2, Input, Muted, Row } from '../components/ui';
+import { Page } from '../components/layout';
 
 export default function ImportScreen() {
   const params = useLocalSearchParams<{ url?: string }>();
@@ -95,8 +96,7 @@ export default function ImportScreen() {
   const allergyHit = preview ? violatesAllergies(preview, profile.allergies) : false;
 
   return (
-    <ScrollView contentContainerStyle={{ padding: 16, gap: 14 }} keyboardShouldPersistTaps="handled">
-      <H1>Recipes from the web</H1>
+    <Page title="Web recipes" subtitle="Import a recipe by link, or find recipes on your favorite sites." maxWidth={900}>
 
       <Card>
         <H2>Import by link</H2>
@@ -181,6 +181,6 @@ export default function ImportScreen() {
           </>
         )}
       </Card>
-    </ScrollView>
+    </Page>
   );
 }

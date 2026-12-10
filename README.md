@@ -131,6 +131,11 @@ household's phones.
   (`netlify/functions/api.mts`, sharing `server/core.ts` with the local server). They
   only answer signed-in users. Importing a recipe by link goes through the server too,
   because browsers can't read other sites' pages.
+- **Desktop layout:** on wide screens (900 px and up) the app uses a sidebar instead of
+  bottom tabs, a readable page width, and multiple columns: Tonight shows ideas as a card
+  grid beside a side column; My food shows Fridge, Freezer, and Pantry side by side; the
+  week plan is a grid of days. Phones keep the mobile layout. The building blocks are in
+  `src/components/layout.tsx` and `src/components/Sidebar.tsx`.
 - Reminders don't pop up on the web yet. Tonight's "Use these up soon" card shows the same
   warnings when you open the app.
 

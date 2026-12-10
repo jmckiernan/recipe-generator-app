@@ -1,7 +1,7 @@
 // "My Food": quick add + inventory grouped by location, soonest-expiring first.
 
 import { useState } from 'react';
-import { Alert, Platform, Pressable, ScrollView, Share, Text, View } from 'react-native';
+import { Alert, Platform, Pressable, Share, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData } from '../../state';
@@ -11,6 +11,8 @@ import type { InventoryItem, Location } from '../../domain/types';
 import * as repo from '../../db/repo';
 import { ensurePermission } from '../../notifications';
 import { Button, C, Card, Chip, ExpiryBadge, H2, Input, Muted, Row } from '../../components/ui';
+import { Columns, Grid, Page, SectionTitle, Segmented, useMainColumns } from '../../components/layout';
+import { daysUntil } from '../../domain/shelfLife';
 
 const LOCATIONS: Location[] = ['fridge', 'freezer', 'pantry'];
 const LOC_LABEL: Record<Location, string> = { fridge: 'Fridge', freezer: 'Freezer', pantry: 'Pantry' };
@@ -21,6 +23,7 @@ export default function Fridge() {
   const [text, setText] = useState('');
   const [loc, setLoc] = useState<Location | 'auto'>('auto');
   const [open, setOpen] = useState<number | null>(null);
+  const foodCols = useMainColumns(340, 230);
 
   async function add() {
     const entries = parseQuickAdd(text);
@@ -34,47 +37,46 @@ export default function Fridge() {
     ensurePermission().catch(() => {});
   }
 
-  return (
-    <ScrollView contentContainerStyle={{ padding: 16, gap: 14 }} keyboardShouldPersistTaps="handled">
-      <Card>
-        <H2>Add food</H2>
-        <Input
-          value={text}
-          onChangeText={setText}
-          placeholder="2 onions, milk, half a bag of spinach"
-          returnKeyType="done"
-          onSubmitEditing={add}
-          multiline={false}
-        />
-        <Row>
-          <Chip label="Auto" active={loc === 'auto'} onPress={() => setLoc('auto')} />
-          {LOCATIONS.map((l) => (
-            <Chip key={l} label={LOC_LABEL[l]} active={loc === l} onPress={() => setLoc(l)} />
-          ))}
-        </Row>
-        <Button label="Add" onPress={add} disabled={!text.trim()} />
-        <Muted>Expiry dates are estimated (~). Tap an item to set the printed date.</Muted>
-        <Row>
-          <View style={{ flex: 1 }}>
-            <Button label="Scan barcode or receipt" kind="secondary" onPress={() => router.push('/scan')} />
-          </View>
-        </Row>
-      </Card>
+  const addCard = (
+    <Card>
+      <H2>Add food</H2>
+      <Input
+        value={text}
+        onChangeText={setText}
+        placeholder="2 onions, milk, half a bag of spinach"
+        returnKeyType="done"
+        onSubmitEditing={add}
+        multiline={false}
+      />
+      <Segmented
+        label="Where"
+        options={[
+          { label: 'Auto', value: 'auto' as Location | 'auto' },
+          ...LOCATIONS.map((l) => ({ label: LOC_LABEL[l], value: l as Location | 'auto' })),
+        ]}
+        value={loc}
+        onChange={setLoc}
+      />
+      <Button label="Add" onPress={add} disabled={!text.trim()} />
+      <Muted>Dates are estimated (~) from the type of food and where it&apos;s kept. Click an item to set the printed date.</Muted>
+      <Button label="Scan barcode or receipt" kind="secondary" onPress={() => router.push('/scan')} />
+    </Card>
+  );
 
-      {LOCATIONS.map((l) => {
-        const group = items.filter((i) => i.location === l);
-        if (!group.length) return null;
-        return (
+  const groups = LOCATIONS.map((l) => ({ l, group: items.filter((i) => i.location === l) })).filter((g) => g.group.length > 0);
+  const lists = (
+    <>
+      {items.length === 0 && <Muted>Nothing here yet. Add what&apos;s in your fridge.</Muted>}
+      <Grid columns={Math.max(1, Math.min(groups.length, foodCols))}>
+        {groups.map(({ l, group }) => (
           <View key={l} style={{ gap: 8 }}>
-            <H2>
-              {LOC_LABEL[l]} ({group.length})
-            </H2>
+            <SectionTitle right={<Muted>{group.length}</Muted>}>{LOC_LABEL[l]}</SectionTitle>
             {group.map((i) => (
               <ItemRow key={i.id} item={i} open={open === i.id} onToggle={() => setOpen(open === i.id ? null : i.id)} />
             ))}
           </View>
-        );
-      })}
+        ))}
+      </Grid>
       {items.length > 0 && (
         <Button
           label="Share what's in my kitchen"
@@ -88,8 +90,17 @@ export default function Fridge() {
           }
         />
       )}
-      {items.length === 0 && <Muted>Nothing here yet. Add what&apos;s in your fridge above.</Muted>}
-    </ScrollView>
+    </>
+  );
+
+  const soon = items.filter((i) => daysUntil(i.expiresAt) <= 3).length;
+  return (
+    <Page
+      title="My food"
+      subtitle={items.length ? `${items.length} item${items.length === 1 ? '' : 's'}${soon ? ` · ${soon} expiring within 3 days` : ''}` : undefined}
+    >
+      <Columns sideFirst sideWidth={340} side={addCard} main={lists} />
+    </Page>
   );
 }
 

@@ -1,12 +1,13 @@
 // "My recipes": favorites (4–5 stars), recipes saved from the web or AI, and everything you've rated.
 // Your ratings and favorites are what the app uses to suggest similar food.
 
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { Link, router } from 'expo-router';
 import { useAppData } from '../state';
 import { siteName } from '../domain/recipeImport';
 import type { Recipe } from '../domain/types';
-import { Button, C, Card, H1, H2, Muted, Row } from '../components/ui';
+import { Button, C, Card, H2, Muted, Row } from '../components/ui';
+import { Page } from '../components/layout';
 
 function RecipeRow({ r, stars }: { r: Recipe; stars?: number }) {
   return (
@@ -43,8 +44,7 @@ export default function MyRecipes() {
     .filter((r): r is Recipe => !!r && !saved.includes(r));
 
   return (
-    <ScrollView contentContainerStyle={{ padding: 16, gap: 14 }}>
-      <H1>My recipes</H1>
+    <Page title="My recipes" maxWidth={900}>
       <Muted>Rate what you cook. Favorites and the recipes you save shape what FridgeChef suggests next.</Muted>
       <Button label="Add a recipe from a website" kind="secondary" onPress={() => router.push('/import')} />
 
@@ -74,6 +74,6 @@ export default function MyRecipes() {
           ))}
         </Card>
       )}
-    </ScrollView>
+    </Page>
   );
 }

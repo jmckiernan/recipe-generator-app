@@ -2,7 +2,7 @@
 // steps, "I made this" (updates My Food + saves leftovers), and star rating.
 
 import { useMemo, useState } from 'react';
-import { Linking, Pressable, ScrollView, Text, View } from 'react-native';
+import { Linking, Pressable, Text, View } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData } from '../../state';
@@ -14,6 +14,7 @@ import { siteName } from '../../domain/recipeImport';
 import type { Style } from '../../domain/types';
 import * as repo from '../../db/repo';
 import { Button, C, Card, Chip, H1, H2, Muted, Row } from '../../components/ui';
+import { Columns, Page, Segmented, useWide } from '../../components/layout';
 
 const STYLES: { key: Style; label: string }[] = [
   { key: 'lighter', label: 'Lighter' },
@@ -25,6 +26,7 @@ export default function RecipeScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const db = useSQLiteContext();
   const data = useAppData();
+  const wide = useWide();
   const parsed = parseVariantId(id);
   const base = data.findRecipe(parsed.baseId);
   // An explicit version in the link wins; otherwise your goal picks the default.
@@ -104,7 +106,12 @@ export default function RecipeScreen() {
   const servings = recipe.servings ?? 2;
 
   return (
-    <ScrollView contentContainerStyle={{ padding: 16, gap: 14 }}>
+    <Page maxWidth={1100}>
+      {wide && (
+        <Pressable onPress={() => (router.canGoBack() ? router.back() : router.navigate('/'))} accessibilityRole="link">
+          <Text style={{ color: C.primary, fontWeight: '600' }}>← Back</Text>
+        </Pressable>
+      )}
       <Stack.Screen options={{ title: recipe.kind === 'assembly' ? 'Quick idea' : 'Recipe' }} />
       <H1>{base.title}</H1>
       <Muted>
@@ -121,115 +128,124 @@ export default function RecipeScreen() {
       {base.copycat && (
         <Card style={{ backgroundColor: C.primarySoft, borderColor: C.primarySoft }}>
           <Text style={{ color: C.text }}>
-            Homemade take on {base.copycat.restaurant}&apos;s {base.copycat.dish}. About ${base.copycat.savingsPerServing} cheaper per serving.
+            Homemade take on {base.copycat.restaurant}&apos;s {base.copycat.dish}. About ${base.copycat.savingsPerServing} cheaper per
+            serving.
           </Text>
         </Card>
       )}
 
-      <Card>
-        <Row>
-          {STYLES.map((st) => (
-            <Chip
-              key={st.key}
-              label={`${st.label} ≈${variants[st.key].kcal}`}
-              active={style === st.key}
-              onPress={() => setStyle(st.key)}
-            />
-          ))}
-        </Row>
-        <Text style={{ color: C.text, fontSize: 14 }}>
-          Per serving ≈ {shown.macros.kcal} kcal · {shown.macros.protein} g protein · {shown.macros.carbs} g carbs · {shown.macros.fat} g fat
-        </Text>
-        <Muted>Rough estimates, to compare versions.</Muted>
-        {shown.changes.map((c) => (
-          <Text key={c} style={{ color: C.text, fontSize: 14 }}>
-            • {c}
-          </Text>
-        ))}
-      </Card>
-
-      <Card>
-        <H2>Ingredients</H2>
-        {recipe.ingredients.map((ing) => {
-          const staple = isStaple(ing.name, data.profile.staples);
-          const have = staple || !!findItemFor(data.items, ing.name);
-          return (
-            <Row key={ing.name} style={{ justifyContent: 'space-between' }}>
-              <Text style={{ fontSize: 15, color: C.text }}>
-                {have ? '✓' : '○'} {ing.name}
-                {ing.use === 'half' ? ' (half)' : ''}
-                {ing.optional ? <Text style={{ color: C.muted }}> optional</Text> : null}
+      <Columns
+        sideFirst
+        sideWidth={380}
+        side={
+          <>
+            <Card>
+              <Segmented
+                label="Version · calories per serving"
+                options={STYLES.map((st) => ({ label: `${st.label} ≈${variants[st.key].kcal}`, value: st.key }))}
+                value={style}
+                onChange={setStyle}
+              />
+              <Text style={{ color: C.text, fontSize: 14 }}>
+                Per serving ≈ {shown.macros.kcal} kcal · {shown.macros.protein} g protein · {shown.macros.carbs} g carbs ·{' '}
+                {shown.macros.fat} g fat
               </Text>
-              <Text style={{ fontSize: 13, color: have ? C.primary : C.warn }}>
-                {staple ? 'staple' : have ? 'have it' : ing.optional ? '' : 'need'}
-              </Text>
-            </Row>
-          );
-        })}
-        {missing.length > 0 && (
-          <Button label={`Add ${missing.length} missing to shopping list`} kind="secondary" onPress={addMissing} />
-        )}
-      </Card>
+              <Muted>Rough estimates, to compare versions.</Muted>
+              {shown.changes.map((c) => (
+                <Text key={c} style={{ color: C.text, fontSize: 14 }}>
+                  • {c}
+                </Text>
+              ))}
+            </Card>
 
-      <Card>
-        <H2>{recipe.kind === 'assembly' ? 'How' : 'Steps'}</H2>
-        {recipe.steps.map((st, idx) => (
-          <Text key={idx} style={{ fontSize: 15, color: C.text, lineHeight: 22 }}>
-            {recipe.steps.length > 1 ? `${idx + 1}. ` : ''}
-            {st}
-          </Text>
-        ))}
-      </Card>
+            <Card>
+              <H2>Ingredients</H2>
+              {recipe.ingredients.map((ing) => {
+                const staple = isStaple(ing.name, data.profile.staples);
+                const have = staple || !!findItemFor(data.items, ing.name);
+                return (
+                  <Row key={ing.name} style={{ justifyContent: 'space-between' }}>
+                    <Text style={{ fontSize: 15, color: C.text }}>
+                      {have ? '✓' : '○'} {ing.name}
+                      {ing.use === 'half' ? ' (half)' : ''}
+                      {ing.optional ? <Text style={{ color: C.muted }}> optional</Text> : null}
+                    </Text>
+                    <Text style={{ fontSize: 13, color: have ? C.primary : C.warn }}>
+                      {staple ? 'staple' : have ? 'have it' : ing.optional ? '' : 'need'}
+                    </Text>
+                  </Row>
+                );
+              })}
+              {missing.length > 0 && (
+                <Button label={`Add ${missing.length} missing to shopping list`} kind="secondary" onPress={addMissing} />
+              )}
+            </Card>
+          </>
+        }
+        main={
+          <>
+            <Card>
+              <H2>{recipe.kind === 'assembly' ? 'How' : 'Steps'}</H2>
+              {recipe.steps.map((st, idx) => (
+                <Text key={idx} style={{ fontSize: 15, color: C.text, lineHeight: 22 }}>
+                  {recipe.steps.length > 1 ? `${idx + 1}. ` : ''}
+                  {st}
+                </Text>
+              ))}
+            </Card>
 
-      {step === 'idle' && <Button label="I made this" onPress={() => setStep('confirm')} />}
-      {step === 'confirm' && (
-        <Card>
-          <H2>Update your food?</H2>
-          {changes.length === 0 && <Muted>Nothing to update.</Muted>}
-          {changes.map((c) => (
-            <Text key={c.id} style={{ color: C.text }}>
-              {c.kind === 'remove' ? `• ${c.name}: used up` : `• ${c.name}: ${amountLabel(c.count, c.qtyLevel)} left`}
-            </Text>
-          ))}
-          <Row>
-            <View style={{ flex: 1 }}>
-              <Button label="Confirm" onPress={cooked} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Button label="Cancel" kind="secondary" onPress={() => setStep('idle')} />
-            </View>
-          </Row>
-        </Card>
-      )}
-      {step === 'leftovers' && (
-        <Card>
-          <H2>Any leftovers?</H2>
-          <Muted>We&apos;ll remind you to eat them before they go bad (about 4 days).</Muted>
-          <Row>
-            <Chip label="None" onPress={() => saveLeftovers(0)} />
-            {[1, 2, 3, 4].map((n) => (
-              <Chip key={n} label={`${n} serving${n === 1 ? '' : 's'}`} onPress={() => saveLeftovers(n)} />
-            ))}
-          </Row>
-        </Card>
-      )}
-      {step === 'done' && <Text style={{ color: C.primary, fontWeight: '600' }}>Nice! Your food list is updated. How was it?</Text>}
-      {note && <Text style={{ color: C.primary }}>{note}</Text>}
+            {step === 'idle' && <Button label="I made this" onPress={() => setStep('confirm')} />}
+            {step === 'confirm' && (
+              <Card>
+                <H2>Update your food?</H2>
+                {changes.length === 0 && <Muted>Nothing to update.</Muted>}
+                {changes.map((c) => (
+                  <Text key={c.id} style={{ color: C.text }}>
+                    {c.kind === 'remove' ? `• ${c.name}: used up` : `• ${c.name}: ${amountLabel(c.count, c.qtyLevel)} left`}
+                  </Text>
+                ))}
+                <Row>
+                  <View style={{ flex: 1 }}>
+                    <Button label="Confirm" onPress={cooked} />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Button label="Cancel" kind="secondary" onPress={() => setStep('idle')} />
+                  </View>
+                </Row>
+              </Card>
+            )}
+            {step === 'leftovers' && (
+              <Card>
+                <H2>Any leftovers?</H2>
+                <Muted>We&apos;ll remind you to eat them before they go bad (about 4 days).</Muted>
+                <Row>
+                  <Chip label="None" onPress={() => saveLeftovers(0)} />
+                  {[1, 2, 3, 4].map((n) => (
+                    <Chip key={n} label={`${n} serving${n === 1 ? '' : 's'}`} onPress={() => saveLeftovers(n)} />
+                  ))}
+                </Row>
+              </Card>
+            )}
+            {step === 'done' && <Text style={{ color: C.primary, fontWeight: '600' }}>Nice! Your food list is updated. How was it?</Text>}
+            {note && <Text style={{ color: C.primary }}>{note}</Text>}
 
-      <Card>
-        <H2>Rate it</H2>
-        <Row>
-          {[1, 2, 3, 4, 5].map((n) => (
-            <Pressable key={n} onPress={() => rate(n)} accessibilityLabel={`${n} stars`} hitSlop={6}>
-              <Text style={{ fontSize: 32, color: n <= stars ? '#E0A100' : C.border }}>★</Text>
-            </Pressable>
-          ))}
-        </Row>
-        <Muted>Ratings shape what gets suggested next.</Muted>
-      </Card>
+            <Card>
+              <H2>Rate it</H2>
+              <Row>
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <Pressable key={n} onPress={() => rate(n)} accessibilityLabel={`${n} stars`} hitSlop={6}>
+                    <Text style={{ fontSize: 32, color: n <= stars ? '#E0A100' : C.border }}>★</Text>
+                  </Pressable>
+                ))}
+              </Row>
+              <Muted>Ratings shape what gets suggested next.</Muted>
+            </Card>
 
-      {step === 'done' && <Button label="Back" kind="secondary" onPress={() => router.back()} />}
-    </ScrollView>
+            {step === 'done' && <Button label="Back" kind="secondary" onPress={() => router.back()} />}
+          </>
+        }
+      />
+    </Page>
   );
 }
 

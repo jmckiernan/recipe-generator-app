@@ -2,12 +2,13 @@
 // Everyone in a household shares My Food, the shopping list, and saved recipes.
 
 import { useState } from 'react';
-import { ActivityIndicator, Alert, Platform, ScrollView, Share, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Platform, Share, Text, View } from 'react-native';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData } from '../state';
 import { getProfile, saveProfile } from '../db/repo';
 import { isValidInviteCode } from '../domain/household';
-import { Button, C, Card, Chip, H1, H2, Input, Muted, Row } from '../components/ui';
+import { Button, C, Card, Chip, H2, Input, Muted, Row } from '../components/ui';
+import { Page } from '../components/layout';
 
 function useAction() {
   const [busy, setBusy] = useState(false);
@@ -30,11 +31,10 @@ export default function HouseholdScreen() {
   const { household: hh } = useAppData();
 
   return (
-    <ScrollView contentContainerStyle={{ padding: 16, gap: 14 }} keyboardShouldPersistTaps="handled">
-      <H1>Household</H1>
+    <Page title="Household" maxWidth={820}>
       <Muted>Share one fridge, shopping list, and recipe box with the people you live with. Changes show up on everyone&apos;s phone within seconds.</Muted>
       {!hh.configured ? <NotConfigured /> : !hh.session ? <SignIn /> : !hh.household ? <CreateOrJoin /> : <InHousehold />}
-    </ScrollView>
+    </Page>
   );
 }
 

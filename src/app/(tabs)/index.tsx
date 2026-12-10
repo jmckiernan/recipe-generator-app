@@ -1,8 +1,9 @@
 // "Tonight": the main screen. Open the app → see what to cook, expiring food first.
+// Phones: one column. Wide screens: suggestions in a grid, everything else in a side column.
 
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
-import { Link, router } from 'expo-router';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData, pendingRecipes } from '../../state';
 import { expiringItems, suggest, unlockSuggestions } from '../../domain/matcher';
@@ -16,14 +17,33 @@ import { defaultStyle } from '../../domain/nutrition';
 import { CookingFor } from '../../components/CookingFor';
 import { amountAfterUse, describeAmount } from '../../domain/inventory';
 import { Button, C, Card, Chip, ExpiryBadge, H2, Input, Muted, Row } from '../../components/ui';
+import { Columns, Grid, LinkCard, Page, Segmented, SectionTitle, useMainColumns, useWide, type PressState } from '../../components/layout';
 
-const TIME_OPTS: [string, number | undefined][] = [['15 min', 15], ['30 min', 30], ['45 min', 45], ['Any time', undefined]];
-const ING_OPTS: [string, number | undefined][] = [['2 ingredients', 2], ['3 ingredients', 3], ['Any', undefined]];
-const BUY_OPTS = [0, 1, 2, 3];
+const TIME_OPTS = [
+  { label: '15 min', value: 15 as number | undefined },
+  { label: '30 min', value: 30 },
+  { label: '45 min', value: 45 },
+  { label: 'Any', value: undefined },
+];
+const ING_OPTS = [
+  { label: '2', value: 2 as number | undefined },
+  { label: '3', value: 3 },
+  { label: 'Any', value: undefined },
+];
+const BUY_OPTS = [
+  { label: 'Only what I have', value: 0 },
+  { label: '+1', value: 1 },
+  { label: '+2', value: 2 },
+  { label: '+3', value: 3 },
+];
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 export default function Tonight() {
   const db = useSQLiteContext();
   const data = useAppData();
+  const wide = useWide();
+  const cols = useMainColumns(360, 280);
   // planningProfile includes the allergies of whoever you're cooking for.
   const { items, planningProfile: profile, ratings, allRecipes, ready } = data;
   const [filters, setFilters] = useState<Filters>({ canBuy: 0 });
@@ -34,6 +54,7 @@ export default function Tonight() {
   const [tryNext, setTryNext] = useState<{ ingredient: string; why: string }[]>([]);
   const [style, setStyle] = useState<Style>(defaultStyle(profile.goal));
   const [listNote, setListNote] = useState<string>();
+  const [showAll, setShowAll] = useState(false);
 
   const leftovers = useMemo(
     () => items.filter((i) => i.category === 'leftovers').sort((a, b) => a.expiresAt.localeCompare(b.expiresAt)),
@@ -83,227 +104,264 @@ export default function Tonight() {
 
   if (!ready) return <ActivityIndicator style={{ marginTop: 40 }} color={C.primary} />;
 
-  return (
-    <ScrollView contentContainerStyle={{ padding: 16, gap: 14 }}>
-      {leftovers.length > 0 && (
-        <Card style={{ backgroundColor: C.primarySoft, borderColor: C.primarySoft }}>
-          <H2>Eat your leftovers first</H2>
-          {leftovers.map((i) => (
-            <Row key={i.id} style={{ justifyContent: 'space-between' }}>
-              <Text style={{ fontSize: 15, color: C.text, flexShrink: 1 }}>
-                {i.name.replace(/^leftover /, '')} · {describeAmount(i)} serving{i.count === 1 ? '' : 's'}
-              </Text>
-              <Row>
-                <Chip
-                  label="Ate one"
-                  onPress={async () => {
-                    await applyChanges(db, [amountAfterUse(i, 'all')]);
-                    await data.refresh();
-                  }}
-                />
-                <ExpiryBadge expiresAt={i.expiresAt} />
-              </Row>
-            </Row>
-          ))}
-        </Card>
-      )}
+  const now = new Date();
+  const subtitle =
+    `${WEEKDAYS[now.getDay()]}, ${MONTHS[now.getMonth()]} ${now.getDate()}` +
+    (items.length ? ` · ${items.length} thing${items.length === 1 ? '' : 's'} in your kitchen` : '');
 
-      {expiring.length > 0 && (
-        <Card style={{ backgroundColor: C.warnSoft, borderColor: '#F5D88A' }}>
-          <H2>Use these up soon</H2>
-          {expiring.map((i) => (
-            <Row key={i.id} style={{ justifyContent: 'space-between' }}>
-              <Text style={{ fontSize: 15, color: C.text }}>{i.name}</Text>
-              <Row>
-                {shouldSuggestFreezing(i.category, i.location, i.expiresAt, profile.expiryWarnDays) && (
-                  <Pressable
-                    onPress={async () => {
-                      await freezeItem(db, i);
-                      await data.refresh();
-                    }}
-                  >
-                    <Text style={{ color: C.primary, fontWeight: '600' }}>Freeze it</Text>
-                  </Pressable>
-                )}
-                <ExpiryBadge expiresAt={i.expiresAt} estimated={i.expiryEstimated} />
-              </Row>
-            </Row>
-          ))}
-        </Card>
-      )}
+  // ---------- Pieces ----------
 
-      {items.length === 0 && (
-        <Card>
-          <H2>Your kitchen is empty</H2>
-          <Muted>Add what you have, and dinner ideas show up here.</Muted>
-          <Button label="Add food" onPress={() => router.push('/fridge')} />
-        </Card>
-      )}
-
-      <View style={{ gap: 8 }}>
-        <CookingFor />
-        <Row>
-          {TIME_OPTS.map(([label, v]) => (
-            <Chip key={label} label={label} active={filters.maxMinutes === v} onPress={() => setFilters({ ...filters, maxMinutes: v })} />
-          ))}
-        </Row>
-        <Row>
-          {ING_OPTS.map(([label, v]) => (
-            <Chip key={label} label={label} active={filters.maxIngredients === v} onPress={() => setFilters({ ...filters, maxIngredients: v })} />
-          ))}
-        </Row>
-        <Row>
-          {BUY_OPTS.map((n) => (
+  const leftoversCard = leftovers.length > 0 && (
+    <Card style={{ backgroundColor: C.primarySoft, borderColor: C.primarySoft }}>
+      <H2>Eat your leftovers first</H2>
+      {leftovers.map((i) => (
+        <Row key={i.id} style={{ justifyContent: 'space-between' }}>
+          <Text style={{ fontSize: 15, color: C.text, flexShrink: 1 }}>
+            {i.name.replace(/^leftover /, '')} · {describeAmount(i)} serving{i.count === 1 ? '' : 's'}
+          </Text>
+          <Row>
             <Chip
-              key={n}
-              label={n === 0 ? 'Only what I have' : `Can buy ${n}`}
-              active={filters.canBuy === n}
-              onPress={() => setFilters({ ...filters, canBuy: n })}
+              label="Ate one"
+              onPress={async () => {
+                await applyChanges(db, [amountAfterUse(i, 'all')]);
+                await data.refresh();
+              }}
             />
-          ))}
+            <ExpiryBadge expiresAt={i.expiresAt} />
+          </Row>
         </Row>
-      </View>
+      ))}
+    </Card>
+  );
 
+  const expiringCard = expiring.length > 0 && (
+    <Card style={{ backgroundColor: C.warnSoft, borderColor: '#F5D88A' }}>
+      <H2>Use these up soon</H2>
+      {expiring.map((i) => (
+        <Row key={i.id} style={{ justifyContent: 'space-between' }}>
+          <Text style={{ fontSize: 15, color: C.text, flexShrink: 1 }}>{i.name}</Text>
+          <Row>
+            {shouldSuggestFreezing(i.category, i.location, i.expiresAt, profile.expiryWarnDays) && (
+              <Pressable
+                onPress={async () => {
+                  await freezeItem(db, i);
+                  await data.refresh();
+                }}
+              >
+                <Text style={{ color: C.primary, fontWeight: '600' }}>Freeze it</Text>
+              </Pressable>
+            )}
+            <ExpiryBadge expiresAt={i.expiresAt} estimated={i.expiryEstimated} />
+          </Row>
+        </Row>
+      ))}
+    </Card>
+  );
+
+  const filterBar = (
+    <View style={wide ? t.filterBarWide : t.filterBar}>
+      <Segmented label="Time" options={TIME_OPTS} value={filters.maxMinutes} onChange={(v) => setFilters({ ...filters, maxMinutes: v })} />
+      <Segmented
+        label="Ingredients"
+        options={ING_OPTS}
+        value={filters.maxIngredients}
+        onChange={(v) => setFilters({ ...filters, maxIngredients: v })}
+      />
+      <Segmented label="Shopping" options={BUY_OPTS} value={filters.canBuy} onChange={(v) => setFilters({ ...filters, canBuy: v })} />
+    </View>
+  );
+
+  const shown = showAll ? suggestions : suggestions.slice(0, wide ? cols * 4 : 12);
+  const suggestionsBlock =
+    items.length === 0 ? null : (
+      <View style={{ gap: 12 }}>
+        <SectionTitle right={suggestions.length ? <Muted>{suggestions.length} ideas</Muted> : undefined}>
+          {suggestions.length ? 'You can make' : 'No matches with these filters'}
+        </SectionTitle>
+        {suggestions.length === 0 && <Muted>Try “+1” under Shopping, or loosen the time or ingredient limits.</Muted>}
+        <Grid columns={cols}>
+          {shown.map((sg) => (
+            <SuggestionCard key={sg.recipe.id} sg={sg} />
+          ))}
+        </Grid>
+        {suggestions.length > shown.length && (
+          <Button label={`Show all ${suggestions.length}`} kind="secondary" onPress={() => setShowAll(true)} />
+        )}
+      </View>
+    );
+
+  const emptyKitchen = items.length === 0 && (
+    <Card style={wide ? { padding: 28, gap: 10 } : undefined}>
+      <H2>Your kitchen is empty</H2>
+      <Muted>Add what you have, and dinner ideas show up here.</Muted>
+      <Row>
+        <Button label="Add food" onPress={() => router.push('/fridge')} />
+        {wide && <Button label="Scan a receipt" kind="secondary" onPress={() => router.push('/scan')} />}
+      </Row>
+    </Card>
+  );
+
+  const aiCard = aiConfigured() && (
+    <Card>
+      <H2>Ask for something specific</H2>
+      <Segmented
+        options={[
+          { label: 'Lighter', value: 'lighter' as Style },
+          { label: 'Classic', value: 'classic' as Style },
+          { label: 'Hearty', value: 'hearty' as Style },
+        ]}
+        value={style}
+        onChange={setStyle}
+      />
+      <Input value={ask} onChangeText={setAsk} placeholder="e.g. something creative, or a cheap Chipotle bowl" returnKeyType="go" onSubmitEditing={getAiIdeas} />
+      <Button label={aiLoading ? 'Thinking…' : 'Get fresh ideas'} onPress={getAiIdeas} disabled={aiLoading} />
+      {aiError && <Text style={{ color: C.danger }}>{aiError}</Text>}
+    </Card>
+  );
+
+  const unlocksCard = unlocks.length > 0 && (
+    <Card>
+      <H2>Worth picking up</H2>
+      {unlocks.map((u) => (
+        <Row key={u.ingredient} style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
+          <Text style={{ fontSize: 14, color: C.text, flex: 1 }}>
+            <Text style={{ fontWeight: '600' }}>{u.ingredient}</Text> unlocks {u.unlocks.length} {u.unlocks.length === 1 ? 'recipe' : 'recipes'}:{' '}
+            {u.unlocks.slice(0, 3).join(', ')}
+          </Text>
+          <Chip
+            label="+ List"
+            onPress={async () => {
+              const n = await addToShopping(db, [{ name: u.ingredient, reason: `unlocks ${u.unlocks.length} recipes` }]);
+              setListNote(n ? `Added ${u.ingredient} to your list` : `${u.ingredient} is already on your list`);
+              await data.refresh();
+            }}
+          />
+        </Row>
+      ))}
+      {listNote && <Text style={{ color: C.primary }}>{listNote}</Text>}
+    </Card>
+  );
+
+  const likeCard = (adjacent.length > 0 || tryNext.length > 0) && (
+    <Card>
+      <H2>You might like</H2>
+      {adjacent.map((a) => (
+        <Text key={a.name} style={{ fontSize: 14, color: C.text }}>
+          <Text style={{ fontWeight: '600' }}>{a.name}</Text>, since you like {a.because}: {a.why}.
+        </Text>
+      ))}
+      {tryNext.map((x) => (
+        <Text key={x.ingredient} style={{ fontSize: 14, color: C.text }}>
+          <Text style={{ fontWeight: '600' }}>{x.ingredient}</Text>: {x.why}
+        </Text>
+      ))}
+    </Card>
+  );
+
+  const shortcuts = (
+    <View style={{ gap: 10 }}>
+      <LinkCard href="/plan" title="Plan the week" body="A dinner for each night, using what expires first" />
+      <LinkCard href="/meal-prep" title="Meal prep" body="Batch-cook a few dishes for the week" />
+      <LinkCard
+        href="/import"
+        title="Find recipes on your sites"
+        body={profile.favoriteSites.length ? `Search ${profile.favoriteSites.slice(0, 2).join(', ')} or import a link` : 'Import any recipe by link'}
+      />
+    </View>
+  );
+
+  const stats = (
+    <>
       {data.today.meals > 0 && (
         <Muted>
           Today: ≈{data.today.kcal} kcal · {data.today.protein} g protein
           {profile.proteinTarget ? ` of ${profile.proteinTarget} g` : ''} from {data.today.meals} meal{data.today.meals === 1 ? '' : 's'} logged
         </Muted>
       )}
-
-      <Link href="/meal-prep" asChild>
-        <Pressable>
-          <Card>
-            <Row style={{ justifyContent: 'space-between' }}>
-              <View style={{ flexShrink: 1 }}>
-                <H2>Cooking for the week?</H2>
-                <Muted>Plan a meal-prep session from what you have.</Muted>
-              </View>
-              <Text style={{ color: C.primary, fontSize: 22 }}>›</Text>
-            </Row>
-          </Card>
-        </Pressable>
-      </Link>
-
-      <Link href="/import" asChild>
-        <Pressable>
-          <Card>
-            <Row style={{ justifyContent: 'space-between' }}>
-              <View style={{ flexShrink: 1 }}>
-                <H2>Find recipes on your sites</H2>
-                <Muted>
-                  {profile.favoriteSites.length
-                    ? `Search ${profile.favoriteSites.slice(0, 2).join(', ')}${profile.favoriteSites.length > 2 ? '…' : ''} or import a link`
-                    : 'Import any recipe by link, or add favorite sites'}
-                </Muted>
-              </View>
-              <Text style={{ color: C.primary, fontSize: 22 }}>›</Text>
-            </Row>
-          </Card>
-        </Pressable>
-      </Link>
-
-      {aiConfigured() && (
-        <Card>
-          <H2>Ask for something specific</H2>
-          <Row>
-            {(['lighter', 'classic', 'hearty'] as Style[]).map((st) => (
-              <Chip key={st} label={st === 'lighter' ? 'Lighter' : st === 'hearty' ? 'Hearty' : 'Classic'} active={style === st} onPress={() => setStyle(st)} />
-            ))}
-          </Row>
-          <Input
-            value={ask}
-            onChangeText={setAsk}
-            placeholder="e.g. something creative, or a cheap Chipotle bowl"
-            returnKeyType="go"
-            onSubmitEditing={getAiIdeas}
-          />
-          <Button label={aiLoading ? 'Thinking…' : 'Get fresh ideas'} onPress={getAiIdeas} disabled={aiLoading} />
-          {aiError && <Text style={{ color: C.danger }}>{aiError}</Text>}
-        </Card>
-      )}
-
-      {items.length > 0 && <H2>{suggestions.length ? 'You can make' : 'No matches with these filters'}</H2>}
-      {suggestions.length === 0 && items.length > 0 && (
-        <Muted>Try “Can buy 1”, or loosen the time or ingredient limits.</Muted>
-      )}
-      {suggestions.slice(0, 12).map((sg) => (
-        <SuggestionCard key={sg.recipe.id} sg={sg} />
-      ))}
-
-      {unlocks.length > 0 && (
-        <Card>
-          <H2>Worth picking up</H2>
-          {unlocks.map((u) => (
-            <Row key={u.ingredient} style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
-              <Text style={{ fontSize: 15, color: C.text, flex: 1 }}>
-                <Text style={{ fontWeight: '600' }}>{u.ingredient}</Text> unlocks {u.unlocks.length}{' '}
-                {u.unlocks.length === 1 ? 'recipe' : 'recipes'}: {u.unlocks.slice(0, 3).join(', ')}
-              </Text>
-              <Chip
-                label="+ List"
-                onPress={async () => {
-                  const n = await addToShopping(db, [{ name: u.ingredient, reason: `unlocks ${u.unlocks.length} recipes` }]);
-                  setListNote(n ? `Added ${u.ingredient} to your list` : `${u.ingredient} is already on your list`);
-                  await data.refresh();
-                }}
-              />
-            </Row>
-          ))}
-          {listNote && <Text style={{ color: C.primary }}>{listNote}</Text>}
-        </Card>
-      )}
-
-      {(adjacent.length > 0 || tryNext.length > 0) && (
-        <Card>
-          <H2>You might like</H2>
-          {adjacent.map((a) => (
-            <Text key={a.name} style={{ fontSize: 15, color: C.text }}>
-              <Text style={{ fontWeight: '600' }}>{a.name}</Text>, since you like {a.because}: {a.why}.
-            </Text>
-          ))}
-          {tryNext.map((t) => (
-            <Text key={t.ingredient} style={{ fontSize: 15, color: C.text }}>
-              <Text style={{ fontWeight: '600' }}>{t.ingredient}</Text>: {t.why}
-            </Text>
-          ))}
-        </Card>
-      )}
-
       {data.stats.used + data.stats.tossed > 0 && (
         <Muted>
           You&apos;ve used {data.stats.used} of {data.stats.used + data.stats.tossed} items before they went bad.
         </Muted>
       )}
-    </ScrollView>
+    </>
+  );
+
+  // ---------- Layout ----------
+
+  if (!wide) {
+    return (
+      <Page>
+        {leftoversCard}
+        {expiringCard}
+        {emptyKitchen}
+        <CookingFor />
+        {filterBar}
+        {suggestionsBlock}
+        {aiCard}
+        {unlocksCard}
+        {likeCard}
+        {shortcuts}
+        {stats}
+      </Page>
+    );
+  }
+
+  return (
+    <Page title="Tonight" subtitle={subtitle}>
+      <Columns
+        main={
+          <>
+            {emptyKitchen}
+            {items.length > 0 && (
+              <Card style={{ gap: 12 }}>
+                <CookingFor />
+                {filterBar}
+              </Card>
+            )}
+            {suggestionsBlock}
+          </>
+        }
+        side={
+          <>
+            {leftoversCard}
+            {expiringCard}
+            {aiCard}
+            {unlocksCard}
+            {likeCard}
+            {shortcuts}
+            {stats}
+          </>
+        }
+      />
+    </Page>
   );
 }
 
 function SuggestionCard({ sg }: { sg: Suggestion }) {
   const r = sg.recipe;
   return (
-    <Link href={{ pathname: '/recipe/[id]', params: { id: r.id } }} asChild>
-      <Pressable>
-        <Card>
-          <Row style={{ justifyContent: 'space-between' }}>
-            <Text style={{ fontSize: 17, fontWeight: '600', color: C.text, flexShrink: 1 }}>{r.title}</Text>
-            <Muted>{r.minutes} min</Muted>
-          </Row>
-          <Row>
-            {r.kind === 'assembly' && <Tag label="No recipe needed" />}
-            {r.source === 'ai' && <Tag label="New idea" />}
-            {r.copycat && <Tag label={`${r.copycat.restaurant}-style`} />}
-            {r.sourceUrl && <Tag label={siteName(r.sourceUrl)} />}
-          </Row>
-          {r.why && <Text style={{ color: C.text, fontStyle: 'italic' }}>{r.why}</Text>}
-          {sg.reasons.map((reason) => (
-            <Text key={reason} style={{ color: C.muted, fontSize: 14 }}>
-              • {reason}
-            </Text>
-          ))}
-        </Card>
-      </Pressable>
-    </Link>
+    <Pressable
+      accessibilityRole="link"
+      onPress={() => router.push({ pathname: '/recipe/[id]', params: { id: r.id } })}
+      style={({ hovered }: PressState) => [t.sCard, hovered && t.sCardHover]}
+    >
+        <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap', alignItems: 'flex-start' }}>
+          <Text style={{ fontSize: 16, fontWeight: '600', color: C.text, flexShrink: 1 }}>{r.title}</Text>
+          <Text style={{ fontSize: 13, color: C.muted }}>{r.minutes} min</Text>
+        </Row>
+        <Row>
+          {r.kind === 'assembly' && <Tag label="No recipe needed" />}
+          {r.source === 'ai' && <Tag label="New idea" />}
+          {r.copycat && <Tag label={`${r.copycat.restaurant}-style`} />}
+          {r.sourceUrl && <Tag label={siteName(r.sourceUrl)} />}
+        </Row>
+        {r.why && <Text style={{ color: C.text, fontStyle: 'italic', fontSize: 14 }}>{r.why}</Text>}
+        {sg.reasons.map((reason) => (
+          <Text key={reason} style={{ color: C.muted, fontSize: 13 }}>
+            • {reason}
+          </Text>
+        ))}
+    </Pressable>
   );
 }
 
@@ -314,3 +372,18 @@ function Tag({ label }: { label: string }) {
     </View>
   );
 }
+
+const t = StyleSheet.create({
+  filterBar: { gap: 10 },
+  filterBarWide: { flexDirection: 'row', flexWrap: 'wrap', gap: 20 },
+  sCard: {
+    flex: 1,
+    backgroundColor: C.card,
+    borderRadius: 14,
+    padding: 14,
+    gap: 6,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: C.border,
+  },
+  sCardHover: { borderColor: C.primary },
+});
