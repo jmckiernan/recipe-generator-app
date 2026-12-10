@@ -12,7 +12,7 @@ import { expiringItems, isStaple } from '../domain/matcher';
 import { findItemFor } from '../domain/inventory';
 import { violatesAllergies } from '../domain/taste';
 import type { Recipe } from '../domain/types';
-import { aiConfigured, findOnSites, type FoundRecipe } from '../ai/client';
+import { aiConfigured, fetchRecipeHtml, findOnSites, type FoundRecipe } from '../ai/client';
 import * as repo from '../db/repo';
 import { Button, C, Card, Chip, H1, H2, Input, Muted, Row } from '../components/ui';
 
@@ -43,17 +43,23 @@ export default function ImportScreen() {
     setError(undefined);
     setPreview(undefined);
     try {
-      const res = await fetch(u, { headers: { Accept: 'text/html' } });
-      if (!res.ok) throw new Error(`The site answered ${res.status}.`);
-      const r = recipeFromHtml(await res.text(), u);
+      let html: string;
+      if (Platform.OS === 'web') {
+        // Browsers block reading other sites, so the server fetches the page.
+        if (!aiConfigured()) throw new Error('Importing on the web needs the FridgeChef server.');
+        html = (await fetchRecipeHtml(u)).html;
+      } else {
+        const res = await fetch(u, { headers: { Accept: 'text/html' } });
+        if (!res.ok) throw new Error(`The site answered ${res.status}.`);
+        html = await res.text();
+      }
+      const r = recipeFromHtml(html, u);
       if (!r) throw new Error("Couldn't find a recipe on that page. Try the recipe's own page, not a list or search page.");
       setPreview(r);
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
       setError(
-        Platform.OS === 'web' && /fetch|network/i.test(msg)
-          ? 'Browsers block reading other sites. Importing works in the phone app.'
-          : msg,
+        msg,
       );
     } finally {
       setBusy(false);

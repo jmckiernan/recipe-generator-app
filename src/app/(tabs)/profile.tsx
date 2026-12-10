@@ -76,6 +76,18 @@ export default function ProfileScreen() {
         </Pressable>
       </Link>
 
+      <Link href="/recipes" asChild>
+        <Pressable>
+          <Card>
+            <Row style={{ justifyContent: 'space-between' }}>
+              <H2>My recipes</H2>
+              <Text style={{ color: C.primary, fontSize: 22 }}>›</Text>
+            </Row>
+            <Muted>Favorites, recipes saved from the web, and everything you&apos;ve rated</Muted>
+          </Card>
+        </Pressable>
+      </Link>
+
       {SECTIONS.map((sec) => (
         <Card key={sec.key}>
           <H2>{sec.title}</H2>

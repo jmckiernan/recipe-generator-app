@@ -27,7 +27,7 @@ export interface MealPrepPlan {
 
 const MAIN_PROTEINS = ['chicken', 'beef', 'turkey', 'pork', 'sausage', 'shrimp', 'salmon', 'tofu', 'egg', 'bean'];
 
-function mainProtein(r: Recipe): string | undefined {
+export function mainProtein(r: Recipe): string | undefined {
   for (const ing of r.ingredients) {
     const p = MAIN_PROTEINS.find((m) => ingredientMatches(ing.name, m));
     if (p && !ing.optional) return p;

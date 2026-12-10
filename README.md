@@ -117,6 +117,39 @@ show up on the other phones within seconds. Likes, ratings, and nutrition stay p
 Supabase's built-in email sender only allows a few emails per hour. That's fine for
 testing; set up your own email provider (Authentication → SMTP) before launch.
 
+## Web app (new)
+
+The same app runs as a website, hosted on Netlify. Your data lives in your browser and,
+once you sign in, in Supabase, so it's the same on the web, your phone, and your
+household's phones.
+
+- **Plan** tab: dinners for the next 7 nights from what you have, using whatever expires
+  first. Swap any night, take a night off, and add the week's shopping to your list.
+- **My recipes** (Taste tab): favorites (4–5 stars), recipes saved from websites or AI
+  ideas, and everything you've rated. These shape what gets suggested.
+- AI features (ideas, receipts, site search) run as Netlify functions under `/api/*`
+  (`netlify/functions/api.mts`, sharing `server/core.ts` with the local server). They
+  only answer signed-in users. Importing a recipe by link goes through the server too,
+  because browsers can't read other sites' pages.
+- Reminders don't pop up on the web yet. Tonight's "Use these up soon" card shows the same
+  warnings when you open the app.
+
+### Netlify settings
+
+`netlify.toml` builds the site (`npx expo export --platform web`) and serves it with the
+headers the in-browser database needs. Set these under **Project configuration →
+Environment variables**:
+
+| Variable | Value | Notes |
+|---|---|---|
+| `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Supabase publishable / anon key | Public; baked into the site |
+| `SUPABASE_URL` | `https://zmniyjspojmgrxslxxsp.supabase.co` | Lets functions check who's signed in |
+| `SUPABASE_ANON_KEY` | same publishable / anon key | For functions |
+| `ANTHROPIC_API_KEY` | your Claude API key | **Secret**, Functions scope only |
+| `ALLOWED_EMAILS` | optional, comma-separated | Only these accounts can use AI |
+
+To test the production build locally: `npx expo export --platform web`, then serve `dist/`.
+
 ## Run it on your phone
 
 ```bash

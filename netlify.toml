@@ -1,0 +1,33 @@
+# FridgeChef web app on Netlify.
+# The site is the Expo app exported for the web; /api/* runs netlify/functions/api.mts.
+
+[build]
+  command = "npx expo export --platform web"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+  # Public values baked into the web app at build time. (The Supabase anon key
+  # is set in the Netlify UI as EXPO_PUBLIC_SUPABASE_ANON_KEY; it's public too.)
+  EXPO_PUBLIC_AI_URL = "/api"
+  EXPO_PUBLIC_SUPABASE_URL = "https://zmniyjspojmgrxslxxsp.supabase.co"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+# The app keeps its local database in the browser with SQLite (WebAssembly),
+# which needs a cross-origin isolated page.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Cross-Origin-Embedder-Policy = "credentialless"
+    Cross-Origin-Opener-Policy = "same-origin"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+# Single-page app: every path loads the app, which then routes itself.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

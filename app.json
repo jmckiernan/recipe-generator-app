@@ -22,7 +22,12 @@
     },
     "web": {
       "favicon": "./assets/favicon.png",
-      "bundler": "metro"
+      "bundler": "metro",
+      "output": "single",
+      "name": "FridgeChef",
+      "shortName": "FridgeChef",
+      "themeColor": "#2F7D5B",
+      "backgroundColor": "#F7F5F0"
     },
     "plugins": [
       "expo-router",

@@ -67,7 +67,9 @@ export function shelfDays(cat: Category, loc: Location): number {
 }
 
 export function addDays(iso: string, days: number): string {
-  const d = new Date(iso);
+  // A bare "YYYY-MM-DD" is read by JS as midnight UTC, which is the previous
+  // evening in the Americas. Read it as local noon so the calendar day is right.
+  const d = /^\d{4}-\d{2}-\d{2}$/.test(iso) ? new Date(`${iso}T12:00:00`) : new Date(iso);
   d.setDate(d.getDate() + days);
   return toISODate(d);
 }

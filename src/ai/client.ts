@@ -1,17 +1,25 @@
-// Calls the FridgeChef AI server (see /server). The Claude API key lives on that
-// server, never in the app. Configure with EXPO_PUBLIC_AI_URL (and optionally
-// EXPO_PUBLIC_AI_TOKEN) in a .env file.
+// Calls the FridgeChef AI server. The Claude API key lives on that server, never in the app.
+// - Hosted web app: EXPO_PUBLIC_AI_URL=/api (Netlify functions on the same site, set in netlify.toml).
+// - Local server (see /server): EXPO_PUBLIC_AI_URL=http://<computer-ip>:8787, optional EXPO_PUBLIC_AI_TOKEN.
+// When signed in, requests carry your Supabase login so the hosted server knows it's you.
 
 import type { Filters, InventoryItem, Profile, Rating, Recipe, Style } from '../domain/types';
 import { describeAmount } from '../domain/inventory';
 import { daysUntil } from '../domain/shelfLife';
 import { normalizeName } from '../domain/normalize';
 import { violatesAllergies } from '../domain/taste';
+import { getSupabase } from '../sync/supabase';
 
 const AI_URL = process.env.EXPO_PUBLIC_AI_URL;
 const AI_TOKEN = process.env.EXPO_PUBLIC_AI_TOKEN;
 
 export const aiConfigured = (): boolean => Boolean(AI_URL);
+
+async function authHeader(): Promise<Record<string, string>> {
+  const session = (await getSupabase()?.auth.getSession())?.data.session;
+  if (session?.access_token) return { authorization: `Bearer ${session.access_token}` };
+  return AI_TOKEN ? { authorization: `Bearer ${AI_TOKEN}` } : {};
+}
 
 export interface AiResult {
   recipes: Recipe[];
@@ -68,10 +76,7 @@ export async function generateRecipes(args: {
 
   const res = await fetch(`${AI_URL.replace(/\/$/, '')}/recipes`, {
     method: 'POST',
-    headers: {
-      'content-type': 'application/json',
-      ...(AI_TOKEN ? { authorization: `Bearer ${AI_TOKEN}` } : {}),
-    },
+    headers: { 'content-type': 'application/json', ...(await authHeader()) },
     body: JSON.stringify(body),
   });
   const json = (await res.json()) as {
@@ -105,10 +110,7 @@ async function post<T>(path: string, body: unknown): Promise<T> {
   if (!AI_URL) throw new Error('AI server not configured. Set EXPO_PUBLIC_AI_URL.');
   const res = await fetch(`${AI_URL.replace(/\/$/, '')}${path}`, {
     method: 'POST',
-    headers: {
-      'content-type': 'application/json',
-      ...(AI_TOKEN ? { authorization: `Bearer ${AI_TOKEN}` } : {}),
-    },
+    headers: { 'content-type': 'application/json', ...(await authHeader()) },
     body: JSON.stringify(body),
   });
   const json = (await res.json()) as T & { error?: string };
@@ -147,4 +149,12 @@ export async function findOnSites(args: {
 }): Promise<FoundRecipe[]> {
   const r = await post<{ recipes: FoundRecipe[] }>('/find-recipes', args);
   return r.recipes;
+}
+
+/**
+ * Read a recipe page through the server. Browsers can't read other sites'
+ * pages directly, so the web app needs this; the phone app can fetch directly.
+ */
+export async function fetchRecipeHtml(url: string): Promise<{ url: string; html: string }> {
+  return post<{ url: string; html: string }>('/fetch-recipe', { url });
 }

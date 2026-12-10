@@ -337,3 +337,33 @@ export async function addLeftovers(db: SQLiteDatabase, recipe: Recipe, servings:
     count: servings,
   });
 }
+
+// ---------- Week plan (personal; kept on this device) ----------
+
+export interface WeekPlanState {
+  /** First day of the plan, YYYY-MM-DD. */
+  start: string;
+  days: number;
+  canBuy: number;
+  maxMinutes?: number;
+  /** Nights off. */
+  skip: string[];
+  /** The dinner chosen for each date (recipe id). Locked so the plan doesn't shuffle. */
+  fixed: Record<string, string>;
+}
+
+export async function getWeekPlan(db: SQLiteDatabase): Promise<WeekPlanState | null> {
+  const row = await db.getFirstAsync<{ value: string }>("SELECT value FROM settings WHERE key = 'week_plan'");
+  return row ? (JSON.parse(row.value) as WeekPlanState) : null;
+}
+
+export async function saveWeekPlan(db: SQLiteDatabase, plan: WeekPlanState | null): Promise<void> {
+  if (!plan) {
+    await db.runAsync("DELETE FROM settings WHERE key = 'week_plan'");
+    return;
+  }
+  await db.runAsync(
+    "INSERT INTO settings (key, value) VALUES ('week_plan', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+    JSON.stringify(plan),
+  );
+}

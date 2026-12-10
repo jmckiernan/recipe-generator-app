@@ -1,0 +1,400 @@
+// FridgeChef AI: the logic behind every AI endpoint, shared by
+//   - server/index.ts            (a plain Node server, for local use)
+//   - netlify/functions/*.mts    (the hosted web app's /api/* routes)
+// The Claude API key is read from the environment (ANTHROPIC_API_KEY) and never
+// sent to the app.
+
+import Anthropic from '@anthropic-ai/sdk';
+import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
+import { z } from 'zod';
+
+let client: Anthropic | undefined;
+function anthropic(): Anthropic {
+  if (!process.env.ANTHROPIC_API_KEY) {
+    throw new HttpError(503, 'AI is not set up on the server yet (ANTHROPIC_API_KEY is missing).');
+  }
+  return (client ??= new Anthropic());
+}
+
+export class HttpError extends Error {
+  constructor(
+    public status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+// ---------- Request / response shapes ----------
+
+const RequestSchema = z.object({
+  inventory: z.array(
+    z.object({
+      name: z.string(),
+      amount: z.string(), // "2", "½", "a little"
+      daysLeft: z.number(),
+    }),
+  ),
+  staples: z.array(z.string()),
+  likes: z.array(z.string()),
+  dislikes: z.array(z.string()),
+  allergies: z.array(z.string()),
+  favoriteRestaurants: z.array(z.string()),
+  topRated: z.array(z.string()), // recipe titles rated 4-5 stars
+  lowRated: z.array(z.string()), // recipe titles rated 1-2 stars
+  recentCooks: z.array(z.string()),
+  filters: z.object({
+    maxMinutes: z.number().optional(),
+    maxIngredients: z.number().optional(),
+    canBuy: z.number(),
+  }),
+  /** Free-text extra ask, e.g. "something creative" or "a cheap copycat of Chipotle". */
+  request: z.string().max(500).optional(),
+  /** lighter = lower calorie (cut), hearty = more protein and richer (bulk). */
+  style: z.enum(['lighter', 'classic', 'hearty']).default('classic'),
+  count: z.number().min(1).max(6).default(4),
+});
+type RecipeRequest = z.infer<typeof RequestSchema>;
+
+const RecipeSchema = z.object({
+  title: z.string(),
+  minutes: z.number(),
+  kind: z.enum(['assembly', 'recipe']),
+  cuisine: z.string(),
+  tags: z.array(z.string()),
+  ingredients: z.array(
+    z.object({
+      name: z.string().describe('singular, lowercase, no quantities, e.g. "onion"'),
+      use: z.enum(['all', 'half', 'some']).describe('how much of one unit this recipe uses'),
+      optional: z.boolean(),
+    }),
+  ),
+  steps: z.array(z.string()),
+  why: z.string().describe('one sentence on why this fits this person tonight'),
+  servings: z.number().describe('servings this makes'),
+});
+
+const ResponseSchema = z.object({
+  recipes: z.array(RecipeSchema),
+  tryNext: z
+    .array(z.object({ ingredient: z.string(), why: z.string() }))
+    .describe('0-2 new ingredients this person would likely enjoy, based on what they like'),
+});
+
+// ---------- Prompt ----------
+
+const SYSTEM = `You are the recipe engine inside FridgeChef, an app that decides what to cook so the user doesn't have to.
+
+Goals, in order:
+1. Safety: never include an ingredient that conflicts with the user's allergies, including derived ingredients (e.g. dairy → butter, cheese; gluten → bread, pasta, soy sauce). If a recipe would need one, pick a different recipe.
+2. Use what they have, prioritizing items with the fewest days left. Items with daysLeft <= 2 should appear in most suggestions.
+3. Respect the filters exactly: minutes <= maxMinutes; the number of non-staple, non-optional ingredients <= maxIngredients; at most canBuy non-staple ingredients that are not in the inventory.
+4. Match their taste: lean into likes and highly rated dishes, avoid dislikes and low-rated dishes, don't repeat recent cooks.
+5. Variety: mix at least one effortless "assembly" (no real recipe needed, like a sandwich) with real recipes when the filters allow, and include one creative combination they probably wouldn't think of.
+
+Staples (salt, oil, etc.) are assumed on hand; list them as ingredients if used, but they never count toward limits.
+If they list favorite restaurants, one suggestion can be a cheaper home version of a dish from one of them; say which in "why".
+Keep steps short and practical for a weeknight. Ingredient names must be singular and lowercase so the app can match them to the fridge.`;
+
+function userPrompt(r: RecipeRequest): string {
+  const inv = r.inventory
+    .slice()
+    .sort((a, b) => a.daysLeft - b.daysLeft)
+    .map((i) => `- ${i.name} (${i.amount}, ${i.daysLeft < 0 ? 'EXPIRED, do not use' : `${i.daysLeft} days left`})`)
+    .join('\n');
+  const f = r.filters;
+  return [
+    `Suggest ${r.count} recipes.`,
+    `\nInventory:\n${inv || '(empty)'}`,
+    `\nStaples on hand: ${r.staples.join(', ') || 'none'}`,
+    `Allergies (hard rule): ${r.allergies.join(', ') || 'none'}`,
+    `Likes: ${r.likes.join(', ') || 'unknown'}`,
+    `Dislikes: ${r.dislikes.join(', ') || 'none'}`,
+    `Loved dishes: ${r.topRated.join(', ') || 'none yet'}`,
+    `Disliked dishes: ${r.lowRated.join(', ') || 'none yet'}`,
+    `Cooked recently (avoid repeats): ${r.recentCooks.join(', ') || 'none'}`,
+    `Favorite restaurants: ${r.favoriteRestaurants.join(', ') || 'none'}`,
+    `\nFilters: maxMinutes=${f.maxMinutes ?? 'any'}, maxIngredients=${f.maxIngredients ?? 'any'}, canBuy=${f.canBuy}`,
+    r.style === 'lighter'
+      ? '\nStyle: lighter. Lower-calorie versions: lean proteins, more vegetables, less oil, cheese, and refined carbs, while still satisfying.'
+      : r.style === 'hearty'
+        ? '\nStyle: hearty. Filling, full-flavored versions with generous protein, suitable for bulking.'
+        : '',
+    r.request ? `\nExtra request from the user: ${r.request}` : '',
+  ].join('\n');
+}
+
+// ---------- Claude call ----------
+
+async function generate(r: RecipeRequest) {
+  const response = await anthropic().beta.messages.parse({
+    model: 'claude-opus-5-5',
+    max_tokens: 16000,
+    // If a safety classifier declines, the API retries on a fallback model automatically.
+    betas: ['server-side-fallback-2026-07-01'],
+    fallbacks: 'default',
+    system: SYSTEM,
+    output_config: { effort: 'medium', format: betaZodOutputFormat(ResponseSchema) },
+    messages: [{ role: 'user', content: userPrompt(r) }],
+  });
+  if (response.stop_reason === 'refusal') {
+    throw new HttpError(422, 'The model declined this request. Try rephrasing your extra request.');
+  }
+  if (!response.parsed_output) {
+    throw new HttpError(502, `Could not parse model output (stop_reason: ${response.stop_reason})`);
+  }
+  return response.parsed_output;
+}
+
+
+// ---------- Receipt scanning (Claude vision) ----------
+
+const ReceiptRequestSchema = z.object({
+  imageBase64: z.string().min(100),
+  mediaType: z.enum(['image/jpeg', 'image/png', 'image/webp']),
+});
+
+const ReceiptSchema = z.object({
+  store: z.string().describe('store name if visible, else empty string'),
+  items: z.array(
+    z.object({
+      name: z.string().describe('plain food name, singular, lowercase, e.g. "chicken breast" for "BNLS CHKN BRST"'),
+      count: z.number().describe('how many units were bought; 1 if unclear or sold by weight'),
+    }),
+  ),
+});
+
+const RECEIPT_SYSTEM = `You read grocery receipts for a kitchen inventory app.
+Return only food and drink items. Skip bags, taxes, discounts, coupons, deposits, totals, household goods, and toiletries.
+Expand store abbreviations into plain names ("ORG BNNA" → "banana", "GRND BF 80/20" → "ground beef", "KS EGGS 24CT" → "egg" with count 24).
+Use generic names without brands. If a line is unreadable, leave it out rather than guessing.`;
+
+async function readReceipt(r: z.infer<typeof ReceiptRequestSchema>) {
+  const response = await anthropic().beta.messages.parse({
+    model: 'claude-opus-5-5',
+    max_tokens: 8000,
+    betas: ['server-side-fallback-2026-07-01'],
+    fallbacks: 'default',
+    system: RECEIPT_SYSTEM,
+    output_config: { effort: 'low', format: betaZodOutputFormat(ReceiptSchema) },
+    messages: [
+      {
+        role: 'user',
+        content: [
+          { type: 'image', source: { type: 'base64', media_type: r.mediaType, data: r.imageBase64 } },
+          { type: 'text', text: 'List the food items on this receipt.' },
+        ],
+      },
+    ],
+  });
+  if (response.stop_reason === 'refusal') throw new HttpError(422, 'Could not read this image.');
+  if (!response.parsed_output) throw new HttpError(502, 'Could not read the receipt. Try a clearer, flatter photo.');
+  return response.parsed_output;
+}
+
+// ---------- Find recipes on your favorite sites (web search) ----------
+
+const FindRequestSchema = z.object({
+  sites: z.array(z.string().regex(/^[a-z0-9-]+(\.[a-z0-9-]+)+$/)).min(1).max(10),
+  ingredients: z.array(z.string()).max(20),
+  likes: z.array(z.string()).max(30),
+  allergies: z.array(z.string()).max(20),
+  request: z.string().max(300).optional(),
+});
+
+const REPORT_TOOL = {
+  name: 'report_recipes',
+  description: 'Report the recipes you found. Call this exactly once, at the end.',
+  strict: true,
+  input_schema: {
+    type: 'object' as const,
+    additionalProperties: false,
+    required: ['recipes'],
+    properties: {
+      recipes: {
+        type: 'array',
+        items: {
+          type: 'object',
+          additionalProperties: false,
+          required: ['title', 'url', 'why'],
+          properties: {
+            title: { type: 'string' },
+            url: { type: 'string', description: 'the recipe page URL exactly as it appeared in search results' },
+            why: { type: 'string', description: 'one short sentence: which of their ingredients it uses and why it fits' },
+          },
+        },
+      },
+    },
+  },
+};
+
+interface FoundRecipe {
+  title: string;
+  url: string;
+  why: string;
+}
+
+async function findRecipes(r: z.infer<typeof FindRequestSchema>): Promise<{ recipes: (FoundRecipe & { site: string })[] }> {
+  const prompt = [
+    `Find up to 5 recipe pages on these sites: ${r.sites.join(', ')}.`,
+    `They have: ${r.ingredients.join(', ') || 'a mostly empty fridge'}. Prefer recipes that use several of these, especially the first few (they expire soonest).`,
+    `They like: ${r.likes.join(', ') || 'unknown'}.`,
+    `Allergies (never include recipes that need these): ${r.allergies.join(', ') || 'none'}.`,
+    r.request ? `Their request: ${r.request}` : '',
+    'Only report individual recipe pages (not category or search pages) that you actually saw in search results. Then call report_recipes.',
+  ].join('\n');
+
+  const tools: Anthropic.Beta.BetaToolUnion[] = [
+    { type: 'web_search_20260209', name: 'web_search', max_uses: 5, allowed_domains: r.sites },
+    REPORT_TOOL,
+  ];
+  const messages: Anthropic.Beta.BetaMessageParam[] = [{ role: 'user', content: prompt }];
+
+  for (let turn = 0; turn < 6; turn++) {
+    const response = await anthropic().beta.messages.create({
+      model: 'claude-opus-5-5',
+      max_tokens: 16000,
+      betas: ['server-side-fallback-2026-07-01'],
+      fallbacks: 'default',
+      output_config: { effort: 'low' },
+      tools,
+      messages,
+    });
+    if (response.stop_reason === 'refusal') throw new HttpError(422, 'The search was declined. Try different wording.');
+    const report = response.content.find(
+      (b): b is Anthropic.Beta.BetaToolUseBlock => b.type === 'tool_use' && b.name === 'report_recipes',
+    );
+    if (report) {
+      const input = report.input as { recipes?: FoundRecipe[] };
+      // Only keep links that are really on the user's sites.
+      const recipes = (input.recipes ?? [])
+        .map((x) => {
+          let host = '';
+          try {
+            host = new URL(x.url).hostname.replace(/^www\./, '');
+          } catch {
+            return null;
+          }
+          const site = r.sites.find((s) => host === s || host.endsWith('.' + s));
+          return site && x.url.startsWith('https://') ? { ...x, site } : null;
+        })
+        .filter((x): x is FoundRecipe & { site: string } => x !== null);
+      return { recipes };
+    }
+    if (response.stop_reason === 'pause_turn') {
+      // Long server-side search: send the turn back and the server resumes it.
+      messages.push({ role: 'assistant', content: response.content });
+      continue;
+    }
+    if (response.stop_reason === 'end_turn' || response.stop_reason === 'max_tokens') {
+      messages.push({ role: 'assistant', content: response.content });
+      messages.push({ role: 'user', content: 'Please call report_recipes now with what you found.' });
+      continue;
+    }
+    break;
+  }
+  throw new HttpError(502, 'Search did not finish. Try again.');
+}
+
+// ---------- Fetch a recipe page (browsers can't read other sites directly) ----------
+
+const FetchRequestSchema = z.object({ url: z.string().url().max(2000) });
+
+/** Block obvious internal addresses so this can't be used to probe private networks. */
+function isPublicHttpUrl(raw: string): boolean {
+  let u: URL;
+  try {
+    u = new URL(raw);
+  } catch {
+    return false;
+  }
+  if (u.protocol !== 'https:' && u.protocol !== 'http:') return false;
+  if (u.username || u.password) return false;
+  const host = u.hostname.toLowerCase().replace(/^\[|\]$/g, '');
+  if (host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.local') || host.endsWith('.internal')) return false;
+  if (/^(127\.|10\.|0\.|169\.254\.|192\.168\.)/.test(host)) return false;
+  if (/^172\.(1[6-9]|2\d|3[01])\./.test(host)) return false;
+  if (/^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(host)) return false; // carrier-grade NAT
+  if (host === '::1' || host.startsWith('fc') || host.startsWith('fd') || host.startsWith('fe80')) return false;
+  if (!host.includes('.') && !host.includes(':')) return false; // single-label names
+  return true;
+}
+
+const MAX_PAGE_BYTES = 3_000_000;
+
+export async function fetchRecipePage(raw: unknown): Promise<{ url: string; html: string }> {
+  const parsed = FetchRequestSchema.safeParse(raw);
+  if (!parsed.success) throw new HttpError(400, 'Send a full link starting with https://');
+  let url = parsed.data.url;
+  // Follow redirects ourselves so every hop is checked.
+  for (let hop = 0; hop < 5; hop++) {
+    if (!isPublicHttpUrl(url)) throw new HttpError(400, 'That link is not a public web page.');
+    const res = await fetch(url, {
+      redirect: 'manual',
+      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; FridgeChef/1.0; recipe import)', Accept: 'text/html' },
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (res.status >= 300 && res.status < 400 && res.headers.get('location')) {
+      url = new URL(res.headers.get('location')!, url).toString();
+      continue;
+    }
+    if (!res.ok) throw new HttpError(502, `The site answered ${res.status}.`);
+    const type = res.headers.get('content-type') ?? '';
+    if (type && !type.includes('html')) throw new HttpError(415, 'That link is not a web page.');
+    const reader = res.body?.getReader();
+    if (!reader) throw new HttpError(502, 'The site sent an empty page.');
+    const chunks: Uint8Array[] = [];
+    let size = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.length;
+      if (size > MAX_PAGE_BYTES) {
+        await reader.cancel();
+        break; // recipe data is near the top of the page; a partial page is fine
+      }
+      chunks.push(value);
+    }
+    return { url, html: new TextDecoder().decode(Buffer.concat(chunks)) };
+  }
+  throw new HttpError(502, 'Too many redirects.');
+}
+
+// ---------- One entry point for every route ----------
+
+export type Route = 'recipes' | 'receipt' | 'find-recipes' | 'fetch-recipe';
+export const ROUTES: Route[] = ['recipes', 'receipt', 'find-recipes', 'fetch-recipe'];
+
+/** Largest request body each route accepts (receipt photos are big). */
+export const BODY_LIMIT: Record<Route, number> = {
+  recipes: 200_000,
+  receipt: 6_000_000,
+  'find-recipes': 50_000,
+  'fetch-recipe': 10_000,
+};
+
+export async function handleApi(route: Route, body: unknown): Promise<{ status: number; body: unknown }> {
+  try {
+    if (route === 'fetch-recipe') return { status: 200, body: await fetchRecipePage(body) };
+    if (route === 'receipt') {
+      const p = ReceiptRequestSchema.safeParse(body);
+      if (!p.success) return { status: 400, body: { error: p.error.message } };
+      return { status: 200, body: await readReceipt(p.data) };
+    }
+    if (route === 'find-recipes') {
+      const p = FindRequestSchema.safeParse(body);
+      if (!p.success) return { status: 400, body: { error: p.error.message } };
+      return { status: 200, body: await findRecipes(p.data) };
+    }
+    const p = RequestSchema.safeParse(body);
+    if (!p.success) return { status: 400, body: { error: p.error.message } };
+    return { status: 200, body: await generate(p.data) };
+  } catch (err) {
+    if (err instanceof HttpError) return { status: err.status, body: { error: err.message } };
+    if (err instanceof Anthropic.RateLimitError) return { status: 429, body: { error: 'Busy, try again shortly' } };
+    if (err instanceof Anthropic.AuthenticationError) return { status: 500, body: { error: 'The server\'s Claude API key is invalid' } };
+    if (err instanceof Anthropic.APIError) return { status: 502, body: { error: `AI error ${err.status}` } };
+    console.error(err);
+    return { status: 500, body: { error: 'Internal error' } };
+  }
+}

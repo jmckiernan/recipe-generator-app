@@ -11,6 +11,7 @@ import { lookupBarcode, type Product } from '../domain/barcode';
 import { categorize, defaultLocation, estimateExpiry, toISODate } from '../domain/shelfLife';
 import type { Location } from '../domain/types';
 import { aiConfigured, scanReceipt } from '../ai/client';
+import { shrinkForUpload } from '../lib/shrinkImage';
 import * as repo from '../db/repo';
 import { Button, C, Card, Chip, H1, H2, Input, Muted, Row } from '../components/ui';
 
@@ -176,17 +177,25 @@ function ReceiptScan() {
   async function pick(fromCamera: boolean) {
     setError(undefined);
     const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], base64: true, quality: 0.6 };
-    if (fromCamera) {
+    if (fromCamera && Platform.OS !== 'web') {
       const perm = await ImagePicker.requestCameraPermissionsAsync();
       if (!perm.granted) return setError('Camera permission is needed to photograph a receipt.');
     }
     const res = fromCamera ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
     const asset = res.canceled ? undefined : res.assets[0];
-    if (!asset?.base64) return;
-    const mediaType = asset.mimeType === 'image/png' ? 'image/png' : asset.mimeType === 'image/webp' ? 'image/webp' : 'image/jpeg';
+    if (!asset) return;
     setBusy(true);
     try {
-      const r = await scanReceipt(asset.base64, mediaType);
+      let base64 = asset.base64 ?? '';
+      let mediaType: 'image/jpeg' | 'image/png' | 'image/webp' =
+        asset.mimeType === 'image/png' ? 'image/png' : asset.mimeType === 'image/webp' ? 'image/webp' : 'image/jpeg';
+      if (Platform.OS === 'web') {
+        // Browsers hand back the full-size photo; shrink it before upload.
+        base64 = await shrinkForUpload(asset.uri);
+        mediaType = 'image/jpeg';
+      }
+      if (!base64) throw new Error('Could not read the photo.');
+      const r = await scanReceipt(base64, mediaType);
       setStore(r.store);
       setItems(r.items.map((i) => ({ ...i, keep: true })));
     } catch (e) {

@@ -1,0 +1,183 @@
+// "Plan": dinners for the coming week from what you have, using what expires first.
+
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { Link } from 'expo-router';
+import { useSQLiteContext } from 'expo-sqlite';
+import { useAppData } from '../../state';
+import { planWeek, type PlannedDay } from '../../domain/weekPlan';
+import { addDays, daysUntil, toISODate } from '../../domain/shelfLife';
+import * as repo from '../../db/repo';
+import { Button, C, Card, Chip, H2, Muted, Row } from '../../components/ui';
+
+const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+function dayLabel(date: string): string {
+  const today = toISODate(new Date());
+  if (date === today) return 'Tonight';
+  if (date === addDays(today, 1)) return 'Tomorrow';
+  const d = new Date(`${date}T12:00:00`);
+  return `${DAY_NAMES[d.getDay()]} ${d.getMonth() + 1}/${d.getDate()}`;
+}
+
+export default function PlanScreen() {
+  const db = useSQLiteContext();
+  const { items, allRecipes, planningProfile, ratings, refresh, ready } = useAppData();
+  const [state, setState] = useState<repo.WeekPlanState | null | undefined>(undefined);
+  const [canBuy, setCanBuy] = useState(1);
+  const [maxMinutes, setMaxMinutes] = useState<number | undefined>(45);
+  const [note, setNote] = useState<string>();
+  const today = toISODate(new Date());
+
+  useEffect(() => {
+    repo.getWeekPlan(db).then(setState);
+  }, [db]);
+
+  const save = useCallback(
+    async (next: repo.WeekPlanState | null) => {
+      setState(next);
+      await repo.saveWeekPlan(db, next);
+    },
+    [db],
+  );
+
+  /** Fill every open night of a plan and lock the choices in. */
+  const fill = useCallback(
+    (s: repo.WeekPlanState, avoid: string[] = []) => {
+      const plan = planWeek(allRecipes, items, planningProfile, ratings, { ...s, avoid }, new Date(`${s.start}T12:00:00`));
+      const fixed = { ...s.fixed };
+      for (const d of plan.days) if (d.recipeId) fixed[d.date] = d.recipeId;
+      return { ...s, fixed };
+    },
+    [allRecipes, items, planningProfile, ratings],
+  );
+
+  // The plan as it stands with today's food: dinners are locked, needs and expiry are live.
+  const view = useMemo(() => {
+    if (!state) return null;
+    return planWeek(allRecipes, items, planningProfile, ratings, state, new Date(`${state.start}T12:00:00`));
+  }, [state, allRecipes, items, planningProfile, ratings]);
+
+  const upcoming = view?.days.filter((d) => d.date >= today) ?? [];
+  const outdated = !!state && addDays(state.start, state.days - 1) < today;
+
+  async function makePlan() {
+    await save(fill({ start: today, days: 7, canBuy, maxMinutes, skip: [], fixed: {} }));
+    setNote(undefined);
+  }
+
+  async function swap(day: PlannedDay) {
+    if (!state) return;
+    const fixed = { ...state.fixed };
+    delete fixed[day.date];
+    const next = fill({ ...state, fixed }, day.recipeId ? [day.recipeId] : []);
+    if (!next.fixed[day.date]) setNote('No other dinner fits that night. Try allowing a purchase.');
+    await save(next);
+  }
+
+  async function toggleNightOff(day: PlannedDay) {
+    if (!state) return;
+    const off = state.skip.includes(day.date);
+    const fixed = { ...state.fixed };
+    delete fixed[day.date];
+    const base = { ...state, fixed, skip: off ? state.skip.filter((d) => d !== day.date) : [...state.skip, day.date] };
+    await save(off ? fill(base) : base);
+  }
+
+  async function addShopping() {
+    if (!view) return;
+    const n = await repo.addToShopping(db, view.shopping.map((name) => ({ name, reason: 'for this week’s dinners' })));
+    setNote(n ? `Added ${n} to your shopping list` : 'Already on your list');
+    await refresh();
+  }
+
+  if (!ready || state === undefined) return <ActivityIndicator style={{ marginTop: 40 }} color={C.primary} />;
+
+  if (!state || outdated) {
+    return (
+      <ScrollView contentContainerStyle={{ padding: 16, gap: 14 }}>
+        <Card>
+          <H2>Plan this week&apos;s dinners</H2>
+          <Muted>
+            Picks a dinner for each of the next 7 nights from what you have, using whatever expires first. You can swap any night or take
+            a night off.
+          </Muted>
+          <Muted>Willing to buy per dinner:</Muted>
+          <Row>
+            {[0, 1, 2, 3].map((n) => (
+              <Chip key={n} label={n === 0 ? 'Nothing' : `Up to ${n}`} active={canBuy === n} onPress={() => setCanBuy(n)} />
+            ))}
+          </Row>
+          <Muted>Weeknight time limit:</Muted>
+          <Row>
+            {([30, 45, 60, undefined] as (number | undefined)[]).map((m) => (
+              <Chip key={m ?? 'any'} label={m ? `${m} min` : 'Any'} active={maxMinutes === m} onPress={() => setMaxMinutes(m)} />
+            ))}
+          </Row>
+          <Button label="Plan my week" onPress={makePlan} disabled={items.length === 0} />
+          {items.length === 0 && <Muted>Add some food in My Food first.</Muted>}
+        </Card>
+      </ScrollView>
+    );
+  }
+
+  return (
+    <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
+      {upcoming.map((d) => {
+        const off = state.skip.includes(d.date);
+        return (
+          <Card key={d.date}>
+            <Row style={{ justifyContent: 'space-between' }}>
+              <Text style={{ fontSize: 13, fontWeight: '700', color: d.date === today ? C.primary : C.muted, textTransform: 'uppercase' }}>
+                {dayLabel(d.date)}
+              </Text>
+              {d.minutes !== undefined && <Muted>{d.minutes} min</Muted>}
+            </Row>
+            {off ? (
+              <Text style={{ fontSize: 16, color: C.muted }}>Night off</Text>
+            ) : d.recipeId ? (
+              <Link href={{ pathname: '/recipe/[id]', params: { id: d.recipeId } }} asChild>
+                <Pressable>
+                  <Text style={{ fontSize: 17, fontWeight: '600', color: C.text }}>{d.title}</Text>
+                </Pressable>
+              </Link>
+            ) : (
+              <Text style={{ fontSize: 16, color: C.muted }}>{d.reasons[0] ?? 'Nothing planned'}</Text>
+            )}
+            {!off && d.usesExpiring.length > 0 && (
+              <Text style={{ color: C.warn, fontSize: 14 }}>Uses up {d.usesExpiring.join(', ')}</Text>
+            )}
+            {!off && d.missing.length > 0 && <Muted>Need: {d.missing.join(', ')}</Muted>}
+            <Row>
+              {!off && <Chip label="Swap" onPress={() => swap(d)} />}
+              <Chip label={off ? 'Plan this night' : 'Night off'} onPress={() => toggleNightOff(d)} />
+            </Row>
+          </Card>
+        );
+      })}
+
+      {view && view.shopping.length > 0 && (
+        <Card>
+          <H2>To buy this week</H2>
+          <Text style={{ color: C.text }}>{view.shopping.join(', ')}</Text>
+          <Button label="Add to shopping list" kind="secondary" onPress={addShopping} />
+        </Card>
+      )}
+      {view && view.stillWasted.length > 0 && (
+        <Card style={{ backgroundColor: C.warnSoft, borderColor: '#F5D88A' }}>
+          <H2>Won&apos;t get used in time</H2>
+          {view.stillWasted.map((w) => (
+            <Text key={w.name + w.expiresAt} style={{ color: C.text }}>
+              {w.name}: expires {daysUntil(w.expiresAt) <= 0 ? 'today' : dayLabel(w.expiresAt).toLowerCase()}
+            </Text>
+          ))}
+          <Muted>Freeze it, swap a night to use it, or check Tonight for a quick idea.</Muted>
+        </Card>
+      )}
+      {note && <Text style={{ color: C.primary }}>{note}</Text>}
+      <View style={{ gap: 8 }}>
+        <Button label="Re-plan the week" kind="secondary" onPress={() => save(null)} />
+      </View>
+    </ScrollView>
+  );
+}
