@@ -17,8 +17,27 @@ const fail = (error: { message: string } | null) => {
 
 // ---------- Sign in with an emailed 6-digit code ----------
 
+/** Where sign-in links and Google should send people back to (the site they're on). */
+function returnUrl(): string | undefined {
+  if (typeof window === 'undefined' || !window.location?.origin) return undefined;
+  return `${window.location.origin}/household`;
+}
+
 export async function sendCode(sb: SupabaseClient, email: string): Promise<void> {
-  const { error } = await sb.auth.signInWithOtp({ email: email.trim().toLowerCase(), options: { shouldCreateUser: true } });
+  const { error } = await sb.auth.signInWithOtp({
+    email: email.trim().toLowerCase(),
+    // The email has both a 6-digit code and a link; the link returns to this site.
+    options: { shouldCreateUser: true, emailRedirectTo: returnUrl() },
+  });
+  fail(error);
+}
+
+/** Web: go to Google, then come back here signed in. */
+export async function signInWithGoogle(sb: SupabaseClient): Promise<void> {
+  const { error } = await sb.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: returnUrl(), queryParams: { prompt: 'select_account' } },
+  });
   fail(error);
 }
 

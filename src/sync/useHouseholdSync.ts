@@ -26,6 +26,7 @@ export interface HouseholdSync {
   scheduleSync: () => void;
   syncNow: () => Promise<void>;
   sendCode: (email: string) => Promise<void>;
+  signInWithGoogle: () => Promise<void>;
   verifyCode: (email: string, code: string) => Promise<void>;
   createHousehold: (name: string, displayName: string) => Promise<void>;
   joinHousehold: (code: string, displayName: string) => Promise<void>;
@@ -185,6 +186,7 @@ export function useHouseholdSync(
     scheduleSync,
     syncNow,
     sendCode: (email) => api.sendCode(need(), email),
+    signInWithGoogle: () => api.signInWithGoogle(need()),
     verifyCode: (email, code) => api.verifyCode(need(), email, code),
     createHousehold: async (name, displayName) => startHousehold(await api.createHousehold(need(), name, displayName)),
     joinHousehold: async (code, displayName) => startHousehold(await api.joinHousehold(need(), code, displayName)),

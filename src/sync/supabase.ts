@@ -4,7 +4,7 @@
 // The anon key is designed to ship in apps; row-level security (supabase/migrations)
 // is what keeps each household's data private. Without these, household features hide.
 
-import { AppState } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import Storage from 'expo-sqlite/kv-store';
 
@@ -24,7 +24,10 @@ export function getSupabase(): SupabaseClient | null {
       storage: Storage,
       persistSession: true,
       autoRefreshToken: true,
-      detectSessionInUrl: false,
+      // On the web, Google sign-in and email links come back to the site with a
+      // one-time code in the address; the client exchanges it for a session (PKCE).
+      detectSessionInUrl: Platform.OS === 'web',
+      flowType: Platform.OS === 'web' ? 'pkce' : 'implicit',
     },
   });
   // Keep the login fresh only while the app is open.

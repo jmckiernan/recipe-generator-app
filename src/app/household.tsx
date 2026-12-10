@@ -50,6 +50,13 @@ function NotConfigured() {
   );
 }
 
+/** Supabase puts errors in the address (?error_description=… or #error_description=…). */
+function linkError(loc: Location): string | undefined {
+  const params = new URLSearchParams(loc.search || loc.hash.replace(/^#/, ''));
+  const msg = params.get('error_description');
+  return msg ? msg.replace(/\+/g, ' ') : undefined;
+}
+
 function SignIn() {
   const { household: hh } = useAppData();
   const [email, setEmail] = useState('');
@@ -57,13 +64,22 @@ function SignIn() {
   const [sent, setSent] = useState(false);
   const { busy, error, run } = useAction();
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+  // If Google or an email link sent us back with an error, show it.
+  const returnedError = Platform.OS === 'web' && typeof window !== 'undefined' ? linkError(window.location) : undefined;
 
   return (
     <Card>
       <H2>Sign in</H2>
+      {returnedError && <Text style={{ color: C.danger }}>Sign-in didn&apos;t finish: {returnedError}</Text>}
+      {Platform.OS === 'web' && !sent && (
+        <>
+          <Button label={busy ? 'Opening Google…' : 'Continue with Google'} disabled={busy} onPress={() => run(hh.signInWithGoogle)} />
+          <Muted>Or sign in with your email:</Muted>
+        </>
+      )}
       {!sent ? (
         <>
-          <Muted>We&apos;ll email you a 6-digit code. No password needed.</Muted>
+          <Muted>We&apos;ll email you a sign-in link and a 6-digit code. No password needed.</Muted>
           <Input
             value={email}
             onChangeText={setEmail}
@@ -86,7 +102,7 @@ function SignIn() {
         </>
       ) : (
         <>
-          <Muted>Enter the code we sent to {email.trim()}.</Muted>
+          <Muted>Click the link in the email we sent to {email.trim()}, or enter the code from it.</Muted>
           <Input
             value={code}
             onChangeText={setCode}
