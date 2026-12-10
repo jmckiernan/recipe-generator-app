@@ -43,3 +43,6 @@ yarn-error.*
 # server
 server/node_modules/
 .env
+
+# Netlify local state (site link, build cache)
+.netlify/
