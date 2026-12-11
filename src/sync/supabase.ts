@@ -20,8 +20,9 @@ export function getSupabase(): SupabaseClient | null {
   if (!URL || !KEY) return (client = null);
   client = createClient(URL, KEY, {
     auth: {
-      // The login session is kept in the app's SQLite key-value store.
-      storage: Storage,
+      // Phones keep the login in the app's SQLite key-value store. The web uses the
+      // browser's localStorage, which every tab can read (the SQLite store is one tab at a time).
+      storage: Platform.OS === 'web' ? undefined : Storage,
       persistSession: true,
       autoRefreshToken: true,
       // On the web, Google sign-in and email links come back to the site with a
