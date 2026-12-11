@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, Text, View } from 'react-native';
 import { Stack, type ErrorBoundaryProps } from 'expo-router';
 import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
@@ -45,30 +45,56 @@ function AppStack() {
   );
 }
 
+const RELOADS_KEY = 'fridgechef-db-reloads';
+const MAX_AUTO_RELOADS = 3;
+
 /**
- * Opens the app database. If it can't (on the web, usually another tab still
- * closing it), retry briefly, then show what went wrong instead of a blank page.
+ * Opens the app database. On the web, if another tab or window (possibly an older
+ * version of the site) still holds the browser's database files, the engine can't
+ * start in this page, and only a fresh page load can try again. So: reload a few
+ * times with growing pauses, then explain what to close instead of a blank page.
  */
 function Database({ children }: { children: React.ReactNode }) {
-  const [attempt, setAttempt] = useState(0);
   const [failure, setFailure] = useState<string>();
-  const onError = useCallback(
-    (e: Error) => {
-      const msg = e?.message ?? String(e);
-      // Errors arrive during render; schedule state changes instead of setting them now.
-      setTimeout(() => {
-        if (/access handle|lock|busy/i.test(msg) && attempt < 8) setAttempt((a) => a + 1);
-        else setFailure(msg);
-      }, 600);
-    },
-    [attempt],
-  );
+  const onError = useCallback((e: Error) => {
+    const msg = e?.message ?? String(e);
+    // Errors arrive during render; schedule state changes instead of setting them now.
+    setTimeout(() => {
+      if (Platform.OS === 'web' && typeof window !== 'undefined') {
+        const tries = Number(sessionStorage.getItem(RELOADS_KEY) ?? '0');
+        if (tries < MAX_AUTO_RELOADS) {
+          sessionStorage.setItem(RELOADS_KEY, String(tries + 1));
+          setTimeout(() => window.location.reload(), 1000 * 2 ** tries);
+          return;
+        }
+      }
+      setFailure(msg);
+    }, 0);
+  }, []);
+  const opened = useCallback(async (db: Parameters<typeof migrate>[0]) => {
+    await migrate(db);
+    if (Platform.OS === 'web' && typeof window !== 'undefined') sessionStorage.removeItem(RELOADS_KEY);
+  }, []);
+
   if (failure) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: C.bg, padding: 24, gap: 12 }}>
-        <Text style={{ fontSize: 20, fontWeight: '700', color: C.text }}>FridgeChef couldn&apos;t open your data</Text>
-        <Text style={{ fontSize: 14, color: C.muted, textAlign: 'center', maxWidth: 480 }}>{failure}</Text>
-        <Button label="Reload" onPress={() => (typeof window !== 'undefined' ? window.location.reload() : setFailure(undefined))} />
+        <Text style={{ fontSize: 20, fontWeight: '700', color: C.text, textAlign: 'center' }}>FridgeChef can&apos;t open your data in this tab</Text>
+        <Text style={{ fontSize: 15, color: C.text, textAlign: 'center', maxWidth: 520 }}>
+          Another tab or window is probably still using it, possibly one opened before the latest update. Close every other
+          FridgeChef tab and window, then click Reload. If that doesn&apos;t help, quit and reopen your browser.
+        </Text>
+        <Text selectable style={{ fontSize: 12, color: C.muted, textAlign: 'center' }}>
+          Details: {failure}
+        </Text>
+        <Button
+          label="Reload"
+          onPress={() => {
+            if (typeof window === 'undefined') return setFailure(undefined);
+            sessionStorage.removeItem(RELOADS_KEY);
+            window.location.reload();
+          }}
+        />
       </View>
     );
   }
@@ -78,7 +104,7 @@ function Database({ children }: { children: React.ReactNode }) {
         <ActivityIndicator color={C.primary} />
       </View>
       {/* Non-suspense mode closes the database on unmount, so a paused tab really lets go of it. */}
-      <SQLiteProvider key={attempt} databaseName={DB_NAME} onInit={migrate} useSuspense={false} onError={onError}>
+      <SQLiteProvider databaseName={DB_NAME} onInit={opened} useSuspense={false} onError={onError}>
         {children}
       </SQLiteProvider>
     </View>
