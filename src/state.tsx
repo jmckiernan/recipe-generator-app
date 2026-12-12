@@ -1,8 +1,10 @@
 // App-wide data: loads from SQLite once, exposes a refresh() after writes,
 // keeps the nightly nudges in sync with the inventory, and (when signed in to a
 // household) syncs shared food, list, and recipes with the other members.
+// Also keeps the phone's copy of the shared recipe bank up to date.
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { AppState } from 'react-native';
 import { useSQLiteContext, type SQLiteDatabase } from 'expo-sqlite';
 import type { InventoryItem, Profile, Rating, Recipe, ShoppingItem } from './domain/types';
 import * as repo from './db/repo';
@@ -12,6 +14,8 @@ import { makeVariant, parseVariantId } from './domain/variants';
 import type { Macros } from './domain/nutrition';
 import { useHouseholdSync, type HouseholdSync } from './sync/useHouseholdSync';
 import { effectiveAllergies } from './domain/household';
+import { bankCheckDue, combineRecipes, listBankRecipes, pullBank, supabaseBankRemote } from './sync/bank';
+import { getSupabase } from './sync/supabase';
 
 interface AppData {
   ready: boolean;
@@ -25,7 +29,7 @@ interface AppData {
   household: HouseholdSync;
   ratings: Rating[];
   savedRecipes: Recipe[];
-  /** Built-in + saved AI recipes. */
+  /** Saved + recipe bank + built-in recipes (main recipes only, no bank versions). */
   allRecipes: Recipe[];
   recentCooks: string[];
   stats: { used: number; tossed: number };
@@ -50,6 +54,9 @@ interface Loaded {
   profile: Profile;
   ratings: Rating[];
   savedRecipes: Recipe[];
+  bankRecipes: Recipe[];
+  /** Ready-made quick / high-protein versions of bank recipes, by id. */
+  bankVariants: Map<string, Recipe>;
   recentCooks: string[];
   stats: { used: number; tossed: number };
   shopping: ShoppingItem[];
@@ -58,18 +65,31 @@ interface Loaded {
 }
 
 async function loadAll(db: SQLiteDatabase): Promise<Loaded> {
-  const [items, profile, ratings, savedRecipes, recentCooks, stats, shopping, usedCounts, today] = await Promise.all([
+  const [items, profile, ratings, savedRecipes, bank, recentCooks, stats, shopping, usedCounts, today] = await Promise.all([
     repo.listItems(db),
     repo.getProfile(db),
     repo.listRatings(db),
     repo.listSavedRecipes(db),
+    listBankRecipes(db),
     repo.recentCooks(db),
     repo.wasteStats(db),
     repo.listShopping(db),
     repo.usedCounts(db),
     repo.todayTotals(db),
   ]);
-  return { items, profile, ratings, savedRecipes, recentCooks, stats, shopping, usedCounts, today };
+  return {
+    items,
+    profile,
+    ratings,
+    savedRecipes,
+    bankRecipes: bank.recipes,
+    bankVariants: bank.variants,
+    recentCooks,
+    stats,
+    shopping,
+    usedCounts,
+    today,
+  };
 }
 
 export function AppDataProvider({ children }: { children: React.ReactNode }) {
@@ -100,19 +120,46 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
     };
   }, [db, apply]);
 
+  // Recipe bank: download new and changed recipes at start and when the app comes
+  // back to the front, at most every few hours. Offline or not set up: try next time.
+  useEffect(() => {
+    const sb = getSupabase();
+    if (!sb) return;
+    let running = false;
+    const check = async () => {
+      if (running) return;
+      running = true;
+      try {
+        if (!(await bankCheckDue(db))) return;
+        if ((await pullBank(db, supabaseBankRemote(sb))) > 0) await reload();
+      } catch {
+        // Network trouble; the next check retries.
+      } finally {
+        running = false;
+      }
+    };
+    check();
+    const sub = AppState.addEventListener('change', (s) => {
+      if (s === 'active') check();
+    });
+    return () => sub.remove();
+  }, [db, reload]);
+
   const value = useMemo<AppData>(() => {
     const d = loaded ?? {
       items: [],
       profile: repo.DEFAULT_PROFILE,
       ratings: [],
       savedRecipes: [],
+      bankRecipes: [],
+      bankVariants: new Map<string, Recipe>(),
       recentCooks: [],
       stats: { used: 0, tossed: 0 },
       shopping: [],
       usedCounts: new Map<string, number>(),
       today: { kcal: 0, protein: 0, carbs: 0, fat: 0, meals: 0 },
     };
-    const allRecipes = [...d.savedRecipes, ...BUILTIN_RECIPES];
+    const allRecipes = combineRecipes(d.savedRecipes, d.bankRecipes, BUILTIN_RECIPES);
     const planningProfile: Profile = household.household
       ? {
           ...d.profile,
@@ -127,7 +174,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
       allRecipes,
       refresh,
       findRecipe: (id) => {
-        const direct = allRecipes.find((r) => r.id === id) ?? pending.get(id);
+        const direct = allRecipes.find((r) => r.id === id) ?? d.bankVariants.get(id) ?? pending.get(id);
         if (direct) return direct;
         const { baseId, style } = parseVariantId(id);
         const base = allRecipes.find((r) => r.id === baseId) ?? pending.get(baseId);
