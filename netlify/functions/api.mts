@@ -13,13 +13,18 @@
 //   SUPABASE_ANON_KEY  the project's publishable / anon key
 //   ALLOWED_EMAILS     optional: comma-separated emails allowed to use AI
 //   YOUTUBE_API_KEY    optional: YouTube Data API v3 key, for recipe-video search (mark it secret)
+//   SUPABASE_SECRET_KEY  optional: the project's secret key (sb_secret_…, or the legacy
+//                      service_role key). Turns on per-user daily limits and the shared
+//                      YouTube cache (run supabase/migrations/0004_usage_limits.sql first).
+//                      Server only: mark it secret, never put it in an EXPO_PUBLIC_ variable.
 
 import type { Config, Context } from '@netlify/functions';
 import { BODY_LIMIT, handleApi, ROUTES, type Route } from '../../server/core.js';
+import { type ApiContext, supabaseServer } from '../../server/limits.js';
 
 const json = (status: number, body: unknown) => Response.json(body, { status });
 
-async function signedInEmail(req: Request): Promise<string | null> {
+async function signedInUser(req: Request): Promise<{ id: string; email: string } | null> {
   const token = req.headers.get('authorization')?.replace(/^Bearer\s+/i, '');
   const url = Netlify.env.get('SUPABASE_URL');
   const key = Netlify.env.get('SUPABASE_ANON_KEY');
@@ -30,20 +35,29 @@ async function signedInEmail(req: Request): Promise<string | null> {
   });
   if (!res.ok) return null;
   const user = (await res.json()) as { email?: string; id?: string };
-  return user.id ? (user.email ?? '').toLowerCase() : null;
+  return user.id ? { id: user.id, email: (user.email ?? '').toLowerCase() } : null;
+}
+
+/** Daily limits and the shared cache, when the secret key is set. */
+function apiContext(userId: string): ApiContext {
+  const url = Netlify.env.get('SUPABASE_URL');
+  const key = Netlify.env.get('SUPABASE_SECRET_KEY') ?? Netlify.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  if (!url || !key) return {};
+  const sb = supabaseServer(url, key);
+  return { cache: sb.cache, meter: sb.meterFor(userId) };
 }
 
 export default async (req: Request, context: Context) => {
   const route = context.params.route as Route;
   if (!ROUTES.includes(route)) return json(404, { error: 'Not found' });
 
-  const email = await signedInEmail(req);
-  if (email === null) return json(401, { error: 'Sign in (Taste → Household) to use AI features.' });
+  const user = await signedInUser(req);
+  if (user === null) return json(401, { error: 'Sign in (Taste → Household) to use AI features.' });
   const allowed = (Netlify.env.get('ALLOWED_EMAILS') ?? '')
     .split(',')
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean);
-  if (allowed.length && !allowed.includes(email)) return json(403, { error: 'AI features are not enabled for this account.' });
+  if (allowed.length && !allowed.includes(user.email)) return json(403, { error: 'AI features are not enabled for this account.' });
 
   const text = await req.text();
   if (text.length > BODY_LIMIT[route]) return json(413, { error: 'Request too large' });
@@ -58,7 +72,7 @@ export default async (req: Request, context: Context) => {
   // then the JSON. Leading spaces are still valid JSON. Errors go in the body,
   // since the status line is sent before the answer is ready.
   const enc = new TextEncoder();
-  const work = handleApi(route, body);
+  const work = handleApi(route, body, apiContext(user.id));
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
       controller.enqueue(enc.encode(' '));

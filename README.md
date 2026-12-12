@@ -145,8 +145,53 @@ YouTube needs a free **YouTube Data API v3** key on the server (`YOUTUBE_API_KEY
 Cloud Console, open **APIs & Services**, enable "YouTube Data API v3", and create an API key
 under **Credentials**. Restrict the key to that API. The default quota is 10,000 units a day.
 A search costs 100 units, so that's about 100 searches. Your creators' latest videos and
-reading a video's description cost 1 unit each. Results are cached for 30 minutes. Without the
-key, the app still offers a "Search YouTube ↗" link, and Instagram import still works.
+reading a video's description cost 1 unit each. Without the key, the app still offers a
+"Search YouTube ↗" link, and Instagram import still works.
+
+### Daily limits and the shared cache
+
+So a few people can't use up the YouTube quota (or your Claude credit) for everyone, the
+hosted app gives each signed-in person a daily allowance, reset at midnight UTC:
+
+| Plan | YouTube searches | AI requests |
+|---|---|---|
+| free (everyone) | 5 | 20 |
+| paid | 50 | 200 |
+
+- A **YouTube search** is one search of all of YouTube, or one per creator when searching
+  "My creators". Creators' latest videos, a video's description, and pasted links aren't
+  counted. Recipe videos shows "N of M YouTube searches left today".
+- An **AI request** is any call to Claude: recipe ideas, receipt reading, web recipe search,
+  typed or spoken items, and reading a recipe from a video description.
+- A failed call is given back.
+- YouTube answers are saved in Supabase and shared, so a search anyone already made today
+  is free: searches and video details for 24 hours, channels for 7 days, latest uploads for
+  30 minutes.
+
+To turn this on:
+
+1. Run `supabase/migrations/0004_usage_limits.sql` in the Supabase SQL Editor.
+2. In Supabase, open **Project Settings → API Keys** and create (or copy) a **secret key**
+   (`sb_secret_…`). In Netlify, add it as `SUPABASE_SECRET_KEY`, marked secret, Functions
+   scope only. This key can read and write everything, so it must never go in the app or in
+   an `EXPO_PUBLIC_` variable. The legacy `service_role` key also works.
+3. Redeploy.
+
+Without the key, nothing is limited and answers are cached in memory only. If Supabase
+can't be reached, requests are allowed rather than blocked (and the error is logged).
+
+Change a limit, or make someone paid, in the SQL Editor (payments aren't built yet):
+
+```sql
+update public.plan_limits set daily_limit = 10 where plan = 'free' and kind = 'youtube_search';
+
+insert into public.user_plans (user_id, plan)
+  select id, 'paid' from auth.users where email = 'someone@example.com'
+on conflict (user_id) do update set plan = 'paid', paid_until = null;
+```
+
+`paid_until`, if set, is when a paid plan lapses back to free. The local server
+(`npm start`) has no limits.
 
 ## Web app (new)
 
@@ -184,6 +229,7 @@ Environment variables**:
 | `ANTHROPIC_API_KEY` | your Claude API key | **Secret**, Functions scope only |
 | `ALLOWED_EMAILS` | optional, comma-separated | Only these accounts can use AI |
 | `YOUTUBE_API_KEY` | YouTube Data API v3 key | **Secret**, Functions scope only. Turns on recipe-video search |
+| `SUPABASE_SECRET_KEY` | Supabase secret key (`sb_secret_…`) | **Secret**, Functions scope only. Turns on daily limits and the shared cache (see above) |
 
 To test the production build locally: `npx expo export --platform web`, then serve `dist/`.
 
@@ -225,7 +271,7 @@ src/notifications.ts Nightly "use it up" reminders
 src/sync/            Household sync: Supabase client, sign-in, sync engine, realtime
 supabase/            Database tables + security rules (migrations/) and their tests (tests/)
 server/              Tiny Node server that calls the Claude API (/recipes, /receipt, /find-recipes)
-                     and YouTube / Instagram (server/social.ts)
+                     and YouTube / Instagram (server/social.ts); daily limits and cache (server/limits.ts)
 ```
 
 ## Checks
@@ -240,7 +286,7 @@ The security rules have their own test. It runs against a local Postgres, with a
 for Supabase's auth:
 
 ```bash
-cd supabase/tests && createdb fc_test && psql -v ON_ERROR_STOP=1 -d fc_test -f auth_stub.sql -f ../migrations/0001_household.sql -f rls_test.sql
+cd supabase/tests && createdb fc_test && psql -v ON_ERROR_STOP=1 -d fc_test -f auth_stub.sql -f ../migrations/0001_household.sql -f rls_test.sql -f ../migrations/0004_usage_limits.sql -f quota_test.sql
 ```
 
 ## Shipping to the App Store

@@ -13,6 +13,9 @@ import {
   withVideo,
 } from '../src/domain/social';
 import { instagramPost, parseInstagramHtml, youtubeChannels, youtubeSearch, youtubeVideo } from '../server/social';
+import { createHash } from 'node:crypto';
+import { handleApi } from '../server/core';
+import { memoryCache, type Meter, type Quota, type QuotaKind, supabaseHeaders, supabaseServer } from '../server/limits';
 import type { Recipe } from '../src/domain/types';
 
 describe('social links', () => {
@@ -236,7 +239,7 @@ describe('server: YouTube', () => {
   it('searches all of YouTube for recipes', async () => {
     const calls: Call[] = [];
     const f = fakeFetch({ '/search?': { items: [{ id: { videoId: 'aaaaaaaaaaa' }, snippet: snippet('Mac &amp; Cheese') }] } }, calls);
-    const r = await youtubeSearch({ query: 'mac and cheese one-pot' }, f);
+    const r = await youtubeSearch({ query: 'mac and cheese one-pot' }, { fetch: f, cache: memoryCache() });
     expect(r.videos).toEqual([expect.objectContaining({ id: 'aaaaaaaaaaa', title: 'Mac & Cheese', channelTitle: 'Cook' })]);
     expect(calls[0].url).toContain('q=mac+and+cheese+one-pot+recipe');
     expect(calls[0].url).toContain('type=video');
@@ -256,7 +259,7 @@ describe('server: YouTube', () => {
       },
       calls,
     );
-    const r = await youtubeSearch({ channelIds: ['UCaaaaaaaaaaaaaaaaaaaaaa', 'UCbbbbbbbbbbbbbbbbbbbbbb'] }, f);
+    const r = await youtubeSearch({ channelIds: ['UCaaaaaaaaaaaaaaaaaaaaaa', 'UCbbbbbbbbbbbbbbbbbbbbbb'] }, { fetch: f, cache: memoryCache() });
     expect(r.videos.map((v) => v.title)).toEqual(['New', 'Old']);
     expect(calls.every((c) => c.url.includes('/playlistItems?'))).toBe(true);
   });
@@ -267,7 +270,7 @@ describe('server: YouTube', () => {
       { '/channels?': { items: [{ id: 'UCcccccccccccccccccccccc', snippet: { title: 'Joshua', customUrl: '@joshua', thumbnails: {} } }] } },
       calls,
     );
-    const r = await youtubeChannels({ handle: 'joshua' }, f);
+    const r = await youtubeChannels({ handle: 'joshua' }, { fetch: f, cache: memoryCache() });
     expect(r.channels).toEqual([{ id: 'UCcccccccccccccccccccccc', title: 'Joshua', handle: 'joshua', thumbnail: undefined }]);
     expect(decodeURIComponent(calls[0].url)).toContain('forHandle=@joshua');
   });
@@ -278,20 +281,195 @@ describe('server: YouTube', () => {
         items: [{ id: 'ddddddddddd', snippet: { ...snippet('Tacos'), description: 'INGREDIENTS\n1 lb beef' }, contentDetails: { duration: 'PT12M40S' } }],
       },
     });
-    const v = await youtubeVideo({ videoId: 'ddddddddddd' }, f);
+    const v = await youtubeVideo({ videoId: 'ddddddddddd' }, { fetch: f, cache: memoryCache() });
     expect(v.description).toBe('INGREDIENTS\n1 lb beef');
     expect(v.minutes).toBe(13);
   });
 
   it('explains a used-up quota', async () => {
     const f = fakeFetch({ '/search?': { error: { errors: [{ reason: 'quotaExceeded' }] } } }, [], 403);
-    await expect(youtubeSearch({ query: 'soup quota' }, f)).rejects.toMatchObject({ status: 429 });
+    await expect(youtubeSearch({ query: 'soup quota' }, { fetch: f, cache: memoryCache() })).rejects.toMatchObject({ status: 429 });
   });
 
   it('says when the key is missing', async () => {
     delete process.env.YOUTUBE_API_KEY;
-    await expect(youtubeVideo({ videoId: 'eeeeeeeeeee' }, fakeFetch({}))).rejects.toMatchObject({ status: 503 });
+    await expect(youtubeVideo({ videoId: 'eeeeeeeeeee' }, { fetch: fakeFetch({}), cache: memoryCache() })).rejects.toMatchObject({ status: 503 });
     process.env.YOUTUBE_API_KEY = 'test-key';
+  });
+});
+
+// ---------- Daily limits and the shared cache ----------
+
+function fakeMeter(limit: number) {
+  const used: Partial<Record<QuotaKind, number>> = {};
+  const log: string[] = [];
+  const q = (kind: QuotaKind, allowed: boolean): Quota => ({ allowed, plan: 'free', kind, used: used[kind] ?? 0, limit });
+  const meter: Meter = {
+    async take(kind, n = 1) {
+      const u = used[kind] ?? 0;
+      if (u + n > limit) {
+        log.push(`refused ${kind} ${n}`);
+        return q(kind, false);
+      }
+      used[kind] = u + n;
+      log.push(`take ${kind} ${n}`);
+      return q(kind, true);
+    },
+    async refund(kind, n = 1) {
+      used[kind] = Math.max(0, (used[kind] ?? 0) - n);
+      log.push(`refund ${kind} ${n}`);
+    },
+    async peek(kind) {
+      return q(kind, true);
+    },
+  };
+  return { meter, log, used };
+}
+
+describe('server: daily limits and cache', () => {
+  const OLD = process.env.YOUTUBE_API_KEY;
+  beforeAll(() => {
+    process.env.YOUTUBE_API_KEY = 'test-key';
+  });
+  afterAll(() => {
+    process.env.YOUTUBE_API_KEY = OLD;
+  });
+  const hit = { items: [{ id: { videoId: 'aaaaaaaaaaa' }, snippet: { title: 'Soup', channelId: 'UCaaaaaaaaaaaaaaaaaaaaaa', channelTitle: 'A' } }] };
+  const creators = ['UCaaaaaaaaaaaaaaaaaaaaaa', 'UCbbbbbbbbbbbbbbbbbbbbbb', 'UCcccccccccccccccccccccc'];
+
+  it('counts a search once; the same search again comes from the shared cache for free', async () => {
+    const calls: Call[] = [];
+    const cache = memoryCache();
+    const { meter, log } = fakeMeter(5);
+    const ctx = { fetch: fakeFetch({ '/search?': hit }, calls), cache, meter };
+    const a = await youtubeSearch({ query: 'lentil soup' }, ctx);
+    expect(a.quota).toMatchObject({ used: 1, limit: 5 });
+    // Someone else, same search: no YouTube call, nothing taken.
+    const other = fakeMeter(5);
+    const b = await youtubeSearch({ query: 'lentil soup' }, { ...ctx, meter: other.meter });
+    expect(b.videos).toEqual(a.videos);
+    expect(calls).toHaveLength(1);
+    expect(log).toEqual(['take youtube_search 1']);
+    expect(other.log).toEqual([]);
+    expect(b.quota).toMatchObject({ used: 0 });
+  });
+
+  it('takes one search per creator, all or nothing', async () => {
+    const calls: Call[] = [];
+    const { meter, used } = fakeMeter(5);
+    used.youtube_search = 3;
+    const ctx = { fetch: fakeFetch({ '/search?': hit }, calls), cache: memoryCache(), meter };
+    await expect(youtubeSearch({ query: 'stew', channelIds: creators }, ctx)).rejects.toMatchObject({
+      status: 429,
+      message: expect.stringContaining('needs 3 YouTube searches (one per creator) and you have 2 left'),
+    });
+    expect(calls).toHaveLength(0);
+    expect(used.youtube_search).toBe(3);
+    const r = await youtubeSearch({ query: 'stew', channelIds: creators.slice(0, 2) }, ctx);
+    expect(r.quota).toMatchObject({ used: 5 });
+    await expect(youtubeSearch({ query: 'chili' }, ctx)).rejects.toMatchObject({
+      status: 429,
+      message: expect.stringContaining("You've used your 5 free YouTube searches for today"),
+    });
+  });
+
+  it("doesn't count creators' latest videos", async () => {
+    const { meter, log } = fakeMeter(5);
+    const f = fakeFetch({ playlistItems: { items: [] } });
+    const r = await youtubeSearch({ channelIds: creators }, { fetch: f, cache: memoryCache(), meter });
+    expect(log).toEqual([]);
+    expect(r.quota).toMatchObject({ used: 0, limit: 5 });
+  });
+
+  it('gives the search back when YouTube fails', async () => {
+    const { meter, log, used } = fakeMeter(5);
+    const f = fakeFetch({ '/search?': { error: { errors: [{ reason: 'quotaExceeded' }] } } }, [], 403);
+    await expect(youtubeSearch({ query: 'pho' }, { fetch: f, cache: memoryCache(), meter })).rejects.toMatchObject({ status: 429 });
+    expect(log).toEqual(['take youtube_search 1', 'refund youtube_search 1']);
+    expect(used.youtube_search).toBe(0);
+  });
+
+  it('counts AI requests, refuses over the limit, and refunds failures', async () => {
+    const OLD_AI = process.env.ANTHROPIC_API_KEY;
+    delete process.env.ANTHROPIC_API_KEY; // so the AI call fails without reaching Claude
+    try {
+      const { meter, log, used } = fakeMeter(2);
+      const body = { text: 'Ingredients: 2 eggs, 1 cup flour. Whisk and fry.', platform: 'youtube' };
+      const failed = await handleApi('read-recipe-text', body, { meter });
+      expect(failed.status).toBe(503);
+      expect(log).toEqual(['take ai 1', 'refund ai 1']);
+      used.ai = 2;
+      const over = await handleApi('read-recipe-text', body, { meter });
+      expect(over.status).toBe(429);
+      expect((over.body as { error: string }).error).toContain('2 free AI requests');
+      // Reading a web page isn't AI: not counted.
+      log.length = 0;
+      await handleApi('fetch-recipe', { url: 'not a link' }, { meter });
+      expect(log).toEqual([]);
+    } finally {
+      process.env.ANTHROPIC_API_KEY = OLD_AI;
+    }
+  });
+});
+
+describe('server: Supabase limits and cache', () => {
+  it('sends new secret keys only as apikey, legacy keys as a Bearer token too', () => {
+    expect(supabaseHeaders('sb_secret_abc')).toEqual({ apikey: 'sb_secret_abc', 'content-type': 'application/json' });
+    expect(supabaseHeaders('eyJhbGc.x.y')).toMatchObject({ apikey: 'eyJhbGc.x.y', authorization: 'Bearer eyJhbGc.x.y' });
+  });
+
+  type Req = { url: string; method: string; body?: string; headers: Record<string, string> };
+  function fakeSupabase(answer: (r: Req) => Response) {
+    const reqs: Req[] = [];
+    const f = (async (input: string | URL | Request, init?: RequestInit) => {
+      const r = { url: String(input), method: init?.method ?? 'GET', body: init?.body as string, headers: init?.headers as Record<string, string> };
+      reqs.push(r);
+      return answer(r);
+    }) as typeof fetch;
+    return { f, reqs };
+  }
+
+  it('takes quota through the use_quota function', async () => {
+    const { f, reqs } = fakeSupabase(() => Response.json({ allowed: true, plan: 'free', kind: 'youtube_search', used: 2, limit: 5 }));
+    const q = await supabaseServer('https://x.supabase.co/', 'sb_secret_abc', f).meterFor('user-1').take('youtube_search', 2);
+    expect(q).toMatchObject({ allowed: true, used: 2 });
+    expect(reqs[0].url).toBe('https://x.supabase.co/rest/v1/rpc/use_quota');
+    expect(JSON.parse(reqs[0].body!)).toEqual({ p_user: 'user-1', p_kind: 'youtube_search', p_amount: 2 });
+    expect(reqs[0].headers.authorization).toBeUndefined();
+  });
+
+  it('lets requests through if the limits table is missing (migration not run)', async () => {
+    const err = jest.spyOn(console, 'error').mockImplementation(() => {});
+    const { f } = fakeSupabase(() => new Response('{"message":"not found"}', { status: 404 }));
+    const q = await supabaseServer('https://x.supabase.co', 'sb_secret_abc', f).meterFor('user-1').take('ai');
+    expect(q.allowed).toBe(true);
+    err.mockRestore();
+  });
+
+  it('shares cached answers through api_cache, keyed by a hash', async () => {
+    const stored: Record<string, unknown> = {};
+    const { f, reqs } = fakeSupabase((r) => {
+      if (r.method === 'POST') {
+        const row = JSON.parse(r.body!);
+        stored[row.key] = row.value;
+        return new Response(null, { status: 201 });
+      }
+      const key = r.url.match(/key=eq\.([0-9a-f]+)/)?.[1] ?? '';
+      return Response.json(key in stored ? [{ value: stored[key], expires_at: new Date(Date.now() + 60_000).toISOString() }] : []);
+    });
+    const a = supabaseServer('https://x.supabase.co', 'sb_secret_abc', f).cache;
+    const k = `yt:search?q=test-${Math.random()}`;
+    expect(await a.get(k)).toBeUndefined();
+    await a.put(k, { items: [1] }, 60_000);
+    const post = reqs.find((r) => r.method === 'POST')!;
+    expect(post.url).toContain('/rest/v1/api_cache?on_conflict=key');
+    expect(post.headers.prefer).toContain('merge-duplicates');
+    expect(JSON.parse(post.body!).key).toMatch(/^[0-9a-f]{64}$/);
+    expect(Object.values(stored)).toEqual([{ items: [1] }]);
+    // An answer another function instance saved is read back from Supabase.
+    const k2 = `yt:videos?id=${Math.random()}`;
+    stored[createHash('sha256').update(k2).digest('hex')] = { from: 'supabase' };
+    expect(await a.get(k2)).toEqual({ from: 'supabase' });
   });
 });
 

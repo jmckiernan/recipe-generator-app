@@ -266,9 +266,22 @@ export interface ChannelSummary {
   thumbnail?: string;
 }
 
-/** Search YouTube for recipe videos, optionally only on chosen channels. No query + channels = their latest videos. */
-export async function searchYoutube(args: { query: string; channelIds?: string[] }): Promise<VideoSummary[]> {
-  return (await post<{ videos: VideoSummary[] }>('/youtube-search', args)).videos;
+/** Today's use of a daily limit, when the server keeps count. */
+export interface Quota {
+  plan: 'free' | 'paid';
+  used: number;
+  limit: number;
+}
+
+/**
+ * Search YouTube for recipe videos, optionally only on chosen channels (one
+ * search each). No query + channels = their latest videos, which isn't counted.
+ */
+export async function searchYoutube(args: {
+  query: string;
+  channelIds?: string[];
+}): Promise<{ videos: VideoSummary[]; quota?: Quota }> {
+  return post<{ videos: VideoSummary[]; quota?: Quota }>('/youtube-search', args);
 }
 
 /** Find YouTube channels by @handle, channel id, or name. */

@@ -8,7 +8,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useAppData } from '../state';
 import { expiringItems, isStaple } from '../domain/matcher';
 import { instagramProfileUrl, instagramTagUrl, youtubeChannelUrl, youtubeSearchUrl, youtubeWatchUrl } from '../domain/social';
-import { aiConfigured, searchYoutube, type VideoSummary } from '../ai/client';
+import { aiConfigured, type Quota, searchYoutube, type VideoSummary } from '../ai/client';
 import { Button, C, Card, Chip, H2, Input, Muted, Row } from '../components/ui';
 import { Grid, Page, Segmented, useMainColumns } from '../components/layout';
 import { ImportByLink, ImportPreview, useRecipeImport } from '../components/ImportByLink';
@@ -42,6 +42,7 @@ export default function VideosScreen() {
   const [heading, setHeading] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
+  const [quota, setQuota] = useState<Quota>();
   /** The result being imported, so its preview shows right under it. */
   const [importing, setImporting] = useState<string>();
   const [editCreators, setEditCreators] = useState(false);
@@ -54,7 +55,9 @@ export default function VideosScreen() {
     setError(undefined);
     setImporting(undefined);
     try {
-      setVideos(await searchYoutube({ query: q.trim(), channelIds }));
+      const r = await searchYoutube({ query: q.trim(), channelIds });
+      setVideos(r.videos);
+      if (r.quota) setQuota(r.quota);
       setHeading(q.trim() ? `“${q.trim()}”${s === 'mine' ? ' from your creators' : ' on YouTube'}` : 'Latest from your creators');
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -68,9 +71,10 @@ export default function VideosScreen() {
     if (!server || !channelKey) return;
     let alive = true;
     searchYoutube({ query: '', channelIds: channelKey.split(',') })
-      .then((v) => {
+      .then((r) => {
         if (!alive) return;
-        setVideos(v);
+        setVideos(r.videos);
+        if (r.quota) setQuota(r.quota);
         setHeading('Latest from your creators');
       })
       .catch((e: unknown) => alive && setError(e instanceof Error ? e.message : String(e)));
@@ -172,6 +176,12 @@ export default function VideosScreen() {
             {server ? 'Or open this search in YouTube ↗' : 'Search YouTube ↗'}
           </Text>
         </Pressable>
+        {server && quota && quota.limit > 0 && !error && (
+          <Muted>
+            {searchesLeft(quota)}
+            {scope === 'mine' && youtubeCreators.length > 1 ? ` Searching your creators uses one per creator.` : ''}
+          </Muted>
+        )}
         {(busy || loadingLatest) && <ActivityIndicator color={C.primary} />}
         {error && <Text style={{ color: C.danger }}>{error}</Text>}
       </Card>
@@ -215,6 +225,12 @@ export default function VideosScreen() {
       ) : null}
     </Page>
   );
+}
+
+function searchesLeft(q: Quota): string {
+  const left = Math.max(0, q.limit - q.used);
+  if (left === 0) return 'No YouTube searches left today; they reset at midnight UTC.';
+  return `${left} of ${q.limit} YouTube searches left today.`;
 }
 
 function VideoCard({

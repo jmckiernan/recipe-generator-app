@@ -9,6 +9,7 @@
 import { z } from 'zod';
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import type Anthropic from '@anthropic-ai/sdk';
+import { type ApiContext, processCache, type Quota, requireQuota } from './limits.js';
 
 export class SocialError extends Error {
   constructor(
@@ -52,19 +53,26 @@ function unescape(s: string): string {
     .replace(/&gt;/g, '>');
 }
 
-// Small cache so repeat searches don't spend quota (best effort: functions are short-lived).
-const cache = new Map<string, { at: number; value: unknown }>();
-const CACHE_MS = 30 * 60_000;
+/** How long to keep each kind of answer. Searches are the costly ones (100 units). */
+const TTL: Record<string, number> = {
+  search: 24 * 3_600_000,
+  videos: 24 * 3_600_000,
+  channels: 7 * 24 * 3_600_000,
+  playlistItems: 30 * 60_000,
+};
 
-async function yt<T>(path: string, params: Record<string, string>, fetcher: typeof fetch = fetch): Promise<T> {
-  const key = process.env.YOUTUBE_API_KEY;
-  if (!key) throw new SocialError(503, 'YouTube search is not set up on the server yet (YOUTUBE_API_KEY is missing).');
-  const qs = new URLSearchParams({ ...params, key }).toString();
-  const cacheKey = `${path}?${new URLSearchParams(params).toString()}`;
-  const hit = cache.get(cacheKey);
-  if (hit && Date.now() - hit.at < CACHE_MS) return hit.value as T;
+interface YtCall {
+  path: string;
+  params: Record<string, string>;
+}
 
-  const res = await fetcher(`${YT}/${path}?${qs}`, { signal: AbortSignal.timeout(12_000) });
+/** Costs 100 units, so it counts against the person's daily searches. */
+const isSearch = (c: YtCall) => c.path === 'search';
+const cacheKey = (c: YtCall) => `yt:${c.path}?${new URLSearchParams(c.params).toString()}`;
+
+async function ytFetch<T>(c: YtCall, key: string, fetcher: typeof fetch): Promise<T> {
+  const qs = new URLSearchParams({ ...c.params, key }).toString();
+  const res = await fetcher(`${YT}/${c.path}?${qs}`, { signal: AbortSignal.timeout(12_000) });
   const body = (await res.json().catch(() => ({}))) as T & { error?: { errors?: { reason?: string }[]; message?: string } };
   if (!res.ok) {
     const reason = body.error?.errors?.[0]?.reason ?? '';
@@ -75,9 +83,52 @@ async function yt<T>(path: string, params: Record<string, string>, fetcher: type
     if (res.status === 404 || /notFound/i.test(reason)) throw new SocialError(404, 'YouTube could not find that.');
     throw new SocialError(502, `YouTube error ${res.status}`);
   }
-  if (cache.size > 500) cache.clear();
-  cache.set(cacheKey, { at: Date.now(), value: body });
   return body;
+}
+
+/**
+ * Make several YouTube calls, answering from the shared cache where possible.
+ * Searches that miss the cache are taken from the person's daily allowance up
+ * front (all or nothing), and given back if YouTube fails.
+ * Returns each answer, or the error for that call.
+ */
+async function ytMany<T>(calls: YtCall[], ctx: ApiContext): Promise<{ results: (T | SocialError)[]; quota?: Quota }> {
+  const key = process.env.YOUTUBE_API_KEY;
+  if (!key) throw new SocialError(503, 'YouTube search is not set up on the server yet (YOUTUBE_API_KEY is missing).');
+  const cache = ctx.cache ?? processCache;
+  const fetcher = ctx.fetch ?? fetch;
+
+  const cached = await Promise.all(calls.map((c) => cache.get(cacheKey(c))));
+  const searches = calls.filter((c, i) => cached[i] === undefined && isSearch(c)).length;
+  let quota: Quota | undefined;
+  if (searches && ctx.meter) quota = requireQuota(await ctx.meter.take('youtube_search', searches), searches);
+
+  let failedSearches = 0;
+  const results = await Promise.all(
+    calls.map(async (c, i): Promise<T | SocialError> => {
+      if (cached[i] !== undefined) return cached[i] as T;
+      try {
+        const body = await ytFetch<T>(c, key, fetcher);
+        await cache.put(cacheKey(c), body, TTL[c.path] ?? 30 * 60_000);
+        return body;
+      } catch (e) {
+        if (isSearch(c)) failedSearches++;
+        return e instanceof SocialError ? e : new SocialError(502, 'Could not reach YouTube.');
+      }
+    }),
+  );
+  if (failedSearches && ctx.meter && quota) {
+    await ctx.meter.refund('youtube_search', failedSearches);
+    quota = { ...quota, used: Math.max(0, quota.used - failedSearches) };
+  }
+  return { results, quota };
+}
+
+async function yt<T>(path: string, params: Record<string, string>, ctx: ApiContext): Promise<T> {
+  const { results } = await ytMany<T>([{ path, params }], ctx);
+  const r = results[0];
+  if (r instanceof SocialError) throw r;
+  return r;
 }
 
 const ChannelIdRe = /^UC[A-Za-z0-9_-]{22}$/;
@@ -106,10 +157,13 @@ function toVideo(id: string | undefined, s: SearchItem['snippet']): VideoSummary
   };
 }
 
-async function searchVideos(q: string, channelId: string | undefined, max: number, fetcher?: typeof fetch): Promise<VideoSummary[]> {
-  const r = await yt<{ items?: SearchItem[] }>(
-    'search',
-    {
+type SearchList = { items?: SearchItem[] };
+type PlaylistList = { items?: { snippet?: SearchItem['snippet'] & { resourceId?: { videoId?: string } } }[] };
+
+function searchCall(q: string, channelId: string | undefined, max: number): YtCall {
+  return {
+    path: 'search',
+    params: {
       part: 'snippet',
       type: 'video',
       q,
@@ -117,22 +171,21 @@ async function searchVideos(q: string, channelId: string | undefined, max: numbe
       safeSearch: 'moderate',
       ...(channelId ? { channelId } : { videoCategoryId: '26' }), // 26 = Howto & Style, where most cooking lives
     },
-    fetcher,
-  );
-  return (r.items ?? []).map((i) => toVideo(i.id?.videoId, i.snippet)).filter((v): v is VideoSummary => v !== null);
+  };
 }
 
 /** A channel's newest uploads, from its uploads playlist (UC… → UU…). Costs 1 unit. */
-async function latestUploads(channelId: string, max: number, fetcher?: typeof fetch): Promise<VideoSummary[]> {
-  const r = await yt<{ items?: { snippet?: SearchItem['snippet'] & { resourceId?: { videoId?: string } } }[] }>(
-    'playlistItems',
-    { part: 'snippet', playlistId: `UU${channelId.slice(2)}`, maxResults: String(max) },
-    fetcher,
-  );
-  return (r.items ?? [])
+function uploadsCall(channelId: string, max: number): YtCall {
+  return { path: 'playlistItems', params: { part: 'snippet', playlistId: `UU${channelId.slice(2)}`, maxResults: String(max) } };
+}
+
+const searchVideos = (r: SearchList) =>
+  (r.items ?? []).map((i) => toVideo(i.id?.videoId, i.snippet)).filter((v): v is VideoSummary => v !== null);
+
+const playlistVideos = (r: PlaylistList) =>
+  (r.items ?? [])
     .map((i) => toVideo(i.snippet?.resourceId?.videoId, i.snippet))
     .filter((v): v is VideoSummary => v !== null && v.title !== 'Private video' && v.title !== 'Deleted video');
-}
 
 /** Interleave lists (a, b, c, a, b, c…) so one creator doesn't fill the page. */
 function interleave<T>(lists: T[][]): T[] {
@@ -141,23 +194,36 @@ function interleave<T>(lists: T[][]): T[] {
   return out;
 }
 
-export async function youtubeSearch(raw: unknown, fetcher?: typeof fetch): Promise<{ videos: VideoSummary[] }> {
+export interface YoutubeSearchResult {
+  videos: VideoSummary[];
+  /** The person's searches today, when the server keeps count. */
+  quota?: Quota;
+}
+
+/**
+ * Search all of YouTube, search within favorite creators (one search each), or,
+ * with no words, list the creators' latest uploads (cheap, not counted).
+ */
+export async function youtubeSearch(raw: unknown, ctx: ApiContext = {}): Promise<YoutubeSearchResult> {
   const p = YoutubeSearchSchema.safeParse(raw);
   if (!p.success) throw new SocialError(400, p.error.message);
   const { query, channelIds } = p.data;
   const q = query.trim();
-  if (channelIds?.length) {
-    const lists = await Promise.all(
-      channelIds.map((c) => (q ? searchVideos(q, c, 4, fetcher) : latestUploads(c, 6, fetcher)).catch((e) => {
-        if (e instanceof SocialError && e.status === 404) return []; // a channel was deleted or renamed
-        throw e;
-      })),
-    );
-    const all = interleave(lists);
-    return { videos: q ? all : all.sort((a, b) => (b.publishedAt ?? '').localeCompare(a.publishedAt ?? '')) };
-  }
-  if (!q) throw new SocialError(400, 'Type something to search for.');
-  return { videos: await searchVideos(/\brecipe/i.test(q) ? q : `${q} recipe`, undefined, 12, fetcher) };
+  if (!q && !channelIds?.length) throw new SocialError(400, 'Type something to search for.');
+
+  const calls = channelIds?.length
+    ? channelIds.map((c) => (q ? searchCall(q, c, 4) : uploadsCall(c, 6)))
+    : [searchCall(/\brecipe/i.test(q) ? q : `${q} recipe`, undefined, 12)];
+  const { results, quota } = await ytMany<SearchList & PlaylistList>(calls, ctx);
+
+  const lists = results.map((r) => {
+    if (!(r instanceof SocialError)) return q ? searchVideos(r) : playlistVideos(r);
+    if (r.status === 404 && channelIds?.length) return []; // a channel was deleted or renamed
+    throw r;
+  });
+  const all = interleave(lists);
+  const videos = q ? all : all.sort((a, b) => (b.publishedAt ?? '').localeCompare(a.publishedAt ?? ''));
+  return { videos, quota: quota ?? (await ctx.meter?.peek('youtube_search')) };
 }
 
 export const YoutubeChannelSchema = z.object({
@@ -179,7 +245,7 @@ function toChannel(i: ChannelItem): ChannelSummary | null {
 }
 
 /** Find a creator's channel by @handle, channel id, or name. */
-export async function youtubeChannels(raw: unknown, fetcher?: typeof fetch): Promise<{ channels: ChannelSummary[] }> {
+export async function youtubeChannels(raw: unknown, ctx: ApiContext = {}): Promise<{ channels: ChannelSummary[] }> {
   const p = YoutubeChannelSchema.safeParse(raw);
   if (!p.success || !(p.data.handle || p.data.channelId || p.data.query)) {
     throw new SocialError(400, 'Type a channel name, @handle, or link.');
@@ -189,13 +255,13 @@ export async function youtubeChannels(raw: unknown, fetcher?: typeof fetch): Pro
     const r = await yt<{ items?: ChannelItem[] }>(
       'channels',
       { part: 'snippet', ...(handle ? { forHandle: `@${handle}` } : { id: channelId! }) },
-      fetcher,
+      ctx,
     );
     const found = (r.items ?? []).map(toChannel).filter((c): c is ChannelSummary => c !== null);
     if (found.length || !handle) return { channels: found };
     // No such handle: fall back to a name search.
   }
-  const r = await yt<{ items?: ChannelItem[] }>('search', { part: 'snippet', type: 'channel', q: query ?? handle!, maxResults: '6' }, fetcher);
+  const r = await yt<{ items?: ChannelItem[] }>('search', { part: 'snippet', type: 'channel', q: query ?? handle!, maxResults: '6' }, ctx);
   return { channels: (r.items ?? []).map(toChannel).filter((c): c is ChannelSummary => c !== null) };
 }
 
@@ -215,12 +281,12 @@ function isoMinutes(d: string | undefined): number | undefined {
 }
 
 /** A video's title and full description (where creators write the recipe). */
-export async function youtubeVideo(raw: unknown, fetcher?: typeof fetch): Promise<VideoDetails> {
+export async function youtubeVideo(raw: unknown, ctx: ApiContext = {}): Promise<VideoDetails> {
   const p = YoutubeVideoSchema.safeParse(raw);
   if (!p.success) throw new SocialError(400, 'That is not a YouTube video link.');
   const r = await yt<{
     items?: { id?: string; snippet?: SearchItem['snippet'] & { description?: string }; contentDetails?: { duration?: string } }[];
-  }>('videos', { part: 'snippet,contentDetails', id: p.data.videoId }, fetcher);
+  }>('videos', { part: 'snippet,contentDetails', id: p.data.videoId }, ctx);
   const item = r.items?.[0];
   const v = toVideo(item?.id, item?.snippet);
   if (!item || !v) throw new SocialError(404, 'That video is private, deleted, or not on YouTube.');
