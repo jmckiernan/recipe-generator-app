@@ -112,7 +112,7 @@ describe('meal prep', () => {
     item('tomato', 5, { count: 4 }),
   ];
   it('picks distinct dishes with varied proteins', () => {
-    const plan = planMealPrep(BUILTIN_RECIPES, fridge(), profile, [], { dishes: 3, canBuy: 1, doubleBatch: false }, TODAY);
+    const plan = planMealPrep(BUILTIN_RECIPES, fridge(), profile, [], { dishes: 3, canBuy: 1, batches: 1 }, TODAY);
     expect(plan.picks).toHaveLength(3);
     const ids = plan.picks.map((p) => p.recipe.id);
     expect(new Set(ids).size).toBe(3);
@@ -120,7 +120,7 @@ describe('meal prep', () => {
     expect(plan.totalServings).toBeGreaterThanOrEqual(6);
   });
   it('uses up expiring food and orders longest-cooking first', () => {
-    const plan = planMealPrep(BUILTIN_RECIPES, fridge(), profile, [], { dishes: 3, canBuy: 1, doubleBatch: false }, TODAY);
+    const plan = planMealPrep(BUILTIN_RECIPES, fridge(), profile, [], { dishes: 3, canBuy: 1, batches: 1 }, TODAY);
     expect(plan.usesExpiring.length).toBeGreaterThan(0);
     const mins = plan.order.map((t) => plan.picks.find((p) => p.recipe.title === t)!.recipe.minutes);
     expect([...mins].sort((a, b) => b - a)).toEqual(mins);
@@ -128,7 +128,7 @@ describe('meal prep', () => {
   it('does not double-count food across dishes', () => {
     // One chicken only: two chicken dishes would both need it.
     const inv = [item('chicken', 2), item('rice', 300), item('bell pepper', 5), item('onion', 20), item('orange', 5), item('lime', 5), item('black bean', 300)];
-    const plan = planMealPrep(BUILTIN_RECIPES, inv, profile, [], { dishes: 3, canBuy: 0, doubleBatch: false }, TODAY);
+    const plan = planMealPrep(BUILTIN_RECIPES, inv, profile, [], { dishes: 3, canBuy: 0, batches: 1 }, TODAY);
     const chickenDishes = plan.picks.filter((p) => p.have.includes('chicken'));
     expect(chickenDishes.length).toBeLessThanOrEqual(1);
   });

@@ -1,9 +1,9 @@
 // "Tonight": the main screen. Open the app → see what to cook, expiring food first.
 // Phones: one column. Wide screens: suggestions in a grid, everything else in a side column.
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData, pendingRecipes } from '../../state';
 import { expiringItems, suggest, unlockSuggestions } from '../../domain/matcher';
@@ -47,8 +47,10 @@ export default function Tonight() {
   const cols = useMainColumns(360, 280);
   // planningProfile includes the allergies of whoever you're cooking for.
   const { items, planningProfile: profile, ratings, allRecipes, ready } = data;
-  const [filters, setFilters] = useState<Filters>({ canBuy: 0 });
-  const [ask, setAsk] = useState('');
+  // Links can ask for ideas, e.g. "Get copycat ideas" on a favorite restaurant.
+  const params = useLocalSearchParams<{ ask?: string; buy?: string }>();
+  const [filters, setFilters] = useState<Filters>({ canBuy: Math.min(3, Math.max(0, Number(params.buy) || 0)) });
+  const [ask, setAsk] = useState(params.ask ?? '');
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState<string>();
   const [aiRecipes, setAiRecipes] = useState<Recipe[]>([]);
@@ -80,7 +82,19 @@ export default function Tonight() {
     [profile, ratings, items],
   );
 
-  async function getAiIdeas() {
+  // Run a linked request once, when the app's data is ready.
+  const askedFor = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (!ready || !params.ask || askedFor.current === params.ask || !aiConfigured()) return;
+    askedFor.current = params.ask;
+    setAsk(params.ask);
+    const next = params.buy ? { ...filters, canBuy: Math.min(3, Math.max(0, Number(params.buy) || 0)) } : filters;
+    setFilters(next);
+    getAiIdeas(params.ask, next);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, params.ask, params.buy]);
+
+  async function getAiIdeas(requestOverride?: string, filtersOverride?: Filters) {
     setAiLoading(true);
     setAiError(undefined);
     try {
@@ -91,8 +105,8 @@ export default function Tonight() {
         ratings,
         ratedTitles,
         recentCooks: data.recentCooks,
-        filters,
-        request: ask.trim() || undefined,
+        filters: filtersOverride ?? filters,
+        request: (requestOverride ?? ask).trim() || undefined,
         style,
       });
       res.recipes.forEach((r) => pendingRecipes.put(r));
@@ -302,8 +316,8 @@ export default function Tonight() {
         value={style}
         onChange={setStyle}
       />
-      <Input value={ask} onChangeText={setAsk} placeholder="e.g. something creative, or a cheap Chipotle bowl" returnKeyType="go" onSubmitEditing={getAiIdeas} />
-      <Button label={aiLoading ? 'Thinking…' : 'Get fresh ideas'} onPress={getAiIdeas} disabled={aiLoading} />
+      <Input value={ask} onChangeText={setAsk} placeholder="e.g. something creative, or a cheap Chipotle bowl" returnKeyType="go" onSubmitEditing={() => getAiIdeas()} />
+      <Button label={aiLoading ? 'Thinking…' : 'Get fresh ideas'} onPress={() => getAiIdeas()} disabled={aiLoading} />
       {aiError && <Text style={{ color: C.danger }}>{aiError}</Text>}
     </Card>
   );

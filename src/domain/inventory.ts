@@ -64,6 +64,8 @@ export function changesForCooking(
   recipe: Recipe,
   staples: string[],
   today: Date = new Date(),
+  /** Batches: a 3x batch uses three times as much. */
+  times = 1,
 ): InventoryChange[] {
   const changes: InventoryChange[] = [];
   // Work on a copy so two ingredients matching the same item stack correctly.
@@ -72,7 +74,7 @@ export function changesForCooking(
     if (staples.some((s) => ingredientMatches(s, ing.name))) continue;
     const item = findItemFor(inventory, ing.name, today);
     if (!item) continue;
-    const left = (remaining.get(item.id) ?? 0) - USE_VALUE[ing.use];
+    const left = (remaining.get(item.id) ?? 0) - USE_VALUE[ing.use] * times;
     remaining.set(item.id, left);
   }
   for (const item of inventory) {

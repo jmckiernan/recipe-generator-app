@@ -16,6 +16,8 @@ import type { Style } from '../../domain/types';
 import * as repo from '../../db/repo';
 import { Button, C, Card, Chip, H1, H2, Muted, Row } from '../../components/ui';
 import { Columns, Page, Segmented, useWide } from '../../components/layout';
+import { BatchStepper } from '../../components/BatchStepper';
+import { nameForAmount, scaleAmount } from '../../domain/scale';
 
 const STYLES: { key: Style; label: string }[] = [
   { key: 'lighter', label: 'Lighter' },
@@ -24,7 +26,7 @@ const STYLES: { key: Style; label: string }[] = [
 ];
 
 export default function RecipeScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, batch } = useLocalSearchParams<{ id: string; batch?: string }>();
   const db = useSQLiteContext();
   const data = useAppData();
   const wide = useWide();
@@ -36,6 +38,8 @@ export default function RecipeScreen() {
   const [stars, setStars] = useState(existing);
   const [step, setStep] = useState<'idle' | 'confirm' | 'leftovers' | 'done'>('idle');
   const [note, setNote] = useState<string>();
+  // 2x, 3x... batches multiply every amount (meal prep links arrive with one set).
+  const [batches, setBatches] = useState(() => Math.min(12, Math.max(1, Number(batch) || 1)));
 
   const variants = useMemo(() => {
     if (!base) return null;
@@ -51,8 +55,8 @@ export default function RecipeScreen() {
   const shown = variants?.[style];
   const recipe = shown?.recipe;
   const changes = useMemo(
-    () => (recipe ? changesForCooking(data.items, recipe, data.profile.staples) : []),
-    [recipe, data.items, data.profile.staples],
+    () => (recipe ? changesForCooking(data.items, recipe, data.profile.staples, new Date(), batches) : []),
+    [recipe, data.items, data.profile.staples, batches],
   );
 
   if (!base || !recipe || !variants || !shown) {
@@ -104,7 +108,8 @@ export default function RecipeScreen() {
     await data.refresh();
   }
 
-  const servings = recipe.servings ?? 2;
+  const baseServings = recipe.servings ?? 2;
+  const servings = baseServings * batches;
 
   return (
     <Page maxWidth={1100}>
@@ -161,16 +166,18 @@ export default function RecipeScreen() {
 
             <Card>
               <H2>Ingredients</H2>
+              <BatchStepper value={batches} onChange={setBatches} />
               {recipe.ingredients.map((ing) => {
                 const staple = isStaple(ing.name, data.profile.staples);
                 const have = staple || !!findItemFor(data.items, ing.name);
-                const amt = ing.amount ?? amountFor(base.id, ing.name, servings);
+                const one = ing.amount ?? amountFor(base.id, ing.name, baseServings);
+                const amt = one ? scaleAmount(one, batches) : undefined;
                 return (
                   <Row key={ing.name} style={{ justifyContent: 'space-between' }}>
                     <Text style={{ fontSize: 15, color: C.text, flexShrink: 1 }}>
                       {have ? '✓' : '○'}{' '}
                       {amt ? <Text style={{ fontWeight: '600' }}>{amt} </Text> : null}
-                      {ing.name}
+                      {nameForAmount(amt, ing.name)}
                       {ing.optional ? <Text style={{ color: C.muted }}> optional</Text> : null}
                     </Text>
                     <Text style={{ fontSize: 13, color: have ? C.primary : C.warn }}>
@@ -189,6 +196,9 @@ export default function RecipeScreen() {
           <>
             <Card>
               <H2>{recipe.kind === 'assembly' ? 'How' : 'Steps'}</H2>
+              {batches > 1 && (
+                <Muted>Amounts in the steps are for one batch. For your {batches}x batch, use the ingredient amounts above.</Muted>
+              )}
               {recipe.steps.map((st, idx) => (
                 <Text key={idx} style={{ fontSize: 15, color: C.text, lineHeight: 22 }}>
                   {recipe.steps.length > 1 ? `${idx + 1}. ` : ''}
@@ -223,7 +233,7 @@ export default function RecipeScreen() {
                 <Muted>We&apos;ll remind you to eat them before they go bad (about 4 days).</Muted>
                 <Row>
                   <Chip label="None" onPress={() => saveLeftovers(0)} />
-                  {[1, 2, 3, 4].map((n) => (
+                  {Array.from({ length: Math.min(12, Math.max(4, servings - 1)) }, (_, i) => i + 1).map((n) => (
                     <Chip key={n} label={`${n} serving${n === 1 ? '' : 's'}`} onPress={() => saveLeftovers(n)} />
                   ))}
                 </Row>

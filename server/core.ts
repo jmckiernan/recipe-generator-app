@@ -83,6 +83,14 @@ const RecipeSchema = z.object({
   steps: z.array(z.string()),
   why: z.string().describe('one sentence on why this fits this person tonight'),
   servings: z.number().describe('servings this makes'),
+  copycat: z
+    .object({
+      restaurant: z.string().describe('the restaurant name as the user wrote it'),
+      dish: z.string().describe('the menu item this imitates'),
+      savingsPerServing: z.number().describe('rough dollars saved per serving versus ordering it'),
+    })
+    .nullable()
+    .describe('set only when this is a home version of a specific restaurant dish; otherwise null'),
 });
 
 const ResponseSchema = z.object({
@@ -104,7 +112,7 @@ Goals, in order:
 5. Variety: mix at least one effortless "assembly" (no real recipe needed, like a sandwich) with real recipes when the filters allow, and include one creative combination they probably wouldn't think of.
 
 Staples (salt, oil, etc.) are assumed on hand; list them as ingredients if used, but they never count toward limits.
-If they list favorite restaurants, one suggestion can be a cheaper home version of a dish from one of them; say which in "why".
+If they list favorite restaurants, make at least one suggestion a cheaper home version of a real menu item from one of them when the filters allow, fill in "copycat", and say which dish in "why". If the extra request asks for a restaurant's dishes, every recipe should be a home version of that restaurant's menu items.
 Keep steps short and practical for a weeknight. Ingredient names must be singular and lowercase so the app can match them to the fridge.`;
 
 function userPrompt(r: RecipeRequest): string {

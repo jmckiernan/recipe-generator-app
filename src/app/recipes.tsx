@@ -2,11 +2,12 @@
 // Your ratings and favorites are what the app uses to suggest similar food.
 
 import { Pressable, Text, View } from 'react-native';
-import { Link, router } from 'expo-router';
+import { Link } from 'expo-router';
 import { useAppData } from '../state';
 import { siteName } from '../domain/recipeImport';
 import type { Recipe } from '../domain/types';
-import { Button, C, Card, H2, Muted, Row } from '../components/ui';
+import { C, Card, H2, Muted, Row } from '../components/ui';
+import { ImportByLink, useRecipeImport } from '../components/ImportByLink';
 import { Page } from '../components/layout';
 
 function RecipeRow({ r, stars }: { r: Recipe; stars?: number }) {
@@ -30,6 +31,7 @@ function RecipeRow({ r, stars }: { r: Recipe; stars?: number }) {
 
 export default function MyRecipes() {
   const { allRecipes, savedRecipes, ratings } = useAppData();
+  const imp = useRecipeImport();
   const starsOf = new Map(ratings.map((r) => [r.recipeId, r.stars]));
   const byId = new Map(allRecipes.map((r) => [r.id, r]));
   const favorites = ratings
@@ -46,7 +48,7 @@ export default function MyRecipes() {
   return (
     <Page title="My recipes" maxWidth={900}>
       <Muted>Rate what you cook. Favorites and the recipes you save shape what FridgeChef suggests next.</Muted>
-      <Button label="Add a recipe from a website" kind="secondary" onPress={() => router.push('/import')} />
+      <ImportByLink imp={imp} />
 
       <Card>
         <H2>Favorites</H2>

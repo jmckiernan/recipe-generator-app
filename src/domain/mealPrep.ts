@@ -12,8 +12,8 @@ export interface MealPrepOptions {
   dishes: number;
   /** Missing ingredients allowed per dish. */
   canBuy: number;
-  /** Make each dish as a double batch. */
-  doubleBatch: boolean;
+  /** Batch size for each dish: 1 = single, 2 = double, 3 = triple... */
+  batches: number;
 }
 
 export interface MealPrepPlan {
@@ -69,18 +69,15 @@ export function planMealPrep(
     if (p) usedProteins.add(p);
     if (best.recipe.cuisine) usedCuisines.add(best.recipe.cuisine);
 
-    // Simulate cooking it (twice for a double batch) so the next pick sees what's left.
-    const times = opts.doubleBatch ? 2 : 1;
-    for (let t = 0; t < times; t++) {
-      const changes = changesForCooking(inv, best.recipe, profile.staples, today);
-      inv = inv
-        .map((i) => {
-          const c = changes.find((x) => x.id === i.id);
-          if (!c) return i;
-          return c.kind === 'remove' ? null : { ...i, count: c.count, qtyLevel: c.qtyLevel };
-        })
-        .filter((i): i is InventoryItem => i !== null);
-    }
+    // Simulate cooking it (every batch) so the next pick sees what's left.
+    const changes = changesForCooking(inv, best.recipe, profile.staples, today, Math.max(1, opts.batches));
+    inv = inv
+      .map((i) => {
+        const c = changes.find((x) => x.id === i.id);
+        if (!c) return i;
+        return c.kind === 'remove' ? null : { ...i, count: c.count, qtyLevel: c.qtyLevel };
+      })
+      .filter((i): i is InventoryItem => i !== null);
   }
 
   const shopping: string[] = [];
@@ -88,7 +85,7 @@ export function planMealPrep(
     for (const m of p.missing) if (!shopping.some((s) => coreName(s) === coreName(m))) shopping.push(m);
   }
   const usesExpiring = Array.from(new Set(picks.flatMap((p) => p.usesExpiring)));
-  const totalServings = picks.reduce((sum, p) => sum + (p.recipe.servings ?? 2) * (opts.doubleBatch ? 2 : 1), 0);
+  const totalServings = picks.reduce((sum, p) => sum + (p.recipe.servings ?? 2) * Math.max(1, opts.batches), 0);
   const order = picks
     .slice()
     .sort((a, b) => b.recipe.minutes - a.recipe.minutes)

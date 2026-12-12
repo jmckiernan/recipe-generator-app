@@ -6,11 +6,12 @@ import { Link } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData } from '../../state';
 import type { Goal, Profile } from '../../domain/types';
-import { normalizeSite, SUGGESTED_SITES } from '../../domain/sites';
 import { getProfile, saveProfile } from '../../db/repo';
 import { ensurePermission } from '../../notifications';
 import { Button, C, Card, Chip, H2, Input, Muted, Row } from '../../components/ui';
 import { Masonry, Page, useGridColumns } from '../../components/layout';
+import { FavoriteSitesEditor } from '../../components/FavoriteSitesEditor';
+import { RestaurantStatus } from '../../components/RestaurantStatus';
 
 type ListKey = 'likes' | 'dislikes' | 'allergies' | 'staples' | 'favoriteRestaurants' | 'favoriteSites';
 
@@ -70,7 +71,6 @@ export default function ProfileScreen() {
     favoriteRestaurants: '',
     favoriteSites: '',
   });
-  const [siteError, setSiteError] = useState<string>();
 
   // Merge into the latest saved profile, so quick taps in a row don't overwrite each other.
   async function persist(patch: Partial<Profile>) {
@@ -79,18 +79,15 @@ export default function ProfileScreen() {
     await refresh();
   }
 
-  function addTo(key: ListKey) {
-    let vals = drafts[key]
+  function addTo(key: ListKey, text = drafts[key]) {
+    const vals = text
       .split(',')
-      .map((v) => v.trim().toLowerCase())
+      // Restaurant names keep their capitals ("California Fish Grill").
+      .map((v) => (key === 'favoriteRestaurants' ? v.trim() : v.trim().toLowerCase()))
       .filter(Boolean);
-    if (key === 'favoriteSites') {
-      const ok = vals.map(normalizeSite).filter((v): v is string => v !== null);
-      setSiteError(ok.length < vals.length ? 'Use a site address like seriouseats.com' : undefined);
-      vals = ok;
-    }
     if (!vals.length) return;
-    const merged = Array.from(new Set([...p[key], ...vals]));
+    const merged = [...p[key]];
+    for (const v of vals) if (!merged.some((m) => m.toLowerCase() === v.toLowerCase())) merged.push(v);
     setDrafts({ ...drafts, [key]: '' });
     persist({ [key]: merged });
   }
@@ -141,46 +138,54 @@ export default function ProfileScreen() {
           ...SECTIONS.map((sec) => ({
             key: sec.key,
             // Roughly how tall the card is: title, hint, input, plus rows of chips.
-            weight: 2.5 + Math.ceil(p[sec.key].length / 4) + (sec.key === 'favoriteSites' ? 1.5 : 0),
-            node: (
-              <Card key={sec.key}>
-                <H2>{sec.title}</H2>
-                <Muted>{sec.hint}</Muted>
-                <Row>
-                  {p[sec.key].map((v) => (
-                    <Chip
-                      key={v}
-                      label={`${v}  ✕`}
-                      onPress={() =>
-                        persist({
-                          [sec.key]: p[sec.key].filter((x) => x !== v),
-                        })
-                      }
-                    />
-                  ))}
-                </Row>
-                <Row>
-                  <Input
-                    value={drafts[sec.key]}
-                    onChangeText={(t) => setDrafts({ ...drafts, [sec.key]: t })}
-                    placeholder={sec.placeholder}
-                    onSubmitEditing={() => addTo(sec.key)}
-                    style={{ flex: 1 }}
-                  />
-                  <Chip label="Add" onPress={() => addTo(sec.key)} />
-                </Row>
-                {sec.key === 'favoriteSites' && (
-                  <>
-                    {siteError && <Text style={{ color: C.danger }}>{siteError}</Text>}
-                    <Row>
-                      {SUGGESTED_SITES.filter((s) => !p.favoriteSites.includes(s)).map((s) => (
-                        <Chip key={s} label={`+ ${s}`} onPress={() => persist({ favoriteSites: [...p.favoriteSites, s] })} />
+            weight:
+              2.5 +
+              Math.ceil(p[sec.key].length / 4) +
+              (sec.key === 'favoriteSites' ? 1.5 : 0) +
+              (sec.key === 'favoriteRestaurants' ? 1.5 + p.favoriteRestaurants.length * 2 : 0),
+            node:
+              sec.key === 'favoriteSites' ? (
+                <Card key={sec.key}>
+                  <H2>{sec.title}</H2>
+                  <Muted>{sec.hint}</Muted>
+                  <FavoriteSitesEditor />
+                </Card>
+              ) : (
+                <Card key={sec.key}>
+                  <H2>{sec.title}</H2>
+                  <Muted>{sec.hint}</Muted>
+                  <Row>
+                    {sec.key !== 'favoriteRestaurants' &&
+                      p[sec.key].map((v) => (
+                        <Chip
+                          key={v}
+                          label={`${v}  ✕`}
+                          onPress={() =>
+                            persist({
+                              [sec.key]: p[sec.key].filter((x) => x !== v),
+                            })
+                          }
+                        />
                       ))}
-                    </Row>
-                  </>
-                )}
-              </Card>
-            ),
+                  </Row>
+                  <Row>
+                    <Input
+                      value={drafts[sec.key]}
+                      onChangeText={(t) => setDrafts({ ...drafts, [sec.key]: t })}
+                      placeholder={sec.placeholder}
+                      onSubmitEditing={() => addTo(sec.key)}
+                      style={{ flex: 1 }}
+                    />
+                    <Chip label="Add" onPress={() => addTo(sec.key)} />
+                  </Row>
+                  {sec.key === 'favoriteRestaurants' && (
+                    <RestaurantStatus
+                      onAdd={(name) => addTo('favoriteRestaurants', name)}
+                      onRemove={(name) => persist({ favoriteRestaurants: p.favoriteRestaurants.filter((x) => x !== name) })}
+                    />
+                  )}
+                </Card>
+              ),
           })),
           {
             key: 'goal',

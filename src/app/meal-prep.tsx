@@ -9,18 +9,19 @@ import { planMealPrep } from '../domain/mealPrep';
 import * as repo from '../db/repo';
 import { Button, C, Card, Chip, H2, Muted, Row } from '../components/ui';
 import { Page } from '../components/layout';
+import { BatchStepper } from '../components/BatchStepper';
 
 export default function MealPrep() {
   const db = useSQLiteContext();
   const { items, allRecipes, planningProfile: profile, ratings, refresh } = useAppData();
   const [dishes, setDishes] = useState(3);
   const [canBuy, setCanBuy] = useState(1);
-  const [doubleBatch, setDoubleBatch] = useState(false);
+  const [batches, setBatches] = useState(1);
   const [added, setAdded] = useState<string>();
 
   const plan = useMemo(
-    () => planMealPrep(allRecipes, items, profile, ratings, { dishes, canBuy, doubleBatch }),
-    [allRecipes, items, profile, ratings, dishes, canBuy, doubleBatch],
+    () => planMealPrep(allRecipes, items, profile, ratings, { dishes, canBuy, batches }),
+    [allRecipes, items, profile, ratings, dishes, canBuy, batches],
   );
 
   async function addShopping() {
@@ -49,9 +50,7 @@ export default function MealPrep() {
             <Chip key={n} label={n === 0 ? 'Nothing' : `Up to ${n}`} active={canBuy === n} onPress={() => setCanBuy(n)} />
           ))}
         </Row>
-        <Row>
-          <Chip label="Double batches" active={doubleBatch} onPress={() => setDoubleBatch(!doubleBatch)} />
-        </Row>
+        <BatchStepper label="Make each dish as a" value={batches} onChange={setBatches} />
       </Card>
 
       {plan.picks.length === 0 ? (
@@ -66,18 +65,22 @@ export default function MealPrep() {
           </Card>
 
           {plan.picks.map((p) => (
-            <Link key={p.recipe.id} href={{ pathname: '/recipe/[id]', params: { id: p.recipe.id } }} asChild>
+            <Link
+              key={p.recipe.id}
+              href={{ pathname: '/recipe/[id]', params: batches > 1 ? { id: p.recipe.id, batch: String(batches) } : { id: p.recipe.id } }}
+              asChild
+            >
               <Pressable>
                 <Card>
                   <Row style={{ justifyContent: 'space-between' }}>
                     <Text style={{ fontSize: 17, fontWeight: '600', color: C.text, flexShrink: 1 }}>
                       {p.recipe.title}
-                      {doubleBatch ? ' ×2' : ''}
+                      {batches > 1 ? ` ×${batches}` : ''}
                     </Text>
                     <Muted>{p.recipe.minutes} min</Muted>
                   </Row>
                   <Muted>
-                    {(p.recipe.servings ?? 2) * (doubleBatch ? 2 : 1)} servings
+                    {(p.recipe.servings ?? 2) * batches} servings
                     {p.missing.length ? ` · need ${p.missing.join(', ')}` : ' · have everything'}
                   </Muted>
                 </Card>

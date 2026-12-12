@@ -41,6 +41,7 @@ interface ServerRecipe {
   steps: string[];
   why: string;
   servings: number;
+  copycat?: { restaurant: string; dish: string; savingsPerServing: number } | null;
 }
 
 export async function generateRecipes(args: {
@@ -102,6 +103,7 @@ export async function generateRecipes(args: {
     steps: r.steps,
     why: r.why,
     servings: r.servings,
+    copycat: r.copycat ?? undefined,
     source: 'ai',
   }));
 
