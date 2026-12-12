@@ -10,6 +10,8 @@ import { decideMerge, MissingTableError, syncOnce, type RemoteStore, type Table,
 import { prepareForHousehold, sqliteLocalStore, type Db } from '../src/sync/localStore';
 import { cookingForLabel, effectiveAllergies, isValidInviteCode, normalizeInviteCode, type Member } from '../src/domain/household';
 import { amountAfterUse } from '../src/domain/inventory';
+import { DEFAULT_SHARE, sharedTables, sharingSummary } from '../src/domain/sharing';
+import type { Recipe } from '../src/domain/types';
 
 type Param = string | number | null;
 function nodeDb(): Db & SQLiteDatabase {
@@ -45,7 +47,13 @@ function nodeDb(): Db & SQLiteDatabase {
 
 /** In-memory stand-in for the Supabase tables, with a server clock. */
 function fakeServer() {
-  const tables: Record<Table, Map<string, WireRow>> = { items: new Map(), shopping: new Map(), recipes: new Map(), waste_log: new Map() };
+  const tables: Record<Table, Map<string, WireRow>> = {
+    items: new Map(),
+    shopping: new Map(),
+    recipes: new Map(),
+    waste_log: new Map(),
+    bookmarks: new Map(),
+  };
   let clock = Date.parse('2026-11-08T12:00:00.000Z');
   const remote: RemoteStore & { tables: typeof tables; offline: boolean } = {
     tables,
@@ -275,5 +283,99 @@ describe('household database not updated yet', () => {
     server.changedSince = changed;
     await syncOnce(a.local, server, HH);
     expect([...server.tables.waste_log.values()][0]).toMatchObject({ name: 'milk', outcome: 'tossed' });
+  });
+});
+
+describe('choosing what to share', () => {
+  const recipe = (id: string, extra: Partial<Recipe> = {}): Recipe => ({
+    id, title: id, minutes: 10, kind: 'recipe', tags: [], steps: ['Cook.'], ingredients: [{ name: 'egg', use: 'some' }], ...extra,
+  });
+
+  it('defaults to sharing everything except the cook-later list', () => {
+    expect(sharedTables(undefined)).toEqual(['items', 'shopping', 'recipes', 'waste_log']);
+    expect(sharedTables({ bookmarks: true, food: false })).toEqual(['shopping', 'recipes', 'waste_log', 'bookmarks']);
+    expect(DEFAULT_SHARE.bookmarks).toBe(false);
+    expect(sharingSummary(undefined)).toBe('Sharing my food, shopping list, saved recipes and food history');
+    expect(sharingSummary({ food: false, shopping: false, recipes: false, history: false })).toBe('Sharing nothing');
+    expect(sharingSummary({ bookmarks: true })).toBe('Sharing everything');
+    expect(sharingSummary({ food: false, recipes: false, history: false })).toBe('Sharing shopping list');
+  });
+
+  it('shares the cook-later list both ways, including removals', async () => {
+    const server = fakeServer();
+    const a = await phone();
+    const b = await phone();
+    const both = sharedTables({ bookmarks: true });
+    await prepareForHousehold(a.db);
+    await prepareForHousehold(b.db);
+
+    // A bookmarks a built-in recipe and an AI idea; the AI idea travels as a saved recipe.
+    await repo.setBookmarked(a.db, recipe('grilled-cheese', { source: 'builtin' }), true);
+    await repo.setBookmarked(a.db, recipe('ai-1', { source: 'ai', title: 'Tofu bowl' }), true);
+    await syncOnce(a.local, server, HH, both);
+    await syncOnce(b.local, server, HH, both);
+    expect((await repo.listBookmarks(b.db)).sort()).toEqual(['ai-1', 'grilled-cheese']);
+    expect((await repo.listSavedRecipes(b.db)).map((r) => r.title)).toEqual(['Tofu bowl']);
+
+    // B cooks the grilled cheese and takes it off the list; it goes for A too.
+    await repo.setBookmarked(b.db, recipe('grilled-cheese'), false);
+    await syncOnce(b.local, server, HH, both);
+    await syncOnce(a.local, server, HH, both);
+    expect(await repo.listBookmarks(a.db)).toEqual(['ai-1']);
+    expect((await a.db.getFirstAsync<{ n: number }>('SELECT COUNT(*) n FROM bookmarks WHERE deleted = 1'))?.n).toBe(0);
+
+    // Bookmarking it again brings it back for both.
+    await repo.setBookmarked(a.db, recipe('grilled-cheese'), true);
+    await syncOnce(a.local, server, HH, both);
+    await syncOnce(b.local, server, HH, both);
+    expect(await repo.listBookmarks(b.db)).toEqual(['grilled-cheese', 'ai-1']);
+  });
+
+  it('keeps something you don\'t share on your phone, and doesn\'t bring in the household\'s', async () => {
+    const server = fakeServer();
+    const a = await phone();
+    const b = await phone();
+    const bTables = sharedTables({ food: false }); // B shares the list but not food
+    await repo.addItem(a.db, { name: 'milk' });
+    await repo.addItem(b.db, { name: 'secret chocolate' });
+    await repo.setBookmarked(b.db, recipe('pancakes', { source: 'builtin' }), true); // bookmarks off by default
+    await prepareForHousehold(a.db);
+    await prepareForHousehold(b.db);
+    await syncOnce(a.local, server, HH);
+    await syncOnce(b.local, server, HH, bTables);
+    await syncOnce(a.local, server, HH);
+    expect(await names(a.db)).toEqual(['milk']);
+    expect(await names(b.db)).toEqual(['secret chocolate']);
+    expect(server.tables.bookmarks.size).toBe(0);
+
+    // Shared things still flow for B.
+    await repo.addToShopping(a.db, [{ name: 'bread' }]);
+    await syncOnce(a.local, server, HH);
+    await syncOnce(b.local, server, HH, bTables);
+    expect((await repo.listShopping(b.db)).map((s) => s.name)).toEqual(['bread']);
+
+    // B starts sharing food: what's on B's phone goes up, and B gets the household's.
+    await prepareForHousehold(b.db, ['items']);
+    await syncOnce(b.local, server, HH, sharedTables({}));
+    await syncOnce(a.local, server, HH);
+    expect(await names(b.db)).toEqual(['milk', 'secret chocolate']);
+    expect(await names(a.db)).toEqual(['milk', 'secret chocolate']);
+  });
+
+  it('reports a shared table the household database doesn\'t have yet', async () => {
+    const server = fakeServer();
+    const a = await phone();
+    const changed = server.changedSince.bind(server);
+    server.upsert = async (t) => {
+      if (t === 'bookmarks') throw new MissingTableError('Could not find the table public.bookmarks in the schema cache');
+    };
+    server.changedSince = async (t, ...rest) => {
+      if (t === 'bookmarks') throw new MissingTableError('Could not find the table public.bookmarks in the schema cache');
+      return changed(t, ...rest);
+    };
+    await repo.setBookmarked(a.db, recipe('pancakes', { source: 'builtin' }), true);
+    const r = await syncOnce(a.local, server, HH, sharedTables({ bookmarks: true }));
+    expect(r.missing).toEqual(['bookmarks']);
+    expect((await a.local.pending('bookmarks', HH)).map((p) => p.row.id)).toEqual(['pancakes']); // waits to upload
   });
 });

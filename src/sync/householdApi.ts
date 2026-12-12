@@ -114,7 +114,8 @@ export function supabaseRemote(sb: SupabaseClient): RemoteStore {
     async upsert(table: Table, rows: WireRow[]) {
       // The server sets updated_at / updated_by itself.
       const clean = rows.map(({ updated_at: _u, ...r }) => r);
-      const onConflict = table === 'recipes' ? 'household_id,id' : 'id';
+      // Recipe ids are the app's own (e.g. "web-…"), so they're unique per household, not globally.
+      const onConflict = table === 'recipes' || table === 'bookmarks' ? 'household_id,id' : 'id';
       const { error } = await sb.from(table).upsert(clean, { onConflict });
       if (error && missingTable(error.message)) throw new MissingTableError(error.message);
       // Household database not updated for food details yet (0002 not run): send the basics.

@@ -130,6 +130,10 @@ describe('bookmark storage', () => {
     expect(await repo.listBookmarks(db)).toEqual(['builtin-b', 'builtin-a']);
     await repo.setBookmarked(db, b, false);
     expect(await repo.listBookmarks(db)).toEqual(['builtin-a']);
+    // Bookmarked again: back at the top.
+    await new Promise((r) => setTimeout(r, 5));
+    await repo.setBookmarked(db, b, true);
+    expect(await repo.listBookmarks(db)).toEqual(['builtin-b', 'builtin-a']);
   });
 
   it('saves an unsaved AI idea when it is bookmarked, so it survives a restart', async () => {
@@ -149,5 +153,15 @@ describe('bookmark storage', () => {
     await migrate(db);
     expect((await repo.listItems(db)).map((i) => i.name)).toEqual(['milk']);
     expect(await repo.listBookmarks(db)).toEqual([]);
+  });
+
+  it('keeps bookmarks made before they could be shared, ready to upload', async () => {
+    const db = nodeDb();
+    for (const m of MIGRATIONS.slice(0, 7)) await db.execAsync(m);
+    await db.execAsync('PRAGMA user_version = 7');
+    await db.runAsync("INSERT INTO bookmarks (recipe_id, added_at) VALUES ('grilled-cheese', '2026-12-01T00:00:00Z')");
+    await migrate(db);
+    expect(await repo.listBookmarks(db)).toEqual(['grilled-cheese']);
+    expect((await db.getFirstAsync<{ dirty: number }>('SELECT dirty FROM bookmarks'))?.dirty).toBe(1);
   });
 });

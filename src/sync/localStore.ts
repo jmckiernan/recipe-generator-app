@@ -1,7 +1,7 @@
 // The phone's side of household sync, backed by the app's SQLite database.
 
 import type { SQLiteDatabase } from 'expo-sqlite';
-import { decideMerge, EPOCH, type LocalStore, type PendingRow, type Table, type WireRow } from './engine';
+import { decideMerge, EPOCH, TABLES, type LocalStore, type PendingRow, type Table, type WireRow } from './engine';
 
 /** The subset of expo-sqlite we use (lets tests run the same code on Node's SQLite). */
 export type Db = Pick<SQLiteDatabase, 'runAsync' | 'getAllAsync' | 'getFirstAsync' | 'execAsync' | 'withTransactionAsync'>;
@@ -54,6 +54,14 @@ function toWire(table: Table, r: Row, householdId: string): WireRow {
       deleted: r.deleted === 1,
     };
   }
+  if (table === 'bookmarks') {
+    return {
+      id: String(r.recipe_id),
+      household_id: householdId,
+      added_at: r.added_at,
+      deleted: r.deleted === 1,
+    };
+  }
   return {
     id: String(r.id),
     household_id: householdId,
@@ -62,12 +70,14 @@ function toWire(table: Table, r: Row, householdId: string): WireRow {
   };
 }
 
+/** Each table's local id column (what the server calls `id`). */
+const KEY: Record<Table, string> = { items: 'uid', shopping: 'uid', waste_log: 'uid', recipes: 'id', bookmarks: 'recipe_id' };
+
 /** Server dates can come back as "2026-11-08" or full timestamps; keep the local format. */
 const day = (v: unknown) => String(v).slice(0, 10);
 
 export function sqliteLocalStore(db: Db): LocalStore {
-  const key = (t: Table) => (t === 'recipes' ? 'id' : 'uid');
-  const SHARED = ['items', 'shopping', 'recipes', 'waste_log'];
+  const key = (t: Table) => KEY[t];
 
   return {
     async pending(table, householdId): Promise<PendingRow[]> {
@@ -152,6 +162,14 @@ export function sqliteLocalStore(db: Db): LocalStore {
                 w.id,
               );
             }
+          } else if (table === 'bookmarks') {
+            await db.runAsync(
+              `INSERT INTO bookmarks (recipe_id, added_at, updated_at, dirty, deleted) VALUES (?, ?, ?, 0, 0)
+               ON CONFLICT(recipe_id) DO UPDATE SET added_at = excluded.added_at, updated_at = excluded.updated_at, dirty = 0, deleted = 0`,
+              w.id,
+              String(w.added_at ?? ts),
+              ts,
+            );
           } else {
             const json = JSON.stringify(w.json);
             await db.runAsync(
@@ -183,7 +201,7 @@ export function sqliteLocalStore(db: Db): LocalStore {
     },
 
     async purgeDeleted() {
-      for (const t of SHARED) {
+      for (const t of TABLES) {
         await db.runAsync(`DELETE FROM ${t} WHERE deleted = 1 AND dirty = 0`);
       }
     },
@@ -191,16 +209,17 @@ export function sqliteLocalStore(db: Db): LocalStore {
 }
 
 /**
- * Starting fresh with a household (join or create): forget old sync positions,
- * drop deletions that were never shared, and mark everything on this phone
- * for upload so your food merges into the household.
+ * Starting fresh with a household (join or create), or starting to share
+ * something you weren't: forget the old sync position, drop deletions that
+ * were never shared, and mark everything on this phone for upload so it merges
+ * into the household. Pass `tables` to do this for just those.
  */
-export async function prepareForHousehold(db: Db): Promise<void> {
+export async function prepareForHousehold(db: Db, tables: Table[] = TABLES): Promise<void> {
   await db.withTransactionAsync(async () => {
-    for (const t of ['items', 'shopping', 'recipes', 'waste_log']) {
+    for (const t of tables) {
       await db.runAsync(`DELETE FROM ${t} WHERE deleted = 1`);
       await db.runAsync(`UPDATE ${t} SET dirty = 1`);
+      await db.runAsync('DELETE FROM settings WHERE key = ?', `sync_cursor_${t}`);
     }
-    await db.runAsync("DELETE FROM settings WHERE key LIKE 'sync_cursor_%'");
   });
 }

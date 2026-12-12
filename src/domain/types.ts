@@ -109,6 +109,8 @@ export interface Profile {
   displayName?: string;
   /** Whose allergies suggestions avoid: everyone in the household (default), just me, or chosen members' user ids. */
   cookingFor?: 'everyone' | 'me' | string[];
+  /** What you share with your household. Missing keys use the defaults in domain/sharing. */
+  share?: Partial<import('./sharing').ShareSettings>;
   expiryWarnDays: number; // the user's "X"
   notifyHour: number;
   notifyMinute: number;
