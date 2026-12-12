@@ -6,6 +6,7 @@ import { ingredientMatches } from './normalize';
 import { daysUntil } from './shelfLife';
 import { buildTaste, tasteScore, violatesAllergies } from './taste';
 import { findItemFor } from './inventory';
+import { matchesTypes } from './recipeTypes';
 
 export function isStaple(name: string, staples: string[]): boolean {
   return staples.some((s) => ingredientMatches(s, name) || ingredientMatches(name, s));
@@ -48,6 +49,7 @@ export function suggest(
     // Hard filters first.
     if (violatesAllergies(recipe, profile.allergies)) continue;
     if (filters.maxMinutes !== undefined && recipe.minutes > filters.maxMinutes) continue;
+    if (!matchesTypes(recipe, filters.types)) continue;
     const counted = countedIngredients(recipe, profile.staples);
     if (filters.maxIngredients !== undefined && counted.length > filters.maxIngredients) continue;
 

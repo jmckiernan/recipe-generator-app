@@ -15,6 +15,7 @@ import { siteName } from '../../domain/recipeImport';
 import { addToShopping, applyChanges, freezeItem } from '../../db/repo';
 import { defaultStyle } from '../../domain/nutrition';
 import { CookingFor } from '../../components/CookingFor';
+import { RecipeTypePicker } from '../../components/RecipeTypePicker';
 import { amountAfterUse, describeAmount } from '../../domain/inventory';
 import { Button, C, Card, Chip, ExpiryBadge, H2, Input, Muted, Row } from '../../components/ui';
 import { Columns, Grid, LinkCard, Page, Segmented, SectionTitle, useMainColumns, useWide, type PressState } from '../../components/layout';
@@ -194,12 +195,16 @@ export default function Tonight() {
         onChange={(v) => setFilters({ ...filters, maxIngredients: v })}
       />
       <Segmented label="Shopping" options={BUY_OPTS} value={filters.canBuy} onChange={(v) => setFilters({ ...filters, canBuy: v })} />
+      <View style={{ width: '100%' }}>
+        <RecipeTypePicker value={filters.types ?? []} onChange={(types) => setFilters({ ...filters, types })} />
+      </View>
     </View>
   );
 
   // Group by how many things you'd need to buy, so "Buy up to 3" keeps
   // everything from "Buy up to 2" and shows what the extra item unlocks.
-  const groups = Array.from({ length: filters.canBuy + 1 }, (_, n) => ({
+  // Most to buy first: picking "Buy up to 3" leads with what the 3rd item unlocks.
+  const groups = Array.from({ length: filters.canBuy + 1 }, (_, i) => filters.canBuy - i).map((n) => ({
     n,
     list: suggestions.filter((sg) => sg.missing.length === n),
   }));
@@ -213,7 +218,10 @@ export default function Tonight() {
           {suggestions.length ? 'You can make' : 'No matches with these filters'}
         </SectionTitle>
         {suggestions.length === 0 && filters.canBuy === 0 && (
-          <Muted>Try “Buy up to 1” under Shopping, or loosen the time or ingredient limits.</Muted>
+          <Muted>
+            Try “Buy up to 1” under Shopping{filters.types?.length ? ', pick fewer kinds of recipe' : ''}, or loosen the time or ingredient
+            limits.
+          </Muted>
         )}
         {groups.map(({ n, list }) => {
           if (filters.canBuy === 0) {

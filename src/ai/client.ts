@@ -11,6 +11,7 @@ import { daysUntil, toISODate } from '../domain/shelfLife';
 import { normalizeName } from '../domain/normalize';
 import { violatesAllergies } from '../domain/taste';
 import { getSupabase } from '../sync/supabase';
+import { describeTypes } from '../domain/recipeTypes';
 
 const AI_URL = process.env.EXPO_PUBLIC_AI_URL;
 const AI_TOKEN = process.env.EXPO_PUBLIC_AI_TOKEN;
@@ -81,19 +82,13 @@ export async function generateRecipes(args: {
     mustUse: args.mustUse,
     meal: args.meal,
     servings: args.servings,
+    types: describeTypes(filters.types),
   };
 
-  const res = await fetch(`${AI_URL.replace(/\/$/, '')}/recipes`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', ...(await authHeader()) },
-    body: JSON.stringify(body),
-  });
-  const json = (await res.json()) as {
-    error?: string;
+  const json = await post<{
     recipes?: ServerRecipe[];
     tryNext?: { ingredient: string; why: string }[];
-  };
-  if (!res.ok) throw new Error(json.error ?? `AI server error ${res.status}`);
+  }>('/recipes', body);
 
   const stamp = Date.now().toString(36);
   const recipes: Recipe[] = (json.recipes ?? []).map((r, idx) => ({
@@ -117,13 +112,30 @@ export async function generateRecipes(args: {
 
 async function post<T>(path: string, body: unknown): Promise<T> {
   if (!AI_URL) throw new Error('AI server not configured. Set EXPO_PUBLIC_AI_URL.');
-  const res = await fetch(`${AI_URL.replace(/\/$/, '')}${path}`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', ...(await authHeader()) },
-    body: JSON.stringify(body),
-  });
-  const json = (await res.json()) as T & { error?: string };
-  if (!res.ok) throw new Error(json.error ?? `AI server error ${res.status}`);
+  let res: Response;
+  try {
+    res = await fetch(`${AI_URL.replace(/\/$/, '')}${path}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', ...(await authHeader()) },
+      body: JSON.stringify(body),
+    });
+  } catch {
+    throw new Error('Couldn’t reach the AI. Check your connection and try again.');
+  }
+  const text = await res.text();
+  let json: (T & { error?: string }) | undefined;
+  try {
+    json = JSON.parse(text) as T & { error?: string };
+  } catch {
+    // An HTML page instead of JSON: the host gave up waiting (timeout) or had an outage.
+    throw new Error(
+      res.status === 502 || res.status === 504 || !res.ok || /timeout/i.test(text)
+        ? 'The AI took too long to answer. Try again, or ask for something simpler.'
+        : 'The AI sent back something unexpected. Try again.',
+    );
+  }
+  // The server streams its answer, so errors can arrive with a 200 status.
+  if (!res.ok || json.error) throw new Error(json.error ?? `AI server error ${res.status}`);
   return json;
 }
 

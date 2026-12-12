@@ -129,6 +129,8 @@ export interface Filters {
   canBuy: number;
   /** Need exactly canBuy extra ingredients (Tonight's +1/+2/+3), rather than up to that many. */
   exactBuy?: boolean;
+  /** Kinds of recipe wanted (breakfast, high protein, soup...). Empty = anything. */
+  types?: import('./recipeTypes').RecipeTypeId[];
 }
 
 export interface Suggestion {

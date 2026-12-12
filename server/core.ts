@@ -13,7 +13,9 @@ function anthropic(): Anthropic {
   if (!process.env.ANTHROPIC_API_KEY) {
     throw new HttpError(503, 'AI is not set up on the server yet (ANTHROPIC_API_KEY is missing).');
   }
-  return (client ??= new Anthropic());
+  // The hosted app runs in a function that Netlify stops at 60 seconds, so give up
+  // at 50 with a clear message rather than retrying past the limit.
+  return (client ??= new Anthropic({ timeout: 50_000, maxRetries: 0 }));
 }
 
 export class HttpError extends Error {
@@ -57,6 +59,8 @@ const RequestSchema = z.object({
   /** Foods the user picked: every recipe must use all of them. */
   mustUse: z.array(z.string().max(100)).max(12).optional(),
   meal: z.enum(['breakfast', 'lunch', 'dinner']).optional(),
+  /** Kinds of recipe wanted, in words, e.g. "a soup or salad; high protein". */
+  types: z.string().max(300).optional(),
   /** How many people to cook for. */
   servings: z.number().int().min(1).max(20).optional(),
 });
@@ -136,6 +140,7 @@ function userPrompt(r: RecipeRequest): string {
       ? `\nMUST USE: every recipe must use all of these (the user picked them to use up): ${r.mustUse.join(', ')}. Other inventory items are optional extras.`
       : '',
     r.meal ? `\nMeal: ${r.meal}. Every recipe must suit ${r.meal}.` : '',
+    r.types ? `\nKind of recipe: every recipe must be ${r.types}.` : '',
     r.servings ? `\nServings: cook for ${r.servings} ${r.servings === 1 ? 'person' : 'people'}; set servings to ${r.servings}. Recipes that would need more of a must-use item than they have are fine if the amounts are realistic; mention it in "why".` : '',
     r.request ? `\nExtra request from the user: ${r.request}` : '',
   ].join('\n');
@@ -151,7 +156,8 @@ async function generate(r: RecipeRequest) {
     betas: ['server-side-fallback-2026-07-01'],
     fallbacks: 'default',
     system: SYSTEM,
-    output_config: { effort: 'medium', format: betaZodOutputFormat(ResponseSchema) },
+    // Low effort keeps this well under the hosting time limit, even with a big fridge.
+    output_config: { effort: 'low', format: betaZodOutputFormat(ResponseSchema) },
     messages: [{ role: 'user', content: userPrompt(r) }],
   });
   if (response.stop_reason === 'refusal') {
@@ -474,6 +480,9 @@ export async function handleApi(route: Route, body: unknown): Promise<{ status: 
     return { status: 200, body: await generate(p.data) };
   } catch (err) {
     if (err instanceof HttpError) return { status: err.status, body: { error: err.message } };
+    if (err instanceof Anthropic.APIConnectionTimeoutError) {
+      return { status: 504, body: { error: 'The AI took too long to answer. Try again, or ask for something simpler.' } };
+    }
     if (err instanceof Anthropic.RateLimitError) return { status: 429, body: { error: 'Busy, try again shortly' } };
     if (err instanceof Anthropic.AuthenticationError) return { status: 500, body: { error: 'The server\'s Claude API key is invalid' } };
     if (err instanceof Anthropic.APIError) return { status: 502, body: { error: `AI error ${err.status}` } };

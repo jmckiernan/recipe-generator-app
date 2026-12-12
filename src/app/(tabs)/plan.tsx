@@ -6,6 +6,8 @@ import { Link } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData } from '../../state';
 import { planWeek, type PlannedDay } from '../../domain/weekPlan';
+import { recipeTypeLabel, type RecipeTypeId } from '../../domain/recipeTypes';
+import { RecipeTypePicker } from '../../components/RecipeTypePicker';
 import { addDays, daysUntil, toISODate } from '../../domain/shelfLife';
 import * as repo from '../../db/repo';
 import { Button, C, Card, Chip, H2, Muted, Row } from '../../components/ui';
@@ -27,6 +29,7 @@ export default function PlanScreen() {
   const [state, setState] = useState<repo.WeekPlanState | null | undefined>(undefined);
   const [canBuy, setCanBuy] = useState(1);
   const [maxMinutes, setMaxMinutes] = useState<number | undefined>(45);
+  const [types, setTypes] = useState<RecipeTypeId[]>([]);
   const [note, setNote] = useState<string>();
   const today = toISODate(new Date());
   const wide = useWide();
@@ -65,7 +68,7 @@ export default function PlanScreen() {
   const outdated = !!state && addDays(state.start, state.days - 1) < today;
 
   async function makePlan() {
-    await save(fill({ start: today, days: 7, canBuy, maxMinutes, skip: [], fixed: {} }));
+    await save(fill({ start: today, days: 7, canBuy, maxMinutes, types, skip: [], fixed: {} }));
     setNote(undefined);
   }
 
@@ -85,6 +88,15 @@ export default function PlanScreen() {
     delete fixed[day.date];
     const base = { ...state, fixed, skip: off ? state.skip.filter((d) => d !== day.date) : [...state.skip, day.date] };
     await save(off ? fill(base) : base);
+  }
+
+  /** New dinner kinds: keep past nights, re-plan the nights ahead. */
+  async function changeTypes(next: RecipeTypeId[]) {
+    if (!state) return;
+    const fixed = Object.fromEntries(Object.entries(state.fixed).filter(([date]) => date < today));
+    const planned = fill({ ...state, types: next, fixed });
+    await save(planned);
+    setNote(`Re-planned for ${next.length ? next.map(recipeTypeLabel).join(', ').toLowerCase() : 'any kind of dinner'}.`);
   }
 
   async function addShopping() {
@@ -117,6 +129,7 @@ export default function PlanScreen() {
             value={maxMinutes}
             onChange={setMaxMinutes}
           />
+          <RecipeTypePicker label="Kind of dinners" value={types} onChange={setTypes} hideMeals />
           <Button label="Plan my week" onPress={makePlan} disabled={items.length === 0} />
           {items.length === 0 && <Muted>Add some food in My Food first.</Muted>}
         </Card>
@@ -145,6 +158,9 @@ export default function PlanScreen() {
             ) : (
               <Text style={{ fontSize: 16, color: C.muted }}>{d.reasons[0] ?? 'Nothing planned'}</Text>
             )}
+            {!off && d.offType && state.types?.length ? (
+              <Muted>Not {state.types.map(recipeTypeLabel).join(' / ').toLowerCase()}: no more of those fit with your food.</Muted>
+            ) : null}
             {!off && d.usesExpiring.length > 0 && (
               <Text style={{ color: C.warn, fontSize: 14 }}>Uses up {d.usesExpiring.join(', ')}</Text>
             )}
@@ -159,6 +175,10 @@ export default function PlanScreen() {
 
   const sideCol = (
     <>
+      <Card>
+        <RecipeTypePicker label="Kind of dinners" value={state.types ?? []} onChange={changeTypes} hideMeals />
+        <Muted>Changing this re-plans the nights ahead.</Muted>
+      </Card>
       {view && view.shopping.length > 0 && (
         <Card>
           <H2>To buy this week</H2>

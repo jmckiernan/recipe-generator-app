@@ -11,6 +11,7 @@ import { suggest } from './matcher';
 import { mainProtein } from './mealPrep';
 import { addDays, toISODate } from './shelfLife';
 import { coreName } from './normalize';
+import { matchesTypes, type RecipeTypeId } from './recipeTypes';
 
 export interface WeekPlanOptions {
   days: number;
@@ -24,6 +25,8 @@ export interface WeekPlanOptions {
   fixed?: Record<string, string>;
   /** Recipes not to pick (e.g. the one you just swapped away). */
   avoid?: string[];
+  /** Kinds of dinner wanted (high protein, pasta...). */
+  types?: RecipeTypeId[];
 }
 
 export interface PlannedDay {
@@ -35,6 +38,8 @@ export interface PlannedDay {
   usesExpiring: string[];
   missing: string[];
   reasons: string[];
+  /** Not the kind of dinner asked for: none of that kind fit this night. */
+  offType?: boolean;
 }
 
 export interface WeekPlan {
@@ -108,8 +113,8 @@ export function planWeek(
         reasons: [],
       };
     } else {
-      const rank = (pool: Recipe[]) =>
-        suggest(pool, inv, profile, ratings, { canBuy: opts.canBuy, maxMinutes: opts.maxMinutes }, day)
+      const rank = (pool: Recipe[], anyKind = false) =>
+        suggest(pool, inv, profile, ratings, { canBuy: opts.canBuy, maxMinutes: opts.maxMinutes, types: anyKind ? undefined : opts.types }, day)
           .filter((s) => !used.has(s.recipe.id))
           .map((s) => {
             const p = mainProtein(s.recipe);
@@ -119,6 +124,8 @@ export function planWeek(
           })
           .sort((a, b) => b.score - a.score);
       pick = rank(dinners)[0]?.s ?? rank(recipes)[0]?.s;
+      // Ran out of the kind asked for: plan another dinner rather than leave the night empty.
+      if (!pick && opts.types?.length) pick = rank(dinners, true)[0]?.s ?? rank(recipes, true)[0]?.s;
     }
 
     if (!pick) {
@@ -128,7 +135,7 @@ export function planWeek(
     }
     used.add(pick.recipe.id);
     lastProtein = mainProtein(pick.recipe);
-    days.push(toDay(pick, date));
+    days.push({ ...toDay(pick, date), offType: !!opts.types?.length && !matchesTypes(pick.recipe, opts.types) });
     inv = applyChanges(inv, changesForCooking(inv, pick.recipe, profile.staples, day));
   }
 

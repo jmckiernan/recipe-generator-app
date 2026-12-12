@@ -51,8 +51,32 @@ export default async (req: Request, context: Context) => {
   } catch {
     return json(400, { error: 'Invalid JSON' });
   }
-  const out = await handleApi(route, body);
-  return json(out.status, out.body);
+  // Stream the answer: a space every few seconds while the AI works keeps the
+  // connection alive (an idle one gets cut and the app sees an HTML error page),
+  // then the JSON. Leading spaces are still valid JSON. Errors go in the body,
+  // since the status line is sent before the answer is ready.
+  const enc = new TextEncoder();
+  const work = handleApi(route, body);
+  const stream = new ReadableStream<Uint8Array>({
+    async start(controller) {
+      controller.enqueue(enc.encode(' '));
+      const beat = setInterval(() => controller.enqueue(enc.encode(' ')), 4_000);
+      try {
+        const out = await work;
+        const payload = out.status >= 400 ? { ...(out.body as object), status: out.status } : out.body;
+        controller.enqueue(enc.encode(JSON.stringify(payload)));
+      } catch {
+        controller.enqueue(enc.encode(JSON.stringify({ error: 'Internal error', status: 500 })));
+      } finally {
+        clearInterval(beat);
+        controller.close();
+      }
+    },
+  });
+  return new Response(stream, {
+    status: 200,
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+  });
 };
 
 export const config: Config = {

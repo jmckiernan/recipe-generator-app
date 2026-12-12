@@ -10,7 +10,7 @@ import { normalizeSite, SUGGESTED_SITES } from '../../domain/sites';
 import { getProfile, saveProfile } from '../../db/repo';
 import { ensurePermission } from '../../notifications';
 import { Button, C, Card, Chip, H2, Input, Muted, Row } from '../../components/ui';
-import { Grid, Page, useGridColumns } from '../../components/layout';
+import { Masonry, Page, useGridColumns } from '../../components/layout';
 
 type ListKey = 'likes' | 'dislikes' | 'allergies' | 'staples' | 'favoriteRestaurants' | 'favoriteSites';
 
@@ -97,125 +97,160 @@ export default function ProfileScreen() {
 
   return (
     <Page title="Taste & settings" subtitle="What you like, what to avoid, and how FridgeChef reminds you">
-      <Grid columns={cols}>
-        <Link href="/household" asChild>
-          <Pressable>
-            <Card>
-              <Row style={{ justifyContent: 'space-between' }}>
-                <H2>Household</H2>
-                <Text style={{ color: C.primary, fontSize: 22 }}>›</Text>
-              </Row>
-              <Muted>
-                {hh.household
-                  ? `${hh.household.name} · ${hh.members.length} member${hh.members.length === 1 ? '' : 's'}`
-                  : 'Share your fridge and shopping list with the people you live with'}
-              </Muted>
-            </Card>
-          </Pressable>
-        </Link>
-
-        <Link href="/recipes" asChild>
-          <Pressable>
-            <Card>
-              <Row style={{ justifyContent: 'space-between' }}>
-                <H2>My recipes</H2>
-                <Text style={{ color: C.primary, fontSize: 22 }}>›</Text>
-              </Row>
-              <Muted>Favorites, recipes saved from the web, and everything you&apos;ve rated</Muted>
-            </Card>
-          </Pressable>
-        </Link>
-
-        {SECTIONS.map((sec) => (
-          <Card key={sec.key}>
-            <H2>{sec.title}</H2>
-            <Muted>{sec.hint}</Muted>
-            <Row>
-              {p[sec.key].map((v) => (
-                <Chip key={v} label={`${v}  ✕`} onPress={() => persist({ [sec.key]: p[sec.key].filter((x) => x !== v) })} />
-              ))}
-            </Row>
-            <Row>
-              <Input
-                value={drafts[sec.key]}
-                onChangeText={(t) => setDrafts({ ...drafts, [sec.key]: t })}
-                placeholder={sec.placeholder}
-                onSubmitEditing={() => addTo(sec.key)}
-                style={{ flex: 1 }}
-              />
-              <Chip label="Add" onPress={() => addTo(sec.key)} />
-            </Row>
-            {sec.key === 'favoriteSites' && (
-              <>
-                {siteError && <Text style={{ color: C.danger }}>{siteError}</Text>}
+      <Masonry
+        columns={cols}
+        blocks={[
+          {
+            key: 'household',
+            weight: 1.2,
+            node: (
+              <Link href="/household" asChild>
+                <Pressable>
+                  <Card>
+                    <Row style={{ justifyContent: 'space-between' }}>
+                      <H2>Household</H2>
+                      <Text style={{ color: C.primary, fontSize: 22 }}>›</Text>
+                    </Row>
+                    <Muted>
+                      {hh.household
+                        ? `${hh.household.name} · ${hh.members.length} member${hh.members.length === 1 ? '' : 's'}`
+                        : 'Share your fridge and shopping list with the people you live with'}
+                    </Muted>
+                  </Card>
+                </Pressable>
+              </Link>
+            ),
+          },
+          {
+            key: 'recipes',
+            weight: 1.2,
+            node: (
+              <Link href="/recipes" asChild>
+                <Pressable>
+                  <Card>
+                    <Row style={{ justifyContent: 'space-between' }}>
+                      <H2>My recipes</H2>
+                      <Text style={{ color: C.primary, fontSize: 22 }}>›</Text>
+                    </Row>
+                    <Muted>Favorites, recipes saved from the web, and everything you&apos;ve rated</Muted>
+                  </Card>
+                </Pressable>
+              </Link>
+            ),
+          },
+          ...SECTIONS.map((sec) => ({
+            key: sec.key,
+            // Roughly how tall the card is: title, hint, input, plus rows of chips.
+            weight: 2.5 + Math.ceil(p[sec.key].length / 4) + (sec.key === 'favoriteSites' ? 1.5 : 0),
+            node: (
+              <Card key={sec.key}>
+                <H2>{sec.title}</H2>
+                <Muted>{sec.hint}</Muted>
                 <Row>
-                  {SUGGESTED_SITES.filter((s) => !p.favoriteSites.includes(s)).map((s) => (
-                    <Chip key={s} label={`+ ${s}`} onPress={() => persist({ favoriteSites: [...p.favoriteSites, s] })} />
+                  {p[sec.key].map((v) => (
+                    <Chip
+                      key={v}
+                      label={`${v}  ✕`}
+                      onPress={() =>
+                        persist({
+                          [sec.key]: p[sec.key].filter((x) => x !== v),
+                        })
+                      }
+                    />
                   ))}
                 </Row>
-              </>
-            )}
-          </Card>
-        ))}
-
-        <Card>
-          <H2>Your goal</H2>
-          <Muted>Sets the default version of every recipe: lighter for cutting, hearty for bulking.</Muted>
-          <Row>
-            {(
-              [
-                ['cut', 'Cut (lighter)'],
-                ['maintain', 'Maintain'],
-                ['bulk', 'Bulk (hearty)'],
-              ] as [Goal, string][]
-            ).map(([g, label]) => (
-              <Chip key={g} label={label} active={p.goal === g} onPress={() => persist({ goal: g })} />
-            ))}
-          </Row>
-          <Muted>Daily protein target:</Muted>
-          <Row>
-            {[undefined, 100, 130, 160, 200].map((t) => (
-              <Chip
-                key={t ?? 'none'}
-                label={t ? `${t} g` : 'None'}
-                active={p.proteinTarget === t}
-                onPress={() => persist({ proteinTarget: t })}
-              />
-            ))}
-          </Row>
-        </Card>
-
-        <Card>
-          <H2>Expiring-soon reminder</H2>
-          <Muted>Warn me when food is this many days from expiring:</Muted>
-          <Row>
-            {[1, 2, 3, 4, 5].map((d) => (
-              <Chip
-                key={d}
-                label={`${d} day${d > 1 ? 's' : ''}`}
-                active={p.expiryWarnDays === d}
-                onPress={() => persist({ expiryWarnDays: d })}
-              />
-            ))}
-          </Row>
-          <Muted>Daily reminder time:</Muted>
-          <Row>
-            {[15, 16, 17, 18].map((h) => (
-              <Chip
-                key={h}
-                label={`${h - 12} pm`}
-                active={p.notifyHour === h && p.notifyMinute === 0}
-                onPress={() => persist({ notifyHour: h, notifyMinute: 0 })}
-              />
-            ))}
-          </Row>
-          <Button label="Turn on reminders" kind="secondary" onPress={() => ensurePermission().then(() => refresh())} />
-        </Card>
-
-        <Text style={{ color: C.muted, textAlign: 'center' }}>
-          {ratings.length} recipe{ratings.length === 1 ? '' : 's'} rated. Ratings teach the app what you like.
-        </Text>
-      </Grid>
+                <Row>
+                  <Input
+                    value={drafts[sec.key]}
+                    onChangeText={(t) => setDrafts({ ...drafts, [sec.key]: t })}
+                    placeholder={sec.placeholder}
+                    onSubmitEditing={() => addTo(sec.key)}
+                    style={{ flex: 1 }}
+                  />
+                  <Chip label="Add" onPress={() => addTo(sec.key)} />
+                </Row>
+                {sec.key === 'favoriteSites' && (
+                  <>
+                    {siteError && <Text style={{ color: C.danger }}>{siteError}</Text>}
+                    <Row>
+                      {SUGGESTED_SITES.filter((s) => !p.favoriteSites.includes(s)).map((s) => (
+                        <Chip key={s} label={`+ ${s}`} onPress={() => persist({ favoriteSites: [...p.favoriteSites, s] })} />
+                      ))}
+                    </Row>
+                  </>
+                )}
+              </Card>
+            ),
+          })),
+          {
+            key: 'goal',
+            weight: 3.5,
+            node: (
+              <Card>
+                <H2>Your goal</H2>
+                <Muted>Sets the default version of every recipe: lighter for cutting, hearty for bulking.</Muted>
+                <Row>
+                  {(
+                    [
+                      ['cut', 'Cut (lighter)'],
+                      ['maintain', 'Maintain'],
+                      ['bulk', 'Bulk (hearty)'],
+                    ] as [Goal, string][]
+                  ).map(([g, label]) => (
+                    <Chip key={g} label={label} active={p.goal === g} onPress={() => persist({ goal: g })} />
+                  ))}
+                </Row>
+                <Muted>Daily protein target:</Muted>
+                <Row>
+                  {[undefined, 100, 130, 160, 200].map((t) => (
+                    <Chip
+                      key={t ?? 'none'}
+                      label={t ? `${t} g` : 'None'}
+                      active={p.proteinTarget === t}
+                      onPress={() => persist({ proteinTarget: t })}
+                    />
+                  ))}
+                </Row>
+              </Card>
+            ),
+          },
+          {
+            key: 'reminders',
+            weight: 4.5,
+            node: (
+              <Card>
+                <H2>Expiring-soon reminder</H2>
+                <Muted>Warn me when food is this many days from expiring:</Muted>
+                <Row>
+                  {[1, 2, 3, 4, 5].map((d) => (
+                    <Chip
+                      key={d}
+                      label={`${d} day${d > 1 ? 's' : ''}`}
+                      active={p.expiryWarnDays === d}
+                      onPress={() => persist({ expiryWarnDays: d })}
+                    />
+                  ))}
+                </Row>
+                <Muted>Daily reminder time:</Muted>
+                <Row>
+                  {[15, 16, 17, 18].map((h) => (
+                    <Chip
+                      key={h}
+                      label={`${h - 12} pm`}
+                      active={p.notifyHour === h && p.notifyMinute === 0}
+                      onPress={() => persist({ notifyHour: h, notifyMinute: 0 })}
+                    />
+                  ))}
+                </Row>
+                <Button label="Turn on reminders" kind="secondary" onPress={() => ensurePermission().then(() => refresh())} />
+              </Card>
+            ),
+          },
+        ]}
+      />
+      <Text style={{ color: C.muted, textAlign: 'center' }}>
+        {ratings.length} recipe{ratings.length === 1 ? '' : 's'} rated. Ratings teach the app what you like.
+      </Text>
     </Page>
   );
 }

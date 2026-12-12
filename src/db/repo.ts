@@ -470,6 +470,8 @@ export interface WeekPlanState {
   skip: string[];
   /** The dinner chosen for each date (recipe id). Locked so the plan doesn't shuffle. */
   fixed: Record<string, string>;
+  /** Kinds of dinner wanted. */
+  types?: import('../domain/recipeTypes').RecipeTypeId[];
 }
 
 export async function getWeekPlan(db: SQLiteDatabase): Promise<WeekPlanState | null> {
