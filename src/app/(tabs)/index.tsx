@@ -32,9 +32,9 @@ const ING_OPTS = [
 ];
 const BUY_OPTS = [
   { label: 'Only what I have', value: 0 },
-  { label: 'Buy 1', value: 1 },
-  { label: 'Buy 2', value: 2 },
-  { label: 'Buy 3', value: 3 },
+  { label: 'Buy up to 1', value: 1 },
+  { label: 'Buy up to 2', value: 2 },
+  { label: 'Buy up to 3', value: 3 },
 ];
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -46,7 +46,7 @@ export default function Tonight() {
   const cols = useMainColumns(360, 280);
   // planningProfile includes the allergies of whoever you're cooking for.
   const { items, planningProfile: profile, ratings, allRecipes, ready } = data;
-  const [filters, setFilters] = useState<Filters>({ canBuy: 0, exactBuy: true });
+  const [filters, setFilters] = useState<Filters>({ canBuy: 0 });
   const [ask, setAsk] = useState('');
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState<string>();
@@ -54,7 +54,9 @@ export default function Tonight() {
   const [tryNext, setTryNext] = useState<{ ingredient: string; why: string }[]>([]);
   const [style, setStyle] = useState<Style>(defaultStyle(profile.goal));
   const [listNote, setListNote] = useState<string>();
-  const [showAll, setShowAll] = useState(false);
+  const [showAll, setShowAll] = useState<Record<number, boolean>>({});
+  const [moreFor, setMoreFor] = useState<number>();
+  const [moreError, setMoreError] = useState<string>();
 
   const leftovers = useMemo(
     () => items.filter((i) => i.category === 'leftovers').sort((a, b) => a.expiresAt.localeCompare(b.expiresAt)),
@@ -99,6 +101,30 @@ export default function Tonight() {
       setAiError(e instanceof Error ? e.message : String(e));
     } finally {
       setAiLoading(false);
+    }
+  }
+
+  /** Ask the AI for recipes that need exactly `n` things from the store. */
+  async function getMoreFor(n: number) {
+    setMoreFor(n);
+    setMoreError(undefined);
+    try {
+      const ratedTitles = new Map(allRecipes.map((r) => [r.id, r.title]));
+      const res = await generateRecipes({
+        inventory: items,
+        profile,
+        ratings,
+        ratedTitles,
+        recentCooks: data.recentCooks,
+        filters: { ...filters, canBuy: n, exactBuy: true },
+        style,
+      });
+      res.recipes.forEach((r) => pendingRecipes.put(r));
+      setAiRecipes((prev) => [...res.recipes, ...prev.filter((p) => !res.recipes.some((r) => r.id === p.id))]);
+    } catch (e) {
+      setMoreError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setMoreFor(undefined);
     }
   }
 
@@ -171,22 +197,77 @@ export default function Tonight() {
     </View>
   );
 
-  const shown = showAll ? suggestions : suggestions.slice(0, wide ? cols * 4 : 12);
+  // Group by how many things you'd need to buy, so "Buy up to 3" keeps
+  // everything from "Buy up to 2" and shows what the extra item unlocks.
+  const groups = Array.from({ length: filters.canBuy + 1 }, (_, n) => ({
+    n,
+    list: suggestions.filter((sg) => sg.missing.length === n),
+  }));
+  const perGroup = wide ? cols * (filters.canBuy ? 2 : 4) : filters.canBuy ? 6 : 12;
+  const groupTitle = (n: number) =>
+    n === 0 ? 'Ready now, nothing to buy' : `Buy ${n} thing${n === 1 ? '' : 's'}`;
   const suggestionsBlock =
     items.length === 0 ? null : (
       <View style={{ gap: 12 }}>
         <SectionTitle right={suggestions.length ? <Muted>{suggestions.length} ideas</Muted> : undefined}>
           {suggestions.length ? 'You can make' : 'No matches with these filters'}
         </SectionTitle>
-        {suggestions.length === 0 && <Muted>Try “+1” under Shopping, or loosen the time or ingredient limits.</Muted>}
-        <Grid columns={cols}>
-          {shown.map((sg) => (
-            <SuggestionCard key={sg.recipe.id} sg={sg} />
-          ))}
-        </Grid>
-        {suggestions.length > shown.length && (
-          <Button label={`Show all ${suggestions.length}`} kind="secondary" onPress={() => setShowAll(true)} />
+        {suggestions.length === 0 && filters.canBuy === 0 && (
+          <Muted>Try “Buy up to 1” under Shopping, or loosen the time or ingredient limits.</Muted>
         )}
+        {groups.map(({ n, list }) => {
+          if (filters.canBuy === 0) {
+            const shown = showAll[0] ? list : list.slice(0, perGroup);
+            return (
+              <View key={n} style={{ gap: 12 }}>
+                <Grid columns={cols}>
+                  {shown.map((sg) => (
+                    <SuggestionCard key={sg.recipe.id} sg={sg} />
+                  ))}
+                </Grid>
+                {list.length > shown.length && (
+                  <Button label={`Show all ${list.length}`} kind="secondary" onPress={() => setShowAll({ ...showAll, 0: true })} />
+                )}
+              </View>
+            );
+          }
+          const shown = showAll[n] ? list : list.slice(0, perGroup);
+          const thin = n > 0 && list.length < 3;
+          return (
+            <View key={n} style={{ gap: 10 }}>
+              <Row style={{ justifyContent: 'space-between' }}>
+                <Text style={{ fontSize: 15, fontWeight: '700', color: C.text }}>{groupTitle(n)}</Text>
+                <Muted>{list.length}</Muted>
+              </Row>
+              {list.length === 0 && (
+                <Muted>
+                  {n === 0
+                    ? 'Nothing you can make with only what you have right now.'
+                    : `None of your recipes need exactly ${n} more thing${n === 1 ? '' : 's'}.`}
+                </Muted>
+              )}
+              {shown.length > 0 && (
+                <Grid columns={cols}>
+                  {shown.map((sg) => (
+                    <SuggestionCard key={sg.recipe.id} sg={sg} />
+                  ))}
+                </Grid>
+              )}
+              <Row>
+                {list.length > shown.length && (
+                  <Chip label={`Show all ${list.length}`} onPress={() => setShowAll({ ...showAll, [n]: true })} />
+                )}
+                {thin && aiConfigured() && (
+                  <Chip
+                    label={moreFor === n ? 'Thinking…' : `✨ Find ideas that need ${n} more`}
+                    onPress={() => moreFor === undefined && getMoreFor(n)}
+                  />
+                )}
+              </Row>
+            </View>
+          );
+        })}
+        {moreError && <Text style={{ color: C.danger }}>{moreError}</Text>}
       </View>
     );
 

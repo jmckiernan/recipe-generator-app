@@ -173,7 +173,7 @@ describe('generic covers specific, but not lighter swaps', () => {
   });
 });
 
-describe('buy exactly N more', () => {
+describe('buying more', () => {
   const { suggest } = require('../src/domain/matcher');
   const { BUILTIN_RECIPES } = require('../src/data/recipes');
   const { DEFAULT_PROFILE } = require('../src/db/repo');
@@ -186,6 +186,15 @@ describe('buy exactly N more', () => {
     for (const n of [0, 1, 2, 3]) for (const s of at(n)) expect(s.missing.length).toBe(n);
     const ids = (n: number) => new Set(at(n).map((s: { recipe: { id: string } }) => s.recipe.id));
     expect([...ids(1)].some((id) => ids(0).has(id))).toBe(false);
+  });
+  test('"buy up to N" never shows fewer ideas as N grows', () => {
+    const today = new Date('2026-12-12T12:00:00');
+    const upTo = (n: number) => suggest(BUILTIN_RECIPES, inv, DEFAULT_PROFILE, [], { canBuy: n }, today);
+    const counts = [0, 1, 2, 3].map((n) => upTo(n).length);
+    for (let i = 1; i < counts.length; i++) expect(counts[i]).toBeGreaterThanOrEqual(counts[i - 1]);
+    const two = new Set(upTo(2).map((s: { recipe: { id: string } }) => s.recipe.id));
+    const three = new Set(upTo(3).map((s: { recipe: { id: string } }) => s.recipe.id));
+    for (const id of two) expect(three.has(id)).toBe(true);
   });
 });
 
