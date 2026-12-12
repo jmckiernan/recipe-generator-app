@@ -211,7 +211,17 @@ the front, at most every 6 hours, signed in or not (`src/sync/bank.ts`).
 - Don't delete published recipes: set `status = 'retired'`, and phones drop them. Retiring a
   recipe retires its versions too.
 - A quick or high-protein version is its own row with `variant_of` (the main recipe's id) and
-  `variant` (`quick` or `high-protein`). Versions aren't suggested on their own.
+  `variant` (`quick` or `high-protein`). Versions aren't suggested on their own: when the time
+  limit rules out a dish, its 20-minute version takes its place, and when "High protein" is
+  picked, its high-protein version does (Tonight and Week plan, `src/domain/bankVersions.ts`).
+  The recipe screen links a dish and its versions.
+- Bank recipes carry real nutrition, so their calories and protein aren't the rough estimate,
+  and "High protein" means 30 g or more per serving for them.
+- Bank first, AI second: when fewer than 3 suggestions are good matches for your food,
+  Tonight offers fresh AI ideas (`src/domain/bankFirst.ts`). With `SUPABASE_SERVICE_ROLE_KEY`
+  set on the AI server (Netlify environment variable, marked secret), what the AI writes is
+  saved to the bank as drafts for review (`server/bank.ts`).
+- To fill the bank, see `scripts/recipe-bank/README.md`.
 - Load in batches of a few hundred rows per transaction.
 
 ## Checks

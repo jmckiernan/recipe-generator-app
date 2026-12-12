@@ -31,6 +31,7 @@
     "eslint-config-expo": "~58.0.4",
     "jest": "^30.5.2",
     "ts-jest": "^29.4.15",
+    "tsx": "^4.23.16",
     "typescript": "~6.0.3"
   },
   "scripts": {
@@ -40,7 +41,8 @@
     "web": "expo start --web",
     "test": "jest",
     "typecheck": "tsc --noEmit",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "bank": "tsx scripts/recipe-bank/cli.ts"
   },
   "private": true
 }

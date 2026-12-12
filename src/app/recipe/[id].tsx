@@ -12,6 +12,7 @@ import { isStaple } from '../../domain/matcher';
 import { makeVariant, parseVariantId } from '../../domain/variants';
 import { defaultStyle } from '../../domain/nutrition';
 import { siteName } from '../../domain/recipeImport';
+import { versionLinks } from '../../domain/bankVersions';
 import type { Style } from '../../domain/types';
 import * as repo from '../../db/repo';
 import { Button, C, Card, Chip, H1, H2, Muted, Row } from '../../components/ui';
@@ -32,9 +33,11 @@ export default function RecipeScreen() {
   const wide = useWide();
   const parsed = parseVariantId(id);
   const base = data.findRecipe(parsed.baseId);
+  // A bank dish and its ready-made 20-minute / high-protein versions share one rating.
+  const dishId = base?.variantOf ?? parsed.baseId;
   // An explicit version in the link wins; otherwise your goal picks the default.
   const [style, setStyle] = useState<Style>(parsed.style !== 'classic' ? parsed.style : defaultStyle(data.profile.goal));
-  const existing = data.ratings.find((r) => r.recipeId === parsed.baseId)?.stars ?? 0;
+  const existing = data.ratings.find((r) => r.recipeId === dishId)?.stars ?? 0;
   const [stars, setStars] = useState(existing);
   const [step, setStep] = useState<'idle' | 'confirm' | 'leftovers' | 'done'>('idle');
   const [note, setNote] = useState<string>();
@@ -51,6 +54,9 @@ export default function RecipeScreen() {
       hearty: makeVariant(base, 'hearty', a, have),
     };
   }, [base, data.planningProfile.allergies, data.profile.staples, data.items]);
+
+  const { findRecipe, bankVersions } = data;
+  const links = useMemo(() => versionLinks(findRecipe(dishId), bankVersions.get(dishId)), [findRecipe, bankVersions, dishId]);
 
   const shown = variants?.[style];
   const recipe = shown?.recipe;
@@ -94,7 +100,7 @@ export default function RecipeScreen() {
     if (base.source === 'ai') await repo.saveRecipe(db, base);
     // Rate under the base id, with the chosen style's tags, so the app learns
     // both "you like this dish" and "you like lighter versions".
-    await repo.rateRecipe(db, { ...recipe, id: base.id }, n);
+    await repo.rateRecipe(db, { ...recipe, id: dishId }, n);
     await data.refresh();
   }
 
@@ -125,6 +131,18 @@ export default function RecipeScreen() {
         {recipe.cuisine ? ` · ${recipe.cuisine}` : ''}
         {recipe.kind === 'assembly' ? ' · no recipe needed' : ''}
       </Muted>
+      {links.length > 0 && (
+        <Row>
+          {links.map((v) => (
+            <Chip
+              key={v.id}
+              label={v.label}
+              active={v.id === base.id}
+              onPress={() => v.id !== base.id && router.replace({ pathname: '/recipe/[id]', params: { id: v.id } })}
+            />
+          ))}
+        </Row>
+      )}
       {base.why && <Text style={{ fontStyle: 'italic', color: C.text }}>{base.why}</Text>}
       {base.sourceUrl && (
         <Pressable onPress={() => Linking.openURL(base.sourceUrl!)}>
@@ -156,7 +174,13 @@ export default function RecipeScreen() {
                 Per serving ≈ {shown.macros.kcal} kcal · {shown.macros.protein} g protein · {shown.macros.carbs} g carbs ·{' '}
                 {shown.macros.fat} g fat
               </Text>
-              <Muted>Rough estimates, to compare versions.</Muted>
+              <Muted>
+                {base.nutrition
+                  ? style === 'classic'
+                    ? 'Worked out from the recipe.'
+                    : 'Worked out from the recipe, with a rough adjustment for this version.'
+                  : 'Rough estimates, to compare versions.'}
+              </Muted>
               {shown.changes.map((c) => (
                 <Text key={c} style={{ color: C.text, fontSize: 14 }}>
                   • {c}

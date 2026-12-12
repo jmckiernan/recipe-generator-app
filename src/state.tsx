@@ -11,6 +11,7 @@ import * as repo from './db/repo';
 import { BUILTIN_RECIPES } from './data/recipes';
 import { rescheduleNudges } from './notifications';
 import { makeVariant, parseVariantId } from './domain/variants';
+import { versionsByMain, type BankVersions } from './domain/bankVersions';
 import type { Macros } from './domain/nutrition';
 import { useHouseholdSync, type HouseholdSync } from './sync/useHouseholdSync';
 import { effectiveAllergies } from './domain/household';
@@ -31,6 +32,8 @@ interface AppData {
   savedRecipes: Recipe[];
   /** Saved + recipe bank + built-in recipes (main recipes only, no bank versions). */
   allRecipes: Recipe[];
+  /** Ready-made 20-minute and high-protein versions of bank dishes, by dish id. */
+  bankVersions: Map<string, BankVersions>;
   recentCooks: string[];
   stats: { used: number; tossed: number };
   shopping: ShoppingItem[];
@@ -160,6 +163,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
       today: { kcal: 0, protein: 0, carbs: 0, fat: 0, meals: 0 },
     };
     const allRecipes = combineRecipes(d.savedRecipes, d.bankRecipes, BUILTIN_RECIPES);
+    const bankVersions = versionsByMain(d.bankVariants.values());
     const planningProfile: Profile = household.household
       ? {
           ...d.profile,
@@ -172,12 +176,13 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
       household,
       ready: loaded !== null,
       allRecipes,
+      bankVersions,
       refresh,
       findRecipe: (id) => {
         const direct = allRecipes.find((r) => r.id === id) ?? d.bankVariants.get(id) ?? pending.get(id);
         if (direct) return direct;
         const { baseId, style } = parseVariantId(id);
-        const base = allRecipes.find((r) => r.id === baseId) ?? pending.get(baseId);
+        const base = allRecipes.find((r) => r.id === baseId) ?? d.bankVariants.get(baseId) ?? pending.get(baseId);
         return base ? makeVariant(base, style, planningProfile.allergies).recipe : undefined;
       },
     };

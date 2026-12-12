@@ -11,6 +11,8 @@
 //   SUPABASE_URL       https://<project>.supabase.co
 //   SUPABASE_ANON_KEY  the project's publishable / anon key
 //   ALLOWED_EMAILS     optional: comma-separated emails allowed to use AI
+//   SUPABASE_SERVICE_ROLE_KEY  optional (mark it secret): saves AI recipes to the
+//                      recipe bank as drafts for review (server/bank.ts). Never put it in the app.
 
 import type { Config, Context } from '@netlify/functions';
 import { BODY_LIMIT, handleApi, ROUTES, type Route } from '../../server/core.js';

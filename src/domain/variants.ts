@@ -4,11 +4,11 @@
 import type { Recipe, RecipeIngredient, Style, UseAmount } from './types';
 import { coreName, ingredientMatches } from './normalize';
 import { violatesAllergies } from './taste';
-import { addMacros, estimateMacros, ingredientMacros, type Macros } from './nutrition';
+import { addMacros, estimateMacros, ingredientMacros, recipeMacros, type Macros } from './nutrition';
 
-/** Rough calories per serving (see nutrition.ts). */
+/** Calories per serving: the recipe's own nutrition when it has it, else the rough estimate (see nutrition.ts). */
 export function estimateKcal(recipe: Recipe): number {
-  return estimateMacros(recipe).kcal;
+  return recipeMacros(recipe).kcal;
 }
 
 interface Swap {
@@ -57,7 +57,7 @@ export function makeVariant(
   have?: (name: string) => boolean,
 ): Variant {
   if (style === 'classic') {
-    const macros = estimateMacros(recipe);
+    const macros = recipeMacros(recipe);
     return { recipe, changes: [], kcal: macros.kcal, macros };
   }
 
@@ -157,8 +157,28 @@ export function makeVariant(
     if (protein) macros = addMacros(macros, ingredientMacros(protein.name, protein.use));
     macros = addMacros(macros, { kcal: 60, protein: 0, carbs: 0, fat: 7 }); // the extra oil or butter
   }
+  if (recipe.nutrition) {
+    // The recipe came with real nutrition: start from it and apply only the
+    // estimated difference this version makes.
+    const base = estimateMacros(recipe);
+    macros = nonNegative(addMacros(recipe.nutrition, {
+      kcal: macros.kcal - base.kcal,
+      protein: macros.protein - base.protein,
+      carbs: macros.carbs - base.carbs,
+      fat: macros.fat - base.fat,
+    }));
+    macros.kcal = Math.round(macros.kcal / 10) * 10;
+    out.nutrition = macros;
+  }
   return { recipe: out, changes, kcal: macros.kcal, macros };
 }
+
+const nonNegative = (m: Macros): Macros => ({
+  kcal: Math.max(0, m.kcal),
+  protein: Math.max(0, m.protein),
+  carbs: Math.max(0, m.carbs),
+  fat: Math.max(0, m.fat),
+});
 
 /** Parse "<baseId>~lighter" back into its parts. */
 export function parseVariantId(id: string): { baseId: string; style: Style } {

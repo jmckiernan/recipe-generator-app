@@ -7,6 +7,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { z } from 'zod';
+import { saveToBank } from './bank.js';
 
 let client: Anthropic | undefined;
 function anthropic(): Anthropic {
@@ -485,7 +486,10 @@ export async function handleApi(route: Route, body: unknown): Promise<{ status: 
     }
     const p = RequestSchema.safeParse(body);
     if (!p.success) return { status: 400, body: { error: p.error.message } };
-    return { status: 200, body: await generate(p.data) };
+    const out = await generate(p.data);
+    // Keep what the AI wrote as recipe bank drafts (only when the server has a service-role key).
+    await saveToBank(out.recipes);
+    return { status: 200, body: out };
   } catch (err) {
     if (err instanceof HttpError) return { status: err.status, body: { error: err.message } };
     if (err instanceof Anthropic.APIConnectionTimeoutError) {

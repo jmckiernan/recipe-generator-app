@@ -1,0 +1,96 @@
+# Recipe bank generator
+
+Fills the Supabase `recipe_bank` table (`supabase/migrations/0004_recipe_bank.sql`) with
+ready-made recipes. For each dish, Claude writes the recipe plus a **20-minute version**
+and a **high-protein version**. The app downloads them and serves them without an AI call.
+
+Work happens in `recipe-bank/` (git-ignored). Supabase holds the real bank.
+
+## Before you start
+
+- Claude: `ant auth login`, or set `ANTHROPIC_API_KEY`.
+- Supabase (only for `load` and `publish`): set `SUPABASE_URL` and
+  `SUPABASE_SERVICE_ROLE_KEY` (Supabase → Project Settings → API). The service role key
+  can write anything in the database: keep it on your machine and never put it in the app.
+- Run `0004_recipe_bank.sql` in the Supabase SQL Editor if you haven't yet.
+
+Commands that cost money only print what they would do until you add `--yes`.
+
+## Steps
+
+```bash
+npm run bank -- plan --yes            # plan 300 dishes (about $1); re-run to continue
+npm run bank -- coverage              # check the balance of meals, proteins and times
+```
+
+Open `recipe-bank/plan.json` and edit it if you like: remove dishes, change titles or
+ideas. Then try a few before paying for the rest:
+
+```bash
+npm run bank -- sample --count 5 --yes
+```
+
+Read `recipe-bank/review.md` (the recipes, written out) and `recipe-bank/report.md`
+(anything rejected and why). When they look right:
+
+```bash
+npm run bank -- submit --yes          # the rest, as one batch at half price
+npm run bank -- collect --wait        # usually done within an hour
+npm run bank -- submit --retry --yes  # optional: retry rejected or failed dishes
+npm run bank -- collect --wait
+npm run bank -- load                  # into Supabase as drafts (phones can't see them)
+npm run bank -- publish               # phones download them on their next check
+```
+
+`load` is safe to run again: new rows are added, drafts are updated, published rows are
+left alone (add `--update-published` to send edits to phones).
+
+## Dishes people asked the AI for
+
+When the AI server has `SUPABASE_SERVICE_ROLE_KEY` set, every recipe it writes for
+someone is saved to the bank as a draft with origin `ai-request` (`server/bank.ts`). Only
+the recipe is kept: never the person's request, their food, or the "why this fits you"
+line. One draft per dish title; repeats are ignored. Drafts never reach phones.
+
+Every so often, turn them into proper bank recipes:
+
+```bash
+npm run bank -- import-ai             # free: adds them to plan.json, skipping repeats
+npm run bank -- submit --yes          # written in full, with versions and nutrition
+npm run bank -- collect --wait
+npm run bank -- load                  # also deletes the rough drafts they replace
+npm run bank -- publish
+```
+
+`import-ai` adds on top of the plan and doesn't follow the coverage targets: these are
+dishes people actually wanted. Add `--limit N` to take only the oldest N.
+
+## Cost
+
+About **$25 for 300 dishes** with the batch (plus about $1 to plan and under $1 for a 5-dish sample) at Claude Opus 5.5 prices, assuming roughly
+1,500 input and 8,000 output tokens per dish. Each command prints its own estimate.
+Options: `--model <id>`, `--effort low|medium|high` (default `high`), `--dir <folder>`.
+
+## What gets checked
+
+Every recipe is checked before it can reach the bank (`validate.ts`):
+
+- times are realistic, and hands-on time is no more than total time
+- calories match the protein, carbs and fat (within 20%)
+- every non-optional, non-staple ingredient is used in the steps
+- no duplicate ingredients, and no amounts inside ingredient names
+- the quick version takes 20 minutes or less, and less time than the recipe
+- the high-protein version has at least 25% (and 8 g) more protein per serving, with
+  the same servings
+- tags like vegetarian, vegan, seafood, high-protein (30 g+) and quick are worked out
+  from the recipe itself, not trusted from the model
+
+A failing main recipe is rejected; a failing version is dropped and the recipe kept.
+The database checks the shape again when rows are loaded.
+
+## Coverage
+
+`coverage.ts` sets the balance as shares of the total, so the same plan shape works for
+300 or 3,000 dishes. Dinners 55%, lunches 25%, breakfasts 15%, sides 5%; chicken 20%,
+seafood 13%, legumes 12%, vegetable dishes 12%, beef 10%, and so on; 20% take 15 minutes
+or less and half take 16 to 30. Change `SHARES` to rebalance.

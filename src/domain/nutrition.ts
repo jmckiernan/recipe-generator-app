@@ -67,6 +67,13 @@ export function estimateMacros(recipe: Recipe): Macros {
   };
 }
 
+/** Per-serving macros: the nutrition the recipe came with (bank recipes) when present, else the estimate. */
+export function recipeMacros(recipe: Recipe): Macros {
+  const n = recipe.nutrition;
+  if (!n) return estimateMacros(recipe);
+  return { kcal: Math.round(n.kcal), protein: Math.round(n.protein), carbs: Math.round(n.carbs), fat: Math.round(n.fat) };
+}
+
 /** Per-serving macros of one extra serving of an ingredient ("double the chicken"). */
 export function ingredientMacros(name: string, use: UseAmount): Macros {
   const [k, p, c, f] = lookup(name);

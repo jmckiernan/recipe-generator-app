@@ -12,6 +12,7 @@ import { mainProtein } from './mealPrep';
 import { addDays, toISODate } from './shelfLife';
 import { coreName } from './normalize';
 import { matchesTypes, type RecipeTypeId } from './recipeTypes';
+import { withVersions, type BankVersions } from './bankVersions';
 
 export interface WeekPlanOptions {
   days: number;
@@ -27,7 +28,12 @@ export interface WeekPlanOptions {
   avoid?: string[];
   /** Kinds of dinner wanted (high protein, pasta...). */
   types?: RecipeTypeId[];
+  /** Ready-made 20-minute / high-protein versions of bank dishes, used when the time limit or types call for them. */
+  versions?: Map<string, BankVersions>;
 }
+
+/** A version and its dish count as the same dinner. */
+const dishId = (r: Recipe) => r.variantOf ?? r.id;
 
 export interface PlannedDay {
   date: string;
@@ -83,12 +89,21 @@ export function planWeek(
   opts: WeekPlanOptions,
   start: Date = new Date(),
 ): WeekPlan {
+  const versions = opts.versions ?? new Map<string, BankVersions>();
+  // Each dish in the version that suits the time limit and types asked for.
+  const pool = withVersions(recipes, versions, { maxMinutes: opts.maxMinutes, types: opts.types });
   // Dinners are real recipes; quick assemblies are a fallback when nothing else fits.
-  const dinners = recipes.filter((r) => r.kind === 'recipe');
+  const dinners = pool.filter((r) => r.kind === 'recipe');
   const byId = new Map(recipes.map((r) => [r.id, r]));
+  for (const v of versions.values()) for (const r of [v.quick, v.highProtein]) if (r) byId.set(r.id, r);
   let inv = inventory.filter((i) => i.category !== 'leftovers').map((i) => ({ ...i }));
   const days: PlannedDay[] = [];
-  const used = new Set<string>([...Object.values(opts.fixed ?? {}), ...(opts.avoid ?? [])]);
+  const used = new Set<string>();
+  for (const id of [...Object.values(opts.fixed ?? {}), ...(opts.avoid ?? [])]) {
+    used.add(id);
+    const r = byId.get(id);
+    if (r) used.add(dishId(r));
+  }
   let lastProtein: string | undefined;
 
   for (let d = 0; d < opts.days; d++) {
@@ -115,7 +130,7 @@ export function planWeek(
     } else {
       const rank = (pool: Recipe[], anyKind = false) =>
         suggest(pool, inv, profile, ratings, { canBuy: opts.canBuy, maxMinutes: opts.maxMinutes, types: anyKind ? undefined : opts.types }, day)
-          .filter((s) => !used.has(s.recipe.id))
+          .filter((s) => !used.has(s.recipe.id) && !used.has(dishId(s.recipe)))
           .map((s) => {
             const p = mainProtein(s.recipe);
             // Variety: not the same protein two nights running.
@@ -123,9 +138,9 @@ export function planWeek(
             return { s, score: s.score - penalty };
           })
           .sort((a, b) => b.score - a.score);
-      pick = rank(dinners)[0]?.s ?? rank(recipes)[0]?.s;
+      pick = rank(dinners)[0]?.s ?? rank(pool)[0]?.s;
       // Ran out of the kind asked for: plan another dinner rather than leave the night empty.
-      if (!pick && opts.types?.length) pick = rank(dinners, true)[0]?.s ?? rank(recipes, true)[0]?.s;
+      if (!pick && opts.types?.length) pick = rank(dinners, true)[0]?.s ?? rank(pool, true)[0]?.s;
     }
 
     if (!pick) {
@@ -134,6 +149,7 @@ export function planWeek(
       continue;
     }
     used.add(pick.recipe.id);
+    used.add(dishId(pick.recipe));
     lastProtein = mainProtein(pick.recipe);
     days.push({ ...toDay(pick, date), offType: !!opts.types?.length && !matchesTypes(pick.recipe, opts.types) });
     inv = applyChanges(inv, changesForCooking(inv, pick.recipe, profile.staples, day));
