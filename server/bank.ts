@@ -89,9 +89,10 @@ export async function saveToBank(recipes: AiRecipe[], env: Env = process.env, do
   try {
     const res = await doFetch(`${url}/rest/v1/recipe_bank?on_conflict=id`, {
       method: 'POST',
+      // The key goes only in `apikey`: that works for the legacy service_role key
+      // and for the newer sb_secret_ keys (which Supabase rejects as a Bearer token).
       headers: {
         apikey: key,
-        authorization: `Bearer ${key}`,
         'content-type': 'application/json',
         prefer: 'resolution=ignore-duplicates,return=minimal',
       },

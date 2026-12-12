@@ -2,6 +2,7 @@
 //
 //   plan      [--total 300] [--round 40] --yes   plan the dishes (Claude, ~$1)
 //   coverage                                     how the plan covers meals, proteins, times
+//   cost                                         what's been spent, and the estimate for the rest
 //   import-ai [--limit N]                        add dishes people asked the app's AI for (free)
 //   sample    [--count 3 | --slugs a,b] [--retry] --yes
 //                                                write a few dishes now, to check quality
@@ -17,8 +18,8 @@
 // Credentials: Claude via `ant auth login` or ANTHROPIC_API_KEY. Supabase via
 // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (import-ai, load and publish only).
 
-import { anthropicClient, estimateCost, type Effort } from './claude';
-import { coverageReport, buildStep, collectStep, dishesToSend, importAiStep, loadStep, planStep, publishStep, sampleStep, submitStep } from './run';
+import { anthropicClient, DEFAULT_MODEL, estimateCost, type Effort } from './claude';
+import { coverageReport, buildStep, collectStep, dishesToSend, importAiStep, loadStep, planStep, publishStep, sampleStep, spending, submitStep } from './run';
 import { fileStore } from './store';
 import { supabaseBankTable } from './supabase';
 
@@ -50,6 +51,13 @@ async function main() {
   const yes = flags.yes === true;
   const log = (m: string) => console.log(m);
   const claude = () => anthropicClient({ model, effort });
+  const spent = () => {
+    const s = spending(store);
+    if (!s.calls) return 'Nothing spent yet.';
+    const per = s.perDish ? ` Average per finished dish: ${s.perDish.input.toLocaleString()} input + ${s.perDish.output.toLocaleString()} output tokens.` : '';
+    const unpriced = s.unpriced ? ` (${s.unpriced} calls on a model without a known price left out)` : '';
+    return `Spent so far on recipes: about $${s.usd.toFixed(2)}${unpriced}, ${s.calls} calls.${per}`;
+  };
 
   switch (cmd) {
     case 'plan': {
@@ -67,6 +75,12 @@ async function main() {
       log(`\n${coverageReport(briefs, total)}\n\nSaved to plan.json. Edit it freely, then run \`sample\`.`);
       return;
     }
+    case 'cost': {
+      log(spent());
+      const left = dishesToSend(store).length;
+      if (left) log(`${left} dishes left to write. As a batch with ${model ?? DEFAULT_MODEL}: ${estimateCost(left, { batch: true, model, perDish: spending(store).perDish })}.`);
+      return;
+    }
     case 'coverage': {
       const plan = store.readPlan();
       log(plan ? coverageReport(plan.briefs, plan.total) : 'No plan yet. Run `plan` first.');
@@ -77,18 +91,21 @@ async function main() {
       const briefs = dishesToSend(store, { retry: flags.retry === true, slugs, limit: slugs ? undefined : num(flags.count, 3) });
       if (!briefs.length) return log('Nothing to write: no plan, or every dish is done.');
       if (!yes) {
-        log(`Would write ${briefs.length} dishes now (${estimateCost(briefs.length, { batch: false, model })}):\n${briefs.map((b) => `  ${b.slug}`).join('\n')}\nAdd --yes to go ahead.`);
+        log(`Would write ${briefs.length} dishes now (${estimateCost(briefs.length, { batch: false, model, perDish: spending(store).perDish })}):\n${briefs.map((b) => `  ${b.slug}`).join('\n')}\nAdd --yes to go ahead.`);
         return;
       }
       await sampleStep(store, claude(), briefs, log);
       log('\nRead them in review.md; problems are in report.md.');
+      log(spent());
+      const left = dishesToSend(store).length;
+      if (left) log(`The other ${left} dishes as a batch: ${estimateCost(left, { batch: true, model, perDish: spending(store).perDish })}.`);
       return;
     }
     case 'submit': {
       const briefs = dishesToSend(store, { retry: flags.retry === true, limit: flags.limit ? num(flags.limit, 0) : undefined });
       if (!briefs.length) return log('Nothing to send: every planned dish is written or waiting in a batch.');
       if (!yes) {
-        log(`Would send ${briefs.length} dishes as a batch (${estimateCost(briefs.length, { batch: true, model })}). Add --yes to go ahead.`);
+        log(`Would send ${briefs.length} dishes as a batch (${estimateCost(briefs.length, { batch: true, model, perDish: spending(store).perDish })}). Add --yes to go ahead.`);
         return;
       }
       const id = await submitStep(store, claude(), briefs);
@@ -102,6 +119,7 @@ async function main() {
         log('Checking again in 2 minutes…');
         await sleep(120_000);
       }
+      log(spent());
       const s = buildStep(store);
       log(`\nKept ${s.kept} recipes (+${s.quick} quick, +${s.highProtein} high-protein). Rejected ${s.rejected}, failed ${s.failed}, not generated ${s.notGenerated}. See report.md.`);
       return;
@@ -135,7 +153,7 @@ async function main() {
     }
     default:
       log(
-        'Commands: plan, coverage, import-ai, sample, submit, collect, build, load, publish. See scripts/recipe-bank/README.md.',
+        'Commands: plan, coverage, cost, import-ai, sample, submit, collect, build, load, publish. See scripts/recipe-bank/README.md.',
       );
   }
 }

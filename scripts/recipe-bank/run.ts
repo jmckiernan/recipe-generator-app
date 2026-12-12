@@ -4,7 +4,7 @@
 import { BUILTIN_RECIPES } from '../../src/data/recipes';
 import { addRound, countPlan, describeCounts, remaining, slugify, targetsFor, timeBucket, titleKey } from './coverage';
 import { dishFromAiDraft } from './fromAi';
-import type { ModelClient, SetOutcome } from './claude';
+import { dollars, type ModelClient, type SetOutcome } from './claude';
 import type { Brief } from './schema';
 import type { GeneratedLine, Store } from './store';
 import type { BankTable } from './supabase';
@@ -64,6 +64,37 @@ export function coverageReport(briefs: Brief[], total: number): string {
     `Cuisines: ${[...cuisines].sort((a, b) => b[1] - a[1]).map(([c, n]) => `${c} ${n}`).join(', ')}`,
     `Still needed:\n${describeCounts(remaining(t, have))}`,
   ].join('\n');
+}
+
+/**
+ * What the Claude calls really cost so far, from the token counts each reply
+ * reported (generated.jsonl), and the average per finished dish.
+ */
+export function spending(store: Store): {
+  calls: number;
+  input: number;
+  output: number;
+  usd: number;
+  unpriced: number;
+  perDish?: { input: number; output: number };
+} {
+  let calls = 0, input = 0, output = 0, usd = 0, unpriced = 0, okCalls = 0, okIn = 0, okOut = 0;
+  for (const l of store.readGenerated()) {
+    if (!l.usage) continue;
+    calls += 1;
+    input += l.usage.input;
+    output += l.usage.output;
+    const d = dollars(l.usage, l.usage.model, l.via === 'batch');
+    if (d === undefined) unpriced += 1;
+    else usd += d;
+    if (l.ok) {
+      okCalls += 1;
+      okIn += l.usage.input;
+      okOut += l.usage.output;
+    }
+  }
+  const perDish = okCalls ? { input: Math.round(okIn / okCalls), output: Math.round(okOut / okCalls) } : undefined;
+  return { calls, input, output, usd, unpriced, perDish };
 }
 
 /** The latest result per dish. */

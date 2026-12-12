@@ -76,7 +76,8 @@ describe('saving AI recipes to the bank', () => {
     expect(calls[0].url).toBe('https://example.supabase.co/rest/v1/recipe_bank?on_conflict=id');
     const headers = calls[0].init.headers as Record<string, string>;
     expect(headers.prefer).toContain('resolution=ignore-duplicates');
-    expect(headers.authorization).toBe('Bearer service-key');
+    expect(headers.apikey).toBe('service-key');
+    expect(headers.authorization).toBeUndefined();
     const body = JSON.parse(String(calls[0].init.body)) as { id: string }[];
     expect(body.map((r) => r.id)).toEqual(['ai-crispy-gnocchi-peas', 'ai-tomato-soup']);
   });

@@ -20,6 +20,20 @@ export interface BankTable {
   deleteDrafts(ids: string[]): Promise<number>;
 }
 
+/**
+ * supabase-js also copies the key into `Authorization: Bearer`. Drop that copy
+ * so only `apikey` carries it: Supabase accepts this for both the legacy
+ * service_role key and sb_secret_ keys, and a key stored as a network secret
+ * (injected into `apikey` by a proxy) then works too.
+ */
+export function apikeyOnly(key: string, base: typeof fetch = fetch): typeof fetch {
+  return (input, init) => {
+    const headers = new Headers(init?.headers);
+    if (headers.get('authorization') === `Bearer ${key}`) headers.delete('authorization');
+    return base(input, { ...init, headers });
+  };
+}
+
 const CHUNK = 200;
 /** Ids per filter: they go in the URL, so keep it well under URL length limits. */
 const IN_CHUNK = 100;
@@ -28,7 +42,10 @@ export function supabaseBankTable(): BankTable {
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) throw new Error('Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (Supabase → Project Settings → API).');
-  const sb = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+  const sb = createClient(url, key, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: { fetch: apikeyOnly(key) },
+  });
   const fail = (e: { message: string } | null) => {
     if (e) throw new Error(e.message);
   };

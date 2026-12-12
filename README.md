@@ -101,7 +101,8 @@ show up on the other phones within seconds. Likes, ratings, and nutrition stay p
 
 1. In your Supabase dashboard, open **SQL Editor**, paste the whole of
    `supabase/migrations/0001_household.sql`, and click **Run**. Do the same, in order, for
-   each later file in `supabase/migrations/` (`0002_…`, `0003_…`, `0004_recipe_bank.sql`).
+   each later file in `supabase/migrations/` (`0002_…`, `0003_…`, `0004_recipe_bank.sql`,
+   `0005_app_settings.sql`).
    Each is safe to run again.
 2. Go to **Authentication → Emails → Templates**. In both **Magic Link** and
    **Confirm signup**, add the code to the message, for example
@@ -222,6 +223,23 @@ the front, at most every 6 hours, signed in or not (`src/sync/bank.ts`).
   set on the AI server (Netlify environment variable, marked secret), what the AI writes is
   saved to the bank as drafts for review (`server/bank.ts`).
 - To fill the bank, see `scripts/recipe-bank/README.md`.
+
+## Admin
+
+Settings for everyone who uses the app live in Supabase `app_settings`
+(`0005_app_settings.sql`). Right now there is one: how few good matches make Tonight offer
+AI ideas (default 3). Admins change it under Taste → Admin; phones pick changes up within
+about 30 minutes.
+
+Only accounts in `app_admins` see the Admin screen, and the database refuses changes from
+anyone else. To make yourself an admin, run this once in the SQL Editor with the email you
+sign in with:
+
+```sql
+insert into public.app_admins (user_id)
+select id from auth.users where email = '<your email>'
+on conflict do nothing;
+```
 - Load in batches of a few hundred rows per transaction.
 
 ## Checks
@@ -243,6 +261,7 @@ And the recipe bank's rules and checks:
 
 ```bash
 cd supabase/tests && createdb fc_bank_test && psql -v ON_ERROR_STOP=1 -d fc_bank_test -f auth_stub.sql -f ../migrations/0004_recipe_bank.sql -f recipe_bank_test.sql
+cd supabase/tests && createdb fc_settings_test && psql -v ON_ERROR_STOP=1 -d fc_settings_test -f auth_stub.sql -f ../migrations/0005_app_settings.sql -f app_settings_test.sql
 ```
 
 ## Shipping to the App Store

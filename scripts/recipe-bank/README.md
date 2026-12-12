@@ -9,9 +9,12 @@ Work happens in `recipe-bank/` (git-ignored). Supabase holds the real bank.
 ## Before you start
 
 - Claude: `ant auth login`, or set `ANTHROPIC_API_KEY`.
-- Supabase (only for `load` and `publish`): set `SUPABASE_URL` and
-  `SUPABASE_SERVICE_ROLE_KEY` (Supabase → Project Settings → API). The service role key
-  can write anything in the database: keep it on your machine and never put it in the app.
+- Supabase (only for `import-ai`, `load` and `publish`): set `SUPABASE_URL` and
+  `SUPABASE_SERVICE_ROLE_KEY`. For the key, use either a secret key (`sb_secret_…`, under
+  Project Settings → API Keys) or the legacy `service_role` key (same page, legacy tab).
+  It can write anything in the database: keep it on your machine or server, never in the app.
+  In a cloud session where the key is saved as a network secret for your Supabase host,
+  set `SUPABASE_SERVICE_ROLE_KEY` to any placeholder: the key is added on the way out.
 - Run `0004_recipe_bank.sql` in the Supabase SQL Editor if you haven't yet.
 
 Commands that cost money only print what they would do until you add `--yes`.
@@ -28,6 +31,7 @@ ideas. Then try a few before paying for the rest:
 
 ```bash
 npm run bank -- sample --count 5 --yes
+npm run bank -- cost                  # what that really cost, and the estimate for the rest
 ```
 
 Read `recipe-bank/review.md` (the recipes, written out) and `recipe-bank/report.md`
@@ -67,8 +71,17 @@ dishes people actually wanted. Add `--limit N` to take only the oldest N.
 
 ## Cost
 
-About **$25 for 300 dishes** with the batch (plus about $1 to plan and under $1 for a 5-dish sample) at Claude Opus 5.5 prices, assuming roughly
-1,500 input and 8,000 output tokens per dish. Each command prints its own estimate.
+Each dish is three full recipes (main, 20-minute, high-protein) with nutrition, so 300
+dishes is 900 recipes. Before any sample has run, the estimate assumes a generous 1,500
+input and 8,000 output tokens per dish (the output includes the model's thinking): **about
+$25 for 300 dishes** as a batch at Claude Opus 5.5 prices ($4 / $20 per million tokens,
+halved for batches), so under 3 cents a recipe. Planning is about $1 and a 5-dish sample
+under $1.
+
+After a sample, every estimate uses the tokens your samples really used, and
+`npm run bank -- cost` shows what's been spent and what the rest should cost. Ways to
+spend less: `--effort medium` (less thinking), or `--model claude-sonnet-5-5` (half the
+price per token). Try either on a sample and compare `review.md` before the full run.
 Options: `--model <id>`, `--effort low|medium|high` (default `high`), `--dir <folder>`.
 
 ## What gets checked

@@ -48,7 +48,7 @@ export default function Tonight() {
   const wide = useWide();
   const cols = useMainColumns(360, 280);
   // planningProfile includes the allergies of whoever you're cooking for.
-  const { items, planningProfile: profile, ratings, allRecipes, bankVersions, ready } = data;
+  const { items, planningProfile: profile, ratings, allRecipes, bankVersions, appSettings, ready } = data;
   // Links can ask for ideas, e.g. "Get copycat ideas" on a favorite restaurant.
   const params = useLocalSearchParams<{ ask?: string; buy?: string }>();
   const [filters, setFilters] = useState<Filters>({ canBuy: Math.min(3, Math.max(0, Number(params.buy) || 0)) });
@@ -77,7 +77,11 @@ export default function Tonight() {
     [aiRecipes, allRecipes, bankVersions, items, profile, ratings, filters],
   );
   // Few good matches in the recipe bank for what you have: offer AI ideas.
-  const coverage = useMemo(() => bankCoverage(suggestions, items), [suggestions, items]);
+  // The cutoff is set on the admin screen (Taste → Admin).
+  const coverage = useMemo(
+    () => bankCoverage(suggestions, items, appSettings.aiOfferMinGoodMatches),
+    [suggestions, items, appSettings.aiOfferMinGoodMatches],
+  );
   const unlocks = useMemo(
     () => (filters.canBuy > 0 ? [] : unlockSuggestions(allRecipes, items, profile).slice(0, 3)),
     [allRecipes, items, profile, filters.canBuy],

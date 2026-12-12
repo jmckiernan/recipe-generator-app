@@ -4,10 +4,10 @@
 
 import { addRound, apportion, countPlan, slugify, targetsFor, timeBucket, titleKey } from '../scripts/recipe-bank/coverage';
 import { checkRecipe, deriveTags, validateSet } from '../scripts/recipe-bank/validate';
-import { outcomeFromMessage, type BatchInfo, type ModelClient, type SetOutcome } from '../scripts/recipe-bank/claude';
-import { buildStep, collectStep, dishesToSend, importAiStep, loadStep, planStep, publishStep, readBank, sampleStep, submitStep } from '../scripts/recipe-bank/run';
+import { dollars, estimateCost, outcomeFromMessage, type BatchInfo, type ModelClient, type SetOutcome } from '../scripts/recipe-bank/claude';
+import { buildStep, collectStep, dishesToSend, importAiStep, loadStep, planStep, publishStep, readBank, sampleStep, spending, submitStep } from '../scripts/recipe-bank/run';
 import { memoryStore } from '../scripts/recipe-bank/store';
-import type { BankStatus, BankTable } from '../scripts/recipe-bank/supabase';
+import { apikeyOnly, type BankStatus, type BankTable } from '../scripts/recipe-bank/supabase';
 import type { Brief, GeneratedRecipe, GeneratedSet, PlannedDish } from '../scripts/recipe-bank/schema';
 import { parseBankRecipe } from '../src/sync/bank';
 import { guessMeal, guessProtein, type AiDraft } from '../scripts/recipe-bank/fromAi';
@@ -382,4 +382,46 @@ describe('generator flow', () => {
     expect(guessMeal(['side'])).toBe('side');
     expect(guessMeal([])).toBe('dinner');
   });
+});
+
+describe('cost', () => {
+  const text = (t: string) => [{ type: 'text' as const, text: t, citations: null }];
+
+  test('keeps the token counts each reply reports', () => {
+    const msg = { content: text(JSON.stringify(goodSet())), stop_reason: 'end_turn' as const, usage: { input_tokens: 1200, output_tokens: 5000 }, model: 'claude-opus-5-5' };
+    expect(outcomeFromMessage('x', msg).usage).toEqual({ input: 1200, output: 5000, model: 'claude-opus-5-5' });
+  });
+
+  test('adds up real spending, at half price for batches, and estimates the rest from it', () => {
+    const store = memoryStore();
+    const at = '2026-12-12T00:00:00Z';
+    store.appendGenerated([
+      { slug: 'a', ok: true, set: goodSet(), at, via: 'sample', usage: { input: 1000, output: 4000, model: 'claude-opus-5-5' } },
+      { slug: 'b', ok: true, set: goodSet(), at, via: 'batch', usage: { input: 1000, output: 6000, model: 'claude-opus-5-5' } },
+      { slug: 'c', ok: false, error: 'x', retry: true, at, via: 'batch', usage: { input: 1000, output: 1000, model: 'some-other-model' } },
+    ]);
+    const s = spending(store);
+    // sample: (1000*4 + 4000*20)/1e6 = 0.084; batch: (1000*4 + 6000*20)/1e6/2 = 0.062
+    expect(s.usd).toBeCloseTo(0.146, 6);
+    expect(s).toMatchObject({ calls: 3, unpriced: 1, perDish: { input: 1000, output: 5000 } });
+    // 100 dishes in a batch at 1,000 in + 5,000 out each: (100k*4 + 500k*20)/1e6/2 = $5.20
+    expect(estimateCost(100, { batch: true, perDish: s.perDish })).toBe('about $5.20, from your samples');
+    expect(estimateCost(300, { batch: true })).toBe('about $24.90, a high guess until you run a sample');
+    expect(estimateCost(300, { batch: true, model: 'claude-sonnet-5-5' })).toBe('about $12.45, a high guess until you run a sample');
+    expect(dollars({ input: 1e6, output: 1e6 }, 'claude-haiku-5-5', true)).toBeCloseTo(0.3);
+  });
+});
+
+test('Supabase writes send the key only in the apikey header', async () => {
+  const seen: Headers[] = [];
+  const base = (async (_url: unknown, init?: RequestInit) => {
+    seen.push(new Headers(init?.headers));
+    return new Response('[]');
+  }) as unknown as typeof fetch;
+  const f = apikeyOnly('k', base);
+  await f('https://x.supabase.co/rest/v1/recipe_bank', { headers: { apikey: 'k', Authorization: 'Bearer k' } });
+  await f('https://x.supabase.co/rest/v1/recipe_bank', { headers: { apikey: 'k', Authorization: 'Bearer user-jwt' } });
+  expect(seen[0].get('authorization')).toBeNull();
+  expect(seen[0].get('apikey')).toBe('k');
+  expect(seen[1].get('authorization')).toBe('Bearer user-jwt');
 });

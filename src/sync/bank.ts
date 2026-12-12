@@ -140,12 +140,12 @@ export async function listBankRecipes(db: Db): Promise<BankRecipes> {
   return { recipes, variants };
 }
 
-async function getSetting(db: Db, key: string): Promise<string | undefined> {
+export async function getSetting(db: Db, key: string): Promise<string | undefined> {
   const row = await db.getFirstAsync<{ value: string }>('SELECT value FROM settings WHERE key = ?', key);
   return row?.value;
 }
 
-async function setSetting(db: Db, key: string, value: string): Promise<void> {
+export async function setSetting(db: Db, key: string, value: string): Promise<void> {
   await db.runAsync(
     'INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value',
     key,

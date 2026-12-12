@@ -15,3 +15,5 @@ do $$ begin
     create publication supabase_realtime;
   end if;
 end $$;
+-- Supabase's user table (0005 points app_admins at it).
+create table if not exists auth.users (id uuid primary key, email text);

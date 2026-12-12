@@ -16,6 +16,14 @@ import type { Macros } from './domain/nutrition';
 import { useHouseholdSync, type HouseholdSync } from './sync/useHouseholdSync';
 import { effectiveAllergies } from './domain/household';
 import { bankCheckDue, combineRecipes, listBankRecipes, pullBank, supabaseBankRemote } from './sync/bank';
+import {
+  appSettingsCheckDue,
+  DEFAULT_APP_SETTINGS,
+  loadAppSettings,
+  pullAppSettings,
+  supabaseSettingsRemote,
+  type AppSettings,
+} from './sync/appSettings';
 import { getSupabase } from './sync/supabase';
 
 interface AppData {
@@ -34,6 +42,8 @@ interface AppData {
   allRecipes: Recipe[];
   /** Ready-made 20-minute and high-protein versions of bank dishes, by dish id. */
   bankVersions: Map<string, BankVersions>;
+  /** App-wide settings an admin can change (Taste → Admin). */
+  appSettings: AppSettings;
   recentCooks: string[];
   stats: { used: number; tossed: number };
   shopping: ShoppingItem[];
@@ -65,10 +75,12 @@ interface Loaded {
   shopping: ShoppingItem[];
   usedCounts: Map<string, number>;
   today: Macros & { meals: number };
+  /** App-wide settings an admin can change (src/sync/appSettings.ts). */
+  appSettings: AppSettings;
 }
 
 async function loadAll(db: SQLiteDatabase): Promise<Loaded> {
-  const [items, profile, ratings, savedRecipes, bank, recentCooks, stats, shopping, usedCounts, today] = await Promise.all([
+  const [items, profile, ratings, savedRecipes, bank, recentCooks, stats, shopping, usedCounts, today, appSettings] = await Promise.all([
     repo.listItems(db),
     repo.getProfile(db),
     repo.listRatings(db),
@@ -79,6 +91,7 @@ async function loadAll(db: SQLiteDatabase): Promise<Loaded> {
     repo.listShopping(db),
     repo.usedCounts(db),
     repo.todayTotals(db),
+    loadAppSettings(db),
   ]);
   return {
     items,
@@ -92,6 +105,7 @@ async function loadAll(db: SQLiteDatabase): Promise<Loaded> {
     shopping,
     usedCounts,
     today,
+    appSettings,
   };
 }
 
@@ -133,8 +147,11 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
       if (running) return;
       running = true;
       try {
-        if (!(await bankCheckDue(db))) return;
-        if ((await pullBank(db, supabaseBankRemote(sb))) > 0) await reload();
+        let changed = false;
+        // App settings first: tiny, and checked more often than the bank.
+        if (await appSettingsCheckDue(db)) changed = (await pullAppSettings(db, supabaseSettingsRemote(sb))) || changed;
+        if (await bankCheckDue(db)) changed = (await pullBank(db, supabaseBankRemote(sb))) > 0 || changed;
+        if (changed) await reload();
       } catch {
         // Network trouble; the next check retries.
       } finally {
@@ -156,6 +173,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
       savedRecipes: [],
       bankRecipes: [],
       bankVariants: new Map<string, Recipe>(),
+      appSettings: DEFAULT_APP_SETTINGS,
       recentCooks: [],
       stats: { used: 0, tossed: 0 },
       shopping: [],

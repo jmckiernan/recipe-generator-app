@@ -13,8 +13,18 @@ import type { Targets } from './coverage';
 export const DEFAULT_MODEL = 'claude-opus-5-5';
 export type Effort = 'low' | 'medium' | 'high' | 'xhigh' | 'max';
 
+/** Tokens one dish really used, from the API's reply. */
+export interface Usage {
+  input: number;
+  output: number;
+  model: string;
+}
+
 /** What came back for one dish. */
-export type SetOutcome = { slug: string; ok: true; set: GeneratedSet } | { slug: string; ok: false; error: string; retry: boolean };
+export type SetOutcome = (
+  | { slug: string; ok: true; set: GeneratedSet }
+  | { slug: string; ok: false; error: string; retry: boolean }
+) & { usage?: Usage };
 
 export interface BatchInfo {
   id: string;
@@ -34,7 +44,15 @@ export interface ModelClient {
 const RECIPE_MAX_TOKENS = 32000;
 
 /** Read a finished message as a recipe set. */
-export function outcomeFromMessage(slug: string, msg: Pick<Anthropic.Message, 'content' | 'stop_reason'>): SetOutcome {
+export function outcomeFromMessage(
+  slug: string,
+  msg: Pick<Anthropic.Message, 'content' | 'stop_reason'> & { usage?: { input_tokens: number; output_tokens: number }; model?: string },
+): SetOutcome {
+  const out = readSet(slug, msg);
+  return msg.usage ? { ...out, usage: { input: msg.usage.input_tokens, output: msg.usage.output_tokens, model: msg.model ?? DEFAULT_MODEL } } : out;
+}
+
+function readSet(slug: string, msg: Pick<Anthropic.Message, 'content' | 'stop_reason'>): SetOutcome {
   if (msg.stop_reason === 'refusal') return { slug, ok: false, error: 'declined by a safety check', retry: true };
   if (msg.stop_reason === 'max_tokens') return { slug, ok: false, error: 'ran out of room (max_tokens)', retry: true };
   const text = msg.content.flatMap((b) => (b.type === 'text' ? [b.text] : [])).join('');
@@ -130,14 +148,33 @@ export function anthropicClient(opts: { model?: string; effort?: Effort } = {}):
   };
 }
 
+/** Dollars per million tokens [input, output], standard (not batch) prices. */
+export const PRICES: Record<string, [number, number]> = {
+  'claude-opus-5-5': [4, 20],
+  'claude-sonnet-5-5': [2, 10],
+  'claude-haiku-5-5': [0.1, 0.5],
+};
+
+/** Planning guess per dish: ~1,500 input and ~8,000 output tokens (three recipes plus thinking at high effort). */
+const GUESS = { input: 1500, output: 8000 };
+
+export function dollars(tokens: { input: number; output: number }, model: string, batch: boolean): number | undefined {
+  const p = PRICES[model];
+  if (!p) return undefined;
+  return ((tokens.input * p[0] + tokens.output * p[1]) / 1_000_000) * (batch ? 0.5 : 1);
+}
+
 /**
- * Rough cost, to show before spending. Assumes ~1,500 input and ~8,000 output
- * tokens per dish (three recipes plus thinking at high effort), at Claude Opus 5.5
- * prices ($4 / $20 per million tokens), halved for batches.
+ * Cost to show before spending: measured tokens per dish when samples have run,
+ * otherwise the planning guess. Batches are half price.
  */
-export function estimateCost(dishes: number, opts: { batch: boolean; model?: string }): string {
-  const known = (opts.model ?? DEFAULT_MODEL) === DEFAULT_MODEL;
-  const perDish = (1500 * 4 + 8000 * 20) / 1_000_000;
-  const usd = dishes * perDish * (opts.batch ? 0.5 : 1);
-  return known ? `about $${usd.toFixed(2)}` : `unknown for this model (about $${usd.toFixed(2)} at Claude Opus 5.5 prices)`;
+export function estimateCost(
+  dishes: number,
+  opts: { batch: boolean; model?: string; perDish?: { input: number; output: number } },
+): string {
+  const model = opts.model ?? DEFAULT_MODEL;
+  const per = opts.perDish ?? GUESS;
+  const usd = dollars({ input: per.input * dishes, output: per.output * dishes }, model, opts.batch);
+  const basis = opts.perDish ? 'from your samples' : 'a high guess until you run a sample';
+  return usd === undefined ? `cost unknown for ${model}` : `about $${usd.toFixed(2)}, ${basis}`;
 }
