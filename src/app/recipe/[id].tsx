@@ -1,5 +1,6 @@
 // Recipe detail: lighter / classic / hearty versions, what you have vs need,
-// steps, "I made this" (updates My Food + saves leftovers), and star rating.
+// steps, "I made this" (updates My Food + saves leftovers), star rating, and
+// a "Cook later" bookmark.
 
 import { useMemo, useState } from 'react';
 import { Linking, Pressable, Text, View } from 'react-native';
@@ -35,6 +36,7 @@ export default function RecipeScreen() {
   // An explicit version in the link wins; otherwise your goal picks the default.
   const [style, setStyle] = useState<Style>(parsed.style !== 'classic' ? parsed.style : defaultStyle(data.profile.goal));
   const existing = data.ratings.find((r) => r.recipeId === parsed.baseId)?.stars ?? 0;
+  const bookmarked = data.bookmarks.includes(parsed.baseId);
   const [stars, setStars] = useState(existing);
   const [step, setStep] = useState<'idle' | 'confirm' | 'leftovers' | 'done'>('idle');
   const [note, setNote] = useState<string>();
@@ -76,8 +78,18 @@ export default function RecipeScreen() {
     if (base.source === 'ai') await repo.saveRecipe(db, base);
     await repo.applyChanges(db, changes);
     await repo.logCook(db, recipe, shown?.macros);
+    // Cooked it: it's done waiting on the cook-later list.
+    if (bookmarked) await repo.setBookmarked(db, base, false);
     await data.refresh();
     setStep(recipe.kind === 'assembly' ? 'done' : 'leftovers');
+    if (bookmarked) setNote('Taken off your cook-later list.');
+  }
+
+  async function toggleBookmark() {
+    if (!base) return;
+    // Bookmark the dish itself (base id), whichever version is showing.
+    await repo.setBookmarked(db, base, !bookmarked);
+    await data.refresh();
   }
 
   async function saveLeftovers(n: number) {
@@ -125,6 +137,31 @@ export default function RecipeScreen() {
         {recipe.cuisine ? ` · ${recipe.cuisine}` : ''}
         {recipe.kind === 'assembly' ? ' · no recipe needed' : ''}
       </Muted>
+      <Row>
+        <Pressable
+          onPress={toggleBookmark}
+          accessibilityRole="button"
+          accessibilityState={{ selected: bookmarked }}
+          accessibilityLabel={bookmarked ? 'Remove from cook later' : 'Bookmark to cook later'}
+          hitSlop={6}
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 6,
+            paddingHorizontal: 12,
+            paddingVertical: 6,
+            borderRadius: 999,
+            borderWidth: 1,
+            borderColor: bookmarked ? C.primary : C.border,
+            backgroundColor: bookmarked ? C.primarySoft : C.card,
+          }}
+        >
+          <Text style={{ fontSize: 15 }}>🔖</Text>
+          <Text style={{ color: bookmarked ? C.primary : C.text, fontWeight: '600' }}>
+            {bookmarked ? 'On your cook-later list' : 'Cook later'}
+          </Text>
+        </Pressable>
+      </Row>
       {base.why && <Text style={{ fontStyle: 'italic', color: C.text }}>{base.why}</Text>}
       {base.sourceUrl && (
         <Pressable onPress={() => Linking.openURL(base.sourceUrl!)}>

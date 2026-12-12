@@ -320,6 +320,27 @@ export async function listSavedRecipes(db: SQLiteDatabase): Promise<Recipe[]> {
   return rows.map((r) => JSON.parse(r.json) as Recipe);
 }
 
+// ---------- Cook later (bookmarks; personal, kept on this device) ----------
+
+/** Bookmarked recipe ids, most recently added first. */
+export async function listBookmarks(db: SQLiteDatabase): Promise<string[]> {
+  const rows = await db.getAllAsync<{ recipe_id: string }>('SELECT recipe_id FROM bookmarks ORDER BY added_at DESC');
+  return rows.map((r) => r.recipe_id);
+}
+
+/**
+ * Bookmark or un-bookmark a recipe. AI ideas only live in memory until saved,
+ * so pass the recipe itself when bookmarking one and it's saved too.
+ */
+export async function setBookmarked(db: SQLiteDatabase, recipe: Recipe, on: boolean): Promise<void> {
+  if (!on) {
+    await db.runAsync('DELETE FROM bookmarks WHERE recipe_id = ?', recipe.id);
+    return;
+  }
+  if (recipe.source === 'ai') await saveRecipe(db, recipe);
+  await db.runAsync('INSERT OR IGNORE INTO bookmarks (recipe_id, added_at) VALUES (?, ?)', recipe.id, now());
+}
+
 // ---------- Ratings & cook log ----------
 
 export async function rateRecipe(db: SQLiteDatabase, recipe: Recipe, stars: number): Promise<void> {

@@ -127,6 +127,11 @@ household's phones.
   first. Swap any night, take a night off, and add the week's shopping to your list.
 - **My recipes** (Taste tab): favorites (4–5 stars), recipes saved from websites or AI
   ideas, and everything you've rated. These shape what gets suggested.
+- **Cook later:** tap 🔖 **Cook later** on any recipe to bookmark it. My recipes lists your
+  bookmarks with what you'd still need to buy, ones you can make now first. Tonight shows
+  bookmarked recipes that are ready (or one item away), and tags them in suggestions.
+  Cooking a bookmarked recipe takes it off the list. Bookmarks are personal and stay on
+  this device, like ratings.
 - AI features (ideas, receipts, site search) run as Netlify functions under `/api/*`
   (`netlify/functions/api.mts`, sharing `server/core.ts` with the local server). They
   only answer signed-in users. Importing a recipe by link goes through the server too,

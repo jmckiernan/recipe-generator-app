@@ -17,6 +17,7 @@ import { defaultStyle } from '../../domain/nutrition';
 import { CookingFor } from '../../components/CookingFor';
 import { RecipeTypePicker } from '../../components/RecipeTypePicker';
 import { amountAfterUse, describeAmount } from '../../domain/inventory';
+import { cookLaterList, missingLabel } from '../../domain/bookmarks';
 import { Button, C, Card, Chip, ExpiryBadge, H2, Input, Muted, Row } from '../../components/ui';
 import { Columns, Grid, LinkCard, Page, Segmented, SectionTitle, useMainColumns, useWide, type PressState } from '../../components/layout';
 
@@ -81,6 +82,12 @@ export default function Tonight() {
     () => adjacentSuggestions(buildTaste(profile, ratings), items.map((i) => i.name)).slice(0, 2),
     [profile, ratings, items],
   );
+  const { bookmarks, findRecipe } = data;
+  const cookLater = useMemo(
+    () => cookLaterList(bookmarks, findRecipe, items, profile.staples, profile.allergies).filter((e) => !e.unsafe),
+    [bookmarks, findRecipe, items, profile],
+  );
+  const bookmarked = useMemo(() => new Set(bookmarks), [bookmarks]);
 
   // Run a linked request once, when the app's data is ready.
   const askedFor = useRef<string | undefined>(undefined);
@@ -175,6 +182,31 @@ export default function Tonight() {
     </Card>
   );
 
+  // Bookmarked recipes, led by what you can make now (or with one thing from the store).
+  const cookLaterShown = cookLater.filter((e) => e.missing.length <= 1).slice(0, 3);
+  const cookLaterCard = cookLaterShown.length > 0 && (
+    <Card>
+      <H2>🔖 From your cook-later list</H2>
+      {cookLaterShown.map((e) => (
+        <Pressable
+          key={e.recipe.id}
+          accessibilityRole="link"
+          onPress={() => router.push({ pathname: '/recipe/[id]', params: { id: e.recipe.id } })}
+        >
+          <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
+            <Text style={{ fontSize: 15, color: C.text, flexShrink: 1 }}>{e.recipe.title}</Text>
+            <Text style={{ fontSize: 13, color: e.missing.length ? C.muted : C.primary }}>{missingLabel(e.missing)}</Text>
+          </Row>
+        </Pressable>
+      ))}
+      {cookLater.length > cookLaterShown.length && (
+        <Pressable onPress={() => router.push('/recipes')} accessibilityRole="link">
+          <Text style={{ color: C.primary, fontWeight: '600' }}>See all {cookLater.length} ›</Text>
+        </Pressable>
+      )}
+    </Card>
+  );
+
   const expiringCard = expiring.length > 0 && (
     <Card style={{ backgroundColor: C.warnSoft, borderColor: '#F5D88A' }}>
       <H2>Use these up soon</H2>
@@ -244,7 +276,7 @@ export default function Tonight() {
               <View key={n} style={{ gap: 12 }}>
                 <Grid columns={cols}>
                   {shown.map((sg) => (
-                    <SuggestionCard key={sg.recipe.id} sg={sg} />
+                    <SuggestionCard key={sg.recipe.id} sg={sg} bookmarked={bookmarked.has(sg.recipe.id)} />
                   ))}
                 </Grid>
                 {list.length > shown.length && (
@@ -271,7 +303,7 @@ export default function Tonight() {
               {shown.length > 0 && (
                 <Grid columns={cols}>
                   {shown.map((sg) => (
-                    <SuggestionCard key={sg.recipe.id} sg={sg} />
+                    <SuggestionCard key={sg.recipe.id} sg={sg} bookmarked={bookmarked.has(sg.recipe.id)} />
                   ))}
                 </Grid>
               )}
@@ -401,6 +433,7 @@ export default function Tonight() {
       <Page>
         {leftoversCard}
         {expiringCard}
+        {cookLaterCard}
         {emptyKitchen}
         <CookingFor />
         {filterBar}
@@ -433,6 +466,7 @@ export default function Tonight() {
           <>
             {leftoversCard}
             {expiringCard}
+            {cookLaterCard}
             {aiCard}
             {unlocksCard}
             {likeCard}
@@ -445,7 +479,7 @@ export default function Tonight() {
   );
 }
 
-function SuggestionCard({ sg }: { sg: Suggestion }) {
+function SuggestionCard({ sg, bookmarked }: { sg: Suggestion; bookmarked?: boolean }) {
   const r = sg.recipe;
   return (
     <Pressable
@@ -458,6 +492,7 @@ function SuggestionCard({ sg }: { sg: Suggestion }) {
           <Text style={{ fontSize: 13, color: C.muted }}>{r.minutes} min</Text>
         </Row>
         <Row>
+          {bookmarked && <Tag label="🔖 Cook later" />}
           {r.kind === 'assembly' && <Tag label="No recipe needed" />}
           {r.source === 'ai' && <Tag label="New idea" />}
           {r.copycat && <Tag label={`${r.copycat.restaurant}-style`} />}
