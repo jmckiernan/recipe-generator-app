@@ -12,7 +12,7 @@ function item(name: string, daysLeft: number, extra: Partial<InventoryItem> = {}
   };
 }
 const profile: Profile = {
-  likes: [], dislikes: [], allergies: [], staples: DEFAULT_STAPLES, favoriteRestaurants: [], favoriteSites: [],
+  likes: [], dislikes: [], allergies: [], staples: DEFAULT_STAPLES, favoriteRestaurants: [], favoriteSites: [], favoriteCreators: [],
   goal: 'maintain', expiryWarnDays: 2, notifyHour: 16, notifyMinute: 0,
 };
 

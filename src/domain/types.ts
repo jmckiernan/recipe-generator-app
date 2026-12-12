@@ -77,6 +77,27 @@ export interface Recipe {
   servings?: number;
   /** Cheaper homemade take on a restaurant dish. */
   copycat?: { restaurant: string; dish: string; savingsPerServing: number };
+  /** The YouTube video or Instagram post this recipe came from. We always link out to it. */
+  video?: {
+    platform: VideoPlatform;
+    url: string;
+    creator?: string;
+    thumbnail?: string;
+    /** Where the written recipe came from: the description/caption, the creator's site, or AI reading the text. */
+    recipeFrom: 'caption' | 'site' | 'ai';
+  };
+}
+
+export type VideoPlatform = 'youtube' | 'instagram';
+
+/** A favorite YouTube channel or Instagram account. */
+export interface Creator {
+  platform: VideoPlatform;
+  /** YouTube channel id (UC…) or Instagram handle. */
+  id: string;
+  name: string;
+  handle?: string;
+  thumbnail?: string;
 }
 
 /** Your eating goal. Sets the default recipe version. */
@@ -102,6 +123,8 @@ export interface Profile {
   favoriteRestaurants: string[];
   /** Recipe sites you like, e.g. "seriouseats.com". */
   favoriteSites: string[];
+  /** YouTube channels and Instagram accounts you get recipes from. */
+  favoriteCreators: Creator[];
   goal: Goal;
   /** Optional daily protein target in grams. */
   proteinTarget?: number;

@@ -1,5 +1,6 @@
 // The hosted web app's AI routes: POST /api/recipes, /api/receipt,
-// /api/find-recipes, /api/fetch-recipe. Same logic as the local server (server/core.ts).
+// /api/find-recipes, /api/fetch-recipe, /api/youtube-*, /api/instagram-post,
+// /api/read-recipe-text. Same logic as the local server (server/core.ts).
 //
 // Only signed-in FridgeChef users can call these, so a stranger who finds the
 // site can't spend your Claude credit. The caller sends their Supabase login
@@ -11,6 +12,7 @@
 //   SUPABASE_URL       https://<project>.supabase.co
 //   SUPABASE_ANON_KEY  the project's publishable / anon key
 //   ALLOWED_EMAILS     optional: comma-separated emails allowed to use AI
+//   YOUTUBE_API_KEY    optional: YouTube Data API v3 key, for recipe-video search (mark it secret)
 
 import type { Config, Context } from '@netlify/functions';
 import { BODY_LIMIT, handleApi, ROUTES, type Route } from '../../server/core.js';

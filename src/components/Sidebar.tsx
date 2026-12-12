@@ -20,6 +20,7 @@ const MORE: { href: Href; path: string; label: string }[] = [
   { href: '/import-list', path: '/import-list', label: 'Import a list' },
   { href: '/report', path: '/report', label: 'Food report' },
   { href: '/import', path: '/import', label: 'Web recipes' },
+  { href: '/videos', path: '/videos', label: 'Recipe videos' },
   { href: '/meal-prep', path: '/meal-prep', label: 'Meal prep' },
   { href: '/scan', path: '/scan', label: 'Scan groceries' },
   { href: '/profile', path: '/profile', label: 'Taste & settings' },
