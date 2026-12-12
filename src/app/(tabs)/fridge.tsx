@@ -13,6 +13,7 @@ import { describeAmount, amountAfterUse } from '../../domain/inventory';
 import type { InventoryItem, Location, QtyLevel } from '../../domain/types';
 import * as repo from '../../db/repo';
 import { ensurePermission } from '../../notifications';
+import { FridgeIcon } from '../../components/FridgeIcon';
 import { Button, C, Card, Chip, ExpiryBadge, H2, Input, Muted, Row } from '../../components/ui';
 import { Columns, Masonry, Page, SectionTitle, Segmented, useMainColumns, useWide } from '../../components/layout';
 import { confirm } from '../../components/confirm';
@@ -20,7 +21,15 @@ import { daysUntil } from '../../domain/shelfLife';
 
 const LOCATIONS: Location[] = ['fridge', 'freezer', 'pantry'];
 const LOC_LABEL: Record<Location, string> = { fridge: 'Fridge', freezer: 'Freezer', pantry: 'Pantry' };
-const LOC_ICON: Record<Location, string> = { fridge: '🧊', freezer: '❄️', pantry: '🥫' };
+const LOC_ICON: Record<Location, React.ReactNode> = {
+  fridge: (
+    <View style={{ transform: [{ translateY: 2 }] }}>
+      <FridgeIcon size={20} />
+    </View>
+  ),
+  freezer: '❄️',
+  pantry: '🥫',
+};
 const SOON_DAYS = 3;
 
 /** Words that mean a line has details worth reading properly (dates, opened, sizes). */
@@ -179,7 +188,7 @@ export default function Fridge() {
       onToggle={() => (selecting ? togglePick(i.id) : setOpen(open === i.id ? null : i.id))}
     />
   );
-  const header = (title: string, list: InventoryItem[]) => (
+  const header = (title: React.ReactNode, list: InventoryItem[]) => (
     <SectionTitle
       right={
         selecting ? (
@@ -201,11 +210,15 @@ export default function Fridge() {
   const soonItems = shown.filter(isSoon);
   const rest = shown.filter((i) => !isSoon(i));
 
-  const blocks: { key: string; title: string; content: React.ReactNode; count: number; list: InventoryItem[]; subs: number }[] =
+  const blocks: { key: string; title: React.ReactNode; content: React.ReactNode; count: number; list: InventoryItem[]; subs: number }[] =
     view === 'place'
       ? LOCATIONS.map((l) => {
           const list = rest.filter((i) => i.location === l);
-          return { key: l, title: `${LOC_ICON[l]} ${LOC_LABEL[l]}`, count: list.length, list, subs: 0, content: list.map((i) => row(i, false)) };
+          return { key: l, title: (
+              <>
+                {LOC_ICON[l]} {LOC_LABEL[l]}
+              </>
+            ), count: list.length, list, subs: 0, content: list.map((i) => row(i, false)) };
         }).filter((b) => b.count > 0)
       : SECTIONS.map((sec) => {
           const list = rest.filter((i) => GROUPS[groupId(i)].section === sec.id);

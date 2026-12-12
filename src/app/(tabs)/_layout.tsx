@@ -2,6 +2,7 @@ import { Text, type ColorValue } from 'react-native';
 import { Tabs } from 'expo-router/js-tabs';
 import { C } from '../../components/ui';
 import { useWide } from '../../components/layout';
+import { FridgeIcon } from '../../components/FridgeIcon';
 
 const icon = (glyph: string) =>
   function TabIcon({ color }: { color: ColorValue }) {
@@ -23,7 +24,7 @@ export default function TabsLayout() {
     >
       <Tabs.Screen name="index" options={{ title: 'Tonight', tabBarIcon: icon('🍳') }} />
       <Tabs.Screen name="plan" options={{ title: 'Plan', tabBarIcon: icon('📅') }} />
-      <Tabs.Screen name="fridge" options={{ title: 'My Food', tabBarIcon: icon('🧊') }} />
+      <Tabs.Screen name="fridge" options={{ title: 'My Food', tabBarIcon: () => <FridgeIcon size={22} /> }} />
       <Tabs.Screen name="list" options={{ title: 'List', tabBarIcon: icon('🛒') }} />
       <Tabs.Screen name="profile" options={{ title: 'Taste', tabBarIcon: icon('⭐') }} />
     </Tabs>

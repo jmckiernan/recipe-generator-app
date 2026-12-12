@@ -5,12 +5,13 @@ import { router, usePathname, type Href } from 'expo-router';
 import { useAppData } from '../state';
 import { expiringItems } from '../domain/matcher';
 import { C } from './theme';
+import { FridgeIcon } from './FridgeIcon';
 import type { PressState } from './layout';
 
 const MAIN: { href: Href; path: string; label: string; icon: string }[] = [
   { href: '/', path: '/', label: 'Tonight', icon: '🍳' },
   { href: '/plan', path: '/plan', label: 'Week plan', icon: '📅' },
-  { href: '/fridge', path: '/fridge', label: 'My food', icon: '🧊' },
+  { href: '/fridge', path: '/fridge', label: 'My food', icon: 'fridge' },
   { href: '/list', path: '/list', label: 'Shopping list', icon: '🛒' },
   { href: '/recipes', path: '/recipes', label: 'My recipes', icon: '📖' },
 ];
@@ -33,7 +34,13 @@ function NavItem({ label, icon, active, badge, onPress }: { label: string; icon?
       accessibilityState={{ selected: active }}
       style={({ hovered }: PressState) => [n.item, active ? n.itemActive : hovered ? n.itemHover : null]}
     >
-      {icon ? <Text style={n.icon}>{icon}</Text> : null}
+      {icon === 'fridge' ? (
+        <View style={{ width: 22, alignItems: 'center' }}>
+          <FridgeIcon size={20} />
+        </View>
+      ) : icon ? (
+        <Text style={n.icon}>{icon}</Text>
+      ) : null}
       <Text style={[n.label, active && n.labelActive, !icon && n.labelSmall]}>{label}</Text>
       {badge ? (
         <View style={n.badge}>
