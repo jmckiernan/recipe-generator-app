@@ -2,7 +2,7 @@
 // steps, "I made this" (updates My Food + saves leftovers), and star rating.
 
 import { useMemo, useState } from 'react';
-import { Linking, Pressable, Text, View } from 'react-native';
+import { Image, Linking, Pressable, Text, View } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { amountFor } from '../../data/amounts';
 import { useSQLiteContext } from 'expo-sqlite';
@@ -12,7 +12,8 @@ import { isStaple } from '../../domain/matcher';
 import { makeVariant, parseVariantId } from '../../domain/variants';
 import { defaultStyle } from '../../domain/nutrition';
 import { siteName } from '../../domain/recipeImport';
-import type { Style } from '../../domain/types';
+import type { Recipe, Style } from '../../domain/types';
+import { PLATFORM_NAME } from '../../domain/social';
 import * as repo from '../../db/repo';
 import { Button, C, Card, Chip, H1, H2, Muted, Row } from '../../components/ui';
 import { Columns, Page, Segmented, useWide } from '../../components/layout';
@@ -126,7 +127,8 @@ export default function RecipeScreen() {
         {recipe.kind === 'assembly' ? ' · no recipe needed' : ''}
       </Muted>
       {base.why && <Text style={{ fontStyle: 'italic', color: C.text }}>{base.why}</Text>}
-      {base.sourceUrl && (
+      {base.video && <VideoLink video={base.video} />}
+      {base.sourceUrl && base.sourceUrl !== base.video?.url && (
         <Pressable onPress={() => Linking.openURL(base.sourceUrl!)}>
           <Text style={{ color: C.primary, fontWeight: '600' }}>Full recipe on {siteName(base.sourceUrl)} ↗</Text>
         </Pressable>
@@ -270,4 +272,31 @@ function amountLabel(count: number, level: 'full' | 'half' | 'little'): string {
   const frac = level === 'half' ? '½' : 'a little';
   if (level === 'full') return String(count);
   return count > 1 ? `${count - 1} + ${frac}` : frac;
+}
+
+/** The video the recipe came from: tap to watch it in YouTube or Instagram. */
+function VideoLink({ video }: { video: NonNullable<Recipe['video']> }) {
+  const platform = PLATFORM_NAME[video.platform];
+  return (
+    <Pressable
+      onPress={() => Linking.openURL(video.url)}
+      accessibilityRole="link"
+      accessibilityLabel={`Watch on ${platform}`}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 12, maxWidth: 520 }}
+    >
+      {video.thumbnail ? (
+        <Image source={{ uri: video.thumbnail }} style={{ width: 120, aspectRatio: 16 / 9, borderRadius: 8, backgroundColor: C.border }} />
+      ) : null}
+      <View style={{ flexShrink: 1, gap: 2 }}>
+        <Text style={{ color: C.primary, fontWeight: '600' }}>
+          ▶ Watch{video.creator ? ` ${video.creator}` : ''} on {platform} ↗
+        </Text>
+        {video.recipeFrom === 'ai' ? (
+          <Text style={{ color: C.muted, fontSize: 13 }}>AI copied this recipe from the {video.platform === 'youtube' ? 'description' : 'caption'}. Check amounts against the video.</Text>
+        ) : video.recipeFrom === 'site' ? (
+          <Text style={{ color: C.muted, fontSize: 13 }}>Written recipe from the creator&apos;s website.</Text>
+        ) : null}
+      </View>
+    </Pressable>
+  );
 }

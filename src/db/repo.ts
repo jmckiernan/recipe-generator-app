@@ -279,6 +279,7 @@ export const DEFAULT_PROFILE: Profile = {
   staples: DEFAULT_STAPLES,
   favoriteRestaurants: [],
   favoriteSites: [],
+  favoriteCreators: [],
   goal: 'maintain',
   expiryWarnDays: 2,
   notifyHour: 16,
