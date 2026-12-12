@@ -7,6 +7,16 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { z } from 'zod';
+import {
+  detectPlatform,
+  extractChannelId,
+  fallbackPreview,
+  parseChannelInput,
+  parseOpenGraph,
+  parseYouTubeFeed,
+  type ChannelFeed,
+  type LinkPreview,
+} from '../src/domain/creators.js';
 
 let client: Anthropic | undefined;
 function anthropic(): Anthropic {
@@ -391,6 +401,72 @@ export async function fetchRecipePage(raw: unknown): Promise<{ url: string; html
   throw new HttpError(502, 'Too many redirects.');
 }
 
+// ---------- Creator posts: link previews and YouTube channel feeds ----------
+// Public endpoints only (oEmbed and the channel RSS feed): no keys, no logins,
+// and we keep just titles and links.
+
+const LinkRequestSchema = z.object({ url: z.string().url().max(2000) });
+const ChannelRequestSchema = z.object({ channel: z.string().min(2).max(300) });
+
+async function getJson(url: string): Promise<Record<string, unknown> | null> {
+  try {
+    const res = await fetch(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(10_000) });
+    if (!res.ok) return null;
+    return (await res.json()) as Record<string, unknown>;
+  } catch {
+    return null;
+  }
+}
+
+const str = (v: unknown): string | undefined => (typeof v === 'string' && v.trim() ? v.trim() : undefined);
+
+async function linkPreview(url: string): Promise<LinkPreview> {
+  if (!isPublicHttpUrl(url)) throw new HttpError(400, 'That link is not a public web page.');
+  const platform = detectPlatform(url);
+  const enc = encodeURIComponent(url);
+  const oembed =
+    platform === 'tiktok'
+      ? await getJson(`https://www.tiktok.com/oembed?url=${enc}`)
+      : platform === 'youtube'
+        ? await getJson(`https://www.youtube.com/oembed?format=json&url=${enc}`)
+        : null;
+  const fallback = fallbackPreview(url);
+  if (oembed && str(oembed.title)) {
+    return {
+      url,
+      platform,
+      title: str(oembed.title)!.slice(0, 300),
+      author: str(oembed.author_name) ?? fallback.author,
+      thumbnail: str(oembed.thumbnail_url),
+    };
+  }
+  // Instagram and other sites: the page's own preview tags, when it shares them.
+  try {
+    const page = await fetchRecipePage({ url });
+    const og = parseOpenGraph(page.html);
+    if (og.title) return { url, platform, title: og.title.slice(0, 300), author: og.site ?? fallback.author, thumbnail: og.image };
+  } catch {
+    // Fall through: save the link with what the link itself says.
+  }
+  return fallback;
+}
+
+async function youtubeFeed(channel: string): Promise<ChannelFeed> {
+  const input = parseChannelInput(channel);
+  if (!input) throw new HttpError(400, 'Paste a YouTube channel link or @handle.');
+  let channelId = 'channelId' in input ? input.channelId : undefined;
+  if (!channelId && 'pageUrl' in input) {
+    const page = await fetchRecipePage({ url: input.pageUrl }).catch(() => null);
+    channelId = page ? extractChannelId(page.html) : undefined;
+    if (!channelId) throw new HttpError(404, "Couldn't find that YouTube channel.");
+  }
+  const res = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`, {
+    signal: AbortSignal.timeout(10_000),
+  }).catch(() => null);
+  if (!res?.ok) throw new HttpError(502, "YouTube didn't send that channel's videos. Try again later.");
+  return parseYouTubeFeed(await res.text(), channelId!);
+}
+
 // ---------- Reading unclear lines from a kitchen list ----------
 
 const ParseItemsRequestSchema = z.object({
@@ -453,8 +529,8 @@ async function parseItems(r: z.infer<typeof ParseItemsRequestSchema>) {
 
 // ---------- One entry point for every route ----------
 
-export type Route = 'recipes' | 'receipt' | 'find-recipes' | 'fetch-recipe' | 'parse-items';
-export const ROUTES: Route[] = ['recipes', 'receipt', 'find-recipes', 'fetch-recipe', 'parse-items'];
+export type Route = 'recipes' | 'receipt' | 'find-recipes' | 'fetch-recipe' | 'parse-items' | 'link-preview' | 'youtube-feed';
+export const ROUTES: Route[] = ['recipes', 'receipt', 'find-recipes', 'fetch-recipe', 'parse-items', 'link-preview', 'youtube-feed'];
 
 /** Largest request body each route accepts (receipt photos are big). */
 export const BODY_LIMIT: Record<Route, number> = {
@@ -463,11 +539,23 @@ export const BODY_LIMIT: Record<Route, number> = {
   'find-recipes': 50_000,
   'fetch-recipe': 10_000,
   'parse-items': 60_000,
+  'link-preview': 10_000,
+  'youtube-feed': 10_000,
 };
 
 export async function handleApi(route: Route, body: unknown): Promise<{ status: number; body: unknown }> {
   try {
     if (route === 'fetch-recipe') return { status: 200, body: await fetchRecipePage(body) };
+    if (route === 'link-preview') {
+      const p = LinkRequestSchema.safeParse(body);
+      if (!p.success) return { status: 400, body: { error: 'Send a full link starting with https://' } };
+      return { status: 200, body: await linkPreview(p.data.url) };
+    }
+    if (route === 'youtube-feed') {
+      const p = ChannelRequestSchema.safeParse(body);
+      if (!p.success) return { status: 400, body: { error: 'Paste a YouTube channel link or @handle.' } };
+      return { status: 200, body: await youtubeFeed(p.data.channel) };
+    }
     if (route === 'receipt') {
       const p = ReceiptRequestSchema.safeParse(body);
       if (!p.success) return { status: 400, body: { error: p.error.message } };

@@ -66,7 +66,7 @@ export interface RecipeIngredient {
 }
 
 /** Grocery chains with built-in store meals. */
-export type StoreId = 'trader-joes' | 'costco';
+export type StoreId = 'trader-joes' | 'costco' | 'aldi' | 'target' | 'walmart' | 'sprouts';
 
 export type Aisle = 'frozen' | 'refrigerated' | 'pantry' | 'meat' | 'seafood' | 'produce' | 'bakery' | 'dairy' | 'deli';
 

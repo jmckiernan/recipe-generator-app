@@ -17,6 +17,8 @@ export interface StoreInfo {
   blurb: string;
   /** Typical household size a meal feeds, from how the store packs food. */
   defaultServings: number;
+  /** The store's name and its own brands, lowercase, for recognizing its products and posts about it. */
+  brands: string[];
 }
 
 export const STORES: StoreInfo[] = [
@@ -25,12 +27,45 @@ export const STORES: StoreInfo[] = [
     name: "Trader Joe's",
     blurb: 'Sauces and frozen sides that turn into dinner with one protein',
     defaultServings: 2,
+    brands: ["trader joe's", 'trader joes'],
   },
   {
     id: 'costco',
     name: 'Costco',
     blurb: 'Big packs that cover several dinners, starting with the rotisserie chicken',
     defaultServings: 4,
+    brands: ['costco', 'kirkland'],
+  },
+  {
+    id: 'aldi',
+    name: 'Aldi',
+    blurb: 'Mostly its own brands, so a full dinner costs very little',
+    defaultServings: 4,
+    brands: [
+      'aldi', 'simply nature', 'specially selected', 'never any', "season's choice", 'priano', 'reggano', 'casa mamita',
+      'fremont fish market', 'appleton farms', 'fusia', 'happy farms', "burman's", 'kirkwood',
+    ],
+  },
+  {
+    id: 'target',
+    name: 'Target',
+    blurb: 'Good & Gather sauces, frozen sides, and salad kits',
+    defaultServings: 3,
+    brands: ['target', 'good & gather', 'good and gather', 'market pantry', 'favorite day'],
+  },
+  {
+    id: 'walmart',
+    name: 'Walmart',
+    blurb: 'Great Value basics plus the deli rotisserie chicken',
+    defaultServings: 4,
+    brands: ['walmart', 'great value', 'marketside', 'freshness guaranteed'],
+  },
+  {
+    id: 'sprouts',
+    name: 'Sprouts',
+    blurb: 'Fresh produce, the butcher counter, and Sprouts-brand basics',
+    defaultServings: 2,
+    brands: ['sprouts'],
   },
 ];
 
@@ -61,11 +96,12 @@ const p = (
 });
 
 /** Something you can buy anywhere (or already have). */
-const g = (name: string, opts: { use?: UseAmount; amount?: string; optional?: boolean } = {}): RecipeIngredient => ({
+const g = (name: string, opts: { use?: UseAmount; amount?: string; optional?: boolean; contains?: string[] } = {}): RecipeIngredient => ({
   name,
   use: opts.use ?? 'all',
   amount: opts.amount,
   optional: opts.optional,
+  contains: opts.contains,
 });
 
 // Allergen hints for packaged foods, in words the allergy filter understands.
@@ -528,10 +564,555 @@ const COSTCO: Omit<Recipe, 'store' | 'source'>[] = [
   },
 ];
 
+// Products whose names carry the wheat, egg, and dairy they're made with.
+const MEATBALL_ALLERGENS = [WHEAT, 'milk', 'egg'];
+const CAESAR_ALLERGENS = ['parmesan', 'anchovy', 'egg', WHEAT];
+const PESTO_ALLERGENS = ['pine nut', 'cashew', 'parmesan'];
+const TERIYAKI = () => g('teriyaki sauce', { amount: '1/2 cup', use: 'some', contains: ['soy', WHEAT] });
+const ROLLS = () => g('hoagie rolls', { amount: '4', contains: [WHEAT] });
+
+const ALDI: Omit<Recipe, 'store' | 'source'>[] = [
+  {
+    id: 'aldi-orange-chicken-stir-fry',
+    title: 'Orange chicken stir-fry',
+    kind: 'assembly',
+    minutes: 20,
+    cuisine: 'chinese',
+    tags: ['dinner', 'stir-fry', 'frozen'],
+    ingredients: [
+      p('orange chicken', 'Fusia Orange Chicken', 'frozen', { amount: '1 bag', contains: [WHEAT, 'soy', 'egg'] }),
+      p('stir fry vegetables', "Season's Choice Stir Fry Vegetables", 'frozen', { amount: '1 bag' }),
+      g('rice', { amount: '2 cups', optional: true }),
+    ],
+    steps: [
+      'Bake or air-fry the chicken as the bag says. Warm the sauce packet in hot water meanwhile.',
+      'Stir-fry the frozen vegetables in a hot pan for 5 min.',
+      'Toss the chicken and vegetables with the sauce and serve over rice.',
+    ],
+  },
+  {
+    id: 'aldi-pesto-tortellini',
+    title: 'Pesto tortellini',
+    kind: 'recipe',
+    minutes: 10,
+    cuisine: 'italian',
+    tags: ['dinner', 'pasta', 'quick', 'vegetarian'],
+    ingredients: [
+      p('cheese tortellini', 'Priano Cheese Tortellini', 'refrigerated', { amount: '1 package', contains: [WHEAT, 'egg'] }),
+      p('pesto', 'Priano Basil Pesto', 'refrigerated', { amount: '1/2 jar', use: 'half', contains: PESTO_ALLERGENS }),
+      g('cherry tomato', { amount: '1 cup', optional: true }),
+    ],
+    steps: ['Boil the tortellini 3-4 min and drain, saving a splash of the water.', 'Toss with pesto, the water, and halved tomatoes.'],
+    addOns: [{ name: 'shrimp', product: 'Fremont Fish Market Raw Shrimp', note: 'Sauté 2-3 min and toss in for more protein' }],
+  },
+  {
+    id: 'aldi-beef-tacos',
+    title: 'Ground beef tacos',
+    kind: 'recipe',
+    minutes: 20,
+    cuisine: 'mexican',
+    tags: ['dinner', 'tacos', 'high-protein'],
+    ingredients: [
+      p('taco seasoning', 'Casa Mamita Taco Seasoning', 'pantry', { amount: '1 packet' }),
+      p('flour tortillas', 'Casa Mamita Flour Tortillas', 'bakery', { amount: '8', contains: [WHEAT] }),
+      p('salsa', 'Casa Mamita Salsa', 'pantry', { amount: '1/2 cup', use: 'some' }),
+      g('ground beef', { amount: '1 lb' }),
+      g('shredded cheese', { amount: '1 cup', use: 'some', optional: true }),
+    ],
+    steps: [
+      'Brown the beef in a pan, 7 min, and drain the fat.',
+      'Stir in the seasoning and 1/3 cup water and simmer 3 min.',
+      'Fill warm tortillas with the beef, salsa, and cheese.',
+    ],
+  },
+  {
+    id: 'aldi-sausage-sheet-pan',
+    title: 'Chicken sausage & potato sheet pan',
+    kind: 'recipe',
+    minutes: 35,
+    tags: ['dinner', 'sheet-pan', 'high-protein'],
+    ingredients: [
+      p('chicken sausage', 'Never Any! Apple Chicken Sausage', 'meat', { amount: '1 package' }),
+      p('broccoli', "Season's Choice Broccoli Florets", 'frozen', { amount: '1 bag' }),
+      g('potato', { amount: '1.5 lb' }),
+    ],
+    steps: [
+      'Heat the oven to 425°F. Cube the potatoes, toss with oil, salt, and pepper, and roast 15 min.',
+      'Add the sliced sausage and frozen broccoli and roast 15 min more.',
+    ],
+  },
+  {
+    id: 'aldi-salmon-quinoa',
+    title: 'Salmon with quinoa & broccoli',
+    kind: 'recipe',
+    minutes: 25,
+    tags: ['dinner', 'seafood', 'high-protein'],
+    ingredients: [
+      p('salmon', 'Fremont Fish Market Atlantic Salmon', 'frozen', { amount: '4 fillets' }),
+      p('quinoa', 'Simply Nature Organic Quinoa', 'pantry', { amount: '1 cup', use: 'some' }),
+      p('broccoli', "Season's Choice Broccoli Florets", 'frozen', { amount: '1 bag' }),
+      g('lemon', { amount: '1', optional: true }),
+    ],
+    steps: [
+      'Simmer 1 cup quinoa in 2 cups water, covered, 15 min.',
+      'Roast the thawed salmon and frozen broccoli at 425°F for 12-15 min with oil and salt.',
+      'Serve with lemon.',
+    ],
+  },
+  {
+    id: 'aldi-spaghetti-meat-sauce',
+    title: 'Spaghetti with meat sauce',
+    kind: 'recipe',
+    minutes: 25,
+    cuisine: 'italian',
+    tags: ['dinner', 'pasta', 'comfort', 'meal-prep'],
+    ingredients: [
+      p('spaghetti', 'Reggano Spaghetti', 'pantry', { amount: '1 lb', contains: [WHEAT] }),
+      p('pasta sauce', 'Reggano Pasta Sauce', 'pantry', { amount: '1 jar' }),
+      g('ground beef', { amount: '1 lb' }),
+      g('parmesan', { amount: 'a handful', use: 'some', optional: true }),
+    ],
+    steps: [
+      'Brown the beef in a large pan, 7 min. Drain, add the sauce, and simmer.',
+      'Cook the spaghetti, drain, and toss with the sauce. Top with parmesan.',
+    ],
+  },
+  {
+    id: 'aldi-breakfast-burritos',
+    title: 'Bacon & egg breakfast burritos',
+    kind: 'recipe',
+    minutes: 15,
+    tags: ['breakfast', 'high-protein', 'meal-prep'],
+    ingredients: [
+      g('egg', { amount: '8' }),
+      p('bacon', 'Appleton Farms Bacon', 'meat', { amount: '8 slices', use: 'some' }),
+      p('flour tortillas', 'Casa Mamita Flour Tortillas', 'bakery', { amount: '4', contains: [WHEAT] }),
+      g('shredded cheese', { amount: '1 cup', use: 'some' }),
+    ],
+    steps: [
+      'Cook the bacon until crisp and chop it. Scramble the eggs gently in a little of the fat.',
+      'Fill tortillas with eggs, bacon, and cheese and roll up. Wrap extras in foil and freeze.',
+    ],
+  },
+  {
+    id: 'aldi-bbq-chicken-sliders',
+    title: 'BBQ chicken sliders',
+    kind: 'recipe',
+    minutes: 30,
+    tags: ['dinner', 'sandwich', 'comfort', 'high-protein'],
+    ingredients: [
+      p('barbecue sauce', "Burman's Barbecue Sauce", 'pantry', { amount: '1/2 cup', use: 'some' }),
+      p('brioche buns', 'Specially Selected Brioche Buns', 'bakery', { amount: '6', contains: [WHEAT, 'egg', 'milk'] }),
+      g('chicken breast', { amount: '1.5 lb' }),
+    ],
+    steps: [
+      'Simmer the chicken in salted water until cooked through, about 15 min. Shred it with two forks.',
+      'Stir in the barbecue sauce and warm through. Pile onto toasted buns.',
+    ],
+  },
+];
+
+const TARGET: Omit<Recipe, 'store' | 'source'>[] = [
+  {
+    id: 'target-meatball-subs',
+    title: 'Meatball subs',
+    kind: 'recipe',
+    minutes: 25,
+    cuisine: 'italian',
+    tags: ['dinner', 'sandwich', 'comfort'],
+    ingredients: [
+      p('meatballs', 'Good & Gather Italian Style Meatballs', 'frozen', { amount: '16', use: 'some', contains: MEATBALL_ALLERGENS }),
+      p('marinara', 'Good & Gather Marinara Pasta Sauce', 'pantry', { amount: '1 jar' }),
+      ROLLS(),
+      g('mozzarella', { amount: '1 cup', use: 'some' }),
+    ],
+    steps: [
+      'Simmer the frozen meatballs in the sauce, covered, 15 min.',
+      'Split the rolls, fill with meatballs and sauce, top with mozzarella, and broil 2 min to melt.',
+    ],
+  },
+  {
+    id: 'target-pesto-tortellini',
+    title: 'Pesto tortellini with tomatoes',
+    kind: 'recipe',
+    minutes: 10,
+    cuisine: 'italian',
+    tags: ['dinner', 'pasta', 'quick', 'vegetarian'],
+    ingredients: [
+      p('cheese tortellini', 'Good & Gather Three Cheese Tortellini', 'refrigerated', { amount: '1 package', contains: [WHEAT, 'egg'] }),
+      p('pesto', 'Good & Gather Basil Pesto', 'refrigerated', { amount: '1/2 jar', use: 'half', contains: PESTO_ALLERGENS }),
+      g('cherry tomato', { amount: '1 cup', optional: true }),
+    ],
+    steps: ['Boil the tortellini as the package says and drain, saving a splash of water.', 'Toss with the pesto, water, and halved tomatoes.'],
+  },
+  {
+    id: 'target-salmon-rice',
+    title: 'Salmon, rice & broccoli',
+    kind: 'recipe',
+    minutes: 25,
+    tags: ['dinner', 'seafood', 'high-protein'],
+    ingredients: [
+      p('salmon', 'Good & Gather Atlantic Salmon Fillets', 'frozen', { amount: '2 fillets' }),
+      p('broccoli', 'Good & Gather Steamable Broccoli Florets', 'frozen', { amount: '1 bag' }),
+      g('rice', { amount: '1 cup' }),
+      g('lemon', { amount: '1', optional: true }),
+    ],
+    steps: [
+      'Cook the rice. Roast the thawed salmon at 425°F for 12 min with oil, salt, and pepper.',
+      'Microwave the broccoli in its bag and serve everything with lemon.',
+    ],
+  },
+  {
+    id: 'target-chicken-sausage-penne',
+    title: 'Chicken sausage penne',
+    kind: 'recipe',
+    minutes: 25,
+    cuisine: 'italian',
+    tags: ['dinner', 'pasta', 'high-protein'],
+    ingredients: [
+      p('chicken sausage', 'Good & Gather Italian Style Chicken Sausage', 'meat', { amount: '1 package' }),
+      p('marinara', 'Good & Gather Marinara Pasta Sauce', 'pantry', { amount: '1 jar' }),
+      g('penne', { amount: '12 oz' }),
+    ],
+    steps: ['Brown the sliced sausage, 5 min, then add the sauce and simmer.', 'Cook the penne, drain, and toss into the sauce.'],
+  },
+  {
+    id: 'target-caesar-wraps',
+    title: 'Chicken Caesar wraps',
+    kind: 'recipe',
+    minutes: 20,
+    tags: ['lunch', 'wrap', 'high-protein'],
+    ingredients: [
+      p('caesar salad kit', 'Good & Gather Chopped Caesar Salad Kit', 'produce', { amount: '1 bag', contains: CAESAR_ALLERGENS }),
+      g('chicken breast', { amount: '1 lb' }),
+      g('flour tortillas', { amount: '4' }),
+    ],
+    steps: ['Season and pan-cook the chicken, 6 min per side, then slice.', 'Toss the salad kit with the chicken and roll up in tortillas.'],
+  },
+  {
+    id: 'target-beef-tacos',
+    title: 'Ground beef tacos',
+    kind: 'recipe',
+    minutes: 20,
+    cuisine: 'mexican',
+    tags: ['dinner', 'tacos', 'high-protein'],
+    ingredients: [
+      p('taco seasoning', 'Good & Gather Taco Seasoning', 'pantry', { amount: '1 packet' }),
+      p('salsa', 'Good & Gather Medium Salsa', 'pantry', { amount: '1/2 cup', use: 'some' }),
+      g('ground beef', { amount: '1 lb' }),
+      g('flour tortillas', { amount: '8' }),
+    ],
+    steps: ['Brown the beef, 7 min, and drain.', 'Add the seasoning and 1/3 cup water and simmer 3 min. Serve in warm tortillas with salsa.'],
+  },
+  {
+    id: 'target-teriyaki-stir-fry',
+    title: 'Teriyaki chicken stir-fry',
+    kind: 'recipe',
+    minutes: 20,
+    cuisine: 'japanese',
+    tags: ['dinner', 'stir-fry', 'high-protein'],
+    ingredients: [
+      p('stir fry vegetables', 'Good & Gather Stir Fry Vegetables', 'frozen', { amount: '1 bag' }),
+      TERIYAKI(),
+      g('chicken breast', { amount: '1 lb' }),
+      g('rice', { amount: '1 cup', optional: true }),
+    ],
+    steps: ['Brown bite-size chicken, 6 min.', 'Add the frozen vegetables for 5 min, then the teriyaki. Serve over rice.'],
+  },
+  {
+    id: 'target-breakfast-tacos',
+    title: 'Bacon & egg breakfast tacos',
+    kind: 'recipe',
+    minutes: 15,
+    cuisine: 'mexican',
+    tags: ['breakfast', 'tacos', 'high-protein'],
+    ingredients: [
+      g('egg', { amount: '6' }),
+      p('bacon', 'Good & Gather Uncured Bacon', 'meat', { amount: '6 slices', use: 'some' }),
+      g('flour tortillas', { amount: '6' }),
+      p('salsa', 'Good & Gather Medium Salsa', 'pantry', { amount: '1/4 cup', use: 'some', optional: true }),
+    ],
+    steps: ['Cook the bacon until crisp and crumble it.', 'Scramble the eggs and spoon into warm tortillas with bacon and salsa.'],
+  },
+];
+
+const WALMART_CHICKEN = (amount: string, use: UseAmount = 'half') =>
+  p('rotisserie chicken', 'Freshness Guaranteed Rotisserie Chicken', 'deli', { amount, use });
+
+const WALMART: Omit<Recipe, 'store' | 'source'>[] = [
+  {
+    id: 'walmart-rotisserie-tacos',
+    title: 'Rotisserie chicken tacos',
+    kind: 'assembly',
+    minutes: 10,
+    cuisine: 'mexican',
+    tags: ['dinner', 'tacos', 'quick', 'high-protein'],
+    ingredients: [
+      WALMART_CHICKEN('1/2 chicken'),
+      p('salsa', 'Great Value Salsa', 'pantry', { amount: '1/2 cup', use: 'some' }),
+      p('flour tortillas', 'Great Value Flour Tortillas', 'bakery', { amount: '8', contains: [WHEAT] }),
+      g('shredded cheese', { amount: '1 cup', use: 'some', optional: true }),
+    ],
+    steps: ['Shred the chicken and warm it in a pan with a few spoonfuls of salsa.', 'Fill warm tortillas with chicken, salsa, and cheese.'],
+  },
+  {
+    id: 'walmart-chicken-noodle-soup',
+    title: 'Rotisserie chicken noodle soup',
+    kind: 'recipe',
+    minutes: 25,
+    tags: ['dinner', 'soup', 'comfort', 'meal-prep'],
+    servings: 6,
+    ingredients: [
+      WALMART_CHICKEN('1 chicken', 'all'),
+      p('chicken broth', 'Great Value Chicken Broth', 'pantry', { amount: '2 cartons' }),
+      p('egg noodles', 'Great Value Egg Noodles', 'pantry', { amount: '8 oz', contains: [WHEAT] }),
+      g('carrot', { amount: '3' }),
+    ],
+    steps: [
+      'Soften sliced carrots in a little oil in a big pot, 5 min.',
+      'Add the broth, bring to a boil, and cook the noodles in it.',
+      'Stir in the shredded chicken and season.',
+    ],
+  },
+  {
+    id: 'walmart-meatball-subs',
+    title: 'Meatball subs',
+    kind: 'recipe',
+    minutes: 25,
+    cuisine: 'italian',
+    tags: ['dinner', 'sandwich', 'comfort'],
+    ingredients: [
+      p('meatballs', 'Great Value Italian Style Meatballs', 'frozen', { amount: '16', use: 'some', contains: MEATBALL_ALLERGENS }),
+      p('pasta sauce', 'Great Value Traditional Pasta Sauce', 'pantry', { amount: '1 jar' }),
+      ROLLS(),
+      g('mozzarella', { amount: '1 cup', use: 'some' }),
+    ],
+    steps: [
+      'Simmer the frozen meatballs in the sauce, covered, 15 min.',
+      'Fill the rolls, top with mozzarella, and broil 2 min to melt.',
+    ],
+  },
+  {
+    id: 'walmart-caesar-wraps',
+    title: 'Chicken Caesar wraps',
+    kind: 'assembly',
+    minutes: 10,
+    tags: ['lunch', 'wrap', 'quick', 'high-protein'],
+    ingredients: [
+      WALMART_CHICKEN('2 cups shredded'),
+      p('caesar salad kit', 'Marketside Caesar Salad Kit', 'produce', { amount: '1 bag', contains: CAESAR_ALLERGENS }),
+      p('flour tortillas', 'Great Value Flour Tortillas', 'bakery', { amount: '4', contains: [WHEAT] }),
+    ],
+    steps: ['Toss the salad kit with its dressing and the shredded chicken, then roll up in tortillas.'],
+  },
+  {
+    id: 'walmart-teriyaki-stir-fry',
+    title: 'Teriyaki chicken stir-fry',
+    kind: 'recipe',
+    minutes: 20,
+    cuisine: 'japanese',
+    tags: ['dinner', 'stir-fry', 'high-protein'],
+    ingredients: [
+      p('stir fry vegetables', 'Great Value Stir Fry Vegetables', 'frozen', { amount: '1 bag' }),
+      TERIYAKI(),
+      g('chicken breast', { amount: '1 lb' }),
+      g('rice', { amount: '1 cup', optional: true }),
+    ],
+    steps: ['Brown bite-size chicken, 6 min.', 'Add the frozen vegetables for 5 min, then the teriyaki. Serve over rice.'],
+  },
+  {
+    id: 'walmart-beef-tacos',
+    title: 'Ground beef tacos',
+    kind: 'recipe',
+    minutes: 20,
+    cuisine: 'mexican',
+    tags: ['dinner', 'tacos', 'high-protein'],
+    ingredients: [
+      p('taco seasoning', 'Great Value Taco Seasoning', 'pantry', { amount: '1 packet' }),
+      p('flour tortillas', 'Great Value Flour Tortillas', 'bakery', { amount: '8', contains: [WHEAT] }),
+      g('ground beef', { amount: '1 lb' }),
+      p('salsa', 'Great Value Salsa', 'pantry', { amount: '1/2 cup', use: 'some', optional: true }),
+    ],
+    steps: ['Brown the beef, 7 min, and drain.', 'Add the seasoning and 1/3 cup water, simmer 3 min, and serve in warm tortillas.'],
+  },
+  {
+    id: 'walmart-chicken-fried-rice',
+    title: 'Rotisserie chicken fried rice',
+    kind: 'recipe',
+    minutes: 15,
+    cuisine: 'chinese',
+    tags: ['dinner', 'stir-fry', 'quick'],
+    ingredients: [
+      WALMART_CHICKEN('2 cups shredded'),
+      p('stir fry vegetables', 'Great Value Stir Fry Vegetables', 'frozen', { amount: '2 cups', use: 'some' }),
+      g('rice', { amount: '3 cups cooked' }),
+      g('egg', { amount: '3' }),
+    ],
+    steps: [
+      'Scramble the eggs in a hot oiled pan and set aside.',
+      'Stir-fry the vegetables 4 min, add the rice, and fry until hot.',
+      'Add the chicken, eggs, and 3 tbsp soy sauce and toss.',
+    ],
+  },
+  {
+    id: 'walmart-bbq-chicken-sandwiches',
+    title: 'BBQ chicken sandwiches',
+    kind: 'assembly',
+    minutes: 10,
+    tags: ['dinner', 'sandwich', 'quick'],
+    ingredients: [
+      WALMART_CHICKEN('2 cups shredded'),
+      p('barbecue sauce', 'Great Value Original Barbecue Sauce', 'pantry', { amount: '1/2 cup', use: 'some' }),
+      g('bun', { amount: '4' }),
+      g('coleslaw', { amount: '1 cup', optional: true }),
+    ],
+    steps: ['Warm the shredded chicken with the barbecue sauce.', 'Pile onto toasted buns and top with coleslaw.'],
+  },
+];
+
+const SPROUTS: Omit<Recipe, 'store' | 'source'>[] = [
+  {
+    id: 'sprouts-chicken-grain-bowls',
+    title: 'Rotisserie chicken quinoa bowls',
+    kind: 'recipe',
+    minutes: 20,
+    cuisine: 'mediterranean',
+    tags: ['dinner', 'bowl', 'high-protein', 'meal-prep'],
+    ingredients: [
+      p('rotisserie chicken', 'Sprouts Rotisserie Chicken', 'deli', { amount: '1/2 chicken', use: 'half' }),
+      p('quinoa', 'Sprouts Organic Quinoa', 'pantry', { amount: '1 cup', use: 'some' }),
+      p('hummus', 'Sprouts Hummus', 'refrigerated', { amount: '1/2 cup', use: 'some', contains: ['sesame'] }),
+      g('cucumber', { amount: '1' }),
+      g('cherry tomato', { amount: '1 cup', optional: true }),
+    ],
+    steps: [
+      'Simmer the quinoa in twice its volume of water, covered, 15 min.',
+      'Top bowls of quinoa with shredded chicken, chopped cucumber and tomato, and a big spoon of hummus.',
+    ],
+  },
+  {
+    id: 'sprouts-pesto-zucchini',
+    title: 'Pesto zucchini spirals',
+    kind: 'recipe',
+    minutes: 10,
+    cuisine: 'italian',
+    tags: ['dinner', 'quick', 'vegetarian'],
+    ingredients: [
+      p('zucchini spirals', 'Sprouts Zucchini Spirals', 'produce', { amount: '2 packages' }),
+      p('pesto', 'Sprouts Basil Pesto', 'refrigerated', { amount: '1/3 cup', use: 'some', contains: PESTO_ALLERGENS }),
+      g('parmesan', { amount: 'a handful', use: 'some', optional: true }),
+    ],
+    steps: ['Sauté the zucchini spirals in a little oil for 2-3 min, just until warm.', 'Toss with pesto and top with parmesan.'],
+    addOns: [{ name: 'shrimp', note: 'From the seafood counter: sauté 2-3 min and toss in for more protein' }],
+  },
+  {
+    id: 'sprouts-sausage-sheet-pan',
+    title: 'Chicken sausage sheet-pan dinner',
+    kind: 'recipe',
+    minutes: 30,
+    tags: ['dinner', 'sheet-pan', 'high-protein'],
+    ingredients: [
+      p('chicken sausage', 'Sprouts Chicken Sausage', 'meat', { amount: '1 lb' }),
+      g('sweet potato', { amount: '2' }),
+      g('broccoli', { amount: '1 head' }),
+    ],
+    steps: [
+      'Heat the oven to 425°F. Cube the sweet potatoes, toss with oil and salt, and roast 15 min.',
+      'Add the sliced sausage and broccoli florets and roast 12 min more.',
+    ],
+  },
+  {
+    id: 'sprouts-cauliflower-rice-stir-fry',
+    title: 'Chicken & cauliflower rice stir-fry',
+    kind: 'recipe',
+    minutes: 20,
+    cuisine: 'asian',
+    tags: ['dinner', 'stir-fry', 'high-protein'],
+    ingredients: [
+      p('stir fry vegetables', 'Sprouts Organic Stir Fry Vegetables', 'frozen', { amount: '1 bag' }),
+      p('cauliflower rice', 'Sprouts Organic Cauliflower Rice', 'frozen', { amount: '1 bag' }),
+      g('chicken breast', { amount: '1 lb' }),
+    ],
+    steps: [
+      'Brown bite-size chicken in a hot pan, 6 min.',
+      'Add the frozen vegetables and cauliflower rice and cook 6 min.',
+      'Season with 3 tbsp soy sauce.',
+    ],
+  },
+  {
+    id: 'sprouts-black-bean-tacos',
+    title: 'Black bean tacos',
+    kind: 'assembly',
+    minutes: 10,
+    cuisine: 'mexican',
+    tags: ['dinner', 'tacos', 'quick', 'vegetarian'],
+    ingredients: [
+      p('black beans', 'Sprouts Organic Black Beans', 'pantry', { amount: '1 can' }),
+      p('salsa', 'Sprouts Fresh Salsa', 'produce', { amount: '1/2 cup', use: 'some' }),
+      g('corn tortillas', { amount: '8' }),
+      g('avocado', { amount: '1', optional: true }),
+    ],
+    steps: ['Warm the drained beans with a pinch of salt and a spoon of salsa, mashing a few.', 'Fill warm tortillas with beans, salsa, and avocado.'],
+  },
+  {
+    id: 'sprouts-pesto-salmon',
+    title: 'Pesto salmon with asparagus',
+    kind: 'recipe',
+    minutes: 20,
+    tags: ['dinner', 'seafood', 'sheet-pan', 'high-protein'],
+    ingredients: [
+      p('pesto', 'Sprouts Basil Pesto', 'refrigerated', { amount: '1/4 cup', use: 'some', contains: PESTO_ALLERGENS }),
+      g('salmon', { amount: '2 fillets' }),
+      g('asparagus', { amount: '1 bunch' }),
+    ],
+    steps: [
+      'Heat the oven to 425°F. Spread the asparagus on a sheet pan with oil and salt.',
+      'Set the salmon on top, spread with pesto, and roast 12-14 min.',
+    ],
+  },
+  {
+    id: 'sprouts-turkey-marinara',
+    title: 'Turkey marinara pasta',
+    kind: 'recipe',
+    minutes: 25,
+    cuisine: 'italian',
+    tags: ['dinner', 'pasta', 'high-protein'],
+    ingredients: [
+      p('marinara', 'Sprouts Organic Marinara', 'pantry', { amount: '1 jar' }),
+      g('ground turkey', { amount: '1 lb' }),
+      g('pasta', { amount: '8 oz' }),
+    ],
+    steps: ['Brown the turkey, 7 min, then add the marinara and simmer.', 'Cook the pasta, drain, and toss with the sauce.'],
+  },
+  {
+    id: 'sprouts-chicken-rice-soup',
+    title: 'Chicken & rice soup',
+    kind: 'recipe',
+    minutes: 30,
+    tags: ['dinner', 'soup', 'comfort', 'meal-prep'],
+    servings: 4,
+    ingredients: [
+      p('rotisserie chicken', 'Sprouts Rotisserie Chicken', 'deli', { amount: '1 chicken' }),
+      p('chicken broth', 'Sprouts Organic Chicken Broth', 'pantry', { amount: '2 cartons' }),
+      g('rice', { amount: '3/4 cup' }),
+      g('carrot', { amount: '3' }),
+    ],
+    steps: [
+      'Soften sliced carrots in a little oil in a big pot, 5 min.',
+      'Add the broth and rice and simmer 18 min.',
+      'Stir in the shredded chicken and season.',
+    ],
+  },
+];
+
 /** Every store meal, tagged with its store. */
 export const STORE_MEALS: Recipe[] = [
   ...TRADER_JOES.map((r) => ({ ...r, store: 'trader-joes' as const })),
   ...COSTCO.map((r) => ({ ...r, store: 'costco' as const })),
+  ...ALDI.map((r) => ({ ...r, store: 'aldi' as const })),
+  ...TARGET.map((r) => ({ ...r, store: 'target' as const })),
+  ...WALMART.map((r) => ({ ...r, store: 'walmart' as const })),
+  ...SPROUTS.map((r) => ({ ...r, store: 'sprouts' as const })),
 ].map((r) => ({
   ...r,
   source: 'builtin' as const,
@@ -547,4 +1128,40 @@ export function storeMealsFor(stores: StoreId[]): Recipe[] {
 /** The products a meal needs from its store. */
 export function storeProducts(recipe: Recipe): RecipeIngredient[] {
   return recipe.ingredients.filter((i) => i.product);
+}
+
+const plain = (s: string) => s.toLowerCase().replace(/[’‘`]/g, "'").replace(/\s+/g, ' ');
+
+/** The store a product belongs to, from its brand ("Kirkland Signature" → Costco). */
+export function storeForBrand(brand: string | undefined): StoreId | undefined {
+  if (!brand) return undefined;
+  const b = plain(brand);
+  return STORES.find((s) => s.brands.some((k) => b.includes(k)))?.id;
+}
+
+// Words that name a store in a post title. Sub-brands like "Never Any" or "Great Value"
+// are left out here: in a title they're usually just words.
+const MENTIONS: Record<StoreId, RegExp> = {
+  'trader-joes': /\btrader joe'?s\b/i,
+  costco: /\b(costco|kirkland)\b/i,
+  aldi: /\baldi\b/i,
+  // Capital T, and not a protein or calorie target.
+  target: /\bTarget\b|\bTARGET\b/,
+  walmart: /\bwalmart\b/i,
+  // Capital S, and not Brussels or bean sprouts.
+  sprouts: /\bSprouts\b|\bSPROUTS\b/,
+};
+const NOT_A_STORE = /\b(protein|calorie|macro|carb|fiber|fibre|step|weight|daily|fat) targets?\b|\b(brussels?|bean|alfalfa|broccoli|mung|pea|radish|clover|soy|lentil) sprouts\b/gi;
+
+/** Stores a post title or caption talks about ("5 Trader Joe's dinners under $20"). */
+export function storesMentioned(text: string): StoreId[] {
+  const t = text.replace(/[’‘`]/g, "'").replace(NOT_A_STORE, ' ');
+  return STORES.filter((s) => MENTIONS[s.id].test(t)).map((s) => s.id);
+}
+
+/** "Trader Joe's", "Trader Joe's and Costco", "Aldi, Target, and Sprouts". */
+export function listStores(ids: StoreId[]): string {
+  const names = ids.map(storeName);
+  if (names.length <= 2) return names.join(' and ');
+  return `${names.slice(0, -1).join(', ')}, and ${names[names.length - 1]}`;
 }

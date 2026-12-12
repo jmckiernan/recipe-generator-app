@@ -12,7 +12,7 @@ import { shouldSuggestFreezing } from '../../domain/shelfLife';
 import type { Filters, Recipe, Style, Suggestion } from '../../domain/types';
 import { aiConfigured, generateRecipes } from '../../ai/client';
 import { siteName } from '../../domain/recipeImport';
-import { storeName } from '../../data/storeMeals';
+import { listStores, storeName } from '../../data/storeMeals';
 import { addToShopping, applyChanges, freezeItem } from '../../db/repo';
 import { defaultStyle } from '../../domain/nutrition';
 import { CookingFor } from '../../components/CookingFor';
@@ -371,8 +371,8 @@ export default function Tonight() {
         title="Store meals"
         body={
           profile.myStores.length
-            ? `Easy dinners from ${profile.myStores.map(storeName).join(' and ')}`
-            : "Dinner from 2-3 things at Trader Joe's or Costco"
+            ? `Easy dinners from ${listStores(profile.myStores)}`
+            : "Dinner from 2-3 things at Trader Joe's, Costco, Aldi, and more"
         }
       />
       <LinkCard

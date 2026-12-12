@@ -3,7 +3,8 @@
 //
 //   ANTHROPIC_API_KEY=... npm start        # listens on PORT (default 8787)
 //
-// Endpoints (all POST, JSON): /recipes, /receipt, /find-recipes, /fetch-recipe
+// Endpoints (all POST, JSON): /recipes, /receipt, /find-recipes, /fetch-recipe, /parse-items,
+// /link-preview, /youtube-feed
 
 import http from 'node:http';
 import { BODY_LIMIT, handleApi, HttpError, ROUTES, type Route } from './core.js';

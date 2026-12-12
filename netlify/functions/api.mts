@@ -1,5 +1,5 @@
-// The hosted web app's AI routes: POST /api/recipes, /api/receipt,
-// /api/find-recipes, /api/fetch-recipe. Same logic as the local server (server/core.ts).
+// The hosted web app's server routes: POST /api/recipes, /api/receipt,
+// /api/find-recipes, /api/fetch-recipe, /api/parse-items, /api/link-preview, /api/youtube-feed. Same logic as the local server (server/core.ts).
 //
 // Only signed-in FridgeChef users can call these, so a stranger who finds the
 // site can't spend your Claude credit. The caller sends their Supabase login

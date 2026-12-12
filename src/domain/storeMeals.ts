@@ -3,6 +3,7 @@
 
 import type { InventoryItem, Profile, Recipe, RecipeIngredient, ShoppingItem, StoreId } from './types';
 import { findItemFor } from './inventory';
+import { ingredientMatches } from './normalize';
 import { isStaple } from './matcher';
 import { violatesAllergies } from './taste';
 
@@ -78,4 +79,23 @@ export function groupByStore(items: ShoppingItem[]): { store?: StoreId; items: S
   const out: { store?: StoreId; items: ShoppingItem[] }[] = [...groups.entries()].map(([store, list]) => ({ store, items: list }));
   if (anywhere) out.push({ items: anywhere });
   return out;
+}
+
+/**
+ * Store meals that use a product you scanned or bought: "Genova Pesto" → Pesto pasta.
+ * Meals from the product's own store come first, and meals that break allergies are left out.
+ */
+export function mealsUsing(
+  names: string[],
+  meals: Recipe[],
+  opts: { store?: StoreId; allergies?: string[]; limit?: number } = {},
+): Recipe[] {
+  const wanted = names.map((n) => n.trim().toLowerCase()).filter(Boolean);
+  const hits = meals.filter(
+    (r) =>
+      !violatesAllergies(r, opts.allergies ?? []) &&
+      r.ingredients.some((ing) => wanted.some((n) => ingredientMatches(n, ing.name))),
+  );
+  hits.sort((a, b) => Number(b.store === opts.store) - Number(a.store === opts.store) || a.minutes - b.minutes);
+  return hits.slice(0, opts.limit ?? 6);
 }

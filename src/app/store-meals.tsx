@@ -11,7 +11,7 @@ import { rankStoreMeals, shoppingFor, type MealLine, type StoreMealView } from '
 import type { StoreId } from '../domain/types';
 import { addToShopping, getProfile, saveProfile } from '../db/repo';
 import { C, Card, Chip, H2, Muted, Row } from '../components/ui';
-import { Grid, Page, Segmented, useMainColumns } from '../components/layout';
+import { Grid, LinkCard, Page, useMainColumns } from '../components/layout';
 
 export default function StoreMeals() {
   const db = useSQLiteContext();
@@ -47,7 +47,11 @@ export default function StoreMeals() {
 
   return (
     <Page title="Store meals" subtitle="Dinner from two or three things at one store">
-      <Segmented options={STORES.map((s) => ({ label: s.name, value: s.id }))} value={store} onChange={setStore} />
+      <Row>
+        {STORES.map((s) => (
+          <Chip key={s.id} label={profile.myStores.includes(s.id) ? `${s.name} ✓` : s.name} active={store === s.id} onPress={() => setStore(s.id)} />
+        ))}
+      </Row>
       <Card>
         <Row style={{ justifyContent: 'space-between', alignItems: 'center' }}>
           <View style={{ flexShrink: 1, gap: 2 }}>
@@ -75,6 +79,12 @@ export default function StoreMeals() {
           <MealCard key={v.recipe.id} v={v} storeLabel={info.name} note={note?.id === v.recipe.id ? note.text : undefined} onAdd={() => addMissing(v)} />
         ))}
       </Grid>
+
+      <LinkCard
+        href="/creators"
+        title="Creator posts"
+        body="Save TikToks and follow YouTube channels that share store-bought dinners"
+      />
     </Page>
   );
 }

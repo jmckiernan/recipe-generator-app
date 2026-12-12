@@ -56,8 +56,11 @@ const meal = (id: string): Recipe => {
 };
 
 describe('built-in store meals', () => {
-  it("has a dozen meals for each of Trader Joe's and Costco", () => {
-    for (const s of STORES) expect(STORE_MEALS.filter((r) => r.store === s.id)).toHaveLength(12);
+  it("has a dozen meals for Trader Joe's and Costco and eight for each other store", () => {
+    for (const s of STORES) {
+      expect([s.id, STORE_MEALS.filter((r) => r.store === s.id).length]).toEqual([s.id, ['trader-joes', 'costco'].includes(s.id) ? 12 : 8]);
+    }
+    expect(STORES.map((s) => s.id)).toEqual(['trader-joes', 'costco', 'aldi', 'target', 'walmart', 'sprouts']);
   });
 
   it('uses ids no other built-in recipe has', () => {
@@ -91,7 +94,8 @@ describe('built-in store meals', () => {
   it('only includes the stores you shop at', () => {
     expect(storeMealsFor([])).toEqual([]);
     expect(storeMealsFor(['costco']).every((r) => r.store === 'costco')).toBe(true);
-    expect(storeMealsFor(['costco', 'trader-joes'])).toHaveLength(STORE_MEALS.length);
+    expect(storeMealsFor(['costco', 'trader-joes'])).toHaveLength(24);
+    expect(storeMealsFor(STORES.map((s) => s.id))).toHaveLength(STORE_MEALS.length);
   });
 });
 

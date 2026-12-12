@@ -12,6 +12,7 @@ import { normalizeName } from '../domain/normalize';
 import { violatesAllergies } from '../domain/taste';
 import { getSupabase } from '../sync/supabase';
 import { describeTypes } from '../domain/recipeTypes';
+import type { ChannelFeed, LinkPreview } from '../domain/creators';
 
 const AI_URL = process.env.EXPO_PUBLIC_AI_URL;
 const AI_TOKEN = process.env.EXPO_PUBLIC_AI_TOKEN;
@@ -139,6 +140,16 @@ async function post<T>(path: string, body: unknown): Promise<T> {
   // The server streams its answer, so errors can arrive with a 200 status.
   if (!res.ok || json.error) throw new Error(json.error ?? `AI server error ${res.status}`);
   return json;
+}
+
+/** Title and creator of a TikTok, YouTube, or Instagram post (the server reads its public preview). */
+export function linkPreview(url: string): Promise<LinkPreview> {
+  return post<LinkPreview>('/link-preview', { url });
+}
+
+/** A YouTube channel's latest videos, from a channel link, @handle, or channel id. */
+export function youtubeFeed(channel: string): Promise<ChannelFeed> {
+  return post<ChannelFeed>('/youtube-feed', { channel });
 }
 
 /** Photo of a grocery receipt → food items (Claude reads it on the server). */

@@ -131,7 +131,7 @@ const COMPOUNDS = new Set([
  * Prepared foods named after what's inside them. "Chicken gyoza potstickers" are
  * potstickers, so they don't stand in for the chicken in another recipe.
  */
-const PREPARED_HEADS = new Set(['potsticker', 'dumpling', 'mandu', 'gyoza', 'burrito', 'pizza', 'nugget', 'soup', 'kit']);
+const PREPARED_HEADS = new Set(['potsticker', 'dumpling', 'mandu', 'gyoza', 'burrito', 'pizza', 'nugget', 'soup', 'kit', 'tortellini', 'ravioli', 'meatball']);
 
 /**
  * True when an inventory item can stand in for a recipe ingredient.

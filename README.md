@@ -123,8 +123,8 @@ Easy dinners from two or three things at one store, plus a protein you'd buy any
 example: Trader Joe's Thai red curry sauce + their frozen stir-fry vegetables + chicken
 thighs.
 
-- **Store meals** (Tonight → "Store meals", or the sidebar): pick **Trader Joe's** or
-  **Costco** and see a dozen meals each. Each card lists the products by their shelf names
+- **Store meals** (Tonight → "Store meals", or the sidebar): pick **Trader Joe's**,
+  **Costco**, **Aldi**, **Target**, **Walmart**, or **Sprouts** and see 8–12 meals each. Each card lists the products by their shelf names
   (with the aisle), the extras you add, and how many you already have. Meals you're
   closest to making come first. Meals that break your allergies are hidden.
 - **Stores you shop at** (Taste tab, or "I shop here"): those stores' meals also show up on
@@ -141,9 +141,36 @@ thighs.
   and haven't been checked in a store yet, and stores change their shelves often. A test
   makes sure every product counts as its ingredient once it's in My Food.
 
+- **Scan → dinners:** scan a barcode (Scan groceries) and the app lists store meals that use
+  that product. If the brand belongs to a store (Kirkland, Good & Gather, Great Value,
+  Simply Nature...), that store's meals come first.
+
 **Households:** run `supabase/migrations/0004_shopping_store.sql` once in the Supabase SQL
 Editor so the list's stores are shared. Until then the list still syncs, without the store
 sections on the other phones.
+
+## Creator posts (new)
+
+Meal ideas from people you follow, as a list of titles. Tap one to watch it on TikTok,
+YouTube, or Instagram. FridgeChef keeps only the title and the link.
+
+- **Save a post:** paste a TikTok, YouTube, or Instagram link. The server reads the post's
+  public preview (TikTok and YouTube have an official one, called oEmbed) to get its title
+  and creator. Instagram usually doesn't share titles, so those show as "Instagram post".
+- **Follow a YouTube channel:** paste its link or @handle. The server reads the channel's
+  public video feed (no YouTube key needed) and the app checks again every 6 hours while
+  you have the page open. TikTok and Instagram have no public feed, so for those you
+  save posts one at a time.
+- **Filters:** "Mentions a store" shows posts whose titles name one of the stores above,
+  and there's a chip for your own stores.
+- Saved posts and channels stay on this device. They aren't shared with your household.
+- Needs the FridgeChef server (`link-preview` and `youtube-feed` routes in
+  `server/core.ts`). On the hosted web app that means being signed in. Without it you can
+  still save links, but they show the link instead of a title.
+
+**Open Food Facts:** barcode lookups use their free product API, one barcode at a time, with
+no account. Their full data download (openfoodfacts.org/data) needs no login either, but the
+app doesn't use it. Only their search API asks for a free account now.
 
 ## Web app (new)
 
@@ -215,13 +242,14 @@ the server and is never bundled into the app. Set `APP_TOKEN` on the server and
 src/app/             Screens (Expo Router): Tonight, My Food, Taste, recipe detail
 src/domain/          Pure logic, unit-tested: matching, expiry estimates, parsing, taste, partial amounts
 src/data/recipes.ts  Built-in recipe library (works offline)
-src/data/storeMeals.ts  Trader Joe's and Costco store meals
+src/data/storeMeals.ts  Store meals: Trader Joe's, Costco, Aldi, Target, Walmart, Sprouts
+src/domain/creators.ts  Creator posts: YouTube feed and link preview parsing, the merged feed
 src/db/              SQLite schema, migrations, and data access
 src/ai/client.ts     Calls the AI server
 src/notifications.ts Nightly "use it up" reminders
 src/sync/            Household sync: Supabase client, sign-in, sync engine, realtime
 supabase/            Database tables + security rules (migrations/) and their tests (tests/)
-server/              Tiny Node server that calls the Claude API (/recipes, /receipt, /find-recipes)
+server/              Tiny Node server: Claude API calls (/recipes, /receipt, /find-recipes), link previews, YouTube feeds
 ```
 
 ## Checks
