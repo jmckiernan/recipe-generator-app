@@ -51,6 +51,7 @@ function toWire(table: Table, r: Row, householdId: string): WireRow {
       reason: r.reason,
       checked: r.checked === 1,
       added_at: r.added_at,
+      store: r.store ?? null,
       deleted: r.deleted === 1,
     };
   }
@@ -138,16 +139,18 @@ export function sqliteLocalStore(db: Db): LocalStore {
               );
             }
           } else if (table === 'shopping') {
-            const vals = [w.name, w.reason ?? '', bool(w.checked), String(w.added_at ?? ts), ts] as (string | number)[];
+            // A household database without the store column (0004 not run) sends no store.
+            const store = typeof w.store === 'string' ? w.store : null;
+            const vals = [w.name, w.reason ?? '', bool(w.checked), String(w.added_at ?? ts), store, ts] as (string | number | null)[];
             if (action === 'insert') {
               await db.runAsync(
-                `INSERT INTO shopping (name, reason, checked, added_at, updated_at, uid, dirty, deleted) VALUES (?, ?, ?, ?, ?, ?, 0, 0)`,
+                `INSERT INTO shopping (name, reason, checked, added_at, store, updated_at, uid, dirty, deleted) VALUES (?, ?, ?, ?, ?, ?, ?, 0, 0)`,
                 ...vals,
                 w.id,
               );
             } else {
               await db.runAsync(
-                `UPDATE shopping SET name = ?, reason = ?, checked = ?, added_at = ?, updated_at = ?, dirty = 0, deleted = 0 WHERE uid = ?`,
+                `UPDATE shopping SET name = ?, reason = ?, checked = ?, added_at = ?, store = ?, updated_at = ?, dirty = 0, deleted = 0 WHERE uid = ?`,
                 ...vals,
                 w.id,
               );

@@ -12,6 +12,8 @@ import { isStaple } from '../../domain/matcher';
 import { makeVariant, parseVariantId } from '../../domain/variants';
 import { defaultStyle } from '../../domain/nutrition';
 import { siteName } from '../../domain/recipeImport';
+import { shoppingFor } from '../../domain/storeMeals';
+import { storeName, storeProducts } from '../../data/storeMeals';
 import type { Style } from '../../domain/types';
 import * as repo from '../../db/repo';
 import { Button, C, Card, Chip, H1, H2, Muted, Row } from '../../components/ui';
@@ -99,12 +101,17 @@ export default function RecipeScreen() {
   }
 
   async function addMissing() {
-    if (!recipe) return;
-    const n = await repo.addToShopping(
-      db,
-      missing.map((m) => ({ name: m.name, reason: `for ${base?.title}` })),
-    );
-    setNote(n ? `Added ${n} to your shopping list` : 'Already on your list');
+    if (!recipe || !base) return;
+    // Store meals list products by their shelf name, under the store.
+    const n = await repo.addToShopping(db, shoppingFor({ ...recipe, title: base.title, store: base.store }, missing));
+    setNote(n ? `Added ${n} to your shopping list${base.store ? ` under ${storeName(base.store)}` : ''}` : 'Already on your list');
+    await data.refresh();
+  }
+
+  async function addAddOn(a: { name: string; product?: string }) {
+    if (!base) return;
+    const n = await repo.addToShopping(db, [{ name: (a.product ?? a.name).toLowerCase(), reason: `for ${base.title}`, store: base.store }]);
+    setNote(n ? `Added ${a.product ?? a.name} to your shopping list` : 'Already on your list');
     await data.refresh();
   }
 
@@ -137,6 +144,18 @@ export default function RecipeScreen() {
             Homemade take on {base.copycat.restaurant}&apos;s {base.copycat.dish}. About ${base.copycat.savingsPerServing} cheaper per
             serving.
           </Text>
+        </Card>
+      )}
+
+      {base.store && (
+        <Card style={{ backgroundColor: C.primarySoft, borderColor: C.primarySoft }}>
+          <Text style={{ color: C.text }}>
+            A {storeName(base.store)} meal: {storeProducts(base).length} thing{storeProducts(base).length === 1 ? '' : 's'} from the
+            store plus what you add. Stores change what they carry, so check the shelf, and check the label for allergens.
+          </Text>
+          <Pressable onPress={() => router.push({ pathname: '/store-meals', params: { store: base.store } })} accessibilityRole="link">
+            <Text style={{ color: C.primary, fontWeight: '600' }}>More {storeName(base.store)} meals ›</Text>
+          </Pressable>
         </Card>
       )}
 
@@ -179,6 +198,12 @@ export default function RecipeScreen() {
                       {amt ? <Text style={{ fontWeight: '600' }}>{amt} </Text> : null}
                       {nameForAmount(amt, ing.name)}
                       {ing.optional ? <Text style={{ color: C.muted }}> optional</Text> : null}
+                      {ing.product && base.store ? (
+                        <Text style={{ color: C.muted, fontSize: 13 }}>
+                          {'\n'}   {storeName(base.store)}: {ing.product}
+                          {ing.aisle ? ` · ${ing.aisle}` : ''}
+                        </Text>
+                      ) : null}
                     </Text>
                     <Text style={{ fontSize: 13, color: have ? C.primary : C.warn }}>
                       {staple ? 'staple' : have ? 'have it' : ing.optional ? '' : 'need'}
@@ -190,6 +215,20 @@ export default function RecipeScreen() {
                 <Button label={`Add ${missing.length} missing to shopping list`} kind="secondary" onPress={addMissing} />
               )}
             </Card>
+
+            {base.addOns && base.addOns.length > 0 && (
+              <Card>
+                <H2>Add more</H2>
+                {base.addOns.map((a) => (
+                  <Row key={a.name} style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
+                    <Text style={{ fontSize: 14, color: C.text, flex: 1 }}>
+                      <Text style={{ fontWeight: '600' }}>{a.product ?? a.name}</Text>: {a.note}
+                    </Text>
+                    <Chip label="+ List" onPress={() => addAddOn(a)} />
+                  </Row>
+                ))}
+              </Card>
+            )}
           </>
         }
         main={

@@ -38,6 +38,11 @@ const M: Record<string, [number, number, number, number]> = {
   salsa: [15, 1, 3, 0], dressing: [120, 0, 3, 12], flour: [110, 3, 23, 0], sugar: [50, 0, 13, 0],
   'soy sauce': [10, 1, 1, 0], pickle: [5, 0, 1, 0], tostada: [60, 1, 8, 3], lime: [10, 0, 3, 0],
   lemon: [10, 0, 3, 0], garlic: [5, 0, 1, 0],
+  // Store-meal products, per serving of a whole package split across the meal.
+  pesto: [220, 3, 3, 22], 'curry sauce': [110, 1, 9, 8], 'simmer sauce': [120, 2, 9, 8], 'satay sauce': [180, 5, 12, 13],
+  marinara: [60, 2, 9, 2], 'orange chicken': [420, 22, 40, 18], 'fried rice': [280, 6, 52, 5], potsticker: [300, 12, 36, 12],
+  mandu: [300, 12, 36, 12], gnocchi: [230, 3, 38, 7], 'pizza dough': [330, 10, 62, 4], naan: [260, 8, 44, 6],
+  'carne asada': [330, 34, 4, 19], 'carne asada autentica': [330, 34, 4, 19], 'rotisserie chicken': [300, 40, 0, 15], 'italian sausage': [380, 17, 2, 33],
 };
 
 const USE_FACTOR: Record<UseAmount, number> = { all: 1, half: 0.5, some: 0.35 };

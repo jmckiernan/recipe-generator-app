@@ -37,6 +37,7 @@ const profile: Profile = {
   staples: DEFAULT_STAPLES,
   favoriteRestaurants: [],
   favoriteSites: [],
+  myStores: [],
   goal: 'maintain',
   expiryWarnDays: 2,
   notifyHour: 16,

@@ -4,6 +4,7 @@
 import { Pressable, Text, View } from 'react-native';
 import { Link } from 'expo-router';
 import { useAppData } from '../state';
+import { STORE_MEALS } from '../data/storeMeals';
 import { siteName } from '../domain/recipeImport';
 import type { Recipe } from '../domain/types';
 import { C, Card, H2, Muted, Row } from '../components/ui';
@@ -33,7 +34,8 @@ export default function MyRecipes() {
   const { allRecipes, savedRecipes, ratings } = useAppData();
   const imp = useRecipeImport();
   const starsOf = new Map(ratings.map((r) => [r.recipeId, r.stars]));
-  const byId = new Map(allRecipes.map((r) => [r.id, r]));
+  // Store meals you rated stay listed even if you've since unpicked that store.
+  const byId = new Map([...STORE_MEALS, ...allRecipes].map((r) => [r.id, r]));
   const favorites = ratings
     .filter((r) => r.stars >= 4)
     .sort((a, b) => b.stars - a.stars)

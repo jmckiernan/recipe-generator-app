@@ -186,7 +186,7 @@ const RULES: [RegExp, GroupId][] = [
   [/\b(olive oil|sesame oil|avocado oil|vegetable oil|canola oil|coconut oil|cooking spray|vinegar)\b(?!.*\bmayo)/, 'oils'],
   [/\b(honey|maple syrup|syrup|agave|molasses|sweetener|stevia|monk fruit|sugar)\b/, 'sweeteners'],
   [/\b(ketchup|mustard|mayo|mayonnaise|relish|pickle|pickles|pickled|aminos?|soy sauce|tamari|fish sauce|worcestershire|lemon juice|lime juice|capers|calabrian|olives in|fried shallots|glaze|dressing|horseradish|chutney)\b/, 'condiments'],
-  [/\b(dumplings?|potstickers?|gyoza|spring rolls?|egg rolls?|flautas|taquitos?|green onion pancakes?|scallion pancakes?|bao)\b/, 'dumplings'],
+  [/\b(dumplings?|potstickers?|gyoza|mandu|spring rolls?|egg rolls?|flautas|taquitos?|green onion pancakes?|scallion pancakes?|bao)\b/, 'dumplings'],
   [/\b(pizza|quiche|mac and cheese|mac & cheese|bowl|burrito|lasagna|pot pie|entree|tv dinner|frozen meal)\b/, 'frozen_meals'],
   [/\b(fries|tater tots|hash browns|onion rings)\b/, 'frozen_sides'],
   [/\b(can|cans|canned|coconut milk|garbanzo|chickpea|pinto|black bean|kidney bean|refried|san marzano|tomato paste|diced tomatoes|crushed tomatoes|pumpkin puree|organic pumpkin|olives|tuna|applesauce|broth|stock)\b/, 'canned'],

@@ -7,6 +7,7 @@ import { useSQLiteContext, type SQLiteDatabase } from 'expo-sqlite';
 import type { InventoryItem, Profile, Rating, Recipe, ShoppingItem } from './domain/types';
 import * as repo from './db/repo';
 import { BUILTIN_RECIPES } from './data/recipes';
+import { STORE_MEALS, storeMealsFor } from './data/storeMeals';
 import { rescheduleNudges } from './notifications';
 import { makeVariant, parseVariantId } from './domain/variants';
 import type { Macros } from './domain/nutrition';
@@ -25,7 +26,7 @@ interface AppData {
   household: HouseholdSync;
   ratings: Rating[];
   savedRecipes: Recipe[];
-  /** Built-in + saved AI recipes. */
+  /** Built-in + saved AI recipes, plus store meals from the stores you shop at. */
   allRecipes: Recipe[];
   recentCooks: string[];
   stats: { used: number; tossed: number };
@@ -112,7 +113,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
       usedCounts: new Map<string, number>(),
       today: { kcal: 0, protein: 0, carbs: 0, fat: 0, meals: 0 },
     };
-    const allRecipes = [...d.savedRecipes, ...BUILTIN_RECIPES];
+    const allRecipes = [...d.savedRecipes, ...BUILTIN_RECIPES, ...storeMealsFor(d.profile.myStores)];
     const planningProfile: Profile = household.household
       ? {
           ...d.profile,
@@ -127,10 +128,11 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
       allRecipes,
       refresh,
       findRecipe: (id) => {
-        const direct = allRecipes.find((r) => r.id === id) ?? pending.get(id);
+        // Store meals open from the Store meals page even for stores you haven't picked.
+        const direct = allRecipes.find((r) => r.id === id) ?? pending.get(id) ?? STORE_MEALS.find((r) => r.id === id);
         if (direct) return direct;
         const { baseId, style } = parseVariantId(id);
-        const base = allRecipes.find((r) => r.id === baseId) ?? pending.get(baseId);
+        const base = allRecipes.find((r) => r.id === baseId) ?? pending.get(baseId) ?? STORE_MEALS.find((r) => r.id === baseId);
         return base ? makeVariant(base, style, planningProfile.allergies).recipe : undefined;
       },
     };

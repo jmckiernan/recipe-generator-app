@@ -122,7 +122,16 @@ const COMPOUNDS = new Set([
   'rice vinegar',
   'tomato paste',
   'tomato sauce',
+  // Store-meal products that are a dish, not the plain ingredient.
+  'orange chicken',
+  'fried rice',
 ]);
+
+/**
+ * Prepared foods named after what's inside them. "Chicken gyoza potstickers" are
+ * potstickers, so they don't stand in for the chicken in another recipe.
+ */
+const PREPARED_HEADS = new Set(['potsticker', 'dumpling', 'mandu', 'gyoza', 'burrito', 'pizza', 'nugget', 'soup', 'kit']);
 
 /**
  * True when an inventory item can stand in for a recipe ingredient.
@@ -139,8 +148,9 @@ export function ingredientMatches(inventoryName: string, recipeName: string): bo
   }
   const aw = a.split(' ');
   const bw = b.split(' ');
+  const prepared = PREPARED_HEADS.has(aw[aw.length - 1]);
   // "chicken thigh" vs "chicken": the recipe asks for the broader thing.
-  if (bw.length === 1 && aw.includes(bw[0])) return true;
+  if (bw.length === 1 && aw.includes(bw[0]) && (!prepared || aw[aw.length - 1] === bw[0])) return true;
   // "green bell pepper" vs "bell pepper"; "aged cheddar cheese" vs "cheddar cheese".
   if (bw.length > 1 && a.endsWith(' ' + b)) return true;
   // Generic covers specific: fridge "rice" works for "long-grain rice", "cheese" for "goat cheese".

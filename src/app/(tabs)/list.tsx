@@ -1,11 +1,15 @@
 // Shopping list (feature #7): add manually or from recipes and suggestions,
 // check items off at the store, then move them into My Food in one tap.
+// Items from store meals are grouped under their store.
 
 import { useMemo, useState } from 'react';
 import { Pressable, Share, Text, View } from 'react-native';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData } from '../../state';
 import { listSuggestions } from '../../domain/shopping';
+import { groupByStore } from '../../domain/storeMeals';
+import { storeName } from '../../data/storeMeals';
+import type { StoreId } from '../../domain/types';
 import { parseQuickAdd } from '../../domain/quickAdd';
 import * as repo from '../../db/repo';
 import { Button, C, Card, Chip, H2, Input, Muted, Row } from '../../components/ui';
@@ -31,6 +35,10 @@ export default function ShoppingList() {
   );
   const unchecked = shopping.filter((s) => !s.checked);
   const checked = shopping.filter((s) => s.checked);
+  // Store meals put their items under a store ("Trader Joe's"); everything else is "Anywhere".
+  const byStore = groupByStore(unchecked);
+  const storeSections = byStore.some((g) => g.store);
+  const sectionTitle = (store?: StoreId) => (store ? storeName(store) : 'Anywhere');
 
   async function addTyped() {
     const names = parseQuickAdd(text).map((e) => ({ name: e.name }));
@@ -76,15 +84,28 @@ export default function ShoppingList() {
             {unchecked.length > 0 && (
               <Card>
                 <H2>To buy ({unchecked.length})</H2>
-                {unchecked.map((i) => (
-                  <ListRow key={i.id} id={i.id} name={i.name} reason={i.reason} checked={false} />
+                {byStore.map((grp) => (
+                  <View key={grp.store ?? 'anywhere'} style={{ gap: 4 }}>
+                    {storeSections && (
+                      <Text style={{ fontSize: 13, fontWeight: '700', color: C.muted, textTransform: 'uppercase', letterSpacing: 0.5, marginTop: 6 }}>
+                        {sectionTitle(grp.store)} ({grp.items.length})
+                      </Text>
+                    )}
+                    {grp.items.map((i) => (
+                      <ListRow key={i.id} id={i.id} name={i.name} reason={i.reason} checked={false} />
+                    ))}
+                  </View>
                 ))}
                 <Button
                   label="Share list"
                   kind="secondary"
                   onPress={() =>
                     Share.share({
-                      message: 'Shopping list:\n' + unchecked.map((i) => `☐ ${i.name}`).join('\n'),
+                      message:
+                        'Shopping list:\n' +
+                        byStore
+                          .map((grp) => (storeSections ? `${sectionTitle(grp.store)}:\n` : '') + grp.items.map((i) => `☐ ${i.name}`).join('\n'))
+                          .join('\n\n'),
                     })
                   }
                 />
