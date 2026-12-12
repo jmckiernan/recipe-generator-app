@@ -7,7 +7,8 @@ import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData } from '../state';
 import * as repo from '../db/repo';
-import { computeExpiry, findDate, parseNote, type DateKind, type NoteItem } from '../domain/noteParser';
+import { computeExpiry, findDate, parseNote, parseNoteLine, type DateKind, type NoteItem } from '../domain/noteParser';
+import { FixIssues } from '../components/FixIssues';
 import { classify, GROUPS, SECTIONS } from '../domain/taxonomy';
 import type { Location } from '../domain/types';
 import { aiConfigured, readUnclearLines } from '../ai/client';
@@ -18,7 +19,7 @@ const LOCATIONS: Location[] = ['fridge', 'freezer', 'pantry'];
 const LOC_LABEL: Record<Location, string> = { fridge: 'Fridge', freezer: 'Freezer', pantry: 'Pantry' };
 const KIND_LABEL: Record<DateKind, string> = {
   'best-by': 'Best by',
-  'use-by': 'Use by',
+  'use-by': 'Expires (use by)',
   'sell-by': 'Sell by',
   packed: 'Packed on',
   estimated: 'Estimated',
@@ -37,7 +38,8 @@ export default function ImportList() {
   const db = useSQLiteContext();
   const { items, refresh } = useAppData();
   const [text, setText] = useState('');
-  const [defaultLoc, setDefaultLoc] = useState<Location>('fridge');
+  const [defaultLoc, setDefaultLoc] = useState<Location | 'auto'>('auto');
+  const [fixQueue, setFixQueue] = useState<number[] | null>(null);
   const [lines, setLines] = useState<Line[] | null>(null);
   const [open, setOpen] = useState<number | null>(null);
   const [busy, setBusy] = useState<'ai' | 'import' | null>(null);
@@ -52,7 +54,7 @@ export default function ImportList() {
 
   function read() {
     setError('');
-    const parsed = parseNote(text, { defaultLocation: defaultLoc });
+    const parsed = parseNote(text, { defaultLocation: defaultLoc === 'auto' ? undefined : defaultLoc });
     setLines(parsed.map(toLine));
     setOpen(null);
   }
@@ -63,6 +65,21 @@ export default function ImportList() {
 
   const unclear = (lines ?? []).filter((l) => l.issues.length > 0);
 
+  /** Read each text as its own food, keeping the place and opened state of the line it came from. */
+  function readParts(from: Line, texts: string[]): Line[] {
+    return texts.map((t) => {
+      const n = parseNoteLine(t, { location: from.location }) ?? { ...from, name: t.toLowerCase(), raw: t, issues: [] };
+      return recompute({ ...toLine({ ...n, raw: from.raw, opened: n.opened ?? from.opened, issues: [] }) });
+    });
+  }
+  const fixActions = {
+    update,
+    split: (key: number, texts: string[]) =>
+      setLines((ls) => (ls ?? []).flatMap((l) => (l.key === key ? readParts(l, texts) : [l]))),
+    addAfter: (key: number, text: string) =>
+      setLines((ls) => (ls ?? []).flatMap((l) => (l.key === key ? [l, ...readParts(l, [text])] : [l]))),
+  };
+
   async function askAi() {
     if (!lines || !unclear.length) return;
     setBusy('ai');
@@ -72,7 +89,9 @@ export default function ImportList() {
       const byIndex = new Map<number, Line[]>();
       for (const r of results) {
         const arr = byIndex.get(r.index) ?? [];
-        arr.push(toLine(r.item));
+        // If the AI couldn't read a date either, keep asking about it rather than dropping it.
+        const dateIssues = unclear[r.index]?.issues.filter((i) => /date/i.test(i)) ?? [];
+        arr.push(toLine({ ...r.item, issues: r.item.printedDate ? [] : dateIssues }));
         byIndex.set(r.index, arr);
       }
       const replace = new Map(unclear.map((l, i) => [l.key, byIndex.get(i)]));
@@ -130,11 +149,15 @@ export default function ImportList() {
             style={{ minHeight: 260, textAlignVertical: 'top' }}
           />
           <Segmented
-            label="Lines before any heading go in"
-            options={LOCATIONS.map((l) => ({ label: LOC_LABEL[l], value: l }))}
+            label="Foods without a Fridge / Freezer / Pantry heading go in"
+            options={[
+              { label: 'Auto', value: 'auto' as Location | 'auto' },
+              ...LOCATIONS.map((l) => ({ label: LOC_LABEL[l], value: l as Location | 'auto' })),
+            ]}
             value={defaultLoc}
             onChange={setDefaultLoc}
           />
+          <Muted>Auto puts each food where it usually lives (milk in the fridge, rice in the pantry).</Muted>
           <Button label="Read my list" onPress={read} disabled={!text.trim()} />
         </Card>
       </Page>
@@ -147,6 +170,8 @@ export default function ImportList() {
   );
 
   return (
+    <>
+    <FixIssues visible={!!fixQueue} queue={fixQueue ?? []} lines={lines} actions={fixActions} onClose={() => setFixQueue(null)} />
     <Page
       title="Check your list"
       subtitle={`${lines.length} foods found${unclear.length ? ` · ${unclear.length} need a look` : ''}`}
@@ -164,9 +189,12 @@ export default function ImportList() {
         )}
         <Row>
           <Button label={busy === 'import' ? 'Adding…' : `Import ${included} item${included === 1 ? '' : 's'}`} onPress={importAll} disabled={!included || !!busy} />
+          {unclear.length > 0 && (
+            <Button label={`Fix ${unclear.length} issue${unclear.length === 1 ? '' : 's'}`} onPress={() => setFixQueue(unclear.map((l) => l.key))} disabled={!!busy} />
+          )}
           {unclear.length > 0 && aiConfigured() && (
             <Button
-              label={busy === 'ai' ? 'Reading…' : `Let AI sort out ${unclear.length} unclear line${unclear.length === 1 ? '' : 's'}`}
+              label={busy === 'ai' ? 'Reading…' : 'Let AI try'}
               kind="secondary"
               onPress={askAi}
               disabled={!!busy}
@@ -201,6 +229,7 @@ export default function ImportList() {
         }))}
       />
     </Page>
+    </>
   );
 }
 
@@ -352,7 +381,7 @@ function LineCard({
             </Row>
             {l.printedDate ? (
               <Row>
-                {(['best-by', 'use-by', 'sell-by', 'packed'] as DateKind[]).map((k) => (
+                {(['best-by', 'use-by', ...(l.dateKind === 'sell-by' || l.dateKind === 'packed' ? [l.dateKind] : [])] as DateKind[]).map((k) => (
                   <Chip key={k} label={KIND_LABEL[k]} active={l.dateKind === k} onPress={() => onChange({ dateKind: k })} />
                 ))}
               </Row>

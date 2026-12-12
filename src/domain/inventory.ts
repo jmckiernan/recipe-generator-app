@@ -2,6 +2,7 @@
 // may be full, half, or a little. Cooking subtracts from that.
 
 import type { InventoryItem, QtyLevel, Recipe, UseAmount } from './types';
+import { classify, GROUPS, type GroupId } from './taxonomy';
 import { ingredientMatches } from './normalize';
 import { daysUntil } from './shelfLife';
 
@@ -29,6 +30,19 @@ export type InventoryChange =
  * Pick which inventory item to use for a recipe ingredient: the one expiring soonest.
  * Expired items are skipped, so the app never quietly cooks with spoiled food.
  */
+/**
+ * Does this item count as the recipe's ingredient? The names must match, and
+ * it has to be the same kind of food: "pickled onion" and "onion salt" are not
+ * an onion, "buffalo sauce with avocado oil" is not an avocado.
+ */
+export function itemMatches(item: Pick<InventoryItem, 'name' | 'group'>, ingredientName: string): boolean {
+  if (!ingredientMatches(item.name, ingredientName)) return false;
+  const gi = (item.group && item.group in GROUPS ? item.group : classify(item.name)) as GroupId;
+  const gr = classify(ingredientName);
+  if (gi === 'other' || gr === 'other' || gi === gr) return true;
+  return GROUPS[gi].section === GROUPS[gr].section;
+}
+
 export function findItemFor(
   inventory: InventoryItem[],
   ingredientName: string,
@@ -38,7 +52,7 @@ export function findItemFor(
     .filter(
       (i) =>
         i.category !== 'leftovers' &&
-        ingredientMatches(i.name, ingredientName) &&
+        itemMatches(i, ingredientName) &&
         daysUntil(i.expiresAt, today) >= 0,
     )
     .sort((a, b) => a.expiresAt.localeCompare(b.expiresAt))[0];

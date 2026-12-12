@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Platform, Text, View } from 'react-native';
 import { Stack, type ErrorBoundaryProps } from 'expo-router';
 import { SQLiteProvider } from 'expo-sqlite';
@@ -114,8 +114,31 @@ function Database({ children }: { children: React.ReactNode }) {
   );
 }
 
+/** A page of the app couldn't be fetched: usually a tab left open across an update. */
+const STALE_CODE = /Loading module|ChunkLoadError|dynamically imported module|Importing a module script failed/i;
+const STALE_KEY = 'fridgechef-stale-reload';
+
 /** If anything crashes while the app loads or runs, say so (instead of a blank page). */
 export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  // Old code after an update: reload once to get the new version (at most once a minute).
+  const stale = STALE_CODE.test(error.message) && typeof window !== 'undefined';
+  useEffect(() => {
+    if (!stale) return;
+    const last = Number(window.sessionStorage.getItem(STALE_KEY) ?? 0);
+    if (Date.now() - last > 60_000) {
+      window.sessionStorage.setItem(STALE_KEY, String(Date.now()));
+      window.location.reload();
+    }
+  }, [stale]);
+  if (stale) {
+    return (
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: C.bg, padding: 24, gap: 12 }}>
+        <Text style={{ fontSize: 20, fontWeight: '700', color: C.text }}>FridgeChef was updated</Text>
+        <Text style={{ fontSize: 14, color: C.muted, textAlign: 'center', maxWidth: 560 }}>Reload to get the new version.</Text>
+        <Button label="Reload" onPress={() => window.location.reload()} />
+      </View>
+    );
+  }
   return (
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: C.bg, padding: 24, gap: 12 }}>
       <Text style={{ fontSize: 20, fontWeight: '700', color: C.text }}>Something went wrong</Text>

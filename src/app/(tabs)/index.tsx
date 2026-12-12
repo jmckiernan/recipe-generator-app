@@ -32,9 +32,9 @@ const ING_OPTS = [
 ];
 const BUY_OPTS = [
   { label: 'Only what I have', value: 0 },
-  { label: '+1', value: 1 },
-  { label: '+2', value: 2 },
-  { label: '+3', value: 3 },
+  { label: 'Buy 1', value: 1 },
+  { label: 'Buy 2', value: 2 },
+  { label: 'Buy 3', value: 3 },
 ];
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -46,7 +46,7 @@ export default function Tonight() {
   const cols = useMainColumns(360, 280);
   // planningProfile includes the allergies of whoever you're cooking for.
   const { items, planningProfile: profile, ratings, allRecipes, ready } = data;
-  const [filters, setFilters] = useState<Filters>({ canBuy: 0 });
+  const [filters, setFilters] = useState<Filters>({ canBuy: 0, exactBuy: true });
   const [ask, setAsk] = useState('');
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState<string>();

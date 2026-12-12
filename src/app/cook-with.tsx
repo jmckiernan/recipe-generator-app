@@ -6,7 +6,7 @@ import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useAppData, pendingRecipes } from '../state';
 import { aiConfigured, generateRecipes } from '../ai/client';
-import { ingredientMatches } from '../domain/normalize';
+import { itemMatches } from '../domain/inventory';
 import { violatesAllergies } from '../domain/taste';
 import type { InventoryItem, Recipe } from '../domain/types';
 import { Button, C, Card, ExpiryBadge, H2, Input, Muted, Row } from '../components/ui';
@@ -31,7 +31,7 @@ function suitsMeal(r: Recipe, meal: Meal): boolean {
   return tagged.length === 0 || tagged.includes(meal) || (!tagged.includes('breakfast') && meal === 'lunch');
 }
 
-const uses = (r: Recipe, food: InventoryItem) => r.ingredients.some((ing) => ingredientMatches(food.name, ing.name));
+const uses = (r: Recipe, food: InventoryItem) => r.ingredients.some((ing) => itemMatches(food, ing.name));
 
 export default function CookWith() {
   const { ids } = useLocalSearchParams<{ ids?: string }>();

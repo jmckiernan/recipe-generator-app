@@ -172,3 +172,42 @@ describe('generic covers specific, but not lighter swaps', () => {
     expect(light.recipe.ingredients.some((i) => i.name === 'cauliflower rice')).toBe(false);
   });
 });
+
+describe('buy exactly N more', () => {
+  const { suggest } = require('../src/domain/matcher');
+  const { BUILTIN_RECIPES } = require('../src/data/recipes');
+  const { DEFAULT_PROFILE } = require('../src/db/repo');
+  const inv = ['egg', 'bread', 'cheese', 'tomato', 'onion', 'rice', 'chicken breast'].map((name, id) => ({
+    id, name, category: 'other', location: 'fridge', count: 1, qtyLevel: 'full', purchasedAt: '2026-12-01', expiresAt: '2027-02-01', expiryEstimated: true,
+  }));
+  test('each step shows only recipes that need that many more', () => {
+    const today = new Date('2026-12-12T12:00:00');
+    const at = (n: number) => suggest(BUILTIN_RECIPES, inv, DEFAULT_PROFILE, [], { canBuy: n, exactBuy: true }, today);
+    for (const n of [0, 1, 2, 3]) for (const s of at(n)) expect(s.missing.length).toBe(n);
+    const ids = (n: number) => new Set(at(n).map((s: { recipe: { id: string } }) => s.recipe.id));
+    expect([...ids(1)].some((id) => ids(0).has(id))).toBe(false);
+  });
+});
+
+describe('what counts as having an ingredient', () => {
+  const { findItemFor } = require('../src/domain/inventory');
+  const { BUILTIN_RECIPES } = require('../src/data/recipes');
+  const item = (name: string, id: number) => ({
+    id, name, category: 'other', location: 'fridge', count: 1, qtyLevel: 'full', purchasedAt: '2026-12-01', expiresAt: '2027-03-01', expiryEstimated: true,
+  });
+  const today = new Date('2026-12-12T12:00:00');
+  test('look-alike foods do not count', () => {
+    const inv = ['pickled onion', 'onion salt', 'green onion pancake', 'buffalo sauce with avocado oil', 'coconut milk', 'peanut butter'].map(item);
+    for (const ing of ['onion', 'avocado', 'milk', 'butter']) expect(findItemFor(inv, ing, today)).toBeUndefined();
+  });
+  test('real matches still count', () => {
+    const inv = ['boneless skinless chicken thigh', 'roasted turkey breast', 'sharp cheddar', 'red onion', 'hamburger bun'].map(item);
+    for (const ing of ['chicken', 'turkey', 'cheddar', 'onion', 'bun']) expect(findItemFor(inv, ing, today)).toBeDefined();
+  });
+  test('every built-in ingredient has an amount', () => {
+    const missing = BUILTIN_RECIPES.flatMap((r: { id: string; ingredients: { name: string; amount?: string }[] }) =>
+      r.ingredients.filter((i) => !i.amount).map((i) => `${r.id}:${i.name}`),
+    );
+    expect(missing).toEqual([]);
+  });
+});

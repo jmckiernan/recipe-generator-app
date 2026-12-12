@@ -10,8 +10,14 @@
 // This file has no Supabase or SQLite imports: both sides are interfaces, so it
 // can be tested with a fake server and Node's SQLite.
 
-export type Table = 'items' | 'shopping' | 'recipes';
-export const TABLES: Table[] = ['items', 'shopping', 'recipes'];
+export type Table = 'items' | 'shopping' | 'recipes' | 'waste_log';
+export const TABLES: Table[] = ['items', 'shopping', 'recipes', 'waste_log'];
+
+/**
+ * The household database doesn't have this table yet (its SQL update hasn't
+ * been run). Sync skips the table and leaves its rows waiting to upload.
+ */
+export class MissingTableError extends Error {}
 
 /** A row in the shape the server stores it. */
 export interface WireRow {
@@ -72,6 +78,26 @@ export async function syncOnce(local: LocalStore, remote: RemoteStore, household
   let pushed = 0;
   let changed = 0;
   for (const table of TABLES) {
+    try {
+      ({ pushed, changed } = await syncTable(local, remote, householdId, table, pushed, changed));
+    } catch (e) {
+      if (e instanceof MissingTableError) continue;
+      throw e;
+    }
+  }
+  await local.purgeDeleted();
+  return { pushed, changed };
+}
+
+async function syncTable(
+  local: LocalStore,
+  remote: RemoteStore,
+  householdId: string,
+  table: Table,
+  pushed: number,
+  changed: number,
+): Promise<SyncResult> {
+  {
     // 1. Push
     const pending = await local.pending(table, householdId);
     for (let i = 0; i < pending.length; i += 200) {
@@ -100,6 +126,5 @@ export async function syncOnce(local: LocalStore, remote: RemoteStore, household
     }
     await local.setCursor(table, cursor);
   }
-  await local.purgeDeleted();
   return { pushed, changed };
 }

@@ -2,6 +2,7 @@
 // "assembly" entries are no-recipe-needed meals (feature #8).
 
 import type { Recipe, RecipeIngredient, UseAmount } from '../domain/types';
+import { RECIPE_AMOUNTS } from './amounts';
 
 const i = (name: string, use: UseAmount = 'some', optional = false): RecipeIngredient => ({
   name,
@@ -24,7 +25,7 @@ export const DEFAULT_STAPLES = [
   'water',
 ];
 
-export const BUILTIN_RECIPES: Recipe[] = [
+const RECIPES: Recipe[] = [
   // ---------- Assemblies: no recipe needed ----------
   {
     id: 'turkey-sandwich',
@@ -356,6 +357,15 @@ export const BUILTIN_RECIPES: Recipe[] = [
     source: 'builtin',
   },
 ];
+
+/** Built-in recipes with how much of each ingredient they use. */
+export const BUILTIN_RECIPES: Recipe[] = RECIPES.map((r) => ({
+  ...r,
+  ingredients: r.ingredients.map((ing) => {
+    const amount = RECIPE_AMOUNTS[r.id]?.[ing.name];
+    return amount ? { ...ing, amount } : ing;
+  }),
+}));
 
 // Batch-friendly recipes make more servings, which drives leftovers and meal prep.
 for (const r of BUILTIN_RECIPES) {

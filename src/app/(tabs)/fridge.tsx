@@ -7,10 +7,10 @@ import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData } from '../../state';
 import { parseQuickAdd } from '../../domain/quickAdd';
-import { parseNote, parseNoteLine, type NoteItem } from '../../domain/noteParser';
-import { GROUPS, SECTIONS, type GroupId } from '../../domain/taxonomy';
+import { findDate, parseNote, parseNoteLine, type NoteItem } from '../../domain/noteParser';
+import { classify, GROUPS, SECTIONS, type GroupId } from '../../domain/taxonomy';
 import { describeAmount, amountAfterUse } from '../../domain/inventory';
-import type { InventoryItem, Location } from '../../domain/types';
+import type { InventoryItem, Location, QtyLevel } from '../../domain/types';
 import * as repo from '../../db/repo';
 import { ensurePermission } from '../../notifications';
 import { Button, C, Card, Chip, ExpiryBadge, H2, Input, Muted, Row } from '../../components/ui';
@@ -26,6 +26,18 @@ const SOON_DAYS = 3;
 /** Words that mean a line has details worth reading properly (dates, opened, sizes). */
 const DETAIL = /\b(best|use|sell|expir\w*|exp|packed|opened|unopened|sealed|frozen|left|oz|lbs?|ml|use soon|\d{1,2}\/\d{1,2})\b/i;
 
+/** What the date means, in words for the list. */
+const KIND_WORD: Record<string, string> = { 'best-by': 'best by', 'use-by': 'expires', 'sell-by': 'sell by', packed: 'packed' };
+
+/** Accepts 2027-01-04, 1/4/27, "Jan 4 2027". */
+function readDate(t: string): string | undefined {
+  const v = t.trim();
+  return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : findDate(v, new Date())?.date;
+}
+
+const matchesSearch = (i: InventoryItem, q: string) =>
+  [i.name, i.brand ?? '', i.notes ?? '', GROUPS[groupId(i)].label, LOC_LABEL[i.location]].some((t) => t.toLowerCase().includes(q));
+
 const isSoon = (i: InventoryItem) => i.useSoon || daysUntil(i.expiresAt) <= SOON_DAYS;
 const groupId = (i: InventoryItem) => ((i.group && i.group in GROUPS ? i.group : 'other') as GroupId);
 
@@ -37,6 +49,7 @@ export default function Fridge() {
   const [open, setOpen] = useState<number | null>(null);
   const [view, setView] = useState<'section' | 'place'>('section');
   const [selecting, setSelecting] = useState(false);
+  const [query, setQuery] = useState('');
   const [picked, setPicked] = useState<Set<number>>(new Set());
   const foodCols = useMainColumns(340, 260);
   const wide = useWide();
@@ -183,8 +196,10 @@ export default function Fridge() {
       {title}
     </SectionTitle>
   );
-  const soonItems = items.filter(isSoon);
-  const rest = items.filter((i) => !isSoon(i));
+  const q = query.trim().toLowerCase();
+  const shown = q ? items.filter((i) => matchesSearch(i, q)) : items;
+  const soonItems = shown.filter(isSoon);
+  const rest = shown.filter((i) => !isSoon(i));
 
   const blocks: { key: string; title: string; content: React.ReactNode; count: number; list: InventoryItem[]; subs: number }[] =
     view === 'place'
@@ -211,16 +226,40 @@ export default function Fridge() {
     <>
       {items.length === 0 && <Muted>Nothing here yet. Add what&apos;s in your fridge, or import a list.</Muted>}
       {items.length > 0 && (
+        <View style={{ justifyContent: 'center' }}>
+          <Input
+            value={query}
+            onChangeText={setQuery}
+            placeholder="🔍  Search your food"
+            accessibilityLabel="Search your food"
+            autoCorrect={false}
+            style={{ paddingRight: 40 }}
+          />
+          {query ? (
+            <Pressable
+              onPress={() => setQuery('')}
+              accessibilityRole="button"
+              accessibilityLabel="Clear search"
+              hitSlop={10}
+              style={{ position: 'absolute', right: 12 }}
+            >
+              <Text style={{ fontSize: 20, color: C.muted }}>×</Text>
+            </Pressable>
+          ) : null}
+        </View>
+      )}
+      {q && shown.length === 0 && <Muted>Nothing matches “{query.trim()}”.</Muted>}
+      {items.length > 0 && (
         <Row style={{ justifyContent: 'space-between' }}>
           <Segmented
             options={[
-              { label: 'By section', value: 'section' as const },
+              { label: 'By category', value: 'section' as const },
               { label: 'Fridge / freezer / pantry', value: 'place' as const },
             ]}
             value={view}
             onChange={setView}
           />
-          <Chip label={selecting ? 'Done selecting' : 'Select'} active={selecting} onPress={() => (selecting ? stopSelecting() : setSelecting(true))} />
+          <Chip label={selecting ? 'Cancel' : 'Select'} active={selecting} onPress={() => (selecting ? stopSelecting() : setSelecting(true))} />
         </Row>
       )}
       {soonItems.length > 0 && (
@@ -290,7 +329,6 @@ export default function Fridge() {
             <Chip label={n && chosen.every((i) => i.useSoon) ? 'Not soon' : 'Use soon'} onPress={() => bulk('soon')} />
             <Chip label="Opened" onPress={() => bulk('opened')} />
             <Chip label="Delete" onPress={() => bulk('delete')} />
-            <Chip label="Cancel" onPress={stopSelecting} />
           </Row>
         </View>
       )}
@@ -337,6 +375,8 @@ function ItemRow({
   const db = useSQLiteContext();
   const { refresh } = useAppData();
   const [date, setDate] = useState(item.expiresAt);
+  const [kindPick, setKindPick] = useState<'best-by' | 'use-by'>(item.dateKind === 'use-by' ? 'use-by' : 'best-by');
+  const [editing, setEditing] = useState(false);
 
   async function use(kind: 'half' | 'all') {
     const change = amountAfterUse(item, kind);
@@ -353,8 +393,10 @@ function ItemRow({
     await refresh();
   }
   async function saveDate() {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
-    await repo.updateItem(db, item.id, { expiresAt: date });
+    const d = readDate(date);
+    if (!d) return;
+    setDate(d);
+    await repo.updateItem(db, item.id, { expiresAt: d, dateKind: kindPick });
     await refresh();
   }
   async function setOpened(v: boolean) {
@@ -372,14 +414,14 @@ function ItemRow({
     await refresh();
   }
 
-  const kind = item.dateKind && item.dateKind !== 'estimated' ? item.dateKind.replace('-', ' ') : '';
+  const kind = item.dateKind && item.dateKind !== 'estimated' ? KIND_WORD[item.dateKind] ?? '' : '';
   const extra = [
     showPlace ? LOC_LABEL[item.location] : '',
     item.size ?? '',
     item.brand ?? '',
     item.opened === true ? 'opened' : item.opened === false ? 'sealed' : '',
     // An adjusted date (opened, or worked out from a packed-on date) isn't the printed one.
-    kind ? (item.expiryEstimated ? `from ${kind} date` : `${kind} ${item.expiresAt}`) : '',
+    kind ? (item.expiryEstimated ? `from ${kind === 'expires' ? 'expiration' : kind} date` : `${kind} ${item.expiresAt}`) : '',
     item.useSoon ? 'use soon' : '',
     item.notes ?? '',
   ]
@@ -408,9 +450,11 @@ function ItemRow({
           </Text>
         ) : null}
       </Pressable>
-      {open && (
+      {open && editing && <EditItem item={item} onDone={() => setEditing(false)} />}
+      {open && !editing && (
         <View style={{ gap: 8, marginTop: 6 }}>
           <Row>
+            <Chip label="✏️ Edit" onPress={() => setEditing(true)} />
             <Chip label="Used half" onPress={() => use('half')} />
             <Chip label="Used it" onPress={() => use('all')} />
             <Chip label="Tossed" onPress={toss} />
@@ -427,7 +471,15 @@ function ItemRow({
             ))}
           </Row>
           <Row>
-            <Input value={date} onChangeText={setDate} placeholder="YYYY-MM-DD" style={{ flex: 1 }} />
+            <Segmented
+              options={[
+                { label: 'Best by', value: 'best-by' as const },
+                { label: 'Expires', value: 'use-by' as const },
+              ]}
+              value={kindPick}
+              onChange={setKindPick}
+            />
+            <Input value={date} onChangeText={setDate} onSubmitEditing={saveDate} placeholder="Jan 4 2027" style={{ flex: 1, minWidth: 120 }} />
             <Chip label="Set date" onPress={saveDate} />
           </Row>
         </View>
@@ -440,3 +492,157 @@ const f2 = StyleSheet.create({
   box: { width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: C.border, alignItems: 'center', justifyContent: 'center' },
   boxOn: { backgroundColor: C.primary, borderColor: C.primary },
 });
+
+/** Change anything about an item. */
+function EditItem({ item, onDone }: { item: InventoryItem; onDone: () => void }) {
+  const db = useSQLiteContext();
+  const { refresh } = useAppData();
+  const [name, setName] = useState(item.name);
+  const [count, setCount] = useState(String(item.count));
+  const [level, setLevel] = useState<QtyLevel>(item.qtyLevel);
+  const [group, setGroup] = useState<GroupId>(groupId(item));
+  const [groupTouched, setGroupTouched] = useState(false);
+  const [pickGroup, setPickGroup] = useState(false);
+  const [place, setPlace] = useState<Location>(item.location);
+  const [opened, setOpened] = useState<'opened' | 'sealed' | 'unknown'>(item.opened === true ? 'opened' : item.opened === false ? 'sealed' : 'unknown');
+  const [date, setDate] = useState(item.expiresAt);
+  const [kind, setKind] = useState<'best-by' | 'use-by'>(item.dateKind === 'use-by' ? 'use-by' : 'best-by');
+  const [brand, setBrand] = useState(item.brand ?? '');
+  const [size, setSize] = useState(item.size ?? '');
+  const [notes, setNotes] = useState(item.notes ?? '');
+  const [error, setError] = useState('');
+
+  async function save() {
+    const n = name.trim().toLowerCase();
+    if (!n) return setError('Give it a name.');
+    const d = readDate(date);
+    if (!d) return setError('That date didn\'t make sense. Try “Jan 4 2027”.');
+    const g = groupTouched ? group : n !== item.name ? classify(n) : group;
+    const dateChanged = d !== item.expiresAt || (item.dateKind ?? 'estimated') !== kind;
+    await repo.updateItem(db, item.id, {
+      name: n,
+      count: Math.max(1, Math.round(Number(count)) || 1),
+      qtyLevel: level,
+      group: g,
+      location: place,
+      opened: opened === 'unknown' ? null : opened === 'opened',
+      brand: brand.trim(),
+      size: size.trim(),
+      notes: notes.trim(),
+      ...(dateChanged ? { expiresAt: d, dateKind: kind } : {}),
+    });
+    await refresh();
+    onDone();
+  }
+
+  return (
+    <View style={{ gap: 10, marginTop: 8 }}>
+      <Field label="Name">
+        <Input value={name} onChangeText={setName} />
+      </Field>
+      <Row style={{ alignItems: 'flex-end' }}>
+        <Field label="How many">
+          <Input value={count} onChangeText={setCount} keyboardType="number-pad" style={{ width: 70 }} />
+        </Field>
+        <Segmented
+          label="Last one"
+          options={[
+            { label: 'Full', value: 'full' as QtyLevel },
+            { label: 'Half', value: 'half' as QtyLevel },
+            { label: 'A little', value: 'little' as QtyLevel },
+          ]}
+          value={level}
+          onChange={setLevel}
+        />
+      </Row>
+      <Field label="Category">
+        <Pressable
+          onPress={() => setPickGroup(!pickGroup)}
+          accessibilityRole="button"
+          style={{ borderWidth: 1, borderColor: C.border, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10 }}
+        >
+          <Text style={{ color: C.text }}>
+            {GROUPS[group].label} · {SECTIONS.find((x) => x.id === GROUPS[group].section)?.label} {pickGroup ? '▴' : '▾'}
+          </Text>
+        </Pressable>
+        {pickGroup && (
+          <View style={{ gap: 8, marginTop: 6 }}>
+            {SECTIONS.map((sec) => {
+              const gs = (Object.keys(GROUPS) as GroupId[]).filter((id) => GROUPS[id].section === sec.id);
+              if (!gs.length) return null;
+              return (
+                <View key={sec.id} style={{ gap: 4 }}>
+                  <Text style={{ fontSize: 12, color: C.muted, fontWeight: '600' }}>
+                    {sec.icon} {sec.label}
+                  </Text>
+                  <Row>
+                    {gs.map((id) => (
+                      <Chip
+                        key={id}
+                        label={GROUPS[id].label}
+                        active={id === group}
+                        onPress={() => {
+                          setGroup(id);
+                          setGroupTouched(true);
+                          setPickGroup(false);
+                        }}
+                      />
+                    ))}
+                  </Row>
+                </View>
+              );
+            })}
+          </View>
+        )}
+      </Field>
+      <Segmented label="Where" options={LOCATIONS.map((l) => ({ label: LOC_LABEL[l], value: l }))} value={place} onChange={setPlace} />
+      <Segmented
+        label="Opened?"
+        options={[
+          { label: 'Sealed', value: 'sealed' as const },
+          { label: 'Opened', value: 'opened' as const },
+          { label: 'Not sure', value: 'unknown' as const },
+        ]}
+        value={opened}
+        onChange={setOpened}
+      />
+      <Row style={{ alignItems: 'flex-end' }}>
+        <Segmented
+          label="Date"
+          options={[
+            { label: 'Best by', value: 'best-by' as const },
+            { label: 'Expires', value: 'use-by' as const },
+          ]}
+          value={kind}
+          onChange={setKind}
+        />
+        <Input value={date} onChangeText={setDate} placeholder="Jan 4 2027" style={{ flex: 1, minWidth: 120 }} />
+      </Row>
+      <Row>
+        <Field label="Brand" flex>
+          <Input value={brand} onChangeText={setBrand} placeholder="optional" />
+        </Field>
+        <Field label="Size" flex>
+          <Input value={size} onChangeText={setSize} placeholder="e.g. 8 oz" />
+        </Field>
+      </Row>
+      <Field label="Notes">
+        <Input value={notes} onChangeText={setNotes} placeholder="optional" />
+      </Field>
+      {error ? <Text style={{ color: C.danger }}>{error}</Text> : null}
+      <Row>
+        <Button label="Save" onPress={save} />
+        <Button label="Cancel" kind="secondary" onPress={onDone} />
+      </Row>
+    </View>
+  );
+}
+
+function Field({ label, children, flex }: { label: string; children: React.ReactNode; flex?: boolean }) {
+  return (
+    <View style={{ gap: 6, ...(flex ? { flex: 1, minWidth: 140 } : null) }}>
+      <Text style={{ fontSize: 12, fontWeight: '600', color: C.muted, textTransform: 'uppercase', letterSpacing: 0.5 }}>{label}</Text>
+      {children}
+    </View>
+  );
+}

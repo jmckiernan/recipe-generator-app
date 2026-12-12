@@ -30,7 +30,7 @@
       "backgroundColor": "#F7F5F0"
     },
     "plugins": [
-      "expo-router",
+      ["expo-router", { "asyncRoutes": { "web": false } }],
       "expo-sqlite",
       "expo-notifications",
       [

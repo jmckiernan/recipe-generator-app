@@ -47,6 +47,7 @@ const RequestSchema = z.object({
     maxMinutes: z.number().optional(),
     maxIngredients: z.number().optional(),
     canBuy: z.number(),
+    exactBuy: z.boolean().optional(),
   }),
   /** Free-text extra ask, e.g. "something creative" or "a cheap copycat of Chipotle". */
   request: z.string().max(500).optional(),
@@ -72,6 +73,7 @@ const RecipeSchema = z.object({
       name: z.string().describe('singular, lowercase, no quantities, e.g. "onion"'),
       use: z.enum(['all', 'half', 'some']).describe('how much of one unit this recipe uses'),
       optional: z.boolean(),
+      amount: z.string().describe('how much for the stated servings, in US kitchen units, e.g. "2 cups", "1 medium", "8 oz", "2 tbsp"'),
     }),
   ),
   steps: z.array(z.string()),
@@ -120,6 +122,11 @@ function userPrompt(r: RecipeRequest): string {
     `Cooked recently (avoid repeats): ${r.recentCooks.join(', ') || 'none'}`,
     `Favorite restaurants: ${r.favoriteRestaurants.join(', ') || 'none'}`,
     `\nFilters: maxMinutes=${f.maxMinutes ?? 'any'}, maxIngredients=${f.maxIngredients ?? 'any'}, canBuy=${f.canBuy}`,
+    f.exactBuy
+      ? f.canBuy === 0
+        ? 'Use only what they have (plus staples): no ingredients to buy.'
+        : `Each recipe must need EXACTLY ${f.canBuy} non-staple, non-optional ingredient${f.canBuy === 1 ? '' : 's'} they don't have (not fewer): they asked for recipes worth a short shopping trip.`
+      : '',
     r.style === 'lighter'
       ? '\nStyle: lighter. Lower-calorie versions: lean proteins, more vegetables, less oil, cheese, and refined carbs, while still satisfying.'
       : r.style === 'hearty'

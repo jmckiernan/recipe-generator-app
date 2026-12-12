@@ -277,6 +277,44 @@ export function openedExpiry(
   return capped < item.expiresAt ? capped : undefined;
 }
 
+export const TWO_FOODS = 'Looks like two foods on one line';
+
+/** Where a line naming two foods splits: "artichoke dip olive oil mayonnaise" → ["artichoke dip", "olive oil mayonnaise"]. */
+export function suggestSplit(name: string): [string, string] | undefined {
+  const head = name.split(/\s+with\s+/)[0];
+  const term = /\b(dip|sauce|spread|juice|yogurt|cheese|mayonnaise|mayo|seasoning|salsa|hummus)\b\s+(\w+\s+\w+.*)$/.exec(head);
+  if (!term) return undefined;
+  const first = head.slice(0, term.index + term[1].length).trim();
+  const g1 = classify(first);
+  const g2 = classify(term[2]);
+  return g2 !== 'other' && g2 !== g1 ? [first, term[2].trim()] : undefined;
+}
+
+/**
+ * Likely readings of a garbled date, newest-first by plausibility. Dictation
+ * often runs "1-5-2027" together into "15 2027"; we offer Jan 5 and Jan 15.
+ */
+export function dateCandidates(text: string, today: Date = new Date()): string[] {
+  const out = new Set<string>();
+  const iso = (y: number, m: number, d: number) => {
+    const dt = new Date(y, m - 1, d);
+    if (dt.getMonth() !== m - 1 || dt.getDate() !== d) return;
+    out.add(`${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`);
+  };
+  for (const hit of text.matchAll(/(?:^|[^\d/])(\d{1,4})[\s./-]+(20\d{2})\b/g)) {
+    const digits = hit[1];
+    const y = Number(hit[2]);
+    for (let cut = 1; cut < digits.length; cut++) iso(y, Number(digits.slice(0, cut)), Number(digits.slice(cut)));
+    // Just a day: this month or next.
+    if (digits.length <= 2) {
+      const d = Number(digits);
+      iso(y, today.getMonth() + 1, d);
+      iso(y, today.getMonth() + 2, d);
+    }
+  }
+  return [...out].slice(0, 4);
+}
+
 export function locationHeader(line: string): Location | undefined {
   const m = LOCATION_HEADER.exec(line);
   if (!m) return undefined;
@@ -493,13 +531,7 @@ export function parseNoteLine(rawLine: string, opts: { location?: Location; toda
   name = nameWords.join(' ');
 
   // Two foods on one line? ("…jalapeno dip Olive oil mayonnaise")
-  const head = name.split(/\s+with\s+/)[0];
-  const term = /\b(dip|sauce|spread|juice|yogurt|cheese|mayonnaise|mayo|seasoning|salsa|hummus)\b\s+(\w+\s+\w+.*)$/.exec(head);
-  if (term) {
-    const g1 = classify(head.slice(0, term.index + term[1].length));
-    const g2 = classify(term[2]);
-    if (g2 !== 'other' && g2 !== g1) issues.push('Looks like two foods on one line');
-  }
+  if (suggestSplit(name)) issues.push(TWO_FOODS);
 
   const fromText = classify(classText);
   const group = fromText !== 'other' ? fromText : classify(name);

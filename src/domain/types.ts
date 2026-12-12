@@ -55,6 +55,8 @@ export interface RecipeIngredient {
   name: string;
   use: UseAmount;
   optional?: boolean;
+  /** How much for the recipe's servings, as people say it ("2 cups", "1 medium"). */
+  amount?: string;
 }
 
 export interface Recipe {
@@ -125,6 +127,8 @@ export interface Filters {
   maxIngredients?: number;
   /** How many missing ingredients the user is willing to buy (0-3). */
   canBuy: number;
+  /** Need exactly canBuy extra ingredients (Tonight's +1/+2/+3), rather than up to that many. */
+  exactBuy?: boolean;
 }
 
 export interface Suggestion {

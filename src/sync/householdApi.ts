@@ -1,7 +1,7 @@
 // Sign-in, households, and the Supabase side of sync.
 
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { RemoteStore, Table, WireRow } from './engine';
+import { MissingTableError, type RemoteStore, type Table, type WireRow } from './engine';
 import type { Member } from '../domain/household';
 import { normalizeInviteCode } from '../domain/household';
 
@@ -106,6 +106,9 @@ export async function updateMe(sb: SupabaseClient, displayName: string, allergie
 
 // ---------- Sync transport ----------
 
+/** "relation does not exist" / "Could not find the table … in the schema cache". */
+const missingTable = (m: string) => /relation .* does not exist|could not find the table/i.test(m);
+
 export function supabaseRemote(sb: SupabaseClient): RemoteStore {
   return {
     async upsert(table: Table, rows: WireRow[]) {
@@ -113,6 +116,7 @@ export function supabaseRemote(sb: SupabaseClient): RemoteStore {
       const clean = rows.map(({ updated_at: _u, ...r }) => r);
       const onConflict = table === 'recipes' ? 'household_id,id' : 'id';
       const { error } = await sb.from(table).upsert(clean, { onConflict });
+      if (error && missingTable(error.message)) throw new MissingTableError(error.message);
       // Household database not updated for food details yet (0002 not run): send the basics.
       if (error && table === 'items' && /column|schema cache/i.test(error.message)) {
         const basic = clean.map(({ grp: _g, brand: _b, size: _s, opened: _o, date_kind: _d, notes: _n, use_soon: _us, ...r }) => r);
@@ -130,6 +134,7 @@ export function supabaseRemote(sb: SupabaseClient): RemoteStore {
         .gt('updated_at', since)
         .order('updated_at', { ascending: true })
         .limit(limit);
+      if (error && missingTable(error.message)) throw new MissingTableError(error.message);
       fail(error);
       return (data ?? []) as WireRow[];
     },

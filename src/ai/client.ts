@@ -36,7 +36,7 @@ interface ServerRecipe {
   kind: 'assembly' | 'recipe';
   cuisine: string;
   tags: string[];
-  ingredients: { name: string; use: 'all' | 'half' | 'some'; optional: boolean }[];
+  ingredients: { name: string; use: 'all' | 'half' | 'some'; optional: boolean; amount?: string }[];
   steps: string[];
   why: string;
   servings: number;
@@ -103,7 +103,7 @@ export async function generateRecipes(args: {
     kind: r.kind,
     cuisine: r.cuisine,
     tags: r.tags,
-    ingredients: r.ingredients.map((x) => ({ ...x, name: normalizeName(x.name) })),
+    ingredients: r.ingredients.map((x) => ({ ...x, name: normalizeName(x.name), amount: x.amount || undefined })),
     steps: r.steps,
     why: r.why,
     servings: r.servings,

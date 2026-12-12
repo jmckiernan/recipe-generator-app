@@ -125,3 +125,16 @@ describe('food groups', () => {
     expect(classify(name)).toBe(group);
   });
 });
+
+describe('fixing unclear lines', () => {
+  const { dateCandidates, suggestSplit } = require('../src/domain/noteParser');
+  test('dictated dates run together', () => {
+    expect(dateCandidates('Two Icelandic sky yogurt 5.3 Oz expires 15 2027', today)[0]).toBe('2027-01-05');
+    expect(dateCandidates('best by 1215 2026', today)).toContain('2026-12-15');
+    expect(dateCandidates('expires 115 2027', today)).toEqual(expect.arrayContaining(['2027-01-15', '2027-11-05']));
+  });
+  test('two foods on one line', () => {
+    expect(suggestSplit('artichoke and jalapeno dip olive oil mayonnaise')).toEqual(['artichoke and jalapeno dip', 'olive oil mayonnaise']);
+    expect(suggestSplit('cream cheese')).toBeUndefined();
+  });
+});

@@ -131,6 +131,7 @@ export function useHouseholdSync(
       .on('postgres_changes', { event: '*', schema: 'public', table: 'items', filter }, () => scheduleSync())
       .on('postgres_changes', { event: '*', schema: 'public', table: 'shopping', filter }, () => scheduleSync())
       .on('postgres_changes', { event: '*', schema: 'public', table: 'recipes', filter }, () => scheduleSync())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'waste_log', filter }, () => scheduleSync())
       .on('postgres_changes', { event: '*', schema: 'public', table: 'household_members', filter }, () => {
         refreshMembers().catch(() => {});
       })

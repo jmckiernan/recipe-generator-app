@@ -33,6 +33,16 @@ function toWire(table: Table, r: Row, householdId: string): WireRow {
       deleted: r.deleted === 1,
     };
   }
+  if (table === 'waste_log') {
+    return {
+      id: String(r.uid),
+      household_id: householdId,
+      name: r.name,
+      outcome: r.outcome,
+      logged_at: r.logged_at,
+      deleted: r.deleted === 1,
+    };
+  }
   if (table === 'shopping') {
     return {
       id: String(r.uid),
@@ -57,6 +67,7 @@ const day = (v: unknown) => String(v).slice(0, 10);
 
 export function sqliteLocalStore(db: Db): LocalStore {
   const key = (t: Table) => (t === 'recipes' ? 'id' : 'uid');
+  const SHARED = ['items', 'shopping', 'recipes', 'waste_log'];
 
   return {
     async pending(table, householdId): Promise<PendingRow[]> {
@@ -111,6 +122,21 @@ export function sqliteLocalStore(db: Db): LocalStore {
                 w.id,
               );
             }
+          } else if (table === 'waste_log') {
+            const vals = [w.name, w.outcome, String(w.logged_at ?? ts), ts] as string[];
+            if (action === 'insert') {
+              await db.runAsync(
+                `INSERT INTO waste_log (name, outcome, logged_at, updated_at, uid, dirty, deleted) VALUES (?, ?, ?, ?, ?, 0, 0)`,
+                ...vals,
+                w.id,
+              );
+            } else {
+              await db.runAsync(
+                `UPDATE waste_log SET name = ?, outcome = ?, logged_at = ?, updated_at = ?, dirty = 0, deleted = 0 WHERE uid = ?`,
+                ...vals,
+                w.id,
+              );
+            }
           } else if (table === 'shopping') {
             const vals = [w.name, w.reason ?? '', bool(w.checked), String(w.added_at ?? ts), ts] as (string | number)[];
             if (action === 'insert') {
@@ -157,7 +183,7 @@ export function sqliteLocalStore(db: Db): LocalStore {
     },
 
     async purgeDeleted() {
-      for (const t of ['items', 'shopping', 'recipes']) {
+      for (const t of SHARED) {
         await db.runAsync(`DELETE FROM ${t} WHERE deleted = 1 AND dirty = 0`);
       }
     },
@@ -171,7 +197,7 @@ export function sqliteLocalStore(db: Db): LocalStore {
  */
 export async function prepareForHousehold(db: Db): Promise<void> {
   await db.withTransactionAsync(async () => {
-    for (const t of ['items', 'shopping', 'recipes']) {
+    for (const t of ['items', 'shopping', 'recipes', 'waste_log']) {
       await db.runAsync(`DELETE FROM ${t} WHERE deleted = 1`);
       await db.runAsync(`UPDATE ${t} SET dirty = 1`);
     }

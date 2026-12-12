@@ -134,7 +134,7 @@ export async function addItem(db: SQLiteDatabase, n: NewItem): Promise<void> {
 export async function updateItem(
   db: SQLiteDatabase,
   id: number,
-  patch: Partial<Pick<InventoryItem, 'count' | 'qtyLevel' | 'location' | 'expiresAt' | 'name' | 'group' | 'notes' | 'useSoon'>> & {
+  patch: Partial<Pick<InventoryItem, 'count' | 'qtyLevel' | 'location' | 'expiresAt' | 'name' | 'group' | 'notes' | 'useSoon' | 'brand' | 'size'>> & {
     opened?: boolean | null;
     dateKind?: DateKind;
   },
@@ -152,6 +152,12 @@ export async function updateItem(
   set('name', patch.name);
   set('grp', patch.group);
   set('notes', patch.notes);
+  set('brand', patch.brand);
+  set('size', patch.size);
+  if (patch.group !== undefined) {
+    const g = GROUPS[patch.group as GroupId];
+    if (g) set('category', g.category);
+  }
   if (patch.useSoon !== undefined) set('use_soon', patch.useSoon ? 1 : 0);
   if (patch.opened !== undefined) {
     cols.push('opened = ?');
@@ -160,6 +166,8 @@ export async function updateItem(
   if (patch.expiresAt !== undefined) {
     cols.push('expires_at = ?', 'expiry_estimated = 0', 'date_kind = ?');
     vals.push(patch.expiresAt, patch.dateKind ?? 'best-by');
+  } else if (patch.dateKind !== undefined) {
+    set('date_kind', patch.dateKind);
   }
   if (!cols.length) return;
   await db.runAsync(`UPDATE items SET ${cols.join(', ')}, updated_at = ?, dirty = 1 WHERE id = ?`, ...vals, now(), id);
@@ -185,10 +193,11 @@ export async function removeItem(
     // Soft delete so the removal can sync to the rest of the household.
     await db.runAsync('UPDATE items SET deleted = 1, dirty = 1, updated_at = ? WHERE id = ?', now(), item.id);
     await db.runAsync(
-      'INSERT INTO waste_log (name, outcome, logged_at) VALUES (?, ?, ?)',
+      `INSERT INTO waste_log (uid, name, outcome, logged_at, updated_at, dirty) VALUES (${UUID_SQL}, ?, ?, ?, ?, 1)`,
       item.name,
       outcome,
       new Date().toISOString(),
+      now(),
     );
   });
 }
@@ -228,7 +237,7 @@ export interface LogEntry {
 
 export async function wasteLog(db: SQLiteDatabase): Promise<LogEntry[]> {
   const rows = await db.getAllAsync<{ name: string; outcome: string; logged_at: string }>(
-    "SELECT name, outcome, logged_at FROM waste_log WHERE outcome IN ('used', 'tossed') ORDER BY logged_at DESC",
+    "SELECT name, outcome, logged_at FROM waste_log WHERE deleted = 0 AND outcome IN ('used', 'tossed') ORDER BY logged_at DESC",
   );
   return rows.map((r) => ({ name: r.name, outcome: r.outcome as LogEntry['outcome'], loggedAt: r.logged_at }));
 }
@@ -255,7 +264,7 @@ export async function applyChanges(db: SQLiteDatabase, changes: InventoryChange[
 
 export async function wasteStats(db: SQLiteDatabase): Promise<{ used: number; tossed: number }> {
   const rows = await db.getAllAsync<{ outcome: string; n: number }>(
-    'SELECT outcome, COUNT(*) as n FROM waste_log GROUP BY outcome',
+    'SELECT outcome, COUNT(*) as n FROM waste_log WHERE deleted = 0 GROUP BY outcome',
   );
   const get = (k: string) => rows.find((r) => r.outcome === k)?.n ?? 0;
   return { used: get('used'), tossed: get('tossed') };
@@ -432,7 +441,7 @@ export async function moveCheckedToInventory(db: SQLiteDatabase): Promise<number
 /** How often each food was used up (not tossed). Drives "you usually buy this". */
 export async function usedCounts(db: SQLiteDatabase): Promise<Map<string, number>> {
   const rows = await db.getAllAsync<{ name: string; n: number }>(
-    "SELECT name, COUNT(*) as n FROM waste_log WHERE outcome = 'used' GROUP BY name",
+    "SELECT name, COUNT(*) as n FROM waste_log WHERE deleted = 0 AND outcome = 'used' GROUP BY name",
   );
   return new Map(rows.map((r) => [r.name, r.n]));
 }

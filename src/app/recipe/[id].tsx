@@ -4,6 +4,7 @@
 import { useMemo, useState } from 'react';
 import { Linking, Pressable, Text, View } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
+import { amountFor } from '../../data/amounts';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData } from '../../state';
 import { changesForCooking, findItemFor } from '../../domain/inventory';
@@ -163,11 +164,13 @@ export default function RecipeScreen() {
               {recipe.ingredients.map((ing) => {
                 const staple = isStaple(ing.name, data.profile.staples);
                 const have = staple || !!findItemFor(data.items, ing.name);
+                const amt = ing.amount ?? amountFor(base.id, ing.name, servings);
                 return (
                   <Row key={ing.name} style={{ justifyContent: 'space-between' }}>
-                    <Text style={{ fontSize: 15, color: C.text }}>
-                      {have ? '✓' : '○'} {ing.name}
-                      {ing.use === 'half' ? ' (half)' : ''}
+                    <Text style={{ fontSize: 15, color: C.text, flexShrink: 1 }}>
+                      {have ? '✓' : '○'}{' '}
+                      {amt ? <Text style={{ fontWeight: '600' }}>{amt} </Text> : null}
+                      {ing.name}
                       {ing.optional ? <Text style={{ color: C.muted }}> optional</Text> : null}
                     </Text>
                     <Text style={{ fontSize: 13, color: have ? C.primary : C.warn }}>

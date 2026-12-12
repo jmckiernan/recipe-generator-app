@@ -74,6 +74,7 @@ export function suggest(
     }
 
     if (missing.length > filters.canBuy) continue;
+    if (filters.exactBuy && missing.length !== filters.canBuy) continue;
     // Need at least one thing from the fridge, or it's just a shopping trip.
     if (have.length === 0) continue;
 

@@ -6,7 +6,7 @@ import { DatabaseSync } from 'node:sqlite';
 import type { SQLiteDatabase } from 'expo-sqlite';
 import { MIGRATIONS, migrate } from '../src/db/schema';
 import * as repo from '../src/db/repo';
-import { decideMerge, syncOnce, type RemoteStore, type Table, type WireRow } from '../src/sync/engine';
+import { decideMerge, MissingTableError, syncOnce, type RemoteStore, type Table, type WireRow } from '../src/sync/engine';
 import { prepareForHousehold, sqliteLocalStore, type Db } from '../src/sync/localStore';
 import { cookingForLabel, effectiveAllergies, isValidInviteCode, normalizeInviteCode, type Member } from '../src/domain/household';
 import { amountAfterUse } from '../src/domain/inventory';
@@ -45,7 +45,7 @@ function nodeDb(): Db & SQLiteDatabase {
 
 /** In-memory stand-in for the Supabase tables, with a server clock. */
 function fakeServer() {
-  const tables: Record<Table, Map<string, WireRow>> = { items: new Map(), shopping: new Map(), recipes: new Map() };
+  const tables: Record<Table, Map<string, WireRow>> = { items: new Map(), shopping: new Map(), recipes: new Map(), waste_log: new Map() };
   let clock = Date.parse('2026-11-08T12:00:00.000Z');
   const remote: RemoteStore & { tables: typeof tables; offline: boolean } = {
     tables,
@@ -131,6 +131,8 @@ describe('two phones in one household', () => {
     await syncOnce(b.local, server, HH);
     expect(await names(b.db)).toEqual(['onion', 'tortilla']);
     expect((await b.db.getFirstAsync<{ n: number }>('SELECT COUNT(*) n FROM items WHERE deleted = 1'))?.n).toBe(0);
+    // ...and B's food report knows A used it.
+    expect(await repo.wasteLog(b.db)).toEqual([expect.objectContaining({ name: 'milk', outcome: 'used' })]);
 
     // Shopping list: A adds, B checks it off at the store, A sees it checked.
     await repo.addToShopping(a.db, [{ name: 'eggs', reason: 'for frittata' }]);
@@ -246,5 +248,32 @@ describe('invite codes', () => {
     expect(normalizeInviteCode(' k7q-2mx ')).toBe('K7Q2MX');
     expect(isValidInviteCode('k7q 2mx')).toBe(true);
     expect(isValidInviteCode('abc')).toBe(false);
+  });
+});
+
+describe('household database not updated yet', () => {
+  it('skips a table the server does not have and uploads it later', async () => {
+    const server = fakeServer();
+    const a = await phone();
+    await repo.addItem(a.db, { name: 'milk' });
+    const milk = (await repo.listItems(a.db))[0];
+    await repo.removeItem(a.db, milk, 'tossed');
+    const upsert = server.upsert.bind(server);
+    const changed = server.changedSince.bind(server);
+    server.upsert = async (t, rows) => {
+      if (t === 'waste_log') throw new MissingTableError('relation "public.waste_log" does not exist');
+      return upsert(t, rows);
+    };
+    server.changedSince = async (t, ...rest) => {
+      if (t === 'waste_log') throw new MissingTableError('relation "public.waste_log" does not exist');
+      return changed(t, ...rest);
+    };
+    await syncOnce(a.local, server, HH); // no error
+    expect(server.tables.items.size).toBe(1);
+    expect(server.tables.waste_log.size).toBe(0);
+    server.upsert = upsert;
+    server.changedSince = changed;
+    await syncOnce(a.local, server, HH);
+    expect([...server.tables.waste_log.values()][0]).toMatchObject({ name: 'milk', outcome: 'tossed' });
   });
 });

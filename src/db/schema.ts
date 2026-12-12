@@ -99,6 +99,15 @@ export const MIGRATIONS: string[] = [
   ALTER TABLE items ADD COLUMN notes TEXT;
   ALTER TABLE items ADD COLUMN use_soon INTEGER NOT NULL DEFAULT 0;
   `,
+  // v6: the used/tossed history is shared with the household too.
+  `
+  ALTER TABLE waste_log ADD COLUMN uid TEXT;
+  ALTER TABLE waste_log ADD COLUMN updated_at TEXT NOT NULL DEFAULT '';
+  ALTER TABLE waste_log ADD COLUMN dirty INTEGER NOT NULL DEFAULT 1;
+  ALTER TABLE waste_log ADD COLUMN deleted INTEGER NOT NULL DEFAULT 0;
+  UPDATE waste_log SET uid = ${UUID_SQL} WHERE uid IS NULL;
+  CREATE UNIQUE INDEX IF NOT EXISTS waste_log_uid ON waste_log (uid);
+  `,
 ];
 
 export const DB_NAME = 'fridgechef.db';
