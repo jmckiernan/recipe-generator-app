@@ -117,6 +117,34 @@ show up on the other phones within seconds. Likes, ratings, and nutrition stay p
 Supabase's built-in email sender only allows a few emails per hour. That's fine for
 testing; set up your own email provider (Authentication → SMTP) before launch.
 
+## Store meals (new)
+
+Easy dinners from two or three things at one store, plus a protein you'd buy anyway. For
+example: Trader Joe's Thai red curry sauce + their frozen stir-fry vegetables + chicken
+thighs.
+
+- **Store meals** (Tonight → "Store meals", or the sidebar): pick **Trader Joe's** or
+  **Costco** and see a dozen meals each. Each card lists the products by their shelf names
+  (with the aisle), the extras you add, and how many you already have. Meals you're
+  closest to making come first. Meals that break your allergies are hidden.
+- **Stores you shop at** (Taste tab, or "I shop here"): those stores' meals also show up on
+  Tonight, tagged "Trader Joe's meal", when you have part of one.
+- **Shopping list by store:** "+ List" adds what's missing under that store, the chicken
+  too, since you're shopping there. The list shows a section per store, then "Anywhere".
+  When you bring the items home, they go into My Food with the store as the brand.
+- **Add-ons:** some meals suggest an extra, like frozen shrimp for a high-protein pesto
+  pasta, with its own "+ List" button.
+- **Allergies:** packaged products list allergens their names don't show (pesto has pine
+  nuts and cheese, satay has peanuts, potstickers have wheat). The filter leans toward
+  hiding too much, and every store meal reminds you to check the label.
+- The meals live in `src/data/storeMeals.ts`. The product names come from general knowledge
+  and haven't been checked in a store yet, and stores change their shelves often. A test
+  makes sure every product counts as its ingredient once it's in My Food.
+
+**Households:** run `supabase/migrations/0004_shopping_store.sql` once in the Supabase SQL
+Editor so the list's stores are shared. Until then the list still syncs, without the store
+sections on the other phones.
+
 ## Web app (new)
 
 The same app runs as a website, hosted on Netlify. Your data lives in your browser and,
@@ -187,6 +215,7 @@ the server and is never bundled into the app. Set `APP_TOKEN` on the server and
 src/app/             Screens (Expo Router): Tonight, My Food, Taste, recipe detail
 src/domain/          Pure logic, unit-tested: matching, expiry estimates, parsing, taste, partial amounts
 src/data/recipes.ts  Built-in recipe library (works offline)
+src/data/storeMeals.ts  Trader Joe's and Costco store meals
 src/db/              SQLite schema, migrations, and data access
 src/ai/client.ts     Calls the AI server
 src/notifications.ts Nightly "use it up" reminders

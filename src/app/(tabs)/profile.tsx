@@ -1,4 +1,4 @@
-// "Taste": likes, dislikes, allergies, staples, favorite restaurants, reminder settings.
+// "Taste": likes, dislikes, allergies, staples, stores, favorite restaurants, reminder settings.
 
 import { useState } from 'react';
 import { Pressable, Text } from 'react-native';
@@ -12,6 +12,7 @@ import { Button, C, Card, Chip, H2, Input, Muted, Row } from '../../components/u
 import { Masonry, Page, useGridColumns } from '../../components/layout';
 import { FavoriteSitesEditor } from '../../components/FavoriteSitesEditor';
 import { RestaurantStatus } from '../../components/RestaurantStatus';
+import { STORES } from '../../data/storeMeals';
 
 type ListKey = 'likes' | 'dislikes' | 'allergies' | 'staples' | 'favoriteRestaurants' | 'favoriteSites';
 
@@ -133,6 +134,34 @@ export default function ProfileScreen() {
                   </Card>
                 </Pressable>
               </Link>
+            ),
+          },
+          {
+            key: 'stores',
+            weight: 3 + STORES.length,
+            node: (
+              <Card>
+                <H2>Stores you shop at</H2>
+                <Muted>Easy dinners from a few things at these stores show up on Tonight.</Muted>
+                <Row>
+                  {STORES.map((st) => {
+                    const on = p.myStores.includes(st.id);
+                    return (
+                      <Chip
+                        key={st.id}
+                        label={on ? `✓ ${st.name}` : `+ ${st.name}`}
+                        active={on}
+                        onPress={() => persist({ myStores: on ? p.myStores.filter((x) => x !== st.id) : [...p.myStores, st.id] })}
+                      />
+                    );
+                  })}
+                </Row>
+                <Link href="/store-meals" asChild>
+                  <Pressable accessibilityRole="link">
+                    <Text style={{ color: C.primary, fontWeight: '600' }}>See store meals ›</Text>
+                  </Pressable>
+                </Link>
+              </Card>
             ),
           },
           ...SECTIONS.map((sec) => ({

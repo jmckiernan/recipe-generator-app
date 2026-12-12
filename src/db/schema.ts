@@ -108,6 +108,10 @@ export const MIGRATIONS: string[] = [
   UPDATE waste_log SET uid = ${UUID_SQL} WHERE uid IS NULL;
   CREATE UNIQUE INDEX IF NOT EXISTS waste_log_uid ON waste_log (uid);
   `,
+  // v7: which store a shopping list item is from (store meals: "Trader Joe's").
+  `
+  ALTER TABLE shopping ADD COLUMN store TEXT;
+  `,
 ];
 
 export const DB_NAME = 'fridgechef.db';

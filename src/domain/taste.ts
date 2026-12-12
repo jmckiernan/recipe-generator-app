@@ -105,15 +105,19 @@ export function violatesAllergies(recipe: Recipe, allergies: string[]): boolean 
   const expand = (a: string): string[] => ALLERGEN_GROUPS[a] ?? [a];
   const all = terms.flatMap(expand);
   return recipe.ingredients.some((ing) => {
-    const n = ing.name.toLowerCase();
-    return all.some((a) => n.includes(a) || ingredientMatches(n, a));
+    // Packaged products also list what they contain ("pesto" → pine nut, parmesan).
+    const names = [ing.name, ...(ing.contains ?? [])].map((x) => x.toLowerCase());
+    return names.some((n) => terms.includes(n) || all.some((a) => n.includes(a) || ingredientMatches(n, a)));
   });
 }
+
+const GLUTEN = ['bread', 'pasta', 'flour', 'tortilla', 'bun', 'bagel', 'pita', 'naan', 'noodle', 'couscous', 'soy sauce', 'gnocchi', 'english muffin', 'crouton', 'wheat', 'pizza dough', 'penne', 'spaghetti'];
 
 /** Common allergen groups → ingredient words that contain them. */
 const ALLERGEN_GROUPS: Record<string, string[]> = {
   dairy: ['milk', 'cheese', 'butter', 'cream', 'yogurt', 'cheddar', 'mozzarella', 'parmesan', 'feta', 'gruyere', 'gouda', 'provolone', 'brie', 'sour cream'],
-  gluten: ['bread', 'pasta', 'flour', 'tortilla', 'bun', 'bagel', 'pita', 'naan', 'noodle', 'couscous', 'soy sauce', 'gnocchi', 'english muffin', 'crouton'],
+  gluten: GLUTEN,
+  wheat: GLUTEN,
   shellfish: ['shrimp', 'crab', 'lobster', 'scallop', 'clam', 'mussel', 'oyster'],
   nuts: ['almond', 'walnut', 'pecan', 'cashew', 'pistachio', 'hazelnut', 'peanut', 'pine nut'],
   'tree nuts': ['almond', 'walnut', 'pecan', 'cashew', 'pistachio', 'hazelnut', 'pine nut'],

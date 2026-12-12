@@ -57,7 +57,18 @@ export interface RecipeIngredient {
   optional?: boolean;
   /** How much for the recipe's servings, as people say it ("2 cups", "1 medium"). */
   amount?: string;
+  /** Store meals: the exact product to look for, e.g. "Thai Red Curry Sauce". Missing = buy it anywhere. */
+  product?: string;
+  /** Store meals: where the product is in the store. */
+  aisle?: Aisle;
+  /** Allergens a packaged product contains that its name doesn't show ("pesto" → pine nuts, dairy). */
+  contains?: string[];
 }
+
+/** Grocery chains with built-in store meals. */
+export type StoreId = 'trader-joes' | 'costco';
+
+export type Aisle = 'frozen' | 'refrigerated' | 'pantry' | 'meat' | 'seafood' | 'produce' | 'bakery' | 'dairy' | 'deli';
 
 export interface Recipe {
   id: string;
@@ -77,6 +88,10 @@ export interface Recipe {
   servings?: number;
   /** Cheaper homemade take on a restaurant dish. */
   copycat?: { restaurant: string; dish: string; savingsPerServing: number };
+  /** A meal built from a few products at one store (e.g. Trader Joe's curry sauce + stir-fry vegetables + chicken). */
+  store?: StoreId;
+  /** Optional extras, e.g. "Add frozen shrimp for more protein". */
+  addOns?: { name: string; product?: string; note: string }[];
 }
 
 /** Your eating goal. Sets the default recipe version. */
@@ -92,6 +107,8 @@ export interface ShoppingItem {
   reason: string;
   checked: boolean;
   addedAt: string;
+  /** Which store to buy it at. Missing = anywhere. */
+  store?: StoreId;
 }
 
 export interface Profile {
@@ -102,6 +119,8 @@ export interface Profile {
   favoriteRestaurants: string[];
   /** Recipe sites you like, e.g. "seriouseats.com". */
   favoriteSites: string[];
+  /** Grocery stores you shop at. Their store meals show up in suggestions. */
+  myStores: StoreId[];
   goal: Goal;
   /** Optional daily protein target in grams. */
   proteinTarget?: number;
