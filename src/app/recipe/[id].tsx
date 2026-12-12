@@ -17,7 +17,7 @@ import * as repo from '../../db/repo';
 import { Button, C, Card, Chip, H1, H2, Muted, Row } from '../../components/ui';
 import { Columns, Page, Segmented, useWide } from '../../components/layout';
 import { BatchStepper } from '../../components/BatchStepper';
-import { nameForAmount, scaleAmount } from '../../domain/scale';
+import { nameForAmount, scaleAmount, scaleStepText } from '../../domain/scale';
 
 const STYLES: { key: Style; label: string }[] = [
   { key: 'lighter', label: 'Lighter' },
@@ -197,12 +197,16 @@ export default function RecipeScreen() {
             <Card>
               <H2>{recipe.kind === 'assembly' ? 'How' : 'Steps'}</H2>
               {batches > 1 && (
-                <Muted>Amounts in the steps are for one batch. For your {batches}x batch, use the ingredient amounts above.</Muted>
+                <Muted>Amounts below are for your {batches}x batch. A bigger batch may need a larger pan or a few extra minutes.</Muted>
               )}
               {recipe.steps.map((st, idx) => (
                 <Text key={idx} style={{ fontSize: 15, color: C.text, lineHeight: 22 }}>
                   {recipe.steps.length > 1 ? `${idx + 1}. ` : ''}
-                  {st}
+                  {scaleStepText(
+                    st,
+                    batches,
+                    recipe.ingredients.map((i) => i.name),
+                  )}
                 </Text>
               ))}
             </Card>
