@@ -1,0 +1,127 @@
+import { parseNote, parseNoteLine, findDate } from '../src/domain/noteParser';
+import { classify } from '../src/domain/taxonomy';
+
+const today = new Date('2026-12-12T12:00:00');
+const line = (t: string, location: 'fridge' | 'freezer' | 'pantry' = 'fridge') => parseNoteLine(t, { location, today })!;
+
+describe('reading dates', () => {
+  test.each([
+    ['best by 12/20/26', '2026-12-20', 'best-by'],
+    ['Best buy February 5th 2027', '2027-02-05', 'best-by'],
+    ['expires 12 14 2026', '2026-12-14', 'use-by'],
+    ['use or freeze by 12/28/26', '2026-12-28', 'use-by'],
+    ['used by January 26th, 2027', '2027-01-26', 'use-by'],
+    ['expires February 15th. 2027', '2027-02-15', 'use-by'],
+    ['best by May 2027', '2027-05-31', 'best-by'],
+    ['packed on November 17th. 2026', '2026-11-17', 'packed'],
+  ])('%s', (text, date, kind) => {
+    const hit = findDate(text, today)!;
+    expect(hit.date).toBe(date);
+    expect(hit.kind).toBe(kind);
+  });
+
+  test('a date without a year is the next one coming', () => {
+    expect(findDate('best by Jan 4', today)!.date).toBe('2027-01-04');
+  });
+
+  test('garbled dates are flagged, not guessed', () => {
+    const i = line('Two Icelandic sky yogurt 5.3 Oz expires 15 2027');
+    expect(i.issues.join(' ')).toMatch(/unclear date/i);
+    expect(i.name).toBe('icelandic skyr yogurt');
+    expect(i.count).toBe(2);
+    expect(i.size).toBe('5.3 oz');
+  });
+});
+
+describe('reading a line', () => {
+  test('brand, size, count, sealed', () => {
+    const i = line('Two Philadelphia 8 oz cream cheese');
+    expect(i).toMatchObject({ name: 'cream cheese', count: 2, size: '8 oz', brand: 'Philadelphia', group: 'cheese' });
+  });
+
+  test('opened caps the date at the after-opening time', () => {
+    const i = line('Daisy full fat sour cream opened, expires February 15th. 2027');
+    expect(i.opened).toBe(true);
+    expect(i.expiresAt < '2027-02-15').toBe(true);
+    expect(i.brand).toBe('Daisy');
+  });
+
+  test('"with …" describes the food', () => {
+    const i = line('Unopened chicken sausage with carrots, celery, onions and spices used by January 26th, 2027');
+    expect(i.group).toBe('sausages');
+    expect(i.opened).toBe(false);
+    expect(i.expiresAt).toBe('2027-01-26');
+  });
+
+  test('packed-on dates are estimated forward', () => {
+    const i = line('Organic tri-color 3 count bell peppers packed on November 17th. 2026');
+    expect(i.count).toBe(3);
+    expect(i.dateKind).toBe('packed');
+    expect(i.expiryEstimated).toBe(true);
+    expect(i.expiresAt > '2026-11-17').toBe(true);
+  });
+
+  test('use soon notes', () => {
+    const i = line('Raw Argentine red shrimp, unopened, already showing some frostbite so should probably be used soon', 'freezer');
+    expect(i.useSoon).toBe(true);
+    expect(i.group).toBe('seafood');
+    expect(i.notes).toMatch(/frostbite/);
+  });
+
+  test('numbers that are part of the name', () => {
+    expect(line('Four cheese ravioli use or freeze by 12/28/26')).toMatchObject({ name: 'four cheese ravioli', count: 1 });
+    expect(line('- 21 seasoning salute', 'pantry').name).toBe('21 seasoning salute');
+  });
+
+  test('box counts', () => {
+    expect(line('Beignet mix, 1 box, 1 lb 12 oz', 'pantry')).toMatchObject({ name: 'beignet mix', count: 1, size: '1 lb 12 oz' });
+  });
+});
+
+describe('a whole note', () => {
+  const note = `Fridge chef list
+
+—--Refrigerator—----
+Philadelphia 8 oz cream cheese
+Two Philadelphia 8 oz cream cheese
+Roasted garlic marinara sauce already opened
+
+Freezer
+12 oz organic strawberries, Trader Joe's
+
+Pantry
+Roasted garlic marinara sauce
+Chopped Calabrian peppers, Italy`;
+  const items = parseNote(note, { today });
+
+  test('skips the title and reads headings', () => {
+    expect(items.map((i) => i.name)).not.toContain('fridge chef list');
+    expect(items.find((i) => i.name === 'strawberry')).toMatchObject({ location: 'freezer', group: 'berries' });
+  });
+
+  test('combines the same food, keeps different ones apart', () => {
+    expect(items.filter((i) => i.name === 'cream cheese')).toHaveLength(1);
+    expect(items.find((i) => i.name === 'cream cheese')!.count).toBe(3);
+    expect(items.filter((i) => i.name === 'roasted garlic marinara sauce')).toHaveLength(2);
+  });
+
+  test('drops the country of origin', () => {
+    expect(items.find((i) => i.location === 'pantry' && i.name.includes('calabrian'))!.name).toBe('chopped calabrian pepper');
+  });
+});
+
+describe('food groups', () => {
+  test.each([
+    ['peeled garlic cloves', 'alliums'],
+    ['coconut aminos', 'condiments'],
+    ['sweet potato fries', 'frozen_sides'],
+    ['ghost pepper potato chips', 'chips'],
+    ['apples and cinnamon instant oatmeal', 'breakfast'],
+    ['chicken flautas', 'dumplings'],
+    ['baby fruit and vegetable pouches', 'kids'],
+    ['basmati rice', 'grains'],
+    ['ground cloves', 'spices'],
+  ])('%s → %s', (name, group) => {
+    expect(classify(name)).toBe(group);
+  });
+});

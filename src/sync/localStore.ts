@@ -23,6 +23,13 @@ function toWire(table: Table, r: Row, householdId: string): WireRow {
       purchased_at: r.purchased_at,
       expires_at: r.expires_at,
       expiry_estimated: r.expiry_estimated === 1,
+      grp: r.grp ?? null,
+      brand: r.brand ?? null,
+      size: r.size ?? null,
+      opened: r.opened === null || r.opened === undefined ? null : r.opened === 1,
+      date_kind: r.date_kind ?? null,
+      notes: r.notes ?? null,
+      use_soon: r.use_soon === 1,
       deleted: r.deleted === 1,
     };
   }
@@ -81,19 +88,25 @@ export function sqliteLocalStore(db: Db): LocalStore {
           } else if (table === 'items') {
             const vals = [
               w.name, w.category, w.location, w.count, w.qty_level, day(w.purchased_at), day(w.expires_at),
-              bool(w.expiry_estimated), ts,
-            ] as (string | number)[];
+              bool(w.expiry_estimated),
+              (w.grp as string) ?? null, (w.brand as string) ?? null, (w.size as string) ?? null,
+              w.opened === null || w.opened === undefined ? null : bool(w.opened),
+              (w.date_kind as string) ?? null, (w.notes as string) ?? null, bool(w.use_soon),
+              ts,
+            ] as (string | number | null)[];
             if (action === 'insert') {
               await db.runAsync(
-                `INSERT INTO items (name, category, location, count, qty_level, purchased_at, expires_at, expiry_estimated, updated_at, uid, dirty, deleted)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0)`,
+                `INSERT INTO items (name, category, location, count, qty_level, purchased_at, expires_at, expiry_estimated,
+                   grp, brand, size, opened, date_kind, notes, use_soon, updated_at, uid, dirty, deleted)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0)`,
                 ...vals,
                 w.id,
               );
             } else {
               await db.runAsync(
                 `UPDATE items SET name = ?, category = ?, location = ?, count = ?, qty_level = ?, purchased_at = ?, expires_at = ?,
-                 expiry_estimated = ?, updated_at = ?, dirty = 0, deleted = 0 WHERE uid = ?`,
+                 expiry_estimated = ?, grp = ?, brand = ?, size = ?, opened = ?, date_kind = ?, notes = ?, use_soon = ?,
+                 updated_at = ?, dirty = 0, deleted = 0 WHERE uid = ?`,
                 ...vals,
                 w.id,
               );

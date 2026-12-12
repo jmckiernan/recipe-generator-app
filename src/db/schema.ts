@@ -88,6 +88,17 @@ export const MIGRATIONS: string[] = [
   ALTER TABLE recipes ADD COLUMN dirty INTEGER NOT NULL DEFAULT 1;
   ALTER TABLE recipes ADD COLUMN deleted INTEGER NOT NULL DEFAULT 0;
   `,
+  // v5: food groups and the details people write on a list (brand, size,
+  // opened/sealed, what the printed date means, notes).
+  `
+  ALTER TABLE items ADD COLUMN grp TEXT;
+  ALTER TABLE items ADD COLUMN brand TEXT;
+  ALTER TABLE items ADD COLUMN size TEXT;
+  ALTER TABLE items ADD COLUMN opened INTEGER;
+  ALTER TABLE items ADD COLUMN date_kind TEXT;
+  ALTER TABLE items ADD COLUMN notes TEXT;
+  ALTER TABLE items ADD COLUMN use_soon INTEGER NOT NULL DEFAULT 0;
+  `,
 ];
 
 export const DB_NAME = 'fridgechef.db';

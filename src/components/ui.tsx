@@ -81,11 +81,30 @@ export function Input(props: TextInputProps) {
   return <TextInput placeholderTextColor={C.muted} {...props} style={[s.input, props.style]} />;
 }
 
-export function ExpiryBadge({ expiresAt, estimated }: { expiresAt: string; estimated?: boolean }) {
+export function ExpiryBadge({
+  expiresAt,
+  estimated,
+  dateKind,
+}: {
+  expiresAt: string;
+  estimated?: boolean;
+  /** Past a best-by date or an estimate: "check it" (often still fine). Past a use-by: "expired". */
+  dateKind?: string;
+}) {
   const d = daysUntil(expiresAt);
-  const label =
-    d < 0 ? 'expired' : d === 0 ? 'today' : d === 1 ? 'tomorrow' : d > 60 ? `${Math.round(d / 30)} mo` : `${d} days`;
-  const [bg, fg] = d <= 1 ? [C.dangerSoft, C.danger] : d <= 3 ? [C.warnSoft, C.warn] : [C.primarySoft, C.primary];
+  const soft = d < 0 && (estimated || dateKind === 'best-by' || dateKind === 'sell-by' || dateKind === 'estimated');
+  const label = soft
+    ? 'check it'
+    : d < 0
+      ? 'expired'
+      : d === 0
+        ? 'today'
+        : d === 1
+          ? 'tomorrow'
+          : d > 60
+            ? `${Math.round(d / 30)} mo`
+            : `${d} days`;
+  const [bg, fg] = soft ? [C.warnSoft, C.warn] : d <= 1 ? [C.dangerSoft, C.danger] : d <= 3 ? [C.warnSoft, C.warn] : [C.primarySoft, C.primary];
   return (
     <View style={[s.badge, { backgroundColor: bg }]}>
       <Text style={[s.badgeText, { color: fg }]}>

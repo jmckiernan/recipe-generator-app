@@ -360,10 +360,70 @@ export async function fetchRecipePage(raw: unknown): Promise<{ url: string; html
   throw new HttpError(502, 'Too many redirects.');
 }
 
+// ---------- Reading unclear lines from a kitchen list ----------
+
+const ParseItemsRequestSchema = z.object({
+  /** Lines the app's own reader wasn't sure about. */
+  lines: z.array(z.string().max(400)).min(1).max(60),
+  /** Today's date (YYYY-MM-DD) in the user's time zone, for dates without a year. */
+  today: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  /** Food group ids the app understands, with labels ("cheese: Cheese"). */
+  groups: z.array(z.string().max(80)).max(120),
+});
+
+const ParsedItemsSchema = z.object({
+  items: z.array(
+    z.object({
+      line: z.number().describe('index of the input line this came from (0-based); one line can give several foods'),
+      name: z.string().describe('plain food name, lowercase, singular last word, no brand/store/size, e.g. "cream cheese"'),
+      count: z.number().describe('how many packages/units; 1 if not stated'),
+      size: z.string().describe('package size as written, e.g. "8 oz", or empty string'),
+      brand: z.string().describe('brand if named, else empty string'),
+      opened: z.enum(['opened', 'sealed', 'unknown']),
+      date: z.string().describe('the printed date as YYYY-MM-DD, or empty string if none or unreadable'),
+      dateKind: z.enum(['best-by', 'use-by', 'sell-by', 'packed', 'none']),
+      group: z.string().describe('one of the given group ids'),
+      notes: z.string().describe('anything else worth keeping (e.g. "frostbite, use soon"), or empty string'),
+      useSoon: z.boolean().describe('true if the line says to use it soon or it is going off'),
+    }),
+  ),
+});
+
+const PARSE_SYSTEM = `You read lines from someone's kitchen inventory notes (often dictated, with speech-to-text mistakes) for a food tracking app.
+Turn each line into food items. One line may name two foods; split them.
+Fix obvious dictation errors ("best buy" means "best by"; "sky yogurt" is skyr). "Expires", "use by", "freeze by" are use-by dates.
+Dates without a year are the next time that date comes after today. A month and year only ("May 2027") is the last day of that month.
+If a date is too garbled to be sure of, leave date empty rather than guessing.
+Ignore store names except as notes. Never invent foods that aren't on the line.`;
+
+async function parseItems(r: z.infer<typeof ParseItemsRequestSchema>) {
+  const response = await anthropic().beta.messages.parse({
+    model: 'claude-opus-5-5',
+    max_tokens: 8000,
+    betas: ['server-side-fallback-2026-07-01'],
+    fallbacks: 'default',
+    system: PARSE_SYSTEM,
+    output_config: { effort: 'low', format: betaZodOutputFormat(ParsedItemsSchema) },
+    messages: [
+      {
+        role: 'user',
+        content: [
+          `Today is ${r.today}.`,
+          `Group ids:\n${r.groups.join('\n')}`,
+          `\nLines:\n${r.lines.map((l, i) => `${i}: ${l}`).join('\n')}`,
+        ].join('\n'),
+      },
+    ],
+  });
+  if (response.stop_reason === 'refusal') throw new HttpError(422, 'Could not read these lines.');
+  if (!response.parsed_output) throw new HttpError(502, 'Could not read these lines. Try again.');
+  return response.parsed_output;
+}
+
 // ---------- One entry point for every route ----------
 
-export type Route = 'recipes' | 'receipt' | 'find-recipes' | 'fetch-recipe';
-export const ROUTES: Route[] = ['recipes', 'receipt', 'find-recipes', 'fetch-recipe'];
+export type Route = 'recipes' | 'receipt' | 'find-recipes' | 'fetch-recipe' | 'parse-items';
+export const ROUTES: Route[] = ['recipes', 'receipt', 'find-recipes', 'fetch-recipe', 'parse-items'];
 
 /** Largest request body each route accepts (receipt photos are big). */
 export const BODY_LIMIT: Record<Route, number> = {
@@ -371,6 +431,7 @@ export const BODY_LIMIT: Record<Route, number> = {
   receipt: 6_000_000,
   'find-recipes': 50_000,
   'fetch-recipe': 10_000,
+  'parse-items': 60_000,
 };
 
 export async function handleApi(route: Route, body: unknown): Promise<{ status: number; body: unknown }> {
@@ -380,6 +441,11 @@ export async function handleApi(route: Route, body: unknown): Promise<{ status: 
       const p = ReceiptRequestSchema.safeParse(body);
       if (!p.success) return { status: 400, body: { error: p.error.message } };
       return { status: 200, body: await readReceipt(p.data) };
+    }
+    if (route === 'parse-items') {
+      const p = ParseItemsRequestSchema.safeParse(body);
+      if (!p.success) return { status: 400, body: { error: p.error.message } };
+      return { status: 200, body: await parseItems(p.data) };
     }
     if (route === 'find-recipes') {
       const p = FindRequestSchema.safeParse(body);

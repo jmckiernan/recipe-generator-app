@@ -34,6 +34,18 @@ export interface InventoryItem {
   purchasedAt: string; // ISO date
   expiresAt: string; // ISO date
   expiryEstimated: boolean;
+  /** Food group from the taxonomy ("cheese", "berries"); derived from the name when missing. */
+  group?: string;
+  brand?: string;
+  /** Package size as written ("8 oz", "4-pack"). */
+  size?: string;
+  /** true = opened, false = sealed, undefined = not stated. */
+  opened?: boolean;
+  /** What the date means: printed best-by / use-by / sell-by / packed-on, or our estimate. */
+  dateKind?: 'best-by' | 'use-by' | 'sell-by' | 'packed' | 'estimated';
+  notes?: string;
+  /** User said to use it soon (e.g. "frostbite"). Counts as expiring. */
+  useSoon?: boolean;
 }
 
 /** How much of an ingredient a recipe uses. */

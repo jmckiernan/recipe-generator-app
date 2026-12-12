@@ -111,7 +111,15 @@ export function supabaseRemote(sb: SupabaseClient): RemoteStore {
     async upsert(table: Table, rows: WireRow[]) {
       // The server sets updated_at / updated_by itself.
       const clean = rows.map(({ updated_at: _u, ...r }) => r);
-      const { error } = await sb.from(table).upsert(clean, { onConflict: table === 'recipes' ? 'household_id,id' : 'id' });
+      const onConflict = table === 'recipes' ? 'household_id,id' : 'id';
+      const { error } = await sb.from(table).upsert(clean, { onConflict });
+      // Household database not updated for food details yet (0002 not run): send the basics.
+      if (error && table === 'items' && /column|schema cache/i.test(error.message)) {
+        const basic = clean.map(({ grp: _g, brand: _b, size: _s, opened: _o, date_kind: _d, notes: _n, use_soon: _us, ...r }) => r);
+        const retry = await sb.from(table).upsert(basic, { onConflict });
+        fail(retry.error);
+        return;
+      }
       fail(error);
     },
     async changedSince(table, householdId, since, limit) {

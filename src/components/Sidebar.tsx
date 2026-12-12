@@ -16,6 +16,7 @@ const MAIN: { href: Href; path: string; label: string; icon: string }[] = [
 ];
 
 const MORE: { href: Href; path: string; label: string }[] = [
+  { href: '/import-list', path: '/import-list', label: 'Import a list' },
   { href: '/import', path: '/import', label: 'Web recipes' },
   { href: '/meal-prep', path: '/meal-prep', label: 'Meal prep' },
   { href: '/scan', path: '/scan', label: 'Scan groceries' },

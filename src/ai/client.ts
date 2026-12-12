@@ -3,9 +3,11 @@
 // - Local server (see /server): EXPO_PUBLIC_AI_URL=http://<computer-ip>:8787, optional EXPO_PUBLIC_AI_TOKEN.
 // When signed in, requests carry your Supabase login so the hosted server knows it's you.
 
-import type { Filters, InventoryItem, Profile, Rating, Recipe, Style } from '../domain/types';
+import type { Filters, InventoryItem, Location, Profile, Rating, Recipe, Style } from '../domain/types';
+import { classify, GROUPS, type GroupId } from '../domain/taxonomy';
+import { computeExpiry, type DateKind, type NoteItem } from '../domain/noteParser';
 import { describeAmount } from '../domain/inventory';
-import { daysUntil } from '../domain/shelfLife';
+import { daysUntil, toISODate } from '../domain/shelfLife';
 import { normalizeName } from '../domain/normalize';
 import { violatesAllergies } from '../domain/taste';
 import { getSupabase } from '../sync/supabase';
@@ -157,4 +159,65 @@ export async function findOnSites(args: {
  */
 export async function fetchRecipeHtml(url: string): Promise<{ url: string; html: string }> {
   return post<{ url: string; html: string }>('/fetch-recipe', { url });
+}
+
+/**
+ * Let Claude read list lines the app's own reader was unsure about.
+ * Returns items in the same shape as the reader, keyed by input line.
+ */
+export async function readUnclearLines(
+  lines: { raw: string; location: Location }[],
+  today = new Date(),
+): Promise<{ index: number; item: NoteItem }[]> {
+  const r = await post<{ items: AiParsedItem[] }>('/parse-items', {
+    lines: lines.map((l) => l.raw),
+    today: toISODate(today),
+    groups: (Object.keys(GROUPS) as GroupId[]).map((id) => `${id}: ${GROUPS[id].label}`),
+  });
+  const out: { index: number; item: NoteItem }[] = [];
+  for (const a of r.items) {
+    const src = lines[a.line];
+    if (!src || !a.name.trim()) continue;
+    const group: GroupId = a.group in GROUPS ? (a.group as GroupId) : classify(a.name);
+    const opened = a.opened === 'opened' ? true : a.opened === 'sealed' ? false : undefined;
+    const printedDate = /^\d{4}-\d{2}-\d{2}$/.test(a.date) ? a.date : undefined;
+    const kind: DateKind = printedDate && a.dateKind !== 'none' ? a.dateKind : printedDate ? 'best-by' : 'estimated';
+    const { expiresAt, estimated } = computeExpiry({ group, location: src.location, opened, printedDate, kind, today });
+    out.push({
+      index: a.line,
+      item: {
+        raw: src.raw,
+        name: normalizeName(a.name) || a.name.toLowerCase(),
+        brand: a.brand || undefined,
+        count: Math.max(1, Math.round(a.count) || 1),
+        qtyLevel: 'full',
+        size: a.size || undefined,
+        opened,
+        location: src.location,
+        group,
+        printedDate,
+        dateKind: kind,
+        expiresAt,
+        expiryEstimated: estimated,
+        notes: a.notes || undefined,
+        useSoon: a.useSoon || undefined,
+        issues: [],
+      },
+    });
+  }
+  return out;
+}
+
+interface AiParsedItem {
+  line: number;
+  name: string;
+  count: number;
+  size: string;
+  brand: string;
+  opened: 'opened' | 'sealed' | 'unknown';
+  date: string;
+  dateKind: 'best-by' | 'use-by' | 'sell-by' | 'packed' | 'none';
+  group: string;
+  notes: string;
+  useSoon: boolean;
 }

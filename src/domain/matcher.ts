@@ -26,7 +26,8 @@ export function expiringItems(
   return inventory
     .filter((i) => {
       const d = daysUntil(i.expiresAt, today);
-      return d >= 0 && d <= warnDays;
+      // "Use soon" (e.g. freezer burn) counts as expiring whatever the date says.
+      return (d >= 0 && d <= warnDays) || (!!i.useSoon && d >= 0);
     })
     .sort((a, b) => a.expiresAt.localeCompare(b.expiresAt));
 }
@@ -63,7 +64,7 @@ export function suggest(
         continue;
       }
       have.push(name);
-      const d = daysUntil(item.expiresAt, today);
+      const d = item.useSoon ? Math.min(daysUntil(item.expiresAt, today), 1) : daysUntil(item.expiresAt, today);
       if (d <= warn) {
         usesExpiring.push(item.name);
         // Expires today = biggest boost.

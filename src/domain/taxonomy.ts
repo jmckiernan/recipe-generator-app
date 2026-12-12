@@ -1,0 +1,249 @@
+// Food sections and sub-groups, used to organize My food and to estimate shelf life.
+//
+// Each sub-group knows how long food typically keeps in the fridge, freezer and
+// pantry when sealed, and (optionally) how long it keeps once opened.
+// Days of 0 mean "not normally kept there" (we fall back to the fridge number).
+
+import type { Category, Location } from './types';
+import { coreName } from './normalize';
+
+export type SectionId =
+  | 'meat'
+  | 'dairy'
+  | 'vegetables'
+  | 'fruit'
+  | 'bakery'
+  | 'pantry'
+  | 'nuts'
+  | 'spices'
+  | 'condiments'
+  | 'spreads'
+  | 'snacks'
+  | 'frozen'
+  | 'desserts'
+  | 'drinks'
+  | 'kids'
+  | 'leftovers'
+  | 'other';
+
+export interface Section {
+  id: SectionId;
+  label: string;
+  icon: string;
+}
+
+/** Display order on My food. */
+export const SECTIONS: Section[] = [
+  { id: 'meat', label: 'Meat & seafood', icon: '🥩' },
+  { id: 'dairy', label: 'Dairy & eggs', icon: '🧀' },
+  { id: 'vegetables', label: 'Vegetables', icon: '🥦' },
+  { id: 'fruit', label: 'Fruit', icon: '🍎' },
+  { id: 'bakery', label: 'Bread & bakery', icon: '🍞' },
+  { id: 'leftovers', label: 'Leftovers', icon: '🍱' },
+  { id: 'frozen', label: 'Frozen meals & sides', icon: '🥟' },
+  { id: 'spreads', label: 'Spreads & dips', icon: '🥣' },
+  { id: 'condiments', label: 'Condiments & sauces', icon: '🫙' },
+  { id: 'pantry', label: 'Pantry', icon: '🥫' },
+  { id: 'nuts', label: 'Nuts, seeds & dried fruit', icon: '🥜' },
+  { id: 'spices', label: 'Spices & seasonings', icon: '🧂' },
+  { id: 'snacks', label: 'Snacks', icon: '🍟' },
+  { id: 'desserts', label: 'Desserts & sweets', icon: '🍨' },
+  { id: 'drinks', label: 'Drinks', icon: '🥤' },
+  { id: 'kids', label: 'Kids & baby', icon: '👶' },
+  { id: 'other', label: 'Other', icon: '📦' },
+];
+
+export type GroupId =
+  | 'poultry' | 'beef_pork' | 'sausages' | 'seafood' | 'deli'
+  | 'milk_cream' | 'yogurt' | 'cheese' | 'butter' | 'eggs'
+  | 'leafy' | 'veg' | 'alliums' | 'herbs'
+  | 'berries' | 'citrus' | 'fruit'
+  | 'bread' | 'tortillas' | 'pastries'
+  | 'grains' | 'canned' | 'baking' | 'breakfast'
+  | 'nuts'
+  | 'spices' | 'blends' | 'extracts'
+  | 'condiments' | 'hot_sauce' | 'sauces' | 'oils' | 'sweeteners'
+  | 'nut_butters' | 'dips' | 'jams'
+  | 'chips' | 'popcorn' | 'bars'
+  | 'dumplings' | 'frozen_meals' | 'frozen_sides'
+  | 'ice_cream' | 'chocolate'
+  | 'juice' | 'drinks'
+  | 'kids'
+  | 'leftovers'
+  | 'other';
+
+export interface Group {
+  id: GroupId;
+  section: SectionId;
+  label: string;
+  /** Older shelf-life category, still used by a few rules (freezing tips, leftovers). */
+  category: Category;
+  /** Typical days when sealed: fridge, freezer, pantry. */
+  days: [number, number, number];
+  /** Typical days once opened (in its usual place). Undefined: opening doesn't matter much. */
+  openedDays?: number;
+  /** Where it usually lives. */
+  home: Location;
+  /** Usually counts as already open (fresh produce, deli counter, leftovers). */
+  openByNature?: boolean;
+}
+
+const G = (
+  id: GroupId,
+  section: SectionId,
+  label: string,
+  category: Category,
+  days: [number, number, number],
+  home: Location,
+  extra: { openedDays?: number; openByNature?: boolean } = {},
+): Group => ({ id, section, label, category, days, home, ...extra });
+
+export const GROUPS: Record<GroupId, Group> = {
+  poultry: G('poultry', 'meat', 'Poultry', 'poultry', [2, 270, 0], 'fridge', { openedDays: 2 }),
+  beef_pork: G('beef_pork', 'meat', 'Beef, pork & burgers', 'meat', [3, 120, 0], 'fridge', { openedDays: 3 }),
+  sausages: G('sausages', 'meat', 'Sausages', 'meat', [14, 60, 0], 'fridge', { openedDays: 7 }),
+  seafood: G('seafood', 'meat', 'Seafood', 'seafood', [2, 180, 0], 'fridge', { openedDays: 2 }),
+  deli: G('deli', 'meat', 'Deli meats', 'deli', [14, 60, 0], 'fridge', { openedDays: 5 }),
+
+  milk_cream: G('milk_cream', 'dairy', 'Milk & cream', 'dairy', [10, 90, 0], 'fridge', { openedDays: 10 }),
+  yogurt: G('yogurt', 'dairy', 'Yogurt', 'dairy', [21, 60, 0], 'fridge', { openedDays: 7 }),
+  cheese: G('cheese', 'dairy', 'Cheese', 'cheese', [45, 180, 0], 'fridge', { openedDays: 21 }),
+  butter: G('butter', 'dairy', 'Butter', 'dairy', [90, 270, 0], 'fridge'),
+  eggs: G('eggs', 'dairy', 'Eggs', 'eggs', [28, 0, 0], 'fridge'),
+
+  leafy: G('leafy', 'vegetables', 'Leafy greens', 'leafy', [5, 0, 0], 'fridge', { openByNature: true }),
+  veg: G('veg', 'vegetables', 'Vegetables', 'produce', [7, 240, 4], 'fridge', { openByNature: true }),
+  alliums: G('alliums', 'vegetables', 'Onions, garlic & roots', 'hardy_produce', [21, 240, 30], 'pantry', { openByNature: true }),
+  herbs: G('herbs', 'vegetables', 'Fresh herbs', 'herbs', [7, 120, 0], 'fridge', { openByNature: true }),
+
+  berries: G('berries', 'fruit', 'Berries', 'fruit', [4, 240, 0], 'fridge', { openByNature: true }),
+  citrus: G('citrus', 'fruit', 'Citrus', 'fruit', [21, 120, 10], 'fridge', { openByNature: true }),
+  fruit: G('fruit', 'fruit', 'Fruit', 'fruit', [10, 240, 5], 'fridge', { openByNature: true }),
+
+  bread: G('bread', 'bakery', 'Bread, rolls & buns', 'bread', [10, 90, 5], 'pantry', { openedDays: 7 }),
+  tortillas: G('tortillas', 'bakery', 'Tortillas, wraps & naan', 'bread', [21, 180, 7], 'fridge'),
+  pastries: G('pastries', 'bakery', 'Pastries', 'bread', [5, 60, 2], 'pantry'),
+
+  grains: G('grains', 'pantry', 'Rice, pasta & grains', 'grain', [180, 365, 540], 'pantry'),
+  canned: G('canned', 'pantry', 'Beans & canned goods', 'grain', [4, 60, 730], 'pantry', { openedDays: 4 }),
+  baking: G('baking', 'pantry', 'Baking', 'grain', [180, 365, 365], 'pantry'),
+  breakfast: G('breakfast', 'pantry', 'Breakfast & cereal', 'grain', [180, 365, 365], 'pantry'),
+
+  nuts: G('nuts', 'nuts', 'Nuts, seeds & dried fruit', 'grain', [180, 365, 180], 'pantry'),
+
+  spices: G('spices', 'spices', 'Spices & herbs', 'condiment', [730, 730, 730], 'pantry'),
+  blends: G('blends', 'spices', 'Seasoning blends', 'condiment', [730, 730, 730], 'pantry'),
+  extracts: G('extracts', 'spices', 'Extracts', 'condiment', [1095, 1095, 1095], 'pantry'),
+
+  condiments: G('condiments', 'condiments', 'Everyday condiments', 'condiment', [180, 365, 365], 'fridge', { openedDays: 90 }),
+  hot_sauce: G('hot_sauce', 'condiments', 'Hot sauces', 'condiment', [365, 365, 365], 'fridge', { openedDays: 180 }),
+  sauces: G('sauces', 'condiments', 'Cooking & pasta sauces', 'condiment', [30, 120, 365], 'pantry', { openedDays: 7 }),
+  oils: G('oils', 'condiments', 'Oils & vinegars', 'condiment', [365, 365, 365], 'pantry', { openedDays: 365 }),
+  sweeteners: G('sweeteners', 'condiments', 'Sweeteners & syrups', 'condiment', [365, 365, 730], 'pantry'),
+
+  nut_butters: G('nut_butters', 'spreads', 'Nut butters', 'condiment', [180, 180, 180], 'pantry', { openedDays: 90 }),
+  dips: G('dips', 'spreads', 'Dips & salsas', 'condiment', [10, 60, 0], 'fridge', { openedDays: 7 }),
+  jams: G('jams', 'spreads', 'Jams & spreads', 'condiment', [180, 365, 365], 'pantry', { openedDays: 30 }),
+
+  chips: G('chips', 'snacks', 'Chips & crackers', 'grain', [60, 120, 90], 'pantry', { openedDays: 21 }),
+  popcorn: G('popcorn', 'snacks', 'Popcorn', 'grain', [365, 365, 365], 'pantry'),
+  bars: G('bars', 'snacks', 'Bars & trail mix', 'grain', [180, 180, 180], 'pantry'),
+
+  dumplings: G('dumplings', 'frozen', 'Dumplings & appetizers', 'other', [3, 180, 0], 'freezer'),
+  frozen_meals: G('frozen_meals', 'frozen', 'Meals & pizza', 'other', [3, 180, 0], 'freezer'),
+  frozen_sides: G('frozen_sides', 'frozen', 'Fries & sides', 'other', [3, 240, 0], 'freezer'),
+
+  ice_cream: G('ice_cream', 'desserts', 'Ice cream & frozen treats', 'other', [0, 120, 0], 'freezer'),
+  chocolate: G('chocolate', 'desserts', 'Chocolate & sweets', 'other', [365, 365, 365], 'pantry'),
+
+  juice: G('juice', 'drinks', 'Juice', 'other', [14, 240, 0], 'fridge', { openedDays: 7 }),
+  drinks: G('drinks', 'drinks', 'Drinks', 'other', [270, 0, 365], 'pantry', { openedDays: 5 }),
+
+  kids: G('kids', 'kids', 'Kids & baby', 'other', [30, 90, 180], 'pantry'),
+  leftovers: G('leftovers', 'leftovers', 'Leftovers', 'leftovers', [4, 90, 0], 'fridge', { openByNature: true }),
+  other: G('other', 'other', 'Other', 'other', [7, 90, 180], 'fridge'),
+};
+
+/**
+ * Keyword rules, most specific first. The first rule whose pattern matches the
+ * (lowercased) name wins. Order matters: "ice cream sandwich" is ice cream, not
+ * a sandwich; "peanut butter" is a nut butter, not butter.
+ */
+const RULES: [RegExp, GroupId][] = [
+  [/\b(leftover|meal prep)\b/, 'leftovers'],
+  [/\b(pedialyte|baby food|baby .*pouch|pouches|toddler|formula|teether)\b/, 'kids'],
+  [/\b(ice cream|gelato|sorbet|popsicle|ice pop|freezer pop|frozen yogurt)\b/, 'ice_cream'],
+  [/\b(oatmeal|oats|cereal|granola|muesli|grits)\b/, 'breakfast'],
+  [/\bextract\b/, 'extracts'],
+  [/\b(cocoa powder|cacao powder)\b/, 'baking'],
+  [/\b(seasoning|spice blend|rub|salute|everything but the bagel|pumpkin pie spice|curry powder|taco seasoning|italian seasoning|onion salt|garlic salt|seasoned salt)\b/, 'blends'],
+  [/\b(paprika|cumin|turmeric|oregano|cinnamon|nutmeg|ground cloves|whole cloves|ginger powder|ground ginger|chili powder|garlic powder|onion powder|parsley flakes|basil leaves|dried basil|dried thyme|bay leaf|bay leaves|cayenne|red pepper flake|peppercorn|black pepper|allspice|cardamom|coriander|dill weed|rosemary dried|sage|thyme|spice|spices)\b/, 'spices'],
+  [/\b(peanut butter|almond butter|sunbutter|sun butter|cashew butter|nut butter|nutella)\b/, 'nut_butters'],
+  [/\b(dip|hummus|salsa|pico de gallo|guacamole|tzatziki|queso)\b/, 'dips'],
+  [/\b(jam|jelly|preserves|marmalade|fruit spread|fruits spread|guava paste|spread)\b/, 'jams'],
+  [/\b(hot sauce|sriracha|buffalo sauce|chili sauce|chili oil|chili crisp|tabasco|gochujang|harissa|sambal)\b/, 'hot_sauce'],
+  [/\b(marinara|pasta sauce|pesto|curry sauce|alfredo|tomato sauce|pizza sauce|enchilada sauce|taco sauce|bbq sauce|barbecue sauce|simmer sauce|stir fry sauce|teriyaki)\b/, 'sauces'],
+  [/\b(olive oil|sesame oil|avocado oil|vegetable oil|canola oil|coconut oil|cooking spray|vinegar)\b(?!.*\bmayo)/, 'oils'],
+  [/\b(honey|maple syrup|syrup|agave|molasses|sweetener|stevia|monk fruit|sugar)\b/, 'sweeteners'],
+  [/\b(ketchup|mustard|mayo|mayonnaise|relish|pickle|pickles|pickled|aminos?|soy sauce|tamari|fish sauce|worcestershire|lemon juice|lime juice|capers|calabrian|olives in|fried shallots|glaze|dressing|horseradish|chutney)\b/, 'condiments'],
+  [/\b(dumplings?|potstickers?|gyoza|spring rolls?|egg rolls?|flautas|taquitos?|green onion pancakes?|scallion pancakes?|bao)\b/, 'dumplings'],
+  [/\b(pizza|quiche|mac and cheese|mac & cheese|bowl|burrito|lasagna|pot pie|entree|tv dinner|frozen meal)\b/, 'frozen_meals'],
+  [/\b(fries|tater tots|hash browns|onion rings)\b/, 'frozen_sides'],
+  [/\b(can|cans|canned|coconut milk|garbanzo|chickpea|pinto|black bean|kidney bean|refried|san marzano|tomato paste|diced tomatoes|crushed tomatoes|pumpkin puree|organic pumpkin|olives|tuna|applesauce|broth|stock)\b/, 'canned'],
+  [/\b(flour|cornstarch|baking soda|baking powder|yeast|brownie mix|cake mix|beignet mix|pancake mix|chocolate chips|cocoa|breadcrumbs|bread crumbs|panko|vanilla bean|sprinkles)\b/, 'baking'],
+  [/\b(rice|pasta|spaghetti|penne|noodles|ramen|quinoa|couscous|barley|lentils|farro|ravioli|tortellini|gnocchi|orzo|macaroni)\b/, 'grains'],
+  [/\b(pine nut|walnut|pecan|almond|cashew|pistachio|peanut|hazelnut|macadamia|chia|flax|hemp seed|sunflower seed|pumpkin seed|raisin|dried fruit|dates|prune|dried cranberr)/, 'nuts'],
+  [/\b(trail mix|trek mix|granola bar|protein bar|bar|bars)\b/, 'bars'],
+  [/\b(popcorn|kernels)\b/, 'popcorn'],
+  [/\b(chips|crisps|crackers|goldfish|pretzels|puffs|rice cakes)\b/, 'chips'],
+  [/\b(chocolate|candy|cookies|brownies|gummies)\b/, 'chocolate'],
+  [/\b(juice|smoothie|kombucha)\b/, 'juice'],
+  [/\b(cider|soda|sparkling|seltzer|coffee|tea|wine|beer|water|lemonade|electrolyte|sports drink)\b/, 'drinks'],
+  [/\b(turkey breast|deli|salami|pepperoni|prosciutto|bologna|roast beef|ham|pastrami|lunch meat|cold cuts)\b/, 'deli'],
+  [/\b(sausage|sausages|bratwurst|hot dog|hot dogs|kielbasa|chorizo|andouille)\b/, 'sausages'],
+  [/\b(shrimp|prawn|salmon|tuna steak|cod|tilapia|halibut|scallop|crab|lobster|fish|mussel|clam|calamari)\b/, 'seafood'],
+  [/\b(chicken|turkey|duck|drumstick|drumsticks|wings)\b/, 'poultry'],
+  [/\b(beef|steak|pork|lamb|veal|ground beef|burger|burgers|bacon|meatball|ribs|brisket)\b/, 'beef_pork'],
+  [/\b(cheese|cheddar|mozzarella|parmesan|feta|brie|gouda|swiss|provolone|ricotta|babybel|baby bell|queso fresco|cotija|halloumi)\b/, 'cheese'],
+  [/\b(yogurt|skyr|kefir)\b/, 'yogurt'],
+  [/\bbutter\b/, 'butter'],
+  [/\b(egg|eggs)\b/, 'eggs'],
+  [/\b(milk|cream|half and half|half & half|creamer|whipped cream|sour cream|buttermilk)\b/, 'milk_cream'],
+  [/\b(naan|tortilla|tortillas|wrap|wraps|pita|flatbread|lavash)\b/, 'tortillas'],
+  [/\b(croissant|croissants|danish|muffin top|pastry|pastries|donut|doughnut|scone)\b/, 'pastries'],
+  [/\b(bread|rolls|roll|bun|buns|bagel|bagels|english muffin|english muffins|baguette|loaf|sourdough|brioche)\b/, 'bread'],
+  [/\b(strawberr|blueberr|raspberr|blackberr|cranberr|mixed berries|berries|berry|cherries|cherry)/, 'berries'],
+  [/\b(orange|lemon|lime|mandarin|clementine|grapefruit|tangerine|cutie|cuties)/, 'citrus'],
+  [/\b(apple|banana|kiwi|grape|pear|peach|plum|mango|pineapple|melon|watermelon|cantaloupe|avocado|guava|papaya|pomegranate|nectarine|apricot|fig|passion fruit)/, 'fruit'],
+  [/\b(basil|cilantro|parsley|mint|dill|chive|chives|scallion|green onion|thyme|rosemary)\b/, 'herbs'],
+  [/\b(lettuce|spinach|arugula|kale|romaine|chard|greens|cabbage|spring mix|salad mix|bok choy)\b/, 'leafy'],
+  [/\b(onion|onions|shallot|shallots|garlic|potato|potatoes|sweet potato|carrot|carrots|ginger|beet|beets|squash|celery root|turnip|radish|leek)\b/, 'alliums'],
+  [/\b(pepper|peppers|tomato|tomatoes|zucchini|cucumber|broccoli|cauliflower|mushroom|corn|green bean|green beans|asparagus|eggplant|peas|edamame|brussels|celery|okra|artichoke|mixed vegetables|vegetables|veggies)\b/, 'veg'],
+];
+
+/** Pick a sub-group for a food name. */
+export function classify(name: string): GroupId {
+  // "Chicken sausage with carrots, celery and spices" is a sausage: what follows
+  // "with" describes the food, so classify on the part before it first.
+  const head = name.toLowerCase().split(/\s+with\s+/)[0];
+  if (head !== name.toLowerCase()) {
+    const g = classify(head);
+    if (g !== 'other') return g;
+  }
+  const n = name.toLowerCase();
+  for (const [re, g] of RULES) if (re.test(n)) return g;
+  // Try again on the core name (singular, descriptors stripped).
+  const c = coreName(name);
+  if (c !== n) for (const [re, g] of RULES) if (re.test(c)) return g;
+  return 'other';
+}
+
+export function groupOf(id: string | undefined, name: string): Group {
+  return (id && GROUPS[id as GroupId]) || GROUPS[classify(name)];
+}
+
+/** Typical days for a sub-group in a place (falls back to the fridge number). */
+export function groupDays(g: Group, loc: Location): number {
+  const d = g.days[loc === 'fridge' ? 0 : loc === 'freezer' ? 1 : 2];
+  return d > 0 ? d : g.days[0] || 7;
+}

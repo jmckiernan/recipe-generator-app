@@ -17,6 +17,8 @@ import { DEFAULT_STAPLES } from '../data/recipes';
 import { coreName, ingredientMatches } from '../domain/normalize';
 import type { Macros } from '../domain/nutrition';
 import { UUID_SQL } from './schema';
+import { classify, GROUPS, type GroupId } from '../domain/taxonomy';
+import { computeExpiry, type DateKind } from '../domain/noteParser';
 
 /** Local change time. Shared rows changed locally are flagged dirty until uploaded. */
 const now = () => new Date().toISOString();
@@ -31,6 +33,13 @@ interface ItemRow {
   purchased_at: string;
   expires_at: string;
   expiry_estimated: number;
+  grp: string | null;
+  brand: string | null;
+  size: string | null;
+  opened: number | null;
+  date_kind: string | null;
+  notes: string | null;
+  use_soon: number;
 }
 
 const toItem = (r: ItemRow): InventoryItem => ({
@@ -43,6 +52,13 @@ const toItem = (r: ItemRow): InventoryItem => ({
   purchasedAt: r.purchased_at,
   expiresAt: r.expires_at,
   expiryEstimated: r.expiry_estimated === 1,
+  group: r.grp && r.grp in GROUPS ? r.grp : classify(r.name),
+  brand: r.brand ?? undefined,
+  size: r.size ?? undefined,
+  opened: r.opened === null || r.opened === undefined ? undefined : r.opened === 1,
+  dateKind: (r.date_kind as InventoryItem['dateKind']) ?? (r.expiry_estimated === 1 ? 'estimated' : undefined),
+  notes: r.notes ?? undefined,
+  useSoon: r.use_soon === 1,
 });
 
 // ---------- Inventory ----------
@@ -61,16 +77,41 @@ export interface NewItem {
   purchasedAt?: string;
   /** Printed date if the user entered one; otherwise we estimate. */
   expiresAt?: string;
+  /** Set when expiresAt was already worked out (e.g. by the list reader). */
+  expiryEstimated?: boolean;
+  group?: GroupId;
+  brand?: string;
+  size?: string;
+  opened?: boolean;
+  /** What a printed expiresAt means. */
+  dateKind?: DateKind;
+  notes?: string;
+  useSoon?: boolean;
 }
 
 export async function addItem(db: SQLiteDatabase, n: NewItem): Promise<void> {
-  const category = n.category ?? categorize(n.name);
-  const location = n.location ?? defaultLocation(category);
+  const group = n.group ?? classify(n.name);
+  const g = GROUPS[group];
+  const category = n.category ?? (group !== 'other' ? g.category : categorize(n.name));
+  const location = n.location ?? (group !== 'other' ? g.home : defaultLocation(category));
   const purchasedAt = n.purchasedAt ?? toISODate(new Date());
-  const expiresAt = n.expiresAt ?? estimateExpiry(category, location, purchasedAt);
+  let expiresAt = n.expiresAt;
+  let estimated = n.expiryEstimated ?? !n.expiresAt;
+  let dateKind: DateKind | undefined = n.dateKind;
+  if (!expiresAt) {
+    if (group !== 'other') {
+      const r = computeExpiry({ group, location, opened: n.opened, kind: 'estimated', today: new Date(purchasedAt + 'T12:00:00') });
+      expiresAt = r.expiresAt;
+    } else {
+      expiresAt = estimateExpiry(category, location, purchasedAt);
+    }
+    estimated = true;
+    dateKind = 'estimated';
+  }
   await db.runAsync(
-    `INSERT INTO items (uid, name, category, location, count, qty_level, purchased_at, expires_at, expiry_estimated, updated_at, dirty)
-     VALUES (${UUID_SQL}, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`,
+    `INSERT INTO items (uid, name, category, location, count, qty_level, purchased_at, expires_at, expiry_estimated,
+       grp, brand, size, opened, date_kind, notes, use_soon, updated_at, dirty)
+     VALUES (${UUID_SQL}, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`,
     n.name,
     category,
     location,
@@ -78,7 +119,14 @@ export async function addItem(db: SQLiteDatabase, n: NewItem): Promise<void> {
     n.qtyLevel ?? 'full',
     purchasedAt,
     expiresAt,
-    n.expiresAt ? 0 : 1,
+    estimated ? 1 : 0,
+    group,
+    n.brand ?? null,
+    n.size ?? null,
+    n.opened === undefined ? null : n.opened ? 1 : 0,
+    dateKind ?? null,
+    n.notes ?? null,
+    n.useSoon ? 1 : 0,
     now(),
   );
 }
@@ -86,7 +134,10 @@ export async function addItem(db: SQLiteDatabase, n: NewItem): Promise<void> {
 export async function updateItem(
   db: SQLiteDatabase,
   id: number,
-  patch: Partial<Pick<InventoryItem, 'count' | 'qtyLevel' | 'location' | 'expiresAt' | 'name'>>,
+  patch: Partial<Pick<InventoryItem, 'count' | 'qtyLevel' | 'location' | 'expiresAt' | 'name' | 'group' | 'notes' | 'useSoon'>> & {
+    opened?: boolean | null;
+    dateKind?: DateKind;
+  },
 ): Promise<void> {
   const cols: string[] = [];
   const vals: (string | number)[] = [];
@@ -99,9 +150,16 @@ export async function updateItem(
   set('qty_level', patch.qtyLevel);
   set('location', patch.location);
   set('name', patch.name);
+  set('grp', patch.group);
+  set('notes', patch.notes);
+  if (patch.useSoon !== undefined) set('use_soon', patch.useSoon ? 1 : 0);
+  if (patch.opened !== undefined) {
+    cols.push('opened = ?');
+    vals.push(patch.opened === null ? (null as unknown as number) : patch.opened ? 1 : 0);
+  }
   if (patch.expiresAt !== undefined) {
-    cols.push('expires_at = ?', 'expiry_estimated = 0');
-    vals.push(patch.expiresAt);
+    cols.push('expires_at = ?', 'expiry_estimated = 0', 'date_kind = ?');
+    vals.push(patch.expiresAt, patch.dateKind ?? 'best-by');
   }
   if (!cols.length) return;
   await db.runAsync(`UPDATE items SET ${cols.join(', ')}, updated_at = ?, dirty = 1 WHERE id = ?`, ...vals, now(), id);
