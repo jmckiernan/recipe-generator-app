@@ -108,6 +108,20 @@ export const MIGRATIONS: string[] = [
   UPDATE waste_log SET uid = ${UUID_SQL} WHERE uid IS NULL;
   CREATE UNIQUE INDEX IF NOT EXISTS waste_log_uid ON waste_log (uid);
   `,
+  // v7: "Cook later" bookmarks. Personal, like ratings: kept on this device.
+  `
+  CREATE TABLE IF NOT EXISTS bookmarks (
+    recipe_id TEXT PRIMARY KEY NOT NULL,
+    added_at TEXT NOT NULL
+  );
+  `,
+  // v8: bookmarks can be shared with the household (if you choose to), so they
+  // get a change time, a "needs upload" flag, and soft deletes like other shared rows.
+  `
+  ALTER TABLE bookmarks ADD COLUMN updated_at TEXT NOT NULL DEFAULT '';
+  ALTER TABLE bookmarks ADD COLUMN dirty INTEGER NOT NULL DEFAULT 1;
+  ALTER TABLE bookmarks ADD COLUMN deleted INTEGER NOT NULL DEFAULT 0;
+  `,
 ];
 
 export const DB_NAME = 'fridgechef.db';

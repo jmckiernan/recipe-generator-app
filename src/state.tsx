@@ -25,6 +25,8 @@ interface AppData {
   household: HouseholdSync;
   ratings: Rating[];
   savedRecipes: Recipe[];
+  /** "Cook later" bookmarks: recipe ids, newest first. */
+  bookmarks: string[];
   /** Built-in + saved AI recipes. */
   allRecipes: Recipe[];
   recentCooks: string[];
@@ -50,6 +52,7 @@ interface Loaded {
   profile: Profile;
   ratings: Rating[];
   savedRecipes: Recipe[];
+  bookmarks: string[];
   recentCooks: string[];
   stats: { used: number; tossed: number };
   shopping: ShoppingItem[];
@@ -58,18 +61,19 @@ interface Loaded {
 }
 
 async function loadAll(db: SQLiteDatabase): Promise<Loaded> {
-  const [items, profile, ratings, savedRecipes, recentCooks, stats, shopping, usedCounts, today] = await Promise.all([
+  const [items, profile, ratings, savedRecipes, bookmarks, recentCooks, stats, shopping, usedCounts, today] = await Promise.all([
     repo.listItems(db),
     repo.getProfile(db),
     repo.listRatings(db),
     repo.listSavedRecipes(db),
+    repo.listBookmarks(db),
     repo.recentCooks(db),
     repo.wasteStats(db),
     repo.listShopping(db),
     repo.usedCounts(db),
     repo.todayTotals(db),
   ]);
-  return { items, profile, ratings, savedRecipes, recentCooks, stats, shopping, usedCounts, today };
+  return { items, profile, ratings, savedRecipes, bookmarks, recentCooks, stats, shopping, usedCounts, today };
 }
 
 export function AppDataProvider({ children }: { children: React.ReactNode }) {
@@ -106,6 +110,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
       profile: repo.DEFAULT_PROFILE,
       ratings: [],
       savedRecipes: [],
+      bookmarks: [],
       recentCooks: [],
       stats: { used: 0, tossed: 0 },
       shopping: [],

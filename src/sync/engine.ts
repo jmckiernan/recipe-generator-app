@@ -10,8 +10,8 @@
 // This file has no Supabase or SQLite imports: both sides are interfaces, so it
 // can be tested with a fake server and Node's SQLite.
 
-export type Table = 'items' | 'shopping' | 'recipes' | 'waste_log';
-export const TABLES: Table[] = ['items', 'shopping', 'recipes', 'waste_log'];
+export type Table = 'items' | 'shopping' | 'recipes' | 'waste_log' | 'bookmarks';
+export const TABLES: Table[] = ['items', 'shopping', 'recipes', 'waste_log', 'bookmarks'];
 
 /**
  * The household database doesn't have this table yet (its SQL update hasn't
@@ -72,21 +72,37 @@ function backOff(cursor: string): string {
 export interface SyncResult {
   pushed: number;
   changed: number;
+  /** Tables the household database doesn't have yet (its SQL update hasn't been run). */
+  missing: Table[];
 }
 
-export async function syncOnce(local: LocalStore, remote: RemoteStore, householdId: string): Promise<SyncResult> {
+/**
+ * Sync the tables you share (default: all). Tables you don't share are neither
+ * sent nor received; their local changes wait, still marked, on this phone.
+ */
+export async function syncOnce(
+  local: LocalStore,
+  remote: RemoteStore,
+  householdId: string,
+  tables: Table[] = TABLES,
+): Promise<SyncResult> {
   let pushed = 0;
   let changed = 0;
+  const missing: Table[] = [];
   for (const table of TABLES) {
+    if (!tables.includes(table)) continue;
     try {
       ({ pushed, changed } = await syncTable(local, remote, householdId, table, pushed, changed));
     } catch (e) {
-      if (e instanceof MissingTableError) continue;
+      if (e instanceof MissingTableError) {
+        missing.push(table);
+        continue;
+      }
       throw e;
     }
   }
   await local.purgeDeleted();
-  return { pushed, changed };
+  return { pushed, changed, missing };
 }
 
 async function syncTable(
@@ -96,7 +112,7 @@ async function syncTable(
   table: Table,
   pushed: number,
   changed: number,
-): Promise<SyncResult> {
+): Promise<Omit<SyncResult, 'missing'>> {
   {
     // 1. Push
     const pending = await local.pending(table, householdId);

@@ -84,9 +84,16 @@ and Claude for fresh recipe ideas.
 
 ## Shared household (new)
 
-Everyone in a household shares **My Food, the shopping list, and saved recipes**. Changes
-show up on the other phones within seconds. Likes, ratings, and nutrition stay personal.
+A household can share **My Food, the shopping list, saved recipes, food history, and the
+Cook later list**. Changes show up on the other phones within seconds. Likes, ratings,
+nutrition, and the week plan stay personal.
 
+- **You choose what you share** (Taste & settings, or Household → "Share with your
+  household"). Each category is on or off for you. Shared things go both ways: yours go to
+  the household and you see what others share. Something you don't share stays on this
+  device, and you don't get the household's. Turning one on later adds what's on your
+  device to the household. Food, the list, recipes, and history are on by default; the
+  Cook later list is off until you turn it on.
 - **Sign in** with a 6-digit code emailed to you (Taste → Household). No password needed.
 - **Create** a household, or **join** one with a 6-character invite code like `K7Q-2MX`.
   Food already on your phone is added to the household.
@@ -100,7 +107,10 @@ show up on the other phones within seconds. Likes, ratings, and nutrition stay p
 ### Set up Supabase (one time)
 
 1. In your Supabase dashboard, open **SQL Editor**, paste the whole of
-   `supabase/migrations/0001_household.sql`, and click **Run**. It's safe to run again.
+   `supabase/migrations/0001_household.sql`, and click **Run**. Then do the same, in order,
+   for `0002_item_details.sql`, `0003_food_history.sql`, and `0004_bookmarks.sql` (the shared
+   Cook later list). Each is safe to run again. Until a file is run, the app keeps that kind
+   of data on the phone and shares it once the table exists.
 2. Go to **Authentication → Emails → Templates**. In both **Magic Link** and
    **Confirm signup**, add the code to the message, for example
    `Your FridgeChef code is {{ .Token }}`. Without this, Supabase emails a link instead
@@ -127,6 +137,11 @@ household's phones.
   first. Swap any night, take a night off, and add the week's shopping to your list.
 - **My recipes** (Taste tab): favorites (4–5 stars), recipes saved from websites or AI
   ideas, and everything you've rated. These shape what gets suggested.
+- **Cook later:** tap 🔖 **Cook later** on any recipe to bookmark it. My recipes lists your
+  bookmarks with what you'd still need to buy, ones you can make now first. Tonight shows
+  bookmarked recipes that are ready (or one item away), and tags them in suggestions.
+  Cooking a bookmarked recipe takes it off the list. Bookmarks are personal unless you
+  choose to share your Cook later list with your household.
 - AI features (ideas, receipts, site search) run as Netlify functions under `/api/*`
   (`netlify/functions/api.mts`, sharing `server/core.ts` with the local server). They
   only answer signed-in users. Importing a recipe by link goes through the server too,
@@ -207,7 +222,7 @@ The security rules have their own test. It runs against a local Postgres, with a
 for Supabase's auth:
 
 ```bash
-cd supabase/tests && createdb fc_test && psql -v ON_ERROR_STOP=1 -d fc_test -f auth_stub.sql -f ../migrations/0001_household.sql -f rls_test.sql
+cd supabase/tests && createdb fc_test && psql -v ON_ERROR_STOP=1 -d fc_test -f auth_stub.sql -f ../migrations/0001_household.sql -f ../migrations/0002_item_details.sql -f ../migrations/0003_food_history.sql -f ../migrations/0004_bookmarks.sql -f rls_test.sql
 ```
 
 ## Shipping to the App Store

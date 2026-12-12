@@ -12,6 +12,8 @@ import { Button, C, Card, Chip, H2, Input, Muted, Row } from '../../components/u
 import { Masonry, Page, useGridColumns } from '../../components/layout';
 import { FavoriteSitesEditor } from '../../components/FavoriteSitesEditor';
 import { RestaurantStatus } from '../../components/RestaurantStatus';
+import { ShareChoices } from '../../components/ShareChoices';
+import { sharingSummary } from '../../domain/sharing';
 
 type ListKey = 'likes' | 'dislikes' | 'allergies' | 'staples' | 'favoriteRestaurants' | 'favoriteSites';
 
@@ -110,14 +112,15 @@ export default function ProfileScreen() {
                     </Row>
                     <Muted>
                       {hh.household
-                        ? `${hh.household.name} · ${hh.members.length} member${hh.members.length === 1 ? '' : 's'}`
-                        : 'Share your fridge and shopping list with the people you live with'}
+                        ? `${hh.household.name} · ${hh.members.length} member${hh.members.length === 1 ? '' : 's'} · ${sharingSummary(p.share)}`
+                        : 'Share your fridge, shopping list, recipes, and more with the people you live with'}
                     </Muted>
                   </Card>
                 </Pressable>
               </Link>
             ),
           },
+          ...(hh.configured ? [{ key: 'share', weight: 8, node: <ShareChoices /> }] : []),
           {
             key: 'recipes',
             weight: 1.2,

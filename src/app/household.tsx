@@ -1,5 +1,6 @@
 // Household sharing: sign in with an emailed code, then create or join a household.
-// Everyone in a household shares My Food, the shopping list, and saved recipes.
+// Each person chooses what they share: food, the shopping list, saved recipes,
+// food history, and the cook-later list.
 
 import { useState } from 'react';
 import { ActivityIndicator, Alert, Platform, Share, Text, View } from 'react-native';
@@ -9,6 +10,7 @@ import { getProfile, saveProfile } from '../db/repo';
 import { isValidInviteCode } from '../domain/household';
 import { Button, C, Card, Chip, H2, Input, Muted, Row } from '../components/ui';
 import { Page } from '../components/layout';
+import { ShareChoices } from '../components/ShareChoices';
 
 function useAction() {
   const [busy, setBusy] = useState(false);
@@ -32,7 +34,10 @@ export default function HouseholdScreen() {
 
   return (
     <Page title="Household" maxWidth={820}>
-      <Muted>Share one fridge, shopping list, and recipe box with the people you live with. Changes show up on everyone&apos;s phone within seconds.</Muted>
+      <Muted>
+        Share your fridge, shopping list, recipes, and cook-later list with the people you live with. You choose what you share. Changes show up
+        on everyone&apos;s phone within seconds.
+      </Muted>
       {!hh.configured ? <NotConfigured /> : !hh.session ? <SignIn /> : !hh.household ? <CreateOrJoin /> : <InHousehold />}
     </Page>
   );
@@ -179,8 +184,9 @@ function CreateOrJoin() {
             })
           }
         />
-        <Muted>The food and list already on this phone will be added to the household.</Muted>
+        <Muted>Whatever you share (below) that&apos;s already on this phone will be added to the household.</Muted>
       </Card>
+      <ShareChoices />
       {error && <Text style={{ color: C.danger }}>{error}</Text>}
       <Chip label={`Sign out (${hh.email ?? ''})`} onPress={() => hh.signOut()} />
     </>
@@ -196,7 +202,7 @@ function InHousehold() {
   const leave = () => {
     const doIt = () => run(hh.leaveHousehold);
     if (Platform.OS === 'web') return doIt();
-    Alert.alert(`Leave ${h.name}?`, 'You keep a copy of the food and list on this phone, but stop seeing updates.', [
+    Alert.alert(`Leave ${h.name}?`, 'You keep a copy of everything shared on this phone, but stop seeing updates.', [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Leave', style: 'destructive', onPress: doIt },
     ]);
@@ -231,6 +237,8 @@ function InHousehold() {
         ))}
         <Muted>Allergies come from each person&apos;s Taste tab. Choose who you&apos;re cooking for on Tonight.</Muted>
       </Card>
+
+      <ShareChoices />
 
       <Card>
         <Row style={{ justifyContent: 'space-between' }}>

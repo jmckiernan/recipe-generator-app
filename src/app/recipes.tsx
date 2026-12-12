@@ -1,9 +1,13 @@
-// "My recipes": favorites (4–5 stars), recipes saved from the web or AI, and everything you've rated.
+// "My recipes": your cook-later bookmarks, favorites (4–5 stars), recipes saved
+// from the web or AI, and everything you've rated.
 // Your ratings and favorites are what the app uses to suggest similar food.
 
 import { Pressable, Text, View } from 'react-native';
 import { Link } from 'expo-router';
+import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData } from '../state';
+import { setBookmarked } from '../db/repo';
+import { cookLaterList, missingLabel, type CookLaterEntry } from '../domain/bookmarks';
 import { siteName } from '../domain/recipeImport';
 import type { Recipe } from '../domain/types';
 import { C, Card, H2, Muted, Row } from '../components/ui';
@@ -29,8 +33,30 @@ function RecipeRow({ r, stars }: { r: Recipe; stars?: number }) {
   );
 }
 
+function CookLaterRow({ e, onRemove }: { e: CookLaterEntry; onRemove: () => void }) {
+  const r = e.recipe;
+  const ready = !e.unsafe && e.missing.length === 0;
+  return (
+    <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
+      <Link href={{ pathname: '/recipe/[id]', params: { id: r.id } }} asChild>
+        <Pressable style={{ paddingVertical: 6, flexShrink: 1, flexGrow: 1 }}>
+          <Text style={{ fontSize: 16, color: C.text }}>{r.title}</Text>
+          <Text style={{ fontSize: 13, color: e.unsafe ? C.danger : ready ? C.primary : C.muted }}>
+            {r.minutes} min · {e.unsafe ? 'Has an allergen for who you’re cooking for' : missingLabel(e.missing)}
+          </Text>
+        </Pressable>
+      </Link>
+      <Pressable onPress={onRemove} accessibilityRole="button" accessibilityLabel={`Remove ${r.title} from cook later`} hitSlop={8}>
+        <Text style={{ color: C.muted, fontSize: 18, paddingHorizontal: 6 }}>✕</Text>
+      </Pressable>
+    </Row>
+  );
+}
+
 export default function MyRecipes() {
-  const { allRecipes, savedRecipes, ratings } = useAppData();
+  const db = useSQLiteContext();
+  const { allRecipes, savedRecipes, ratings, bookmarks, findRecipe, items, profile, planningProfile, refresh } = useAppData();
+  const cookLater = cookLaterList(bookmarks, findRecipe, items, profile.staples, planningProfile.allergies);
   const imp = useRecipeImport();
   const starsOf = new Map(ratings.map((r) => [r.recipeId, r.stars]));
   const byId = new Map(allRecipes.map((r) => [r.id, r]));
@@ -49,6 +75,24 @@ export default function MyRecipes() {
     <Page title="My recipes" maxWidth={900}>
       <Muted>Rate what you cook. Favorites and the recipes you save shape what FridgeChef suggests next.</Muted>
       <ImportByLink imp={imp} />
+
+      <Card>
+        <H2>🔖 Cook later</H2>
+        {cookLater.length === 0 ? (
+          <Muted>Tap “Cook later” on any recipe to keep it here. Ones you can make with what you have show first.</Muted>
+        ) : (
+          cookLater.map((e) => (
+            <CookLaterRow
+              key={e.recipe.id}
+              e={e}
+              onRemove={async () => {
+                await setBookmarked(db, e.recipe, false);
+                await refresh();
+              }}
+            />
+          ))
+        )}
+      </Card>
 
       <Card>
         <H2>Favorites</H2>

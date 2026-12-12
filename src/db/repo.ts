@@ -320,6 +320,42 @@ export async function listSavedRecipes(db: SQLiteDatabase): Promise<Recipe[]> {
   return rows.map((r) => JSON.parse(r.json) as Recipe);
 }
 
+// ---------- Cook later (bookmarks; shared with the household if you choose) ----------
+
+/** Bookmarked recipe ids, most recently added first. */
+export async function listBookmarks(db: SQLiteDatabase): Promise<string[]> {
+  const rows = await db.getAllAsync<{ recipe_id: string }>(
+    'SELECT recipe_id FROM bookmarks WHERE deleted = 0 ORDER BY added_at DESC',
+  );
+  return rows.map((r) => r.recipe_id);
+}
+
+/**
+ * Bookmark or un-bookmark a recipe. AI ideas only live in memory until saved,
+ * so pass the recipe itself when bookmarking one and it's saved too.
+ */
+export async function setBookmarked(db: SQLiteDatabase, recipe: Recipe, on: boolean): Promise<void> {
+  if (!on) {
+    // Soft delete so the removal can reach the rest of the household.
+    await db.runAsync(
+      'UPDATE bookmarks SET deleted = 1, dirty = 1, updated_at = ? WHERE recipe_id = ? AND deleted = 0',
+      now(),
+      recipe.id,
+    );
+    return;
+  }
+  if (recipe.source === 'ai') await saveRecipe(db, recipe);
+  // Already bookmarked: keep its place. Bookmarked again after removing: back to the top.
+  await db.runAsync(
+    `INSERT INTO bookmarks (recipe_id, added_at, updated_at, dirty, deleted) VALUES (?, ?, ?, 1, 0)
+     ON CONFLICT(recipe_id) DO UPDATE SET added_at = excluded.added_at, updated_at = excluded.updated_at, dirty = 1, deleted = 0
+     WHERE bookmarks.deleted = 1`,
+    recipe.id,
+    now(),
+    now(),
+  );
+}
+
 // ---------- Ratings & cook log ----------
 
 export async function rateRecipe(db: SQLiteDatabase, recipe: Recipe, stars: number): Promise<void> {
