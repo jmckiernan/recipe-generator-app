@@ -77,6 +77,22 @@ export interface Recipe {
   servings?: number;
   /** Cheaper homemade take on a restaurant dish. */
   copycat?: { restaurant: string; dish: string; savingsPerServing: number };
+  /** Your own notes on a recipe you added, e.g. "Had it at the café on 5th". */
+  notes?: string;
+}
+
+/**
+ * Your personal marks on a recipe (kept on this device, like ratings).
+ * Bookmarked = "want to cook". Liked = "I like this", which feeds your taste profile.
+ * Tags and ingredients are copied at the time, so a like still counts if the recipe goes away.
+ */
+export interface RecipeMark {
+  recipeId: string;
+  bookmarked: boolean;
+  liked: boolean;
+  tags: string[];
+  ingredients: string[];
+  markedAt: string;
 }
 
 /** Your eating goal. Sets the default recipe version. */

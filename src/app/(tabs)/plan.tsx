@@ -25,7 +25,7 @@ function dayLabel(date: string): string {
 
 export default function PlanScreen() {
   const db = useSQLiteContext();
-  const { items, allRecipes, planningProfile, ratings, refresh, ready } = useAppData();
+  const { items, allRecipes, planningProfile, tasteRatings: ratings, refresh, ready } = useAppData();
   const [state, setState] = useState<repo.WeekPlanState | null | undefined>(undefined);
   const [canBuy, setCanBuy] = useState(1);
   const [maxMinutes, setMaxMinutes] = useState<number | undefined>(45);

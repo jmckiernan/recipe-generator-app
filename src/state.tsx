@@ -4,7 +4,7 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useSQLiteContext, type SQLiteDatabase } from 'expo-sqlite';
-import type { InventoryItem, Profile, Rating, Recipe, ShoppingItem } from './domain/types';
+import type { InventoryItem, Profile, Rating, Recipe, RecipeMark, ShoppingItem } from './domain/types';
 import * as repo from './db/repo';
 import { BUILTIN_RECIPES } from './data/recipes';
 import { rescheduleNudges } from './notifications';
@@ -12,6 +12,7 @@ import { makeVariant, parseVariantId } from './domain/variants';
 import type { Macros } from './domain/nutrition';
 import { useHouseholdSync, type HouseholdSync } from './sync/useHouseholdSync';
 import { effectiveAllergies } from './domain/household';
+import { withLikes } from './domain/taste';
 
 interface AppData {
   ready: boolean;
@@ -24,6 +25,14 @@ interface AppData {
   planningProfile: Profile;
   household: HouseholdSync;
   ratings: Rating[];
+  /** Bookmarks ("want to cook") and likes. */
+  marks: RecipeMark[];
+  /**
+   * Ratings plus likes. Use this for anything that learns your taste (suggestions,
+   * plans, shopping ideas); use `ratings` where stars themselves are shown.
+   */
+  tasteRatings: Rating[];
+  markOf: (recipeId: string) => RecipeMark | undefined;
   savedRecipes: Recipe[];
   /** Built-in + saved AI recipes. */
   allRecipes: Recipe[];
@@ -49,6 +58,7 @@ interface Loaded {
   items: InventoryItem[];
   profile: Profile;
   ratings: Rating[];
+  marks: RecipeMark[];
   savedRecipes: Recipe[];
   recentCooks: string[];
   stats: { used: number; tossed: number };
@@ -58,10 +68,11 @@ interface Loaded {
 }
 
 async function loadAll(db: SQLiteDatabase): Promise<Loaded> {
-  const [items, profile, ratings, savedRecipes, recentCooks, stats, shopping, usedCounts, today] = await Promise.all([
+  const [items, profile, ratings, marks, savedRecipes, recentCooks, stats, shopping, usedCounts, today] = await Promise.all([
     repo.listItems(db),
     repo.getProfile(db),
     repo.listRatings(db),
+    repo.listMarks(db),
     repo.listSavedRecipes(db),
     repo.recentCooks(db),
     repo.wasteStats(db),
@@ -69,7 +80,7 @@ async function loadAll(db: SQLiteDatabase): Promise<Loaded> {
     repo.usedCounts(db),
     repo.todayTotals(db),
   ]);
-  return { items, profile, ratings, savedRecipes, recentCooks, stats, shopping, usedCounts, today };
+  return { items, profile, ratings, marks, savedRecipes, recentCooks, stats, shopping, usedCounts, today };
 }
 
 export function AppDataProvider({ children }: { children: React.ReactNode }) {
@@ -105,6 +116,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
       items: [],
       profile: repo.DEFAULT_PROFILE,
       ratings: [],
+      marks: [],
       savedRecipes: [],
       recentCooks: [],
       stats: { used: 0, tossed: 0 },
@@ -119,8 +131,11 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
           allergies: effectiveAllergies(d.profile.allergies, household.members, d.profile.cookingFor, household.myUserId),
         }
       : d.profile;
+    const marksById = new Map(d.marks.map((m) => [m.recipeId, m]));
     return {
       ...d,
+      tasteRatings: withLikes(d.ratings, d.marks),
+      markOf: (id) => marksById.get(id),
       planningProfile,
       household,
       ready: loaded !== null,

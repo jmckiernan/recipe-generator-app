@@ -29,7 +29,7 @@ const PREP_WORDS = new Set([
 ]);
 
 /** Words to keep even though they look like descriptors ("ground beef" ≠ "beef"). */
-const KEEP_PAIRS = ['ground beef', 'ground turkey', 'ground pork', 'ground chicken', 'red pepper flake', 'green onion', 'red onion', 'sour cream', 'heavy cream', 'brown sugar', 'olive oil', 'black pepper', 'black bean', 'bell pepper', 'sweet potato', 'cream cheese'];
+const KEEP_PAIRS = ['pickled red onion', 'pickled onion', 'ground beef', 'ground turkey', 'ground pork', 'ground chicken', 'red pepper flake', 'green onion', 'red onion', 'sour cream', 'heavy cream', 'brown sugar', 'olive oil', 'black pepper', 'black bean', 'bell pepper', 'sweet potato', 'cream cheese'];
 
 function toNumber(q: string): number {
   return q
