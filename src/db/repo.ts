@@ -18,7 +18,7 @@ import { coreName, ingredientMatches } from '../domain/normalize';
 import type { Macros } from '../domain/nutrition';
 import { UUID_SQL } from './schema';
 import { classify, GROUPS, type GroupId } from '../domain/taxonomy';
-import { computeExpiry, type DateKind } from '../domain/noteParser';
+import { computeExpiry, openedExpiry, type DateKind } from '../domain/noteParser';
 
 /** Local change time. Shared rows changed locally are flagged dirty until uploaded. */
 const now = () => new Date().toISOString();
@@ -191,6 +191,59 @@ export async function removeItem(
       new Date().toISOString(),
     );
   });
+}
+
+/** Remove without a reason: doesn't count as used or tossed. */
+export async function deleteItems(db: SQLiteDatabase, ids: number[]): Promise<void> {
+  const t = now();
+  await db.withTransactionAsync(async () => {
+    for (const id of ids) await db.runAsync('UPDATE items SET deleted = 1, dirty = 1, updated_at = ? WHERE id = ?', t, id);
+  });
+}
+
+/**
+ * Mark opened. Opening shortens how long most food lasts (a yogurt dated a
+ * month out is good for about a week once open), so the date moves earlier
+ * when the after-opening time is shorter. It never moves later.
+ */
+export async function openItem(db: SQLiteDatabase, item: InventoryItem, today: Date = new Date()): Promise<void> {
+  const date = openedExpiry(item, today);
+  if (date) {
+    await db.runAsync(
+      'UPDATE items SET opened = 1, expires_at = ?, expiry_estimated = 1, updated_at = ?, dirty = 1 WHERE id = ?',
+      date,
+      now(),
+      item.id,
+    );
+  } else {
+    await db.runAsync('UPDATE items SET opened = 1, updated_at = ?, dirty = 1 WHERE id = ?', now(), item.id);
+  }
+}
+
+export interface LogEntry {
+  name: string;
+  outcome: 'used' | 'tossed';
+  loggedAt: string;
+}
+
+export async function wasteLog(db: SQLiteDatabase): Promise<LogEntry[]> {
+  const rows = await db.getAllAsync<{ name: string; outcome: string; logged_at: string }>(
+    "SELECT name, outcome, logged_at FROM waste_log WHERE outcome IN ('used', 'tossed') ORDER BY logged_at DESC",
+  );
+  return rows.map((r) => ({ name: r.name, outcome: r.outcome as LogEntry['outcome'], loggedAt: r.logged_at }));
+}
+
+export interface CookEntry {
+  recipeId: string;
+  title: string;
+  cookedAt: string;
+}
+
+export async function cookLog(db: SQLiteDatabase): Promise<CookEntry[]> {
+  const rows = await db.getAllAsync<{ recipe_id: string; title: string; cooked_at: string }>(
+    'SELECT recipe_id, title, cooked_at FROM cook_log ORDER BY cooked_at DESC',
+  );
+  return rows.map((r) => ({ recipeId: r.recipe_id, title: r.title, cookedAt: r.cooked_at }));
 }
 
 export async function applyChanges(db: SQLiteDatabase, changes: InventoryChange[]): Promise<void> {

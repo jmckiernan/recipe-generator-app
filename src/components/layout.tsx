@@ -146,6 +146,40 @@ export function Grid({ columns, gap = 16, children }: { columns: number; gap?: n
   );
 }
 
+/**
+ * Columns that each stack on their own, so a tall block in one column doesn't
+ * leave a gap next to a short one (unlike Grid's rows). Blocks go to the
+ * shortest column, judged by `weight` (e.g. number of rows inside).
+ */
+export function Masonry({
+  columns,
+  gap = 16,
+  blocks,
+}: {
+  columns: number;
+  gap?: number;
+  blocks: { key: string; weight: number; node: React.ReactNode }[];
+}) {
+  if (columns <= 1) return <View style={{ gap }}>{blocks.map((b) => <View key={b.key}>{b.node}</View>)}</View>;
+  const cols: { weight: number; items: typeof blocks }[] = Array.from({ length: columns }, () => ({ weight: 0, items: [] }));
+  for (const b of blocks) {
+    const target = cols.reduce((min, c) => (c.weight < min.weight ? c : min), cols[0]);
+    target.items.push(b);
+    target.weight += b.weight;
+  }
+  return (
+    <View style={{ flexDirection: 'row', gap, alignItems: 'flex-start' }}>
+      {cols.map((c, i) => (
+        <View key={i} style={{ flex: 1, minWidth: 0, gap }}>
+          {c.items.map((b) => (
+            <View key={b.key}>{b.node}</View>
+          ))}
+        </View>
+      ))}
+    </View>
+  );
+}
+
 /** A labeled, connected group of choices (replaces rows of loose chips). */
 export function Segmented<T>({
   label,

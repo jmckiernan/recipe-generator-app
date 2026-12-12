@@ -1,0 +1,197 @@
+// "Cook with these": recipes that use the foods picked on My food, for a
+// chosen meal and number of people.
+
+import { useMemo, useState } from 'react';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useAppData, pendingRecipes } from '../state';
+import { aiConfigured, generateRecipes } from '../ai/client';
+import { ingredientMatches } from '../domain/normalize';
+import { violatesAllergies } from '../domain/taste';
+import type { InventoryItem, Recipe } from '../domain/types';
+import { Button, C, Card, ExpiryBadge, H2, Input, Muted, Row } from '../components/ui';
+import { Grid, Page, SectionTitle, Segmented, useGridColumns, type PressState } from '../components/layout';
+
+type Meal = 'breakfast' | 'lunch' | 'dinner';
+const MEALS: { label: string; value: Meal }[] = [
+  { label: 'Breakfast', value: 'breakfast' },
+  { label: 'Lunch', value: 'lunch' },
+  { label: 'Dinner', value: 'dinner' },
+];
+
+function mealNow(): Meal {
+  const h = new Date().getHours();
+  return h < 11 ? 'breakfast' : h < 15 ? 'lunch' : 'dinner';
+}
+
+/** Built-in and saved recipes suit a meal if tagged for it; untagged ones count as lunch or dinner. */
+function suitsMeal(r: Recipe, meal: Meal): boolean {
+  const tagged = (['breakfast', 'lunch', 'dinner'] as Meal[]).filter((m) => r.tags.includes(m));
+  if (meal === 'breakfast') return tagged.includes('breakfast');
+  return tagged.length === 0 || tagged.includes(meal) || (!tagged.includes('breakfast') && meal === 'lunch');
+}
+
+const uses = (r: Recipe, food: InventoryItem) => r.ingredients.some((ing) => ingredientMatches(food.name, ing.name));
+
+export default function CookWith() {
+  const { ids } = useLocalSearchParams<{ ids?: string }>();
+  const data = useAppData();
+  const { items, planningProfile, ratings, allRecipes } = data;
+  const wanted = useMemo(() => new Set((ids ?? '').split(',').map(Number)), [ids]);
+  const chosen = items.filter((i) => wanted.has(i.id));
+  const [meal, setMeal] = useState<Meal>(mealNow);
+  const [people, setPeople] = useState(2);
+  const [ask, setAsk] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [ideas, setIdeas] = useState<Recipe[] | null>(null);
+  const cols = useGridColumns(1, 2);
+
+  const matches = useMemo(
+    () =>
+      allRecipes
+        .filter((r) => suitsMeal(r, meal) && !violatesAllergies(r, planningProfile.allergies))
+        .map((r) => ({ r, used: chosen.filter((c) => uses(r, c)) }))
+        .filter((m) => m.used.length > 0)
+        .sort((a, b) => b.used.length - a.used.length || a.r.minutes - b.r.minutes)
+        .slice(0, 8),
+    [allRecipes, meal, planningProfile.allergies, chosen],
+  );
+
+  async function getIdeas() {
+    setLoading(true);
+    setError('');
+    try {
+      const res = await generateRecipes({
+        inventory: items,
+        profile: planningProfile,
+        ratings,
+        ratedTitles: new Map(allRecipes.map((r) => [r.id, r.title])),
+        recentCooks: data.recentCooks,
+        filters: { canBuy: 2 },
+        request: ask.trim() || undefined,
+        mustUse: chosen.map((c) => c.name),
+        meal,
+        servings: people,
+      });
+      res.recipes.forEach((r) => pendingRecipes.put(r));
+      setIdeas(res.recipes);
+      if (!res.recipes.length) setError('No safe recipes came back. Try fewer foods or a different meal.');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  if (!chosen.length) {
+    return (
+      <Page title="Cook with these">
+        <Card>
+          <Muted>Pick some foods first: on My food, tap Select, choose foods, then “Cook with these”.</Muted>
+          <Button label="Go to My food" onPress={() => router.replace('/fridge')} />
+        </Card>
+      </Page>
+    );
+  }
+
+  return (
+    <Page title="Cook with these" subtitle={chosen.map((c) => c.name).join(', ')} maxWidth={1000}>
+      <Card>
+        <H2>Using</H2>
+        <Row>
+          {chosen.map((c) => (
+            <View key={c.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: C.bg, borderRadius: 999, paddingLeft: 12, paddingRight: 4, paddingVertical: 4 }}>
+              <Text style={{ color: C.text }}>{c.name}</Text>
+              <ExpiryBadge expiresAt={c.expiresAt} estimated={c.expiryEstimated} dateKind={c.dateKind} />
+            </View>
+          ))}
+        </Row>
+        <Segmented label="Meal" options={MEALS} value={meal} onChange={(m) => { setMeal(m); setIdeas(null); }} />
+        <View style={{ gap: 6 }}>
+          <Text style={{ fontSize: 12, fontWeight: '600', color: C.muted, textTransform: 'uppercase', letterSpacing: 0.5 }}>People</Text>
+          <Row>
+            <Step label="−" onPress={() => setPeople((p) => Math.max(1, p - 1))} />
+            <Text style={{ fontSize: 18, fontWeight: '700', color: C.text, minWidth: 28, textAlign: 'center' }}>{people}</Text>
+            <Step label="+" onPress={() => setPeople((p) => Math.min(20, p + 1))} />
+          </Row>
+        </View>
+        {aiConfigured() ? (
+          <>
+            <Input value={ask} onChangeText={setAsk} placeholder="Anything else? (e.g. kid-friendly, spicy, one pan)" />
+            <Button label={loading ? 'Thinking…' : ideas ? 'Get different ideas' : 'Get recipe ideas'} onPress={getIdeas} disabled={loading} />
+          </>
+        ) : (
+          <Muted>AI ideas aren&apos;t set up, so these are from your recipes only.</Muted>
+        )}
+        {error ? <Text style={{ color: C.danger }}>{error}</Text> : null}
+      </Card>
+
+      {loading && <ActivityIndicator color={C.primary} />}
+      {ideas && ideas.length > 0 && (
+        <View style={{ gap: 10 }}>
+          <SectionTitle>New ideas for {meal}</SectionTitle>
+          <Grid columns={cols}>
+            {ideas.map((r) => (
+              <RecipeCard key={r.id} r={r} note={r.why} used={chosen.filter((c) => uses(r, c)).map((c) => c.name)} total={chosen.length} />
+            ))}
+          </Grid>
+        </View>
+      )}
+
+      <View style={{ gap: 10 }}>
+        <SectionTitle>From your recipes</SectionTitle>
+        {matches.length === 0 ? (
+          <Muted>None of your saved or built-in {meal} recipes use these. Try AI ideas, or another meal.</Muted>
+        ) : (
+          <Grid columns={cols}>
+            {matches.map(({ r, used }) => (
+              <RecipeCard key={r.id} r={r} used={used.map((u) => u.name)} total={chosen.length} />
+            ))}
+          </Grid>
+        )}
+      </View>
+    </Page>
+  );
+}
+
+function Step({ label, onPress }: { label: string; onPress: () => void }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label === '+' ? 'More people' : 'Fewer people'}
+      style={{ width: 36, height: 36, borderRadius: 18, borderWidth: 1, borderColor: C.border, alignItems: 'center', justifyContent: 'center', backgroundColor: C.card }}
+    >
+      <Text style={{ fontSize: 20, color: C.primary, fontWeight: '700' }}>{label}</Text>
+    </Pressable>
+  );
+}
+
+function RecipeCard({ r, used, total, note }: { r: Recipe; used: string[]; total: number; note?: string }) {
+  return (
+    <Pressable
+      accessibilityRole="link"
+      onPress={() => router.push({ pathname: '/recipe/[id]', params: { id: r.id } })}
+      style={({ hovered }: PressState) => ({
+        backgroundColor: C.card,
+        borderRadius: 14,
+        padding: 14,
+        gap: 6,
+        borderWidth: 1,
+        borderColor: hovered ? C.primary : C.border,
+        flex: 1,
+      })}
+    >
+      <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap', alignItems: 'flex-start' }}>
+        <Text style={{ fontSize: 16, fontWeight: '600', color: C.text, flexShrink: 1 }}>{r.title}</Text>
+        <Text style={{ fontSize: 13, color: C.muted }}>{r.minutes} min</Text>
+      </Row>
+      <Text style={{ fontSize: 13, color: used.length === total ? C.primary : C.muted, fontWeight: '600' }}>
+        {used.length === total ? `Uses all ${total}` : `Uses ${used.length} of ${total}: ${used.join(', ')}`}
+        {r.servings ? ` · serves ${r.servings}` : ''}
+      </Text>
+      {note ? <Text style={{ color: C.text, fontStyle: 'italic', fontSize: 14 }}>{note}</Text> : null}
+    </Pressable>
+  );
+}

@@ -53,6 +53,11 @@ const RequestSchema = z.object({
   /** lighter = lower calorie (cut), hearty = more protein and richer (bulk). */
   style: z.enum(['lighter', 'classic', 'hearty']).default('classic'),
   count: z.number().min(1).max(6).default(4),
+  /** Foods the user picked: every recipe must use all of them. */
+  mustUse: z.array(z.string().max(100)).max(12).optional(),
+  meal: z.enum(['breakfast', 'lunch', 'dinner']).optional(),
+  /** How many people to cook for. */
+  servings: z.number().int().min(1).max(20).optional(),
 });
 type RecipeRequest = z.infer<typeof RequestSchema>;
 
@@ -120,6 +125,11 @@ function userPrompt(r: RecipeRequest): string {
       : r.style === 'hearty'
         ? '\nStyle: hearty. Filling, full-flavored versions with generous protein, suitable for bulking.'
         : '',
+    r.mustUse?.length
+      ? `\nMUST USE: every recipe must use all of these (the user picked them to use up): ${r.mustUse.join(', ')}. Other inventory items are optional extras.`
+      : '',
+    r.meal ? `\nMeal: ${r.meal}. Every recipe must suit ${r.meal}.` : '',
+    r.servings ? `\nServings: cook for ${r.servings} ${r.servings === 1 ? 'person' : 'people'}; set servings to ${r.servings}. Recipes that would need more of a must-use item than they have are fine if the amounts are realistic; mention it in "why".` : '',
     r.request ? `\nExtra request from the user: ${r.request}` : '',
   ].join('\n');
 }

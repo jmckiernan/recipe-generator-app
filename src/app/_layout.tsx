@@ -42,6 +42,8 @@ function AppStack() {
       <Stack.Screen name="household" options={{ title: 'Household' }} />
       <Stack.Screen name="recipes" options={{ title: 'My recipes' }} />
       <Stack.Screen name="import-list" options={{ title: 'Import a list' }} />
+      <Stack.Screen name="cook-with" options={{ title: 'Cook with these' }} />
+      <Stack.Screen name="report" options={{ title: 'Food report' }} />
     </Stack>
   );
 }

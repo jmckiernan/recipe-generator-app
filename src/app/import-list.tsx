@@ -12,7 +12,7 @@ import { classify, GROUPS, SECTIONS } from '../domain/taxonomy';
 import type { Location } from '../domain/types';
 import { aiConfigured, readUnclearLines } from '../ai/client';
 import { Button, C, Card, Chip, ExpiryBadge, H2, Input, Muted, Row } from '../components/ui';
-import { Grid, Page, SectionTitle, Segmented, useMainColumns } from '../components/layout';
+import { Masonry, Page, SectionTitle, Segmented, useMainColumns } from '../components/layout';
 
 const LOCATIONS: Location[] = ['fridge', 'freezer', 'pantry'];
 const LOC_LABEL: Record<Location, string> = { fridge: 'Fridge', freezer: 'Freezer', pantry: 'Pantry' };
@@ -177,9 +177,13 @@ export default function ImportList() {
         {error ? <Text style={{ color: C.danger }}>{error}</Text> : null}
       </Card>
 
-      <Grid columns={cols}>
-        {sections.map(({ s, group }) => (
-          <View key={s.id} style={{ gap: 8 }}>
+      <Masonry
+        columns={cols}
+        blocks={sections.map(({ s, group }) => ({
+          key: s.id,
+          weight: group.length + 1,
+          node: (
+          <View style={{ gap: 8 }}>
             <SectionTitle right={<Muted>{group.length}</Muted>}>
               {s.icon} {s.label}
             </SectionTitle>
@@ -193,8 +197,9 @@ export default function ImportList() {
               />
             ))}
           </View>
-        ))}
-      </Grid>
+          ),
+        }))}
+      />
     </Page>
   );
 }

@@ -105,7 +105,7 @@ export const GROUPS: Record<GroupId, Group> = {
   seafood: G('seafood', 'meat', 'Seafood', 'seafood', [2, 180, 0], 'fridge', { openedDays: 2 }),
   deli: G('deli', 'meat', 'Deli meats', 'deli', [14, 60, 0], 'fridge', { openedDays: 5 }),
 
-  milk_cream: G('milk_cream', 'dairy', 'Milk & cream', 'dairy', [10, 90, 0], 'fridge', { openedDays: 10 }),
+  milk_cream: G('milk_cream', 'dairy', 'Milk & cream', 'dairy', [10, 90, 0], 'fridge', { openedDays: 7 }),
   yogurt: G('yogurt', 'dairy', 'Yogurt', 'dairy', [21, 60, 0], 'fridge', { openedDays: 7 }),
   cheese: G('cheese', 'dairy', 'Cheese', 'cheese', [45, 180, 0], 'fridge', { openedDays: 21 }),
   butter: G('butter', 'dairy', 'Butter', 'dairy', [90, 270, 0], 'fridge'),
@@ -159,7 +159,7 @@ export const GROUPS: Record<GroupId, Group> = {
   juice: G('juice', 'drinks', 'Juice', 'other', [14, 240, 0], 'fridge', { openedDays: 7 }),
   drinks: G('drinks', 'drinks', 'Drinks', 'other', [270, 0, 365], 'pantry', { openedDays: 5 }),
 
-  kids: G('kids', 'kids', 'Kids & baby', 'other', [30, 90, 180], 'pantry'),
+  kids: G('kids', 'kids', 'Kids & baby', 'other', [30, 90, 180], 'pantry', { openedDays: 2 }),
   leftovers: G('leftovers', 'leftovers', 'Leftovers', 'leftovers', [4, 90, 0], 'fridge', { openByNature: true }),
   other: G('other', 'other', 'Other', 'other', [7, 90, 180], 'fridge'),
 };

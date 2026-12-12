@@ -51,6 +51,10 @@ export async function generateRecipes(args: {
   filters: Filters;
   request?: string;
   style?: Style;
+  /** Every recipe must use these foods. */
+  mustUse?: string[];
+  meal?: 'breakfast' | 'lunch' | 'dinner';
+  servings?: number;
 }): Promise<AiResult> {
   if (!AI_URL) throw new Error('AI server not configured. Set EXPO_PUBLIC_AI_URL.');
   const { inventory, profile, ratings, ratedTitles, filters } = args;
@@ -74,6 +78,9 @@ export async function generateRecipes(args: {
     request: args.request,
     style: args.style ?? 'classic',
     count: 4,
+    mustUse: args.mustUse,
+    meal: args.meal,
+    servings: args.servings,
   };
 
   const res = await fetch(`${AI_URL.replace(/\/$/, '')}/recipes`, {

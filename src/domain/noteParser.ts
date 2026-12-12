@@ -262,6 +262,21 @@ export function computeExpiry(args: {
 
 const LOCATION_HEADER = /^[\s—–\-_=*#:.]*(refrigerator|fridge|freezer|pantry|cupboard|cabinet|spices?|spice rack)[\s—–\-_=*#:.]*$/i;
 
+/**
+ * The new date when an item gets opened today, or undefined if opening doesn't
+ * shorten it (frozen, fresh produce, already sooner, or no after-opening time).
+ */
+export function openedExpiry(
+  item: { group?: string; name: string; location: Location; expiresAt: string },
+  today: Date = new Date(),
+): string | undefined {
+  if (item.location === 'freezer') return undefined;
+  const g = item.group && item.group in GROUPS ? GROUPS[item.group as GroupId] : GROUPS[classify(item.name)];
+  if (g.openByNature || g.openedDays === undefined) return undefined;
+  const capped = addDays(toISODate(today), g.openedDays);
+  return capped < item.expiresAt ? capped : undefined;
+}
+
 export function locationHeader(line: string): Location | undefined {
   const m = LOCATION_HEADER.exec(line);
   if (!m) return undefined;

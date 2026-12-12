@@ -283,6 +283,11 @@ export default function Tonight() {
           You&apos;ve used {data.stats.used} of {data.stats.used + data.stats.tossed} items before they went bad.
         </Muted>
       )}
+      {data.stats.used + data.stats.tossed > 0 && (
+        <Pressable onPress={() => router.push('/report')} accessibilityRole="link">
+          <Text style={{ color: C.primary, fontWeight: '600' }}>See your food report ›</Text>
+        </Pressable>
+      )}
     </>
   );
 
