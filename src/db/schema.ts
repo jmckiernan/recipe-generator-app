@@ -108,6 +108,18 @@ export const MIGRATIONS: string[] = [
   UPDATE waste_log SET uid = ${UUID_SQL} WHERE uid IS NULL;
   CREATE UNIQUE INDEX IF NOT EXISTS waste_log_uid ON waste_log (uid);
   `,
+  // v7: the phone's copy of the shared recipe bank (download only, never uploaded).
+  // updated_at is the server's time, used to ask for what changed since.
+  `
+  CREATE TABLE IF NOT EXISTS bank_recipes (
+    id TEXT PRIMARY KEY NOT NULL,
+    json TEXT NOT NULL,
+    variant_of TEXT,
+    variant TEXT,
+    updated_at TEXT NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS bank_recipes_variant_of ON bank_recipes (variant_of);
+  `,
 ];
 
 export const DB_NAME = 'fridgechef.db';

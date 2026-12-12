@@ -100,7 +100,9 @@ show up on the other phones within seconds. Likes, ratings, and nutrition stay p
 ### Set up Supabase (one time)
 
 1. In your Supabase dashboard, open **SQL Editor**, paste the whole of
-   `supabase/migrations/0001_household.sql`, and click **Run**. It's safe to run again.
+   `supabase/migrations/0001_household.sql`, and click **Run**. Do the same, in order, for
+   each later file in `supabase/migrations/` (`0002_…`, `0003_…`, `0004_recipe_bank.sql`).
+   Each is safe to run again.
 2. Go to **Authentication → Emails → Templates**. In both **Magic Link** and
    **Confirm signup**, add the code to the message, for example
    `Your FridgeChef code is {{ .Token }}`. Without this, Supabase emails a link instead
@@ -195,6 +197,23 @@ supabase/            Database tables + security rules (migrations/) and their te
 server/              Tiny Node server that calls the Claude API (/recipes, /receipt, /find-recipes)
 ```
 
+## Recipe bank
+
+Ready-made recipes live in Supabase (`recipe_bank`, from `0004_recipe_bank.sql`) and every
+phone downloads them into its own SQLite, so suggestions from them are instant, free and
+work offline. The app checks for new and changed recipes at start and when it comes back to
+the front, at most every 6 hours, signed in or not (`src/sync/bank.ts`).
+
+- Only our own tools write to the bank, with the `service_role` key. The app can only read.
+- `recipe` holds the whole recipe in the app's `Recipe` shape. The trigger checks it and fills
+  the search columns (`minutes`, `protein_g`, `tags`, `ingredients`, …) from it.
+- New rows start as `draft` (hidden from phones). Set `status = 'published'` to send them out.
+- Don't delete published recipes: set `status = 'retired'`, and phones drop them. Retiring a
+  recipe retires its versions too.
+- A quick or high-protein version is its own row with `variant_of` (the main recipe's id) and
+  `variant` (`quick` or `high-protein`). Versions aren't suggested on their own.
+- Load in batches of a few hundred rows per transaction.
+
 ## Checks
 
 ```bash
@@ -208,6 +227,12 @@ for Supabase's auth:
 
 ```bash
 cd supabase/tests && createdb fc_test && psql -v ON_ERROR_STOP=1 -d fc_test -f auth_stub.sql -f ../migrations/0001_household.sql -f rls_test.sql
+```
+
+And the recipe bank's rules and checks:
+
+```bash
+cd supabase/tests && createdb fc_bank_test && psql -v ON_ERROR_STOP=1 -d fc_bank_test -f auth_stub.sql -f ../migrations/0004_recipe_bank.sql -f recipe_bank_test.sql
 ```
 
 ## Shipping to the App Store
