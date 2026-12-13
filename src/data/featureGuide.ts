@@ -70,6 +70,25 @@ export const FEATURE_GUIDE: FeatureGroup[] = [
         ],
         needs: 'Migration 0005_app_settings.sql, and your account added to app_admins.',
       },
+      {
+        id: 'owner-stats',
+        name: 'Owner dashboard (Stats)',
+        where: 'Admin → Stats',
+        href: '/admin',
+        how: [
+          'Tiles for sign-ups (total, last 7 and 30 days), people active today, AI requests and their estimated cost over 30 days, paid vs free accounts, households, and the recipe bank size.',
+          'Two 30-day bar charts: daily active people and AI requests per day. "Active" means at least one AI request or video search that day (from usage_daily).',
+          'Estimated AI cost is $0.062 a request (EST_AI_COST_PER_REQUEST_USD in server/adminStats.ts: 3,000 tokens in and 2,500 out at the model\'s list price). It shows trends; the Claude Console has the real bill.',
+          'The numbers come from GET /api/admin/stats. The server works out who you are from your login token and checks app_admins itself, so non-admins get "Only the app\'s admin…" (403) even if they call it directly. It only reads, and keeps the answer for 3 minutes.',
+          'A number whose table isn\'t there yet (e.g. subscriptions before 0009_billing.sql) shows "—" with a note instead of breaking the page.',
+        ],
+        check: [
+          'Open Admin as an admin on the web app: the Stats tiles and both charts fill in.',
+          'Use AI once (e.g. Tonight → fresh ideas), wait 3 minutes, press Refresh: today\'s AI bar goes up.',
+          'Sign in as a non-admin and open /admin: "Not available", and no numbers are loaded.',
+        ],
+        needs: 'The hosted web app (Netlify) with SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SECRET_KEY set for Functions (already set for /api), migration 0005 and your account in app_admins. Daily numbers need 0004_usage_limits.sql.',
+      },
     ],
   },
   {

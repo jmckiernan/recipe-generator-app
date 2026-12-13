@@ -442,6 +442,34 @@ insert into public.app_admins (user_id)
 select id from auth.users where email = '<your email>'
 on conflict do nothing;
 ```
+
+### Owner dashboard (Admin → Stats)
+
+The Admin screen opens with Stats: sign-ups (total, last 7 and 30 days), people active
+today, AI requests per day for 30 days with an estimated cost, paid vs free accounts,
+households, and recipe bank size, plus a 30-day chart of daily active people and AI requests.
+
+- **Where the numbers come from:** `GET /api/admin/stats` (`netlify/functions/admin.mts`,
+  logic in `server/adminStats.ts`). Read-only queries with the server's secret key: Supabase
+  Auth's user list for sign-ups, `usage_daily` for activity and AI requests ("active" = at
+  least one AI request or video search that day), `user_plans`, `billing_customers`,
+  `households`/`household_members` and `recipe_bank` for the rest.
+- **Who can see them:** the server reads the caller's Supabase login token
+  (`server/auth.ts`), then checks that the account is in `app_admins`, the same list the
+  Admin screen uses. Not signed in → 401; signed in but not an admin → 403. If `app_admins`
+  can't be read, nobody is an admin. The admin check runs on every request.
+- **Env vars:** nothing new. It uses `SUPABASE_URL`, `SUPABASE_ANON_KEY` and
+  `SUPABASE_SECRET_KEY` (or the older `SUPABASE_SERVICE_ROLE_KEY`), which `/api` already
+  needs; they must be scoped to Functions, and the secret key must stay out of any
+  `EXPO_PUBLIC_` variable. Without the secret key the route answers 503.
+- **Estimated AI cost:** `EST_AI_COST_PER_REQUEST_USD` in `server/adminStats.ts` = $0.062,
+  from an assumed 3,000 input and 2,500 output tokens per request at Claude Opus 5.5 list
+  prices ($4 / $20 per million tokens). Change `AI_TOKENS_PER_REQUEST_ESTIMATE` or
+  `AI_PRICE_USD_PER_MTOK` if your usage differs; the Claude Console has the real spend.
+- **Caching:** the finished numbers are kept in the function's memory for 3 minutes, so
+  refreshing doesn't hit the database each time.
+- **Missing tables:** a metric whose table isn't there yet (for example `billing_customers`
+  before `0009_billing.sql`) comes back as `null` with a note, and the tile shows "—".
 - Load in batches of a few hundred rows per transaction.
 
 ## Checks
