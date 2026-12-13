@@ -20,6 +20,7 @@ import { ShareChoices } from '../../components/ShareChoices';
 import { sharingSummary } from '../../domain/sharing';
 import { DEFAULT_TAKEOUT } from '../../domain/cost';
 import { PlanReminderSettings } from '../../components/PlanReminderSettings';
+import { unitSystemFor, unitSystemForLocale, deviceLocale, type UnitSystem } from '../../domain/units';
 
 type ListKey = 'likes' | 'dislikes' | 'allergies' | 'staples' | 'favoriteRestaurants' | 'favoriteSites';
 
@@ -333,6 +334,29 @@ export default function ProfileScreen() {
                     />
                   ))}
                 </Row>
+              </Card>
+            ),
+          },
+          {
+            key: 'units',
+            weight: 2.5,
+            node: (
+              <Card>
+                <H2>Units</H2>
+                <Muted>For recipe amounts and oven temperatures. Recipes are never changed, only shown this way.</Muted>
+                <Row>
+                  {(
+                    [
+                      ['us', 'US (cups, oz, °F)'],
+                      ['metric', 'Metric (g, ml, °C)'],
+                    ] as [UnitSystem, string][]
+                  ).map(([u, label]) => (
+                    <Chip key={u} label={label} active={unitSystemFor(p.units) === u} onPress={() => persist({ units: u })} />
+                  ))}
+                </Row>
+                {!p.units && (
+                  <Muted>Picked from your device ({unitSystemForLocale(deviceLocale()) === 'metric' ? 'metric' : 'US'}) until you choose.</Muted>
+                )}
               </Card>
             ),
           },

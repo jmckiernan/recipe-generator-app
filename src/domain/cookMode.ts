@@ -3,6 +3,7 @@
 import type { Recipe } from './types';
 import { nameForAmount, scaleAmount, scaleStepText } from './scale';
 import { swapFoods, type ChosenSwaps } from './swaps';
+import { displayAmount, displayStep, type UnitSystem } from './units';
 
 export interface CookStep {
   title?: string;
@@ -12,17 +13,17 @@ export interface CookStep {
 /**
  * The steps to show, scaled for the batch. Quick ideas (kind "assembly") and
  * recipes without steps get one "Put it together" step.
+ * With a unit system, measures and oven temperatures are shown in it (domain/units).
  */
-export function cookSteps(recipe: Recipe, batches = 1): CookStep[] {
+export function cookSteps(recipe: Recipe, batches = 1, system?: UnitSystem): CookStep[] {
   const foods = recipe.ingredients.map((i) => i.name);
+  const show = (st: string) => (system ? displayStep(st, batches, foods, system) : scaleStepText(st, batches, foods));
   const steps = recipe.steps.map((st) => st.trim()).filter(Boolean);
   if (recipe.kind === 'assembly' || steps.length === 0) {
-    const text = steps.length
-      ? steps.map((st) => scaleStepText(st, batches, foods)).join(' ')
-      : 'Put the ingredients together your way, then enjoy.';
+    const text = steps.length ? steps.map(show).join(' ') : 'Put the ingredients together your way, then enjoy.';
     return [{ title: 'Put it together', text }];
   }
-  return steps.map((st) => ({ text: scaleStepText(st, batches, foods) }));
+  return steps.map((st) => ({ text: show(st) }));
 }
 
 export interface ChecklistItem {
@@ -44,10 +45,12 @@ export function cookChecklist(
   batches: number,
   chosen: ChosenSwaps,
   amountOf: (name: string) => string | undefined,
+  /** Show amounts in this unit system, rounded for any number of servings (domain/units). */
+  system?: UnitSystem,
 ): ChecklistItem[] {
   return recipe.ingredients.map((ing) => {
     const one = ing.amount ?? amountOf(ing.name);
-    const amt = one ? scaleAmount(one, batches) : undefined;
+    const amt = one ? (system ? displayAmount(one, ing.name, batches, system) : scaleAmount(one, batches)) : undefined;
     const label = `${amt ? `${amt} ` : ''}${nameForAmount(amt, ing.name)}`;
     const sw = chosen[ing.name];
     return {

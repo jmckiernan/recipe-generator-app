@@ -26,14 +26,14 @@ export function formatQty(n: number): string {
 }
 
 // Words that get an "s" (or "es") once there's more than one.
-const UNITS = new Set([
+export const UNITS = new Set([
   'cup', 'can', 'clove', 'head', 'slice', 'tablespoon', 'teaspoon', 'pound', 'package', 'stalk', 'egg', 'piece', 'sprig',
   'jar', 'bag', 'block', 'fillet', 'link', 'breast', 'thigh', 'tortilla', 'bun', 'handful', 'scoop', 'carton', 'bottle', 'ear', 'rib',
   'leaf', 'loaf', 'strip', 'patty', 'wedge', 'container', 'sheet', 'stick', 'pint', 'quart', 'packet',
 ]);
-const ES = new Set(['bunch', 'pinch', 'dash', 'box', 'batch']);
+export const ES = new Set(['bunch', 'pinch', 'dash', 'box', 'batch']);
 
-function plural(word: string): string {
+export function plural(word: string): string {
   const lower = word.toLowerCase();
   if (ES.has(lower)) return `${word}es`;
   if (lower === 'leaf') return word.slice(0, -1) + 'ves';
@@ -45,7 +45,7 @@ function plural(word: string): string {
 // A number: "1 1/2", "1/2", "1½", "½", "2", "2.5". Not a size like "28-oz" or "8-inch".
 const NUM = /(\d+\s+\d+\/\d+|\d+\/\d+|\d*[½⅓⅔¼¾⅛⅜⅝⅞]|\d+(?:\.\d+)?)(?![\d/]|-\w|\s*(?:°|%|inch|in\.|-inch))/g;
 
-function parseNum(s: string): number {
+export function parseNum(s: string): number {
   const t = s.trim();
   const mixed = t.match(/^(\d+)\s+(\d+)\/(\d+)$/);
   if (mixed) return +mixed[1] + +mixed[2] / +mixed[3];
@@ -90,11 +90,13 @@ export function nameForAmount(amount: string | undefined, name: string): string 
 const ABBR = new Set(['tbsp', 'tsp', 'oz', 'lb', 'g', 'kg', 'ml', 'l', 'qt', 'pt', 'ounce', 'gram', 'liter', 'litre', 'quart', 'pint']);
 const TIME = new Set(['min', 'mins', 'minute', 'minutes', 's', 'sec', 'secs', 'second', 'seconds', 'hour', 'hours', 'hr', 'hrs', 'day', 'days', 'degree', 'degrees', 'week', 'weeks', 'time', 'times', 'more']);
 
-function singular(word: string): string {
+export function singular(word: string): string {
   const w = word.toLowerCase();
   if (w.length < 4) return w.replace(/s$/, '');
   if (/ies$/.test(w)) return w.slice(0, -3) + 'y';
   if (/(oes|ches|shes|xes)$/.test(w)) return w.slice(0, -2);
+  // "cloves", "olives", "chives" just lose the s; "leaves", "halves" end in f.
+  if (/(?:clove|olive|chive|glove)s$/.test(w)) return w.slice(0, -1);
   if (/ves$/.test(w)) return w.slice(0, -3) + 'f';
   return w.replace(/s$/, '');
 }
@@ -108,7 +110,13 @@ const Q = String.raw`(?:\d+\s+\d+\/\d+|\d+\/\d+|\d*[½⅓⅔¼¾⅛]|\d+(?:\.\d+
 const STEP_QTY = new RegExp(String.raw`(^|[^\w°/.\-–])(${Q})(?:(\s*(?:-|–|to)\s*)(${Q}))?(\s+)([A-Za-z]+)(?=(?:\s+([A-Za-z]+))?)`, 'g');
 
 /** Scale the food amounts inside a recipe step. `foods` are the recipe's ingredient names. */
-export function scaleStepText(text: string, factor: number, foods: string[]): string {
+export function scaleStepText(
+  text: string,
+  factor: number,
+  foods: string[],
+  /** How to write a scaled number; `word` is the unit or food after it. Defaults to formatQty. */
+  round: (n: number, word: string) => string = (n) => formatQty(n),
+): string {
   if (factor === 1 || !text) return text;
   const foodWords = new Set(foods.flatMap((f) => f.toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 2).map(singular)));
   const isFood = (w?: string) => !!w && foodWords.has(singular(w));
@@ -120,15 +128,19 @@ export function scaleStepText(text: string, factor: number, foods: string[]): st
     if (!(isUnit(w1) || isFood(w1) || isUnit(w2 ?? '') || isFood(w2))) return m;
     if (/\b(?:into|every|per)\s*$/i.test(whole.slice(0, offset + pre.length))) return m;
     const before = parseNum(b ?? a);
-    const scaledA = formatQty(parseNum(a) * factor);
-    const scaled = b ? `${scaledA}${dash}${formatQty(parseNum(b) * factor)}` : scaledA;
+    const scaledA = round(parseNum(a) * factor, w1);
+    const scaled = b ? `${scaledA}${dash}${round(parseNum(b) * factor, w1)}` : scaledA;
     let word = w1;
-    if (before <= 1 && parseNum(b ?? a) * factor > 1) {
+    if (before > 1 && parseNum(b ?? a) * factor <= 1) {
+      // Scaled down to one: "2 cloves" → "1 clove".
+      const s = singular(w1);
+      if (s !== w1.toLowerCase() && (UNITS.has(s) || ES.has(s))) word = s;
+    } else if (before <= 1 && parseNum(b ?? a) * factor > 1) {
       const s = w1.toLowerCase();
       if (UNITS.has(s) || ES.has(s)) word = plural(w1);
       else if (isFood(w1) && singular(w1) === s && !isUnit(w2 ?? '') && !isFood(w2)) word = nameForAmount('2', w1);
     }
     return `${pre}${scaled}${sp}${word}`;
   });
-  return out.replace(/\b(?:half a|a half) cup\b/gi, () => `${formatQty(0.5 * factor)} ${0.5 * factor > 1 ? 'cups' : 'cup'}`);
+  return out.replace(/\b(?:half a|a half) cup\b/gi, () => `${round(0.5 * factor, 'cup')} ${0.5 * factor > 1 ? 'cups' : 'cup'}`);
 }
