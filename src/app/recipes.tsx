@@ -5,7 +5,7 @@
 import { Pressable, Text, View } from 'react-native';
 import { Link, router } from 'expo-router';
 import { useAppData } from '../state';
-import { siteName } from '../domain/recipeImport';
+import { recipeSourceLabel } from '../domain/social';
 import { isIdea, minutesLabel } from '../domain/userRecipe';
 import type { Recipe } from '../domain/types';
 import { Button, C, Card, H2, Muted, Row } from '../components/ui';
@@ -13,7 +13,8 @@ import { ImportByLink, useRecipeImport } from '../components/ImportByLink';
 import { Page, useWide } from '../components/layout';
 
 function origin(r: Recipe): string {
-  if (r.sourceUrl) return siteName(r.sourceUrl);
+  const source = recipeSourceLabel(r);
+  if (source) return source;
   if (r.source === 'ai') return 'FridgeChef idea';
   if (r.source === 'user') return isIdea(r) ? 'Your idea' : 'Your recipe';
   return '';

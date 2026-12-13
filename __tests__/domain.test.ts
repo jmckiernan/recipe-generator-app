@@ -36,7 +36,7 @@ const profile: Profile = {
   allergies: [],
   staples: DEFAULT_STAPLES,
   favoriteRestaurants: [],
-  favoriteSites: [],
+  favoriteSites: [], favoriteCreators: [],
   goal: 'maintain',
   expiryWarnDays: 2,
   notifyHour: 16,
