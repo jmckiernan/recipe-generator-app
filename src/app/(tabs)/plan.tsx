@@ -25,7 +25,7 @@ function dayLabel(date: string): string {
 
 export default function PlanScreen() {
   const db = useSQLiteContext();
-  const { items, allRecipes, planningProfile, tasteRatings: ratings, refresh, ready } = useAppData();
+  const { items, allRecipes, bankVersions, planningProfile, tasteRatings: ratings, refresh, ready } = useAppData();
   const [state, setState] = useState<repo.WeekPlanState | null | undefined>(undefined);
   const [canBuy, setCanBuy] = useState(1);
   const [maxMinutes, setMaxMinutes] = useState<number | undefined>(45);
@@ -50,19 +50,19 @@ export default function PlanScreen() {
   /** Fill every open night of a plan and lock the choices in. */
   const fill = useCallback(
     (s: repo.WeekPlanState, avoid: string[] = []) => {
-      const plan = planWeek(allRecipes, items, planningProfile, ratings, { ...s, avoid }, new Date(`${s.start}T12:00:00`));
+      const plan = planWeek(allRecipes, items, planningProfile, ratings, { ...s, avoid, versions: bankVersions }, new Date(`${s.start}T12:00:00`));
       const fixed = { ...s.fixed };
       for (const d of plan.days) if (d.recipeId) fixed[d.date] = d.recipeId;
       return { ...s, fixed };
     },
-    [allRecipes, items, planningProfile, ratings],
+    [allRecipes, bankVersions, items, planningProfile, ratings],
   );
 
   // The plan as it stands with today's food: dinners are locked, needs and expiry are live.
   const view = useMemo(() => {
     if (!state) return null;
-    return planWeek(allRecipes, items, planningProfile, ratings, state, new Date(`${state.start}T12:00:00`));
-  }, [state, allRecipes, items, planningProfile, ratings]);
+    return planWeek(allRecipes, items, planningProfile, ratings, { ...state, versions: bankVersions }, new Date(`${state.start}T12:00:00`));
+  }, [state, allRecipes, bankVersions, items, planningProfile, ratings]);
 
   const upcoming = view?.days.filter((d) => d.date >= today) ?? [];
   const outdated = !!state && addDays(state.start, state.days - 1) < today;

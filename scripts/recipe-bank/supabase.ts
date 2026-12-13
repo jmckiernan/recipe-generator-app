@@ -1,0 +1,126 @@
+// Write generated recipes to the recipe_bank table with the service_role key.
+// SUPABASE_URL and SUPABASE_SECRET_KEY (or SUPABASE_SERVICE_ROLE_KEY) come from the environment; the key
+// stays on your machine and never goes in the app.
+
+import { createClient } from '@supabase/supabase-js';
+import type { BankEntry } from './validate';
+import type { AiDraft } from './fromAi';
+
+export type BankStatus = 'draft' | 'published' | 'retired';
+
+export interface BankTable {
+  statuses(ids: string[]): Promise<Map<string, BankStatus>>;
+  insert(rows: { entry: BankEntry; origin: string }[]): Promise<void>;
+  updateRecipe(entry: BankEntry): Promise<void>;
+  publish(ids: string[]): Promise<number>;
+  drafts(origin: string): Promise<string[]>;
+  /** Recipes the app's AI wrote for people, waiting as drafts. */
+  aiDrafts(): Promise<AiDraft[]>;
+  /** Delete rows that are still drafts (never published ones). */
+  deleteDrafts(ids: string[]): Promise<number>;
+}
+
+/**
+ * supabase-js also copies the key into `Authorization: Bearer`. Drop that copy
+ * so only `apikey` carries it: Supabase accepts this for both the legacy
+ * service_role key and sb_secret_ keys, and a key stored as a network secret
+ * (injected into `apikey` by a proxy) then works too.
+ */
+export function apikeyOnly(key: string, base: typeof fetch = fetch): typeof fetch {
+  return (input, init) => {
+    const headers = new Headers(init?.headers);
+    if (headers.get('authorization') === `Bearer ${key}`) headers.delete('authorization');
+    return base(input, { ...init, headers });
+  };
+}
+
+const CHUNK = 200;
+/** Ids per filter: they go in the URL, so keep it well under URL length limits. */
+const IN_CHUNK = 100;
+
+export function supabaseBankTable(): BankTable {
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_SECRET_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) throw new Error('Set SUPABASE_URL and SUPABASE_SECRET_KEY (Supabase → Project Settings → API Keys).');
+  const sb = createClient(url, key, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: { fetch: apikeyOnly(key) },
+  });
+  const fail = (e: { message: string } | null) => {
+    if (e) throw new Error(e.message);
+  };
+  return {
+    async statuses(ids) {
+      const out = new Map<string, BankStatus>();
+      for (let i = 0; i < ids.length; i += IN_CHUNK) {
+        const { data, error } = await sb.from('recipe_bank').select('id, status').in('id', ids.slice(i, i + IN_CHUNK));
+        fail(error);
+        for (const r of data ?? []) out.set(r.id as string, r.status as BankStatus);
+      }
+      return out;
+    },
+    async insert(rows) {
+      for (let i = 0; i < rows.length; i += CHUNK) {
+        const { error } = await sb.from('recipe_bank').insert(
+          rows.slice(i, i + CHUNK).map(({ entry, origin }) => ({
+            id: entry.id,
+            recipe: entry.recipe,
+            status: 'draft',
+            variant_of: entry.variant_of,
+            variant: entry.variant,
+            origin,
+          })),
+        );
+        fail(error);
+      }
+    },
+    async updateRecipe(entry) {
+      const { error } = await sb.from('recipe_bank').update({ recipe: entry.recipe }).eq('id', entry.id);
+      fail(error);
+    },
+    async publish(ids) {
+      let n = 0;
+      for (let i = 0; i < ids.length; i += IN_CHUNK) {
+        const { data, error } = await sb
+          .from('recipe_bank')
+          .update({ status: 'published' })
+          .in('id', ids.slice(i, i + IN_CHUNK))
+          .eq('status', 'draft')
+          .select('id');
+        fail(error);
+        n += data?.length ?? 0;
+      }
+      return n;
+    },
+    async drafts(origin) {
+      const { data, error } = await sb.from('recipe_bank').select('id').eq('status', 'draft').eq('origin', origin).limit(10000);
+      fail(error);
+      return (data ?? []).map((r) => r.id as string);
+    },
+    async aiDrafts() {
+      const { data, error } = await sb
+        .from('recipe_bank')
+        .select('id, recipe')
+        .eq('status', 'draft')
+        .eq('origin', 'ai-request')
+        .order('created_at')
+        .limit(10000);
+      fail(error);
+      return (data ?? []) as AiDraft[];
+    },
+    async deleteDrafts(ids) {
+      let n = 0;
+      for (let i = 0; i < ids.length; i += IN_CHUNK) {
+        const { data, error } = await sb
+          .from('recipe_bank')
+          .delete()
+          .in('id', ids.slice(i, i + IN_CHUNK))
+          .eq('status', 'draft')
+          .select('id');
+        fail(error);
+        n += data?.length ?? 0;
+      }
+      return n;
+    },
+  };
+}

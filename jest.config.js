@@ -2,6 +2,8 @@
 module.exports = {
   testEnvironment: 'node',
   roots: ['<rootDir>/__tests__'],
+  // Shared helpers, not test files.
+  testPathIgnorePatterns: ['/node_modules/', '/__tests__/support/'],
   // The server imports its own files as './x.js' (Node ESM); load the .ts source.
   moduleNameMapper: { '^(\\.{1,2}/.*)\\.js$': '$1' },
   transform: {

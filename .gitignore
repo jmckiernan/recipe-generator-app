@@ -46,3 +46,7 @@ server/node_modules/
 
 # Netlify local state (site link, build cache)
 .netlify/
+
+# Recipe bank generator working files (plans, raw results); Supabase holds the real bank
+/recipe-bank/
+/recipe-bank-*/

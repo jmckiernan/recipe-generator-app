@@ -15,8 +15,11 @@
 //   YOUTUBE_API_KEY    optional: YouTube Data API v3 key, for recipe-video search (mark it secret)
 //   SUPABASE_SECRET_KEY  optional: the project's secret key (sb_secret_…, or the legacy
 //                      service_role key). Turns on per-user daily limits and the shared
-//                      YouTube cache (run supabase/migrations/0004_usage_limits.sql first).
+//                      YouTube cache (run supabase/migrations/0004_usage_limits.sql first),
+//                      and saves AI recipes to the recipe bank as drafts for review
+//                      (server/bank.ts, needs 0007_recipe_bank.sql).
 //                      Server only: mark it secret, never put it in an EXPO_PUBLIC_ variable.
+//                      SUPABASE_SERVICE_ROLE_KEY is read too, as an older name for it.
 
 import type { Config, Context } from '@netlify/functions';
 import { BODY_LIMIT, handleApi, ROUTES, type Route } from '../../server/core.js';

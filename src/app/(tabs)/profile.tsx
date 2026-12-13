@@ -5,6 +5,7 @@ import { Pressable, Text } from 'react-native';
 import { Link } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData } from '../../state';
+import { useIsAdmin } from '../../sync/useIsAdmin';
 import type { Goal, Profile } from '../../domain/types';
 import { getProfile, saveProfile } from '../../db/repo';
 import { ensurePermission } from '../../notifications';
@@ -66,6 +67,7 @@ const SECTIONS: {
 export default function ProfileScreen() {
   const db = useSQLiteContext();
   const { profile: p, refresh, ratings, household: hh } = useAppData();
+  const admin = useIsAdmin();
   const cols = useGridColumns(1, 2);
   const [drafts, setDrafts] = useState<Record<ListKey, string>>({
     likes: '',
@@ -168,6 +170,28 @@ export default function ProfileScreen() {
               </Card>
             ),
           },
+          // Only admins (app_admins in Supabase) see this.
+          ...(admin
+            ? [
+                {
+                  key: 'admin',
+                  weight: 1,
+                  node: (
+                    <Link href="/admin" asChild>
+                      <Pressable>
+                        <Card>
+                          <Row style={{ justifyContent: 'space-between' }}>
+                            <H2>Admin</H2>
+                            <Text style={{ color: C.primary, fontSize: 22 }}>›</Text>
+                          </Row>
+                          <Muted>Settings for everyone who uses the app</Muted>
+                        </Card>
+                      </Pressable>
+                    </Link>
+                  ),
+                },
+              ]
+            : []),
           ...SECTIONS.map((sec) => ({
             key: sec.key,
             // Roughly how tall the card is: title, hint, input, plus rows of chips.

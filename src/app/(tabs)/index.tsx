@@ -6,6 +6,8 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-nati
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData, pendingRecipes } from '../../state';
+import { withVersions } from '../../domain/bankVersions';
+import { bankCoverage } from '../../domain/bankFirst';
 import { expiringItems, suggest, unlockSuggestions } from '../../domain/matcher';
 import { adjacentSuggestions, buildTaste } from '../../domain/taste';
 import { minutesLabel } from '../../domain/userRecipe';
@@ -48,7 +50,7 @@ export default function Tonight() {
   const wide = useWide();
   const cols = useMainColumns(360, 280);
   // planningProfile includes the allergies of whoever you're cooking for.
-  const { items, planningProfile: profile, tasteRatings: ratings, allRecipes, ready } = data;
+  const { items, planningProfile: profile, tasteRatings: ratings, allRecipes, bankVersions, appSettings, ready } = data;
   // Links can ask for ideas, e.g. "Get copycat ideas" on a favorite restaurant.
   const params = useLocalSearchParams<{ ask?: string; buy?: string }>();
   const [filters, setFilters] = useState<Filters>({ canBuy: Math.min(3, Math.max(0, Number(params.buy) || 0)) });
@@ -72,8 +74,15 @@ export default function Tonight() {
     [items, profile],
   );
   const suggestions = useMemo(
-    () => suggest([...aiRecipes, ...allRecipes], items, profile, ratings, filters),
-    [aiRecipes, allRecipes, items, profile, ratings, filters],
+    // Bank dishes come in their 20-minute or high-protein version when the filters call for it.
+    () => suggest([...aiRecipes, ...withVersions(allRecipes, bankVersions, filters)], items, profile, ratings, filters),
+    [aiRecipes, allRecipes, bankVersions, items, profile, ratings, filters],
+  );
+  // Few good matches in the recipe bank for what you have: offer AI ideas.
+  // The cutoff is set on the admin screen (Taste → Admin).
+  const coverage = useMemo(
+    () => bankCoverage(suggestions, items, appSettings.aiOfferMinGoodMatches),
+    [suggestions, items, appSettings.aiOfferMinGoodMatches],
   );
   const unlocks = useMemo(
     () => (filters.canBuy > 0 ? [] : unlockSuggestions(allRecipes, items, profile).slice(0, 3)),
@@ -238,6 +247,18 @@ export default function Tonight() {
             Try “Buy up to 1” under Shopping{filters.types?.length ? ', pick fewer kinds of recipe' : ''}, or loosen the time or ingredient
             limits.
           </Muted>
+        )}
+        {coverage.offerAi && aiConfigured() && aiRecipes.length === 0 && (
+          <Card style={{ backgroundColor: C.primarySoft, borderColor: C.primarySoft }}>
+            <Text style={{ color: C.text }}>
+              {coverage.good === 0
+                ? 'No great matches for what you have yet.'
+                : `Only ${coverage.good} great match${coverage.good === 1 ? '' : 'es'} for what you have.`}{' '}
+              Want a few fresh ideas made for your food?
+            </Text>
+            <Button label={aiLoading ? 'Thinking…' : '✨ Get fresh ideas'} onPress={() => getAiIdeas()} disabled={aiLoading} />
+            {aiError && <Text style={{ color: C.danger }}>{aiError}</Text>}
+          </Card>
         )}
         {groups.map(({ n, list }) => {
           if (filters.canBuy === 0) {

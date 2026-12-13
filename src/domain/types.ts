@@ -80,7 +80,8 @@ export interface Recipe {
   tags: string[];
   ingredients: RecipeIngredient[];
   steps: string[];
-  source?: 'builtin' | 'ai' | 'user';
+  /** "bank" = from the shared recipe bank (supabase/migrations/0007_recipe_bank.sql). */
+  source?: 'builtin' | 'ai' | 'user' | 'bank';
   sourceUrl?: string;
   /** AI-provided explanation of why this suits the user. */
   why?: string;
@@ -88,6 +89,16 @@ export interface Recipe {
   servings?: number;
   /** Cheaper homemade take on a restaurant dish. */
   copycat?: { restaurant: string; dish: string; savingsPerServing: number };
+  /** Hands-on minutes (chopping, stirring). The rest of `minutes` is oven or simmer time. */
+  activeMinutes?: number;
+  /** Per-serving nutrition worked out when the recipe was written (not the rough estimate). */
+  nutrition?: { kcal: number; protein: number; carbs: number; fat: number };
+  /** The main protein ingredient: the one a high-protein version adds more of. */
+  mainProtein?: string;
+  /** This is a ready-made version of another recipe: its id. */
+  variantOf?: string;
+  /** Which version it is. */
+  variant?: BankVariant;
   /** A meal built from a few products at one store (e.g. Trader Joe's curry sauce + stir-fry vegetables + chicken). */
   store?: StoreId;
   /** Optional extras, e.g. "Add frozen shrimp for more protein". */
@@ -130,6 +141,9 @@ export interface RecipeMark {
   ingredients: string[];
   markedAt: string;
 }
+
+/** Ready-made versions a bank recipe can have. */
+export type BankVariant = 'quick' | 'high-protein';
 
 /** Your eating goal. Sets the default recipe version. */
 export type Goal = 'cut' | 'maintain' | 'bulk';

@@ -31,6 +31,9 @@ const PROTEIN = new RegExp(
   `${MEAT.source}|${FISH.source}|\\b(tofu|tempeh|seitan|lentil|edamame|greek yogurt|skyr|cottage cheese|protein)\\b`,
 );
 
+/** Protein per serving that counts as high protein, when a recipe has real nutrition. */
+export const HIGH_PROTEIN_GRAMS = 30;
+
 const text = (r: Recipe) => `${r.title} ${r.tags.join(' ')}`.toLowerCase();
 const ings = (r: Recipe) => r.ingredients.filter((i) => !i.optional).map((i) => i.name.toLowerCase());
 const has = (r: Recipe, ...tags: string[]) => r.tags.some((t) => tags.includes(t.toLowerCase()));
@@ -64,7 +67,9 @@ export const RECIPE_TYPES: { id: RecipeTypeId; label: string; group: Group; test
     id: 'high-protein',
     label: 'High protein',
     group: 'diet',
-    test: (r) => has(r, 'high-protein', 'protein') || ings(r).some((n) => PROTEIN.test(n)),
+    // Real nutrition (bank recipes) settles it; otherwise go by tags and ingredients.
+    test: (r) =>
+      r.nutrition ? r.nutrition.protein >= HIGH_PROTEIN_GRAMS : has(r, 'high-protein', 'protein') || ings(r).some((n) => PROTEIN.test(n)),
   },
   {
     id: 'vegetarian',

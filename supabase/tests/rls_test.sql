@@ -1,6 +1,6 @@
 -- Row-level security checks. Run after auth_stub.sql and the migrations:
 --   psql -v ON_ERROR_STOP=1 -f auth_stub.sql -f ../migrations/0001_household.sql -f ../migrations/0002_item_details.sql \
---     -f ../migrations/0003_food_history.sql -f ../migrations/0007_bookmarks.sql -f rls_test.sql
+--     -f ../migrations/0003_food_history.sql -f ../migrations/0008_bookmarks.sql -f rls_test.sql
 \set A '''aaaaaaaa-0000-0000-0000-000000000001'''
 \set B '''bbbbbbbb-0000-0000-0000-000000000002'''
 \set C '''cccccccc-0000-0000-0000-000000000003'''

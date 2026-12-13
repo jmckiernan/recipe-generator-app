@@ -7,6 +7,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { z } from 'zod';
+import { saveToBank } from './bank.js';
 import { type ApiContext, QuotaError, quotaMessage } from './limits.js';
 import { instagramPost, readRecipeText, SocialError, youtubeChannels, youtubeSearch, youtubeVideo } from './social.js';
 
@@ -566,7 +567,10 @@ async function dispatch(route: Route, body: unknown, ctx: ApiContext): Promise<{
     }
     const p = RequestSchema.safeParse(body);
     if (!p.success) return { status: 400, body: { error: p.error.message } };
-    return { status: 200, body: await generate(p.data) };
+    const out = await generate(p.data);
+    // Keep what the AI wrote as recipe bank drafts (only when the server has a service-role key).
+    await saveToBank(out.recipes);
+    return { status: 200, body: out };
   } catch (err) {
     if (err instanceof QuotaError) return { status: 429, body: { error: err.message, quota: err.quota } };
     if (err instanceof HttpError || err instanceof SocialError) return { status: err.status, body: { error: err.message } };
