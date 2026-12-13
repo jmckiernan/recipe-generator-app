@@ -2,7 +2,7 @@
 // A main recipe that fails is rejected (with reasons, so it can be retried);
 // a version that fails is dropped and the main recipe is kept.
 
-import { normalizeName } from '../../src/domain/normalize';
+import { ingredientMatches, normalizeName } from '../../src/domain/normalize';
 import type { Recipe } from '../../src/domain/types';
 import { DEFAULT_STAPLES } from '../../src/data/recipes';
 import { HIGH_PROTEIN_GRAMS } from '../../src/domain/recipeTypes';
@@ -81,10 +81,31 @@ export function checkRecipe(r: GeneratedRecipe): string[] {
     }
   }
 
-  if (r.mainProtein && !names.includes(normalizeName(r.mainProtein))) {
+  if (r.mainProtein && !matchMainProtein(r)) {
     p.push(`main protein "${r.mainProtein}" isn't in the ingredients`);
   }
   return p;
+}
+
+/**
+ * The ingredient the stated main protein refers to, or undefined if none does.
+ * Models often name it a little differently from the ingredient list ("chicken
+ * thigh" for "boneless skinless chicken thigh"), so close matches count, using
+ * the same matching the app uses for the fridge. The ingredient's own name is
+ * returned, so the stored main protein always appears in the ingredients.
+ */
+export function matchMainProtein(r: Pick<GeneratedRecipe, 'mainProtein' | 'ingredients'>): string | undefined {
+  if (!r.mainProtein) return undefined;
+  const want = normalizeName(r.mainProtein);
+  const names = r.ingredients.map((i) => normalizeName(i.name)).filter(Boolean);
+  if (names.includes(want)) return want;
+  const close = names.find((n) => ingredientMatches(n, want) || ingredientMatches(want, n));
+  if (close) return close;
+  // "canned tuna" for "canned tuna in oil": every word of a two-word-or-longer name, in order.
+  // (Not single words: "chicken" mustn't match "chicken broth".)
+  const words = want.split(' ');
+  if (words.length < 2) return undefined;
+  return names.find((n) => ` ${n} `.includes(` ${want} `));
 }
 
 /** Tags the app relies on, worked out from the recipe itself (so they're never wrong). */
@@ -118,7 +139,7 @@ function toRecipe(id: string, r: GeneratedRecipe, meal: Brief['meal'] | undefine
     cuisine: r.cuisine.trim().toLowerCase() || undefined,
     tags: deriveTags(r, meal),
     servings: r.servings,
-    mainProtein: r.mainProtein ? normalizeName(r.mainProtein) : undefined,
+    mainProtein: matchMainProtein(r),
     ingredients: r.ingredients.map((i) => ({
       name: normalizeName(i.name),
       use: i.use,

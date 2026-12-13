@@ -76,7 +76,9 @@ export function anthropicClient(opts: { model?: string; effort?: Effort } = {}):
     async planRound(args) {
       const response = await client.beta.messages.parse({
         model,
-        max_tokens: 16000,
+        // Room for the thinking plus a round of dishes; a round that still runs
+        // out is retried smaller by planStep.
+        max_tokens: 32000,
         betas: ['server-side-fallback-2026-07-01'],
         fallbacks: 'default',
         system: PLAN_SYSTEM,

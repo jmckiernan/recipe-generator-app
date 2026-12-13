@@ -4,7 +4,9 @@ Fills the Supabase `recipe_bank` table (`supabase/migrations/0007_recipe_bank.sq
 ready-made recipes. For each dish, Claude writes the recipe plus a **20-minute version**
 and a **high-protein version**. The app downloads them and serves them without an AI call.
 
-Work happens in `recipe-bank/` (git-ignored). Supabase holds the real bank.
+Work happens in `recipe-bank/`. Supabase holds the real bank. The raw results there are
+git-ignored, but commit `plan.json` and `batches.json` after `plan` and `submit`: with them,
+a fresh machine can pick up where you left off (see [If the machine is wiped](#if-the-machine-is-wiped)).
 
 ## Before you start
 
@@ -16,6 +18,18 @@ Work happens in `recipe-bank/` (git-ignored). Supabase holds the real bank.
   In a cloud session where the key is saved as a network secret for your Supabase host,
   set `SUPABASE_SECRET_KEY` to any placeholder: the key is added on the way out.
 - Run `0007_recipe_bank.sql` in the Supabase SQL Editor if you haven't yet.
+- In a Claude Code cloud session:
+  - Put `NODE_USE_ENV_PROXY=1` in front of every command. Node's built-in `fetch` ignores
+    the session's proxy otherwise, and every call fails with "fetch failed".
+  - Claude API keys can't be saved as network secrets. Save yours as an environment
+    variable in the environment's settings, under a name of your own (a variable named
+    `ANTHROPIC_API_KEY` didn't reach the shell), and pass it on per command:
+
+    ```bash
+    ANTHROPIC_API_KEY="$RECIPE_BANK_ANTHROPIC_KEY" NODE_USE_ENV_PROXY=1 npm run bank -- sample --yes
+    ```
+
+  - Load as soon as results are in: a restarted session starts with an empty disk.
 
 Commands that cost money only print what they would do until you add `--yes`.
 
@@ -55,7 +69,7 @@ Plan once, then write the same few dishes with each model into separate folders 
 compare `review.md`, `report.md` and `cost` side by side:
 
 ```bash
-npm run bank -- plan --total 600 --yes                       # Claude Opus 5.5 plans (about $2)
+npm run bank -- plan --total 600 --yes                       # Claude Opus 5.5 plans (about $5)
 mkdir -p recipe-bank-opus && cp recipe-bank/plan.json recipe-bank-opus/
 npm run bank -- sample --slugs a,b,c,d,e,f --model claude-sonnet-5-5 --effort medium --yes
 npm run bank -- sample --slugs a,b,c,d,e,f --dir recipe-bank-opus --yes
@@ -106,6 +120,17 @@ spend less: `--effort medium` (less thinking), or `--model claude-sonnet-5-5` (h
 price per token). Try either on a sample and compare `review.md` before the full run.
 Options: `--model <id>`, `--effort low|medium|high` (default `high`), `--dir <folder>`.
 
+## If the machine is wiped
+
+`plan.json` and `batches.json` are enough to carry on. Check them out on the new machine
+and run `npm run bank -- collect`: a batch whose results aren't on this machine is
+downloaded again (Anthropic keeps batch results for 29 days), then `build` and `load` work
+as usual. Recipes written with `sample` aren't in a batch: if they weren't loaded yet,
+write them again with `sample --slugs …`.
+
+Planning asks for 20 dishes at a time (`--round`). If a reply comes back cut off, the
+next round asks for half as many; what's planned so far is saved after every round.
+
 ## What gets checked
 
 Every recipe is checked before it can reach the bank (`validate.ts`):
@@ -114,6 +139,8 @@ Every recipe is checked before it can reach the bank (`validate.ts`):
 - calories match the protein, carbs and fat (within 20%)
 - every non-optional, non-staple ingredient is used in the steps
 - no duplicate ingredients, and no amounts inside ingredient names
+- the main protein is one of the ingredients (a close name counts: "chicken thigh" for
+  "boneless skinless chicken thigh"; the ingredient's own name is stored)
 - the quick version takes 20 minutes or less, and less time than the recipe
 - the high-protein version has at least 25% (and 8 g) more protein per serving, with
   the same servings

@@ -3,7 +3,7 @@
 // fake Claude and a fake Supabase table.
 
 import { addRound, apportion, countPlan, slugify, targetsFor, timeBucket, titleKey } from '../scripts/recipe-bank/coverage';
-import { checkRecipe, deriveTags, validateSet } from '../scripts/recipe-bank/validate';
+import { checkRecipe, deriveTags, matchMainProtein, validateSet } from '../scripts/recipe-bank/validate';
 import { dollars, estimateCost, outcomeFromMessage, type BatchInfo, type ModelClient, type SetOutcome } from '../scripts/recipe-bank/claude';
 import { buildStep, collectStep, dishesToSend, importAiStep, loadStep, planStep, publishStep, readBank, sampleStep, spending, submitStep } from '../scripts/recipe-bank/run';
 import { memoryStore } from '../scripts/recipe-bank/store';
@@ -43,6 +43,8 @@ const brief = (over: Partial<Brief> = {}): Brief => ({
   idea: 'Weeknight classic.',
   ...over,
 });
+
+const goodSetWith = (main: GeneratedRecipe): GeneratedSet => ({ ...goodSet(main.title), recipe: main });
 
 const goodSet = (title = 'Chicken stir-fry'): GeneratedSet => ({
   recipe: recipe({ title, nutrition: { kcal: 400, protein: 25, carbs: 30, fat: 20 } }), // 100+120+180
@@ -124,6 +126,28 @@ describe('quality checks', () => {
     ['a main protein that is not an ingredient', { mainProtein: 'tofu' }, /main protein/],
   ])('catches %s', (_label, over, why) => {
     expect(checkRecipe(recipe(over)).join(' | ')).toMatch(why);
+  });
+
+  test('a main protein named a little differently from its ingredient still counts', () => {
+    const korma = recipe({
+      mainProtein: 'chicken thigh',
+      ingredients: [
+        { name: 'boneless skinless chicken thighs', use: 'all', optional: false, amount: '1½ lb' },
+        { name: 'bell peppers', use: 'all', optional: false, amount: '2' },
+        { name: 'soy sauce', use: 'some', optional: false, amount: '3 tbsp' },
+      ],
+    });
+    expect(checkRecipe(korma).join(' | ')).not.toMatch(/main protein/);
+    // The stored main protein is the ingredient's own name.
+    expect(matchMainProtein(korma)).toBe(matchMainProtein({ mainProtein: 'boneless skinless chicken thighs', ingredients: korma.ingredients }));
+    expect(validateSet(brief(), goodSetWith(korma)).entries[0].recipe.mainProtein).toBe(matchMainProtein(korma));
+    // The whole name inside a longer one.
+    const tuna = [{ name: 'canned tuna in oil', use: 'all' as const, optional: false, amount: '2 cans' }];
+    expect(matchMainProtein({ mainProtein: 'canned tuna', ingredients: tuna })).toBe('canned tuna in oil');
+    // A different food still fails, and one word doesn't match inside a different food.
+    expect(matchMainProtein({ mainProtein: 'chicken', ingredients: [{ name: 'chicken broth', use: 'all', optional: false, amount: '2 cups' }] })).toBeUndefined();
+    expect(matchMainProtein({ ...korma, mainProtein: 'salmon' })).toBeUndefined();
+    expect(matchMainProtein({ ...korma, mainProtein: '' })).toBeUndefined();
   });
 
   test('tags come from the recipe itself', () => {
@@ -290,6 +314,54 @@ function fakeTable() {
 }
 
 describe('generator flow', () => {
+  test('planning asks for fewer dishes when a round fails, and keeps what it has', async () => {
+    const store = memoryStore();
+    const claude = fakeClaude();
+    const real = claude.planRound.bind(claude);
+    const asked: number[] = [];
+    claude.planRound = async (args) => {
+      asked.push(args.count);
+      if (args.count > 10) throw new Error("Couldn't read the plan (stop_reason: max_tokens).");
+      return real(args);
+    };
+    const logs: string[] = [];
+    const plan = await planStep(store, claude, { total: 20, round: 40, log: (m) => logs.push(m) });
+    expect(plan).toHaveLength(20);
+    expect(asked.slice(0, 2)).toEqual([20, 10]);
+    expect(logs.join('\n')).toMatch(/trying 10 at a time/);
+
+    // Three failures in a row give up, with the progress saved.
+    claude.planRound = async () => {
+      throw new Error('down');
+    };
+    await expect(planStep(store, claude, { total: 40, round: 20 })).rejects.toThrow('down');
+    expect(store.readPlan()?.briefs).toHaveLength(20);
+  });
+
+  test('collect downloads a batch again when its results were lost', async () => {
+    const store = memoryStore();
+    const claude = fakeClaude();
+    await planStep(store, claude, { total: 6, round: 6 });
+    await submitStep(store, claude, dishesToSend(store));
+    await collectStep(store, claude);
+    const kept = buildStep(store).kept; // the fake fails a batch's last dish
+    expect(kept).toBe(5);
+
+    // A fresh machine with only plan.json and batches.json.
+    const fresh = memoryStore();
+    fresh.writePlan(store.readPlan()!);
+    fresh.writeBatches(store.readBatches());
+    expect(buildStep(fresh).kept).toBe(0);
+    const logs: string[] = [];
+    await collectStep(fresh, claude, (m) => logs.push(m));
+    expect(buildStep(fresh).kept).toBe(kept);
+    expect(logs.join('\n')).toMatch(/downloading them again/);
+    // Once they're here, collect leaves the batch alone.
+    const before = fresh.readGenerated().length;
+    await collectStep(fresh, claude);
+    expect(fresh.readGenerated()).toHaveLength(before);
+  });
+
   test('plan → sample → batch → collect → retry → load → publish', async () => {
     const store = memoryStore();
     const bad = new Set<string>();

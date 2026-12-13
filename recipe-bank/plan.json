@@ -1,0 +1,4505 @@
+{
+  "total": 600,
+  "briefs": [
+    {
+      "title": "Chicken tikka masala",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "indian",
+      "minutes": 50,
+      "idea": "Yogurt-marinated chicken simmers in a creamy tomato sauce spiced with garam masala, garlic and ginger, served over rice.",
+      "slug": "chicken-tikka-masala"
+    },
+    {
+      "title": "Spaghetti bolognese",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "italian",
+      "minutes": 60,
+      "idea": "Ground beef simmers slowly with onion, carrot, celery, tomato paste and crushed tomatoes into a rich sauce for spaghetti.",
+      "slug": "spaghetti-bolognese"
+    },
+    {
+      "title": "Fish tacos with cabbage slaw",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "mexican",
+      "minutes": 25,
+      "idea": "Chili-lime seasoned tilapia or cod is pan-seared and tucked into tortillas with crunchy lime cabbage slaw and a creamy chipotle sauce.",
+      "slug": "fish-tacos-with-cabbage-slaw"
+    },
+    {
+      "title": "Shakshuka",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "middle eastern",
+      "minutes": 30,
+      "idea": "Eggs are poached right in a spiced tomato and pepper sauce with cumin and paprika, finished with feta and crusty bread.",
+      "slug": "shakshuka"
+    },
+    {
+      "title": "Cold sesame noodles",
+      "meal": "lunch",
+      "protein": "vegetable",
+      "cuisine": "chinese",
+      "minutes": 15,
+      "idea": "Chilled noodles are coated in a peanut butter, soy, sesame oil and rice vinegar sauce with cucumber and green onions.",
+      "slug": "cold-sesame-noodles"
+    },
+    {
+      "title": "Garlic roasted potatoes",
+      "meal": "side",
+      "protein": "vegetable",
+      "cuisine": "american",
+      "minutes": 40,
+      "idea": "Halved baby potatoes roast at high heat with olive oil, garlic, rosemary and salt until crisp outside and fluffy inside.",
+      "slug": "garlic-roasted-potatoes"
+    },
+    {
+      "title": "Honey roasted carrots",
+      "meal": "side",
+      "protein": "vegetable",
+      "cuisine": "american",
+      "minutes": 35,
+      "idea": "",
+      "slug": "honey-roasted-carrots"
+    },
+    {
+      "title": "Classic sloppy joes",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "american",
+      "minutes": 25,
+      "idea": "",
+      "slug": "sloppy-joes"
+    },
+    {
+      "title": "Tuna mayo onigiri (Japanese rice balls)",
+      "meal": "lunch",
+      "protein": "seafood",
+      "cuisine": "japanese",
+      "minutes": 35,
+      "idea": "",
+      "slug": "tuna-mayo-rice-balls-onigiri"
+    },
+    {
+      "title": "Sheet-pan chicken fajitas",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "mexican",
+      "minutes": 35,
+      "idea": "",
+      "slug": "sheet-pan-chicken-fajitas"
+    },
+    {
+      "title": "Cold soba noodle salad with seared tofu",
+      "meal": "lunch",
+      "protein": "tofu",
+      "cuisine": "japanese",
+      "minutes": 20,
+      "idea": "",
+      "slug": "cold-soba-noodle-salad-with-tofu"
+    },
+    {
+      "title": "Cioppino",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "italian-american",
+      "minutes": 45,
+      "idea": "",
+      "slug": "cioppino"
+    },
+    {
+      "title": "Baked coconut shrimp with sweet chili-lime sauce",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "american",
+      "minutes": 30,
+      "idea": "",
+      "slug": "baked-coconut-shrimp"
+    },
+    {
+      "title": "Philly cheesesteak",
+      "meal": "lunch",
+      "protein": "beef",
+      "cuisine": "american",
+      "minutes": 25,
+      "idea": "",
+      "slug": "philly-cheesesteak"
+    },
+    {
+      "title": "Chicken caprese sandwich",
+      "meal": "lunch",
+      "protein": "chicken",
+      "cuisine": "italian",
+      "minutes": 15,
+      "idea": "",
+      "slug": "chicken-caprese-sandwich"
+    },
+    {
+      "title": "Lemon ricotta pasta",
+      "meal": "dinner",
+      "protein": "dairy",
+      "cuisine": "italian",
+      "minutes": 20,
+      "idea": "",
+      "slug": "lemon-ricotta-pasta"
+    },
+    {
+      "title": "Pork tenderloin with roasted apples",
+      "meal": "dinner",
+      "protein": "pork",
+      "cuisine": "american",
+      "minutes": 40,
+      "idea": "",
+      "slug": "pork-tenderloin-with-roasted-apples"
+    },
+    {
+      "title": "Lasagna soup with ground turkey",
+      "meal": "dinner",
+      "protein": "turkey",
+      "cuisine": "italian",
+      "minutes": 30,
+      "idea": "",
+      "slug": "lasagna-soup-with-ground-turkey"
+    },
+    {
+      "title": "Banana berry yogurt smoothie",
+      "meal": "breakfast",
+      "protein": "dairy",
+      "cuisine": "american",
+      "minutes": 5,
+      "idea": "",
+      "slug": "banana-berry-yogurt-smoothie"
+    },
+    {
+      "title": "Mushroom risotto",
+      "meal": "dinner",
+      "protein": "vegetable",
+      "cuisine": "italian",
+      "minutes": 40,
+      "idea": "",
+      "slug": "mushroom-risotto"
+    },
+    {
+      "title": "Chinese smashed cucumber salad",
+      "meal": "side",
+      "protein": "vegetable",
+      "cuisine": "chinese",
+      "minutes": 10,
+      "idea": "",
+      "slug": "chinese-smashed-cucumber-salad"
+    },
+    {
+      "title": "Skillet pork al pastor tacos",
+      "meal": "dinner",
+      "protein": "pork",
+      "cuisine": "mexican",
+      "minutes": 30,
+      "idea": "",
+      "slug": "skillet-pork-al-pastor-tacos"
+    },
+    {
+      "title": "Classic avocado toast",
+      "meal": "breakfast",
+      "protein": "vegetable",
+      "cuisine": "american",
+      "minutes": 10,
+      "idea": "",
+      "slug": "avocado-toast"
+    },
+    {
+      "title": "Garlic mashed potatoes",
+      "meal": "side",
+      "protein": "vegetable",
+      "cuisine": "american",
+      "minutes": 30,
+      "idea": "",
+      "slug": "garlic-mashed-potatoes"
+    },
+    {
+      "title": "Black bean breakfast bowl",
+      "meal": "breakfast",
+      "protein": "legume",
+      "cuisine": "mexican",
+      "minutes": 15,
+      "idea": "",
+      "slug": "black-bean-breakfast-bowl"
+    },
+    {
+      "title": "Furikake baked salmon",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "hawaiian",
+      "minutes": 30,
+      "idea": "",
+      "slug": "furikake-baked-salmon"
+    },
+    {
+      "title": "Ropa vieja",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "cuban",
+      "minutes": 150,
+      "idea": "",
+      "slug": "ropa-vieja"
+    },
+    {
+      "title": "Vegetable udon soup",
+      "meal": "lunch",
+      "protein": "vegetable",
+      "cuisine": "japanese",
+      "minutes": 20,
+      "idea": "",
+      "slug": "vegetable-udon-soup"
+    },
+    {
+      "title": "Cuban black bean soup",
+      "meal": "lunch",
+      "protein": "legume",
+      "cuisine": "cuban",
+      "minutes": 40,
+      "idea": "",
+      "slug": "black-bean-soup"
+    },
+    {
+      "title": "Hainanese-style chicken rice",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "singaporean",
+      "minutes": 60,
+      "idea": "",
+      "slug": "hainanese-style-chicken-rice"
+    },
+    {
+      "title": "Turkey cranberry brie panini",
+      "meal": "lunch",
+      "protein": "turkey",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "",
+      "slug": "turkey-cranberry-brie-panini"
+    },
+    {
+      "title": "Chickpea noodle soup",
+      "meal": "dinner",
+      "protein": "legume",
+      "cuisine": "american",
+      "minutes": 30,
+      "idea": "",
+      "slug": "chickpea-noodle-soup"
+    },
+    {
+      "title": "Cheesy ground beef and potato skillet",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "american",
+      "minutes": 35,
+      "idea": "",
+      "slug": "cheesy-ground-beef-and-potato-skillet"
+    },
+    {
+      "title": "Classic deviled eggs",
+      "meal": "side",
+      "protein": "egg",
+      "cuisine": "american",
+      "minutes": 25,
+      "idea": "",
+      "slug": "deviled-eggs"
+    },
+    {
+      "title": "Huevos rancheros",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "mexican",
+      "minutes": 20,
+      "idea": "",
+      "slug": "huevos-rancheros"
+    },
+    {
+      "title": "BLT sandwich",
+      "meal": "lunch",
+      "protein": "pork",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "",
+      "slug": "blt-sandwich"
+    },
+    {
+      "title": "Tofu poke bowl",
+      "meal": "lunch",
+      "protein": "tofu",
+      "cuisine": "hawaiian",
+      "minutes": 15,
+      "idea": "",
+      "slug": "tofu-poke-bowl"
+    },
+    {
+      "title": "Dutch baby pancake with lemon and powdered sugar",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "american",
+      "minutes": 30,
+      "idea": "",
+      "slug": "dutch-baby-pancake"
+    },
+    {
+      "title": "Hamburger steaks with onion gravy",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "american",
+      "minutes": 35,
+      "idea": "",
+      "slug": "hamburger-steaks-with-onion-gravy"
+    },
+    {
+      "title": "Vietnamese shaking beef (bo luc lac)",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "vietnamese",
+      "minutes": 25,
+      "idea": "",
+      "slug": "vietnamese-shaking-beef-bo-luc-lac"
+    },
+    {
+      "title": "Lentil tacos",
+      "meal": "dinner",
+      "protein": "legume",
+      "cuisine": "mexican",
+      "minutes": 35,
+      "idea": "",
+      "slug": "lentil-tacos"
+    },
+    {
+      "title": "Zuppa toscana",
+      "meal": "dinner",
+      "protein": "pork",
+      "cuisine": "italian",
+      "minutes": 35,
+      "idea": "",
+      "slug": "zuppa-toscana-olive-garden-style"
+    },
+    {
+      "title": "Roasted vegetable farro bowl with lemon-tahini",
+      "meal": "lunch",
+      "protein": "vegetable",
+      "cuisine": "american",
+      "minutes": 40,
+      "idea": "",
+      "slug": "roasted-vegetable-farro-bowl"
+    },
+    {
+      "title": "Classic tuna salad sandwich",
+      "meal": "lunch",
+      "protein": "seafood",
+      "cuisine": "american",
+      "minutes": 10,
+      "idea": "",
+      "slug": "tuna-salad-sandwich"
+    },
+    {
+      "title": "Swedish meatballs with creamy gravy",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "swedish",
+      "minutes": 40,
+      "idea": "",
+      "slug": "swedish-meatballs"
+    },
+    {
+      "title": "Cuban picadillo",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "cuban",
+      "minutes": 30,
+      "idea": "",
+      "slug": "cuban-picadillo"
+    },
+    {
+      "title": "Lemon herb roast chicken",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "american",
+      "minutes": 90,
+      "idea": "",
+      "slug": "lemon-herb-roast-chicken"
+    },
+    {
+      "title": "Spinach ricotta stuffed shells",
+      "meal": "dinner",
+      "protein": "dairy",
+      "cuisine": "italian",
+      "minutes": 45,
+      "idea": "",
+      "slug": "spinach-ricotta-stuffed-shells"
+    },
+    {
+      "title": "Cranberry orange scones",
+      "meal": "breakfast",
+      "protein": "vegetable",
+      "cuisine": "british",
+      "minutes": 35,
+      "idea": "",
+      "slug": "cranberry-orange-scones"
+    },
+    {
+      "title": "Baked mac and cheese",
+      "meal": "dinner",
+      "protein": "dairy",
+      "cuisine": "american",
+      "minutes": 55,
+      "idea": "",
+      "slug": "baked-mac-and-cheese"
+    },
+    {
+      "title": "Shrimp and cheddar grits",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "southern",
+      "minutes": 30,
+      "idea": "",
+      "slug": "shrimp-and-grits"
+    },
+    {
+      "title": "Welsh rarebit",
+      "meal": "lunch",
+      "protein": "dairy",
+      "cuisine": "british",
+      "minutes": 20,
+      "idea": "",
+      "slug": "welsh-rarebit"
+    },
+    {
+      "title": "Okonomiyaki (Japanese cabbage pancakes)",
+      "meal": "dinner",
+      "protein": "egg",
+      "cuisine": "japanese",
+      "minutes": 30,
+      "idea": "",
+      "slug": "okonomiyaki-japanese-cabbage-pancakes"
+    },
+    {
+      "title": "Huli huli chicken thighs",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "hawaiian",
+      "minutes": 35,
+      "idea": "",
+      "slug": "huli-huli-chicken-thighs"
+    },
+    {
+      "title": "Lentil sloppy joes",
+      "meal": "lunch",
+      "protein": "legume",
+      "cuisine": "american",
+      "minutes": 32,
+      "idea": "",
+      "slug": "lentil-sloppy-joes"
+    },
+    {
+      "title": "Tex-Mex cheese enchiladas",
+      "meal": "dinner",
+      "protein": "dairy",
+      "cuisine": "tex-mex",
+      "minutes": 40,
+      "idea": "",
+      "slug": "tex-mex-cheese-enchiladas"
+    },
+    {
+      "title": "Seven-layer bean dip",
+      "meal": "side",
+      "protein": "legume",
+      "cuisine": "mexican",
+      "minutes": 15,
+      "idea": "",
+      "slug": "seven-layer-bean-dip"
+    },
+    {
+      "title": "Southern pimento cheese sandwiches",
+      "meal": "lunch",
+      "protein": "dairy",
+      "cuisine": "southern",
+      "minutes": 15,
+      "idea": "",
+      "slug": "pimento-cheese-sandwiches"
+    },
+    {
+      "title": "Honey sriracha salmon bites",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "asian fusion",
+      "minutes": 15,
+      "idea": "",
+      "slug": "honey-sriracha-salmon-bites"
+    },
+    {
+      "title": "Mussels in white wine garlic broth",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "french",
+      "minutes": 25,
+      "idea": "",
+      "slug": "mussels-in-white-wine-garlic-broth"
+    },
+    {
+      "title": "Stovetop queso dip",
+      "meal": "side",
+      "protein": "dairy",
+      "cuisine": "tex-mex",
+      "minutes": 15,
+      "idea": "",
+      "slug": "stovetop-queso-dip"
+    },
+    {
+      "title": "Shrimp gumbo",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "cajun",
+      "minutes": 75,
+      "idea": "",
+      "slug": "shrimp-gumbo"
+    },
+    {
+      "title": "Egg curry",
+      "meal": "dinner",
+      "protein": "egg",
+      "cuisine": "indian",
+      "minutes": 35,
+      "idea": "",
+      "slug": "egg-curry"
+    },
+    {
+      "title": "Egg and avocado breakfast tostadas",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "mexican",
+      "minutes": 20,
+      "idea": "",
+      "slug": "egg-and-avocado-breakfast-tostadas"
+    },
+    {
+      "title": "Roasted butternut squash soup",
+      "meal": "lunch",
+      "protein": "vegetable",
+      "cuisine": "american",
+      "minutes": 50,
+      "idea": "",
+      "slug": "roasted-butternut-squash-soup"
+    },
+    {
+      "title": "Chicken marsala",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "italian",
+      "minutes": 30,
+      "idea": "",
+      "slug": "chicken-marsala"
+    },
+    {
+      "title": "Panzanella",
+      "meal": "lunch",
+      "protein": "vegetable",
+      "cuisine": "italian",
+      "minutes": 20,
+      "idea": "",
+      "slug": "panzanella"
+    },
+    {
+      "title": "Classic French toast",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "",
+      "slug": "french-toast"
+    },
+    {
+      "title": "Creamy lemon salmon pasta",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "italian-american",
+      "minutes": 25,
+      "idea": "",
+      "slug": "creamy-lemon-salmon-pasta"
+    },
+    {
+      "title": "Masala omelette",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "indian",
+      "minutes": 15,
+      "idea": "",
+      "slug": "masala-omelette"
+    },
+    {
+      "title": "Cinnamon apple oatmeal",
+      "meal": "breakfast",
+      "protein": "vegetable",
+      "cuisine": "american",
+      "minutes": 10,
+      "idea": "",
+      "slug": "cinnamon-apple-oatmeal"
+    },
+    {
+      "title": "Hot and sour soup with tofu",
+      "meal": "lunch",
+      "protein": "tofu",
+      "cuisine": "chinese",
+      "minutes": 25,
+      "idea": "",
+      "slug": "hot-and-sour-soup-with-tofu"
+    },
+    {
+      "title": "Baked eggs with spinach and cream",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "french",
+      "minutes": 20,
+      "idea": "",
+      "slug": "baked-eggs-with-spinach-and-cream"
+    },
+    {
+      "title": "Spaghetti with fried eggs and garlic breadcrumbs",
+      "meal": "dinner",
+      "protein": "egg",
+      "cuisine": "italian",
+      "minutes": 20,
+      "idea": "",
+      "slug": "spaghetti-with-fried-eggs-and-garlic-breadcrumbs"
+    },
+    {
+      "title": "Pesto baked salmon with cherry tomatoes",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "italian",
+      "minutes": 20,
+      "idea": "",
+      "slug": "pesto-baked-salmon"
+    },
+    {
+      "title": "Moroccan chicken with chickpeas and apricots",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "moroccan",
+      "minutes": 45,
+      "idea": "",
+      "slug": "moroccan-chicken-with-chickpeas-and-apricots"
+    },
+    {
+      "title": "Besan chilla (chickpea flour pancakes)",
+      "meal": "breakfast",
+      "protein": "legume",
+      "cuisine": "indian",
+      "minutes": 20,
+      "idea": "",
+      "slug": "besan-chilla-chickpea-flour-pancakes"
+    },
+    {
+      "title": "Sausage pancake muffins",
+      "meal": "breakfast",
+      "protein": "pork",
+      "cuisine": "american",
+      "minutes": 30,
+      "idea": "",
+      "slug": "sausage-pancake-muffins"
+    },
+    {
+      "title": "Mushroom stroganoff",
+      "meal": "dinner",
+      "protein": "vegetable",
+      "cuisine": "russian",
+      "minutes": 30,
+      "idea": "",
+      "slug": "mushroom-stroganoff"
+    },
+    {
+      "title": "Pork schnitzel",
+      "meal": "dinner",
+      "protein": "pork",
+      "cuisine": "german",
+      "minutes": 30,
+      "idea": "",
+      "slug": "pork-schnitzel"
+    },
+    {
+      "title": "Turkey breakfast sausage patties",
+      "meal": "breakfast",
+      "protein": "turkey",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "",
+      "slug": "turkey-breakfast-sausage-patties"
+    },
+    {
+      "title": "Savory rice congee",
+      "meal": "breakfast",
+      "protein": "vegetable",
+      "cuisine": "chinese",
+      "minutes": 30,
+      "idea": "",
+      "slug": "savory-rice-congee"
+    },
+    {
+      "title": "Korean steamed egg (gyeran jjim)",
+      "meal": "side",
+      "protein": "egg",
+      "cuisine": "korean",
+      "minutes": 15,
+      "idea": "",
+      "slug": "korean-steamed-egg"
+    },
+    {
+      "title": "Crispy baked tofu nuggets with honey mustard",
+      "meal": "dinner",
+      "protein": "tofu",
+      "cuisine": "american",
+      "minutes": 35,
+      "idea": "",
+      "slug": "crispy-baked-tofu-nuggets-with-honey-mustard"
+    },
+    {
+      "title": "Chicken tinga tacos",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "mexican",
+      "minutes": 35,
+      "idea": "",
+      "slug": "chicken-tinga-tacos"
+    },
+    {
+      "title": "Mushroom tacos with chipotle and quick-pickled onions",
+      "meal": "dinner",
+      "protein": "vegetable",
+      "cuisine": "mexican",
+      "minutes": 25,
+      "idea": "",
+      "slug": "mushroom-tacos"
+    },
+    {
+      "title": "Tuna pasta salad",
+      "meal": "lunch",
+      "protein": "seafood",
+      "cuisine": "american",
+      "minutes": 20,
+      "idea": "",
+      "slug": "tuna-pasta-salad"
+    },
+    {
+      "title": "Beef chow fun",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "chinese",
+      "minutes": 30,
+      "idea": "",
+      "slug": "beef-chow-fun"
+    },
+    {
+      "title": "White bean and sun-dried tomato pasta",
+      "meal": "dinner",
+      "protein": "legume",
+      "cuisine": "italian",
+      "minutes": 25,
+      "idea": "",
+      "slug": "white-bean-and-sun-dried-tomato-pasta"
+    },
+    {
+      "title": "Buttermilk pancakes",
+      "meal": "breakfast",
+      "protein": "vegetable",
+      "cuisine": "american",
+      "minutes": 25,
+      "idea": "",
+      "slug": "buttermilk-pancakes"
+    },
+    {
+      "title": "Slow-braised beef ragu with pappardelle",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "italian",
+      "minutes": 210,
+      "idea": "",
+      "slug": "slow-braised-beef-ragu-with-pappardelle"
+    },
+    {
+      "title": "Greek chickpea salad",
+      "meal": "lunch",
+      "protein": "legume",
+      "cuisine": "greek",
+      "minutes": 15,
+      "idea": "",
+      "slug": "greek-chickpea-salad"
+    },
+    {
+      "title": "Kung pao chicken",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "chinese",
+      "minutes": 30,
+      "idea": "",
+      "slug": "kung-pao-chicken"
+    },
+    {
+      "title": "Ground turkey and sweet potato skillet",
+      "meal": "dinner",
+      "protein": "turkey",
+      "cuisine": "american",
+      "minutes": 30,
+      "idea": "",
+      "slug": "ground-turkey-and-sweet-potato-skillet"
+    },
+    {
+      "title": "Honey mustard sheet-pan chicken thighs with carrots",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "american",
+      "minutes": 45,
+      "idea": "",
+      "slug": "honey-mustard-sheet-pan-chicken-thighs-with-carrots"
+    },
+    {
+      "title": "Fresh shrimp spring rolls with peanut-hoisin sauce",
+      "meal": "lunch",
+      "protein": "seafood",
+      "cuisine": "vietnamese",
+      "minutes": 30,
+      "idea": "",
+      "slug": "fresh-shrimp-spring-rolls"
+    },
+    {
+      "title": "Baked BBQ chicken drumsticks",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "american",
+      "minutes": 50,
+      "idea": "",
+      "slug": "baked-bbq-chicken-drumsticks"
+    },
+    {
+      "title": "Jianbing-style egg crepe wrap",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "chinese",
+      "minutes": 15,
+      "idea": "",
+      "slug": "jianbing-style-egg-crepe-wrap"
+    },
+    {
+      "title": "Zucchini fritters with garlicky yogurt",
+      "meal": "lunch",
+      "protein": "vegetable",
+      "cuisine": "mediterranean",
+      "minutes": 30,
+      "idea": "",
+      "slug": "zucchini-fritters"
+    },
+    {
+      "title": "Gazpacho",
+      "meal": "lunch",
+      "protein": "vegetable",
+      "cuisine": "spanish",
+      "minutes": 15,
+      "idea": "",
+      "slug": "gazpacho"
+    },
+    {
+      "title": "Chicken korma",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "indian",
+      "minutes": 45,
+      "idea": "",
+      "slug": "chicken-korma"
+    },
+    {
+      "title": "Black bean enchilada casserole",
+      "meal": "dinner",
+      "protein": "legume",
+      "cuisine": "mexican",
+      "minutes": 45,
+      "idea": "",
+      "slug": "black-bean-enchilada-casserole"
+    },
+    {
+      "title": "Egg foo young with brown gravy",
+      "meal": "dinner",
+      "protein": "egg",
+      "cuisine": "chinese",
+      "minutes": 30,
+      "idea": "",
+      "slug": "egg-foo-young"
+    },
+    {
+      "title": "Pork and green bean stir-fry",
+      "meal": "dinner",
+      "protein": "pork",
+      "cuisine": "chinese",
+      "minutes": 20,
+      "idea": "",
+      "slug": "pork-and-green-bean-stir-fry"
+    },
+    {
+      "title": "Beef bulgogi with rice",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "korean",
+      "minutes": 35,
+      "idea": "",
+      "slug": "beef-bulgogi"
+    },
+    {
+      "title": "Spicy tuna rice bowl",
+      "meal": "lunch",
+      "protein": "seafood",
+      "cuisine": "japanese",
+      "minutes": 10,
+      "idea": "",
+      "slug": "spicy-tuna-rice-bowl"
+    },
+    {
+      "title": "Greek-style butter beans with tomato and feta",
+      "meal": "dinner",
+      "protein": "legume",
+      "cuisine": "greek",
+      "minutes": 25,
+      "idea": "",
+      "slug": "greek-style-butter-beans-with-tomato-and-feta"
+    },
+    {
+      "title": "Skillet breakfast potatoes with peppers and onions",
+      "meal": "breakfast",
+      "protein": "vegetable",
+      "cuisine": "american",
+      "minutes": 30,
+      "idea": "",
+      "slug": "skillet-breakfast-potatoes-with-peppers-and-onions"
+    },
+    {
+      "title": "Pasta primavera",
+      "meal": "dinner",
+      "protein": "vegetable",
+      "cuisine": "italian-american",
+      "minutes": 25,
+      "idea": "",
+      "slug": "pasta-primavera"
+    },
+    {
+      "title": "Coconut fish curry",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "indian",
+      "minutes": 30,
+      "idea": "",
+      "slug": "coconut-fish-curry"
+    },
+    {
+      "title": "Shrimp ceviche with tortilla chips",
+      "meal": "lunch",
+      "protein": "seafood",
+      "cuisine": "mexican",
+      "minutes": 30,
+      "idea": "",
+      "slug": "shrimp-ceviche"
+    },
+    {
+      "title": "Mahi-mahi with mango salsa",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "caribbean",
+      "minutes": 25,
+      "idea": "",
+      "slug": "mahi-mahi-with-mango-salsa"
+    },
+    {
+      "title": "King Ranch chicken casserole",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "tex-mex",
+      "minutes": 60,
+      "idea": "",
+      "slug": "king-ranch-chicken-casserole"
+    },
+    {
+      "title": "Mexican red rice",
+      "meal": "side",
+      "protein": "vegetable",
+      "cuisine": "mexican",
+      "minutes": 30,
+      "idea": "",
+      "slug": "mexican-red-rice"
+    },
+    {
+      "title": "Patty melt",
+      "meal": "lunch",
+      "protein": "beef",
+      "cuisine": "american",
+      "minutes": 25,
+      "idea": "",
+      "slug": "patty-melt"
+    },
+    {
+      "title": "Baked meatball subs",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "italian-american",
+      "minutes": 40,
+      "idea": "",
+      "slug": "meatball-subs"
+    },
+    {
+      "title": "Baked lemon pepper chicken wings",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "american",
+      "minutes": 50,
+      "idea": "",
+      "slug": "baked-lemon-pepper-chicken-wings"
+    },
+    {
+      "title": "Slow-cooker Italian beef sandwiches",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "american",
+      "minutes": 490,
+      "idea": "",
+      "slug": "slow-cooker-italian-beef-sandwiches"
+    },
+    {
+      "title": "Koshari (Egyptian lentils, rice and pasta)",
+      "meal": "dinner",
+      "protein": "legume",
+      "cuisine": "egyptian",
+      "minutes": 45,
+      "idea": "",
+      "slug": "koshari-egyptian-lentils-rice-and-pasta"
+    },
+    {
+      "title": "Turkey and cream cheese pinwheels",
+      "meal": "lunch",
+      "protein": "turkey",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "",
+      "slug": "turkey-and-cream-cheese-pinwheels"
+    },
+    {
+      "title": "Cheesy chicken, broccoli and rice casserole",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "american",
+      "minutes": 60,
+      "idea": "",
+      "slug": "cheesy-chicken-broccoli-and-rice-casserole"
+    },
+    {
+      "title": "Buffalo chicken wrap",
+      "meal": "lunch",
+      "protein": "chicken",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "",
+      "slug": "buffalo-chicken-wrap"
+    },
+    {
+      "title": "Black bean and sweet potato tacos",
+      "meal": "dinner",
+      "protein": "legume",
+      "cuisine": "mexican",
+      "minutes": 30,
+      "idea": "",
+      "slug": "black-bean-and-sweet-potato-tacos"
+    },
+    {
+      "title": "Classic banana bread",
+      "meal": "breakfast",
+      "protein": "vegetable",
+      "cuisine": "american",
+      "minutes": 70,
+      "idea": "",
+      "slug": "banana-bread"
+    },
+    {
+      "title": "Shrimp and avocado salad",
+      "meal": "lunch",
+      "protein": "seafood",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "",
+      "slug": "shrimp-and-avocado-salad"
+    },
+    {
+      "title": "Chicken tamale pie",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "tex-mex",
+      "minutes": 55,
+      "idea": "",
+      "slug": "chicken-tamale-pie"
+    },
+    {
+      "title": "Egg drop soup",
+      "meal": "lunch",
+      "protein": "egg",
+      "cuisine": "chinese",
+      "minutes": 15,
+      "idea": "",
+      "slug": "egg-drop-soup"
+    },
+    {
+      "title": "Spaghetti squash with garlicky marinara and spinach",
+      "meal": "dinner",
+      "protein": "vegetable",
+      "cuisine": "italian",
+      "minutes": 55,
+      "idea": "",
+      "slug": "spaghetti-squash-with-marinara"
+    },
+    {
+      "title": "Sweet chili tofu rice bowls",
+      "meal": "dinner",
+      "protein": "tofu",
+      "cuisine": "thai-inspired",
+      "minutes": 30,
+      "idea": "",
+      "slug": "sweet-chili-tofu-rice-bowls"
+    },
+    {
+      "title": "Linguine with clams",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "italian",
+      "minutes": 25,
+      "idea": "",
+      "slug": "linguine-with-clams"
+    },
+    {
+      "title": "Creamy Tuscan chicken",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "italian",
+      "minutes": 30,
+      "idea": "",
+      "slug": "creamy-tuscan-chicken"
+    },
+    {
+      "title": "Chicken pesto panini",
+      "meal": "lunch",
+      "protein": "chicken",
+      "cuisine": "italian",
+      "minutes": 15,
+      "idea": "",
+      "slug": "chicken-pesto-panini"
+    },
+    {
+      "title": "Bacon, egg and cheese breakfast sandwich",
+      "meal": "breakfast",
+      "protein": "pork",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "",
+      "slug": "bacon-egg-and-cheese-breakfast-sandwich"
+    },
+    {
+      "title": "Italian tuna pasta with capers",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "italian",
+      "minutes": 20,
+      "idea": "",
+      "slug": "italian-tuna-pasta-with-capers"
+    },
+    {
+      "title": "Molletes",
+      "meal": "breakfast",
+      "protein": "legume",
+      "cuisine": "mexican",
+      "minutes": 15,
+      "idea": "",
+      "slug": "molletes"
+    },
+    {
+      "title": "Steak and eggs",
+      "meal": "breakfast",
+      "protein": "beef",
+      "cuisine": "american",
+      "minutes": 20,
+      "idea": "",
+      "slug": "steak-and-eggs"
+    },
+    {
+      "title": "Homemade maple cinnamon granola",
+      "meal": "breakfast",
+      "protein": "vegetable",
+      "cuisine": "american",
+      "minutes": 35,
+      "idea": "",
+      "slug": "homemade-granola"
+    },
+    {
+      "title": "Smothered pork chops",
+      "meal": "dinner",
+      "protein": "pork",
+      "cuisine": "southern",
+      "minutes": 40,
+      "idea": "",
+      "slug": "smothered-pork-chops"
+    },
+    {
+      "title": "Blueberry baked oatmeal",
+      "meal": "breakfast",
+      "protein": "vegetable",
+      "cuisine": "american",
+      "minutes": 40,
+      "idea": "",
+      "slug": "blueberry-baked-oatmeal"
+    },
+    {
+      "title": "One-pan lemon chicken orzo",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "mediterranean",
+      "minutes": 35,
+      "idea": "",
+      "slug": "one-pan-lemon-chicken-orzo"
+    },
+    {
+      "title": "Garlic sesame green beans",
+      "meal": "side",
+      "protein": "vegetable",
+      "cuisine": "chinese",
+      "minutes": 20,
+      "idea": "",
+      "slug": "garlic-sesame-green-beans"
+    },
+    {
+      "title": "Thai peanut chicken noodle salad",
+      "meal": "lunch",
+      "protein": "chicken",
+      "cuisine": "thai",
+      "minutes": 28,
+      "idea": "",
+      "slug": "thai-peanut-chicken-noodle-salad"
+    },
+    {
+      "title": "Shrimp po' boy",
+      "meal": "lunch",
+      "protein": "seafood",
+      "cuisine": "cajun",
+      "minutes": 30,
+      "idea": "",
+      "slug": "shrimp-po-boy"
+    },
+    {
+      "title": "Black bean tortas",
+      "meal": "lunch",
+      "protein": "legume",
+      "cuisine": "mexican",
+      "minutes": 15,
+      "idea": "",
+      "slug": "black-bean-tortas"
+    },
+    {
+      "title": "Pesto eggs on toast",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "italian",
+      "minutes": 10,
+      "idea": "",
+      "slug": "pesto-eggs-on-toast"
+    },
+    {
+      "title": "Tempeh grain bowl with miso-tahini dressing",
+      "meal": "lunch",
+      "protein": "tofu",
+      "cuisine": "american",
+      "minutes": 30,
+      "idea": "",
+      "slug": "tempeh-grain-bowl-with-miso-tahini-dressing"
+    },
+    {
+      "title": "Peruvian-style chicken thighs with green sauce",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "peruvian",
+      "minutes": 40,
+      "idea": "",
+      "slug": "peruvian-style-chicken-thighs-with-green-sauce"
+    },
+    {
+      "title": "Cilantro lime shrimp tostadas",
+      "meal": "lunch",
+      "protein": "seafood",
+      "cuisine": "mexican",
+      "minutes": 15,
+      "idea": "",
+      "slug": "cilantro-lime-shrimp-tostadas"
+    },
+    {
+      "title": "Maple Dijon baked salmon",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "american",
+      "minutes": 25,
+      "idea": "",
+      "slug": "maple-dijon-baked-salmon"
+    },
+    {
+      "title": "Buffalo chicken dip",
+      "meal": "side",
+      "protein": "chicken",
+      "cuisine": "american",
+      "minutes": 30,
+      "idea": "",
+      "slug": "buffalo-chicken-dip"
+    },
+    {
+      "title": "Buffalo chickpea wraps",
+      "meal": "lunch",
+      "protein": "legume",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "",
+      "slug": "buffalo-chickpea-wraps"
+    },
+    {
+      "title": "Sheet-pan shrimp boil",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "american",
+      "minutes": 40,
+      "idea": "",
+      "slug": "sheet-pan-shrimp-boil"
+    },
+    {
+      "title": "Chili-lime shrimp quesadillas",
+      "meal": "lunch",
+      "protein": "seafood",
+      "cuisine": "mexican",
+      "minutes": 16,
+      "idea": "",
+      "slug": "shrimp-quesadillas"
+    },
+    {
+      "title": "Cottage cheese pancakes",
+      "meal": "breakfast",
+      "protein": "dairy",
+      "cuisine": "american",
+      "minutes": 20,
+      "idea": "",
+      "slug": "cottage-cheese-pancakes"
+    },
+    {
+      "title": "Chicken souvlaki skewers with rice",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "greek",
+      "minutes": 40,
+      "idea": "",
+      "slug": "chicken-souvlaki-skewers-with-rice"
+    },
+    {
+      "title": "Cuban black beans and rice",
+      "meal": "dinner",
+      "protein": "legume",
+      "cuisine": "cuban",
+      "minutes": 45,
+      "idea": "",
+      "slug": "cuban-black-beans-and-rice"
+    },
+    {
+      "title": "Ginger soy steamed fish in foil",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "chinese",
+      "minutes": 25,
+      "idea": "",
+      "slug": "ginger-soy-steamed-fish-in-foil"
+    },
+    {
+      "title": "Garlic noodles",
+      "meal": "dinner",
+      "protein": "vegetable",
+      "cuisine": "vietnamese-american",
+      "minutes": 15,
+      "idea": "",
+      "slug": "garlic-noodles"
+    },
+    {
+      "title": "Minestrone soup",
+      "meal": "dinner",
+      "protein": "vegetable",
+      "cuisine": "italian",
+      "minutes": 45,
+      "idea": "",
+      "slug": "minestrone-soup"
+    },
+    {
+      "title": "White chicken chili",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "tex-mex",
+      "minutes": 30,
+      "idea": "",
+      "slug": "white-chicken-chili"
+    },
+    {
+      "title": "Crispy roasted chickpeas",
+      "meal": "side",
+      "protein": "legume",
+      "cuisine": "american",
+      "minutes": 35,
+      "idea": "",
+      "slug": "crispy-roasted-chickpeas"
+    },
+    {
+      "title": "Classic chicken noodle soup",
+      "meal": "lunch",
+      "protein": "chicken",
+      "cuisine": "american",
+      "minutes": 45,
+      "idea": "",
+      "slug": "chicken-noodle-soup"
+    },
+    {
+      "title": "Chicken katsu with shredded cabbage",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "japanese",
+      "minutes": 30,
+      "idea": "",
+      "slug": "chicken-katsu-with-shredded-cabbage"
+    },
+    {
+      "title": "Lobia masala (black-eyed pea curry)",
+      "meal": "dinner",
+      "protein": "legume",
+      "cuisine": "indian",
+      "minutes": 30,
+      "idea": "",
+      "slug": "lobia-masala-black-eyed-pea-curry"
+    },
+    {
+      "title": "Lentil bolognese",
+      "meal": "dinner",
+      "protein": "legume",
+      "cuisine": "italian",
+      "minutes": 55,
+      "idea": "",
+      "slug": "lentil-bolognese"
+    },
+    {
+      "title": "Italian wedding soup",
+      "meal": "lunch",
+      "protein": "beef",
+      "cuisine": "italian",
+      "minutes": 40,
+      "idea": "",
+      "slug": "italian-wedding-soup"
+    },
+    {
+      "title": "Teriyaki chicken rice bowl",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "japanese",
+      "minutes": 28,
+      "idea": "",
+      "slug": "teriyaki-chicken-rice-bowl"
+    },
+    {
+      "title": "Chicken yaki udon",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "japanese",
+      "minutes": 25,
+      "idea": "",
+      "slug": "chicken-yaki-udon"
+    },
+    {
+      "title": "Hummus veggie wrap",
+      "meal": "lunch",
+      "protein": "legume",
+      "cuisine": "mediterranean",
+      "minutes": 10,
+      "idea": "",
+      "slug": "hummus-veggie-wrap"
+    },
+    {
+      "title": "Roasted asparagus with fried eggs and parmesan",
+      "meal": "lunch",
+      "protein": "egg",
+      "cuisine": "italian",
+      "minutes": 16,
+      "idea": "",
+      "slug": "roasted-asparagus-with-fried-eggs-and-parmesan"
+    },
+    {
+      "title": "Crispy chickpea Caesar salad",
+      "meal": "lunch",
+      "protein": "legume",
+      "cuisine": "american",
+      "minutes": 25,
+      "idea": "",
+      "slug": "crispy-chickpea-caesar-salad"
+    },
+    {
+      "title": "Baked ziti",
+      "meal": "dinner",
+      "protein": "dairy",
+      "cuisine": "italian-american",
+      "minutes": 45,
+      "idea": "",
+      "slug": "baked-ziti"
+    },
+    {
+      "title": "Ground beef taco soup",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "tex-mex",
+      "minutes": 35,
+      "idea": "",
+      "slug": "ground-beef-taco-soup"
+    },
+    {
+      "title": "Shepherd's pie",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "british",
+      "minutes": 75,
+      "idea": "",
+      "slug": "shepherd-s-pie"
+    },
+    {
+      "title": "Cajun shrimp and sausage skillet",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "cajun",
+      "minutes": 25,
+      "idea": "",
+      "slug": "cajun-shrimp-and-sausage-skillet"
+    },
+    {
+      "title": "One-pot chicken biryani",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "indian",
+      "minutes": 60,
+      "idea": "",
+      "slug": "one-pot-chicken-biryani"
+    },
+    {
+      "title": "BBQ chicken stuffed sweet potatoes",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "american",
+      "minutes": 55,
+      "idea": "",
+      "slug": "bbq-chicken-stuffed-sweet-potatoes"
+    },
+    {
+      "title": "Slow-cooker pulled pork sandwiches",
+      "meal": "dinner",
+      "protein": "pork",
+      "cuisine": "american",
+      "minutes": 490,
+      "idea": "",
+      "slug": "slow-cooker-pulled-pork-sandwiches"
+    },
+    {
+      "title": "Baked beef empanadas",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "argentinian",
+      "minutes": 60,
+      "idea": "",
+      "slug": "baked-beef-empanadas"
+    },
+    {
+      "title": "Penne alla vodka",
+      "meal": "dinner",
+      "protein": "vegetable",
+      "cuisine": "italian",
+      "minutes": 25,
+      "idea": "",
+      "slug": "penne-alla-vodka"
+    },
+    {
+      "title": "Lentil salad with feta and lemon",
+      "meal": "lunch",
+      "protein": "legume",
+      "cuisine": "mediterranean",
+      "minutes": 30,
+      "idea": "",
+      "slug": "lentil-salad-with-feta-and-lemon"
+    },
+    {
+      "title": "Sheet-pan gochujang chicken and vegetables",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "korean",
+      "minutes": 40,
+      "idea": "",
+      "slug": "sheet-pan-gochujang-chicken-and-vegetables"
+    },
+    {
+      "title": "Baked garlic parmesan chicken tenders",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "american",
+      "minutes": 35,
+      "idea": "",
+      "slug": "baked-garlic-parmesan-chicken-tenders"
+    },
+    {
+      "title": "Refried bean tostadas",
+      "meal": "lunch",
+      "protein": "legume",
+      "cuisine": "mexican",
+      "minutes": 15,
+      "idea": "",
+      "slug": "refried-bean-tostadas"
+    },
+    {
+      "title": "Curried tofu salad sandwich",
+      "meal": "lunch",
+      "protein": "tofu",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "",
+      "slug": "curried-tofu-salad-sandwich"
+    },
+    {
+      "title": "Chorizo and potato breakfast tacos",
+      "meal": "breakfast",
+      "protein": "pork",
+      "cuisine": "mexican",
+      "minutes": 25,
+      "idea": "",
+      "slug": "chorizo-and-potato-breakfast-tacos"
+    },
+    {
+      "title": "Turkey taco salad",
+      "meal": "lunch",
+      "protein": "turkey",
+      "cuisine": "tex-mex",
+      "minutes": 20,
+      "idea": "",
+      "slug": "turkey-taco-salad"
+    },
+    {
+      "title": "Cheesy baked polenta with marinara",
+      "meal": "dinner",
+      "protein": "dairy",
+      "cuisine": "italian",
+      "minutes": 40,
+      "idea": "",
+      "slug": "cheesy-baked-polenta-with-marinara"
+    },
+    {
+      "title": "Spicy Korean pork stir-fry (jeyuk bokkeum)",
+      "meal": "dinner",
+      "protein": "pork",
+      "cuisine": "korean",
+      "minutes": 25,
+      "idea": "",
+      "slug": "spicy-korean-pork-stir-fry-jeyuk-bokkeum"
+    },
+    {
+      "title": "Thai coconut shrimp soup",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "thai",
+      "minutes": 25,
+      "idea": "",
+      "slug": "thai-coconut-shrimp-soup"
+    },
+    {
+      "title": "Miso-glazed salmon",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "japanese",
+      "minutes": 25,
+      "idea": "",
+      "slug": "miso-glazed-salmon"
+    },
+    {
+      "title": "Chicken and black bean quesadillas",
+      "meal": "lunch",
+      "protein": "chicken",
+      "cuisine": "mexican",
+      "minutes": 15,
+      "idea": "",
+      "slug": "chicken-and-black-bean-quesadillas"
+    },
+    {
+      "title": "Spinach and feta quiche",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "french",
+      "minutes": 65,
+      "idea": "",
+      "slug": "spinach-and-feta-quiche"
+    },
+    {
+      "title": "Soft French-style cheese omelet",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "french",
+      "minutes": 10,
+      "idea": "",
+      "slug": "cheese-omelet"
+    },
+    {
+      "title": "Chipotle tofu tacos",
+      "meal": "dinner",
+      "protein": "tofu",
+      "cuisine": "mexican",
+      "minutes": 30,
+      "idea": "",
+      "slug": "chipotle-tofu-tacos"
+    },
+    {
+      "title": "Caldo de pollo (Mexican chicken soup)",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "mexican",
+      "minutes": 75,
+      "idea": "",
+      "slug": "caldo-de-pollo-mexican-chicken-soup"
+    },
+    {
+      "title": "Watermelon feta salad with mint",
+      "meal": "side",
+      "protein": "dairy",
+      "cuisine": "mediterranean",
+      "minutes": 10,
+      "idea": "",
+      "slug": "watermelon-feta-salad-with-mint"
+    },
+    {
+      "title": "Chicken sausage and apple breakfast skillet",
+      "meal": "breakfast",
+      "protein": "chicken",
+      "cuisine": "american",
+      "minutes": 25,
+      "idea": "",
+      "slug": "chicken-sausage-and-apple-breakfast-skillet"
+    },
+    {
+      "title": "Mattar paneer",
+      "meal": "dinner",
+      "protein": "dairy",
+      "cuisine": "indian",
+      "minutes": 35,
+      "idea": "",
+      "slug": "mattar-paneer"
+    },
+    {
+      "title": "Chicken corn chowder",
+      "meal": "lunch",
+      "protein": "chicken",
+      "cuisine": "american",
+      "minutes": 30,
+      "idea": "",
+      "slug": "chicken-corn-chowder"
+    },
+    {
+      "title": "Banana oat blender pancakes",
+      "meal": "breakfast",
+      "protein": "vegetable",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "",
+      "slug": "banana-oat-blender-pancakes"
+    },
+    {
+      "title": "Classic stovetop ratatouille",
+      "meal": "dinner",
+      "protein": "vegetable",
+      "cuisine": "french",
+      "minutes": 60,
+      "idea": "",
+      "slug": "ratatouille"
+    },
+    {
+      "title": "Coq au vin with chicken thighs",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "french",
+      "minutes": 95,
+      "idea": "",
+      "slug": "coq-au-vin-with-chicken-thighs"
+    },
+    {
+      "title": "Lemongrass chicken vermicelli bowls",
+      "meal": "lunch",
+      "protein": "chicken",
+      "cuisine": "vietnamese",
+      "minutes": 30,
+      "idea": "",
+      "slug": "lemongrass-chicken-vermicelli-bowls"
+    },
+    {
+      "title": "Creamy coleslaw",
+      "meal": "side",
+      "protein": "vegetable",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "",
+      "slug": "creamy-coleslaw"
+    },
+    {
+      "title": "Kimchi fried rice with bacon",
+      "meal": "dinner",
+      "protein": "pork",
+      "cuisine": "korean",
+      "minutes": 20,
+      "idea": "",
+      "slug": "kimchi-fried-rice-with-bacon"
+    },
+    {
+      "title": "Chickpea and vegetable tagine",
+      "meal": "dinner",
+      "protein": "legume",
+      "cuisine": "moroccan",
+      "minutes": 45,
+      "idea": "",
+      "slug": "chickpea-and-vegetable-tagine"
+    },
+    {
+      "title": "Chicken salad sandwich",
+      "meal": "lunch",
+      "protein": "chicken",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "",
+      "slug": "chicken-salad-sandwich"
+    },
+    {
+      "title": "Sheet-pan salmon with asparagus",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "american",
+      "minutes": 25,
+      "idea": "",
+      "slug": "sheet-pan-salmon-with-asparagus"
+    },
+    {
+      "title": "Italian sausage and pepper hoagies",
+      "meal": "lunch",
+      "protein": "pork",
+      "cuisine": "italian-american",
+      "minutes": 30,
+      "idea": "",
+      "slug": "italian-sausage-and-pepper-hoagies"
+    },
+    {
+      "title": "Rajma (kidney bean curry)",
+      "meal": "dinner",
+      "protein": "legume",
+      "cuisine": "indian",
+      "minutes": 40,
+      "idea": "",
+      "slug": "rajma-kidney-bean-curry"
+    },
+    {
+      "title": "Naan margherita pizza",
+      "meal": "lunch",
+      "protein": "dairy",
+      "cuisine": "italian",
+      "minutes": 20,
+      "idea": "",
+      "slug": "naan-margherita-pizza"
+    },
+    {
+      "title": "Mediterranean cod with tomatoes and olives",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "mediterranean",
+      "minutes": 25,
+      "idea": "",
+      "slug": "mediterranean-cod-with-tomatoes-and-olives"
+    },
+    {
+      "title": "Cheddar chive drop biscuits",
+      "meal": "breakfast",
+      "protein": "dairy",
+      "cuisine": "american",
+      "minutes": 27,
+      "idea": "",
+      "slug": "cheddar-chive-drop-biscuits"
+    },
+    {
+      "title": "Strawberry ricotta crepes",
+      "meal": "breakfast",
+      "protein": "dairy",
+      "cuisine": "french",
+      "minutes": 30,
+      "idea": "",
+      "slug": "strawberry-ricotta-crepes"
+    },
+    {
+      "title": "Aloo gobi",
+      "meal": "dinner",
+      "protein": "vegetable",
+      "cuisine": "indian",
+      "minutes": 35,
+      "idea": "",
+      "slug": "aloo-gobi"
+    },
+    {
+      "title": "Salt and pepper tofu",
+      "meal": "dinner",
+      "protein": "tofu",
+      "cuisine": "chinese",
+      "minutes": 30,
+      "idea": "",
+      "slug": "salt-and-pepper-tofu"
+    },
+    {
+      "title": "New England clam chowder",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "american",
+      "minutes": 40,
+      "idea": "",
+      "slug": "new-england-clam-chowder"
+    },
+    {
+      "title": "Garlic shrimp zucchini noodles",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "italian",
+      "minutes": 20,
+      "idea": "",
+      "slug": "garlic-shrimp-zucchini-noodles"
+    },
+    {
+      "title": "French dip sandwiches",
+      "meal": "lunch",
+      "protein": "beef",
+      "cuisine": "american",
+      "minutes": 25,
+      "idea": "",
+      "slug": "french-dip-sandwiches"
+    },
+    {
+      "title": "Classic pot roast with carrots and potatoes",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "american",
+      "minutes": 210,
+      "idea": "",
+      "slug": "classic-pot-roast-with-carrots-and-potatoes"
+    },
+    {
+      "title": "Chopped cheese sandwich",
+      "meal": "lunch",
+      "protein": "beef",
+      "cuisine": "american",
+      "minutes": 20,
+      "idea": "",
+      "slug": "chopped-cheese-sandwich"
+    },
+    {
+      "title": "Baked turkey meatballs with marinara",
+      "meal": "dinner",
+      "protein": "turkey",
+      "cuisine": "italian",
+      "minutes": 40,
+      "idea": "",
+      "slug": "turkey-meatballs-with-marinara"
+    },
+    {
+      "title": "Turkish eggs (\u00e7\u0131lb\u0131r)",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "turkish",
+      "minutes": 15,
+      "idea": "",
+      "slug": "turkish-eggs-c-lb-r"
+    },
+    {
+      "title": "Mapo tofu",
+      "meal": "dinner",
+      "protein": "tofu",
+      "cuisine": "chinese",
+      "minutes": 25,
+      "idea": "",
+      "slug": "mapo-tofu"
+    },
+    {
+      "title": "Arroz con pollo",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "latin american",
+      "minutes": 55,
+      "idea": "",
+      "slug": "arroz-con-pollo"
+    },
+    {
+      "title": "Classic tuna noodle casserole",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "american",
+      "minutes": 40,
+      "idea": "",
+      "slug": "tuna-noodle-casserole"
+    },
+    {
+      "title": "Crispy shredded hash browns",
+      "meal": "breakfast",
+      "protein": "vegetable",
+      "cuisine": "american",
+      "minutes": 25,
+      "idea": "",
+      "slug": "crispy-shredded-hash-browns"
+    },
+    {
+      "title": "Brown lentil soup",
+      "meal": "lunch",
+      "protein": "legume",
+      "cuisine": "mediterranean",
+      "minutes": 45,
+      "idea": "",
+      "slug": "brown-lentil-soup"
+    },
+    {
+      "title": "Vietnamese chicken cabbage salad",
+      "meal": "lunch",
+      "protein": "chicken",
+      "cuisine": "vietnamese",
+      "minutes": 15,
+      "idea": "",
+      "slug": "vietnamese-chicken-cabbage-salad"
+    },
+    {
+      "title": "Pork posole rojo",
+      "meal": "dinner",
+      "protein": "pork",
+      "cuisine": "mexican",
+      "minutes": 45,
+      "idea": "",
+      "slug": "pork-posole-rojo"
+    },
+    {
+      "title": "Ricotta gnocchi with brown butter and peas",
+      "meal": "dinner",
+      "protein": "dairy",
+      "cuisine": "italian",
+      "minutes": 30,
+      "idea": "",
+      "slug": "ricotta-gnocchi-with-brown-butter"
+    },
+    {
+      "title": "Singapore-style black pepper tofu",
+      "meal": "dinner",
+      "protein": "tofu",
+      "cuisine": "singaporean",
+      "minutes": 30,
+      "idea": "",
+      "slug": "black-pepper-tofu"
+    },
+    {
+      "title": "Cheese tortellini in tomato cream sauce",
+      "meal": "dinner",
+      "protein": "dairy",
+      "cuisine": "italian-american",
+      "minutes": 15,
+      "idea": "",
+      "slug": "cheese-tortellini-in-tomato-cream-sauce"
+    },
+    {
+      "title": "Red lentil dal",
+      "meal": "dinner",
+      "protein": "legume",
+      "cuisine": "indian",
+      "minutes": 30,
+      "idea": "",
+      "slug": "red-lentil-dal"
+    },
+    {
+      "title": "Strawberry spinach salad with seared chicken",
+      "meal": "lunch",
+      "protein": "chicken",
+      "cuisine": "american",
+      "minutes": 25,
+      "idea": "",
+      "slug": "strawberry-spinach-salad-with-chicken"
+    },
+    {
+      "title": "Mujadara (Lebanese lentils and rice with caramelized onions)",
+      "meal": "dinner",
+      "protein": "legume",
+      "cuisine": "lebanese",
+      "minutes": 50,
+      "idea": "",
+      "slug": "mujadara"
+    },
+    {
+      "title": "Massaman beef curry with potatoes",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "thai",
+      "minutes": 75,
+      "idea": "",
+      "slug": "massaman-beef-curry-with-potatoes"
+    },
+    {
+      "title": "Gyudon (Japanese beef and onion rice bowl)",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "japanese",
+      "minutes": 25,
+      "idea": "",
+      "slug": "gyudon-japanese-beef-and-onion-rice-bowl"
+    },
+    {
+      "title": "Spinach and feta stuffed chicken breasts",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "greek",
+      "minutes": 40,
+      "idea": "",
+      "slug": "spinach-and-feta-stuffed-chicken-breasts"
+    },
+    {
+      "title": "BBQ tofu sandwiches with slaw",
+      "meal": "lunch",
+      "protein": "tofu",
+      "cuisine": "american",
+      "minutes": 30,
+      "idea": "",
+      "slug": "bbq-tofu-sandwiches"
+    },
+    {
+      "title": "Skillet elote corn",
+      "meal": "side",
+      "protein": "vegetable",
+      "cuisine": "mexican",
+      "minutes": 20,
+      "idea": "",
+      "slug": "skillet-elote-corn"
+    },
+    {
+      "title": "Lomo saltado",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "peruvian",
+      "minutes": 35,
+      "idea": "",
+      "slug": "lomo-saltado"
+    },
+    {
+      "title": "Spinach and ricotta calzones",
+      "meal": "dinner",
+      "protein": "dairy",
+      "cuisine": "italian",
+      "minutes": 45,
+      "idea": "",
+      "slug": "spinach-and-ricotta-calzones"
+    },
+    {
+      "title": "Split pea soup with ham",
+      "meal": "lunch",
+      "protein": "pork",
+      "cuisine": "american",
+      "minutes": 75,
+      "idea": "",
+      "slug": "split-pea-soup"
+    },
+    {
+      "title": "Japchae (Korean glass noodle stir-fry)",
+      "meal": "dinner",
+      "protein": "vegetable",
+      "cuisine": "korean",
+      "minutes": 30,
+      "idea": "",
+      "slug": "japchae"
+    },
+    {
+      "title": "Ricotta toast with blistered cherry tomatoes",
+      "meal": "lunch",
+      "protein": "dairy",
+      "cuisine": "italian",
+      "minutes": 10,
+      "idea": "",
+      "slug": "ricotta-toast-with-cherry-tomatoes"
+    },
+    {
+      "title": "Chicken piccata",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "italian",
+      "minutes": 30,
+      "idea": "",
+      "slug": "chicken-piccata"
+    },
+    {
+      "title": "Chicken and sausage jambalaya",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "cajun",
+      "minutes": 55,
+      "idea": "",
+      "slug": "chicken-and-sausage-jambalaya"
+    },
+    {
+      "title": "Greek yogurt overnight oats",
+      "meal": "breakfast",
+      "protein": "dairy",
+      "cuisine": "american",
+      "minutes": 10,
+      "idea": "",
+      "slug": "greek-yogurt-overnight-oats"
+    },
+    {
+      "title": "Cold silken tofu with soy-scallion sauce",
+      "meal": "side",
+      "protein": "tofu",
+      "cuisine": "chinese",
+      "minutes": 5,
+      "idea": "",
+      "slug": "cold-silken-tofu-with-soy-scallion-sauce"
+    },
+    {
+      "title": "Turkey Monte Cristo sandwich",
+      "meal": "breakfast",
+      "protein": "turkey",
+      "cuisine": "american",
+      "minutes": 20,
+      "idea": "",
+      "slug": "turkey-monte-cristo-sandwich"
+    },
+    {
+      "title": "Chicken satay with peanut sauce",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "indonesian",
+      "minutes": 40,
+      "idea": "",
+      "slug": "chicken-satay-with-peanut-sauce"
+    },
+    {
+      "title": "Classic beef chili with beans",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "american",
+      "minutes": 75,
+      "idea": "",
+      "slug": "classic-beef-chili-with-beans"
+    },
+    {
+      "title": "Tofu scramble",
+      "meal": "breakfast",
+      "protein": "tofu",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "",
+      "slug": "tofu-scramble"
+    },
+    {
+      "title": "Creamy navy bean soup",
+      "meal": "lunch",
+      "protein": "legume",
+      "cuisine": "american",
+      "minutes": 40,
+      "idea": "",
+      "slug": "navy-bean-soup"
+    },
+    {
+      "title": "Turkey and black bean enchilada skillet",
+      "meal": "dinner",
+      "protein": "turkey",
+      "cuisine": "tex-mex",
+      "minutes": 30,
+      "idea": "",
+      "slug": "turkey-and-black-bean-enchilada-skillet"
+    },
+    {
+      "title": "Smashed chickpea salad sandwich",
+      "meal": "lunch",
+      "protein": "legume",
+      "cuisine": "american",
+      "minutes": 10,
+      "idea": "",
+      "slug": "smashed-chickpea-salad-sandwich"
+    },
+    {
+      "title": "Classic meatloaf with ketchup glaze",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "american",
+      "minutes": 70,
+      "idea": "",
+      "slug": "classic-meatloaf"
+    },
+    {
+      "title": "Turkey chili",
+      "meal": "dinner",
+      "protein": "turkey",
+      "cuisine": "american",
+      "minutes": 45,
+      "idea": "",
+      "slug": "turkey-chili"
+    },
+    {
+      "title": "Skillet lemon garlic chicken thighs",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "american",
+      "minutes": 35,
+      "idea": "",
+      "slug": "skillet-lemon-garlic-chicken-thighs"
+    },
+    {
+      "title": "Spaghetti carbonara",
+      "meal": "dinner",
+      "protein": "pork",
+      "cuisine": "italian",
+      "minutes": 20,
+      "idea": "",
+      "slug": "spaghetti-carbonara"
+    },
+    {
+      "title": "Crispy tofu banh mi",
+      "meal": "lunch",
+      "protein": "tofu",
+      "cuisine": "vietnamese",
+      "minutes": 25,
+      "idea": "",
+      "slug": "crispy-tofu-banh-mi"
+    },
+    {
+      "title": "Tempeh BLT sandwich",
+      "meal": "lunch",
+      "protein": "tofu",
+      "cuisine": "american",
+      "minutes": 20,
+      "idea": "",
+      "slug": "tempeh-blt-sandwich"
+    },
+    {
+      "title": "Thai green curry with chicken",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "thai",
+      "minutes": 30,
+      "idea": "",
+      "slug": "thai-green-curry-with-chicken"
+    },
+    {
+      "title": "Croque madame",
+      "meal": "breakfast",
+      "protein": "pork",
+      "cuisine": "french",
+      "minutes": 30,
+      "idea": "",
+      "slug": "croque-madame"
+    },
+    {
+      "title": "Homemade hummus",
+      "meal": "side",
+      "protein": "legume",
+      "cuisine": "middle eastern",
+      "minutes": 10,
+      "idea": "",
+      "slug": "homemade-hummus"
+    },
+    {
+      "title": "Kimchi tofu stew",
+      "meal": "dinner",
+      "protein": "tofu",
+      "cuisine": "korean",
+      "minutes": 30,
+      "idea": "",
+      "slug": "kimchi-tofu-stew"
+    },
+    {
+      "title": "Classic egg salad sandwich",
+      "meal": "lunch",
+      "protein": "egg",
+      "cuisine": "american",
+      "minutes": 20,
+      "idea": "",
+      "slug": "egg-salad-sandwich"
+    },
+    {
+      "title": "Green chile relleno casserole",
+      "meal": "breakfast",
+      "protein": "vegetable",
+      "cuisine": "mexican",
+      "minutes": 45,
+      "idea": "",
+      "slug": "green-chile-relleno-casserole"
+    },
+    {
+      "title": "Three-bean vegetarian chili",
+      "meal": "dinner",
+      "protein": "legume",
+      "cuisine": "american",
+      "minutes": 45,
+      "idea": "",
+      "slug": "three-bean-vegetarian-chili"
+    },
+    {
+      "title": "Smoked salmon scrambled eggs",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "american",
+      "minutes": 10,
+      "idea": "",
+      "slug": "smoked-salmon-scrambled-eggs"
+    },
+    {
+      "title": "Tofu pad see ew",
+      "meal": "dinner",
+      "protein": "tofu",
+      "cuisine": "thai",
+      "minutes": 30,
+      "idea": "",
+      "slug": "tofu-pad-see-ew"
+    },
+    {
+      "title": "Weeknight seafood paella",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "spanish",
+      "minutes": 50,
+      "idea": "",
+      "slug": "weeknight-seafood-paella"
+    },
+    {
+      "title": "Turkey stuffed zucchini boats",
+      "meal": "dinner",
+      "protein": "turkey",
+      "cuisine": "italian",
+      "minutes": 45,
+      "idea": "",
+      "slug": "turkey-stuffed-zucchini-boats"
+    },
+    {
+      "title": "Cajun chicken pasta",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "american",
+      "minutes": 30,
+      "idea": "",
+      "slug": "cajun-chicken-pasta"
+    },
+    {
+      "title": "Beef and broccoli",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "chinese",
+      "minutes": 25,
+      "idea": "",
+      "slug": "beef-and-broccoli"
+    },
+    {
+      "title": "Classic beef stew",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "american",
+      "minutes": 150,
+      "idea": "",
+      "slug": "classic-beef-stew"
+    },
+    {
+      "title": "BBQ chicken flatbread",
+      "meal": "lunch",
+      "protein": "chicken",
+      "cuisine": "american",
+      "minutes": 20,
+      "idea": "",
+      "slug": "bbq-chicken-flatbread"
+    },
+    {
+      "title": "Turkey tetrazzini",
+      "meal": "dinner",
+      "protein": "turkey",
+      "cuisine": "american",
+      "minutes": 45,
+      "idea": "",
+      "slug": "turkey-tetrazzini"
+    },
+    {
+      "title": "Hot honey chicken cutlets",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "american",
+      "minutes": 25,
+      "idea": "",
+      "slug": "hot-honey-chicken-cutlets"
+    },
+    {
+      "title": "New England fish chowder",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "american",
+      "minutes": 40,
+      "idea": "",
+      "slug": "fish-chowder"
+    },
+    {
+      "title": "Fattoush salad",
+      "meal": "lunch",
+      "protein": "vegetable",
+      "cuisine": "lebanese",
+      "minutes": 20,
+      "idea": "",
+      "slug": "fattoush-salad"
+    },
+    {
+      "title": "Sweet potato toast with almond butter and banana",
+      "meal": "breakfast",
+      "protein": "vegetable",
+      "cuisine": "american",
+      "minutes": 20,
+      "idea": "",
+      "slug": "sweet-potato-toast-with-almond-butter"
+    },
+    {
+      "title": "Salmon sushi bake",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "japanese",
+      "minutes": 35,
+      "idea": "",
+      "slug": "salmon-sushi-bake"
+    },
+    {
+      "title": "Baked feta pasta",
+      "meal": "dinner",
+      "protein": "dairy",
+      "cuisine": "greek",
+      "minutes": 40,
+      "idea": "",
+      "slug": "baked-feta-pasta"
+    },
+    {
+      "title": "Ginger scallion chicken meatballs with hoisin-sesame glaze",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "chinese",
+      "minutes": 35,
+      "idea": "",
+      "slug": "ginger-scallion-chicken-meatballs"
+    },
+    {
+      "title": "Hash brown egg nests",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "american",
+      "minutes": 40,
+      "idea": "",
+      "slug": "hash-brown-egg-nests"
+    },
+    {
+      "title": "Pumpkin muffins with cinnamon streusel",
+      "meal": "breakfast",
+      "protein": "vegetable",
+      "cuisine": "american",
+      "minutes": 35,
+      "idea": "",
+      "slug": "pumpkin-muffins"
+    },
+    {
+      "title": "Lentil shepherd's pie",
+      "meal": "dinner",
+      "protein": "legume",
+      "cuisine": "british",
+      "minutes": 60,
+      "idea": "",
+      "slug": "lentil-shepherd-s-pie"
+    },
+    {
+      "title": "Seared scallops with lemon butter",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "american",
+      "minutes": 20,
+      "idea": "",
+      "slug": "seared-scallops-with-lemon-butter"
+    },
+    {
+      "title": "Chicken spaghetti with Rotel",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "american",
+      "minutes": 55,
+      "idea": "",
+      "slug": "chicken-spaghetti-with-rotel"
+    },
+    {
+      "title": "Menemen",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "turkish",
+      "minutes": 15,
+      "idea": "",
+      "slug": "menemen-turkish-scrambled-eggs-with-peppers-and-tomatoes"
+    },
+    {
+      "title": "Paneer kathi rolls",
+      "meal": "lunch",
+      "protein": "dairy",
+      "cuisine": "indian",
+      "minutes": 25,
+      "idea": "",
+      "slug": "paneer-kathi-rolls"
+    },
+    {
+      "title": "Baked crab cakes",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "american",
+      "minutes": 30,
+      "idea": "",
+      "slug": "baked-crab-cakes"
+    },
+    {
+      "title": "Tabbouleh",
+      "meal": "lunch",
+      "protein": "vegetable",
+      "cuisine": "lebanese",
+      "minutes": 25,
+      "idea": "",
+      "slug": "tabbouleh"
+    },
+    {
+      "title": "Bibimbap with fried egg",
+      "meal": "dinner",
+      "protein": "egg",
+      "cuisine": "korean",
+      "minutes": 35,
+      "idea": "",
+      "slug": "bibimbap-with-fried-egg"
+    },
+    {
+      "title": "Greek sheet-pan chicken and potatoes",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "greek",
+      "minutes": 55,
+      "idea": "",
+      "slug": "greek-sheet-pan-chicken-and-potatoes"
+    },
+    {
+      "title": "Egg roll in a bowl",
+      "meal": "dinner",
+      "protein": "pork",
+      "cuisine": "chinese-american",
+      "minutes": 20,
+      "idea": "",
+      "slug": "egg-roll-in-a-bowl"
+    },
+    {
+      "title": "Coconut curry chicken noodle soup (khao soi-style)",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "thai",
+      "minutes": 30,
+      "idea": "",
+      "slug": "coconut-curry-chicken-noodle-soup-khao-soi-style"
+    },
+    {
+      "title": "Baked eggs in avocado halves",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "american",
+      "minutes": 20,
+      "idea": "",
+      "slug": "baked-eggs-in-avocado-halves"
+    },
+    {
+      "title": "Pesto pasta with cherry tomatoes",
+      "meal": "dinner",
+      "protein": "vegetable",
+      "cuisine": "italian",
+      "minutes": 20,
+      "idea": "",
+      "slug": "pesto-pasta"
+    },
+    {
+      "title": "Corned beef hash",
+      "meal": "breakfast",
+      "protein": "beef",
+      "cuisine": "american",
+      "minutes": 25,
+      "idea": "",
+      "slug": "corned-beef-hash"
+    },
+    {
+      "title": "Kani salad",
+      "meal": "lunch",
+      "protein": "seafood",
+      "cuisine": "japanese",
+      "minutes": 15,
+      "idea": "",
+      "slug": "kani-salad"
+    },
+    {
+      "title": "Keema matar (spiced ground beef with peas)",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "indian",
+      "minutes": 35,
+      "idea": "",
+      "slug": "keema-matar-spiced-ground-beef-with-peas"
+    },
+    {
+      "title": "Tuna-stuffed avocados",
+      "meal": "lunch",
+      "protein": "seafood",
+      "cuisine": "american",
+      "minutes": 10,
+      "idea": "",
+      "slug": "tuna-stuffed-avocados"
+    },
+    {
+      "title": "Pork chile verde",
+      "meal": "dinner",
+      "protein": "pork",
+      "cuisine": "mexican",
+      "minutes": 90,
+      "idea": "",
+      "slug": "pork-chile-verde"
+    },
+    {
+      "title": "Honey lime fruit salad",
+      "meal": "breakfast",
+      "protein": "vegetable",
+      "cuisine": "american",
+      "minutes": 10,
+      "idea": "",
+      "slug": "honey-lime-fruit-salad"
+    },
+    {
+      "title": "Chinese pepper steak",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "chinese",
+      "minutes": 25,
+      "idea": "",
+      "slug": "chinese-pepper-steak"
+    },
+    {
+      "title": "Black bean burgers",
+      "meal": "dinner",
+      "protein": "legume",
+      "cuisine": "american",
+      "minutes": 30,
+      "idea": "",
+      "slug": "black-bean-burgers"
+    },
+    {
+      "title": "Moroccan lentil and chickpea soup (harira)",
+      "meal": "dinner",
+      "protein": "legume",
+      "cuisine": "moroccan",
+      "minutes": 45,
+      "idea": "",
+      "slug": "moroccan-lentil-and-chickpea-soup-harira"
+    },
+    {
+      "title": "Chicken Milanese with arugula salad",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "italian",
+      "minutes": 30,
+      "idea": "",
+      "slug": "chicken-milanese-with-arugula-salad"
+    },
+    {
+      "title": "Whipped feta dip",
+      "meal": "side",
+      "protein": "dairy",
+      "cuisine": "greek",
+      "minutes": 10,
+      "idea": "",
+      "slug": "whipped-feta-dip"
+    },
+    {
+      "title": "Beef stroganoff",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "russian",
+      "minutes": 30,
+      "idea": "",
+      "slug": "beef-stroganoff"
+    },
+    {
+      "title": "Thai red curry shrimp",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "thai",
+      "minutes": 25,
+      "idea": "",
+      "slug": "thai-red-curry-shrimp"
+    },
+    {
+      "title": "Oven-braised pork carnitas tacos",
+      "meal": "dinner",
+      "protein": "pork",
+      "cuisine": "mexican",
+      "minutes": 180,
+      "idea": "",
+      "slug": "pork-carnitas-tacos"
+    },
+    {
+      "title": "Chickpea shawarma wraps",
+      "meal": "lunch",
+      "protein": "legume",
+      "cuisine": "middle eastern",
+      "minutes": 25,
+      "idea": "",
+      "slug": "chickpea-shawarma-wraps"
+    },
+    {
+      "title": "Turkey larb",
+      "meal": "dinner",
+      "protein": "turkey",
+      "cuisine": "thai",
+      "minutes": 15,
+      "idea": "",
+      "slug": "turkey-larb"
+    },
+    {
+      "title": "Spicy ground pork noodles (dan dan-style)",
+      "meal": "dinner",
+      "protein": "pork",
+      "cuisine": "chinese",
+      "minutes": 25,
+      "idea": "",
+      "slug": "spicy-ground-pork-noodles-dan-dan-style"
+    },
+    {
+      "title": "Ham and potato soup",
+      "meal": "lunch",
+      "protein": "pork",
+      "cuisine": "american",
+      "minutes": 40,
+      "idea": "",
+      "slug": "ham-and-potato-soup"
+    },
+    {
+      "title": "Miso soup with tofu and spinach",
+      "meal": "lunch",
+      "protein": "tofu",
+      "cuisine": "japanese",
+      "minutes": 15,
+      "idea": "",
+      "slug": "miso-soup-with-tofu"
+    },
+    {
+      "title": "Chili garlic edamame",
+      "meal": "side",
+      "protein": "legume",
+      "cuisine": "japanese",
+      "minutes": 10,
+      "idea": "",
+      "slug": "chili-garlic-edamame"
+    },
+    {
+      "title": "Teriyaki tofu stir-fry with snap peas",
+      "meal": "dinner",
+      "protein": "tofu",
+      "cuisine": "japanese",
+      "minutes": 30,
+      "idea": "",
+      "slug": "teriyaki-tofu-stir-fry-with-snap-peas"
+    },
+    {
+      "title": "Sausage gravy and biscuits",
+      "meal": "breakfast",
+      "protein": "pork",
+      "cuisine": "southern",
+      "minutes": 30,
+      "idea": "",
+      "slug": "sausage-gravy-and-biscuits"
+    },
+    {
+      "title": "Turkey gyro bowls",
+      "meal": "lunch",
+      "protein": "turkey",
+      "cuisine": "greek",
+      "minutes": 25,
+      "idea": "",
+      "slug": "turkey-gyro-bowls"
+    },
+    {
+      "title": "Smash burgers",
+      "meal": "lunch",
+      "protein": "beef",
+      "cuisine": "american",
+      "minutes": 20,
+      "idea": "",
+      "slug": "smash-burgers"
+    },
+    {
+      "title": "Vegetable lasagna",
+      "meal": "dinner",
+      "protein": "dairy",
+      "cuisine": "italian-american",
+      "minutes": 90,
+      "idea": "",
+      "slug": "vegetable-lasagna"
+    },
+    {
+      "title": "Marry me chickpeas",
+      "meal": "dinner",
+      "protein": "legume",
+      "cuisine": "italian",
+      "minutes": 30,
+      "idea": "",
+      "slug": "marry-me-chickpeas"
+    },
+    {
+      "title": "Roast beef and cheddar sandwich with horseradish mayo",
+      "meal": "lunch",
+      "protein": "beef",
+      "cuisine": "american",
+      "minutes": 10,
+      "idea": "",
+      "slug": "roast-beef-and-cheddar-sandwich"
+    },
+    {
+      "title": "Baked spinach artichoke dip",
+      "meal": "side",
+      "protein": "dairy",
+      "cuisine": "american",
+      "minutes": 35,
+      "idea": "",
+      "slug": "baked-spinach-artichoke-dip"
+    },
+    {
+      "title": "Tuna ni\u00e7oise salad",
+      "meal": "lunch",
+      "protein": "seafood",
+      "cuisine": "french",
+      "minutes": 30,
+      "idea": "",
+      "slug": "tuna-nicoise-salad"
+    },
+    {
+      "title": "Beef kofta with garlicky yogurt sauce",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "middle eastern",
+      "minutes": 30,
+      "idea": "",
+      "slug": "beef-kofta-with-yogurt-sauce"
+    },
+    {
+      "title": "Tofu katsu sandwiches",
+      "meal": "lunch",
+      "protein": "tofu",
+      "cuisine": "japanese",
+      "minutes": 30,
+      "idea": "",
+      "slug": "tofu-katsu-sandwiches"
+    },
+    {
+      "title": "Cornmeal-crusted pan-fried catfish",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "southern",
+      "minutes": 25,
+      "idea": "",
+      "slug": "cornmeal-crusted-pan-fried-catfish"
+    },
+    {
+      "title": "Sausage breakfast burritos",
+      "meal": "breakfast",
+      "protein": "pork",
+      "cuisine": "american",
+      "minutes": 25,
+      "idea": "",
+      "slug": "sausage-breakfast-burritos"
+    },
+    {
+      "title": "Japanese chicken curry",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "japanese",
+      "minutes": 45,
+      "idea": "",
+      "slug": "japanese-chicken-curry"
+    },
+    {
+      "title": "Morning glory muffins",
+      "meal": "breakfast",
+      "protein": "vegetable",
+      "cuisine": "american",
+      "minutes": 35,
+      "idea": "",
+      "slug": "morning-glory-muffins"
+    },
+    {
+      "title": "Sheet-pan chicken sausage with peppers and gnocchi",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "italian",
+      "minutes": 30,
+      "idea": "",
+      "slug": "sheet-pan-chicken-sausage-with-peppers-and-gnocchi"
+    },
+    {
+      "title": "Thai basil chicken with fried egg",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "thai",
+      "minutes": 20,
+      "idea": "",
+      "slug": "thai-basil-chicken"
+    },
+    {
+      "title": "Bruschetta chicken",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "italian",
+      "minutes": 30,
+      "idea": "",
+      "slug": "bruschetta-chicken"
+    },
+    {
+      "title": "Ham and pea pasta",
+      "meal": "dinner",
+      "protein": "pork",
+      "cuisine": "italian",
+      "minutes": 22,
+      "idea": "",
+      "slug": "ham-and-pea-pasta"
+    },
+    {
+      "title": "Classic three-bean salad",
+      "meal": "lunch",
+      "protein": "legume",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "",
+      "slug": "classic-three-bean-salad"
+    },
+    {
+      "title": "Pasta aglio e olio",
+      "meal": "dinner",
+      "protein": "vegetable",
+      "cuisine": "italian",
+      "minutes": 17,
+      "idea": "",
+      "slug": "pasta-aglio-e-olio"
+    },
+    {
+      "title": "Turkey cutlets with mushroom pan sauce",
+      "meal": "dinner",
+      "protein": "turkey",
+      "cuisine": "american",
+      "minutes": 25,
+      "idea": "",
+      "slug": "turkey-cutlets-with-mushroom-pan-sauce"
+    },
+    {
+      "title": "Classic French onion soup",
+      "meal": "dinner",
+      "protein": "vegetable",
+      "cuisine": "french",
+      "minutes": 75,
+      "idea": "",
+      "slug": "french-onion-soup"
+    },
+    {
+      "title": "Baked eggplant parmesan",
+      "meal": "dinner",
+      "protein": "dairy",
+      "cuisine": "italian",
+      "minutes": 70,
+      "idea": "",
+      "slug": "eggplant-parmesan"
+    },
+    {
+      "title": "Quinoa breakfast bowl with berries and nuts",
+      "meal": "breakfast",
+      "protein": "vegetable",
+      "cuisine": "american",
+      "minutes": 20,
+      "idea": "",
+      "slug": "quinoa-breakfast-bowl-with-berries-and-nuts"
+    },
+    {
+      "title": "Chicken Cobb salad",
+      "meal": "lunch",
+      "protein": "chicken",
+      "cuisine": "american",
+      "minutes": 25,
+      "idea": "",
+      "slug": "chicken-cobb-salad"
+    },
+    {
+      "title": "Cilantro lime chicken rice bowls",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "mexican",
+      "minutes": 30,
+      "idea": "",
+      "slug": "cilantro-lime-chicken-rice-bowls"
+    },
+    {
+      "title": "Pan-seared steak with garlic butter",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "american",
+      "minutes": 25,
+      "idea": "",
+      "slug": "pan-seared-steak-with-garlic-butter"
+    },
+    {
+      "title": "Beef barley soup",
+      "meal": "lunch",
+      "protein": "beef",
+      "cuisine": "american",
+      "minutes": 80,
+      "idea": "",
+      "slug": "beef-barley-soup"
+    },
+    {
+      "title": "Egg and cheese breakfast tacos",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "tex-mex",
+      "minutes": 15,
+      "idea": "",
+      "slug": "egg-and-cheese-breakfast-tacos"
+    },
+    {
+      "title": "Carne asada tacos",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "mexican",
+      "minutes": 30,
+      "idea": "",
+      "slug": "carne-asada-tacos"
+    },
+    {
+      "title": "Chicken broccoli cheddar stuffed baked potatoes",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "american",
+      "minutes": 65,
+      "idea": "",
+      "slug": "chicken-broccoli-cheddar-stuffed-baked-potatoes"
+    },
+    {
+      "title": "Spanish tortilla",
+      "meal": "lunch",
+      "protein": "egg",
+      "cuisine": "spanish",
+      "minutes": 45,
+      "idea": "",
+      "slug": "spanish-tortilla"
+    },
+    {
+      "title": "Halloumi pita sandwiches with lemony yogurt sauce",
+      "meal": "lunch",
+      "protein": "dairy",
+      "cuisine": "mediterranean",
+      "minutes": 15,
+      "idea": "",
+      "slug": "halloumi-pita-sandwiches"
+    },
+    {
+      "title": "Turkey Reuben sandwich",
+      "meal": "lunch",
+      "protein": "turkey",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "",
+      "slug": "turkey-reuben-sandwich"
+    },
+    {
+      "title": "Breakfast quesadilla with scrambled eggs",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "tex-mex",
+      "minutes": 15,
+      "idea": "",
+      "slug": "breakfast-quesadilla-with-scrambled-eggs"
+    },
+    {
+      "title": "Ground turkey and zucchini orzo skillet",
+      "meal": "dinner",
+      "protein": "turkey",
+      "cuisine": "mediterranean",
+      "minutes": 30,
+      "idea": "",
+      "slug": "ground-turkey-and-zucchini-orzo-skillet"
+    },
+    {
+      "title": "Broiled shrimp skewers with chimichurri",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "argentinian",
+      "minutes": 25,
+      "idea": "",
+      "slug": "shrimp-skewers-with-chimichurri"
+    },
+    {
+      "title": "Thai beef salad",
+      "meal": "lunch",
+      "protein": "beef",
+      "cuisine": "thai",
+      "minutes": 25,
+      "idea": "",
+      "slug": "thai-beef-salad"
+    },
+    {
+      "title": "Lemon dill salmon salad sandwich",
+      "meal": "lunch",
+      "protein": "seafood",
+      "cuisine": "american",
+      "minutes": 10,
+      "idea": "",
+      "slug": "lemon-dill-salmon-salad-sandwich"
+    },
+    {
+      "title": "Chicken saltimbocca",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "italian",
+      "minutes": 30,
+      "idea": "",
+      "slug": "chicken-saltimbocca"
+    },
+    {
+      "title": "Chicken paprikash with egg noodles",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "hungarian",
+      "minutes": 40,
+      "idea": "",
+      "slug": "chicken-paprikash-with-egg-noodles"
+    },
+    {
+      "title": "Sheet-pan hoisin tofu and broccoli",
+      "meal": "dinner",
+      "protein": "tofu",
+      "cuisine": "chinese",
+      "minutes": 32,
+      "idea": "",
+      "slug": "sheet-pan-hoisin-tofu-and-broccoli"
+    },
+    {
+      "title": "Shortcut chicken pho",
+      "meal": "lunch",
+      "protein": "chicken",
+      "cuisine": "vietnamese",
+      "minutes": 40,
+      "idea": "",
+      "slug": "shortcut-chicken-pho"
+    },
+    {
+      "title": "Chinese tomato and egg stir-fry",
+      "meal": "dinner",
+      "protein": "egg",
+      "cuisine": "chinese",
+      "minutes": 15,
+      "idea": "",
+      "slug": "chinese-tomato-and-egg-stir-fry"
+    },
+    {
+      "title": "Oyakodon (Japanese chicken and egg rice bowl)",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "japanese",
+      "minutes": 27,
+      "idea": "",
+      "slug": "oyakodon-japanese-chicken-and-egg-rice-bowl"
+    },
+    {
+      "title": "Chicken and dumplings",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "american",
+      "minutes": 60,
+      "idea": "",
+      "slug": "chicken-and-dumplings"
+    },
+    {
+      "title": "Cacio e pepe",
+      "meal": "dinner",
+      "protein": "vegetable",
+      "cuisine": "italian",
+      "minutes": 20,
+      "idea": "",
+      "slug": "cacio-e-pepe"
+    },
+    {
+      "title": "Trout amandine",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "french",
+      "minutes": 20,
+      "idea": "",
+      "slug": "pan-fried-trout-with-almonds-trout-amandine"
+    },
+    {
+      "title": "Doctored-up baked beans",
+      "meal": "side",
+      "protein": "legume",
+      "cuisine": "american",
+      "minutes": 35,
+      "idea": "",
+      "slug": "doctored-up-baked-beans"
+    },
+    {
+      "title": "Paneer tikka skewers with rice and mint chutney",
+      "meal": "dinner",
+      "protein": "dairy",
+      "cuisine": "indian",
+      "minutes": 35,
+      "idea": "",
+      "slug": "paneer-tikka-skewers"
+    },
+    {
+      "title": "Black bean and corn salad",
+      "meal": "side",
+      "protein": "legume",
+      "cuisine": "tex-mex",
+      "minutes": 15,
+      "idea": "",
+      "slug": "black-bean-and-corn-salad"
+    },
+    {
+      "title": "Tamagoyaki (Japanese rolled omelet)",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "japanese",
+      "minutes": 15,
+      "idea": "",
+      "slug": "tamagoyaki-japanese-rolled-omelet"
+    },
+    {
+      "title": "Tuna and white bean salad",
+      "meal": "lunch",
+      "protein": "seafood",
+      "cuisine": "italian",
+      "minutes": 10,
+      "idea": "",
+      "slug": "tuna-and-white-bean-salad"
+    },
+    {
+      "title": "Southern pinto beans and skillet cornbread",
+      "meal": "dinner",
+      "protein": "legume",
+      "cuisine": "southern",
+      "minutes": 40,
+      "idea": "",
+      "slug": "southern-pinto-beans-and-cornbread"
+    },
+    {
+      "title": "Paneer bhurji",
+      "meal": "breakfast",
+      "protein": "dairy",
+      "cuisine": "indian",
+      "minutes": 20,
+      "idea": "",
+      "slug": "paneer-bhurji"
+    },
+    {
+      "title": "Honey garlic pork chops",
+      "meal": "dinner",
+      "protein": "pork",
+      "cuisine": "american",
+      "minutes": 25,
+      "idea": "",
+      "slug": "honey-garlic-pork-chops"
+    },
+    {
+      "title": "Chicken tortilla soup",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "mexican",
+      "minutes": 35,
+      "idea": "",
+      "slug": "chicken-tortilla-soup"
+    },
+    {
+      "title": "Baked parmesan fish sticks",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "american",
+      "minutes": 30,
+      "idea": "",
+      "slug": "baked-parmesan-fish-sticks"
+    },
+    {
+      "title": "Chicken enchiladas",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "mexican",
+      "minutes": 50,
+      "idea": "",
+      "slug": "chicken-enchiladas"
+    },
+    {
+      "title": "Fettuccine Alfredo",
+      "meal": "dinner",
+      "protein": "dairy",
+      "cuisine": "italian",
+      "minutes": 20,
+      "idea": "",
+      "slug": "fettuccine-alfredo"
+    },
+    {
+      "title": "Tandoori-style baked chicken thighs",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "indian",
+      "minutes": 40,
+      "idea": "",
+      "slug": "tandoori-style-baked-chicken-thighs"
+    },
+    {
+      "title": "Cheese-stuffed arepas",
+      "meal": "breakfast",
+      "protein": "dairy",
+      "cuisine": "venezuelan",
+      "minutes": 30,
+      "idea": "",
+      "slug": "cheese-stuffed-arepas"
+    },
+    {
+      "title": "Brown butter sage cheese ravioli",
+      "meal": "dinner",
+      "protein": "dairy",
+      "cuisine": "italian",
+      "minutes": 15,
+      "idea": "",
+      "slug": "brown-butter-sage-cheese-ravioli"
+    },
+    {
+      "title": "Shrimp \u00e9touff\u00e9e",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "cajun",
+      "minutes": 45,
+      "idea": "",
+      "slug": "shrimp-etouffee"
+    },
+    {
+      "title": "Hoppin' John",
+      "meal": "dinner",
+      "protein": "legume",
+      "cuisine": "southern",
+      "minutes": 45,
+      "idea": "",
+      "slug": "hoppin-john"
+    },
+    {
+      "title": "Salmon Caesar salad",
+      "meal": "lunch",
+      "protein": "seafood",
+      "cuisine": "american",
+      "minutes": 25,
+      "idea": "",
+      "slug": "salmon-caesar-salad"
+    },
+    {
+      "title": "Mongolian beef",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "chinese",
+      "minutes": 25,
+      "idea": "",
+      "slug": "mongolian-beef"
+    },
+    {
+      "title": "Turkey and stuffing casserole",
+      "meal": "dinner",
+      "protein": "turkey",
+      "cuisine": "american",
+      "minutes": 45,
+      "idea": "",
+      "slug": "turkey-and-stuffing-casserole"
+    },
+    {
+      "title": "Broiled beef kebabs with peppers and onions",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "middle eastern",
+      "minutes": 35,
+      "idea": "",
+      "slug": "broiled-beef-kebabs-with-peppers-and-onions"
+    },
+    {
+      "title": "Shrimp saganaki",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "greek",
+      "minutes": 30,
+      "idea": "",
+      "slug": "shrimp-saganaki"
+    },
+    {
+      "title": "Pan-seared cod with brown butter and capers",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "french",
+      "minutes": 20,
+      "idea": "",
+      "slug": "pan-seared-cod-with-brown-butter-and-capers"
+    },
+    {
+      "title": "Cheeseburger macaroni skillet",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "american",
+      "minutes": 30,
+      "idea": "",
+      "slug": "cheeseburger-macaroni-skillet"
+    },
+    {
+      "title": "Chicken pesto pasta salad",
+      "meal": "lunch",
+      "protein": "chicken",
+      "cuisine": "italian",
+      "minutes": 25,
+      "idea": "",
+      "slug": "chicken-pesto-pasta-salad"
+    },
+    {
+      "title": "Black bean and quinoa skillet",
+      "meal": "dinner",
+      "protein": "legume",
+      "cuisine": "southwestern",
+      "minutes": 35,
+      "idea": "",
+      "slug": "black-bean-and-quinoa-skillet"
+    },
+    {
+      "title": "Pasta e fagioli",
+      "meal": "dinner",
+      "protein": "legume",
+      "cuisine": "italian",
+      "minutes": 30,
+      "idea": "",
+      "slug": "pasta-e-fagioli"
+    },
+    {
+      "title": "Southwest chicken chopped salad",
+      "meal": "lunch",
+      "protein": "chicken",
+      "cuisine": "american",
+      "minutes": 20,
+      "idea": "",
+      "slug": "southwest-chicken-chopped-salad"
+    },
+    {
+      "title": "Japanese ginger pork (shogayaki)",
+      "meal": "dinner",
+      "protein": "pork",
+      "cuisine": "japanese",
+      "minutes": 28,
+      "idea": "",
+      "slug": "japanese-ginger-pork-shogayaki"
+    },
+    {
+      "title": "Bean and cheese pupusas with quick curtido",
+      "meal": "lunch",
+      "protein": "legume",
+      "cuisine": "salvadoran",
+      "minutes": 40,
+      "idea": "",
+      "slug": "bean-and-cheese-pupusas"
+    },
+    {
+      "title": "Breakfast pizza with eggs and bacon",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "american",
+      "minutes": 30,
+      "idea": "",
+      "slug": "breakfast-pizza-with-eggs-and-bacon"
+    },
+    {
+      "title": "Sheet-pan halloumi and roasted vegetables",
+      "meal": "dinner",
+      "protein": "dairy",
+      "cuisine": "mediterranean",
+      "minutes": 35,
+      "idea": "",
+      "slug": "sheet-pan-halloumi-and-roasted-vegetables"
+    },
+    {
+      "title": "Crispy baked fish sandwich with tartar sauce",
+      "meal": "lunch",
+      "protein": "seafood",
+      "cuisine": "american",
+      "minutes": 25,
+      "idea": "",
+      "slug": "crispy-baked-fish-sandwich-with-tartar-sauce"
+    },
+    {
+      "title": "Vegetable lo mein",
+      "meal": "dinner",
+      "protein": "vegetable",
+      "cuisine": "chinese",
+      "minutes": 25,
+      "idea": "",
+      "slug": "vegetable-lo-mein"
+    },
+    {
+      "title": "Shrimp fra diavolo",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "italian",
+      "minutes": 25,
+      "idea": "",
+      "slug": "shrimp-fra-diavolo"
+    },
+    {
+      "title": "Hawaiian ham and Swiss sliders",
+      "meal": "lunch",
+      "protein": "pork",
+      "cuisine": "american",
+      "minutes": 30,
+      "idea": "",
+      "slug": "hawaiian-ham-and-swiss-sliders"
+    },
+    {
+      "title": "Beef yakisoba",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "japanese",
+      "minutes": 25,
+      "idea": "",
+      "slug": "beef-yakisoba"
+    },
+    {
+      "title": "Cuban sandwich",
+      "meal": "lunch",
+      "protein": "pork",
+      "cuisine": "cuban",
+      "minutes": 20,
+      "idea": "",
+      "slug": "cuban-sandwich"
+    },
+    {
+      "title": "Soft-boiled eggs with toast soldiers",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "british",
+      "minutes": 12,
+      "idea": "",
+      "slug": "soft-boiled-eggs-with-toast-soldiers"
+    },
+    {
+      "title": "Steak salad with blue cheese",
+      "meal": "lunch",
+      "protein": "beef",
+      "cuisine": "american",
+      "minutes": 25,
+      "idea": "",
+      "slug": "steak-salad-with-blue-cheese"
+    },
+    {
+      "title": "Chicken parmesan",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "italian",
+      "minutes": 45,
+      "idea": "",
+      "slug": "chicken-parmesan"
+    },
+    {
+      "title": "Bean and cheese burritos",
+      "meal": "lunch",
+      "protein": "legume",
+      "cuisine": "mexican",
+      "minutes": 15,
+      "idea": "",
+      "slug": "bean-and-cheese-burritos"
+    },
+    {
+      "title": "Smoked salmon bagel",
+      "meal": "breakfast",
+      "protein": "seafood",
+      "cuisine": "american",
+      "minutes": 10,
+      "idea": "",
+      "slug": "smoked-salmon-bagel"
+    },
+    {
+      "title": "Turkey sausage and kale orecchiette",
+      "meal": "dinner",
+      "protein": "turkey",
+      "cuisine": "italian",
+      "minutes": 25,
+      "idea": "",
+      "slug": "turkey-sausage-and-kale-orecchiette"
+    },
+    {
+      "title": "Chicken pozole verde",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "mexican",
+      "minutes": 40,
+      "idea": "",
+      "slug": "chicken-pozole-verde"
+    },
+    {
+      "title": "Turkey, cheddar and apple wrap",
+      "meal": "lunch",
+      "protein": "turkey",
+      "cuisine": "american",
+      "minutes": 10,
+      "idea": "",
+      "slug": "turkey-cheddar-and-apple-wrap"
+    },
+    {
+      "title": "Turkey kielbasa and cabbage skillet",
+      "meal": "dinner",
+      "protein": "turkey",
+      "cuisine": "polish",
+      "minutes": 25,
+      "idea": "",
+      "slug": "turkey-kielbasa-and-cabbage-skillet"
+    },
+    {
+      "title": "Pork banh mi",
+      "meal": "lunch",
+      "protein": "pork",
+      "cuisine": "vietnamese",
+      "minutes": 30,
+      "idea": "",
+      "slug": "pork-banh-mi"
+    },
+    {
+      "title": "Korean braised tofu (dubu jorim)",
+      "meal": "dinner",
+      "protein": "tofu",
+      "cuisine": "korean",
+      "minutes": 25,
+      "idea": "",
+      "slug": "korean-braised-tofu-dubu-jorim"
+    },
+    {
+      "title": "Green smoothie with spinach and pineapple",
+      "meal": "breakfast",
+      "protein": "vegetable",
+      "cuisine": "american",
+      "minutes": 5,
+      "idea": "",
+      "slug": "green-smoothie-with-spinach-and-pineapple"
+    },
+    {
+      "title": "Beans on toast",
+      "meal": "breakfast",
+      "protein": "legume",
+      "cuisine": "british",
+      "minutes": 10,
+      "idea": "",
+      "slug": "beans-on-toast"
+    },
+    {
+      "title": "Blackened tilapia",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "cajun",
+      "minutes": 20,
+      "idea": "",
+      "slug": "blackened-tilapia"
+    },
+    {
+      "title": "Savory oatmeal with fried egg",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "",
+      "slug": "savory-oatmeal-with-fried-egg"
+    },
+    {
+      "title": "Red beans and rice",
+      "meal": "dinner",
+      "protein": "legume",
+      "cuisine": "cajun",
+      "minutes": 40,
+      "idea": "",
+      "slug": "red-beans-and-rice"
+    },
+    {
+      "title": "Greek lemon chicken soup (avgolemono)",
+      "meal": "lunch",
+      "protein": "chicken",
+      "cuisine": "greek",
+      "minutes": 40,
+      "idea": "",
+      "slug": "greek-lemon-chicken-soup-avgolemono"
+    },
+    {
+      "title": "Turkey and hummus pita pockets",
+      "meal": "lunch",
+      "protein": "turkey",
+      "cuisine": "mediterranean",
+      "minutes": 10,
+      "idea": "",
+      "slug": "turkey-and-hummus-pita-pockets"
+    },
+    {
+      "title": "Unstuffed cabbage roll skillet with ground turkey",
+      "meal": "dinner",
+      "protein": "turkey",
+      "cuisine": "eastern european",
+      "minutes": 35,
+      "idea": "",
+      "slug": "unstuffed-cabbage-roll-skillet-with-ground-turkey"
+    },
+    {
+      "title": "Chicken cacciatore",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "italian",
+      "minutes": 45,
+      "idea": "",
+      "slug": "chicken-cacciatore"
+    },
+    {
+      "title": "Classic tuna melt",
+      "meal": "lunch",
+      "protein": "seafood",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "",
+      "slug": "tuna-melt"
+    },
+    {
+      "title": "Balsamic roasted Brussels sprouts",
+      "meal": "side",
+      "protein": "vegetable",
+      "cuisine": "american",
+      "minutes": 30,
+      "idea": "",
+      "slug": "balsamic-roasted-brussels-sprouts"
+    },
+    {
+      "title": "Chicken bacon ranch wraps",
+      "meal": "lunch",
+      "protein": "chicken",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "",
+      "slug": "chicken-bacon-ranch-wraps"
+    },
+    {
+      "title": "Sweet and sour pork",
+      "meal": "dinner",
+      "protein": "pork",
+      "cuisine": "chinese",
+      "minutes": 35,
+      "idea": "",
+      "slug": "sweet-and-sour-pork"
+    },
+    {
+      "title": "Savory cottage cheese bowl",
+      "meal": "breakfast",
+      "protein": "dairy",
+      "cuisine": "american",
+      "minutes": 10,
+      "idea": "",
+      "slug": "savory-cottage-cheese-bowl"
+    },
+    {
+      "title": "Blueberry muffins with crunchy sugar top",
+      "meal": "breakfast",
+      "protein": "vegetable",
+      "cuisine": "american",
+      "minutes": 35,
+      "idea": "",
+      "slug": "blueberry-muffins"
+    },
+    {
+      "title": "Garlic mushroom toast",
+      "meal": "breakfast",
+      "protein": "vegetable",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "",
+      "slug": "garlic-mushroom-toast"
+    },
+    {
+      "title": "Pasta alla Norma",
+      "meal": "dinner",
+      "protein": "vegetable",
+      "cuisine": "italian",
+      "minutes": 35,
+      "idea": "",
+      "slug": "pasta-alla-norma"
+    },
+    {
+      "title": "Korean ground beef bowl",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "korean",
+      "minutes": 20,
+      "idea": "",
+      "slug": "korean-ground-beef-bowl"
+    },
+    {
+      "title": "Potato leek soup",
+      "meal": "lunch",
+      "protein": "vegetable",
+      "cuisine": "french",
+      "minutes": 40,
+      "idea": "",
+      "slug": "potato-leek-soup"
+    },
+    {
+      "title": "Migas",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "tex-mex",
+      "minutes": 15,
+      "idea": "",
+      "slug": "migas"
+    },
+    {
+      "title": "Tuscan white bean and kale soup",
+      "meal": "dinner",
+      "protein": "legume",
+      "cuisine": "italian",
+      "minutes": 35,
+      "idea": "",
+      "slug": "tuscan-white-bean-and-kale-soup"
+    },
+    {
+      "title": "Pork chops with vinegar peppers",
+      "meal": "dinner",
+      "protein": "pork",
+      "cuisine": "italian-american",
+      "minutes": 30,
+      "idea": "",
+      "slug": "pork-chops-with-vinegar-peppers"
+    },
+    {
+      "title": "Szechuan shrimp",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "chinese",
+      "minutes": 25,
+      "idea": "",
+      "slug": "szechuan-shrimp"
+    },
+    {
+      "title": "Baked chicken taquitos",
+      "meal": "lunch",
+      "protein": "chicken",
+      "cuisine": "mexican",
+      "minutes": 32,
+      "idea": "",
+      "slug": "baked-chicken-taquitos"
+    },
+    {
+      "title": "Spinach and mushroom breakfast strata",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "american",
+      "minutes": 60,
+      "idea": "",
+      "slug": "spinach-and-mushroom-breakfast-strata"
+    },
+    {
+      "title": "Charro beans",
+      "meal": "side",
+      "protein": "legume",
+      "cuisine": "mexican",
+      "minutes": 30,
+      "idea": "",
+      "slug": "charro-beans"
+    },
+    {
+      "title": "Chicken and cabbage potstickers",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "chinese",
+      "minutes": 50,
+      "idea": "",
+      "slug": "chicken-and-cabbage-potstickers"
+    },
+    {
+      "title": "Sheet-pan pepperoni pizza",
+      "meal": "dinner",
+      "protein": "vegetable",
+      "cuisine": "american",
+      "minutes": 35,
+      "idea": "",
+      "slug": "sheet-pan-pepperoni-pizza"
+    },
+    {
+      "title": "Baked falafel pitas",
+      "meal": "lunch",
+      "protein": "legume",
+      "cuisine": "middle eastern",
+      "minutes": 40,
+      "idea": "",
+      "slug": "baked-falafel-pitas"
+    },
+    {
+      "title": "Chinese garlic eggplant",
+      "meal": "dinner",
+      "protein": "vegetable",
+      "cuisine": "chinese",
+      "minutes": 30,
+      "idea": "",
+      "slug": "chinese-garlic-eggplant"
+    },
+    {
+      "title": "Old Bay shrimp salad rolls",
+      "meal": "lunch",
+      "protein": "seafood",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "",
+      "slug": "old-bay-shrimp-salad-rolls"
+    },
+    {
+      "title": "Chinese chicken salad",
+      "meal": "lunch",
+      "protein": "chicken",
+      "cuisine": "chinese-american",
+      "minutes": 15,
+      "idea": "",
+      "slug": "chinese-chicken-salad"
+    },
+    {
+      "title": "Broiled chicken yakitori skewers with rice",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "japanese",
+      "minutes": 30,
+      "idea": "",
+      "slug": "broiled-chicken-yakitori-skewers-with-rice"
+    },
+    {
+      "title": "Shrimp and broccoli in garlic sauce",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "chinese",
+      "minutes": 20,
+      "idea": "",
+      "slug": "shrimp-and-broccoli-in-garlic-sauce"
+    },
+    {
+      "title": "Chicken pot pie with puff pastry",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "american",
+      "minutes": 60,
+      "idea": "",
+      "slug": "chicken-pot-pie-with-puff-pastry"
+    },
+    {
+      "title": "Omurice (Japanese omelet over ketchup rice)",
+      "meal": "lunch",
+      "protein": "egg",
+      "cuisine": "japanese",
+      "minutes": 30,
+      "idea": "",
+      "slug": "omurice-japanese-omelet-over-ketchup-rice"
+    },
+    {
+      "title": "Instant ramen with jammy egg",
+      "meal": "lunch",
+      "protein": "egg",
+      "cuisine": "japanese",
+      "minutes": 15,
+      "idea": "",
+      "slug": "instant-ramen-with-jammy-egg"
+    },
+    {
+      "title": "Ground pork lettuce wraps",
+      "meal": "dinner",
+      "protein": "pork",
+      "cuisine": "chinese",
+      "minutes": 20,
+      "idea": "",
+      "slug": "ground-pork-lettuce-wraps"
+    },
+    {
+      "title": "Mediterranean chicken quinoa salad",
+      "meal": "lunch",
+      "protein": "chicken",
+      "cuisine": "mediterranean",
+      "minutes": 25,
+      "idea": "",
+      "slug": "mediterranean-chicken-quinoa-salad"
+    },
+    {
+      "title": "Cheesy grits with scallions",
+      "meal": "breakfast",
+      "protein": "vegetable",
+      "cuisine": "southern",
+      "minutes": 20,
+      "idea": "",
+      "slug": "cheesy-grits-with-scallions"
+    },
+    {
+      "title": "Cashew chicken",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "chinese",
+      "minutes": 25,
+      "idea": "",
+      "slug": "cashew-chicken"
+    },
+    {
+      "title": "Eggs Benedict with blender hollandaise",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "american",
+      "minutes": 30,
+      "idea": "",
+      "slug": "eggs-benedict"
+    },
+    {
+      "title": "Chicken Waldorf salad",
+      "meal": "lunch",
+      "protein": "chicken",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "",
+      "slug": "chicken-waldorf-salad"
+    },
+    {
+      "title": "Soy butter egg rice (gyeran bap)",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "korean",
+      "minutes": 10,
+      "idea": "",
+      "slug": "soy-butter-egg-rice-gyeran-bap"
+    },
+    {
+      "title": "Crispy baked tofu with peanut sauce",
+      "meal": "dinner",
+      "protein": "tofu",
+      "cuisine": "thai",
+      "minutes": 40,
+      "idea": "",
+      "slug": "crispy-baked-tofu-with-peanut-sauce"
+    },
+    {
+      "title": "Chicken gnocchi soup (Olive Garden-style)",
+      "meal": "lunch",
+      "protein": "chicken",
+      "cuisine": "italian-american",
+      "minutes": 35,
+      "idea": "",
+      "slug": "chicken-gnocchi-soup-olive-garden-style"
+    },
+    {
+      "title": "Italian stuffed portobello mushrooms",
+      "meal": "dinner",
+      "protein": "vegetable",
+      "cuisine": "italian",
+      "minutes": 35,
+      "idea": "",
+      "slug": "stuffed-portobello-mushrooms"
+    },
+    {
+      "title": "Sheet-pan chickpeas and sweet potatoes with tahini",
+      "meal": "dinner",
+      "protein": "legume",
+      "cuisine": "middle eastern",
+      "minutes": 40,
+      "idea": "",
+      "slug": "sheet-pan-chickpeas-and-sweet-potatoes-with-tahini"
+    },
+    {
+      "title": "Greek chicken pita with tzatziki",
+      "meal": "lunch",
+      "protein": "chicken",
+      "cuisine": "greek",
+      "minutes": 25,
+      "idea": "",
+      "slug": "greek-chicken-pita-with-tzatziki"
+    },
+    {
+      "title": "Edamame quinoa salad with sesame-ginger dressing",
+      "meal": "lunch",
+      "protein": "legume",
+      "cuisine": "american",
+      "minutes": 25,
+      "idea": "",
+      "slug": "edamame-quinoa-salad"
+    },
+    {
+      "title": "Sesame chicken",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "chinese",
+      "minutes": 30,
+      "idea": "",
+      "slug": "sesame-chicken"
+    },
+    {
+      "title": "Chicken shawarma bowls",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "middle eastern",
+      "minutes": 35,
+      "idea": "",
+      "slug": "chicken-shawarma-bowls"
+    },
+    {
+      "title": "Spanish chickpeas and spinach (espinacas con garbanzos)",
+      "meal": "lunch",
+      "protein": "legume",
+      "cuisine": "spanish",
+      "minutes": 25,
+      "idea": "",
+      "slug": "spanish-chickpeas-and-spinach"
+    },
+    {
+      "title": "General Tso's tofu",
+      "meal": "dinner",
+      "protein": "tofu",
+      "cuisine": "chinese",
+      "minutes": 35,
+      "idea": "",
+      "slug": "general-tso-s-tofu"
+    },
+    {
+      "title": "Mu shu pork with tortillas",
+      "meal": "dinner",
+      "protein": "pork",
+      "cuisine": "chinese",
+      "minutes": 30,
+      "idea": "",
+      "slug": "mu-shu-pork-with-tortillas"
+    },
+    {
+      "title": "Crispy salmon cakes with lemony mayo",
+      "meal": "lunch",
+      "protein": "seafood",
+      "cuisine": "american",
+      "minutes": 25,
+      "idea": "",
+      "slug": "salmon-cakes"
+    },
+    {
+      "title": "Chana masala",
+      "meal": "dinner",
+      "protein": "legume",
+      "cuisine": "indian",
+      "minutes": 35,
+      "idea": "",
+      "slug": "chana-masala"
+    },
+    {
+      "title": "Shrimp pad thai",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "thai",
+      "minutes": 30,
+      "idea": "",
+      "slug": "shrimp-pad-thai"
+    },
+    {
+      "title": "Classic meat lasagna",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "italian",
+      "minutes": 100,
+      "idea": "",
+      "slug": "classic-meat-lasagna"
+    },
+    {
+      "title": "Chicken, white bean and spinach skillet",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "italian",
+      "minutes": 25,
+      "idea": "",
+      "slug": "chicken-white-bean-and-spinach-skillet"
+    },
+    {
+      "title": "Jerk chicken thighs with rice and black beans",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "caribbean",
+      "minutes": 40,
+      "idea": "",
+      "slug": "jerk-chicken-thighs-with-rice"
+    },
+    {
+      "title": "Chicken Caesar pasta salad",
+      "meal": "lunch",
+      "protein": "chicken",
+      "cuisine": "american",
+      "minutes": 25,
+      "idea": "",
+      "slug": "chicken-caesar-pasta-salad"
+    },
+    {
+      "title": "Thai vegetable coconut curry",
+      "meal": "dinner",
+      "protein": "vegetable",
+      "cuisine": "thai",
+      "minutes": 30,
+      "idea": "",
+      "slug": "vegetable-coconut-curry"
+    },
+    {
+      "title": "Ham and egg cups",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "american",
+      "minutes": 25,
+      "idea": "",
+      "slug": "ham-and-egg-cups"
+    },
+    {
+      "title": "Turkey and wild rice soup",
+      "meal": "lunch",
+      "protein": "turkey",
+      "cuisine": "american",
+      "minutes": 45,
+      "idea": "",
+      "slug": "turkey-and-wild-rice-soup"
+    },
+    {
+      "title": "Tomato and cheese puff pastry tart",
+      "meal": "lunch",
+      "protein": "vegetable",
+      "cuisine": "french",
+      "minutes": 40,
+      "idea": "",
+      "slug": "tomato-and-cheese-puff-pastry-tart"
+    },
+    {
+      "title": "Juicy skillet turkey burgers",
+      "meal": "dinner",
+      "protein": "turkey",
+      "cuisine": "american",
+      "minutes": 25,
+      "idea": "",
+      "slug": "turkey-burgers"
+    },
+    {
+      "title": "Chilaquiles verdes",
+      "meal": "breakfast",
+      "protein": "vegetable",
+      "cuisine": "mexican",
+      "minutes": 25,
+      "idea": "",
+      "slug": "chilaquiles-verdes"
+    },
+    {
+      "title": "Baked chicken cordon bleu",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "french",
+      "minutes": 40,
+      "idea": "",
+      "slug": "baked-chicken-cordon-bleu"
+    },
+    {
+      "title": "Crispy baked sweet potato fries",
+      "meal": "side",
+      "protein": "vegetable",
+      "cuisine": "american",
+      "minutes": 40,
+      "idea": "",
+      "slug": "baked-sweet-potato-fries"
+    },
+    {
+      "title": "Filipino chicken adobo",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "filipino",
+      "minutes": 55,
+      "idea": "",
+      "slug": "filipino-chicken-adobo"
+    },
+    {
+      "title": "Sardines on toast",
+      "meal": "lunch",
+      "protein": "seafood",
+      "cuisine": "british",
+      "minutes": 10,
+      "idea": "",
+      "slug": "sardines-on-toast"
+    },
+    {
+      "title": "Sheet-pan beef nachos",
+      "meal": "lunch",
+      "protein": "beef",
+      "cuisine": "tex-mex",
+      "minutes": 25,
+      "idea": "",
+      "slug": "sheet-pan-beef-nachos"
+    },
+    {
+      "title": "Palak paneer",
+      "meal": "dinner",
+      "protein": "dairy",
+      "cuisine": "indian",
+      "minutes": 30,
+      "idea": "",
+      "slug": "palak-paneer"
+    },
+    {
+      "title": "Baked cod with lemon breadcrumbs",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "american",
+      "minutes": 25,
+      "idea": "",
+      "slug": "baked-cod-with-lemon-breadcrumbs"
+    },
+    {
+      "title": "White bean bruschetta",
+      "meal": "side",
+      "protein": "legume",
+      "cuisine": "italian",
+      "minutes": 15,
+      "idea": "",
+      "slug": "white-bean-bruschetta"
+    },
+    {
+      "title": "Bratwurst with sauerkraut and onions",
+      "meal": "dinner",
+      "protein": "vegetable",
+      "cuisine": "german",
+      "minutes": 30,
+      "idea": "",
+      "slug": "bratwurst-with-sauerkraut-and-onions"
+    },
+    {
+      "title": "West African peanut chicken stew",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "west african",
+      "minutes": 45,
+      "idea": "",
+      "slug": "west-african-peanut-chicken-stew"
+    },
+    {
+      "title": "Arayes (beef-stuffed crispy pitas)",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "middle eastern",
+      "minutes": 30,
+      "idea": "",
+      "slug": "arayes-beef-stuffed-crispy-pitas"
+    },
+    {
+      "title": "Rotisserie chicken hummus bowl",
+      "meal": "lunch",
+      "protein": "chicken",
+      "cuisine": "mediterranean",
+      "minutes": 15,
+      "idea": "",
+      "slug": "rotisserie-chicken-hummus-bowl"
+    }
+  ]
+}
