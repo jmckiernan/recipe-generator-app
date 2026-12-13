@@ -434,7 +434,7 @@ export const FEATURE_GUIDE: FeatureGroup[] = [
         how: [
           'Lighter / Classic / Hearty versions with calories per serving. Lighter swaps ingredients (beef → turkey, cream → Greek yogurt) and adds vegetables; Hearty doubles the protein. It never adds an allergen or sends you shopping for a swap. Your goal (Taste) picks the default.',
           'Per serving: calories, protein, carbs, fat. Recipe-bank dishes have real nutrition; the rest are rough estimates.',
-          'Batch size scales the amounts. Ingredients show what you have and what you need; "Add N missing to shopping list".',
+          'Batch size or servings scale the amounts, shown in US or metric units (see "US or metric units"). Ingredients show what you have and what you need; "Add N missing to shopping list".',
           'Links back to the website or video it came from.',
         ],
         check: [
@@ -472,6 +472,25 @@ export const FEATURE_GUIDE: FeatureGroup[] = [
           'Open a recipe, set a 2x batch, tap "Start cooking": the checklist shows doubled amounts.',
           'Go to a step with a time, start its timer: it counts down in the bar. Start a second one: both run.',
           'On the last step tap "I made this": you\'re back on the recipe page with "Update your food?" open.',
+        ],
+      },
+      {
+        id: 'units-scaling',
+        name: 'US or metric units, and any number of servings',
+        where: 'Recipe page → Batch size and Servings; Taste & settings → Units',
+        href: '/profile',
+        how: [
+          'Units: US (cups, oz, lb, °F) or Metric (g, ml, °C). Until you pick one it follows the phone or browser region: US (and Liberia, Myanmar) get US units, everywhere else metric. Saved with your profile on this device.',
+          'The recipe page and cook mode show ingredient amounts and step text in your units. Volumes convert to volumes and weights to weights. Cups become grams only for foods with a steady weight per cup (flour, sugars, butter, uncooked rice, oats, cocoa, honey, cheese and a few more, in src/domain/units.ts); anything else stays a volume. Teaspoons and tablespoons stay spoons up to a quarter cup.',
+          'Oven temperatures in steps convert: "350°F" → "175°C" (nearest 5 °C), "200°C" → "400°F" (nearest 25 °F). Food temperatures ("165°F inside") convert to the degree.',
+          'Servings: the batch stepper still does 2x, 3x...; next to it a servings stepper picks any number (1 to 48), including fewer than the recipe makes. Amounts round to things you can measure: ¼, ⅓, ½ cups, half tablespoons, whole eggs, cloves and slices, 5 or 10 g steps. "To taste", "a handful" and the like stay as written.',
+          'Display only: the saved recipe never changes, and matching recipes against My Food uses the original ingredients. "I made this" takes servings ÷ recipe servings times the usual amount out of My Food.',
+        ],
+        check: [
+          'Taste & settings → Units → Metric. Open a recipe with cups of flour or sugar: they show in grams, milk in ml. A step with "350°F" says "175°C".',
+          'Switch back to US: the recipe reads exactly as written.',
+          'On a 4-serving recipe tap the Servings + twice (6 servings): 2 eggs become 3, ⅓ cup becomes ½ cup. Tap "Start cooking": the checklist matches.',
+          'Tap Servings − down to 1: amounts shrink and round (¼ tsp, 1 egg), and "to taste" stays.',
         ],
       },
       {

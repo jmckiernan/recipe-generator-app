@@ -24,11 +24,12 @@ import { PLATFORM_NAME } from '../../domain/social';
 import * as repo from '../../db/repo';
 import { Button, C, Card, Chip, H1, H2, Muted, Row } from '../../components/ui';
 import { Columns, Page, Segmented, useWide } from '../../components/layout';
-import { BatchStepper } from '../../components/BatchStepper';
+import { BatchStepper, ServingsStepper } from '../../components/BatchStepper';
 import { CookingForNote } from '../../components/CookingForNote';
 import { batchesFor } from '../../domain/household';
 import { LeftoverIdeas } from '../../components/LeftoverRemix';
-import { nameForAmount, scaleAmount, scaleStepText } from '../../domain/scale';
+import { nameForAmount } from '../../domain/scale';
+import { displayAmount, displayStep, servingsFactor, unitSystemFor } from '../../domain/units';
 import { isIdea, minutesLabel } from '../../domain/userRecipe';
 import { aiConfigured } from '../../ai/client';
 import { confirm } from '../../components/confirm';
@@ -43,7 +44,13 @@ const STYLES: { key: Style; label: string }[] = [
 ];
 
 export default function RecipeScreen() {
-  const { id, batch, swaps, leftover } = useLocalSearchParams<{ id: string; batch?: string; swaps?: string; leftover?: string }>();
+  const { id, batch, servings: servingsParam, swaps, leftover } = useLocalSearchParams<{
+    id: string;
+    batch?: string;
+    servings?: string;
+    swaps?: string;
+    leftover?: string;
+  }>();
   const db = useSQLiteContext();
   const data = useAppData();
   const wide = useWide();
@@ -57,8 +64,16 @@ export default function RecipeScreen() {
   const [stars, setStars] = useState(existing);
   const [step, setStep] = useState<'idle' | 'confirm' | 'leftovers' | 'done'>('idle');
   const [note, setNote] = useState<string>();
-  // 2x, 3x... batches multiply every amount (meal prep links arrive with one set).
-  const [batches, setBatches] = useState(() => Math.min(12, Math.max(1, Number(batch) || batchesFor(base?.servings, data.planningProfile.cookingForServings))));
+  // Servings to cook. The batch stepper sets whole batches (2x, 3x... meal prep links arrive with one set);
+  // the servings stepper any number. Amounts are scaled for display only (domain/units).
+  const [wanted, setWanted] = useState(() => {
+    const own = Math.round(Number(servingsParam));
+    if (own >= 1) return Math.min(48, own);
+    const n = Math.min(12, Math.max(1, Number(batch) || batchesFor(base?.servings, data.planningProfile.cookingForServings)));
+    return Math.max(1, Math.round((base?.servings ?? 2) * n));
+  });
+  const batches = servingsFactor(wanted, base?.servings);
+  const units = unitSystemFor(data.profile.units);
   // Swaps you picked for missing ingredients, for this visit only.
   const [swapParam, setSwapParam] = useState(swaps ?? '');
 
@@ -115,7 +130,7 @@ export default function RecipeScreen() {
     setSwapParam(encodeSwaps(next));
   };
   const startCooking = () =>
-    router.push({ pathname: '/cook/[id]', params: { id, style, batch: String(batches), swaps: encodeSwaps(chosen) } });
+    router.push({ pathname: '/cook/[id]', params: { id, style, servings: String(wanted), swaps: encodeSwaps(chosen) } });
 
   async function cooked() {
     if (!base || !recipe) return;
@@ -180,7 +195,8 @@ export default function RecipeScreen() {
   }
 
   const baseServings = recipe.servings ?? 2;
-  const servings = baseServings * batches;
+  const servings = wanted;
+  const foods = recipe.ingredients.map((i) => i.name);
 
   return (
     <Page maxWidth={1100}>
@@ -300,13 +316,25 @@ export default function RecipeScreen() {
               {recipe.ingredients.length === 0 && (
                 <Muted>{mine ? 'No ingredients yet. Edit to add the ones you know.' : 'No ingredients listed.'}</Muted>
               )}
-              {recipe.ingredients.length > 0 && <BatchStepper value={batches} onChange={setBatches} />}
+              {recipe.ingredients.length > 0 && (
+                <Row style={{ gap: 16 }}>
+                  <BatchStepper value={batches} onChange={(n) => setWanted(Math.round(baseServings * n))} />
+                  <ServingsStepper value={wanted} onChange={setWanted} />
+                </Row>
+              )}
+              {recipe.ingredients.length > 0 && (
+                <Pressable onPress={() => router.push('/profile')} accessibilityRole="link" accessibilityLabel="Change units in Taste and settings">
+                  <Muted>
+                    {units === 'metric' ? 'Metric (g, ml, °C)' : 'US (cups, oz, °F)'} · <Text style={{ color: C.primary }}>change</Text>
+                  </Muted>
+                </Pressable>
+              )}
               {recipe.ingredients.map((ing) => {
                 const staple = isStaple(ing.name, data.profile.staples);
                 const swapped = chosen[ing.name];
                 const have = staple || !!findItemFor(data.items, ing.name);
                 const one = ing.amount ?? amountFor(base.id, ing.name, baseServings);
-                const amt = one ? scaleAmount(one, batches) : undefined;
+                const amt = one ? displayAmount(one, ing.name, batches, units) : undefined;
                 return (
                   <View key={ing.name} style={{ gap: 4 }}>
                     <Row style={{ justifyContent: 'space-between' }}>
@@ -357,8 +385,14 @@ export default function RecipeScreen() {
             )}
             <Card>
               <H2>{recipe.kind === 'assembly' ? 'How' : 'Steps'}</H2>
-              {batches > 1 && (
+              {batches > 1 && Number.isInteger(batches) && (
                 <Muted>Amounts below are for your {batches}x batch. A bigger batch may need a larger pan or a few extra minutes.</Muted>
+              )}
+              {!Number.isInteger(batches) && (
+                <Muted>
+                  Amounts below are for {wanted} serving{wanted === 1 ? '' : 's'}, rounded to easy measures.
+                  {batches > 1 ? ' A bigger batch may need a larger pan or a few extra minutes.' : ''}
+                </Muted>
               )}
               {recipe.steps.length === 0 && (
                 <>
@@ -387,11 +421,7 @@ export default function RecipeScreen() {
               {recipe.steps.map((st, idx) => (
                 <Text key={idx} style={{ fontSize: 15, color: C.text, lineHeight: 22 }}>
                   {recipe.steps.length > 1 ? `${idx + 1}. ` : ''}
-                  {scaleStepText(
-                    st,
-                    batches,
-                    recipe.ingredients.map((i) => i.name),
-                  )}
+                  {displayStep(st, batches, foods, units)}
                 </Text>
               ))}
             </Card>

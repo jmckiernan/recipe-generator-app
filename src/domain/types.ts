@@ -196,6 +196,8 @@ export interface Profile {
   expiryWarnDays: number; // the user's "X"
   notifyHour: number;
   notifyMinute: number;
+  /** Units for recipe amounts and oven temperatures. Missing = from the device's region (domain/units). */
+  units?: import('./units').UnitSystem;
   /** Weekly "plan next week" reminder. Kept on this device only. Missing = off (domain/planReminder). */
   planReminder?: import('./planReminder').PlanReminderSettings;
 }

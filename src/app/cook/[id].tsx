@@ -17,6 +17,7 @@ import { defaultStyle } from '../../domain/nutrition';
 import { cookChecklist, cookSteps } from '../../domain/cookMode';
 import { formatClock, parseStepTimes } from '../../domain/cookTimes';
 import { decodeSwaps } from '../../domain/swaps';
+import { servingsFactor, unitSystemFor } from '../../domain/units';
 import type { Style } from '../../domain/types';
 import { C } from '../../components/theme';
 import { Button } from '../../components/ui';
@@ -38,7 +39,7 @@ const STYLES: Style[] = ['lighter', 'classic', 'hearty'];
 const clock = () => Date.now();
 
 export default function CookScreen() {
-  const params = useLocalSearchParams<{ id: string; style?: string; batch?: string; swaps?: string }>();
+  const params = useLocalSearchParams<{ id: string; style?: string; batch?: string; servings?: string; swaps?: string }>();
   const id = params.id;
   // Keep the screen on while cooking. Browsers without a wake lock just skip it.
   useKeepAwake('fridgechef-cook-mode', { suppressDeactivateWarnings: true });
@@ -51,7 +52,10 @@ export default function CookScreen() {
     : parsed.style !== 'classic'
       ? parsed.style
       : defaultStyle(data.profile.goal);
-  const batches = Math.min(12, Math.max(1, Number(params.batch) || 1));
+  // The recipe page sends the servings you picked; older links send a whole batch.
+  const wanted = Math.round(Number(params.servings));
+  const batches = wanted >= 1 ? servingsFactor(Math.min(48, wanted), base?.servings) : Math.min(12, Math.max(1, Number(params.batch) || 1));
+  const units = unitSystemFor(data.profile.units);
 
   const recipe = useMemo(() => {
     if (!base) return undefined;
@@ -64,11 +68,11 @@ export default function CookScreen() {
       recipe ? decodeSwaps(params.swaps, recipe, { allergies: data.planningProfile.allergies, dislikes: data.profile.dislikes }) : {},
     [recipe, params.swaps, data.planningProfile.allergies, data.profile.dislikes],
   );
-  const steps = useMemo(() => (recipe ? cookSteps(recipe, batches) : []), [recipe, batches]);
+  const steps = useMemo(() => (recipe ? cookSteps(recipe, batches, units) : []), [recipe, batches, units]);
   const checklist = useMemo(() => {
     if (!recipe || !base) return [];
-    return cookChecklist(recipe, batches, chosen, (name) => amountFor(base.id, name, recipe.servings ?? 2));
-  }, [recipe, base, batches, chosen]);
+    return cookChecklist(recipe, batches, chosen, (name) => amountFor(base.id, name, recipe.servings ?? 2), units);
+  }, [recipe, base, batches, chosen, units]);
 
   // 0 = ingredient checklist, 1..n = steps.
   const [page, setPage] = useState(0);
@@ -124,7 +128,11 @@ export default function CookScreen() {
   function madeIt() {
     requestMade(id);
     if (router.canGoBack()) router.back();
-    else router.replace({ pathname: '/recipe/[id]', params: { id, batch: String(batches), swaps: params.swaps ?? '' } });
+    else
+      router.replace({
+        pathname: '/recipe/[id]',
+        params: { id, ...(wanted >= 1 ? { servings: String(wanted) } : { batch: String(batches) }), swaps: params.swaps ?? '' },
+      });
   }
 
   function startTimer(key: string, label: string, seconds: number, step: number) {
@@ -215,7 +223,13 @@ export default function CookScreen() {
           {page === 0 ? (
             <>
               <Text style={{ fontSize: big, fontWeight: '700', color: C.text }}>Get everything out</Text>
-              {batches > 1 && <Text style={{ color: C.muted, fontSize: 16 }}>Amounts are for your {batches}x batch.</Text>}
+              {batches !== 1 && (
+                <Text style={{ color: C.muted, fontSize: 16 }}>
+                  {Number.isInteger(batches)
+                    ? `Amounts are for your ${batches}x batch.`
+                    : `Amounts are for ${Math.round(batches * (recipe.servings ?? 2))} servings, rounded to easy measures.`}
+                </Text>
+              )}
               {checklist.length === 0 && <Text style={{ color: C.muted, fontSize: 18 }}>No ingredients listed.</Text>}
               {checklist.map((it) => {
                 const on = ticked.has(it.key);
