@@ -1,0 +1,388 @@
+// Who's cooking tonight: each planned dinner can have a cook, and the cook gets a
+// reminder the day before. Pure, so it's tested without SQLite, Supabase or
+// notifications.
+//
+// Assignments are keyed by date (the week plan has one dinner a night). They live
+// on this device first (src/db/mealCooks.ts) and, in a household whose database has
+// run 0011_meal_plan_cooks.sql, sync through Supabase (src/sync/cookSync.ts).
+
+import type { Member, Person } from './household';
+import { addDays } from './shelfLife';
+
+/**
+ * Who cooks: "me" (whoever uses this device), a household member (account), or a
+ * person without an account. No cook (null) = "Anyone", the default.
+ */
+export type CookRef = { kind: 'me' } | { kind: 'member'; id: string } | { kind: 'person'; id: string };
+
+export interface CookAssignment {
+  /** The night, YYYY-MM-DD. */
+  date: string;
+  /** null = Anyone (kept as a row so un-assigning reaches the other phones). */
+  cook: CookRef | null;
+  /** The cook's name when it was set, shown if they've since left the household. */
+  cookName?: string;
+  /** The dinner planned that night when the cook was set (other phones may not have the same plan). */
+  recipeId?: string;
+  recipeTitle?: string;
+  /** Local change time (or the server's, after a pull). */
+  updatedAt: string;
+  /** Changed here and not uploaded yet. */
+  dirty: boolean;
+}
+
+export type CookMap = Record<string, CookAssignment>;
+
+// ---------- Who can cook ----------
+
+export interface CookOption {
+  /** Stable key for the picker: "me", "member:<id>", "person:<id>". */
+  key: string;
+  ref: CookRef;
+  /** "Me" for yourself. */
+  name: string;
+  initial: string;
+  hasAccount: boolean;
+  portion?: Person['portion'];
+}
+
+export function cookKey(ref: CookRef | null | undefined): string {
+  if (!ref) return 'anyone';
+  return ref.kind === 'me' ? 'me' : `${ref.kind}:${ref.id}`;
+}
+
+/** The same cook, treating "me" and my own member row as one. */
+export function sameCook(a: CookRef | null | undefined, b: CookRef | null | undefined, myUserId?: string): boolean {
+  return cookKey(normalize(a, myUserId)) === cookKey(normalize(b, myUserId));
+}
+
+/** My member row → "me", so it reads as you on this device. */
+function normalize(ref: CookRef | null | undefined, myUserId?: string): CookRef | null {
+  if (!ref) return null;
+  if (ref.kind === 'member' && myUserId && ref.id === myUserId) return { kind: 'me' };
+  return ref;
+}
+
+/** Is this cook whoever is signed in on this device ("me" when nobody is)? */
+export function isMine(ref: CookRef | null | undefined, myUserId?: string): boolean {
+  if (!ref) return false;
+  if (ref.kind === 'me') return true;
+  return ref.kind === 'member' && !!myUserId && ref.id === myUserId;
+}
+
+const initialOf = (name: string) => (name.trim().charAt(0) || '?').toUpperCase();
+
+/** The picker's people: Me, the other members, then people without an account. */
+export function cookOptions(members: Member[], people: Person[], myUserId?: string): CookOption[] {
+  return [
+    { key: 'me', ref: { kind: 'me' }, name: 'Me', initial: 'Me', hasAccount: !!myUserId },
+    ...members
+      .filter((m) => m.userId !== myUserId)
+      .map((m): CookOption => {
+        const name = m.displayName?.trim() || 'Someone';
+        return { key: `member:${m.userId}`, ref: { kind: 'member', id: m.userId }, name, initial: initialOf(name), hasAccount: true, portion: m.portion };
+      }),
+    ...people.map((p): CookOption => {
+      const name = p.name?.trim() || 'Someone';
+      return { key: `person:${p.id}`, ref: { kind: 'person', id: p.id }, name, initial: initialOf(name), hasAccount: false, portion: p.portion };
+    }),
+  ];
+}
+
+/** Who "Rotate cooks" shares the week between: everyone but young children. */
+export function rotationCandidates(options: CookOption[]): CookOption[] {
+  return options.filter((o) => o.portion !== 'child' && o.portion !== 'small');
+}
+
+/** The option for a cook, or a stand-in for someone no longer in the household. */
+export function optionFor(ref: CookRef | null | undefined, options: CookOption[], myUserId?: string, fallbackName?: string): CookOption | null {
+  const n = normalize(ref, myUserId);
+  if (!n) return null;
+  const found = options.find((o) => o.key === cookKey(n));
+  if (found) return found;
+  const name = fallbackName?.trim() || 'Someone';
+  return { key: cookKey(n), ref: n, name, initial: initialOf(name), hasAccount: n.kind !== 'person' };
+}
+
+// ---------- Changing assignments ----------
+
+export function cookOn(map: CookMap, date: string): CookRef | null {
+  return map[date]?.cook ?? null;
+}
+
+/** Set (or clear, with null) the cook for a night. Returns a new map. */
+export function setCook(
+  map: CookMap,
+  date: string,
+  cook: CookRef | null,
+  meta: { cookName?: string; recipeId?: string; recipeTitle?: string } = {},
+  now: Date = new Date(),
+): CookMap {
+  const prev = map[date];
+  if (!prev && !cook) return map; // already Anyone
+  return {
+    ...map,
+    [date]: {
+      date,
+      cook,
+      cookName: cook ? meta.cookName : undefined,
+      recipeId: meta.recipeId ?? prev?.recipeId,
+      recipeTitle: meta.recipeTitle ?? prev?.recipeTitle,
+      updatedAt: now.toISOString(),
+      dirty: true,
+    },
+  };
+}
+
+export interface PlanNight {
+  date: string;
+  recipeId?: string;
+  title?: string;
+  /** Night off: no dinner, no cook. */
+  off?: boolean;
+}
+
+/**
+ * Spread the unassigned dinners of the week fairly: each goes to whoever has the
+ * fewest dinners so far (counting ones already assigned), ties to whoever cooked
+ * least recently, then picker order. Assigned nights are left alone.
+ */
+export function rotateCooks(nights: PlanNight[], map: CookMap, candidates: CookOption[], myUserId?: string, now: Date = new Date()): CookMap {
+  if (!candidates.length) return map;
+  const sorted = [...nights].filter((n) => n.recipeId && !n.off).sort((a, b) => a.date.localeCompare(b.date));
+  const count = new Map(candidates.map((c) => [c.key, 0]));
+  const last = new Map(candidates.map((c) => [c.key, -1]));
+  sorted.forEach((n, i) => {
+    const k = cookKey(normalize(cookOn(map, n.date), myUserId));
+    if (count.has(k)) {
+      count.set(k, count.get(k)! + 1);
+      last.set(k, i);
+    }
+  });
+  let next = map;
+  sorted.forEach((n, i) => {
+    if (cookOn(next, n.date)) return;
+    const pick = [...candidates].sort(
+      (a, b) => count.get(a.key)! - count.get(b.key)! || last.get(a.key)! - last.get(b.key)! || candidates.indexOf(a) - candidates.indexOf(b),
+    )[0];
+    count.set(pick.key, count.get(pick.key)! + 1);
+    last.set(pick.key, i);
+    next = setCook(next, n.date, pick.ref, { cookName: pick.name, recipeId: n.recipeId, recipeTitle: n.title }, now);
+  });
+  return next;
+}
+
+/** Drop assignments for nights more than `keepDays` ago that have nothing left to upload. */
+export function pruneOld(map: CookMap, today: string, keepDays = 14): CookMap {
+  const cutoff = addDays(today, -keepDays);
+  const out: CookMap = {};
+  for (const [date, a] of Object.entries(map)) if (date >= cutoff || a.dirty) out[date] = a;
+  return out;
+}
+
+// ---------- Tonight ----------
+
+/** "Tonight: Sam is cooking Chicken tikka", "You're cooking Chicken tikka tonight", or null (no cook). */
+export function tonightLine(
+  map: CookMap,
+  today: string,
+  plannedTitle: string | undefined,
+  options: CookOption[],
+  myUserId?: string,
+): string | null {
+  const a = map[today];
+  if (!a?.cook) return null;
+  const title = plannedTitle ?? a.recipeTitle;
+  if (!title) return null;
+  if (isMine(a.cook, myUserId)) return `You're cooking ${title} tonight`;
+  const who = optionFor(a.cook, options, myUserId, a.cookName)?.name ?? 'Someone';
+  return `Tonight: ${who} is cooking ${title}`;
+}
+
+// ---------- Reminders the day before ----------
+
+export interface CookReminderSettings {
+  on: boolean;
+  hour: number;
+  minute: number;
+}
+
+/** On by default (it only fires for dinners assigned to you), at 6 pm the day before. */
+export const DEFAULT_COOK_REMINDER: CookReminderSettings = { on: true, hour: 18, minute: 0 };
+
+export function cookReminderOf(profile: { cookReminder?: Partial<CookReminderSettings> }): CookReminderSettings {
+  return { ...DEFAULT_COOK_REMINDER, ...profile.cookReminder };
+}
+
+/** Cook reminders have ids starting with this; no other notification does. */
+export const COOK_REMINDER_PREFIX = 'cook-reminder-';
+
+export interface CookReminder {
+  id: string;
+  /** When it goes off. */
+  at: Date;
+  title: string;
+  body: string;
+  /** The night it's about. */
+  date: string;
+}
+
+export interface ReminderNight {
+  date: string;
+  title?: string;
+  /** Ingredients still to buy for that dinner; undefined = not known on this device. */
+  missing?: number;
+  off?: boolean;
+}
+
+export function cookReminderText(title: string, missing?: number): { title: string; body: string } {
+  const start = `You're cooking ${title} tomorrow.`;
+  return {
+    title: 'You’re cooking tomorrow',
+    body: missing === undefined ? start : missing > 0 ? `${start} Ingredients missing: ${missing}` : `${start} You have everything you need.`,
+  };
+}
+
+/**
+ * The reminders this device should have: one the day before each upcoming dinner
+ * assigned to the person signed in here ("me" when nobody is), at the chosen time,
+ * if that time hasn't passed.
+ */
+export function desiredCookReminders(args: {
+  nights: ReminderNight[];
+  map: CookMap;
+  myUserId?: string;
+  settings: CookReminderSettings;
+  now: Date;
+}): CookReminder[] {
+  if (!args.settings.on) return [];
+  const out: CookReminder[] = [];
+  for (const n of args.nights) {
+    const a = args.map[n.date];
+    if (n.off || !a || !isMine(a.cook, args.myUserId)) continue;
+    const title = n.title ?? a.recipeTitle;
+    if (!title) continue;
+    const at = new Date(`${n.date}T12:00:00`);
+    at.setDate(at.getDate() - 1);
+    at.setHours(args.settings.hour, args.settings.minute, 0, 0);
+    if (at <= args.now) continue;
+    out.push({ id: `${COOK_REMINDER_PREFIX}${n.date}`, at, date: n.date, ...cookReminderText(title, n.missing) });
+  }
+  return out;
+}
+
+/** A notification already scheduled, as far as the diff needs to know. */
+export interface ScheduledReminder {
+  id: string;
+  title?: string | null;
+  body?: string | null;
+  /** When it goes off (ISO), as we stored it in the notification's data. */
+  at?: string | null;
+}
+
+/**
+ * What to cancel and what to (re)schedule so the scheduled cook reminders match
+ * `desired`. Only ids with the cook prefix are ever cancelled; unchanged ones stay.
+ */
+export function diffCookReminders(scheduled: ScheduledReminder[], desired: CookReminder[]): { cancel: string[]; schedule: CookReminder[] } {
+  const mine = scheduled.filter((s) => s.id.startsWith(COOK_REMINDER_PREFIX));
+  const want = new Map(desired.map((d) => [d.id, d]));
+  const cancel: string[] = [];
+  const keep = new Set<string>();
+  for (const s of mine) {
+    const d = want.get(s.id);
+    if (d && s.title === d.title && s.body === d.body && s.at === d.at.toISOString()) keep.add(s.id);
+    else cancel.push(s.id);
+  }
+  return { cancel, schedule: desired.filter((d) => !keep.has(d.id)) };
+}
+
+// ---------- Sync (meal_plan_cooks, migration 0011) ----------
+
+/** A row of public.meal_plan_cooks. */
+export interface CookWireRow {
+  household_id: string;
+  plan_date: string;
+  recipe_id: string | null;
+  recipe_title: string | null;
+  cook_kind: 'member' | 'person' | null;
+  cook_id: string | null;
+  cook_name: string | null;
+  deleted: boolean;
+  updated_at?: string;
+}
+
+/** The server row for an assignment. "Me" becomes my member id, so it needs one (else null: wait). */
+export function toWire(a: CookAssignment, householdId: string, myUserId: string | undefined): CookWireRow | null {
+  let kind: CookWireRow['cook_kind'] = null;
+  let id: string | null = null;
+  if (a.cook?.kind === 'me') {
+    if (!myUserId) return null;
+    kind = 'member';
+    id = myUserId;
+  } else if (a.cook) {
+    kind = a.cook.kind;
+    id = a.cook.id;
+  }
+  return {
+    household_id: householdId,
+    plan_date: a.date,
+    recipe_id: a.recipeId ?? null,
+    recipe_title: a.recipeTitle ?? null,
+    cook_kind: kind,
+    cook_id: id,
+    cook_name: a.cook ? (a.cookName ?? null) : null,
+    deleted: !a.cook,
+  };
+}
+
+export function fromWire(r: CookWireRow): CookAssignment {
+  const date = String(r.plan_date).slice(0, 10);
+  const cook: CookRef | null = r.deleted || !r.cook_kind || !r.cook_id ? null : { kind: r.cook_kind, id: r.cook_id };
+  return {
+    date,
+    cook,
+    cookName: cook ? (r.cook_name ?? undefined) : undefined,
+    recipeId: r.recipe_id ?? undefined,
+    recipeTitle: r.recipe_title ?? undefined,
+    updatedAt: String(r.updated_at ?? ''),
+    dirty: false,
+  };
+}
+
+/** Merge pulled rows: a local change not uploaded yet wins; otherwise the server's version. */
+export function applyRemote(map: CookMap, rows: CookWireRow[]): { map: CookMap; changed: number } {
+  let changed = 0;
+  const next = { ...map };
+  for (const r of rows) {
+    const incoming = fromWire(r);
+    const mine = next[incoming.date];
+    if (mine?.dirty) continue;
+    if (mine && mine.updatedAt === incoming.updatedAt) continue;
+    if (!mine && !incoming.cook) continue; // nothing to un-assign
+    next[incoming.date] = incoming;
+    changed += 1;
+  }
+  return { map: next, changed };
+}
+
+/** After an upload: rows that haven't changed since we read them are no longer dirty. */
+export function markClean(map: CookMap, sent: { date: string; updatedAt: string }[]): CookMap {
+  const next = { ...map };
+  for (const s of sent) {
+    const a = next[s.date];
+    if (a && a.dirty && a.updatedAt === s.updatedAt) next[s.date] = { ...a, dirty: false };
+  }
+  return next;
+}
+
+/**
+ * The household database hasn't run 0011 yet: PostgREST answers 404 with PGRST205
+ * ("Could not find the table … in the schema cache"), or Postgres says 42P01.
+ */
+export function isMissingTable(err: { code?: string | null; message?: string | null; status?: number | null } | null | undefined): boolean {
+  if (!err) return false;
+  if (err.code === 'PGRST205' || err.code === '42P01') return true;
+  if (err.status === 404) return true;
+  return /could not find the table|relation .* does not exist/i.test(err.message ?? '');
+}
