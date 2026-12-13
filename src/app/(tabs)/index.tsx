@@ -24,6 +24,7 @@ import { MoneySavedCard } from '../../components/MoneySavedCard';
 import { PlanReminderCard } from '../../components/PlanReminderCard';
 import { LeftoverRemixCard } from '../../components/LeftoverRemix';
 import { RecipeTypePicker } from '../../components/RecipeTypePicker';
+import { SeasonalPicks } from '../../components/SeasonalPicks';
 import { useFirstRunRedirect } from '../../components/useFirstRun';
 import { amountAfterUse, describeAmount } from '../../domain/inventory';
 import { cookLaterList, missingLabel } from '../../domain/bookmarks';
@@ -501,6 +502,7 @@ export default function Tonight() {
         <CookingFor />
         {filterBar}
         {suggestionsBlock}
+        <SeasonalPicks />
         {aiCard}
         {unlocksCard}
         {likeCard}
@@ -533,6 +535,7 @@ export default function Tonight() {
             <LeftoverRemixCard />
             {expiringCard}
             {cookLaterCard}
+            <SeasonalPicks />
             {aiCard}
             {unlocksCard}
             {likeCard}

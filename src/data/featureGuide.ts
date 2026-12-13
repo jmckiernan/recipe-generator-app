@@ -362,6 +362,24 @@ export const FEATURE_GUIDE: FeatureGroup[] = [
         ],
       },
       {
+        id: 'seasonal-picks',
+        name: 'In season now',
+        where: 'Tonight → 🍃 In season now (wide screens: right column); Collections → 🍃 Seasonal',
+        href: '/',
+        how: [
+          '4–8 recipes from the recipe bank, built-in, and saved recipes that use produce in season this month, from a fixed produce-by-month table for the US (src/domain/seasonal.ts). No AI, no network.',
+          'Recipes you can mostly make from My Food come first, then the most seasonal: each needed in-season ingredient counts, plus seasonal comfort food (soups and stews Nov–Feb, grilling and salads Jun–Aug, holiday baking from Nov 20 through December).',
+          'Collections has a 🍃 Seasonal chip that cuts every set down to seasonal recipes. The recipe page shows a small 🍃 next to in-season ingredients.',
+          'Recipes with an allergen for whoever you\'re cooking for are left out.',
+        ],
+        check: [
+          'In December, Tonight shows "In season now" with winter dishes (soups, squash, kale, citrus) and lists the month\'s produce.',
+          'Add the ingredients of one of them to My Food: it moves to the top with "You can make this now".',
+          'Tap See all: Collections opens with 🍃 Seasonal on. Tap it again to see everything.',
+          'Open a recipe with broccoli or sweet potato: a 🍃 shows next to it.',
+        ],
+      },
+      {
         id: 'worth-picking-up',
         name: 'Worth picking up',
         where: 'Tonight → Worth picking up (only with Shopping: Only what I have)',
