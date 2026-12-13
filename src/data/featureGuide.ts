@@ -619,6 +619,24 @@ export const FEATURE_GUIDE: FeatureGroup[] = [
         ],
       },
       {
+        id: 'restock',
+        name: 'Running low soon (restock predictions)',
+        where: 'List tab → Running low soon',
+        href: '/list',
+        how: [
+          'Learns how often you buy each food from the history on this device: the days things were added to My Food (kept locally even after they\'re removed), or, failing that, the days they were used up.',
+          'The interval is the median gap between purchases. It needs at least 3 different days; gaps far from the usual one (a trip away, stocking up) are ignored. Each suggestion shows high, medium or low confidence.',
+          '"Milk: you usually buy it every 6 days; last bought 5 days ago" shows a day or two before it\'s due. "+ Add" puts it on the list, "Dismiss" hides it until you next buy it, "Never for this item" hides it for good (undo under "Show never-suggest list").',
+          'Never suggests something already on the list, in good supply in My Food (anything but "a little" left), an allergen, or a leftover. Not bought for three of its intervals: treated as no longer bought.',
+          '"Add these to the list automatically" (off by default) adds each due food once per purchase cycle.',
+          'Works offline. With household sync on it uses the shared food history this device already has; nothing new is synced.',
+        ],
+        check: [
+          'Add "milk" in My Food three times with bought dates 6 days apart, the last 5 days ago, then use it up. The List tab shows "Running low soon: Milk".',
+          'Tap Dismiss: it goes away. Turn on "Add automatically": due foods appear on the list.',
+        ],
+      },
+      {
         id: 'store-meals',
         name: 'Store meals',
         where: 'Tonight → Store meals (sidebar: Store meals)',

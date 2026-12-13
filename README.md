@@ -66,6 +66,15 @@ and Claude for fresh recipe ideas.
   - It shows total servings, a cooking order (longest dish first), and a combined shopping
     list.
 - **AI ideas** take a Lighter/Classic/Hearty style too.
+- **Running low soon** (List tab): learns how often you buy each food ("milk about every 6
+  days") from this device's history and suggests it a day or two before you usually run out:
+  "Milk: you usually buy it every 6 days; last bought 5 days ago". The interval is the median
+  gap between purchases (at least 3 purchase days; unusually long or short gaps are ignored),
+  shown with a confidence level. One tap to **Add**, **Dismiss** (until you next buy it) or
+  **Never for this item**. Anything already on the list or in good supply in My Food is left
+  out. "Add these to the list automatically" is off by default. Fully offline: purchase days
+  are kept in a local-only table (`restock_purchases`), and nothing new is synced
+  (`src/domain/restock.ts`, `src/db/restock.ts`).
 
 ## Phase 3
 

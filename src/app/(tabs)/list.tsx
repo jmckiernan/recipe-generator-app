@@ -14,6 +14,7 @@ import { parseQuickAdd } from '../../domain/quickAdd';
 import * as repo from '../../db/repo';
 import { Button, C, Card, Chip, H2, Input, Muted, Row } from '../../components/ui';
 import { Columns, Page } from '../../components/layout';
+import { RunningLow } from '../../components/RunningLow';
 
 export default function ShoppingList() {
   const db = useSQLiteContext();
@@ -126,6 +127,7 @@ export default function ShoppingList() {
         }
         side={
           <>
+            <RunningLow />
             {suggestions.length > 0 && (
               <Card>
                 <H2>Suggestions</H2>
