@@ -5,13 +5,17 @@ import { BUILTIN_RECIPES } from '../../src/data/recipes';
 import { addRound, countPlan, describeCounts, remaining, slugify, targetsFor, timeBucket, titleKey } from './coverage';
 import { dishFromAiDraft } from './fromAi';
 import { dollars, type ModelClient, type SetOutcome } from './claude';
-import type { Brief } from './schema';
+import type { Brief, PlannedDish } from './schema';
 import type { GeneratedLine, Store } from './store';
 import type { BankTable } from './supabase';
 import { validateSet, type BankEntry, type SetResult } from './validate';
 
 type Log = (msg: string) => void;
 const now = () => new Date().toISOString();
+
+/** Dishes asked for per planning call. Bigger rounds risk a reply cut off mid-list. */
+export const DEFAULT_PLAN_ROUND = 20;
+const MIN_PLAN_ROUND = 5;
 
 /** Grow the plan to `total` dishes, a round at a time. Safe to re-run: it continues where it left off. */
 export async function planStep(
@@ -20,16 +24,29 @@ export async function planStep(
   opts: { total: number; round?: number; maxRounds?: number; log?: Log },
 ): Promise<Brief[]> {
   const log = opts.log ?? (() => {});
-  const round = opts.round ?? 40;
+  let round = opts.round ?? DEFAULT_PLAN_ROUND;
   const targets = targetsFor(opts.total);
   let plan = store.readPlan()?.briefs ?? [];
   const builtinTitles = BUILTIN_RECIPES.map((r) => r.title);
   let stalls = 0;
-  for (let i = 0; i < (opts.maxRounds ?? 30) && plan.length < opts.total; i += 1) {
+  let failures = 0;
+  for (let i = 0; i < (opts.maxRounds ?? 60) && plan.length < opts.total; i += 1) {
     const count = Math.min(round, opts.total - plan.length);
     const needed = remaining(targets, countPlan(plan));
     log(`Planning ${count} more dishes (${plan.length}/${opts.total} so far)…`);
-    const dishes = await model.planRound({ count, needed, existingTitles: [...builtinTitles, ...plan.map((b) => b.title)] });
+    let dishes: PlannedDish[];
+    try {
+      dishes = await model.planRound({ count, needed, existingTitles: [...builtinTitles, ...plan.map((b) => b.title)] });
+    } catch (e) {
+      // Usually a reply cut off mid-list. Ask for fewer dishes rather than give up;
+      // what's planned so far is already saved.
+      failures += 1;
+      if (failures >= 3) throw e;
+      round = Math.max(MIN_PLAN_ROUND, Math.floor(count / 2));
+      log(`  that round failed (${e instanceof Error ? e.message : String(e)}); trying ${round} at a time`);
+      continue;
+    }
+    failures = 0;
     const r = addRound(plan, dishes, targets, builtinTitles);
     plan = r.plan;
     store.writePlan({ total: opts.total, briefs: plan });
@@ -162,8 +179,13 @@ export async function collectStep(store: Store, model: ModelClient, log: Log = (
   const batches = store.readBatches();
   let collected = 0;
   let waiting = 0;
+  // Results live in generated.jsonl. If that file was lost (a wiped machine) but
+  // batches.json survived, download a collected batch again: Anthropic keeps
+  // batch results for 29 days.
+  const have = new Set(store.readGenerated().map((l) => l.slug));
   for (const b of batches) {
-    if (b.collected) continue;
+    if (b.collected && b.slugs.some((s) => have.has(s))) continue;
+    if (b.collected) log(`Batch ${b.id}: results missing here; downloading them again.`);
     const info = await model.batchInfo(b.id);
     if (info.status !== 'ended') {
       waiting += 1;

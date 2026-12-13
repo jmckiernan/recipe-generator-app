@@ -1,6 +1,6 @@
 // Recipe bank generator. Run with:  npm run bank -- <command> [options]
 //
-//   plan      [--total 300] [--round 40] --yes   plan the dishes (Claude, ~$1)
+//   plan      [--total 300] [--round 20] --yes   plan the dishes (Claude, about $1 per 100)
 //   coverage                                     how the plan covers meals, proteins, times
 //   cost                                         what's been spent, and the estimate for the rest
 //   import-ai [--limit N]                        add dishes people asked the app's AI for (free)
@@ -21,7 +21,7 @@
 // SUPABASE_URL and SUPABASE_SECRET_KEY (import-ai, load and publish only).
 
 import { anthropicClient, BUDGET_MARGIN, DEFAULT_MODEL, estimateCost, estimateUsd, type Effort } from './claude';
-import { coverageReport, buildStep, collectStep, dishesToSend, importAiStep, loadStep, planStep, publishStep, sampleStep, spending, submitStep } from './run';
+import { coverageReport, buildStep, DEFAULT_PLAN_ROUND, collectStep, dishesToSend, importAiStep, loadStep, planStep, publishStep, sampleStep, spending, submitStep } from './run';
 import { fileStore } from './store';
 import { supabaseBankTable } from './supabase';
 
@@ -43,11 +43,15 @@ function parseArgs(argv: string[]): { cmd: string; flags: Record<string, string 
 
 const num = (v: string | true | undefined, d: number) => (typeof v === 'string' && Number.isFinite(Number(v)) ? Number(v) : d);
 const list = (v: string | true | undefined) => (typeof v === 'string' ? v.split(',').map((s) => s.trim()).filter(Boolean) : undefined);
+const keepFiles = (dir: string) =>
+  `Commit ${dir}/plan.json and ${dir}/batches.json now${dir === 'recipe-bank' ? '' : ' (git add -f: other folders are git-ignored)'}: ` +
+  'with them, a wiped machine (like a restarted cloud session) can download the results again with `collect`.';
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 async function main() {
   const { cmd, flags } = parseArgs(process.argv.slice(2));
-  const store = fileStore(typeof flags.dir === 'string' ? flags.dir : 'recipe-bank');
+  const dir = typeof flags.dir === 'string' ? flags.dir : 'recipe-bank';
+  const store = fileStore(dir);
   const model = typeof flags.model === 'string' ? flags.model : undefined;
   const effort = (typeof flags.effort === 'string' ? flags.effort : 'high') as Effort;
   const yes = flags.yes === true;
@@ -70,11 +74,12 @@ async function main() {
         return;
       }
       if (!yes) {
-        log(`Would plan ${total - have} more dishes with Claude (about $1). Add --yes to go ahead.`);
+        log(`Would plan ${total - have} more dishes with Claude (about $${Math.max(1, Math.ceil((total - have) / 100))}). Add --yes to go ahead.`);
         return;
       }
-      const briefs = await planStep(store, claude(), { total, round: num(flags.round, 40), log });
+      const briefs = await planStep(store, claude(), { total, round: num(flags.round, DEFAULT_PLAN_ROUND), log });
       log(`\n${coverageReport(briefs, total)}\n\nSaved to plan.json. Edit it freely, then run \`sample\`.`);
+      log(keepFiles(dir));
       return;
     }
     case 'cost': {
@@ -129,6 +134,7 @@ async function main() {
       }
       const id = await submitStep(store, claude(), briefs);
       log(`Sent batch ${id} with ${briefs.length} dishes. Most batches finish within an hour. Run \`collect\` (or \`collect --wait\`).`);
+      log(keepFiles(dir));
       return;
     }
     case 'collect': {
