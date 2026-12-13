@@ -112,6 +112,58 @@ export async function generateRecipes(args: {
   return { recipes: safe, tryNext: json.tryNext ?? [], blocked: recipes.length - safe.length };
 }
 
+/**
+ * Write a full recipe for a dish you have in mind ("avocado toast with pickled
+ * onions" from a café). Uses what you know about it and what's in your kitchen.
+ */
+export async function recipeFromIdea(args: {
+  dish: string;
+  notes?: string;
+  ingredients?: string[];
+  inventory: InventoryItem[];
+  profile: Profile;
+  servings?: number;
+}): Promise<Recipe> {
+  const { profile } = args;
+  const json = await post<{ recipes?: ServerRecipe[] }>('/recipes', {
+    inventory: args.inventory.map((i) => ({ name: i.name, amount: describeAmount(i), daysLeft: daysUntil(i.expiresAt) })),
+    staples: profile.staples,
+    likes: profile.likes,
+    dislikes: profile.dislikes,
+    allergies: profile.allergies,
+    favoriteRestaurants: [],
+    topRated: [],
+    lowRated: [],
+    recentCooks: [],
+    filters: { canBuy: 20 },
+    count: 1,
+    servings: args.servings,
+    idea: { dish: args.dish, notes: args.notes || undefined, ingredients: args.ingredients?.length ? args.ingredients : undefined },
+    // Older servers don't know "idea"; this asks for the same thing in words.
+    request: `Write the full recipe for "${args.dish}" exactly as named${args.ingredients?.length ? `, with ${args.ingredients.join(', ')}` : ''}. Buying ingredients is fine.`.slice(0, 500),
+  });
+  const r = json.recipes?.[0];
+  if (!r) throw new Error('The AI didn’t send back a recipe. Try again.');
+  const recipe: Recipe = {
+    id: '',
+    title: r.title,
+    minutes: r.minutes,
+    kind: r.kind,
+    cuisine: r.cuisine,
+    tags: r.tags,
+    ingredients: r.ingredients.map((x) => ({ ...x, name: normalizeName(x.name), amount: x.amount || undefined })),
+    steps: r.steps,
+    why: r.why,
+    servings: r.servings,
+    copycat: r.copycat ?? undefined,
+    source: 'user',
+  };
+  if (violatesAllergies(recipe, profile.allergies)) {
+    throw new Error('The recipe the AI wrote has something you’re allergic to, so it wasn’t used. Try again, or list the ingredients you want.');
+  }
+  return recipe;
+}
+
 async function post<T>(path: string, body: unknown): Promise<T> {
   if (!AI_URL) throw new Error('AI server not configured. Set EXPO_PUBLIC_AI_URL.');
   let res: Response;

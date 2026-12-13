@@ -92,6 +92,8 @@ export interface Recipe {
   store?: StoreId;
   /** Optional extras, e.g. "Add frozen shrimp for more protein". */
   addOns?: { name: string; product?: string; note: string }[];
+  /** Your own notes on a recipe you added, e.g. "Had it at the café on 5th". */
+  notes?: string;
   /** The YouTube video or Instagram post this recipe came from. We always link out to it. */
   video?: {
     platform: VideoPlatform;
@@ -113,6 +115,20 @@ export interface Creator {
   name: string;
   handle?: string;
   thumbnail?: string;
+}
+
+/**
+ * Your personal marks on a recipe (kept on this device, like ratings).
+ * Bookmarked = "want to cook". Liked = "I like this", which feeds your taste profile.
+ * Tags and ingredients are copied at the time, so a like still counts if the recipe goes away.
+ */
+export interface RecipeMark {
+  recipeId: string;
+  bookmarked: boolean;
+  liked: boolean;
+  tags: string[];
+  ingredients: string[];
+  markedAt: string;
 }
 
 /** Your eating goal. Sets the default recipe version. */

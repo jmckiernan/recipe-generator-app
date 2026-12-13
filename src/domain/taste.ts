@@ -1,7 +1,7 @@
 // Lightweight preference learning: explicit likes/dislikes + star ratings
 // become per-ingredient and per-tag scores. No ML model needed for v1.
 
-import type { Profile, Rating, Recipe } from './types';
+import type { Profile, Rating, Recipe, RecipeMark } from './types';
 import { coreName, ingredientMatches } from './normalize';
 
 /**
@@ -60,6 +60,21 @@ export function buildTaste(profile: Profile, ratings: Rating[]): TasteModel {
     for (const t of r.tags) bump(tag, t.toLowerCase(), delta);
   }
   return { ingredient, tag };
+}
+
+/** A like counts as much as a 4½-star rating. */
+export const LIKE_STARS = 4.5;
+
+/**
+ * Ratings plus your likes, for anything that learns your taste. A liked recipe
+ * adds its own signal on top of any star rating. Bookmarks don't count: wanting
+ * to try something isn't the same as liking it.
+ */
+export function withLikes(ratings: Rating[], marks: RecipeMark[]): Rating[] {
+  const likes = marks
+    .filter((m) => m.liked)
+    .map((m) => ({ recipeId: m.recipeId, stars: LIKE_STARS, tags: m.tags, ingredients: m.ingredients }));
+  return likes.length ? [...ratings, ...likes] : ratings;
 }
 
 export function tasteScore(recipe: Recipe, taste: TasteModel): number {

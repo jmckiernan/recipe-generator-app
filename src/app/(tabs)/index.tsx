@@ -8,6 +8,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData, pendingRecipes } from '../../state';
 import { expiringItems, suggest, unlockSuggestions } from '../../domain/matcher';
 import { adjacentSuggestions, buildTaste } from '../../domain/taste';
+import { minutesLabel } from '../../domain/userRecipe';
 import { shouldSuggestFreezing } from '../../domain/shelfLife';
 import type { Filters, Recipe, Style, Suggestion } from '../../domain/types';
 import { aiConfigured, generateRecipes } from '../../ai/client';
@@ -47,7 +48,7 @@ export default function Tonight() {
   const wide = useWide();
   const cols = useMainColumns(360, 280);
   // planningProfile includes the allergies of whoever you're cooking for.
-  const { items, planningProfile: profile, ratings, allRecipes, ready } = data;
+  const { items, planningProfile: profile, tasteRatings: ratings, allRecipes, ready } = data;
   // Links can ask for ideas, e.g. "Get copycat ideas" on a favorite restaurant.
   const params = useLocalSearchParams<{ ask?: string; buy?: string }>();
   const [filters, setFilters] = useState<Filters>({ canBuy: Math.min(3, Math.max(0, Number(params.buy) || 0)) });
@@ -474,11 +475,12 @@ function SuggestionCard({ sg }: { sg: Suggestion }) {
     >
         <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap', alignItems: 'flex-start' }}>
           <Text style={{ fontSize: 16, fontWeight: '600', color: C.text, flexShrink: 1 }}>{r.title}</Text>
-          <Text style={{ fontSize: 13, color: C.muted }}>{r.minutes} min</Text>
+          <Text style={{ fontSize: 13, color: C.muted }}>{minutesLabel(r)}</Text>
         </Row>
         <Row>
           {r.kind === 'assembly' && <Tag label="No recipe needed" />}
           {r.source === 'ai' && <Tag label="New idea" />}
+          {r.source === 'user' && <Tag label="Your recipe" />}
           {r.copycat && <Tag label={`${r.copycat.restaurant}-style`} />}
           {r.store && <Tag label={`${storeName(r.store)} meal`} />}
           {recipeSourceLabel(r) && <Tag label={recipeSourceLabel(r)!} />}

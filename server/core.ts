@@ -65,6 +65,17 @@ const RequestSchema = z.object({
   types: z.string().max(300).optional(),
   /** How many people to cook for. */
   servings: z.number().int().min(1).max(20).optional(),
+  /**
+   * Write the recipe for a dish the user has in mind (e.g. something they ordered
+   * out), instead of suggesting what to cook from the fridge.
+   */
+  idea: z
+    .object({
+      dish: z.string().min(1).max(200),
+      notes: z.string().max(500).optional(),
+      ingredients: z.array(z.string().max(100)).max(30).optional(),
+    })
+    .optional(),
 });
 type RecipeRequest = z.infer<typeof RequestSchema>;
 
@@ -117,7 +128,29 @@ Staples (salt, oil, etc.) are assumed on hand; list them as ingredients if used,
 If they list favorite restaurants, make at least one suggestion a cheaper home version of a real menu item from one of them when the filters allow, fill in "copycat", and say which dish in "why". If the extra request asks for a restaurant's dishes, every recipe should be a home version of that restaurant's menu items.
 Keep steps short and practical for a weeknight. Ingredient names must be singular and lowercase so the app can match them to the fridge.`;
 
+function ideaPrompt(r: RecipeRequest, idea: NonNullable<RecipeRequest['idea']>): string {
+  const inv = r.inventory.filter((i) => i.daysLeft >= 0).map((i) => i.name);
+  return [
+    `Write ONE complete home recipe for this dish the user wants to make: "${idea.dish}".`,
+    'This is their idea, not a request for suggestions: stay true to the dish they named, even if they have to buy ingredients. Do not swap it for something else.',
+    idea.ingredients?.length ? `Ingredients they know it has (include all of them): ${idea.ingredients.join(', ')}` : '',
+    idea.notes ? `Their notes (e.g. where they had it): ${idea.notes}` : '',
+    'If the dish is simple (a few ingredients put together), keep it simple: kind "assembly" with 1-3 short steps. Otherwise kind "recipe".',
+    'If it includes a component they would make at home (e.g. quick-pickled onions, a sauce), include short steps for it.',
+    `Allergies (hard rule): ${r.allergies.join(', ') || 'none'}. If the dish normally contains one, use a safe substitute and say so in "why".`,
+    `Dislikes (avoid if the dish works without them): ${r.dislikes.join(', ') || 'none'}`,
+    `Staples on hand: ${r.staples.join(', ') || 'none'}`,
+    inv.length ? `Foods they have now (use where they fit the dish): ${inv.join(', ')}` : '',
+    r.servings ? `Servings: ${r.servings}.` : 'Servings: 2 unless the dish is naturally single-serve.',
+    r.style === 'lighter' ? 'Make it a lighter version.' : r.style === 'hearty' ? 'Make it a hearty version.' : '',
+    'In "why", say in one sentence what makes this version work. Set "copycat" only if they named a restaurant in the notes and this imitates its dish. tryNext may be empty.',
+  ]
+    .filter(Boolean)
+    .join('\n');
+}
+
 function userPrompt(r: RecipeRequest): string {
+  if (r.idea) return ideaPrompt(r, r.idea);
   const inv = r.inventory
     .slice()
     .sort((a, b) => a.daysLeft - b.daysLeft)

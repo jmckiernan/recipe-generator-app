@@ -112,6 +112,17 @@ export const MIGRATIONS: string[] = [
   `
   ALTER TABLE shopping ADD COLUMN store TEXT;
   `,
+  // v8: bookmarks ("want to cook") and likes, kept on this device like ratings.
+  `
+  CREATE TABLE IF NOT EXISTS recipe_marks (
+    recipe_id TEXT PRIMARY KEY NOT NULL,
+    bookmarked INTEGER NOT NULL DEFAULT 0,
+    liked INTEGER NOT NULL DEFAULT 0,
+    tags TEXT NOT NULL DEFAULT '[]',
+    ingredients TEXT NOT NULL DEFAULT '[]',
+    marked_at TEXT NOT NULL
+  );
+  `,
 ];
 
 export const DB_NAME = 'fridgechef.db';

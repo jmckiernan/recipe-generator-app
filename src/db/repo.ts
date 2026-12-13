@@ -9,6 +9,7 @@ import type {
   QtyLevel,
   Rating,
   Recipe,
+  RecipeMark,
   ShoppingItem,
   StoreId,
 } from '../domain/types';
@@ -322,6 +323,64 @@ export async function listSavedRecipes(db: SQLiteDatabase): Promise<Recipe[]> {
     'SELECT json FROM recipes WHERE deleted = 0 ORDER BY created_at DESC',
   );
   return rows.map((r) => JSON.parse(r.json) as Recipe);
+}
+
+/** Remove a saved recipe (soft delete, so it leaves the household recipe box too) and your marks on it. */
+export async function deleteRecipe(db: SQLiteDatabase, id: string): Promise<void> {
+  await db.withTransactionAsync(async () => {
+    await db.runAsync('UPDATE recipes SET deleted = 1, dirty = 1, updated_at = ? WHERE id = ?', now(), id);
+    await db.runAsync('DELETE FROM recipe_marks WHERE recipe_id = ?', id);
+    await db.runAsync('DELETE FROM ratings WHERE recipe_id = ?', id);
+  });
+}
+
+// ---------- Bookmarks & likes (personal; kept on this device) ----------
+
+export async function listMarks(db: SQLiteDatabase): Promise<RecipeMark[]> {
+  const rows = await db.getAllAsync<{
+    recipe_id: string;
+    bookmarked: number;
+    liked: number;
+    tags: string;
+    ingredients: string;
+    marked_at: string;
+  }>('SELECT * FROM recipe_marks WHERE bookmarked = 1 OR liked = 1 ORDER BY marked_at DESC');
+  return rows.map((r) => ({
+    recipeId: r.recipe_id,
+    bookmarked: r.bookmarked === 1,
+    liked: r.liked === 1,
+    tags: JSON.parse(r.tags) as string[],
+    ingredients: JSON.parse(r.ingredients) as string[],
+    markedAt: r.marked_at,
+  }));
+}
+
+/** Bookmark/unbookmark and like/unlike. Leaves whichever flag isn't given as it was. */
+export async function setMark(
+  db: SQLiteDatabase,
+  recipe: Recipe,
+  patch: { bookmarked?: boolean; liked?: boolean },
+): Promise<void> {
+  const tags = [...recipe.tags, ...(recipe.cuisine ? [recipe.cuisine] : [])];
+  const flag = (v: boolean | undefined) => (v === undefined ? null : v ? 1 : 0);
+  await db.runAsync(
+    `INSERT INTO recipe_marks (recipe_id, bookmarked, liked, tags, ingredients, marked_at)
+     VALUES (?, COALESCE(?, 0), COALESCE(?, 0), ?, ?, ?)
+     ON CONFLICT(recipe_id) DO UPDATE SET
+       bookmarked = COALESCE(?, bookmarked),
+       liked = COALESCE(?, liked),
+       tags = excluded.tags,
+       ingredients = excluded.ingredients,
+       marked_at = excluded.marked_at`,
+    recipe.id,
+    flag(patch.bookmarked),
+    flag(patch.liked),
+    JSON.stringify(tags),
+    JSON.stringify(recipe.ingredients.map((i) => i.name)),
+    new Date().toISOString(),
+    flag(patch.bookmarked),
+    flag(patch.liked),
+  );
 }
 
 // ---------- Ratings & cook log ----------

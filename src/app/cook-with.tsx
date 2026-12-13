@@ -8,6 +8,7 @@ import { useAppData, pendingRecipes } from '../state';
 import { aiConfigured, generateRecipes } from '../ai/client';
 import { itemMatches } from '../domain/inventory';
 import { violatesAllergies } from '../domain/taste';
+import { minutesLabel } from '../domain/userRecipe';
 import type { InventoryItem, Recipe } from '../domain/types';
 import { Button, C, Card, ExpiryBadge, H2, Input, Muted, Row } from '../components/ui';
 import { Grid, Page, SectionTitle, Segmented, useGridColumns, type PressState } from '../components/layout';
@@ -36,7 +37,7 @@ const uses = (r: Recipe, food: InventoryItem) => r.ingredients.some((ing) => ite
 export default function CookWith() {
   const { ids } = useLocalSearchParams<{ ids?: string }>();
   const data = useAppData();
-  const { items, planningProfile, ratings, allRecipes } = data;
+  const { items, planningProfile, tasteRatings: ratings, allRecipes } = data;
   const wanted = useMemo(() => new Set((ids ?? '').split(',').map(Number)), [ids]);
   const chosen = items.filter((i) => wanted.has(i.id));
   const [meal, setMeal] = useState<Meal>(mealNow);
@@ -185,7 +186,7 @@ function RecipeCard({ r, used, total, note }: { r: Recipe; used: string[]; total
     >
       <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap', alignItems: 'flex-start' }}>
         <Text style={{ fontSize: 16, fontWeight: '600', color: C.text, flexShrink: 1 }}>{r.title}</Text>
-        <Text style={{ fontSize: 13, color: C.muted }}>{r.minutes} min</Text>
+        <Text style={{ fontSize: 13, color: C.muted }}>{minutesLabel(r)}</Text>
       </Row>
       <Text style={{ fontSize: 13, color: used.length === total ? C.primary : C.muted, fontWeight: '600' }}>
         {used.length === total ? `Uses all ${total}` : `Uses ${used.length} of ${total}: ${used.join(', ')}`}

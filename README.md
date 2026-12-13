@@ -236,8 +236,12 @@ household's phones.
 
 - **Plan** tab: dinners for the next 7 nights from what you have, using whatever expires
   first. Swap any night, take a night off, and add the week's shopping to your list.
-- **My recipes** (Taste tab): favorites (4–5 stars), recipes saved from websites or AI
-  ideas, and everything you've rated. These shape what gets suggested.
+- **My recipes** (Taste tab): **Want to cook** (bookmarks), **Liked** (feeds your taste
+  profile), favorites (4–5 stars), recipes saved from websites or AI ideas, and everything
+  you've rated. Every recipe page has Bookmark and Like buttons. **Add a recipe or idea**
+  saves your own dish, even just a name ("avocado toast with pickled onions") with the
+  ingredients you remember, and the AI can write the full recipe from it. Likes, ratings,
+  and favorites shape what gets suggested; bookmarks don't.
 - AI features (ideas, receipts, site search) run as Netlify functions under `/api/*`
   (`netlify/functions/api.mts`, sharing `server/core.ts` with the local server). They
   only answer signed-in users. Importing a recipe by link goes through the server too,
