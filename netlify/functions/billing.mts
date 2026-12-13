@@ -1,0 +1,65 @@
+// Paying for the paid plan with Stripe (logic in server/billing.ts):
+//   POST /api/billing/checkout  signed in: returns { url } of a Stripe Checkout page
+//   POST /api/billing/portal    signed in: returns { url } of the Stripe Customer Portal
+//   POST /api/billing/webhook   from Stripe only: checks the signature, then sets user_plans
+//
+// Environment variables (Netlify → Project configuration → Environment variables,
+// scope must include Functions; mark the first two secret):
+//   STRIPE_SECRET_KEY      sk_test_… while testing, sk_live_… when selling for real
+//   STRIPE_WEBHOOK_SECRET  whsec_… from the webhook endpoint in Stripe
+//   STRIPE_PRICE_ID        price_… of the monthly paid-plan price
+//   SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SECRET_KEY  (already set for /api)
+// Needs supabase/migrations/0009_billing.sql.
+
+import type { Config, Context } from '@netlify/functions';
+import Stripe from 'stripe';
+import { signedInUser } from '../../server/auth.js';
+import { type BillingDeps, createCheckout, createPortal, handleWebhook, type Reply, supabaseBillingStore } from '../../server/billing.js';
+
+const json = ({ status, body }: Reply) => Response.json(body, { status, headers: { 'cache-control': 'no-store' } });
+const env = (name: string) => Netlify.env.get(name) || undefined;
+
+function deps(req: Request): BillingDeps | null {
+  const stripeKey = env('STRIPE_SECRET_KEY');
+  const priceId = env('STRIPE_PRICE_ID');
+  const url = env('SUPABASE_URL');
+  const serverKey = env('SUPABASE_SECRET_KEY') ?? env('SUPABASE_SERVICE_ROLE_KEY');
+  if (!stripeKey || !priceId || !url || !serverKey) return null;
+  return {
+    stripe: new Stripe(stripeKey, { maxNetworkRetries: 2, timeout: 10_000 }),
+    store: supabaseBillingStore(url, serverKey),
+    priceId,
+    // Netlify sets URL to the site's main address; fall back to where this request came in.
+    siteUrl: env('URL') ?? new URL(req.url).origin,
+  };
+}
+
+export default async (req: Request, context: Context) => {
+  const action = context.params.action;
+  if (!['checkout', 'portal', 'webhook'].includes(action)) return json({ status: 404, body: { error: 'Not found' } });
+
+  const d = deps(req);
+  if (!d) return json({ status: 503, body: { error: 'Payments are not set up yet.' } });
+
+  try {
+    if (action === 'webhook') {
+      const secret = env('STRIPE_WEBHOOK_SECRET');
+      if (!secret) return json({ status: 503, body: { error: 'Payments are not set up yet.' } });
+      // The signature covers the exact bytes Stripe sent, so read the body as text, unparsed.
+      return json(await handleWebhook(d, await req.text(), req.headers.get('stripe-signature'), secret));
+    }
+
+    // Who is paying comes from their Supabase login, never from the request body.
+    const user = await signedInUser(req, env('SUPABASE_URL'), env('SUPABASE_ANON_KEY'));
+    if (!user) return json({ status: 401, body: { error: 'Sign in (Taste → Household) to upgrade.' } });
+    return json(action === 'checkout' ? await createCheckout(d, user) : await createPortal(d, user));
+  } catch (e) {
+    console.error(`billing ${action} failed`, e);
+    return json({ status: 500, body: { error: 'Something went wrong with payments. Try again in a minute.' } });
+  }
+};
+
+export const config: Config = {
+  path: '/api/billing/:action',
+  method: 'POST',
+};

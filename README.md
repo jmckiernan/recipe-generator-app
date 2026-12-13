@@ -251,7 +251,7 @@ To turn this on:
 Without the key, nothing is limited and answers are cached in memory only. If Supabase
 can't be reached, requests are allowed rather than blocked (and the error is logged).
 
-Change a limit, or make someone paid, in the SQL Editor (payments aren't built yet):
+Change a limit, or make someone paid by hand, in the SQL Editor:
 
 ```sql
 update public.plan_limits set daily_limit = 10 where plan = 'free' and kind = 'youtube_search';
@@ -263,6 +263,37 @@ on conflict (user_id) do update set plan = 'paid', paid_until = null;
 
 `paid_until`, if set, is when a paid plan lapses back to free. The local server
 (`npm start`) has no limits.
+
+### Paid plan with Stripe
+
+- **Your plan** (Taste & settings → Your plan): free or paid, today's AI requests and
+  YouTube searches against the limits, and what paid adds.
+- **Upgrade** (web only) opens Stripe Checkout for a monthly subscription. **Manage
+  subscription** opens Stripe's Customer Portal to cancel or update the card.
+- Phones show the plan and usage but no Upgrade button: the App Store and Google Play
+  don't allow selling a digital subscription inside the app through Stripe.
+- A Stripe webhook (`/api/billing/webhook`, `netlify/functions/billing.mts`) sets
+  `user_plans.plan` and `paid_until` when someone pays, changes, cancels, or a payment
+  fails (3 days' grace while Stripe retries). It always reads the subscription's current
+  state from Stripe, so a repeated or late event can't set the wrong plan.
+
+To turn it on (Stripe **test mode** first):
+
+1. Run `supabase/migrations/0009_billing.sql` in the Supabase SQL Editor (needs 0004).
+2. In Stripe → **Product catalog**, add a product "FridgeChef Paid" with a **recurring,
+   monthly** price. Copy the price id (`price_…`).
+3. In Stripe → **Developers → Webhooks**, add an endpoint
+   `https://<your-site>/api/billing/webhook` listening to `checkout.session.completed`,
+   `customer.subscription.updated`, `customer.subscription.deleted`, and
+   `invoice.payment_failed`. Copy its signing secret (`whsec_…`).
+4. In Stripe → **Settings → Billing → Customer portal**, turn on: cancel subscriptions
+   (at the end of the billing period), update payment methods, and view invoice history.
+   Set the default return link to `https://<your-site>/my-plan`.
+5. In Netlify, add (Functions scope; mark the first two secret): `STRIPE_SECRET_KEY`
+   (`sk_test_…`), `STRIPE_WEBHOOK_SECRET` (`whsec_…`), `STRIPE_PRICE_ID` (`price_…`). Add
+   `EXPO_PUBLIC_PAID_PLAN_PRICE`, e.g. `$3.99/month` (Builds scope), for the price shown on
+   Your plan. `SUPABASE_SECRET_KEY` must be set too. Redeploy.
+6. Pay with test card `4242 4242 4242 4242`. When it works, repeat 2–5 in live mode.
 
 ## Web app (new)
 
@@ -310,6 +341,10 @@ Environment variables**:
 | `ALLOWED_EMAILS` | optional, comma-separated | Only these accounts can use AI |
 | `YOUTUBE_API_KEY` | YouTube Data API v3 key | **Secret**, Functions scope only. Turns on recipe-video search |
 | `SUPABASE_SECRET_KEY` | Supabase secret key (`sb_secret_…`) | **Secret**, Functions scope only. Turns on daily limits and the shared cache (see above) |
+| `STRIPE_SECRET_KEY` | Stripe secret key (`sk_test_…` / `sk_live_…`) | **Secret**, Functions scope only. Paid plan (see "Paid plan with Stripe") |
+| `STRIPE_WEBHOOK_SECRET` | webhook signing secret (`whsec_…`) | **Secret**, Functions scope only |
+| `STRIPE_PRICE_ID` | monthly price id (`price_…`) | Functions scope |
+| `EXPO_PUBLIC_PAID_PLAN_PRICE` | e.g. `$3.99/month` | Public; the price shown on Your plan |
 
 To test the production build locally: `npx expo export --platform web`, then serve `dist/`.
 
