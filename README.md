@@ -143,6 +143,22 @@ then **Done**, which lands on Tonight → "You can make". Every step can be skip
   history, and not signed in (`src/domain/firstRun.ts`). Existing users never see it
   automatically (`__tests__/firstRun.test.ts`). **Taste & settings → Run setup again** opens it.
 
+## Budget mode (new)
+
+Off by default (Taste & settings → **Budget mode**), with an optional **weekly grocery budget**.
+When it's on:
+
+- Tonight's suggestions and the week plan put cheaper dinners first. Only the ingredients you'd
+  still have to buy count, so using up what's in the fridge counts as cheaper. The nudge is
+  capped, so food about to expire still comes first.
+- **💵 Cheap eats** on Tonight and My recipes sorts by cost per serving, low to high.
+- Recipe cards show "about $2.40/serving (est.)".
+- The week plan's "To buy this week" and the shopping list show "About $32 of $75 this week
+  (est.)" with a calm bar. Going over turns it amber; there are no warnings.
+- Every figure is an estimate from the price table in `src/domain/cost.ts`; the budget logic
+  is in `src/domain/budget.ts` (`__tests__/budget.test.ts`). Saved in the profile on this
+  device only: no migration, no Supabase writes.
+
 ## Shared household (new)
 
 A household can share **My Food, the shopping list, saved recipes, food history, and the

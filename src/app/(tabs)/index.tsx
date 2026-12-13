@@ -13,6 +13,7 @@ import { adjacentSuggestions, buildTaste } from '../../domain/taste';
 import { minutesLabel } from '../../domain/userRecipe';
 import { shouldSuggestFreezing } from '../../domain/shelfLife';
 import type { Filters, Recipe, Style, Suggestion } from '../../domain/types';
+import { budgetModeOn, cheapestFirst, perServingLabel } from '../../domain/budget';
 import { aiConfigured, generateRecipes } from '../../ai/client';
 import { listStores, storeName } from '../../data/storeMeals';
 import { recipeSourceLabel } from '../../domain/social';
@@ -79,11 +80,15 @@ export default function Tonight() {
     () => expiringItems(items, profile.expiryWarnDays).filter((i) => i.category !== 'leftovers'),
     [items, profile],
   );
-  const suggestions = useMemo(
+  // Budget mode: "Cheap eats" sorts cheapest first (food you have counts as free).
+  const budgetOn = budgetModeOn(profile);
+  const [cheapEats, setCheapEats] = useState(false);
+  const cheapSort = budgetOn && cheapEats;
+  const suggestions = useMemo(() => {
     // Bank dishes come in their 20-minute or high-protein version when the filters call for it.
-    () => suggest([...aiRecipes, ...withVersions(allRecipes, bankVersions, filters)], items, profile, ratings, filters),
-    [aiRecipes, allRecipes, bankVersions, items, profile, ratings, filters],
-  );
+    const ranked = suggest([...aiRecipes, ...withVersions(allRecipes, bankVersions, filters)], items, profile, ratings, filters);
+    return cheapSort ? cheapestFirst(ranked) : ranked;
+  }, [aiRecipes, allRecipes, bankVersions, items, profile, ratings, filters, cheapSort]);
   // Few good matches in the recipe bank for what you have: offer AI ideas.
   // The cutoff is set on the admin screen (Taste → Admin).
   const coverage = useMemo(
@@ -264,6 +269,12 @@ export default function Tonight() {
       <View style={{ width: '100%' }}>
         <RecipeTypePicker value={filters.types ?? []} onChange={(types) => setFilters({ ...filters, types })} />
       </View>
+      {budgetOn && (
+        <Row>
+          <Chip label="💵 Cheap eats" active={cheapEats} onPress={() => setCheapEats(!cheapEats)} />
+          <Muted>{cheapEats ? 'Cheapest per serving first (est.)' : 'Budget mode: cheaper dinners rank higher'}</Muted>
+        </Row>
+      )}
     </View>
   );
 
@@ -308,7 +319,7 @@ export default function Tonight() {
               <View key={n} style={{ gap: 12 }}>
                 <Grid columns={cols}>
                   {shown.map((sg) => (
-                    <SuggestionCard key={sg.recipe.id} sg={sg} bookmarked={isBookmarked(sg.recipe)} />
+                    <SuggestionCard key={sg.recipe.id} sg={sg} bookmarked={isBookmarked(sg.recipe)} showCost={budgetOn} />
                   ))}
                 </Grid>
                 {list.length > shown.length && (
@@ -335,7 +346,7 @@ export default function Tonight() {
               {shown.length > 0 && (
                 <Grid columns={cols}>
                   {shown.map((sg) => (
-                    <SuggestionCard key={sg.recipe.id} sg={sg} bookmarked={isBookmarked(sg.recipe)} />
+                    <SuggestionCard key={sg.recipe.id} sg={sg} bookmarked={isBookmarked(sg.recipe)} showCost={budgetOn} />
                   ))}
                 </Grid>
               )}
@@ -535,8 +546,9 @@ export default function Tonight() {
   );
 }
 
-function SuggestionCard({ sg, bookmarked }: { sg: Suggestion; bookmarked?: boolean }) {
+function SuggestionCard({ sg, bookmarked, showCost }: { sg: Suggestion; bookmarked?: boolean; showCost?: boolean }) {
   const r = sg.recipe;
+  const cost = showCost ? perServingLabel(r) : '';
   return (
     <Pressable
       accessibilityRole="link"
@@ -556,6 +568,7 @@ function SuggestionCard({ sg, bookmarked }: { sg: Suggestion; bookmarked?: boole
           {r.store && <Tag label={`${storeName(r.store)} meal`} />}
           {recipeSourceLabel(r) && <Tag label={recipeSourceLabel(r)!} />}
         </Row>
+        {cost ? <Text style={{ color: C.primary, fontSize: 13 }}>💵 {cost} (est.)</Text> : null}
         {r.why && <Text style={{ color: C.text, fontStyle: 'italic', fontSize: 14 }}>{r.why}</Text>}
         {sg.reasons.map((reason) => (
           <Text key={reason} style={{ color: C.muted, fontSize: 13 }}>

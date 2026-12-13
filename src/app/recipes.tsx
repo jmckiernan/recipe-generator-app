@@ -2,6 +2,7 @@
 // profile), favorites (4–5 stars), recipes saved from the web, AI, or added
 // yourself, and everything you've rated.
 
+import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Link, router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
@@ -12,8 +13,9 @@ import { STORE_MEALS } from '../data/storeMeals';
 import { recipeSourceLabel } from '../domain/social';
 import { isIdea, minutesLabel } from '../domain/userRecipe';
 import { costLabel } from '../domain/cost';
+import { budgetModeOn, perServingLabel, recipesCheapestFirst } from '../domain/budget';
 import type { Recipe } from '../domain/types';
-import { Button, C, Card, H2, Muted, Row } from '../components/ui';
+import { Button, C, Card, Chip, H2, Muted, Row } from '../components/ui';
 import { ImportByLink, useRecipeImport } from '../components/ImportByLink';
 import { LinkCard, Page, useWide } from '../components/layout';
 
@@ -25,8 +27,10 @@ function origin(r: Recipe): string {
   return '';
 }
 
-function RecipeRow({ r, stars, bookmarked, liked }: { r: Recipe; stars?: number; bookmarked?: boolean; liked?: boolean }) {
-  const meta = [minutesLabel(r), costLabel(r), origin(r)].filter(Boolean).join(' · ');
+function RecipeRow({ r, stars, bookmarked, liked, budget }: { r: Recipe; stars?: number; bookmarked?: boolean; liked?: boolean; budget?: boolean }) {
+  // Budget mode: "about $2.40/serving (est.)" instead of the plain cost.
+  const cost = budget ? (perServingLabel(r) ? `${perServingLabel(r)} (est.)` : '') : costLabel(r);
+  const meta = [minutesLabel(r), cost, origin(r)].filter(Boolean).join(' · ');
   return (
     <Link href={{ pathname: '/recipe/[id]', params: { id: r.id } }} asChild>
       <Pressable style={{ paddingVertical: 6 }}>
@@ -92,6 +96,10 @@ export default function MyRecipes() {
   const wide = useWide();
   const imp = useRecipeImport();
   const starsOf = new Map(ratings.map((r) => [r.recipeId, r.stars]));
+  // Budget mode: "Cheap eats" sorts each list by estimated cost per serving, low to high.
+  const budgetOn = budgetModeOn(profile);
+  const [cheapEats, setCheapEats] = useState(false);
+  const order = (list: Recipe[]) => (budgetOn && cheapEats ? recipesCheapestFirst(list) : list);
   // Store meals you rated or marked stay listed even if you've since unpicked that store.
   const byId = new Map([...STORE_MEALS, ...allRecipes].map((r) => [r.id, r]));
   const recipesFor = (ids: string[]) => ids.map((id) => byId.get(id)).filter((r): r is Recipe => !!r);
@@ -122,7 +130,7 @@ export default function MyRecipes() {
 
   const row = (r: Recipe) => {
     const m = markOf(r.id);
-    return <RecipeRow key={r.id} r={r} stars={starsOf.get(r.id)} bookmarked={m?.bookmarked} liked={m?.liked} />;
+    return <RecipeRow key={r.id} r={r} stars={starsOf.get(r.id)} bookmarked={m?.bookmarked} liked={m?.liked} budget={budgetOn} />;
   };
   const add = () => router.push('/new-recipe');
 
@@ -132,6 +140,12 @@ export default function MyRecipes() {
         Bookmark what you want to cook, and like what you enjoy. Likes, ratings, and favorites shape what FridgeChef suggests next.
       </Muted>
       {!wide && <Button label="+ Add a recipe or idea" onPress={add} />}
+      {budgetOn && (
+        <Row>
+          <Chip label="💵 Cheap eats" active={cheapEats} onPress={() => setCheapEats(!cheapEats)} />
+          <Muted>{cheapEats ? 'Cheapest per serving first (est.)' : 'Sort by cost per serving'}</Muted>
+        </Row>
+      )}
       <LinkCard href="/collections" title="📚 Browse collections" body="Weeknight in 20, high-protein, cuisines, and more from the recipe bank" />
 
       <Card>
@@ -157,12 +171,12 @@ export default function MyRecipes() {
       <Card>
         <H2>♥ Liked</H2>
         <Muted>These help build your taste profile.</Muted>
-        {liked.length === 0 ? <Muted>Tap Like on a recipe you enjoy, or on a dish you add yourself.</Muted> : liked.map(row)}
+        {liked.length === 0 ? <Muted>Tap Like on a recipe you enjoy, or on a dish you add yourself.</Muted> : order(liked).map(row)}
       </Card>
 
       <Card>
         <H2>Favorites</H2>
-        {favorites.length === 0 ? <Muted>Give a recipe 4 or 5 stars and it shows up here.</Muted> : favorites.map(row)}
+        {favorites.length === 0 ? <Muted>Give a recipe 4 or 5 stars and it shows up here.</Muted> : order(favorites).map(row)}
       </Card>
 
       <ImportByLink imp={imp} />
@@ -172,14 +186,14 @@ export default function MyRecipes() {
         {saved.length === 0 ? (
           <Muted>Recipes you add, import from a website, or save from AI ideas show up here.</Muted>
         ) : (
-          saved.map(row)
+          order(saved).map(row)
         )}
       </Card>
 
       {others.length > 0 && (
         <Card>
           <H2>Also rated</H2>
-          {others.map(row)}
+          {order(others).map(row)}
         </Card>
       )}
     </Page>
