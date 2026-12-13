@@ -194,6 +194,48 @@ sections on the other phones.
 no account. Their full data download (openfoodfacts.org/data) needs no login either, but the
 app doesn't use it. Only their search API asks for a free account now.
 
+## Send the list to a delivery service (new)
+
+List tab → To buy → **Send to…** hands the shopping list to a delivery service. It sends only
+unchecked items, leaves out staples you always have, and keeps an amount at the start of a
+name ("2 lb ground beef", "6 eggs").
+
+**Works today, no sign-up:**
+- **Walmart:** a search link per item (`https://www.walmart.com/search?q=<item>`).
+- **Instacart:** Instacart has no documented search link, so the list is copied and
+  instacart.com opens so you can paste it.
+- **Copy list** and **Share…** (the phone's share menu).
+
+**Instacart shoppable list page (when you sign up).** One tap makes a page on Instacart
+with the whole list: the shopper picks a store and adds everything to their cart. It uses
+the Instacart Developer Platform's
+[Create shopping list page](https://docs.instacart.com/developer_platform_api/api/products/create_shopping_list_page)
+endpoint, through `netlify/functions/delivery.mts` (`server/delivery.ts`). Until the key
+is set, the server answers 503 "not set up yet" and the app uses the copy-and-open option.
+1. Apply for the Instacart Developer Platform
+   ([get started](https://docs.instacart.com/developer_platform_api/get_started/overview)).
+   Some of Instacart's docs say to contact an Instacart representative for a key.
+2. In the Instacart Developer Dashboard, open **API Keys → Create New API Key**, choose
+   **Development**, and copy the key (it's shown once).
+3. In Netlify → Project configuration → Environment variables (scope: Functions), add
+   `INSTACART_API_KEY` (mark it secret) and, for a Development key,
+   `INSTACART_API_URL` = `https://connect.dev.instacart.tools`. Redeploy.
+4. Try it on a deploy preview. Then request a **Production** key. Instacart reviews it:
+   they ask for a screen recording of the button and a sample list link, and check the
+   button follows their design rules (the wording "Shop on Instacart", their colors, and
+   their logo, which still has to be added from their
+   [logos page](https://docs.instacart.com/developer_platform_api/guide/concepts/design/logos)).
+   Once approved, swap in the production key and delete `INSTACART_API_URL`.
+
+**Walmart affiliate links (optional).** Join the Walmart affiliate program at
+[affiliates.walmart.com](https://affiliates.walmart.com/) (run through Impact). From your
+Impact dashboard's Walmart link, copy your publisher id, ad id and campaign id into
+`EXPO_PUBLIC_WALMART_AFFILIATE_ID`, `EXPO_PUBLIC_WALMART_AFFILIATE_AD_ID` and
+`EXPO_PUBLIC_WALMART_AFFILIATE_CAMPAIGN_ID` (Netlify environment variables, and
+`.env.local` for phone builds). They're public and end up in the links. Search links then
+go through `https://goto.walmart.com/c/<publisher>/<ad>/<campaign>?veh=aff&u=<search url>`.
+With any of the three missing, the links are plain Walmart links.
+
 ## Recipe videos: YouTube and Instagram (new)
 
 A lot of cooks post recipes as videos and write the recipe underneath. **Recipe videos**
@@ -329,6 +371,19 @@ household's phones.
   grid beside a side column; My food shows Fridge, Freezer, and Pantry side by side; the
   week plan is a grid of days. Phones keep the mobile layout. The building blocks are in
   `src/components/layout.tsx` and `src/components/Sidebar.tsx`.
+- **Share a recipe** (↗ Share on any recipe page). A recipe bank dish shares a link to its
+  public page, `/r/<id>` (for example `/r/spaghetti-bolognese`): plain server-rendered HTML
+  with the title, time, servings, ingredients and steps, link previews (Open Graph / Twitter
+  tags), schema.org `Recipe` data for search results, and a "Get FridgeChef · Open this
+  recipe" button into the app. It loads without the app or its in-browser database.
+  `/sitemap.xml` lists every published recipe page and `/robots.txt` points to it. All three
+  come from `netlify/functions/share.mts` (logic and tests in `server/share.ts`), which reads
+  published `recipe_bank` rows with `SUPABASE_URL` and `SUPABASE_ANON_KEY`; pages are cached
+  for a day on Netlify's CDN and refreshed by each deploy. Your own recipes and AI ideas
+  only exist on your device, so they're shared as text (ingredients, steps, the original
+  link, and a link to FridgeChef), never uploaded. Phones open the share menu; the web uses
+  the browser's share menu or copies the link. Links shared from phones point to
+  `EXPO_PUBLIC_SITE_URL` (default `https://fridgechef-0791.netlify.app`).
 - Reminders don't pop up on the web yet. Tonight's "Use these up soon" card shows the same
   warnings when you open the app.
 
@@ -351,6 +406,10 @@ Environment variables**:
 | `STRIPE_WEBHOOK_SECRET` | webhook signing secret (`whsec_…`) | **Secret**, Functions scope only |
 | `STRIPE_PRICE_ID` | monthly price id (`price_…`) | Functions scope |
 | `EXPO_PUBLIC_PAID_PLAN_PRICE` | e.g. `$3.99/month` | Public; the price shown on Your plan |
+| `INSTACART_API_KEY` | Instacart Developer Platform key (`keys.…`) | **Secret**, Functions scope only. Optional: Instacart list pages (see "Send the list to a delivery service") |
+| `INSTACART_API_URL` | `https://connect.dev.instacart.tools` | Only with a Development key; unset for production |
+| `EXPO_PUBLIC_WALMART_AFFILIATE_ID`, `…_AD_ID`, `…_CAMPAIGN_ID` | Impact publisher, ad and campaign ids | Optional, public. Walmart affiliate links |
+| `EXPO_PUBLIC_SITE_URL` | optional, e.g. `https://fridgechef-0791.netlify.app` | Public; where links shared from phones point. The web uses its own address |
 
 To test the production build locally: `npx expo export --platform web`, then serve `dist/`.
 

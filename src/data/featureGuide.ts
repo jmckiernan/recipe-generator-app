@@ -571,6 +571,24 @@ export const FEATURE_GUIDE: FeatureGroup[] = [
         needs: 'Migration 0007_recipe_bank.sql, and published recipes.',
       },
       {
+        id: 'share-recipe',
+        name: 'Share a recipe (public recipe pages)',
+        where: 'Any recipe → ↗ Share',
+        how: [
+          'Recipe bank dishes share a link to their public page, /r/<id>: title, time, servings, ingredients, steps, and a "Get FridgeChef · Open this recipe" button. It opens fast without loading the app, and search engines can read it (sitemap.xml lists every published recipe).',
+          'Phones open the share menu. On the web, the browser\'s share menu where there is one, otherwise the link is copied.',
+          'Your own recipes and AI ideas live only on this device, so they\'re shared as text (ingredients with amounts, steps, the original link) with a link to FridgeChef. Personal notes stay private. Nothing is uploaded.',
+          'Pages are made by netlify/functions/share.mts from published recipe_bank rows, read with the public anon key. Cached for a day by Netlify; a new deploy refreshes them.',
+        ],
+        check: [
+          'Open a bank recipe and tap ↗ Share. On a laptop browser the link is copied (or the share menu opens). Paste it in a new tab: the recipe page loads, and its button opens the recipe in the app.',
+          'Open /r/not-a-recipe: a "Recipe not found" page (404).',
+          'Open /sitemap.xml and /robots.txt.',
+          'Share one of your own recipes: the share menu (or clipboard) gets the recipe as text.',
+        ],
+        needs: 'Public pages need SUPABASE_URL and SUPABASE_ANON_KEY on Netlify (Functions scope), and published recipes. Phones link to EXPO_PUBLIC_SITE_URL (default https://fridgechef-0791.netlify.app).',
+      },
+      {
         id: 'copycats',
         name: 'Restaurant copycats',
         where: 'Taste & settings → Favorite restaurants',
@@ -631,11 +649,28 @@ export const FEATURE_GUIDE: FeatureGroup[] = [
           'Add items by typing, or from recipes, Worth picking up, the week plan, meal prep, store meals, and the Food report.',
           'Suggestions explain themselves: foods you regularly use and are out of, ingredients that unlock recipes, new foods you\'d likely enjoy. Allergens are never suggested.',
           'Tick items off at the store, then "Home from the store: add to My Food" moves them into your food.',
-          'Items from store meals are grouped under their store, then "Anywhere". "Share list" sends it by text or email.',
+          'Items from store meals are grouped under their store, then "Anywhere". "Send to… → Share…" sends it by text or email.',
         ],
         check: [
           'Add "eggs, limes", tick both, tap "Home from the store". They show in My Food.',
         ],
+      },
+      {
+        id: 'send-to-delivery',
+        name: 'Send the list to Instacart or Walmart',
+        where: 'List tab → To buy → Send to…',
+        how: [
+          'Sends only unchecked items, leaves out staples you always have (Taste → Staples), and keeps an amount at the start of a name ("2 lb ground beef").',
+          'Instacart: with INSTACART_API_KEY on the server, "Shop on Instacart" makes one shoppable list page where you pick a store and add everything to the cart. Without it, the list is copied and Instacart opens so you can paste it.',
+          'Walmart: a search link per item (walmart.com/search). With the three EXPO_PUBLIC_WALMART_AFFILIATE_* ids set, the links go through your Walmart affiliate link.',
+          '"Copy list" and "Share…" always work.',
+        ],
+        check: [
+          'Add "milk, eggs, salt" (salt is a staple), tap Send to…: it says 2 items to send and 1 staple left out.',
+          'Tap "Walmart: search each item", then "Search Walmart for milk": Walmart\'s milk search opens.',
+          'Without the key, tap "Instacart: copy list & open": Instacart opens and the list is on the clipboard.',
+        ],
+        needs: 'Nothing for links, copy and share. The Instacart list page needs INSTACART_API_KEY in Netlify (see the README, "Send the list to a delivery service").',
       },
       {
         id: 'store-meals',
