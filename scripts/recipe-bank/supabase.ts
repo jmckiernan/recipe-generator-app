@@ -37,6 +37,25 @@ export function apikeyOnly(key: string, base: typeof fetch = fetch): typeof fetc
 const CHUNK = 200;
 /** Ids per filter: they go in the URL, so keep it well under URL length limits. */
 const IN_CHUNK = 100;
+/**
+ * Rows per read. The Supabase API returns at most 1,000 rows a response
+ * whatever .limit() asks for, so anything that can be bigger reads in pages.
+ */
+export const PAGE = 1000;
+
+type Page<T> = PromiseLike<{ data: T[] | null; error: { message: string } | null }>;
+
+/** Every row of a query, read PAGE rows at a time. The query must have a stable order. */
+export async function allPages<T>(page: (from: number, to: number) => Page<T>, size = PAGE): Promise<T[]> {
+  const out: T[] = [];
+  for (let from = 0; ; from += size) {
+    const { data, error } = await page(from, from + size - 1);
+    if (error) throw new Error(error.message);
+    const rows = data ?? [];
+    out.push(...rows);
+    if (rows.length < size) return out;
+  }
+}
 
 export function supabaseBankTable(): BankTable {
   const url = process.env.SUPABASE_URL;
@@ -93,20 +112,23 @@ export function supabaseBankTable(): BankTable {
       return n;
     },
     async drafts(origin) {
-      const { data, error } = await sb.from('recipe_bank').select('id').eq('status', 'draft').eq('origin', origin).limit(10000);
-      fail(error);
-      return (data ?? []).map((r) => r.id as string);
+      const rows = await allPages((from, to) =>
+        sb.from('recipe_bank').select('id').eq('status', 'draft').eq('origin', origin).order('id').range(from, to),
+      );
+      return rows.map((r) => r.id as string);
     },
     async aiDrafts() {
-      const { data, error } = await sb
-        .from('recipe_bank')
-        .select('id, recipe')
-        .eq('status', 'draft')
-        .eq('origin', 'ai-request')
-        .order('created_at')
-        .limit(10000);
-      fail(error);
-      return (data ?? []) as AiDraft[];
+      const rows = await allPages((from, to) =>
+        sb
+          .from('recipe_bank')
+          .select('id, recipe')
+          .eq('status', 'draft')
+          .eq('origin', 'ai-request')
+          .order('created_at')
+          .order('id')
+          .range(from, to),
+      );
+      return rows as AiDraft[];
     },
     async deleteDrafts(ids) {
       let n = 0;

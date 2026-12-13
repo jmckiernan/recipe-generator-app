@@ -7,7 +7,7 @@ import { checkRecipe, deriveTags, matchMainProtein, validateSet } from '../scrip
 import { dollars, estimateCost, outcomeFromMessage, type BatchInfo, type ModelClient, type SetOutcome } from '../scripts/recipe-bank/claude';
 import { buildStep, collectStep, dishesToSend, importAiStep, loadStep, planStep, publishStep, readBank, sampleStep, spending, submitStep } from '../scripts/recipe-bank/run';
 import { memoryStore } from '../scripts/recipe-bank/store';
-import { apikeyOnly, type BankStatus, type BankTable } from '../scripts/recipe-bank/supabase';
+import { allPages, apikeyOnly, type BankStatus, type BankTable } from '../scripts/recipe-bank/supabase';
 import type { Brief, GeneratedRecipe, GeneratedSet, PlannedDish } from '../scripts/recipe-bank/schema';
 import { parseBankRecipe } from '../src/sync/bank';
 import { guessMeal, guessProtein, type AiDraft } from '../scripts/recipe-bank/fromAi';
@@ -499,4 +499,33 @@ test('Supabase writes send the key only in the apikey header', async () => {
   expect(seen[0].get('authorization')).toBeNull();
   expect(seen[0].get('apikey')).toBe('k');
   expect(seen[1].get('authorization')).toBe('Bearer user-jwt');
+});
+
+describe('reading every draft from Supabase', () => {
+  // The Supabase API returns at most 1,000 rows a response, so a 1,224-row
+  // publish stopped at 1,000 until reads were paged.
+  const table = Array.from({ length: 2345 }, (_, i) => i);
+  const capped = (from: number, to: number) =>
+    Promise.resolve({ data: table.slice(from, Math.min(to + 1, from + 1000)), error: null });
+
+  test('reads past the server cap, a page at a time', async () => {
+    const calls: number[] = [];
+    const rows = await allPages((from, to) => {
+      calls.push(from);
+      return capped(from, to);
+    });
+    expect(rows).toEqual(table);
+    expect(calls).toEqual([0, 1000, 2000]);
+  });
+
+  test('an exact multiple of the page size ends on an empty page', async () => {
+    const rows = await allPages((from, to) => Promise.resolve({ data: table.slice(0, 2000).slice(from, to + 1), error: null }));
+    expect(rows).toHaveLength(2000);
+  });
+
+  test('a failed page stops the read', async () => {
+    await expect(
+      allPages(() => Promise.resolve({ data: null, error: { message: 'boom' } })),
+    ).rejects.toThrow('boom');
+  });
 });
