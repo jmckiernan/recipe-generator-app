@@ -1,15 +1,17 @@
 // Recipe detail: bookmark ("want to cook") and like, lighter / classic / hearty
 // versions, what you have vs need, steps, "I made this" (updates My Food + saves
 // leftovers), and star rating. Your own recipes and ideas can be edited, filled
-// in by the AI, or deleted.
+// in by the AI, or deleted. Missing ingredients offer swaps from food you have,
+// and "Start cooking" opens cook mode (src/app/cook/[id].tsx).
 
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Image, Linking, Pressable, Text, View } from 'react-native';
-import { Stack, router, useLocalSearchParams } from 'expo-router';
+import { Stack, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { amountFor } from '../../data/amounts';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData } from '../../state';
-import { changesForCooking, findItemFor } from '../../domain/inventory';
+import { findItemFor } from '../../domain/inventory';
+import { cookingChanges } from '../../domain/remix';
 import { isStaple } from '../../domain/matcher';
 import { makeVariant, parseVariantId } from '../../domain/variants';
 import { defaultStyle } from '../../domain/nutrition';
@@ -25,11 +27,14 @@ import { Columns, Page, Segmented, useWide } from '../../components/layout';
 import { BatchStepper } from '../../components/BatchStepper';
 import { CookingForNote } from '../../components/CookingForNote';
 import { batchesFor } from '../../domain/household';
+import { LeftoverIdeas } from '../../components/LeftoverRemix';
 import { nameForAmount, scaleAmount, scaleStepText } from '../../domain/scale';
 import { isIdea, minutesLabel } from '../../domain/userRecipe';
 import { aiConfigured } from '../../ai/client';
 import { confirm } from '../../components/confirm';
 import { RecipeCost } from '../../components/RecipeCost';
+import { applySwaps, decodeSwaps, encodeSwaps, haveLabel, swapFoods, swapOptions, type ChosenSwaps, type Swap } from '../../domain/swaps';
+import { takeMade } from '../../lib/cookSession';
 
 const STYLES: { key: Style; label: string }[] = [
   { key: 'lighter', label: 'Lighter' },
@@ -38,7 +43,7 @@ const STYLES: { key: Style; label: string }[] = [
 ];
 
 export default function RecipeScreen() {
-  const { id, batch } = useLocalSearchParams<{ id: string; batch?: string }>();
+  const { id, batch, swaps, leftover } = useLocalSearchParams<{ id: string; batch?: string; swaps?: string; leftover?: string }>();
   const db = useSQLiteContext();
   const data = useAppData();
   const wide = useWide();
@@ -54,6 +59,8 @@ export default function RecipeScreen() {
   const [note, setNote] = useState<string>();
   // 2x, 3x... batches multiply every amount (meal prep links arrive with one set).
   const [batches, setBatches] = useState(() => Math.min(12, Math.max(1, Number(batch) || batchesFor(base?.servings, data.planningProfile.cookingForServings))));
+  // Swaps you picked for missing ingredients, for this visit only.
+  const [swapParam, setSwapParam] = useState(swaps ?? '');
 
   const variants = useMemo(() => {
     if (!base) return null;
@@ -71,9 +78,23 @@ export default function RecipeScreen() {
 
   const shown = variants?.[style];
   const recipe = shown?.recipe;
+  const chosen = useMemo<ChosenSwaps>(
+    () => (recipe ? decodeSwaps(swapParam, recipe, { allergies: data.planningProfile.allergies, dislikes: data.profile.dislikes }) : {}),
+    [recipe, swapParam, data.planningProfile.allergies, data.profile.dislikes],
+  );
+  // The recipe as you'll cook it: swapped ingredients become the swap's foods.
+  const cooking = useMemo(() => (recipe ? applySwaps(recipe, chosen) : undefined), [recipe, chosen]);
   const changes = useMemo(
-    () => (recipe ? changesForCooking(data.items, recipe, data.profile.staples, new Date(), batches) : []),
-    [recipe, data.items, data.profile.staples, batches],
+    // A leftover remix uses up the leftover (domain/remix.ts); otherwise the same as changesForCooking.
+    () => (cooking ? cookingChanges(data.items, cooking, data.profile.staples, data.allRecipes, new Date(), batches, leftover) : []),
+    [cooking, data.items, data.profile.staples, data.allRecipes, batches, leftover],
+  );
+
+  // Cook mode's "I made this" comes back here and opens the same flow.
+  useFocusEffect(
+    useCallback(() => {
+      if (takeMade(id)) setStep('confirm');
+    }, [id]),
   );
 
   if (!base || !recipe || !variants || !shown) {
@@ -84,9 +105,17 @@ export default function RecipeScreen() {
     );
   }
 
-  const missing = recipe.ingredients.filter(
-    (i) => !i.optional && !isStaple(i.name, data.profile.staples) && !findItemFor(data.items, i.name),
-  );
+  const haveFood = (n: string) => isStaple(n, data.profile.staples) || !!findItemFor(data.items, n);
+  const missing = recipe.ingredients.filter((i) => !i.optional && !chosen[i.name] && !haveFood(i.name));
+  const swapCtx = { have: haveFood, allergies: data.planningProfile.allergies, dislikes: data.profile.dislikes };
+  const pickSwap = (name: string, sw: Swap | undefined) => {
+    const next = { ...chosen };
+    if (sw) next[name] = sw;
+    else delete next[name];
+    setSwapParam(encodeSwaps(next));
+  };
+  const startCooking = () =>
+    router.push({ pathname: '/cook/[id]', params: { id, style, batch: String(batches), swaps: encodeSwaps(chosen) } });
 
   async function cooked() {
     if (!base || !recipe) return;
@@ -274,27 +303,31 @@ export default function RecipeScreen() {
               {recipe.ingredients.length > 0 && <BatchStepper value={batches} onChange={setBatches} />}
               {recipe.ingredients.map((ing) => {
                 const staple = isStaple(ing.name, data.profile.staples);
+                const swapped = chosen[ing.name];
                 const have = staple || !!findItemFor(data.items, ing.name);
                 const one = ing.amount ?? amountFor(base.id, ing.name, baseServings);
                 const amt = one ? scaleAmount(one, batches) : undefined;
                 return (
-                  <Row key={ing.name} style={{ justifyContent: 'space-between' }}>
-                    <Text style={{ fontSize: 15, color: C.text, flexShrink: 1 }}>
-                      {have ? '✓' : '○'}{' '}
-                      {amt ? <Text style={{ fontWeight: '600' }}>{amt} </Text> : null}
-                      {nameForAmount(amt, ing.name)}
-                      {ing.optional ? <Text style={{ color: C.muted }}> optional</Text> : null}
-                      {ing.product && base.store ? (
-                        <Text style={{ color: C.muted, fontSize: 13 }}>
-                          {'\n'}   {storeName(base.store)}: {ing.product}
-                          {ing.aisle ? ` · ${ing.aisle}` : ''}
-                        </Text>
-                      ) : null}
-                    </Text>
-                    <Text style={{ fontSize: 13, color: have ? C.primary : C.warn }}>
-                      {staple ? 'staple' : have ? 'have it' : ing.optional ? '' : 'need'}
-                    </Text>
-                  </Row>
+                  <View key={ing.name} style={{ gap: 4 }}>
+                    <Row style={{ justifyContent: 'space-between' }}>
+                      <Text style={{ fontSize: 15, color: C.text, flexShrink: 1 }}>
+                        {have || swapped ? '✓' : '○'}{' '}
+                        {amt ? <Text style={{ fontWeight: '600' }}>{amt} </Text> : null}
+                        {nameForAmount(amt, ing.name)}
+                        {ing.optional ? <Text style={{ color: C.muted }}> optional</Text> : null}
+                        {ing.product && base.store ? (
+                          <Text style={{ color: C.muted, fontSize: 13 }}>
+                            {'\n'}   {storeName(base.store)}: {ing.product}
+                            {ing.aisle ? ` · ${ing.aisle}` : ''}
+                          </Text>
+                        ) : null}
+                      </Text>
+                      <Text style={{ fontSize: 13, color: have || swapped ? C.primary : C.warn }}>
+                        {staple ? 'staple' : have ? 'have it' : swapped ? 'swapped' : ing.optional ? '' : 'need'}
+                      </Text>
+                    </Row>
+                    {!have && !ing.optional && <SwapHint name={ing.name} chosen={swapped} options={swapOptions(ing.name, swapCtx)} onPick={pickSwap} />}
+                  </View>
                 );
               })}
               {missing.length > 0 && (
@@ -319,6 +352,9 @@ export default function RecipeScreen() {
         }
         main={
           <>
+            {(recipe.steps.length > 0 || recipe.ingredients.length > 0) && (
+              <Button label="👩‍🍳 Start cooking" onPress={startCooking} />
+            )}
             <Card>
               <H2>{recipe.kind === 'assembly' ? 'How' : 'Steps'}</H2>
               {batches > 1 && (
@@ -394,6 +430,7 @@ export default function RecipeScreen() {
             )}
             {step === 'done' && <Text style={{ color: C.primary, fontWeight: '600' }}>Nice! Your food list is updated. How was it?</Text>}
             {note && <Text style={{ color: C.primary }}>{note}</Text>}
+            {step === 'done' && note && <LeftoverIdeas dish={recipe} />}
 
             <Card>
               <H2>Rate it</H2>
@@ -412,6 +449,53 @@ export default function RecipeScreen() {
         }
       />
     </Page>
+  );
+}
+
+/** Under a missing ingredient: swaps you can make with food you have, or the one you picked. */
+function SwapHint({
+  name,
+  chosen,
+  options,
+  onPick,
+}: {
+  name: string;
+  chosen?: Swap;
+  options: { ready: Swap[]; buy: Swap[] };
+  onPick: (name: string, sw: Swap | undefined) => void;
+}) {
+  if (chosen) {
+    return (
+      <View style={{ paddingLeft: 18, gap: 2 }}>
+        <Text style={{ fontSize: 13, color: C.primary }}>
+          ↻ Using {swapFoods(chosen)} instead: {chosen.ratio}. {chosen.note}
+        </Text>
+        <Pressable onPress={() => onPick(name, undefined)} accessibilityRole="button" accessibilityLabel={`Undo the swap for ${name}`}>
+          <Text style={{ fontSize: 13, color: C.muted, textDecorationLine: 'underline' }}>Undo swap</Text>
+        </Pressable>
+      </View>
+    );
+  }
+  if (!options.ready.length && !options.buy.length) return null;
+  return (
+    <View style={{ paddingLeft: 18, gap: 4 }}>
+      {options.ready.slice(0, 2).map((sw) => (
+        <Pressable
+          key={sw.id}
+          onPress={() => onPick(name, sw)}
+          accessibilityRole="button"
+          accessibilityLabel={`Use ${swapFoods(sw)} instead of ${name}`}
+          style={{ backgroundColor: C.primarySoft, borderRadius: 8, paddingVertical: 6, paddingHorizontal: 10, alignSelf: 'flex-start' }}
+        >
+          <Text style={{ fontSize: 13, color: C.text }}>
+            Out of {name}? Use <Text style={{ fontWeight: '700' }}>{swapFoods(sw)}</Text> ({haveLabel(sw)}) · {sw.ratio}
+          </Text>
+        </Pressable>
+      ))}
+      {!options.ready.length && (
+        <Text style={{ fontSize: 12, color: C.muted }}>Or buy {options.buy.slice(0, 2).map(swapFoods).join(', or ')} to swap in.</Text>
+      )}
+    </View>
   );
 }
 

@@ -3,6 +3,7 @@
 
 import type { Recipe, RecipeIngredient, UseAmount } from '../domain/types';
 import { RECIPE_AMOUNTS } from './amounts';
+import { REMIX_RECIPES } from './remixRecipes';
 
 const i = (name: string, use: UseAmount = 'some', optional = false): RecipeIngredient => ({
   name,
@@ -356,6 +357,8 @@ const RECIPES: Recipe[] = [
     steps: ['Blend 6 eggs with half a cup of cottage cheese and the shredded cheese until smooth.', 'Pour into a greased muffin tin with spinach or bacon. Set it in a pan of hot water and bake at 325°F for 25 min.', 'Keeps 5 days in the fridge. Reheat 30 s.'],
     source: 'builtin',
   },
+  // Leftover remixes (chili mac, chicken fried rice...).
+  ...REMIX_RECIPES,
 ];
 
 /** Built-in recipes with how much of each ingredient they use. */

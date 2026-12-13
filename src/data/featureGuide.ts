@@ -216,6 +216,25 @@ export const FEATURE_GUIDE: FeatureGroup[] = [
         ],
       },
       {
+        id: 'leftover-remix',
+        name: 'Leftover remix',
+        where: 'Tonight → Or turn it into…  ·  Recipe → I made this → Ideas for your leftovers',
+        href: '/',
+        how: [
+          'Turns a leftover into a new dish: leftover roast chicken → chicken fried rice or quesadillas, leftover chili → chili mac or loaded baked potatoes.',
+          'Works out what the leftover can stand in for from the recipe it came from (its main protein, rice, pasta, potatoes and beans) plus a short list of dish types (chili, roast chicken, rice dishes, pulled pork, roasted vegetables...). Soups, salads and sandwiches are left alone.',
+          'Then finds built-in, bank, and saved recipes where the leftover covers one or more ingredients, ranked by how little else you\'d need. 2-3 ideas per leftover, never the same dish again.',
+          'Allergies of whoever you\'re cooking for are never relaxed: no ideas with an allergen, and none at all if the leftover itself has one. Dishes with a disliked ingredient are skipped.',
+          'Opening an idea and tapping "I made this" uses up the leftover (about one serving per serving of the new dish) instead of fridge food.',
+          '13 built-in remix recipes (tagged remix) fill gaps the recipe bank doesn\'t cover.',
+        ],
+        check: [
+          'Make a recipe with chicken (e.g. Chicken stir-fry) and save 2 servings of leftovers. With rice and eggs in My Food, Tonight shows "Or turn it into…" with Chicken fried rice.',
+          'Tap it, then "I made this": the confirm list shows the leftover used up.',
+          'Set an egg allergy (Taste) and check Chicken fried rice is gone from the ideas.',
+        ],
+      },
+      {
         id: 'share-kitchen',
         name: 'Share what\'s in my kitchen',
         where: 'My Food → Share what\'s in my kitchen',
@@ -402,6 +421,39 @@ export const FEATURE_GUIDE: FeatureGroup[] = [
         check: [
           'Tap "I made this" → Confirm. The ingredients leave My Food.',
           'Give it 5 stars: it shows under Favorites in My recipes.',
+        ],
+      },
+      {
+        id: 'cook-mode',
+        name: 'Cook mode',
+        where: 'Recipe page → Start cooking',
+        how: [
+          'Full screen, one step at a time in big text, with Back and Next (or swipe on a phone) and "Step 3 of 7".',
+          'First an ingredient checklist to tick off, with amounts for the batch size you picked and any swaps you chose.',
+          'Steps that mention a time ("simmer 10 minutes", "bake 25–30 min") get a tap-to-start timer. A range counts the shorter time. Several timers can run at once in the bar at the top; when one ends the phone vibrates (the browser beeps) and a banner shows.',
+          'The screen stays awake while cook mode is open, where the device or browser allows it.',
+          'The last step ends with "I made this", which goes back to the recipe page\'s I-made-this flow (My Food, leftovers, rating).',
+          'Quick ideas and recipes without steps show the ingredients and one "Put it together" step.',
+        ],
+        check: [
+          'Open a recipe, set a 2x batch, tap "Start cooking": the checklist shows doubled amounts.',
+          'Go to a step with a time, start its timer: it counts down in the bar. Start a second one: both run.',
+          'On the last step tap "I made this": you\'re back on the recipe page with "Update your food?" open.',
+        ],
+      },
+      {
+        id: 'ingredient-swaps',
+        name: 'Ingredient swaps',
+        where: 'Recipe page → Ingredients (under anything you need)',
+        how: [
+          'For a missing ingredient, suggests a swap made from food you already have, e.g. "Out of buttermilk? Use milk + lemon (you have both)", with a ratio and a tip. Over 70 common swaps (src/domain/swaps.ts).',
+          'Only swaps whose foods are all in My Food or your staples. Never one with an allergen for whoever you\'re cooking for, or something you dislike. When none fit, it says what you could buy to swap in.',
+          'Tap a swap to use it: the ingredient counts as covered for "Add missing to shopping list" and cook mode, and "I made this" takes the swap\'s foods out of My Food instead. Swaps last for this visit only.',
+        ],
+        check: [
+          'Have milk and a lemon, no buttermilk. Open a recipe with buttermilk: tap the swap. It shows "swapped" and isn\'t added by "Add missing".',
+          'Set a dairy allergy: the milk swap no longer shows.',
+          'Tap "I made this": milk and lemon are in the list of changes.',
         ],
       },
       {
