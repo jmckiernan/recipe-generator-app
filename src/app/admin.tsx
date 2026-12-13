@@ -1,6 +1,7 @@
 // Admin settings for the whole app. Only accounts listed in app_admins see this
 // (supabase/migrations/0005_app_settings.sql); the database refuses changes from
-// anyone else, so opening this address directly doesn't help a non-admin.
+// anyone else, so opening this address directly doesn't help a non-admin. The Stats
+// section's numbers come from /api/admin/stats, which checks app_admins on the server.
 
 import { useState } from 'react';
 import { ActivityIndicator, Text } from 'react-native';
@@ -12,6 +13,7 @@ import { useIsAdmin } from '../sync/useIsAdmin';
 import { Button, C, Card, Chip, H2, Muted, Row } from '../components/ui';
 import { LinkCard, Page } from '../components/layout';
 import { FeatureGuide } from '../components/FeatureGuide';
+import { AdminStatsSection } from '../components/AdminStats';
 
 export default function AdminScreen() {
   const { household } = useAppData();
@@ -34,6 +36,7 @@ export default function AdminScreen() {
         </Card>
       ) : (
         <>
+          <AdminStatsSection />
           <AiOfferSetting />
           <FeatureGuide />
         </>
