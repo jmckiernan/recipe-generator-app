@@ -255,6 +255,11 @@ household's phones.
   saves your own dish, even just a name ("avocado toast with pickled onions") with the
   ingredients you remember, and the AI can write the full recipe from it. Likes, ratings,
   and favorites shape what gets suggested; bookmarks don't.
+- **Want to cook** shows what each bookmark still needs ("Ready now", "Need 2: bread,
+  cheese"), puts the ones you can make now first, and flags (and sorts last) anything with
+  an allergen for whoever you're cooking for. ✕ takes one off the list. **Tonight** shows
+  up to three bookmarks you can make now or with one more thing, and tags bookmarked
+  suggestions with 🔖.
 - AI features (ideas, receipts, site search) run as Netlify functions under `/api/*`
   (`netlify/functions/api.mts`, sharing `server/core.ts` with the local server). They
   only answer signed-in users. Importing a recipe by link goes through the server too,
