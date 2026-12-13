@@ -96,13 +96,13 @@ function StatsBody({ stats }: { stats: AdminStats }) {
       {stats.daily.value ? (
         <>
           <Chart title="Daily active people" days={stats.daily.value} pick={(d) => d.activeUsers} color={C.primary} />
-          <Chart title="AI requests per day" days={stats.daily.value} pick={(d) => d.aiRequests} color={C.warn} cost />
+          <Chart title="AI requests per day" days={stats.daily.value} pick={(d) => d.aiRequests} color={C.warn} perRequestUsd={stats.aiCost.perRequestUsd} />
         </>
       ) : (
         <Muted>{stats.daily.note}</Muted>
       )}
       <Muted>
-        Active means at least one AI request or video search that day. Cost is an estimate: {usd(stats.aiCost.perRequestUsd)} a request (
+        Active means at least one AI request or video search that day. Cost is an estimate: ${stats.aiCost.perRequestUsd.toFixed(3)} a request (
         {stats.aiCost.tokensPerRequest.input.toLocaleString()} tokens in, {stats.aiCost.tokensPerRequest.output.toLocaleString()} out); the Claude
         Console has the real bill. Updated {new Date(stats.generatedAt).toLocaleTimeString()}; the server reuses these numbers for{' '}
         {Math.round(stats.cacheSeconds / 60)} minutes.
@@ -129,15 +129,27 @@ function Tile({ label, value, sub }: { label: string; value?: string; sub?: stri
 
 const CHART_H = 110;
 
-function Chart({ title, days, pick, color, cost }: { title: string; days: DayStats[]; pick: (d: DayStats) => number; color: string; cost?: boolean }) {
+function Chart({
+  title,
+  days,
+  pick,
+  color,
+  perRequestUsd,
+}: {
+  title: string;
+  days: DayStats[];
+  pick: (d: DayStats) => number;
+  color: string;
+  /** Set on the AI chart: shows the estimated cost of the whole window. */
+  perRequestUsd?: number;
+}) {
   const values = days.map(pick);
   const max = Math.max(1, ...values);
   const total = values.reduce((a, b) => a + b, 0);
-  const costTotal = days.reduce((a, d) => a + d.estAiCostUsd, 0);
   return (
     <View style={{ gap: 4 }}>
       <Text style={{ fontSize: 14, fontWeight: '600', color: C.text }}>
-        {title} <Text style={{ fontWeight: '400', color: C.muted }}>· peak {Math.max(0, ...values)}{cost ? ` · ≈ ${usd(costTotal)} over ${days.length} days` : ` · ${total} total`}</Text>
+        {title} <Text style={{ fontWeight: '400', color: C.muted }}>· peak {Math.max(0, ...values)}{perRequestUsd !== undefined ? ` · ≈ ${usd(total * perRequestUsd)} over ${days.length} days` : ` · ${total} total`}</Text>
       </Text>
       <View
         style={{ height: CHART_H, flexDirection: 'row', alignItems: 'flex-end', gap: 2, borderBottomWidth: 1, borderColor: C.border }}
