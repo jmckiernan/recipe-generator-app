@@ -21,6 +21,7 @@ import { defaultStyle } from '../../domain/nutrition';
 import { CookingFor } from '../../components/CookingFor';
 import { RecipeTypePicker } from '../../components/RecipeTypePicker';
 import { amountAfterUse, describeAmount } from '../../domain/inventory';
+import { cookLaterList, missingLabel } from '../../domain/bookmarks';
 import { Button, C, Card, Chip, ExpiryBadge, H2, Input, Muted, Row } from '../../components/ui';
 import { Columns, Grid, LinkCard, Page, Segmented, SectionTitle, useMainColumns, useWide, type PressState } from '../../components/layout';
 
@@ -92,6 +93,16 @@ export default function Tonight() {
     () => adjacentSuggestions(buildTaste(profile, ratings), items.map((i) => i.name)).slice(0, 2),
     [profile, ratings, items],
   );
+  // Your Want to cook list, minus anything with an allergen for whoever you're cooking for.
+  const { marks, findRecipe } = data;
+  const bookmarkIds = useMemo(() => marks.filter((m) => m.bookmarked).map((m) => m.recipeId), [marks]);
+  const cookLater = useMemo(
+    () => cookLaterList(bookmarkIds, findRecipe, items, profile.staples, profile.allergies).filter((e) => !e.unsafe),
+    [bookmarkIds, findRecipe, items, profile],
+  );
+  const bookmarked = useMemo(() => new Set(bookmarkIds), [bookmarkIds]);
+  // A 20-minute or high-protein version counts as bookmarked when its dish is.
+  const isBookmarked = (r: Recipe) => bookmarked.has(r.id) || (!!r.variantOf && bookmarked.has(r.variantOf));
 
   // Run a linked request once, when the app's data is ready.
   const askedFor = useRef<string | undefined>(undefined);
@@ -186,6 +197,31 @@ export default function Tonight() {
     </Card>
   );
 
+  // Bookmarked recipes you can make now, or with one thing from the store.
+  const cookLaterShown = cookLater.filter((e) => e.missing.length <= 1).slice(0, 3);
+  const cookLaterCard = cookLaterShown.length > 0 && (
+    <Card>
+      <H2>🔖 From your Want to cook list</H2>
+      {cookLaterShown.map((e) => (
+        <Pressable
+          key={e.recipe.id}
+          accessibilityRole="link"
+          onPress={() => router.push({ pathname: '/recipe/[id]', params: { id: e.recipe.id } })}
+        >
+          <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
+            <Text style={{ fontSize: 15, color: C.text, flexShrink: 1 }}>{e.recipe.title}</Text>
+            <Text style={{ fontSize: 13, color: e.missing.length ? C.muted : C.primary }}>{missingLabel(e.missing)}</Text>
+          </Row>
+        </Pressable>
+      ))}
+      {cookLater.length > cookLaterShown.length && (
+        <Pressable onPress={() => router.push('/recipes')} accessibilityRole="link">
+          <Text style={{ color: C.primary, fontWeight: '600' }}>See all {cookLater.length} ›</Text>
+        </Pressable>
+      )}
+    </Card>
+  );
+
   const expiringCard = expiring.length > 0 && (
     <Card style={{ backgroundColor: C.warnSoft, borderColor: '#F5D88A' }}>
       <H2>Use these up soon</H2>
@@ -267,7 +303,7 @@ export default function Tonight() {
               <View key={n} style={{ gap: 12 }}>
                 <Grid columns={cols}>
                   {shown.map((sg) => (
-                    <SuggestionCard key={sg.recipe.id} sg={sg} />
+                    <SuggestionCard key={sg.recipe.id} sg={sg} bookmarked={isBookmarked(sg.recipe)} />
                   ))}
                 </Grid>
                 {list.length > shown.length && (
@@ -294,7 +330,7 @@ export default function Tonight() {
               {shown.length > 0 && (
                 <Grid columns={cols}>
                   {shown.map((sg) => (
-                    <SuggestionCard key={sg.recipe.id} sg={sg} />
+                    <SuggestionCard key={sg.recipe.id} sg={sg} bookmarked={isBookmarked(sg.recipe)} />
                   ))}
                 </Grid>
               )}
@@ -442,6 +478,7 @@ export default function Tonight() {
       <Page>
         {leftoversCard}
         {expiringCard}
+        {cookLaterCard}
         {emptyKitchen}
         <CookingFor />
         {filterBar}
@@ -474,6 +511,7 @@ export default function Tonight() {
           <>
             {leftoversCard}
             {expiringCard}
+            {cookLaterCard}
             {aiCard}
             {unlocksCard}
             {likeCard}
@@ -486,7 +524,7 @@ export default function Tonight() {
   );
 }
 
-function SuggestionCard({ sg }: { sg: Suggestion }) {
+function SuggestionCard({ sg, bookmarked }: { sg: Suggestion; bookmarked?: boolean }) {
   const r = sg.recipe;
   return (
     <Pressable
@@ -499,6 +537,7 @@ function SuggestionCard({ sg }: { sg: Suggestion }) {
           <Text style={{ fontSize: 13, color: C.muted }}>{minutesLabel(r)}</Text>
         </Row>
         <Row>
+          {bookmarked && <Tag label="🔖 Want to cook" />}
           {r.kind === 'assembly' && <Tag label="No recipe needed" />}
           {r.source === 'ai' && <Tag label="New idea" />}
           {r.source === 'user' && <Tag label="Your recipe" />}

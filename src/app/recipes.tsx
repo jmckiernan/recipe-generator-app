@@ -4,7 +4,10 @@
 
 import { Pressable, Text, View } from 'react-native';
 import { Link, router } from 'expo-router';
+import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData } from '../state';
+import { setMark } from '../db/repo';
+import { cookLaterList, missingLabel, type CookLaterEntry } from '../domain/bookmarks';
 import { STORE_MEALS } from '../data/storeMeals';
 import { recipeSourceLabel } from '../domain/social';
 import { isIdea, minutesLabel } from '../domain/userRecipe';
@@ -51,8 +54,40 @@ function RecipeRow({ r, stars, bookmarked, liked }: { r: Recipe; stars?: number;
   );
 }
 
+// A Want to cook entry: what you'd still need to buy (or that it has an allergen
+// for whoever you're cooking for), and ✕ to take it off the list.
+function WantToCookRow({ e, stars, liked, onRemove }: { e: CookLaterEntry; stars?: number; liked?: boolean; onRemove: () => void }) {
+  const r = e.recipe;
+  const ready = !e.unsafe && e.missing.length === 0;
+  const status = e.unsafe ? 'Has an allergen for who you’re cooking for' : missingLabel(e.missing);
+  return (
+    <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
+      <Link href={{ pathname: '/recipe/[id]', params: { id: r.id } }} asChild>
+        <Pressable style={{ paddingVertical: 6, flexShrink: 1, flexGrow: 1 }}>
+          <Text style={{ fontSize: 16, color: C.text }}>{r.title}</Text>
+          <Text style={{ fontSize: 13, color: e.unsafe ? C.danger : ready ? C.primary : C.muted }}>
+            {[minutesLabel(r), status].filter(Boolean).join(' · ')}
+          </Text>
+        </Pressable>
+      </Link>
+      <Row style={{ flexWrap: 'nowrap', gap: 6 }}>
+        {liked ? (
+          <Text accessibilityLabel="Liked" style={{ color: C.danger, fontSize: 15 }}>
+            ♥
+          </Text>
+        ) : null}
+        {stars ? <Text style={{ color: '#E0A100', fontSize: 15 }}>{'★'.repeat(stars)}</Text> : null}
+        <Pressable onPress={onRemove} accessibilityRole="button" accessibilityLabel={`Remove ${r.title} from Want to cook`} hitSlop={8}>
+          <Text style={{ color: C.muted, fontSize: 18, paddingHorizontal: 6 }}>✕</Text>
+        </Pressable>
+      </Row>
+    </Row>
+  );
+}
+
 export default function MyRecipes() {
-  const { allRecipes, savedRecipes, ratings, marks, markOf } = useAppData();
+  const db = useSQLiteContext();
+  const { allRecipes, savedRecipes, ratings, marks, markOf, items, profile, planningProfile, refresh } = useAppData();
   const wide = useWide();
   const imp = useRecipeImport();
   const starsOf = new Map(ratings.map((r) => [r.recipeId, r.stars]));
@@ -60,7 +95,16 @@ export default function MyRecipes() {
   const byId = new Map([...STORE_MEALS, ...allRecipes].map((r) => [r.id, r]));
   const recipesFor = (ids: string[]) => ids.map((id) => byId.get(id)).filter((r): r is Recipe => !!r);
 
-  const wantToCook = recipesFor(marks.filter((m) => m.bookmarked).map((m) => m.recipeId));
+  // Newest bookmark first, except that what you can make now comes first and
+  // anything with an allergen for whoever you're cooking for goes last.
+  const cookLater = cookLaterList(
+    marks.filter((m) => m.bookmarked).map((m) => m.recipeId),
+    (id) => byId.get(id),
+    items,
+    profile.staples,
+    planningProfile.allergies,
+  );
+  const wantToCook = cookLater.map((e) => e.recipe);
   const liked = recipesFor(marks.filter((m) => m.liked).map((m) => m.recipeId));
   const favorites = recipesFor(
     ratings
@@ -91,9 +135,20 @@ export default function MyRecipes() {
       <Card>
         <H2>🔖 Want to cook</H2>
         {wantToCook.length === 0 ? (
-          <Muted>Tap Bookmark on any recipe, or add a dish you had out, and it shows up here.</Muted>
+          <Muted>Tap Bookmark on any recipe, or add a dish you had out, and it shows up here. Ones you can make with what you have come first.</Muted>
         ) : (
-          wantToCook.map(row)
+          cookLater.map((e) => (
+            <WantToCookRow
+              key={e.recipe.id}
+              e={e}
+              stars={starsOf.get(e.recipe.id)}
+              liked={markOf(e.recipe.id)?.liked}
+              onRemove={async () => {
+                await setMark(db, e.recipe, { bookmarked: false });
+                await refresh();
+              }}
+            />
+          ))
         )}
       </Card>
 
