@@ -9,6 +9,7 @@ import { Button, C } from '../components/ui';
 import { Sidebar } from '../components/Sidebar';
 import { useWide } from '../components/layout';
 import { TabGuard } from '../components/TabGuard';
+import { ReminderSync } from '../components/usePlanReminder';
 
 function Shell({ children }: { children: React.ReactNode }) {
   const wide = useWide();
@@ -162,6 +163,7 @@ export default function RootLayout() {
       <Database>
         <AppDataProvider>
           <StatusBar style="dark" />
+          <ReminderSync />
           <Shell>
             <AppStack />
           </Shell>

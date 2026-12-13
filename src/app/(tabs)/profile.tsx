@@ -18,6 +18,7 @@ import { STORES } from '../../data/storeMeals';
 import { ShareChoices } from '../../components/ShareChoices';
 import { sharingSummary } from '../../domain/sharing';
 import { DEFAULT_TAKEOUT } from '../../domain/cost';
+import { PlanReminderSettings } from '../../components/PlanReminderSettings';
 
 type ListKey = 'likes' | 'dislikes' | 'allergies' | 'staples' | 'favoriteRestaurants' | 'favoriteSites';
 
@@ -348,6 +349,7 @@ export default function ProfileScreen() {
               </Card>
             ),
           },
+          { key: 'plan-reminder', weight: 4, node: <PlanReminderSettings /> },
         ]}
       />
       <Text style={{ color: C.muted, textAlign: 'center' }}>

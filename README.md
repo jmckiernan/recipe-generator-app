@@ -29,6 +29,9 @@ and Claude for fresh recipe ideas.
   and groups like dairy, gluten, and nuts are expanded to the foods that contain them.
 - **Staples** (salt, oil, ...) are assumed on hand and don't count toward ingredient limits.
 - **Nightly reminder** at a time you choose, listing food within your X-day window.
+- **Weekly plan reminder** (off by default; Taste & settings): "Plan next week: 5 dinners ready
+  from what you have; 4 things to buy" on the day and time you choose. A notification on phones
+  (tap it to open the week plan), a dismissible card on Tonight on the web.
 - **AI ideas (optional):** "Get fresh ideas" sends your food list and taste profile to Claude
   through the server in `server/`. It suggests creative combinations and cheaper versions of
   your favorite restaurants' dishes, then checks the results against your allergies again.
@@ -337,7 +340,7 @@ src/data/recipes.ts  Built-in recipe library (works offline)
 src/data/storeMeals.ts  Store meals: Trader Joe's, Costco, Aldi, Target, Walmart, Sprouts
 src/db/              SQLite schema, migrations, and data access
 src/ai/client.ts     Calls the AI server
-src/notifications.ts Nightly "use it up" reminders
+src/notifications.ts Nightly "use it up" and weekly "plan next week" reminders
 src/sync/            Household sync: Supabase client, sign-in, sync engine, realtime
 supabase/            Database tables + security rules (migrations/) and their tests (tests/)
 server/              Tiny Node server that calls the Claude API (/recipes, /receipt, /find-recipes)

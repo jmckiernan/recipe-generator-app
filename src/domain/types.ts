@@ -188,6 +188,8 @@ export interface Profile {
   expiryWarnDays: number; // the user's "X"
   notifyHour: number;
   notifyMinute: number;
+  /** Weekly "plan next week" reminder. Kept on this device only. Missing = off (domain/planReminder). */
+  planReminder?: import('./planReminder').PlanReminderSettings;
 }
 
 export interface Rating {
