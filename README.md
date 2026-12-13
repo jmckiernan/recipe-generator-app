@@ -48,6 +48,9 @@ and Claude for fresh recipe ideas.
 - **Leftovers:** after "I made this," say how many servings are left. Tonight shows
   "Eat your leftovers first" with a 4-day expiry and an "Ate one" button. Leftovers never
   count as raw ingredients.
+- **Leftover remix:** Tonight's "Or turn it into…" offers 2-3 new dishes per leftover
+  (roast chicken → chicken fried rice, chili → chili mac), from recipes the leftover covers
+  an ingredient of, fewest extras first. Allergies are respected; "I made this" uses it up.
 - **Meal prep planner** ("Cooking for the week?" on Tonight):
   - Choose 2–5 dishes, how much you're willing to buy, and whether to make double batches.
   - It picks dishes with different proteins that use up expiring food, without counting the
