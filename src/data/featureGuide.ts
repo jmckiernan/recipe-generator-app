@@ -656,6 +656,24 @@ export const FEATURE_GUIDE: FeatureGroup[] = [
         check: ['On a phone, tap "Turn on reminders" and allow notifications. One arrives at the chosen time if something is expiring.'],
         needs: 'The phone app (notifications aren\'t on the web).',
       },
+      {
+        id: 'plan-reminder',
+        name: 'Weekly plan reminder',
+        where: 'Taste & settings → Weekly plan reminder  ·  Tonight (web card)',
+        href: '/profile',
+        how: [
+          'Off by default. Turn it on and pick a day and time (Sunday 5 pm is suggested).',
+          'Phones: a notification like "Plan next week: 5 dinners ready from what you have; 4 things to buy". Tapping it opens the week plan.',
+          'The next reminder carries this week\'s numbers; the few after it carry a general message. All are redone when the app opens or your food, plan or settings change.',
+          'Web: from that time on the chosen day, Tonight shows a dismissible "Plan next week" card with the same summary and a button to the week plan.',
+          'The numbers come from the week planner (src/domain/planReminder.ts): dinners you can make without buying anything, things to buy, and food that will go off first. They respect the allergies of whoever you cook for, and keep your current plan\'s nights off and locked dinners.',
+          'Each person sets their own reminder on their own device. It isn\'t shared with the household.',
+        ],
+        check: [
+          'Web: turn it on and pick today with a time that has passed. Tonight shows the "Plan next week" card; ✕ hides it until next week.',
+          'Phone: turn it on, allow notifications, and pick a time a few minutes ahead (or check the scheduled list in a dev build).',
+        ],
+      },
     ],
   },
   {

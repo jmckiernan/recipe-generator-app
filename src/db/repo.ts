@@ -572,13 +572,17 @@ export async function getWeekPlan(db: SQLiteDatabase): Promise<WeekPlanState | n
   return row ? (JSON.parse(row.value) as WeekPlanState) : null;
 }
 
+/** Called after the week plan is saved (the weekly plan reminder listens). */
+export const weekPlanListeners = new Set<() => void>();
+
 export async function saveWeekPlan(db: SQLiteDatabase, plan: WeekPlanState | null): Promise<void> {
   if (!plan) {
     await db.runAsync("DELETE FROM settings WHERE key = 'week_plan'");
-    return;
+  } else {
+    await db.runAsync(
+      "INSERT INTO settings (key, value) VALUES ('week_plan', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+      JSON.stringify(plan),
+    );
   }
-  await db.runAsync(
-    "INSERT INTO settings (key, value) VALUES ('week_plan', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
-    JSON.stringify(plan),
-  );
+  weekPlanListeners.forEach((f) => f());
 }

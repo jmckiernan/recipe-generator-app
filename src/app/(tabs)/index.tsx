@@ -20,6 +20,7 @@ import { addToShopping, applyChanges, freezeItem } from '../../db/repo';
 import { defaultStyle } from '../../domain/nutrition';
 import { CookingFor } from '../../components/CookingFor';
 import { MoneySavedCard } from '../../components/MoneySavedCard';
+import { PlanReminderCard } from '../../components/PlanReminderCard';
 import { RecipeTypePicker } from '../../components/RecipeTypePicker';
 import { amountAfterUse, describeAmount } from '../../domain/inventory';
 import { cookLaterList, missingLabel } from '../../domain/bookmarks';
@@ -477,6 +478,7 @@ export default function Tonight() {
   if (!wide) {
     return (
       <Page>
+        <PlanReminderCard />
         {leftoversCard}
         {expiringCard}
         {cookLaterCard}
@@ -511,6 +513,7 @@ export default function Tonight() {
         }
         side={
           <>
+            <PlanReminderCard />
             {leftoversCard}
             {expiringCard}
             {cookLaterCard}
