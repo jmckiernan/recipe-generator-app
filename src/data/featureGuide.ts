@@ -876,6 +876,24 @@ export const FEATURE_GUIDE: FeatureGroup[] = [
     blurb: 'Web, desktop, and staying up to date.',
     features: [
       {
+        id: 'first-run',
+        name: 'First-run setup',
+        where: 'Opens by itself on a fresh start; Taste & settings → Run setup again',
+        href: '/setup',
+        how: [
+          'Four steps, about a minute: staples you always have, allergies and dislikes (plus people you cook for), add food, then done.',
+          'Add food reuses quick add, voice add (🎤), Import a list, and Photo of food. Photo of food is the only step that uses AI (1 AI request), and only when you choose it.',
+          'Every step can be skipped, and "Skip setup" leaves at any point. Done goes to Tonight, showing what you can make.',
+          'Choices are saved in your usual profile and My Food, the same as entering them on those screens.',
+          'It opens by itself only once, and only when there is no food (ever), no saved profile, no other history (ratings, cooked meals, shopping list, recipes, people, sync), and you are not signed in. Existing users never see it automatically.',
+        ],
+        check: [
+          'Open the site in a private window: the setup opens on top of Tonight.',
+          'Pick a few staples, an allergy, tap "+ eggs" and "+ bread", then "Show me what I can make": Tonight shows "You can make".',
+          'Reload: the setup doesn\'t come back. Taste & settings → Run setup again opens it.',
+        ],
+      },
+      {
         id: 'web',
         name: 'Web app and desktop layout',
         where: 'Any browser; the hosted site on Netlify',

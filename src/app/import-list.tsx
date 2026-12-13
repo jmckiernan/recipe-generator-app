@@ -3,7 +3,7 @@
 
 import { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData } from '../state';
 import * as repo from '../db/repo';
@@ -35,6 +35,8 @@ interface Line extends NoteItem {
 let nextKey = 1;
 
 export default function ImportList() {
+  // Opened from the first-run setup: go back there after importing.
+  const fromSetup = useLocalSearchParams<{ from?: string }>().from === 'setup';
   const db = useSQLiteContext();
   const { items, refresh } = useAppData();
   const [text, setText] = useState('');
@@ -125,7 +127,8 @@ export default function ImportList() {
         });
       }
       await refresh();
-      router.replace('/fridge');
+      if (fromSetup && router.canGoBack()) router.back();
+      else router.replace('/fridge');
     } finally {
       setBusy(null);
     }

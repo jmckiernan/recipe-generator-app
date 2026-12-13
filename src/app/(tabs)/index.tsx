@@ -23,6 +23,7 @@ import { MoneySavedCard } from '../../components/MoneySavedCard';
 import { PlanReminderCard } from '../../components/PlanReminderCard';
 import { LeftoverRemixCard } from '../../components/LeftoverRemix';
 import { RecipeTypePicker } from '../../components/RecipeTypePicker';
+import { useFirstRunRedirect } from '../../components/useFirstRun';
 import { amountAfterUse, describeAmount } from '../../domain/inventory';
 import { cookLaterList, missingLabel } from '../../domain/bookmarks';
 import { Button, C, Card, Chip, ExpiryBadge, H2, Input, Muted, Row } from '../../components/ui';
@@ -51,6 +52,7 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 export default function Tonight() {
   const db = useSQLiteContext();
   const data = useAppData();
+  useFirstRunRedirect(); // a fresh start opens the setup once
   const wide = useWide();
   const cols = useMainColumns(360, 280);
   // planningProfile includes the allergies of whoever you're cooking for.

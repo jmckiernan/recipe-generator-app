@@ -311,6 +311,8 @@ function ReceiptScan() {
 // ---------- Photo of food (fridge shelf, pantry, grocery haul) ----------
 
 function FoodPhotoScan() {
+  // Opened from the first-run setup: go back there after adding.
+  const fromSetup = useLocalSearchParams<{ from?: string }>().from === 'setup';
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const [rows, setRows] = useState<ReviewRow[]>();
@@ -383,7 +385,7 @@ function FoodPhotoScan() {
           title="Food in your photo"
           hint="Untick anything that isn’t there or you don’t want, fix names and rough amounts, and choose fridge, freezer or pantry."
           rows={rows}
-          onAdded={() => router.replace('/fridge')}
+          onAdded={() => (fromSetup && router.canGoBack() ? router.back() : router.replace('/fridge'))}
           onCancel={() => setRows(undefined)}
         />
       )}
