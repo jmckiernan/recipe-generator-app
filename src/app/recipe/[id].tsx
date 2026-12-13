@@ -27,6 +27,7 @@ import { nameForAmount, scaleAmount, scaleStepText } from '../../domain/scale';
 import { isIdea, minutesLabel } from '../../domain/userRecipe';
 import { aiConfigured } from '../../ai/client';
 import { confirm } from '../../components/confirm';
+import { RecipeCost } from '../../components/RecipeCost';
 
 const STYLES: { key: Style; label: string }[] = [
   { key: 'lighter', label: 'Lighter' },
@@ -169,6 +170,7 @@ export default function RecipeScreen() {
           .filter(Boolean)
           .join(' · ')}
       </Muted>
+      <RecipeCost recipe={recipe} servings={servings} />
       {links.length > 0 && (
         <Row>
           {links.map((v) => (

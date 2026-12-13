@@ -11,6 +11,7 @@ import { cookLaterList, missingLabel, type CookLaterEntry } from '../domain/book
 import { STORE_MEALS } from '../data/storeMeals';
 import { recipeSourceLabel } from '../domain/social';
 import { isIdea, minutesLabel } from '../domain/userRecipe';
+import { costLabel } from '../domain/cost';
 import type { Recipe } from '../domain/types';
 import { Button, C, Card, H2, Muted, Row } from '../components/ui';
 import { ImportByLink, useRecipeImport } from '../components/ImportByLink';
@@ -25,7 +26,7 @@ function origin(r: Recipe): string {
 }
 
 function RecipeRow({ r, stars, bookmarked, liked }: { r: Recipe; stars?: number; bookmarked?: boolean; liked?: boolean }) {
-  const meta = [minutesLabel(r), origin(r)].filter(Boolean).join(' · ');
+  const meta = [minutesLabel(r), costLabel(r), origin(r)].filter(Boolean).join(' · ');
   return (
     <Link href={{ pathname: '/recipe/[id]', params: { id: r.id } }} asChild>
       <Pressable style={{ paddingVertical: 6 }}>

@@ -334,6 +334,23 @@ export const FEATURE_GUIDE: FeatureGroup[] = [
         ],
         check: ['Make a recipe with "I made this". The Today line appears.'],
       },
+      {
+        id: 'money-saved',
+        name: 'Money saved vs. takeout',
+        where: 'Tonight, near the bottom  ·  Food report  ·  Recipe page and My recipes (cost per serving)',
+        href: '/',
+        how: [
+          '"Saved ≈$38 this month vs. takeout" compares each meal you logged with "I made this" (one serving each) against a takeout meal, this month and all time. "How this is worked out" explains it.',
+          'Home cost comes from a built-in table of rough US grocery prices (src/domain/cost.ts), with a fallback by food group. No live prices, no paid calls. Every figure is labeled ≈ as an estimate.',
+          'Takeout defaults to ≈$15 a serving (60% of that for no-recipe meals like sandwiches). Copycat recipes use their own "about $N cheaper" figure. Change the takeout price on Taste & settings → Your goal.',
+          'Recipe pages show "≈$2.40 a serving · ≈$9.60 for 4"; My recipes shows the per-serving cost. The Food report adds dollars wasted on tossed food.',
+        ],
+        check: [
+          'Make a recipe with "I made this". The Money saved card appears on Tonight.',
+          'Change the takeout price on Taste & settings: the figure changes.',
+          'Mark an item Tossed: the Food report shows a "wasted" dollar figure.',
+        ],
+      },
     ],
   },
   {
