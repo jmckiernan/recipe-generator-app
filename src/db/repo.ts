@@ -299,9 +299,11 @@ export async function getProfile(db: SQLiteDatabase): Promise<Profile> {
 }
 
 export async function saveProfile(db: SQLiteDatabase, p: Profile): Promise<void> {
+  // Who you're cooking for is worked out fresh each time (planningProfile); never store it.
+  const { cookingForPrefs: _prefs, cookingForServings: _servings, ...stored } = p;
   await db.runAsync(
     "INSERT INTO settings (key, value) VALUES ('profile', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
-    JSON.stringify(p),
+    JSON.stringify(stored),
   );
 }
 

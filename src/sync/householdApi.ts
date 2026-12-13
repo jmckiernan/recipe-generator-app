@@ -2,8 +2,7 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { MissingTableError, type RemoteStore, type Table, type WireRow } from './engine';
-import type { Member } from '../domain/household';
-import { normalizeInviteCode } from '../domain/household';
+import { isPortionSize, normalizeInviteCode, type Member, type PortionSize } from '../domain/household';
 
 export interface Household {
   id: string;
@@ -68,18 +67,32 @@ export async function myHousehold(sb: SupabaseClient, userId: string): Promise<H
   return toHousehold(h as HouseholdRow);
 }
 
-export async function listMembers(sb: SupabaseClient, householdId: string): Promise<Member[]> {
-  const { data, error } = await sb
-    .from('household_members')
-    .select('user_id, display_name, allergies, joined_at')
-    .eq('household_id', householdId)
-    .order('joined_at');
-  fail(error);
-  return (data ?? []).map((r: { user_id: string; display_name: string; allergies: string[] | null }) => ({
+interface MemberRow {
+  user_id: string;
+  display_name: string;
+  allergies: string[] | null;
+  // Columns from 0009_household_people; missing on a household database that hasn't run it.
+  dislikes?: string[] | null;
+  portion?: string | null;
+  mild?: boolean | null;
+}
+
+export function toMember(r: MemberRow): Member {
+  return {
     userId: r.user_id,
     displayName: r.display_name,
     allergies: r.allergies ?? [],
-  }));
+    dislikes: r.dislikes ?? [],
+    portion: isPortionSize(r.portion) ? r.portion : 'adult',
+    mild: !!r.mild,
+  };
+}
+
+export async function listMembers(sb: SupabaseClient, householdId: string): Promise<Member[]> {
+  // select * so this works before and after 0009 adds dislikes, portion and mild.
+  const { data, error } = await sb.from('household_members').select('*').eq('household_id', householdId).order('joined_at');
+  fail(error);
+  return ((data ?? []) as MemberRow[]).map(toMember);
 }
 
 export async function createHousehold(sb: SupabaseClient, name: string, displayName: string): Promise<Household> {
@@ -102,6 +115,23 @@ export async function leaveHousehold(sb: SupabaseClient): Promise<void> {
 export async function updateMe(sb: SupabaseClient, displayName: string, allergies: string[]): Promise<void> {
   const { error } = await sb.rpc('update_my_member', { p_display_name: displayName, p_allergies: allergies });
   fail(error);
+}
+
+/** "function … does not exist" / "Could not find the function … in the schema cache". */
+const missingFunction = (m: string) => /function .* does not exist|could not find the function/i.test(m);
+
+/**
+ * Share your dislikes, portion and spice preference with the household.
+ * Returns false (and changes nothing) if the household database hasn't run 0009 yet.
+ */
+export async function updateMyPrefs(
+  sb: SupabaseClient,
+  prefs: { dislikes: string[]; portion: PortionSize; mild: boolean },
+): Promise<boolean> {
+  const { error } = await sb.rpc('update_my_member_prefs', { p_dislikes: prefs.dislikes, p_portion: prefs.portion, p_mild: prefs.mild });
+  if (error && missingFunction(error.message)) return false;
+  fail(error);
+  return true;
 }
 
 // ---------- Sync transport ----------

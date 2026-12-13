@@ -7,10 +7,11 @@ import { ActivityIndicator, Alert, Platform, Share, Text, View } from 'react-nat
 import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData } from '../state';
 import { getProfile, saveProfile } from '../db/repo';
-import { isValidInviteCode } from '../domain/household';
+import { isValidInviteCode, portionLabel } from '../domain/household';
 import { Button, C, Card, Chip, H2, Input, Muted, Row } from '../components/ui';
 import { Page } from '../components/layout';
 import { ShareChoices } from '../components/ShareChoices';
+import { HouseholdPeople } from '../components/HouseholdPeople';
 
 function useAction() {
   const [busy, setBusy] = useState(false);
@@ -39,6 +40,7 @@ export default function HouseholdScreen() {
         on everyone&apos;s phone within seconds.
       </Muted>
       {!hh.configured ? <NotConfigured /> : !hh.session ? <SignIn /> : !hh.household ? <CreateOrJoin /> : <InHousehold />}
+      <HouseholdPeople />
     </Page>
   );
 }
@@ -232,10 +234,18 @@ function InHousehold() {
               {m.displayName || 'Someone'}
               {m.userId === hh.myUserId ? ' (you)' : ''}
             </Text>
-            <Muted>{m.allergies.length ? `Allergies: ${m.allergies.join(', ')}` : 'No allergies listed'}</Muted>
+            <Muted>
+              {m.allergies.length ? `Allergies: ${m.allergies.join(', ')}` : 'No allergies listed'}
+              {m.dislikes?.length ? ` · Doesn't like: ${m.dislikes.join(', ')}` : ''}
+              {m.portion && m.portion !== 'adult' ? ` · ${portionLabel(m.portion)} portion` : ''}
+              {m.mild ? ' · prefers mild' : ''}
+            </Muted>
           </View>
         ))}
-        <Muted>Allergies come from each person&apos;s Taste tab. Choose who you&apos;re cooking for on Tonight.</Muted>
+        <Muted>
+          Allergies and dislikes come from each person&apos;s Taste tab. Kids without an account go under People you cook for. Choose who
+          you&apos;re cooking for on Tonight.
+        </Muted>
       </Card>
 
       <ShareChoices />

@@ -3,6 +3,7 @@
 
 import type { Profile, Rating, Recipe, RecipeMark } from './types';
 import { coreName, ingredientMatches } from './normalize';
+import type { TablePrefs } from './household';
 
 /**
  * "If you like X, you'll probably like Y." Used to suggest adjacent ingredients
@@ -37,6 +38,8 @@ export const ADJACENT: Record<string, { name: string; why: string }[]> = {
 export interface TasteModel {
   ingredient: Map<string, number>;
   tag: Map<string, number>;
+  /** Dislikes and spice preferences of whoever you're cooking for (ranking only). */
+  table?: TablePrefs;
 }
 
 /** Ratings: 3 stars is neutral, 5 = +2, 1 = -2. Explicit likes are worth +3. */
@@ -59,7 +62,7 @@ export function buildTaste(profile: Profile, ratings: Rating[]): TasteModel {
     for (const i of r.ingredients) bump(ingredient, coreName(i), delta * 0.5);
     for (const t of r.tags) bump(tag, t.toLowerCase(), delta);
   }
-  return { ingredient, tag };
+  return { ingredient, tag, table: profile.cookingForPrefs };
 }
 
 /** A like counts as much as a 4½-star rating. */
@@ -82,7 +85,73 @@ export function tasteScore(recipe: Recipe, taste: TasteModel): number {
   for (const ing of recipe.ingredients) s += taste.ingredient.get(coreName(ing.name)) ?? 0;
   for (const t of recipe.tags) s += taste.tag.get(t.toLowerCase()) ?? 0;
   if (recipe.cuisine) s += taste.tag.get(recipe.cuisine.toLowerCase()) ?? 0;
+  if (taste.table) s -= tablePenalty(recipe, taste.table);
   return s;
+}
+
+// ---------- Who's at the table: dislikes and "prefers mild" (ranking, never filtering) ----------
+
+/** One person disliking one food costs about as much as your own dislike. */
+export const DISLIKE_PENALTY = 4;
+/** A spicy recipe, per person who prefers mild. */
+export const SPICY_PENALTY = 4;
+
+const SPICY_TAGS = ['spicy', 'hot', 'extra spicy', 'fiery'];
+const SPICY_WORDS = [
+  'chili', 'chile', 'chilli', 'jalapeno', 'jalapeño', 'habanero', 'serrano', 'cayenne', 'chipotle', 'sriracha',
+  'hot sauce', 'red pepper flake', 'chili flake', 'gochujang', 'gochugaru', 'harissa', 'sambal', 'scotch bonnet',
+  'thai chili', 'bird eye', 'ghost pepper', 'buffalo sauce', 'wasabi', 'chili oil', 'chili crisp', 'cajun seasoning',
+];
+/** Labels that name a hot ingredient but say it's mild. */
+const NOT_SPICY = ['chile relleno mild', 'mild chili'];
+
+/** True for recipes that are likely spicy: a spicy tag, or a hot ingredient like chili or jalapeño. */
+export function isSpicy(recipe: Recipe): boolean {
+  if (recipe.tags.some((t) => SPICY_TAGS.includes(t.toLowerCase()))) return true;
+  if (/\b(spicy|fiery|hot wings?|diablo|vindaloo|nashville hot)\b/i.test(recipe.title)) return true;
+  return recipe.ingredients.some((ing) => {
+    const n = [ing.name, ...(ing.contains ?? [])].join(' ').toLowerCase();
+    if (NOT_SPICY.some((w) => n.includes(w))) return false;
+    return SPICY_WORDS.some((w) => new RegExp(`\\b${w}`).test(n));
+  });
+}
+
+/** True if the recipe has this food (ingredient, what a product contains, or a tag). */
+export function recipeHasFood(recipe: Recipe, food: string): boolean {
+  const f = food.toLowerCase().trim();
+  if (!f) return false;
+  if (recipe.tags.some((t) => t.toLowerCase() === f)) return true;
+  return recipe.ingredients.some((ing) =>
+    [ing.name, ...(ing.contains ?? [])].some((n) => ingredientMatches(n, f) || ingredientMatches(f, n) || coreName(n) === coreName(f)),
+  );
+}
+
+/** How much less a recipe should rank for the people at the table. 0 = nobody minds. */
+export function tablePenalty(recipe: Recipe, prefs: TablePrefs | undefined): number {
+  if (!prefs) return 0;
+  const disliked = prefs.dislikes.filter((d) => recipeHasFood(recipe, d.food)).length;
+  const spicy = prefs.mild.length > 0 && isSpicy(recipe) ? prefs.mild.length : 0;
+  return disliked * DISLIKE_PENALTY + spicy * SPICY_PENALTY;
+}
+
+/** "Sam doesn't like mushrooms", "Spicy: Mia prefers mild". Empty when nobody minds. */
+export function tableNotes(recipe: Recipe, prefs: TablePrefs | undefined): string[] {
+  if (!prefs) return [];
+  const byPerson = new Map<string, string[]>();
+  for (const d of prefs.dislikes) {
+    if (!recipeHasFood(recipe, d.food)) continue;
+    byPerson.set(d.who, [...(byPerson.get(d.who) ?? []), d.food]);
+  }
+  const notes = [...byPerson].map(([who, foods]) => `${who} doesn't like ${listFoods(foods)}`);
+  if (prefs.mild.length && isSpicy(recipe)) {
+    const names = prefs.mild.map((n) => (n === 'you' ? 'You' : n));
+    notes.push(`Spicy: ${listFoods(names)} ${names.length === 1 && names[0] !== 'You' ? 'prefers' : 'prefer'} mild`);
+  }
+  return notes;
+}
+
+function listFoods(xs: string[]): string {
+  return xs.length <= 1 ? (xs[0] ?? '') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`;
 }
 
 /** Ingredients the user likes, mapped to adjacent ones they haven't tried. */

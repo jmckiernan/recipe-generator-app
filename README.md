@@ -106,6 +106,12 @@ Likes, ratings, nutrition, and the week plan stay personal.
   people edit the same item, the change that reaches the server last wins.
 - **Cooking for** (on Tonight): **Everyone** avoids every member's allergies, **Just me**
   avoids only yours, or pick specific people. The "Avoiding: …" line shows what's in effect.
+- **People you cook for** (Household): add kids and others without an account, with
+  allergies, dislikes, portion size (adult 1, teen 1.25, child 0.6, small child 0.4) and
+  "prefers mild". They appear in Cooking for. Allergies are always avoided; dislikes and spice
+  only rank recipes lower, with a note ("Sam doesn't like mushrooms"). Portions set a recipe's
+  default batch size and the leftovers estimate. Sharing them (and members' dislikes) needs
+  `supabase/migrations/0009_household_people.sql`; until then they stay on each device.
 - Each household's data is private, enforced by Supabase row-level security
   (`supabase/migrations/0001_household.sql`).
 

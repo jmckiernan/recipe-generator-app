@@ -183,6 +183,14 @@ export interface Profile {
   displayName?: string;
   /** Whose allergies suggestions avoid: everyone in the household (default), just me, or chosen members' user ids. */
   cookingFor?: 'everyone' | 'me' | string[];
+  /** Your portion size, for working out servings when cooking for others. Missing = adult. */
+  portion?: import('./household').PortionSize;
+  /** You prefer mild food: spicy recipes rank lower. */
+  mild?: boolean;
+  /** Only on planningProfile, never saved: dislikes and spice preferences of whoever you're cooking for. */
+  cookingForPrefs?: import('./household').TablePrefs;
+  /** Only on planningProfile, never saved: adult-sized servings needed for whoever you're cooking for (you included). */
+  cookingForServings?: number;
   /** What you share with your household. Missing keys use the defaults in domain/sharing. */
   share?: Partial<import('./sharing').ShareSettings>;
   expiryWarnDays: number; // the user's "X"

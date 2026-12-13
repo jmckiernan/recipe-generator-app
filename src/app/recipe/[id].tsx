@@ -23,6 +23,8 @@ import * as repo from '../../db/repo';
 import { Button, C, Card, Chip, H1, H2, Muted, Row } from '../../components/ui';
 import { Columns, Page, Segmented, useWide } from '../../components/layout';
 import { BatchStepper } from '../../components/BatchStepper';
+import { CookingForNote } from '../../components/CookingForNote';
+import { batchesFor } from '../../domain/household';
 import { nameForAmount, scaleAmount, scaleStepText } from '../../domain/scale';
 import { isIdea, minutesLabel } from '../../domain/userRecipe';
 import { aiConfigured } from '../../ai/client';
@@ -51,7 +53,7 @@ export default function RecipeScreen() {
   const [step, setStep] = useState<'idle' | 'confirm' | 'leftovers' | 'done'>('idle');
   const [note, setNote] = useState<string>();
   // 2x, 3x... batches multiply every amount (meal prep links arrive with one set).
-  const [batches, setBatches] = useState(() => Math.min(12, Math.max(1, Number(batch) || 1)));
+  const [batches, setBatches] = useState(() => Math.min(12, Math.max(1, Number(batch) || batchesFor(base?.servings, data.planningProfile.cookingForServings))));
 
   const variants = useMemo(() => {
     if (!base) return null;
@@ -171,6 +173,7 @@ export default function RecipeScreen() {
           .join(' · ')}
       </Muted>
       <RecipeCost recipe={recipe} servings={servings} />
+      <CookingForNote recipe={recipe} servings={servings} />
       {links.length > 0 && (
         <Row>
           {links.map((v) => (
