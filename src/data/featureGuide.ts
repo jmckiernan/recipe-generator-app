@@ -552,6 +552,24 @@ export const FEATURE_GUIDE: FeatureGroup[] = [
         needs: 'Migration 0007_recipe_bank.sql, and published recipes.',
       },
       {
+        id: 'share-recipe',
+        name: 'Share a recipe (public recipe pages)',
+        where: 'Any recipe → ↗ Share',
+        how: [
+          'Recipe bank dishes share a link to their public page, /r/<id>: title, time, servings, ingredients, steps, and a "Get FridgeChef · Open this recipe" button. It opens fast without loading the app, and search engines can read it (sitemap.xml lists every published recipe).',
+          'Phones open the share menu. On the web, the browser\'s share menu where there is one, otherwise the link is copied.',
+          'Your own recipes and AI ideas live only on this device, so they\'re shared as text (ingredients with amounts, steps, the original link) with a link to FridgeChef. Personal notes stay private. Nothing is uploaded.',
+          'Pages are made by netlify/functions/share.mts from published recipe_bank rows, read with the public anon key. Cached for a day by Netlify; a new deploy refreshes them.',
+        ],
+        check: [
+          'Open a bank recipe and tap ↗ Share. On a laptop browser the link is copied (or the share menu opens). Paste it in a new tab: the recipe page loads, and its button opens the recipe in the app.',
+          'Open /r/not-a-recipe: a "Recipe not found" page (404).',
+          'Open /sitemap.xml and /robots.txt.',
+          'Share one of your own recipes: the share menu (or clipboard) gets the recipe as text.',
+        ],
+        needs: 'Public pages need SUPABASE_URL and SUPABASE_ANON_KEY on Netlify (Functions scope), and published recipes. Phones link to EXPO_PUBLIC_SITE_URL (default https://fridgechef-0791.netlify.app).',
+      },
+      {
         id: 'copycats',
         name: 'Restaurant copycats',
         where: 'Taste & settings → Favorite restaurants',

@@ -371,6 +371,19 @@ household's phones.
   grid beside a side column; My food shows Fridge, Freezer, and Pantry side by side; the
   week plan is a grid of days. Phones keep the mobile layout. The building blocks are in
   `src/components/layout.tsx` and `src/components/Sidebar.tsx`.
+- **Share a recipe** (↗ Share on any recipe page). A recipe bank dish shares a link to its
+  public page, `/r/<id>` (for example `/r/spaghetti-bolognese`): plain server-rendered HTML
+  with the title, time, servings, ingredients and steps, link previews (Open Graph / Twitter
+  tags), schema.org `Recipe` data for search results, and a "Get FridgeChef · Open this
+  recipe" button into the app. It loads without the app or its in-browser database.
+  `/sitemap.xml` lists every published recipe page and `/robots.txt` points to it. All three
+  come from `netlify/functions/share.mts` (logic and tests in `server/share.ts`), which reads
+  published `recipe_bank` rows with `SUPABASE_URL` and `SUPABASE_ANON_KEY`; pages are cached
+  for a day on Netlify's CDN and refreshed by each deploy. Your own recipes and AI ideas
+  only exist on your device, so they're shared as text (ingredients, steps, the original
+  link, and a link to FridgeChef), never uploaded. Phones open the share menu; the web uses
+  the browser's share menu or copies the link. Links shared from phones point to
+  `EXPO_PUBLIC_SITE_URL` (default `https://fridgechef-0791.netlify.app`).
 - Reminders don't pop up on the web yet. Tonight's "Use these up soon" card shows the same
   warnings when you open the app.
 
@@ -396,6 +409,7 @@ Environment variables**:
 | `INSTACART_API_KEY` | Instacart Developer Platform key (`keys.…`) | **Secret**, Functions scope only. Optional: Instacart list pages (see "Send the list to a delivery service") |
 | `INSTACART_API_URL` | `https://connect.dev.instacart.tools` | Only with a Development key; unset for production |
 | `EXPO_PUBLIC_WALMART_AFFILIATE_ID`, `…_AD_ID`, `…_CAMPAIGN_ID` | Impact publisher, ad and campaign ids | Optional, public. Walmart affiliate links |
+| `EXPO_PUBLIC_SITE_URL` | optional, e.g. `https://fridgechef-0791.netlify.app` | Public; where links shared from phones point. The web uses its own address |
 
 To test the production build locally: `npx expo export --platform web`, then serve `dist/`.
 

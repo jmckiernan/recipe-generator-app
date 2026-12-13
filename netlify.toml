@@ -26,6 +26,9 @@
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
 
+# Public recipe pages (/r/<id>), /sitemap.xml and /robots.txt are served by
+# netlify/functions/share.mts. Functions with a `path` in their config run before
+# the redirects below, so these paths never fall through to the app.
 # Single-page app: every path loads the app, which then routes itself.
 [[redirects]]
   from = "/*"
