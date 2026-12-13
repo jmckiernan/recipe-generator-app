@@ -1,0 +1,733 @@
+// The feature guide on the Admin screen (src/app/admin.tsx): every feature in the
+// app, where to find it, how it works, and how to check it yourself.
+// Keep it in step with the app: __tests__/featureGuide.test.ts fails when a
+// screen isn't in the guide or a link points to a screen that doesn't exist.
+
+import type { Href } from 'expo-router';
+
+export interface Feature {
+  id: string;
+  name: string;
+  /** Where to find it, in the words the app uses. */
+  where: string;
+  /** Opens the screen it's on. */
+  href?: Href;
+  /** How it works. */
+  how: string[];
+  /** Steps to check it works. */
+  check: string[];
+  /** Setup it depends on, when it doesn't work out of the box. */
+  needs?: string;
+}
+
+export interface FeatureGroup {
+  id: string;
+  title: string;
+  blurb: string;
+  features: Feature[];
+}
+
+const SIGN_IN = 'Signing in (Household). Supabase settings in .env.local / Netlify.';
+const AI = 'The AI server: EXPO_PUBLIC_AI_URL on phones, or the Netlify functions with ANTHROPIC_API_KEY on the web. Only signed-in people can use it on the web.';
+
+export const FEATURE_GUIDE: FeatureGroup[] = [
+  {
+    id: 'admin',
+    title: 'Admin',
+    blurb: 'What this screen does and who can see it.',
+    features: [
+      {
+        id: 'ai-offer',
+        name: 'When to offer AI ideas',
+        where: 'Admin → When to offer AI ideas',
+        href: '/admin',
+        how: [
+          'Tonight suggests recipes from the recipe bank, built-in recipes, and saved recipes first.',
+          'A good match uses at least two of your foods, or something about to expire. When fewer suggestions than this number are good matches, Tonight shows a "✨ Get fresh ideas" card.',
+          'Higher numbers mean more AI calls. 0 never offers. The default is 3; the allowed range is 0 to 20.',
+          'Saved in Supabase (app_settings). Every phone keeps a copy and checks for changes when the app starts or comes back to the front, at most every 30 minutes.',
+        ],
+        check: [
+          'Set it to 20 and save. On Tonight (with some food in My Food), the "Get fresh ideas" card shows up.',
+          'Set it to 0 and save. The card goes away.',
+          'Put it back to 3.',
+        ],
+        needs: 'Migration 0005_app_settings.sql, and an admin account.',
+      },
+      {
+        id: 'who-is-admin',
+        name: 'Who sees the Admin screen',
+        where: 'Taste & settings → Admin (only shown to admins)',
+        href: '/profile',
+        how: [
+          'An account is an admin when it is listed in the app_admins table in Supabase. The app asks the database (is_admin()) after you sign in.',
+          'Everyone else doesn\'t see the Admin card, and the database refuses their changes even if they open /admin directly.',
+          'There is no button to add admins. Add one in the Supabase SQL Editor (see the README, "Admin").',
+        ],
+        check: [
+          'Sign in with your admin email. The Admin card shows on Taste & settings, and in the sidebar on a wide screen.',
+          'Sign in with another account: no Admin card, and /admin says "Not available".',
+        ],
+        needs: 'Migration 0005_app_settings.sql, and your account added to app_admins.',
+      },
+    ],
+  },
+  {
+    id: 'food',
+    title: 'My Food',
+    blurb: 'What\'s in the kitchen, and when it goes bad.',
+    features: [
+      {
+        id: 'quick-add',
+        name: 'Quick add',
+        where: 'My Food → Add food',
+        href: '/fridge',
+        how: [
+          'Type a list like "2 onions, milk, half a bag of spinach, a dozen eggs" and each food is added with its amount.',
+          'Details are read too: "unopened", "best by 1/4", "use soon", sizes and brands.',
+          'Where: Auto puts each food where it usually lives (milk in the fridge, rice in the pantry), or pick Fridge, Freezer, or Pantry.',
+        ],
+        check: [
+          'Add "2 onions, milk, cream cheese best by Jan 4".',
+          'You get three items: 2 onions, milk in the fridge, and cream cheese with the printed date (no ~).',
+        ],
+      },
+      {
+        id: 'expiry',
+        name: 'Estimated expiry dates',
+        where: 'My Food, on every item',
+        href: '/fridge',
+        how: [
+          'Without a printed date, the date is estimated from the type of food and where it\'s kept. Estimates show a ~ ("~3 days").',
+          'Opening something shortens its date. Moving it to the freezer lengthens it.',
+          'Items inside your warning window (Taste → Expiring-soon reminder) are pinned under "⏰ Expiring soon".',
+        ],
+        check: [
+          'Add "chicken breast" to the fridge: it shows about 2 days, with ~.',
+          'Tap it and choose "Move to freezer": the date jumps to months.',
+        ],
+      },
+      {
+        id: 'item-actions',
+        name: 'Item actions',
+        where: 'My Food → tap an item',
+        href: '/fridge',
+        how: [
+          'Used half leaves half (½ onion). Used it and Tossed remove the item and record it in your food history.',
+          'Opened it / Still sealed, Use soon, Move to fridge/freezer/pantry, Set date (the printed date), Edit (name, amount, category, brand, size, notes), and Delete.',
+          'Delete doesn\'t record anything in your food history; Used it and Tossed do.',
+        ],
+        check: [
+          'Tap an onion, choose "Used half": it now says ½.',
+          'Choose "Tossed": it goes away, and shows under Tossed on the Food report.',
+        ],
+      },
+      {
+        id: 'views',
+        name: 'Views, search, and Select',
+        where: 'My Food, above the list',
+        href: '/fridge',
+        how: [
+          'By category groups food by section (produce, dairy, meat...). Fridge / freezer / pantry groups it by place.',
+          'Search filters the list as you type.',
+          'Select lets you pick several items, then mark them Used, Tossed, Use soon, Opened, or Delete in one go, or tap "🍳 Cook with these".',
+        ],
+        check: [
+          'Switch between the two views.',
+          'Tap Select, pick two items, tap "Use soon": both move under Expiring soon.',
+        ],
+      },
+      {
+        id: 'cook-with',
+        name: 'Cook with these',
+        where: 'My Food → Select → pick foods → 🍳 Cook with these',
+        href: '/cook-with',
+        how: [
+          'Shows recipes that use the foods you picked, for a meal (breakfast, lunch, dinner...) and a number of people.',
+          'With AI set up, "Get recipe ideas" asks for new ones, with an optional note ("kid-friendly, one pan"). Without AI it uses your saved and built-in recipes only.',
+          'Allergies are always filtered out.',
+        ],
+        check: [
+          'Select eggs and spinach, tap "Cook with these", pick Breakfast.',
+          'You see recipes that use both. Tap "Get recipe ideas" for AI ones.',
+        ],
+        needs: 'AI ideas need ' + AI,
+      },
+      {
+        id: 'import-list',
+        name: 'Import a list',
+        where: 'My Food → Import a list (sidebar: Import a list)',
+        href: '/import-list',
+        how: [
+          'Paste kitchen notes from Google Keep, Docs, or Notes. Headings like "Fridge", "Freezer", "Pantry" set where things go.',
+          'Each line is read for amount, brand, opened or not, and the date and its kind (best by, use by, packed on).',
+          'Lines it isn\'t sure about are flagged. "Fix N issues" walks through them one at a time, or "Let AI try" reads them with AI.',
+          'Untick anything you don\'t want, then "Import N items".',
+        ],
+        check: [
+          'Paste "Fridge" on one line and "Two cream cheese, unopened, best by January 4th 2027" on the next.',
+          'Tap "Read my list": it finds cream cheese, 2, unopened, best by Jan 4 2027, in the fridge.',
+        ],
+        needs: '"Let AI try" needs ' + AI,
+      },
+      {
+        id: 'scan-barcode',
+        name: 'Scan a barcode',
+        where: 'My Food → Scan barcode or receipt → Barcode',
+        href: '/scan',
+        how: [
+          'Point the camera at a package, or type the number. The product is looked up in Open Food Facts (free, no key).',
+          'You get the product name, a better expiry estimate from its category, and nutrition per 100 g. Pick a short name to save it as, so it matches recipes.',
+          'Below, "Easy dinners with this" lists store meals that use the product, the store\'s own meals first for store brands (Kirkland, Great Value...).',
+          'Not in the database: type what it is and add it anyway.',
+        ],
+        check: [
+          'Type 0041190468836 and tap "Look up". A product comes back with a name and "Add to My Food".',
+        ],
+        needs: 'The camera works in the phone app; on the web, typing the number always works.',
+      },
+      {
+        id: 'scan-receipt',
+        name: 'Scan a receipt',
+        where: 'My Food → Scan barcode or receipt → Receipt',
+        href: '/scan',
+        how: [
+          'Take a photo of a receipt (or pick one). AI reads it, expands abbreviations ("BNLS CHKN BRST" → chicken breast), and skips things that aren\'t food.',
+          'Untick anything you aren\'t keeping, then add the rest in one tap.',
+          'Counts as one AI request toward the daily limit.',
+        ],
+        check: [
+          'Photograph a grocery receipt. The foods on it come back as a list you can tick.',
+        ],
+        needs: AI,
+      },
+      {
+        id: 'leftovers',
+        name: 'Leftovers',
+        where: 'Recipe → I made this → Any leftovers?  ·  Tonight → Eat your leftovers first',
+        href: '/',
+        how: [
+          'After "I made this", say how many servings are left. They\'re saved with a 4-day expiry.',
+          'Tonight shows them first, with an "Ate one" button. Leftovers never count as ingredients for other recipes.',
+        ],
+        check: [
+          'Make a recipe, choose "2 servings" for leftovers.',
+          'Tonight shows "Eat your leftovers first". "Ate one" leaves 1.',
+        ],
+      },
+      {
+        id: 'share-kitchen',
+        name: 'Share what\'s in my kitchen',
+        where: 'My Food → Share what\'s in my kitchen',
+        href: '/fridge',
+        how: ['Opens the phone\'s share menu (text, email...) with a list of your food.'],
+        check: ['Tap it: the share menu opens with your food listed.'],
+      },
+    ],
+  },
+  {
+    id: 'tonight',
+    title: 'Tonight',
+    blurb: 'The main screen: what you can cook now.',
+    features: [
+      {
+        id: 'suggestions',
+        name: 'You can make',
+        where: 'Tonight',
+        href: '/',
+        how: [
+          'Ranks recipes you can make from what you have. Food about to expire comes first, then your likes, ratings, and favorite restaurants. Dislikes rank low; allergies are never shown.',
+          'Recipes come from the built-in library, the shared recipe bank, recipes you saved or added, and AI ideas.',
+          'Each card says why ("uses your spinach before it goes bad") and tags it: 🔖 Want to cook, No recipe needed, New idea, Your recipe, Chipotle-style, Trader Joe\'s meal, YouTube.',
+          'Staples (Taste → Always on hand) are assumed and don\'t count as ingredients.',
+        ],
+        check: [
+          'Add spinach that expires tomorrow. A spinach recipe moves to the top, with "uses your spinach" in its reasons.',
+        ],
+      },
+      {
+        id: 'filters',
+        name: 'Filters',
+        where: 'Tonight, above the suggestions',
+        href: '/',
+        how: [
+          'Time: 15, 30, 45 minutes, or Any. Ingredients: 2, 3, or Any.',
+          'Shopping: Only what I have, or Buy up to 1, 2, or 3. With buying on, suggestions are grouped by how many things you\'d buy, most first, so you see what the extra item unlocks.',
+          'Kinds of recipe: breakfast, lunch, dinner, high protein, vegetarian, light & healthy, comfort food, soup, salad, pasta, bowl, sandwich/taco, seafood.',
+          'With a time limit, a recipe-bank dish is swapped for its 20-minute version if it has one. With High protein, for its high-protein version.',
+        ],
+        check: [
+          'Pick 15 min: every card says 15 min or less.',
+          'Pick "Buy up to 2": groups "Buy 2 things", "Buy 1 thing", "Ready now" appear.',
+        ],
+      },
+      {
+        id: 'ai-ideas',
+        name: 'AI ideas',
+        where: 'Tonight → ✨ Get fresh ideas, and Ask for something specific',
+        href: '/',
+        how: [
+          'When few suggestions are good matches (the number set on this Admin screen), Tonight offers "✨ Get fresh ideas".',
+          '"Ask for something specific" is always there: Lighter / Classic / Hearty, plus a request ("a cheap Chipotle bowl").',
+          'When a "Buy N things" group has fewer than 3 recipes, "✨ Find ideas that need N more" asks for recipes that need exactly that many things.',
+          'Sends your food, taste, and allergies (for whoever you\'re cooking for). Results are checked against allergies again. Ideas are saved to the recipe bank as drafts when SUPABASE_SECRET_KEY is set on the server.',
+        ],
+        check: [
+          'Type "something creative" under Ask for something specific and tap "Get fresh ideas". New cards tagged "New idea" appear.',
+        ],
+        needs: AI,
+      },
+      {
+        id: 'use-soon',
+        name: 'Use these up soon, and Freeze it',
+        where: 'Tonight → Use these up soon',
+        href: '/',
+        how: [
+          'Lists food inside your warning window (Taste → Expiring-soon reminder).',
+          '"Freeze it" shows for fridge food that freezes well and is about to turn (meat, fish...), not leafy greens, eggs, or sauces. It moves the item to the freezer with a new date.',
+        ],
+        check: [
+          'Add "ground beef" to the fridge. It shows here with "Freeze it". Tap it: it moves to the freezer.',
+        ],
+      },
+      {
+        id: 'worth-picking-up',
+        name: 'Worth picking up',
+        where: 'Tonight → Worth picking up (only with Shopping: Only what I have)',
+        href: '/',
+        how: [
+          'The one ingredient that would unlock the most recipes, up to three, with the recipes it unlocks. "+ List" adds it to the shopping list.',
+        ],
+        check: ['Tap "+ List" on one: it shows on the shopping list with "unlocks N recipes".'],
+      },
+      {
+        id: 'you-might-like',
+        name: 'You might like',
+        where: 'Tonight → You might like',
+        href: '/',
+        how: [
+          'Foods close to ones you like ("shallots, since you like onions"), with the reason.',
+          'After AI ideas, the AI\'s own "try next" picks show here too.',
+        ],
+        check: ['Add "onion" to your likes on Taste. A related food shows here.'],
+      },
+      {
+        id: 'cooking-for',
+        name: 'Cooking for',
+        where: 'Tonight → Cooking for (in a household)',
+        href: '/',
+        how: [
+          'Everyone avoids every member\'s allergies. Just me avoids only yours. Or pick specific people.',
+          'The "Avoiding: …" line shows which allergies are in effect. It applies to suggestions, AI ideas, Want to cook, and the shopping list.',
+        ],
+        check: ['With a member who lists peanuts, pick Everyone: "Avoiding" includes peanuts.'],
+        needs: 'A household with more than one member.',
+      },
+      {
+        id: 'tonight-extras',
+        name: 'Today\'s nutrition, and food stats',
+        where: 'Tonight, at the bottom',
+        href: '/',
+        how: [
+          '"Today: ≈1,450 kcal · 98 g protein of 130 g" adds up the meals you logged with "I made this" today.',
+          '"You\'ve used N of M items before they went bad" links to the Food report.',
+        ],
+        check: ['Make a recipe with "I made this". The Today line appears.'],
+      },
+    ],
+  },
+  {
+    id: 'recipes',
+    title: 'Recipes',
+    blurb: 'The recipe page, your saved recipes, and where recipes come from.',
+    features: [
+      {
+        id: 'recipe-page',
+        name: 'Recipe page',
+        where: 'Tap any recipe',
+        how: [
+          'Lighter / Classic / Hearty versions with calories per serving. Lighter swaps ingredients (beef → turkey, cream → Greek yogurt) and adds vegetables; Hearty doubles the protein. It never adds an allergen or sends you shopping for a swap. Your goal (Taste) picks the default.',
+          'Per serving: calories, protein, carbs, fat. Recipe-bank dishes have real nutrition; the rest are rough estimates.',
+          'Batch size scales the amounts. Ingredients show what you have and what you need; "Add N missing to shopping list".',
+          'Links back to the website or video it came from.',
+        ],
+        check: [
+          'Open a recipe and switch to Lighter: the ingredients and calories change.',
+          'Tap "Add N missing to shopping list": they show on the list.',
+        ],
+      },
+      {
+        id: 'i-made-this',
+        name: 'I made this, and ratings',
+        where: 'Recipe page → I made this',
+        how: [
+          'Shows what it will take out of My Food (and how much) before you confirm. Then asks about leftovers.',
+          'Rate it 1–5 stars. Ratings shape what gets suggested; 4–5 stars put it under Favorites.',
+          'The meal counts toward today\'s nutrition on Tonight.',
+        ],
+        check: [
+          'Tap "I made this" → Confirm. The ingredients leave My Food.',
+          'Give it 5 stars: it shows under Favorites in My recipes.',
+        ],
+      },
+      {
+        id: 'my-recipes',
+        name: 'My recipes',
+        where: 'Taste & settings → My recipes (sidebar: My recipes)',
+        href: '/recipes',
+        how: [
+          '🔖 Want to cook: your bookmarks. Each says what it still needs ("Ready now", "Need 2: bread, cheese"); ones you can make come first. Anything with an allergen for whoever you\'re cooking for is flagged and sorted last. ✕ removes it.',
+          '♥ Liked feeds your taste profile. Favorites are 4–5 stars. Saved holds recipes you added, imported, or saved from AI. Also rated holds the rest.',
+          'Bookmarks don\'t change suggestions; likes and ratings do. Tonight shows up to three bookmarks you can make now or with one more thing.',
+        ],
+        check: [
+          'Tap Bookmark on a recipe. It shows under Want to cook, with what it needs.',
+        ],
+      },
+      {
+        id: 'add-recipe',
+        name: 'Add a recipe or idea',
+        where: 'My recipes → + Add a recipe or idea',
+        href: '/new-recipe',
+        how: [
+          'Only a name is needed ("avocado toast with pickled onions"). Ingredients, steps, minutes, and servings are optional.',
+          '"Write the full recipe with AI" fills in the rest from the name and what you know.',
+          'Save to Want to cook and/or Liked. Your own recipes can be edited or deleted from their page.',
+        ],
+        check: [
+          'Add "avocado toast" with no steps. It saves; its page offers "Write the full recipe with AI".',
+        ],
+        needs: 'Writing it with AI needs ' + AI,
+      },
+      {
+        id: 'recipe-bank',
+        name: 'Recipe bank',
+        where: 'Behind the scenes (Supabase recipe_bank)',
+        how: [
+          'Ready-made recipes stored in Supabase. Every phone downloads them, so they\'re instant, free, and work offline. Checked at start and when the app comes back, at most every 6 hours, signed in or not.',
+          'Only published recipes reach phones. Retired ones are removed. Quick and high-protein versions are linked to their main dish and swapped in by the filters.',
+          'Filled with scripts/recipe-bank (see its README) and by AI ideas saved as drafts.',
+        ],
+        check: [
+          'In Supabase, count rows: select status, count(*) from recipe_bank group by status.',
+          'On Tonight, pick 15 min and High protein: bank dishes appear in their quick or high-protein versions.',
+        ],
+        needs: 'Migration 0007_recipe_bank.sql, and published recipes.',
+      },
+      {
+        id: 'copycats',
+        name: 'Restaurant copycats',
+        where: 'Taste & settings → Favorite restaurants',
+        href: '/profile',
+        how: [
+          'Built-in cheaper homemade versions of dishes from Chipotle, Panera, Chick-fil-A, Taco Bell, Panda Express, and Starbucks.',
+          'Restaurants in your favorites rank higher and show the savings per serving. For other restaurants, the AI can make home versions of their menu.',
+        ],
+        check: ['Add Chipotle to favorites. A Chipotle-style recipe shows on Tonight (if you have its foods) with savings.'],
+      },
+    ],
+  },
+  {
+    id: 'planning',
+    title: 'Planning',
+    blurb: 'A week of dinners, or a batch-cooking session.',
+    features: [
+      {
+        id: 'week-plan',
+        name: 'Week plan',
+        where: 'Plan tab (sidebar: Week plan)',
+        href: '/plan',
+        how: [
+          'A dinner for each of the next 7 nights from what you have, using what expires first.',
+          'Choose how much you\'re willing to buy per dinner, a weeknight time limit, and the kinds of dinners.',
+          'Swap a night, take a night off, or re-plan. "To buy this week" adds everything to the shopping list. "Won\'t get used in time" lists food the plan doesn\'t use before it expires.',
+          'Dinners stay put; what you need and what\'s expiring update as your food changes.',
+        ],
+        check: [
+          'Tap "Plan my week": 7 nights appear. Tap Swap on one: it changes.',
+        ],
+      },
+      {
+        id: 'meal-prep',
+        name: 'Meal prep',
+        where: 'Tonight → Meal prep (sidebar: Meal prep)',
+        href: '/meal-prep',
+        how: [
+          'Choose 2–5 dishes, how much you\'d buy per dish, and the batch size.',
+          'Picks dishes with different proteins that use up expiring food, without counting the same food twice.',
+          'Shows total servings, a game plan (longest dish first), and a combined shopping list.',
+        ],
+        check: ['Pick 3 dishes, "Up to 2". Three different dishes and a game plan appear.'],
+      },
+    ],
+  },
+  {
+    id: 'shopping',
+    title: 'Shopping',
+    blurb: 'The shopping list and store meals.',
+    features: [
+      {
+        id: 'shopping-list',
+        name: 'Shopping list',
+        where: 'List tab (sidebar: Shopping list)',
+        href: '/list',
+        how: [
+          'Add items by typing, or from recipes, Worth picking up, the week plan, meal prep, store meals, and the Food report.',
+          'Suggestions explain themselves: foods you regularly use and are out of, ingredients that unlock recipes, new foods you\'d likely enjoy. Allergens are never suggested.',
+          'Tick items off at the store, then "Home from the store: add to My Food" moves them into your food.',
+          'Items from store meals are grouped under their store, then "Anywhere". "Share list" sends it by text or email.',
+        ],
+        check: [
+          'Add "eggs, limes", tick both, tap "Home from the store". They show in My Food.',
+        ],
+      },
+      {
+        id: 'store-meals',
+        name: 'Store meals',
+        where: 'Tonight → Store meals (sidebar: Store meals)',
+        href: '/store-meals',
+        how: [
+          'Dinners from two or three products at Trader Joe\'s, Costco, Aldi, Target, Walmart, or Sprouts, plus a protein. 8–12 meals per store.',
+          'Each lists the products by their shelf names, the extras, and how many you have; closest to making first. Meals that break your allergies are hidden (it errs on hiding too much) and each reminds you to check the label.',
+          '"+ List" adds what\'s missing under that store. "I shop here" (or Taste → Stores you shop at) puts that store\'s meals on Tonight when you have part of one.',
+          'Product names come from general knowledge and haven\'t been checked in stores.',
+        ],
+        check: [
+          'Pick Trader Joe\'s, tap "+ List" on a meal: the items show on the list under Trader Joe\'s.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'finding',
+    title: 'Finding recipes',
+    blurb: 'Recipes from websites, YouTube, and Instagram.',
+    features: [
+      {
+        id: 'import-link',
+        name: 'Import a recipe by link',
+        where: 'Tonight → Find recipes on your sites (sidebar: Web recipes)',
+        href: '/import',
+        how: [
+          'Paste a recipe link. Most recipe sites publish structured recipe data; the app saves the ingredients (matched against your food), steps, time, and servings, and always links back.',
+          'YouTube and Instagram links work here too.',
+          'Goes through the server, because browsers can\'t read other sites\' pages.',
+        ],
+        check: ['Paste a recipe link from a big recipe site. It saves, and its page has "Full recipe on … ↗".'],
+        needs: 'The server (EXPO_PUBLIC_AI_URL on phones, Netlify on the web).',
+      },
+      {
+        id: 'search-sites',
+        name: 'Search my sites',
+        where: 'Web recipes → Find on your sites',
+        href: '/import',
+        how: [
+          'Add favorite recipe sites (here or on Taste). "Search my sites for me" uses AI web search limited to those sites, looking for recipes that use what\'s expiring. Every link is checked to be on one of your sites.',
+          'There are also plain search links for each site that work without AI.',
+        ],
+        check: ['Add seriouseats.com, tap "Search my sites for me". Results link only to seriouseats.com.'],
+        needs: AI + ' Claude\'s web search tool may need turning on in the Claude Console.',
+      },
+      {
+        id: 'videos',
+        name: 'Recipe videos (YouTube)',
+        where: 'Tonight → Recipe videos (sidebar: Recipe videos)',
+        href: '/videos',
+        how: [
+          'Add favorite creators (YouTube channels by name, @handle, or link). Recipe videos opens on their latest uploads.',
+          'Search all of YouTube or just your creators; your expiring food is offered as search words.',
+          '"Get recipe" finds the written recipe: from the description first, then a recipe page the creator links to, then AI reading the description (marked "AI copied this"; it never invents amounts).',
+        ],
+        check: [
+          'Search "chicken thighs". Videos appear; "Get recipe" on one saves it with "▶ Watch on YouTube".',
+        ],
+        needs: 'YOUTUBE_API_KEY on the server. Without it, a "Search YouTube ↗" link still works.',
+      },
+      {
+        id: 'instagram',
+        name: 'Instagram recipes',
+        where: 'Recipe videos → Instagram, or paste a post link into any import box',
+        href: '/videos',
+        how: [
+          'Instagram has no public search, so the app links to your Instagram creators and a few hashtag pages.',
+          'Paste a post link (Share → Copy link). The server tries the post\'s public preview; Instagram often hides it, so the app then asks you to paste the caption, which always works.',
+        ],
+        check: ['Paste an Instagram post link. Either the recipe imports, or you\'re asked for the caption.'],
+      },
+      {
+        id: 'limits',
+        name: 'Daily limits and the shared cache',
+        where: 'Behind the scenes; Recipe videos shows "N of M YouTube searches left today"',
+        href: '/videos',
+        how: [
+          'Each signed-in person gets a daily allowance, reset at midnight UTC. Free: 5 YouTube searches and 20 AI requests. Paid: 50 and 200.',
+          'An AI request is any call to Claude (ideas, receipts, site search, reading lists, reading recipes). A failed call is given back.',
+          'YouTube answers are saved in Supabase and shared, so a search anyone already made today is free.',
+          'Change limits or make someone paid in the SQL Editor (README, "Daily limits"). If Supabase can\'t be reached, requests are allowed.',
+        ],
+        check: ['Search YouTube once: the count of searches left goes down by one.'],
+        needs: 'Migration 0004_usage_limits.sql and SUPABASE_SECRET_KEY on Netlify. Without them nothing is limited.',
+      },
+    ],
+  },
+  {
+    id: 'taste',
+    title: 'Taste & settings',
+    blurb: 'What each person likes, avoids, and wants reminders for.',
+    features: [
+      {
+        id: 'taste-lists',
+        name: 'Likes, dislikes, allergies, staples',
+        where: 'Taste & settings',
+        href: '/profile',
+        how: [
+          'Likes rank suggestions up and find similar foods. "Don\'t suggest" is strongly avoided.',
+          'Allergies are a hard rule: never suggested anywhere. Groups like dairy, gluten, and nuts are expanded to the foods in them.',
+          'Always on hand (salt, oil) are assumed and don\'t count toward 2- or 3-ingredient recipes.',
+        ],
+        check: ['Add "dairy" to allergies. No recipe with milk, cheese, or butter shows on Tonight.'],
+      },
+      {
+        id: 'favorites',
+        name: 'Stores, restaurants, sites, creators',
+        where: 'Taste & settings',
+        href: '/profile',
+        how: [
+          'Stores you shop at put their store meals on Tonight. Favorite restaurants rank copycats higher. Favorite sites are searched by Web recipes. Favorite creators feed Recipe videos.',
+        ],
+        check: ['Tick Costco under Stores. Store meals for Costco show "✓".'],
+      },
+      {
+        id: 'goal',
+        name: 'Goal and protein target',
+        where: 'Taste & settings → Your goal',
+        href: '/profile',
+        how: [
+          'Cut / Maintain / Bulk sets the default version of every recipe (Lighter, Classic, Hearty).',
+          'A daily protein target shows on Tonight\'s Today line.',
+        ],
+        check: ['Pick Cut. Open a recipe: it opens on Lighter.'],
+      },
+      {
+        id: 'reminders',
+        name: 'Expiring-soon reminder',
+        where: 'Taste & settings → Expiring-soon reminder',
+        href: '/profile',
+        how: [
+          'How many days ahead counts as "expiring soon" (1–5), used everywhere in the app.',
+          'A daily notification at 3–6 pm listing food inside that window. The next 7 days are scheduled ahead and redone when your food changes.',
+          'Not on the web yet: Tonight\'s "Use these up soon" card shows the same warnings.',
+        ],
+        check: ['On a phone, tap "Turn on reminders" and allow notifications. One arrives at the chosen time if something is expiring.'],
+        needs: 'The phone app (notifications aren\'t on the web).',
+      },
+    ],
+  },
+  {
+    id: 'household',
+    title: 'Household & sync',
+    blurb: 'Sign-in, sharing with the people you live with, and offline use.',
+    features: [
+      {
+        id: 'sign-in',
+        name: 'Sign in',
+        where: 'Taste & settings → Household (sidebar: Household)',
+        href: '/household',
+        how: [
+          'Email: a sign-in link and a 6-digit code, no password. On the web there is also "Continue with Google".',
+          'Signing in turns on sync, sharing, and AI on the web.',
+        ],
+        check: ['Enter your email, tap "Email me a code", and sign in with the code.'],
+        needs: SIGN_IN + ' The email templates must include {{ .Token }} to send a code.',
+      },
+      {
+        id: 'households',
+        name: 'Create or join a household',
+        where: 'Household',
+        href: '/household',
+        how: [
+          'Create a household, or join one with a 6-character invite code like K7Q-2MX. "Share invite" sends the code.',
+          'Members are listed with their allergies (from their own Taste tab). Leave household and Sign out are at the bottom.',
+          'Each household\'s data is private, enforced by Supabase row-level security.',
+        ],
+        check: ['Create a household on one phone and join with its code on another. Both show 2 members.'],
+        needs: 'Migration 0001_household.sql (and 0002, 0003).',
+      },
+      {
+        id: 'sharing',
+        name: 'Share with your household',
+        where: 'Taste & settings or Household → Share with your household',
+        href: '/household',
+        how: [
+          'Each person chooses: My food, Shopping list, Saved recipes, Food history, Want to cook list. All but Want to cook are on by default.',
+          'Shared things go both ways. Something you don\'t share stays on this device and you don\'t get the household\'s. Turning one on later adds what\'s on your device.',
+          'Likes, ratings, nutrition, and the week plan always stay personal.',
+        ],
+        check: ['With food sharing on for both people, add milk on one phone. It shows on the other within seconds.'],
+        needs: 'Migrations up to 0008_bookmarks.sql for every category (0006 for list stores).',
+      },
+      {
+        id: 'offline',
+        name: 'Offline and sync',
+        where: 'Household → Sync now; sidebar footer shows Synced / Syncing / Offline',
+        href: '/household',
+        how: [
+          'Everything is saved on the device first, so the app works offline. Changes sync when you\'re back online.',
+          'If two people change the same item, the change that reaches the server last wins.',
+        ],
+        check: ['Turn on airplane mode, add an item, turn it off. It reaches the other phone.'],
+      },
+    ],
+  },
+  {
+    id: 'report',
+    title: 'Food report',
+    blurb: 'What gets used and what gets wasted.',
+    features: [
+      {
+        id: 'food-report',
+        name: 'Food report',
+        where: 'My Food → Food report (sidebar: Food report)',
+        href: '/report',
+        how: [
+          'Counts what you marked Used it vs Tossed, and the share eaten, not wasted.',
+          'Tips from that history, with "Add to shopping list" or "Open recipe". Tossed most, and the full history.',
+        ],
+        check: ['Mark one item Used it and one Tossed. The report shows 1 used, 1 tossed, 50%.'],
+      },
+    ],
+  },
+  {
+    id: 'app',
+    title: 'The app itself',
+    blurb: 'Web, desktop, and staying up to date.',
+    features: [
+      {
+        id: 'web',
+        name: 'Web app and desktop layout',
+        where: 'Any browser; the hosted site on Netlify',
+        how: [
+          'The same app runs as a website. Data lives in the browser and, once signed in, in Supabase.',
+          'On wide screens (900 px and up) a sidebar replaces the bottom tabs, with multiple columns. Phones keep the mobile layout.',
+          'If another tab still holds the data, the app retries and then says which tabs to close. After an update, an old tab offers "Reload".',
+        ],
+        check: ['Open the site on a computer: the sidebar shows. Narrow the window: bottom tabs come back.'],
+      },
+    ],
+  },
+];
+
+/** Features whose name, where, how, or needs mention every word in `query`. */
+export function searchFeatures(groups: FeatureGroup[], query: string): FeatureGroup[] {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return groups;
+  return groups
+    .map((g) => ({
+      ...g,
+      features: g.features.filter((f) => {
+        const text = [g.title, f.name, f.where, f.needs ?? '', ...f.how, ...f.check].join(' ').toLowerCase();
+        return words.every((w) => text.includes(w));
+      }),
+    }))
+    .filter((g) => g.features.length > 0);
+}
