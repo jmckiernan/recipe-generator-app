@@ -11,6 +11,7 @@ import { ensurePermission } from '../../notifications';
 import { Button, C, Card, Chip, H2, Input, Muted, Row } from '../../components/ui';
 import { Masonry, Page, useGridColumns } from '../../components/layout';
 import { FavoriteSitesEditor } from '../../components/FavoriteSitesEditor';
+import { CreatorsEditor } from '../../components/CreatorsEditor';
 import { RestaurantStatus } from '../../components/RestaurantStatus';
 
 type ListKey = 'likes' | 'dislikes' | 'allergies' | 'staples' | 'favoriteRestaurants' | 'favoriteSites';
@@ -187,6 +188,17 @@ export default function ProfileScreen() {
                 </Card>
               ),
           })),
+          {
+            key: 'creators',
+            weight: 4 + Math.ceil(p.favoriteCreators.length / 3),
+            node: (
+              <Card>
+                <H2>Favorite recipe creators</H2>
+                <Muted>YouTube channels and Instagram cooks you follow. See their latest recipes in Recipe videos.</Muted>
+                <CreatorsEditor />
+              </Card>
+            ),
+          },
           {
             key: 'goal',
             weight: 3.5,

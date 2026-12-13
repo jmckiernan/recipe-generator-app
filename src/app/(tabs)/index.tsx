@@ -11,7 +11,7 @@ import { adjacentSuggestions, buildTaste } from '../../domain/taste';
 import { shouldSuggestFreezing } from '../../domain/shelfLife';
 import type { Filters, Recipe, Style, Suggestion } from '../../domain/types';
 import { aiConfigured, generateRecipes } from '../../ai/client';
-import { siteName } from '../../domain/recipeImport';
+import { recipeSourceLabel } from '../../domain/social';
 import { addToShopping, applyChanges, freezeItem } from '../../db/repo';
 import { defaultStyle } from '../../domain/nutrition';
 import { CookingFor } from '../../components/CookingFor';
@@ -370,6 +370,15 @@ export default function Tonight() {
         title="Find recipes on your sites"
         body={profile.favoriteSites.length ? `Search ${profile.favoriteSites.slice(0, 2).join(', ')} or import a link` : 'Import any recipe by link'}
       />
+      <LinkCard
+        href="/videos"
+        title="Recipe videos"
+        body={
+          profile.favoriteCreators.length
+            ? `New from ${profile.favoriteCreators.slice(0, 2).map((c) => c.name).join(', ')}, or search YouTube`
+            : 'Recipes from YouTube and Instagram creators'
+        }
+      />
     </View>
   );
 
@@ -461,7 +470,7 @@ function SuggestionCard({ sg }: { sg: Suggestion }) {
           {r.kind === 'assembly' && <Tag label="No recipe needed" />}
           {r.source === 'ai' && <Tag label="New idea" />}
           {r.copycat && <Tag label={`${r.copycat.restaurant}-style`} />}
-          {r.sourceUrl && <Tag label={siteName(r.sourceUrl)} />}
+          {recipeSourceLabel(r) && <Tag label={recipeSourceLabel(r)!} />}
         </Row>
         {r.why && <Text style={{ color: C.text, fontStyle: 'italic', fontSize: 14 }}>{r.why}</Text>}
         {sg.reasons.map((reason) => (
