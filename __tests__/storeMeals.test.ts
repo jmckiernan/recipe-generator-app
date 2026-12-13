@@ -3,9 +3,9 @@
 
 import { DatabaseSync } from 'node:sqlite';
 import type { SQLiteDatabase } from 'expo-sqlite';
-import { STORE_MEALS, STORES, storeMealsFor, storeProducts } from '../src/data/storeMeals';
+import { STORE_MEALS, STORES, listStores, storeForBrand, storeMealsFor, storeProducts } from '../src/data/storeMeals';
 import { BUILTIN_RECIPES, DEFAULT_STAPLES } from '../src/data/recipes';
-import { groupByStore, listName, rankStoreMeals, shoppingFor, viewStoreMeal } from '../src/domain/storeMeals';
+import { groupByStore, listName, mealsUsing, rankStoreMeals, shoppingFor, viewStoreMeal } from '../src/domain/storeMeals';
 import { ingredientMatches } from '../src/domain/normalize';
 import { suggest } from '../src/domain/matcher';
 import { violatesAllergies } from '../src/domain/taste';
@@ -272,5 +272,39 @@ describe('shopping list stores in the database', () => {
     const food = await repo.listItems(db);
     expect(food.find((i) => i.name === 'genova pesto')?.brand).toBe("Trader Joe's");
     expect(food.find((i) => i.name === 'milk')?.brand).toBeUndefined();
+  });
+});
+
+describe('store brands and scan-to-meals', () => {
+  it('finds the store from a product’s brand', () => {
+    expect(storeForBrand("Trader Joe's")).toBe('trader-joes');
+    expect(storeForBrand('Kirkland Signature')).toBe('costco');
+    expect(storeForBrand('Simply Nature')).toBe('aldi');
+    expect(storeForBrand('Good & Gather')).toBe('target');
+    expect(storeForBrand('Great Value')).toBe('walmart');
+    expect(storeForBrand('Sprouts Farmers Market')).toBe('sprouts');
+    expect(storeForBrand('Barilla')).toBeUndefined();
+    expect(storeForBrand(undefined)).toBeUndefined();
+  });
+
+  it('lists store names in a sentence', () => {
+    expect(listStores(['costco'])).toBe('Costco');
+    expect(listStores(['trader-joes', 'costco'])).toBe("Trader Joe's and Costco");
+    expect(listStores(['aldi', 'target', 'sprouts'])).toBe('Aldi, Target, and Sprouts');
+  });
+
+  it('finds store meals with a scanned product, its own store first', () => {
+    const meals = mealsUsing(['pesto'], STORE_MEALS, { store: 'trader-joes' });
+    expect(meals.length).toBeGreaterThan(0);
+    expect(meals[0].store).toBe('trader-joes');
+    expect(meals.every((r) => r.ingredients.some((i) => /pesto/i.test(i.name)))).toBe(true);
+  });
+
+  it('skips meals that break an allergy and respects the limit', () => {
+    const all = mealsUsing(['pesto'], STORE_MEALS, { limit: 50 });
+    const safe = mealsUsing(['pesto'], STORE_MEALS, { allergies: ['tree nuts'], limit: 50 });
+    expect(safe.length).toBeLessThan(all.length);
+    expect(mealsUsing(['pesto'], STORE_MEALS, { limit: 1 })).toHaveLength(1);
+    expect(mealsUsing(['   '], STORE_MEALS)).toEqual([]);
   });
 });

@@ -281,6 +281,7 @@ export const DEFAULT_PROFILE: Profile = {
   staples: DEFAULT_STAPLES,
   favoriteRestaurants: [],
   favoriteSites: [],
+  favoriteCreators: [],
   myStores: [],
   goal: 'maintain',
   expiryWarnDays: 2,
@@ -505,25 +506,5 @@ export async function saveWeekPlan(db: SQLiteDatabase, plan: WeekPlanState | nul
   await db.runAsync(
     "INSERT INTO settings (key, value) VALUES ('week_plan', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
     JSON.stringify(plan),
-  );
-}
-
-// ---------- Creator posts (this device only) ----------
-
-export async function getCreators(db: SQLiteDatabase): Promise<import('../domain/creators').CreatorData> {
-  const row = await db.getFirstAsync<{ value: string }>("SELECT value FROM settings WHERE key = 'creators'");
-  if (!row) return { channels: [], posts: [] };
-  try {
-    const d = JSON.parse(row.value) as Partial<import('../domain/creators').CreatorData>;
-    return { channels: d.channels ?? [], posts: d.posts ?? [] };
-  } catch {
-    return { channels: [], posts: [] };
-  }
-}
-
-export async function saveCreators(db: SQLiteDatabase, data: import('../domain/creators').CreatorData): Promise<void> {
-  await db.runAsync(
-    "INSERT INTO settings (key, value) VALUES ('creators', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
-    JSON.stringify(data),
   );
 }

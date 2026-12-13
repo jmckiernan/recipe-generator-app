@@ -1139,26 +1139,6 @@ export function storeForBrand(brand: string | undefined): StoreId | undefined {
   return STORES.find((s) => s.brands.some((k) => b.includes(k)))?.id;
 }
 
-// Words that name a store in a post title. Sub-brands like "Never Any" or "Great Value"
-// are left out here: in a title they're usually just words.
-const MENTIONS: Record<StoreId, RegExp> = {
-  'trader-joes': /\btrader joe'?s\b/i,
-  costco: /\b(costco|kirkland)\b/i,
-  aldi: /\baldi\b/i,
-  // Capital T, and not a protein or calorie target.
-  target: /\bTarget\b|\bTARGET\b/,
-  walmart: /\bwalmart\b/i,
-  // Capital S, and not Brussels or bean sprouts.
-  sprouts: /\bSprouts\b|\bSPROUTS\b/,
-};
-const NOT_A_STORE = /\b(protein|calorie|macro|carb|fiber|fibre|step|weight|daily|fat) targets?\b|\b(brussels?|bean|alfalfa|broccoli|mung|pea|radish|clover|soy|lentil) sprouts\b/gi;
-
-/** Stores a post title or caption talks about ("5 Trader Joe's dinners under $20"). */
-export function storesMentioned(text: string): StoreId[] {
-  const t = text.replace(/[’‘`]/g, "'").replace(NOT_A_STORE, ' ');
-  return STORES.filter((s) => MENTIONS[s.id].test(t)).map((s) => s.id);
-}
-
 /** "Trader Joe's", "Trader Joe's and Costco", "Aldi, Target, and Sprouts". */
 export function listStores(ids: StoreId[]): string {
   const names = ids.map(storeName);

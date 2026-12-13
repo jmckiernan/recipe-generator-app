@@ -124,7 +124,7 @@ export function supabaseRemote(sb: SupabaseClient): RemoteStore {
         fail(retry.error);
         return;
       }
-      // Household database not updated for store meals yet (0004 not run): send the list without stores.
+      // Household database not updated for store meals yet (0006_shopping_store not run): send the list without stores.
       if (error && table === 'shopping' && /column|schema cache/i.test(error.message)) {
         const basic = clean.map(({ store: _st, ...r }) => r);
         const retry = await sb.from(table).upsert(basic, { onConflict });

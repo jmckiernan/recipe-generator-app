@@ -139,7 +139,7 @@ export function sqliteLocalStore(db: Db): LocalStore {
               );
             }
           } else if (table === 'shopping') {
-            // A household database without the store column (0004 not run) sends no store.
+            // A household database without the store column (0006_shopping_store not run) sends no store.
             const store = typeof w.store === 'string' ? w.store : null;
             const vals = [w.name, w.reason ?? '', bool(w.checked), String(w.added_at ?? ts), store, ts] as (string | number | null)[];
             if (action === 'insert') {

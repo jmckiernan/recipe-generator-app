@@ -1,4 +1,4 @@
-import { formatQty, nameForAmount, scaleAmount } from '../src/domain/scale';
+import { formatQty, nameForAmount, scaleAmount, scaleStepText } from '../src/domain/scale';
 import { BUILTIN_RECIPES } from '../src/data/recipes';
 
 describe('batch scaling', () => {
@@ -42,5 +42,38 @@ describe('batch scaling', () => {
           expect(out).not.toMatch(/NaN|undefined/);
           if (/\d|[½¼¾]/.test(i.amount)) expect(out).not.toBe(i.amount);
         }
+  });
+});
+
+describe('scaling step text', () => {
+  const foods = ['milk', 'cheddar', 'flour', 'egg', 'orange', 'soy sauce', 'sugar', 'garlic', 'chicken breast'];
+  test('food amounts multiply', () => {
+    expect(scaleStepText('Stir in 3 tbsp flour, then whisk in 2 cups milk and 2 cups cheddar.', 3, foods)).toBe(
+      'Stir in 9 tbsp flour, then whisk in 6 cups milk and 6 cups cheddar.',
+    );
+    expect(scaleStepText('Pour in 6-8 whisked eggs with cheese', 2, foods)).toBe('Pour in 12-16 whisked eggs with cheese');
+    expect(scaleStepText('Add the juice of 2 oranges, the zest, 2 tbsp soy sauce, 2 tbsp sugar.', 2, foods)).toBe(
+      'Add the juice of 4 oranges, the zest, 4 tbsp soy sauce, 4 tbsp sugar.',
+    );
+    expect(scaleStepText('Blend 6 eggs with half a cup of milk', 3, foods)).toBe('Blend 18 eggs with 1½ cups of milk');
+    expect(scaleStepText('Add 1 egg and 1 clove garlic', 3, foods)).toBe('Add 3 eggs and 3 cloves garlic');
+    expect(scaleStepText('Add ½ cup milk', 3, foods)).toBe('Add 1½ cups milk');
+  });
+  test('times, temperatures and sizes stay', () => {
+    const keep = [
+      'Roast at 425°F for 18-20 min until golden.',
+      'Cook over medium heat for 3-4 min per side.',
+      'Bake at 375 degrees for 25 minutes.',
+      'Keeps 5 days in the fridge. Reheat 30 s.',
+      'Use a 9x13 pan and a 28-oz can of tomatoes.',
+      'Cut each chicken breast into 4 pieces.',
+      'Serves 4.',
+    ];
+    for (const s of keep) expect(scaleStepText(s, 3, foods)).toBe(s);
+    expect(scaleStepText('Whisk 2 cups milk', 1, foods)).toBe('Whisk 2 cups milk');
+  });
+  test('every built-in step scales without breaking', () => {
+    for (const r of BUILTIN_RECIPES)
+      for (const s of r.steps) expect(scaleStepText(s, 3, r.ingredients.map((i) => i.name))).not.toMatch(/NaN|undefined/);
   });
 });

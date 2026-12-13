@@ -2,7 +2,7 @@
 // steps, "I made this" (updates My Food + saves leftovers), and star rating.
 
 import { useMemo, useState } from 'react';
-import { Linking, Pressable, Text, View } from 'react-native';
+import { Image, Linking, Pressable, Text, View } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { amountFor } from '../../data/amounts';
 import { useSQLiteContext } from 'expo-sqlite';
@@ -14,12 +14,13 @@ import { defaultStyle } from '../../domain/nutrition';
 import { siteName } from '../../domain/recipeImport';
 import { shoppingFor } from '../../domain/storeMeals';
 import { storeName, storeProducts } from '../../data/storeMeals';
-import type { Style } from '../../domain/types';
+import type { Recipe, Style } from '../../domain/types';
+import { PLATFORM_NAME } from '../../domain/social';
 import * as repo from '../../db/repo';
 import { Button, C, Card, Chip, H1, H2, Muted, Row } from '../../components/ui';
 import { Columns, Page, Segmented, useWide } from '../../components/layout';
 import { BatchStepper } from '../../components/BatchStepper';
-import { nameForAmount, scaleAmount } from '../../domain/scale';
+import { nameForAmount, scaleAmount, scaleStepText } from '../../domain/scale';
 
 const STYLES: { key: Style; label: string }[] = [
   { key: 'lighter', label: 'Lighter' },
@@ -133,7 +134,8 @@ export default function RecipeScreen() {
         {recipe.kind === 'assembly' ? ' · no recipe needed' : ''}
       </Muted>
       {base.why && <Text style={{ fontStyle: 'italic', color: C.text }}>{base.why}</Text>}
-      {base.sourceUrl && (
+      {base.video && <VideoLink video={base.video} />}
+      {base.sourceUrl && base.sourceUrl !== base.video?.url && (
         <Pressable onPress={() => Linking.openURL(base.sourceUrl!)}>
           <Text style={{ color: C.primary, fontWeight: '600' }}>Full recipe on {siteName(base.sourceUrl)} ↗</Text>
         </Pressable>
@@ -236,12 +238,16 @@ export default function RecipeScreen() {
             <Card>
               <H2>{recipe.kind === 'assembly' ? 'How' : 'Steps'}</H2>
               {batches > 1 && (
-                <Muted>Amounts in the steps are for one batch. For your {batches}x batch, use the ingredient amounts above.</Muted>
+                <Muted>Amounts below are for your {batches}x batch. A bigger batch may need a larger pan or a few extra minutes.</Muted>
               )}
               {recipe.steps.map((st, idx) => (
                 <Text key={idx} style={{ fontSize: 15, color: C.text, lineHeight: 22 }}>
                   {recipe.steps.length > 1 ? `${idx + 1}. ` : ''}
-                  {st}
+                  {scaleStepText(
+                    st,
+                    batches,
+                    recipe.ingredients.map((i) => i.name),
+                  )}
                 </Text>
               ))}
             </Card>
@@ -305,4 +311,31 @@ function amountLabel(count: number, level: 'full' | 'half' | 'little'): string {
   const frac = level === 'half' ? '½' : 'a little';
   if (level === 'full') return String(count);
   return count > 1 ? `${count - 1} + ${frac}` : frac;
+}
+
+/** The video the recipe came from: tap to watch it in YouTube or Instagram. */
+function VideoLink({ video }: { video: NonNullable<Recipe['video']> }) {
+  const platform = PLATFORM_NAME[video.platform];
+  return (
+    <Pressable
+      onPress={() => Linking.openURL(video.url)}
+      accessibilityRole="link"
+      accessibilityLabel={`Watch on ${platform}`}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 12, maxWidth: 520 }}
+    >
+      {video.thumbnail ? (
+        <Image source={{ uri: video.thumbnail }} style={{ width: 120, aspectRatio: 16 / 9, borderRadius: 8, backgroundColor: C.border }} />
+      ) : null}
+      <View style={{ flexShrink: 1, gap: 2 }}>
+        <Text style={{ color: C.primary, fontWeight: '600' }}>
+          ▶ Watch{video.creator ? ` ${video.creator}` : ''} on {platform} ↗
+        </Text>
+        {video.recipeFrom === 'ai' ? (
+          <Text style={{ color: C.muted, fontSize: 13 }}>AI copied this recipe from the {video.platform === 'youtube' ? 'description' : 'caption'}. Check amounts against the video.</Text>
+        ) : video.recipeFrom === 'site' ? (
+          <Text style={{ color: C.muted, fontSize: 13 }}>Written recipe from the creator&apos;s website.</Text>
+        ) : null}
+      </View>
+    </Pressable>
+  );
 }

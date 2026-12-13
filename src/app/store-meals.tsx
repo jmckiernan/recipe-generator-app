@@ -11,7 +11,7 @@ import { rankStoreMeals, shoppingFor, type MealLine, type StoreMealView } from '
 import type { StoreId } from '../domain/types';
 import { addToShopping, getProfile, saveProfile } from '../db/repo';
 import { C, Card, Chip, H2, Muted, Row } from '../components/ui';
-import { Grid, LinkCard, Page, useMainColumns } from '../components/layout';
+import { Grid, Page, useMainColumns } from '../components/layout';
 
 export default function StoreMeals() {
   const db = useSQLiteContext();
@@ -79,12 +79,6 @@ export default function StoreMeals() {
           <MealCard key={v.recipe.id} v={v} storeLabel={info.name} note={note?.id === v.recipe.id ? note.text : undefined} onAdd={() => addMissing(v)} />
         ))}
       </Grid>
-
-      <LinkCard
-        href="/creators"
-        title="Creator posts"
-        body="Save TikToks and follow YouTube channels that share store-bought dinners"
-      />
     </Page>
   );
 }

@@ -12,7 +12,6 @@ import { normalizeName } from '../domain/normalize';
 import { violatesAllergies } from '../domain/taste';
 import { getSupabase } from '../sync/supabase';
 import { describeTypes } from '../domain/recipeTypes';
-import type { ChannelFeed, LinkPreview } from '../domain/creators';
 
 const AI_URL = process.env.EXPO_PUBLIC_AI_URL;
 const AI_TOKEN = process.env.EXPO_PUBLIC_AI_TOKEN;
@@ -142,16 +141,6 @@ async function post<T>(path: string, body: unknown): Promise<T> {
   return json;
 }
 
-/** Title and creator of a TikTok, YouTube, or Instagram post (the server reads its public preview). */
-export function linkPreview(url: string): Promise<LinkPreview> {
-  return post<LinkPreview>('/link-preview', { url });
-}
-
-/** A YouTube channel's latest videos, from a channel link, @handle, or channel id. */
-export function youtubeFeed(channel: string): Promise<ChannelFeed> {
-  return post<ChannelFeed>('/youtube-feed', { channel });
-}
-
 /** Photo of a grocery receipt → food items (Claude reads it on the server). */
 export async function scanReceipt(
   imageBase64: string,
@@ -252,4 +241,74 @@ interface AiParsedItem {
   group: string;
   notes: string;
   useSoon: boolean;
+}
+
+// ---------- Recipe videos (YouTube, Instagram) ----------
+
+export interface VideoSummary {
+  id: string;
+  title: string;
+  channelId: string;
+  channelTitle: string;
+  thumbnail?: string;
+  publishedAt?: string;
+}
+
+export interface VideoDetails extends VideoSummary {
+  description: string;
+  minutes?: number;
+}
+
+export interface ChannelSummary {
+  id: string;
+  title: string;
+  handle?: string;
+  thumbnail?: string;
+}
+
+/** Today's use of a daily limit, when the server keeps count. */
+export interface Quota {
+  plan: 'free' | 'paid';
+  used: number;
+  limit: number;
+}
+
+/**
+ * Search YouTube for recipe videos, optionally only on chosen channels (one
+ * search each). No query + channels = their latest videos, which isn't counted.
+ */
+export async function searchYoutube(args: {
+  query: string;
+  channelIds?: string[];
+}): Promise<{ videos: VideoSummary[]; quota?: Quota }> {
+  return post<{ videos: VideoSummary[]; quota?: Quota }>('/youtube-search', args);
+}
+
+/** Find YouTube channels by @handle, channel id, or name. */
+export async function findYoutubeChannels(args: { handle: string } | { channelId: string } | { query: string }): Promise<ChannelSummary[]> {
+  return (await post<{ channels: ChannelSummary[] }>('/youtube-channels', args)).channels;
+}
+
+/** A YouTube video's title and full description. */
+export async function getYoutubeVideo(videoId: string): Promise<VideoDetails> {
+  return post<VideoDetails>('/youtube-video', { videoId });
+}
+
+/** A public Instagram post's caption, when Instagram shows it to the server (often it doesn't: caption is ''). */
+export async function getInstagramPost(code: string, kind: 'p' | 'reel' | 'tv'): Promise<{ url: string; caption: string; author?: string; thumbnail?: string }> {
+  return post('/instagram-post', { code, kind });
+}
+
+export interface ReadRecipe {
+  found: boolean;
+  title: string;
+  minutes: number;
+  servings: number;
+  ingredients: { name: string; amount: string; optional: boolean }[];
+  steps: string[];
+}
+
+/** Let Claude copy the recipe out of a description or caption the app couldn't read itself. */
+export async function readRecipeText(args: { text: string; title?: string; creator?: string; platform: 'youtube' | 'instagram' }): Promise<ReadRecipe> {
+  return post<ReadRecipe>('/read-recipe-text', { ...args, text: args.text.slice(0, 12_000) });
 }
