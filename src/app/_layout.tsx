@@ -48,6 +48,7 @@ function AppStack() {
       <Stack.Screen name="report" options={{ title: 'Food report' }} />
       <Stack.Screen name="admin" options={{ title: 'Admin' }} />
       <Stack.Screen name="store-meals" options={{ title: 'Store meals' }} />
+      <Stack.Screen name="collections" options={{ title: 'Collections' }} />
     </Stack>
   );
 }

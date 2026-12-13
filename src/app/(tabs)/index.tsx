@@ -19,6 +19,8 @@ import { recipeSourceLabel } from '../../domain/social';
 import { addToShopping, applyChanges, freezeItem } from '../../db/repo';
 import { defaultStyle } from '../../domain/nutrition';
 import { CookingFor } from '../../components/CookingFor';
+import { MoneySavedCard } from '../../components/MoneySavedCard';
+import { LeftoverRemixCard } from '../../components/LeftoverRemix';
 import { RecipeTypePicker } from '../../components/RecipeTypePicker';
 import { amountAfterUse, describeAmount } from '../../domain/inventory';
 import { cookLaterList, missingLabel } from '../../domain/bookmarks';
@@ -477,6 +479,7 @@ export default function Tonight() {
     return (
       <Page>
         {leftoversCard}
+        <LeftoverRemixCard />
         {expiringCard}
         {cookLaterCard}
         {emptyKitchen}
@@ -486,6 +489,7 @@ export default function Tonight() {
         {aiCard}
         {unlocksCard}
         {likeCard}
+        <MoneySavedCard />
         {shortcuts}
         {stats}
       </Page>
@@ -510,11 +514,13 @@ export default function Tonight() {
         side={
           <>
             {leftoversCard}
+            <LeftoverRemixCard />
             {expiringCard}
             {cookLaterCard}
             {aiCard}
             {unlocksCard}
             {likeCard}
+            <MoneySavedCard />
             {shortcuts}
             {stats}
           </>

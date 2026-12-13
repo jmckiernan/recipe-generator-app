@@ -7,6 +7,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData } from '../state';
 import * as repo from '../db/repo';
 import { buildReport, type Report, type Tip } from '../domain/insights';
+import { DEFAULT_TAKEOUT, formatEstimate, moneySaved, savingsExplainer, wasteCost } from '../domain/cost';
 import { Button, C, Card, H2, Muted, Row } from '../components/ui';
 import { Columns, Page, SectionTitle } from '../components/layout';
 
@@ -14,9 +15,10 @@ const TIP_ICON: Record<Tip['kind'], string> = { 'buy-less': '🛑', 'use-sooner'
 
 export default function ReportScreen() {
   const db = useSQLiteContext();
-  const { ratings, allRecipes, items } = useAppData();
+  const { ratings, allRecipes, items, findRecipe, profile } = useAppData();
   const [report, setReport] = useState<Report | null>(null);
   const [log, setLog] = useState<repo.LogEntry[]>([]);
+  const [cooks, setCooks] = useState<repo.CookEntry[]>([]);
   const [added, setAdded] = useState<Set<string>>(new Set());
 
   useEffect(() => {
@@ -25,6 +27,7 @@ export default function ReportScreen() {
       const [l, cooks] = await Promise.all([repo.wasteLog(db), repo.cookLog(db)]);
       if (!alive) return;
       setLog(l);
+      setCooks(cooks);
       setReport(buildReport({ log: l, cooks, ratings, titles: new Map(allRecipes.map((r) => [r.id, r.title])) }));
     })().catch(() => {});
     return () => {
@@ -41,6 +44,9 @@ export default function ReportScreen() {
   if (!report) return <ActivityIndicator style={{ marginTop: 40 }} color={C.primary} />;
 
   const empty = report.used + report.tossed === 0;
+  const takeout = profile.takeoutPerServing ?? DEFAULT_TAKEOUT;
+  const waste = wasteCost(log);
+  const saved = moneySaved({ cooks, findRecipe, takeoutPerServing: takeout });
   const tossedFoods = report.foods.filter((f) => f.tossed > 0).slice(0, 12);
   const maxTossed = Math.max(1, ...tossedFoods.map((f) => f.tossed));
 
@@ -55,12 +61,25 @@ export default function ReportScreen() {
             <Stat value={report.used} label="used" color={C.primary} />
             <Stat value={report.tossed} label="tossed" color={C.danger} />
             {report.wastePercent !== undefined && <Stat value={`${100 - report.wastePercent}%`} label="eaten, not wasted" color={C.text} />}
+            {report.tossed > 0 && <Stat value={formatEstimate(waste.total)} label="wasted (tossed food)" color={C.danger} />}
           </Row>
           <Muted>
-            Last 30 days: {report.last30.used} used, {report.last30.tossed} tossed.
+            Last 30 days: {report.last30.used} used, {report.last30.tossed} tossed
+            {report.last30.tossed > 0 ? ` (${formatEstimate(waste.last30)} of food)` : ''}.
           </Muted>
         </>
       )}
+    </Card>
+  );
+
+  const money = saved.allTime.meals > 0 && (
+    <Card>
+      <H2>💵 Money saved</H2>
+      <Row style={{ gap: 24 }}>
+        <Stat value={formatEstimate(saved.month.saved)} label="saved this month" color={C.primary} />
+        <Stat value={formatEstimate(saved.allTime.saved)} label={`all time, ${saved.allTime.meals} meal${saved.allTime.meals === 1 ? '' : 's'}`} color={C.text} />
+      </Row>
+      <Muted>{savingsExplainer(takeout)} Wasted food is priced at a typical pack of each item you tossed.</Muted>
     </Card>
   );
 
@@ -137,6 +156,7 @@ export default function ReportScreen() {
         main={
           <>
             {summary}
+            {money}
             {tips}
           </>
         }

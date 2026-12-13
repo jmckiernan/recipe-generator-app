@@ -53,6 +53,9 @@ and Claude for fresh recipe ideas.
 - **Leftovers:** after "I made this," say how many servings are left. Tonight shows
   "Eat your leftovers first" with a 4-day expiry and an "Ate one" button. Leftovers never
   count as raw ingredients.
+- **Leftover remix:** Tonight's "Or turn it into…" offers 2-3 new dishes per leftover
+  (roast chicken → chicken fried rice, chili → chili mac), from recipes the leftover covers
+  an ingredient of, fewest extras first. Allergies are respected; "I made this" uses it up.
 - **Meal prep planner** ("Cooking for the week?" on Tonight):
   - Choose 2–5 dishes, how much you're willing to buy, and whether to make double batches.
   - It picks dishes with different proteins that use up expiring food, without counting the
@@ -84,6 +87,10 @@ and Claude for fresh recipe ideas.
   - A **goal** (cut / maintain / bulk) on the Taste tab sets the default recipe version.
   - An optional daily **protein target**, plus a "Today: ≈1,450 kcal · 98 g protein of
     130 g" line on Tonight based on the meals you log with "I made this".
+- **Money saved:** "Saved ≈$38 this month vs. takeout" on Tonight, from the meals you log
+  with "I made this", plus cost per serving on recipes and dollars wasted on the Food report.
+  Costs are rough estimates from a built-in US grocery price table (`src/domain/cost.ts`);
+  the takeout price (default ≈$15 a serving) is set on Taste & settings.
 - **Share** your shopping list, or what's in your kitchen, through the phone's share menu
   (text, email, and so on).
 
@@ -362,6 +369,10 @@ the front, at most every 6 hours, signed in or not (`src/sync/bank.ts`).
   set on the AI server (the same key as daily limits; Netlify environment variable, marked secret), what the AI writes is
   saved to the bank as drafts for review (`server/bank.ts`).
 - To fill the bank, see `scripts/recipe-bank/README.md`.
+- Collections (`/collections`) group bank, built-in and saved recipes into curated sets
+  (Weeknight in 20, High-protein, each cuisine with 12+ dishes, …), each showing how many you
+  can make now. Sets are rules over recipe fields (`src/domain/collections.ts`), never id lists,
+  and skip recipes with an allergen for whoever you're cooking for.
 
 ## Admin
 

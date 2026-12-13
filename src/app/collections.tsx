@@ -1,0 +1,192 @@
+// Collections: the recipe bank, built-in recipes, and your saved recipes grouped
+// into curated sets ("Weeknight in 20", "High-protein", each cuisine…). Each set
+// shows how many you can make now from My Food. ?c=<id> opens one set in full.
+// Recipes with an allergen for whoever you're cooking for are left out, as on Tonight.
+
+import { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useAppData } from '../state';
+import { sortEntries, entryStatus, SORT_OPTIONS, type Collection, type CollectionEntry, type CollectionSort } from '../domain/collections';
+import { minutesLabel } from '../domain/userRecipe';
+import { C, Card, Muted } from '../components/ui';
+import { Grid, Page, Segmented, SectionTitle, useMainColumns, useWide, type PressState } from '../components/layout';
+import { CookingFor } from '../components/CookingFor';
+import { useCollections } from '../components/useCollections';
+
+/** Recipes shown in each row on the overview. */
+const ROW = 12;
+/** Recipes shown at a time on a full list. */
+const PAGE_SIZE = 60;
+
+const isSort = (s: string | undefined): s is CollectionSort => SORT_OPTIONS.some((o) => o.value === s);
+
+function canMakeLabel(c: Collection): string {
+  return c.canMakeNow ? `${c.canMakeNow} you can make now` : 'None you can make right now';
+}
+
+function RecipeTile({ e, bookmarked, width }: { e: CollectionEntry; bookmarked?: boolean; width?: number }) {
+  const r = e.recipe;
+  const status = entryStatus(e);
+  const origin = r.source === 'user' ? 'Your recipe' : r.source === 'ai' ? 'Saved idea' : '';
+  const meta = [minutesLabel(r), origin].filter(Boolean).join(' · ');
+  return (
+    <Pressable
+      accessibilityRole="link"
+      onPress={() => router.push({ pathname: '/recipe/[id]', params: { id: r.id } })}
+      style={({ hovered }: PressState) => [st.tile, width ? { width } : null, hovered && st.tileHover]}
+    >
+      <Text style={st.tileTitle} numberOfLines={2}>
+        {bookmarked ? '🔖 ' : ''}
+        {r.title}
+      </Text>
+      {meta ? <Text style={st.meta}>{meta}</Text> : null}
+      {status ? (
+        <Text style={[st.status, e.canMake && st.ready]} numberOfLines={1}>
+          {e.canMake ? '✓ ' : ''}
+          {status}
+        </Text>
+      ) : null}
+    </Pressable>
+  );
+}
+
+function Overview({ collections }: { collections: Collection[] }) {
+  const { markOf } = useAppData();
+  const [sort, setSort] = useState<CollectionSort>('default');
+  const byCanMake = sort === 'can-make';
+  // "Can make now": collections with the most you can make first, and those recipes first in each row.
+  const shown = byCanMake ? [...collections].sort((a, b) => b.canMakeNow - a.canMakeNow) : collections;
+  const open = (c: Collection) =>
+    router.push({ pathname: '/collections', params: byCanMake ? { c: c.id, sort: 'can-make' } : { c: c.id } });
+
+  return (
+    <>
+      <Segmented
+        label="Order"
+        options={[
+          { label: 'Suggested', value: 'default' as CollectionSort },
+          { label: 'Can make now', value: 'can-make' as CollectionSort },
+        ]}
+        value={sort}
+        onChange={setSort}
+      />
+      {shown.map((c) => (
+        <View key={c.id} style={{ gap: 8 }}>
+          <SectionTitle
+            right={
+              <Pressable onPress={() => open(c)} accessibilityRole="link" accessibilityLabel={`See all ${c.title}`} hitSlop={8}>
+                <Text style={st.link}>See all {c.entries.length} ›</Text>
+              </Pressable>
+            }
+          >
+            {c.icon} {c.title}
+          </SectionTitle>
+          <Muted>
+            {c.blurb} · <Text style={c.canMakeNow ? st.ready : undefined}>{canMakeLabel(c)}</Text>
+          </Muted>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingBottom: 4 }}>
+            {sortEntries(c.entries, sort)
+              .slice(0, ROW)
+              .map((e) => (
+                <RecipeTile key={e.recipe.id} e={e} width={200} bookmarked={markOf(e.recipe.id)?.bookmarked} />
+              ))}
+            <Pressable onPress={() => open(c)} accessibilityRole="link" style={[st.tile, st.more]}>
+              <Text style={st.link}>See all {c.entries.length} ›</Text>
+            </Pressable>
+          </ScrollView>
+        </View>
+      ))}
+    </>
+  );
+}
+
+function FullList({ c, initialSort }: { c: Collection; initialSort: CollectionSort }) {
+  const { markOf } = useAppData();
+  const [sort, setSort] = useState<CollectionSort>(initialSort);
+  const [limit, setLimit] = useState(PAGE_SIZE);
+  const cols = useMainColumns(0, 240, 4);
+  const sorted = sortEntries(c.entries, sort);
+  return (
+    <>
+      <Muted>
+        {c.blurb} · {c.entries.length} recipes · <Text style={c.canMakeNow ? st.ready : undefined}>{canMakeLabel(c)}</Text>
+      </Muted>
+      <Segmented label="Sort" options={SORT_OPTIONS} value={sort} onChange={setSort} />
+      <Grid columns={cols} gap={12}>
+        {sorted.slice(0, limit).map((e) => (
+          <RecipeTile key={e.recipe.id} e={e} bookmarked={markOf(e.recipe.id)?.bookmarked} />
+        ))}
+      </Grid>
+      {sorted.length > limit && (
+        <Pressable onPress={() => setLimit(limit + PAGE_SIZE)} accessibilityRole="button" style={st.showMore}>
+          <Text style={st.link}>Show more ({sorted.length - limit} left)</Text>
+        </Pressable>
+      )}
+    </>
+  );
+}
+
+export default function Collections() {
+  const params = useLocalSearchParams<{ c?: string; sort?: string }>();
+  const wide = useWide();
+  const { ready, collections } = useCollections();
+  const current = params.c ? collections.find((c) => c.id === params.c) : undefined;
+  const back = (
+    <Pressable onPress={() => router.navigate('/collections')} accessibilityRole="link">
+      <Text style={st.link}>‹ All collections</Text>
+    </Pressable>
+  );
+
+  if (params.c) {
+    return (
+      <Page title={current ? `${current.icon} ${current.title}` : 'Collections'} maxWidth={1180}>
+        {back}
+        {!wide && current && <Text style={st.heading}>{`${current.icon} ${current.title}`}</Text>}
+        {current ? (
+          <FullList key={current.id} c={current} initialSort={isSort(params.sort) ? params.sort : 'default'} />
+        ) : (
+          <Card>
+            <Muted>{ready ? 'This collection has no recipes for you right now.' : 'Loading…'}</Muted>
+          </Card>
+        )}
+      </Page>
+    );
+  }
+
+  return (
+    <Page title="Collections" subtitle="Bank, built-in, and your own recipes, grouped" maxWidth={1180}>
+      {!wide && <Muted>Bank, built-in, and your own recipes, grouped. Recipes with an allergen for who you’re cooking for are left out.</Muted>}
+      {wide && <Muted>Recipes with an allergen for who you’re cooking for are left out.</Muted>}
+      <CookingFor />
+      {collections.length === 0 ? (
+        <Card>
+          <Muted>{ready ? 'Collections fill in once the recipe bank has downloaded. Check back in a minute.' : 'Loading…'}</Muted>
+        </Card>
+      ) : (
+        <Overview collections={collections} />
+      )}
+    </Page>
+  );
+}
+
+const st = StyleSheet.create({
+  tile: {
+    backgroundColor: C.card,
+    borderRadius: 12,
+    padding: 12,
+    gap: 4,
+    minHeight: 92,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: C.border,
+  },
+  tileHover: { borderColor: C.primary },
+  tileTitle: { fontSize: 15, fontWeight: '600', color: C.text },
+  meta: { fontSize: 13, color: C.muted },
+  status: { fontSize: 13, color: C.muted },
+  ready: { color: C.primary, fontWeight: '600' },
+  link: { color: C.primary, fontWeight: '600' },
+  more: { width: 120, alignItems: 'center', justifyContent: 'center' },
+  heading: { fontSize: 22, fontWeight: '700', color: C.text },
+  showMore: { alignSelf: 'center', paddingVertical: 10 },
+});

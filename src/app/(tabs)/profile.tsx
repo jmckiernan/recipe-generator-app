@@ -17,6 +17,7 @@ import { RestaurantStatus } from '../../components/RestaurantStatus';
 import { STORES } from '../../data/storeMeals';
 import { ShareChoices } from '../../components/ShareChoices';
 import { sharingSummary } from '../../domain/sharing';
+import { DEFAULT_TAKEOUT } from '../../domain/cost';
 
 type ListKey = 'likes' | 'dislikes' | 'allergies' | 'staples' | 'favoriteRestaurants' | 'favoriteSites';
 
@@ -137,6 +138,23 @@ export default function ProfileScreen() {
                       <Text style={{ color: C.primary, fontSize: 22 }}>›</Text>
                     </Row>
                     <Muted>Favorites, recipes saved from the web, and everything you&apos;ve rated</Muted>
+                  </Card>
+                </Pressable>
+              </Link>
+            ),
+          },
+          {
+            key: 'collections',
+            weight: 1.2,
+            node: (
+              <Link href="/collections" asChild>
+                <Pressable>
+                  <Card>
+                    <Row style={{ justifyContent: 'space-between' }}>
+                      <H2>Collections</H2>
+                      <Text style={{ color: C.primary, fontSize: 22 }}>›</Text>
+                    </Row>
+                    <Muted>Weeknight in 20, high-protein, cuisines, and more, with what you can make now</Muted>
                   </Card>
                 </Pressable>
               </Link>
@@ -281,6 +299,17 @@ export default function ProfileScreen() {
                       label={t ? `${t} g` : 'None'}
                       active={p.proteinTarget === t}
                       onPress={() => persist({ proteinTarget: t })}
+                    />
+                  ))}
+                </Row>
+                <Muted>A takeout meal costs me about (for “money saved”):</Muted>
+                <Row>
+                  {[10, 15, 20, 25].map((d) => (
+                    <Chip
+                      key={d}
+                      label={`$${d}`}
+                      active={(p.takeoutPerServing ?? DEFAULT_TAKEOUT) === d}
+                      onPress={() => persist({ takeoutPerServing: d })}
                     />
                   ))}
                 </Row>

@@ -10,7 +10,8 @@ import { Stack, router, useFocusEffect, useLocalSearchParams } from 'expo-router
 import { amountFor } from '../../data/amounts';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData } from '../../state';
-import { changesForCooking, findItemFor } from '../../domain/inventory';
+import { findItemFor } from '../../domain/inventory';
+import { cookingChanges } from '../../domain/remix';
 import { isStaple } from '../../domain/matcher';
 import { makeVariant, parseVariantId } from '../../domain/variants';
 import { defaultStyle } from '../../domain/nutrition';
@@ -24,10 +25,12 @@ import * as repo from '../../db/repo';
 import { Button, C, Card, Chip, H1, H2, Muted, Row } from '../../components/ui';
 import { Columns, Page, Segmented, useWide } from '../../components/layout';
 import { BatchStepper } from '../../components/BatchStepper';
+import { LeftoverIdeas } from '../../components/LeftoverRemix';
 import { nameForAmount, scaleAmount, scaleStepText } from '../../domain/scale';
 import { isIdea, minutesLabel } from '../../domain/userRecipe';
 import { aiConfigured } from '../../ai/client';
 import { confirm } from '../../components/confirm';
+import { RecipeCost } from '../../components/RecipeCost';
 import { applySwaps, decodeSwaps, encodeSwaps, haveLabel, swapFoods, swapOptions, type ChosenSwaps, type Swap } from '../../domain/swaps';
 import { takeMade } from '../../lib/cookSession';
 
@@ -38,7 +41,7 @@ const STYLES: { key: Style; label: string }[] = [
 ];
 
 export default function RecipeScreen() {
-  const { id, batch, swaps } = useLocalSearchParams<{ id: string; batch?: string; swaps?: string }>();
+  const { id, batch, swaps, leftover } = useLocalSearchParams<{ id: string; batch?: string; swaps?: string; leftover?: string }>();
   const db = useSQLiteContext();
   const data = useAppData();
   const wide = useWide();
@@ -80,8 +83,9 @@ export default function RecipeScreen() {
   // The recipe as you'll cook it: swapped ingredients become the swap's foods.
   const cooking = useMemo(() => (recipe ? applySwaps(recipe, chosen) : undefined), [recipe, chosen]);
   const changes = useMemo(
-    () => (cooking ? changesForCooking(data.items, cooking, data.profile.staples, new Date(), batches) : []),
-    [cooking, data.items, data.profile.staples, batches],
+    // A leftover remix uses up the leftover (domain/remix.ts); otherwise the same as changesForCooking.
+    () => (cooking ? cookingChanges(data.items, cooking, data.profile.staples, data.allRecipes, new Date(), batches, leftover) : []),
+    [cooking, data.items, data.profile.staples, data.allRecipes, batches, leftover],
   );
 
   // Cook mode's "I made this" comes back here and opens the same flow.
@@ -195,6 +199,7 @@ export default function RecipeScreen() {
           .filter(Boolean)
           .join(' · ')}
       </Muted>
+      <RecipeCost recipe={recipe} servings={servings} />
       {links.length > 0 && (
         <Row>
           {links.map((v) => (
@@ -422,6 +427,7 @@ export default function RecipeScreen() {
             )}
             {step === 'done' && <Text style={{ color: C.primary, fontWeight: '600' }}>Nice! Your food list is updated. How was it?</Text>}
             {note && <Text style={{ color: C.primary }}>{note}</Text>}
+            {step === 'done' && note && <LeftoverIdeas dish={recipe} />}
 
             <Card>
               <H2>Rate it</H2>
