@@ -3,6 +3,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router, usePathname, type Href } from 'expo-router';
 import { useAppData } from '../state';
+import { useIsAdmin } from '../sync/useIsAdmin';
 import { expiringItems } from '../domain/matcher';
 import { C } from './theme';
 import { FridgeIcon } from './FridgeIcon';
@@ -56,6 +57,9 @@ function NavItem({ label, icon, active, badge, onPress }: { label: string; icon?
 export function Sidebar() {
   const path = usePathname();
   const { items, profile, shopping, household: hh } = useAppData();
+  // Only admins (app_admins in Supabase) see the Admin link.
+  const admin = useIsAdmin();
+  const more = admin ? [...MORE, { href: '/admin' as Href, path: '/admin', label: 'Admin' }] : MORE;
   const expiring = expiringItems(items, profile.expiryWarnDays).length;
   const toBuy = shopping.filter((s) => !s.checked).length;
   const isActive = (p: string) => (p === '/' ? path === '/' : path === p || path.startsWith(p + '/'));
@@ -76,7 +80,7 @@ export function Sidebar() {
 
       <Text style={n.section}>More</Text>
       <View style={{ gap: 2 }}>
-        {MORE.map((m) => (
+        {more.map((m) => (
           <NavItem key={m.path} label={m.label} active={isActive(m.path)} onPress={() => router.navigate(m.href)} />
         ))}
       </View>

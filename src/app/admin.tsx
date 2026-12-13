@@ -11,6 +11,7 @@ import { AI_OFFER_RANGE, DEFAULT_APP_SETTINGS, saveAiOfferMin, supabaseSettingsR
 import { useIsAdmin } from '../sync/useIsAdmin';
 import { Button, C, Card, Chip, H2, Muted, Row } from '../components/ui';
 import { LinkCard, Page } from '../components/layout';
+import { FeatureGuide } from '../components/FeatureGuide';
 
 export default function AdminScreen() {
   const { household } = useAppData();
@@ -26,9 +27,16 @@ export default function AdminScreen() {
         <Card>
           <H2>Not available</H2>
           <Muted>This page is only for the app&apos;s admin.</Muted>
+          <Muted>
+            Signed in as {household.email ?? 'this account'}. If you run FridgeChef, add this account to app_admins in the Supabase SQL Editor
+            (README, &quot;Admin&quot;), then come back here.
+          </Muted>
         </Card>
       ) : (
-        <AiOfferSetting />
+        <>
+          <AiOfferSetting />
+          <FeatureGuide />
+        </>
       )}
     </Page>
   );
