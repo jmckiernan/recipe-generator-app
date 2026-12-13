@@ -108,7 +108,22 @@ export const MIGRATIONS: string[] = [
   UPDATE waste_log SET uid = ${UUID_SQL} WHERE uid IS NULL;
   CREATE UNIQUE INDEX IF NOT EXISTS waste_log_uid ON waste_log (uid);
   `,
-  // v7: the phone's copy of the shared recipe bank (download only, never uploaded).
+  // v7: which store a shopping list item is from (store meals: "Trader Joe's").
+  `
+  ALTER TABLE shopping ADD COLUMN store TEXT;
+  `,
+  // v8: bookmarks ("want to cook") and likes, kept on this device like ratings.
+  `
+  CREATE TABLE IF NOT EXISTS recipe_marks (
+    recipe_id TEXT PRIMARY KEY NOT NULL,
+    bookmarked INTEGER NOT NULL DEFAULT 0,
+    liked INTEGER NOT NULL DEFAULT 0,
+    tags TEXT NOT NULL DEFAULT '[]',
+    ingredients TEXT NOT NULL DEFAULT '[]',
+    marked_at TEXT NOT NULL
+  );
+  `,
+  // v9: the phone's copy of the shared recipe bank (download only, never uploaded).
   // updated_at is the server's time, used to ask for what changed since.
   `
   CREATE TABLE IF NOT EXISTS bank_recipes (

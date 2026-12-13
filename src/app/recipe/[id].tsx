@@ -1,8 +1,10 @@
-// Recipe detail: lighter / classic / hearty versions, what you have vs need,
-// steps, "I made this" (updates My Food + saves leftovers), and star rating.
+// Recipe detail: bookmark ("want to cook") and like, lighter / classic / hearty
+// versions, what you have vs need, steps, "I made this" (updates My Food + saves
+// leftovers), and star rating. Your own recipes and ideas can be edited, filled
+// in by the AI, or deleted.
 
 import { useMemo, useState } from 'react';
-import { Linking, Pressable, Text, View } from 'react-native';
+import { Image, Linking, Pressable, Text, View } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { amountFor } from '../../data/amounts';
 import { useSQLiteContext } from 'expo-sqlite';
@@ -13,12 +15,18 @@ import { makeVariant, parseVariantId } from '../../domain/variants';
 import { defaultStyle } from '../../domain/nutrition';
 import { siteName } from '../../domain/recipeImport';
 import { versionLinks } from '../../domain/bankVersions';
-import type { Style } from '../../domain/types';
+import { shoppingFor } from '../../domain/storeMeals';
+import { storeName, storeProducts } from '../../data/storeMeals';
+import type { Recipe, Style } from '../../domain/types';
+import { PLATFORM_NAME } from '../../domain/social';
 import * as repo from '../../db/repo';
 import { Button, C, Card, Chip, H1, H2, Muted, Row } from '../../components/ui';
 import { Columns, Page, Segmented, useWide } from '../../components/layout';
 import { BatchStepper } from '../../components/BatchStepper';
 import { nameForAmount, scaleAmount, scaleStepText } from '../../domain/scale';
+import { isIdea, minutesLabel } from '../../domain/userRecipe';
+import { aiConfigured } from '../../ai/client';
+import { confirm } from '../../components/confirm';
 
 const STYLES: { key: Style; label: string }[] = [
   { key: 'lighter', label: 'Lighter' },
@@ -104,13 +112,38 @@ export default function RecipeScreen() {
     await data.refresh();
   }
 
+  const mark = data.markOf(base.id);
+  const mine = base.source === 'user';
+  const idea = isIdea(base);
+
+  async function setMark(patch: { bookmarked?: boolean; liked?: boolean }) {
+    if (!base || !recipe) return;
+    if (base.source === 'ai') await repo.saveRecipe(db, base);
+    // Like ratings: stored under the base id with the shown version's tags.
+    await repo.setMark(db, { ...recipe, id: base.id }, patch);
+    await data.refresh();
+  }
+
+  async function remove() {
+    if (!base) return;
+    if (!(await confirm('Delete this recipe?', `“${base.title}” will be removed from My recipes.`, 'Delete'))) return;
+    await repo.deleteRecipe(db, base.id);
+    await data.refresh();
+    router.replace('/recipes');
+  }
+
   async function addMissing() {
-    if (!recipe) return;
-    const n = await repo.addToShopping(
-      db,
-      missing.map((m) => ({ name: m.name, reason: `for ${base?.title}` })),
-    );
-    setNote(n ? `Added ${n} to your shopping list` : 'Already on your list');
+    if (!recipe || !base) return;
+    // Store meals list products by their shelf name, under the store.
+    const n = await repo.addToShopping(db, shoppingFor({ ...recipe, title: base.title, store: base.store }, missing));
+    setNote(n ? `Added ${n} to your shopping list${base.store ? ` under ${storeName(base.store)}` : ''}` : 'Already on your list');
+    await data.refresh();
+  }
+
+  async function addAddOn(a: { name: string; product?: string }) {
+    if (!base) return;
+    const n = await repo.addToShopping(db, [{ name: (a.product ?? a.name).toLowerCase(), reason: `for ${base.title}`, store: base.store }]);
+    setNote(n ? `Added ${a.product ?? a.name} to your shopping list` : 'Already on your list');
     await data.refresh();
   }
 
@@ -124,12 +157,17 @@ export default function RecipeScreen() {
           <Text style={{ color: C.primary, fontWeight: '600' }}>← Back</Text>
         </Pressable>
       )}
-      <Stack.Screen options={{ title: recipe.kind === 'assembly' ? 'Quick idea' : 'Recipe' }} />
+      <Stack.Screen options={{ title: mine && idea ? 'Your idea' : recipe.kind === 'assembly' ? 'Quick idea' : 'Recipe' }} />
       <H1>{base.title}</H1>
       <Muted>
-        {recipe.minutes} min · {servings} serving{servings === 1 ? '' : 's'}
-        {recipe.cuisine ? ` · ${recipe.cuisine}` : ''}
-        {recipe.kind === 'assembly' ? ' · no recipe needed' : ''}
+        {[
+          minutesLabel(recipe),
+          `${servings} serving${servings === 1 ? '' : 's'}`,
+          recipe.cuisine,
+          mine ? (idea ? 'your idea, no recipe yet' : 'your recipe') : recipe.kind === 'assembly' ? 'no recipe needed' : '',
+        ]
+          .filter(Boolean)
+          .join(' · ')}
       </Muted>
       {links.length > 0 && (
         <Row>
@@ -143,8 +181,29 @@ export default function RecipeScreen() {
           ))}
         </Row>
       )}
+      <Row>
+        <Chip
+          label={mark?.bookmarked ? '🔖 Bookmarked' : '🔖 Bookmark'}
+          active={!!mark?.bookmarked}
+          onPress={() => setMark({ bookmarked: !mark?.bookmarked })}
+        />
+        <Chip label={mark?.liked ? '♥ Liked' : '♡ Like'} active={!!mark?.liked} onPress={() => setMark({ liked: !mark?.liked })} />
+        {mine && <Chip label="Edit" onPress={() => router.push({ pathname: '/new-recipe', params: { id: base.id } })} />}
+        {mine && <Chip label="Delete" onPress={remove} />}
+      </Row>
+      {(mark?.bookmarked || mark?.liked) && (
+        <Muted>
+          {mark.bookmarked && mark.liked
+            ? 'In Want to cook and Liked. Liked recipes help build your taste profile.'
+            : mark.bookmarked
+              ? 'Saved to Want to cook in My recipes.'
+              : 'Liked. This helps build your taste profile.'}
+        </Muted>
+      )}
+      {base.notes && <Text style={{ color: C.text }}>📝 {base.notes}</Text>}
       {base.why && <Text style={{ fontStyle: 'italic', color: C.text }}>{base.why}</Text>}
-      {base.sourceUrl && (
+      {base.video && <VideoLink video={base.video} />}
+      {base.sourceUrl && base.sourceUrl !== base.video?.url && (
         <Pressable onPress={() => Linking.openURL(base.sourceUrl!)}>
           <Text style={{ color: C.primary, fontWeight: '600' }}>Full recipe on {siteName(base.sourceUrl)} ↗</Text>
         </Pressable>
@@ -158,39 +217,56 @@ export default function RecipeScreen() {
         </Card>
       )}
 
+      {base.store && (
+        <Card style={{ backgroundColor: C.primarySoft, borderColor: C.primarySoft }}>
+          <Text style={{ color: C.text }}>
+            A {storeName(base.store)} meal: {storeProducts(base).length} thing{storeProducts(base).length === 1 ? '' : 's'} from the
+            store plus what you add. Stores change what they carry, so check the shelf, and check the label for allergens.
+          </Text>
+          <Pressable onPress={() => router.push({ pathname: '/store-meals', params: { store: base.store } })} accessibilityRole="link">
+            <Text style={{ color: C.primary, fontWeight: '600' }}>More {storeName(base.store)} meals ›</Text>
+          </Pressable>
+        </Card>
+      )}
+
       <Columns
         sideFirst
         sideWidth={380}
         side={
           <>
-            <Card>
-              <Segmented
-                label="Version · calories per serving"
-                options={STYLES.map((st) => ({ label: `${st.label} ≈${variants[st.key].kcal}`, value: st.key }))}
-                value={style}
-                onChange={setStyle}
-              />
-              <Text style={{ color: C.text, fontSize: 14 }}>
-                Per serving ≈ {shown.macros.kcal} kcal · {shown.macros.protein} g protein · {shown.macros.carbs} g carbs ·{' '}
-                {shown.macros.fat} g fat
-              </Text>
-              <Muted>
-                {base.nutrition
-                  ? style === 'classic'
-                    ? 'Worked out from the recipe.'
-                    : 'Worked out from the recipe, with a rough adjustment for this version.'
-                  : 'Rough estimates, to compare versions.'}
-              </Muted>
-              {shown.changes.map((c) => (
-                <Text key={c} style={{ color: C.text, fontSize: 14 }}>
-                  • {c}
+            {recipe.ingredients.length > 0 && !(mine && idea) && (
+              <Card>
+                <Segmented
+                  label="Version · calories per serving"
+                  options={STYLES.map((st) => ({ label: `${st.label} ≈${variants[st.key].kcal}`, value: st.key }))}
+                  value={style}
+                  onChange={setStyle}
+                />
+                <Text style={{ color: C.text, fontSize: 14 }}>
+                  Per serving ≈ {shown.macros.kcal} kcal · {shown.macros.protein} g protein · {shown.macros.carbs} g carbs ·{' '}
+                  {shown.macros.fat} g fat
                 </Text>
-              ))}
-            </Card>
+                <Muted>
+                  {base.nutrition
+                    ? style === 'classic'
+                      ? 'Worked out from the recipe.'
+                      : 'Worked out from the recipe, with a rough adjustment for this version.'
+                    : 'Rough estimates, to compare versions.'}
+                </Muted>
+                {shown.changes.map((c) => (
+                  <Text key={c} style={{ color: C.text, fontSize: 14 }}>
+                    • {c}
+                  </Text>
+                ))}
+              </Card>
+            )}
 
             <Card>
               <H2>Ingredients</H2>
-              <BatchStepper value={batches} onChange={setBatches} />
+              {recipe.ingredients.length === 0 && (
+                <Muted>{mine ? 'No ingredients yet. Edit to add the ones you know.' : 'No ingredients listed.'}</Muted>
+              )}
+              {recipe.ingredients.length > 0 && <BatchStepper value={batches} onChange={setBatches} />}
               {recipe.ingredients.map((ing) => {
                 const staple = isStaple(ing.name, data.profile.staples);
                 const have = staple || !!findItemFor(data.items, ing.name);
@@ -203,6 +279,12 @@ export default function RecipeScreen() {
                       {amt ? <Text style={{ fontWeight: '600' }}>{amt} </Text> : null}
                       {nameForAmount(amt, ing.name)}
                       {ing.optional ? <Text style={{ color: C.muted }}> optional</Text> : null}
+                      {ing.product && base.store ? (
+                        <Text style={{ color: C.muted, fontSize: 13 }}>
+                          {'\n'}   {storeName(base.store)}: {ing.product}
+                          {ing.aisle ? ` · ${ing.aisle}` : ''}
+                        </Text>
+                      ) : null}
                     </Text>
                     <Text style={{ fontSize: 13, color: have ? C.primary : C.warn }}>
                       {staple ? 'staple' : have ? 'have it' : ing.optional ? '' : 'need'}
@@ -214,6 +296,20 @@ export default function RecipeScreen() {
                 <Button label={`Add ${missing.length} missing to shopping list`} kind="secondary" onPress={addMissing} />
               )}
             </Card>
+
+            {base.addOns && base.addOns.length > 0 && (
+              <Card>
+                <H2>Add more</H2>
+                {base.addOns.map((a) => (
+                  <Row key={a.name} style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
+                    <Text style={{ fontSize: 14, color: C.text, flex: 1 }}>
+                      <Text style={{ fontWeight: '600' }}>{a.product ?? a.name}</Text>: {a.note}
+                    </Text>
+                    <Chip label="+ List" onPress={() => addAddOn(a)} />
+                  </Row>
+                ))}
+              </Card>
+            )}
           </>
         }
         main={
@@ -222,6 +318,30 @@ export default function RecipeScreen() {
               <H2>{recipe.kind === 'assembly' ? 'How' : 'Steps'}</H2>
               {batches > 1 && (
                 <Muted>Amounts below are for your {batches}x batch. A bigger batch may need a larger pan or a few extra minutes.</Muted>
+              )}
+              {recipe.steps.length === 0 && (
+                <>
+                  <Muted>
+                    {mine
+                      ? 'No steps yet. This is saved as an idea. Add steps yourself, or let FridgeChef write the recipe.'
+                      : 'No steps listed.'}
+                  </Muted>
+                  {mine && (
+                    <Row>
+                      {aiConfigured() && (
+                        <Button
+                          label="Write the full recipe with AI"
+                          onPress={() => router.push({ pathname: '/new-recipe', params: { id: base.id, fill: '1' } })}
+                        />
+                      )}
+                      <Button
+                        label="Add steps"
+                        kind="secondary"
+                        onPress={() => router.push({ pathname: '/new-recipe', params: { id: base.id } })}
+                      />
+                    </Row>
+                  )}
+                </>
               )}
               {recipe.steps.map((st, idx) => (
                 <Text key={idx} style={{ fontSize: 15, color: C.text, lineHeight: 22 }}>
@@ -294,4 +414,31 @@ function amountLabel(count: number, level: 'full' | 'half' | 'little'): string {
   const frac = level === 'half' ? '½' : 'a little';
   if (level === 'full') return String(count);
   return count > 1 ? `${count - 1} + ${frac}` : frac;
+}
+
+/** The video the recipe came from: tap to watch it in YouTube or Instagram. */
+function VideoLink({ video }: { video: NonNullable<Recipe['video']> }) {
+  const platform = PLATFORM_NAME[video.platform];
+  return (
+    <Pressable
+      onPress={() => Linking.openURL(video.url)}
+      accessibilityRole="link"
+      accessibilityLabel={`Watch on ${platform}`}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 12, maxWidth: 520 }}
+    >
+      {video.thumbnail ? (
+        <Image source={{ uri: video.thumbnail }} style={{ width: 120, aspectRatio: 16 / 9, borderRadius: 8, backgroundColor: C.border }} />
+      ) : null}
+      <View style={{ flexShrink: 1, gap: 2 }}>
+        <Text style={{ color: C.primary, fontWeight: '600' }}>
+          ▶ Watch{video.creator ? ` ${video.creator}` : ''} on {platform} ↗
+        </Text>
+        {video.recipeFrom === 'ai' ? (
+          <Text style={{ color: C.muted, fontSize: 13 }}>AI copied this recipe from the {video.platform === 'youtube' ? 'description' : 'caption'}. Check amounts against the video.</Text>
+        ) : video.recipeFrom === 'site' ? (
+          <Text style={{ color: C.muted, fontSize: 13 }}>Written recipe from the creator&apos;s website.</Text>
+        ) : null}
+      </View>
+    </Pressable>
+  );
 }

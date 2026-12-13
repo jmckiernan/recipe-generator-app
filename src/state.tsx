@@ -6,9 +6,10 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { AppState } from 'react-native';
 import { useSQLiteContext, type SQLiteDatabase } from 'expo-sqlite';
-import type { InventoryItem, Profile, Rating, Recipe, ShoppingItem } from './domain/types';
+import type { InventoryItem, Profile, Rating, Recipe, RecipeMark, ShoppingItem } from './domain/types';
 import * as repo from './db/repo';
 import { BUILTIN_RECIPES } from './data/recipes';
+import { STORE_MEALS, storeMealsFor } from './data/storeMeals';
 import { rescheduleNudges } from './notifications';
 import { makeVariant, parseVariantId } from './domain/variants';
 import { versionsByMain, type BankVersions } from './domain/bankVersions';
@@ -25,6 +26,7 @@ import {
   type AppSettings,
 } from './sync/appSettings';
 import { getSupabase } from './sync/supabase';
+import { withLikes } from './domain/taste';
 
 interface AppData {
   ready: boolean;
@@ -37,8 +39,17 @@ interface AppData {
   planningProfile: Profile;
   household: HouseholdSync;
   ratings: Rating[];
+  /** Bookmarks ("want to cook") and likes. */
+  marks: RecipeMark[];
+  /**
+   * Ratings plus likes. Use this for anything that learns your taste (suggestions,
+   * plans, shopping ideas); use `ratings` where stars themselves are shown.
+   */
+  tasteRatings: Rating[];
+  markOf: (recipeId: string) => RecipeMark | undefined;
   savedRecipes: Recipe[];
-  /** Saved + recipe bank + built-in recipes (main recipes only, no bank versions). */
+  /** Saved + recipe bank + built-in recipes (main recipes only, no bank versions),
+   *  plus store meals from the stores you shop at. */
   allRecipes: Recipe[];
   /** Ready-made 20-minute and high-protein versions of bank dishes, by dish id. */
   bankVersions: Map<string, BankVersions>;
@@ -66,6 +77,7 @@ interface Loaded {
   items: InventoryItem[];
   profile: Profile;
   ratings: Rating[];
+  marks: RecipeMark[];
   savedRecipes: Recipe[];
   bankRecipes: Recipe[];
   /** Ready-made quick / high-protein versions of bank recipes, by id. */
@@ -80,10 +92,11 @@ interface Loaded {
 }
 
 async function loadAll(db: SQLiteDatabase): Promise<Loaded> {
-  const [items, profile, ratings, savedRecipes, bank, recentCooks, stats, shopping, usedCounts, today, appSettings] = await Promise.all([
+  const [items, profile, ratings, marks, savedRecipes, bank, recentCooks, stats, shopping, usedCounts, today, appSettings] = await Promise.all([
     repo.listItems(db),
     repo.getProfile(db),
     repo.listRatings(db),
+    repo.listMarks(db),
     repo.listSavedRecipes(db),
     listBankRecipes(db),
     repo.recentCooks(db),
@@ -97,6 +110,7 @@ async function loadAll(db: SQLiteDatabase): Promise<Loaded> {
     items,
     profile,
     ratings,
+    marks,
     savedRecipes,
     bankRecipes: bank.recipes,
     bankVariants: bank.variants,
@@ -170,6 +184,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
       items: [],
       profile: repo.DEFAULT_PROFILE,
       ratings: [],
+      marks: [],
       savedRecipes: [],
       bankRecipes: [],
       bankVariants: new Map<string, Recipe>(),
@@ -180,7 +195,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
       usedCounts: new Map<string, number>(),
       today: { kcal: 0, protein: 0, carbs: 0, fat: 0, meals: 0 },
     };
-    const allRecipes = combineRecipes(d.savedRecipes, d.bankRecipes, BUILTIN_RECIPES);
+    const allRecipes = combineRecipes(d.savedRecipes, d.bankRecipes, BUILTIN_RECIPES, storeMealsFor(d.profile.myStores));
     const bankVersions = versionsByMain(d.bankVariants.values());
     const planningProfile: Profile = household.household
       ? {
@@ -188,8 +203,11 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
           allergies: effectiveAllergies(d.profile.allergies, household.members, d.profile.cookingFor, household.myUserId),
         }
       : d.profile;
+    const marksById = new Map(d.marks.map((m) => [m.recipeId, m]));
     return {
       ...d,
+      tasteRatings: withLikes(d.ratings, d.marks),
+      markOf: (id) => marksById.get(id),
       planningProfile,
       household,
       ready: loaded !== null,
@@ -197,10 +215,16 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
       bankVersions,
       refresh,
       findRecipe: (id) => {
-        const direct = allRecipes.find((r) => r.id === id) ?? d.bankVariants.get(id) ?? pending.get(id);
+        // Store meals open from the Store meals page even for stores you haven't picked.
+        const direct =
+          allRecipes.find((r) => r.id === id) ?? d.bankVariants.get(id) ?? pending.get(id) ?? STORE_MEALS.find((r) => r.id === id);
         if (direct) return direct;
         const { baseId, style } = parseVariantId(id);
-        const base = allRecipes.find((r) => r.id === baseId) ?? d.bankVariants.get(baseId) ?? pending.get(baseId);
+        const base =
+          allRecipes.find((r) => r.id === baseId) ??
+          d.bankVariants.get(baseId) ??
+          pending.get(baseId) ??
+          STORE_MEALS.find((r) => r.id === baseId);
         return base ? makeVariant(base, style, planningProfile.allergies).recipe : undefined;
       },
     };

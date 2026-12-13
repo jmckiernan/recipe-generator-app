@@ -120,6 +120,117 @@ show up on the other phones within seconds. Likes, ratings, and nutrition stay p
 Supabase's built-in email sender only allows a few emails per hour. That's fine for
 testing; set up your own email provider (Authentication → SMTP) before launch.
 
+## Store meals (new)
+
+Easy dinners from two or three things at one store, plus a protein you'd buy anyway. For
+example: Trader Joe's Thai red curry sauce + their frozen stir-fry vegetables + chicken
+thighs.
+
+- **Store meals** (Tonight → "Store meals", or the sidebar): pick **Trader Joe's**,
+  **Costco**, **Aldi**, **Target**, **Walmart**, or **Sprouts** and see 8–12 meals each.
+  Each card lists the products by their shelf names (with the aisle), the extras you add,
+  and how many you already have. Meals you're closest to making come first. Meals that break your allergies are hidden.
+- **Stores you shop at** (Taste tab, or "I shop here"): those stores' meals also show up on
+  Tonight, tagged "Trader Joe's meal", when you have part of one.
+- **Shopping list by store:** "+ List" adds what's missing under that store, the chicken
+  too, since you're shopping there. The list shows a section per store, then "Anywhere".
+  When you bring the items home, they go into My Food with the store as the brand.
+- **Add-ons:** some meals suggest an extra, like frozen shrimp for a high-protein pesto
+  pasta, with its own "+ List" button.
+- **Allergies:** packaged products list allergens their names don't show (pesto has pine
+  nuts and cheese, satay has peanuts, potstickers have wheat). The filter leans toward
+  hiding too much, and every store meal reminds you to check the label.
+- The meals live in `src/data/storeMeals.ts`. The product names come from general knowledge
+  and haven't been checked in a store yet, and stores change their shelves often. A test
+  makes sure every product counts as its ingredient once it's in My Food.
+- **Scan → dinners:** scan a barcode (Scan groceries) and the app lists store meals that use
+  that product. If the brand belongs to a store (Kirkland, Good & Gather, Great Value,
+  Simply Nature...), that store's meals come first.
+
+**Households:** run `supabase/migrations/0006_shopping_store.sql` once in the Supabase SQL
+Editor so the list's stores are shared. Until then the list still syncs, without the store
+sections on the other phones.
+
+**Open Food Facts:** barcode lookups use their free product API, one barcode at a time, with
+no account. Their full data download (openfoodfacts.org/data) needs no login either, but the
+app doesn't use it. Only their search API asks for a free account now.
+
+## Recipe videos: YouTube and Instagram (new)
+
+A lot of cooks post recipes as videos and write the recipe underneath. **Recipe videos**
+(Tonight → "Recipe videos", or the sidebar) brings those in, and always links back to the video.
+
+- **Favorite creators** (also on the Taste tab): add YouTube channels by name, @handle, or
+  link, and Instagram accounts by @handle. Recipe videos opens on your YouTube creators'
+  latest uploads.
+- **Search YouTube**, either all of it or just your creators. Your expiring food is offered as
+  search words.
+- **Get recipe** on any video, or paste any YouTube or Instagram link into an import box
+  (Recipe videos, Web recipes, or My recipes). FridgeChef finds the written recipe in this order:
+  1. the video description or post caption ("Ingredients:", "Instructions:", numbered steps,
+     or just a run of measured lines);
+  2. a recipe page the creator links to ("Full recipe: https://…"), read like any recipe site;
+  3. Claude reading the description or caption. It only copies what's written there and never
+     invents amounts. The recipe is marked "AI copied this" so you know to check it.
+- Saved video recipes match against your fridge like any other recipe, and show
+  "▶ Watch … on YouTube ↗" with the thumbnail.
+- **Instagram** has no public search, so we link to your Instagram creators' pages and a few
+  hashtag pages. To import, copy a post's link (Share → Copy link) and paste it. The server tries
+  to read the caption from the post's public link preview. Instagram often hides that from
+  servers, so the app then asks you to paste the caption, which works every time.
+
+YouTube needs a free **YouTube Data API v3** key on the server (`YOUTUBE_API_KEY`). In Google
+Cloud Console, open **APIs & Services**, enable "YouTube Data API v3", and create an API key
+under **Credentials**. Restrict the key to that API. The default quota is 10,000 units a day.
+A search costs 100 units, so that's about 100 searches. Your creators' latest videos and
+reading a video's description cost 1 unit each. Without the key, the app still offers a
+"Search YouTube ↗" link, and Instagram import still works.
+
+### Daily limits and the shared cache
+
+So a few people can't use up the YouTube quota (or your Claude credit) for everyone, the
+hosted app gives each signed-in person a daily allowance, reset at midnight UTC:
+
+| Plan | YouTube searches | AI requests |
+|---|---|---|
+| free (everyone) | 5 | 20 |
+| paid | 50 | 200 |
+
+- A **YouTube search** is one search of all of YouTube, or one per creator when searching
+  "My creators". Creators' latest videos, a video's description, and pasted links aren't
+  counted. Recipe videos shows "N of M YouTube searches left today".
+- An **AI request** is any call to Claude: recipe ideas, receipt reading, web recipe search,
+  typed or spoken items, and reading a recipe from a video description.
+- A failed call is given back.
+- YouTube answers are saved in Supabase and shared, so a search anyone already made today
+  is free: searches and video details for 24 hours, channels for 7 days, latest uploads for
+  30 minutes.
+
+To turn this on:
+
+1. Run `supabase/migrations/0004_usage_limits.sql` in the Supabase SQL Editor.
+2. In Supabase, open **Project Settings → API Keys** and create (or copy) a **secret key**
+   (`sb_secret_…`). In Netlify, add it as `SUPABASE_SECRET_KEY`, marked secret, Functions
+   scope only. This key can read and write everything, so it must never go in the app or in
+   an `EXPO_PUBLIC_` variable. The legacy `service_role` key also works.
+3. Redeploy.
+
+Without the key, nothing is limited and answers are cached in memory only. If Supabase
+can't be reached, requests are allowed rather than blocked (and the error is logged).
+
+Change a limit, or make someone paid, in the SQL Editor (payments aren't built yet):
+
+```sql
+update public.plan_limits set daily_limit = 10 where plan = 'free' and kind = 'youtube_search';
+
+insert into public.user_plans (user_id, plan)
+  select id, 'paid' from auth.users where email = 'someone@example.com'
+on conflict (user_id) do update set plan = 'paid', paid_until = null;
+```
+
+`paid_until`, if set, is when a paid plan lapses back to free. The local server
+(`npm start`) has no limits.
+
 ## Web app (new)
 
 The same app runs as a website, hosted on Netlify. Your data lives in your browser and,
@@ -128,8 +239,12 @@ household's phones.
 
 - **Plan** tab: dinners for the next 7 nights from what you have, using whatever expires
   first. Swap any night, take a night off, and add the week's shopping to your list.
-- **My recipes** (Taste tab): favorites (4–5 stars), recipes saved from websites or AI
-  ideas, and everything you've rated. These shape what gets suggested.
+- **My recipes** (Taste tab): **Want to cook** (bookmarks), **Liked** (feeds your taste
+  profile), favorites (4–5 stars), recipes saved from websites or AI ideas, and everything
+  you've rated. Every recipe page has Bookmark and Like buttons. **Add a recipe or idea**
+  saves your own dish, even just a name ("avocado toast with pickled onions") with the
+  ingredients you remember, and the AI can write the full recipe from it. Likes, ratings,
+  and favorites shape what gets suggested; bookmarks don't.
 - AI features (ideas, receipts, site search) run as Netlify functions under `/api/*`
   (`netlify/functions/api.mts`, sharing `server/core.ts` with the local server). They
   only answer signed-in users. Importing a recipe by link goes through the server too,
@@ -155,6 +270,8 @@ Environment variables**:
 | `SUPABASE_ANON_KEY` | same publishable / anon key | For functions |
 | `ANTHROPIC_API_KEY` | your Claude API key | **Secret**, Functions scope only |
 | `ALLOWED_EMAILS` | optional, comma-separated | Only these accounts can use AI |
+| `YOUTUBE_API_KEY` | YouTube Data API v3 key | **Secret**, Functions scope only. Turns on recipe-video search |
+| `SUPABASE_SECRET_KEY` | Supabase secret key (`sb_secret_…`) | **Secret**, Functions scope only. Turns on daily limits and the shared cache (see above) |
 
 To test the production build locally: `npx expo export --platform web`, then serve `dist/`.
 
@@ -172,7 +289,7 @@ needed yet. `npm run web` also works for quick testing in a browser.
 
 ```bash
 cd server && npm install
-ANTHROPIC_API_KEY=sk-ant-... npm start      # listens on :8787
+ANTHROPIC_API_KEY=sk-ant-... YOUTUBE_API_KEY=... npm start      # listens on :8787
 ```
 
 This powers recipe ideas, receipt scanning, and searching your favorite sites. Site search
@@ -190,12 +307,14 @@ the server and is never bundled into the app. Set `APP_TOKEN` on the server and
 src/app/             Screens (Expo Router): Tonight, My Food, Taste, recipe detail
 src/domain/          Pure logic, unit-tested: matching, expiry estimates, parsing, taste, partial amounts
 src/data/recipes.ts  Built-in recipe library (works offline)
+src/data/storeMeals.ts  Store meals: Trader Joe's, Costco, Aldi, Target, Walmart, Sprouts
 src/db/              SQLite schema, migrations, and data access
 src/ai/client.ts     Calls the AI server
 src/notifications.ts Nightly "use it up" reminders
 src/sync/            Household sync: Supabase client, sign-in, sync engine, realtime
 supabase/            Database tables + security rules (migrations/) and their tests (tests/)
 server/              Tiny Node server that calls the Claude API (/recipes, /receipt, /find-recipes)
+                     and YouTube / Instagram (server/social.ts); daily limits and cache (server/limits.ts)
 ```
 
 ## Recipe bank
@@ -254,7 +373,7 @@ The security rules have their own test. It runs against a local Postgres, with a
 for Supabase's auth:
 
 ```bash
-cd supabase/tests && createdb fc_test && psql -v ON_ERROR_STOP=1 -d fc_test -f auth_stub.sql -f ../migrations/0001_household.sql -f rls_test.sql
+cd supabase/tests && createdb fc_test && psql -v ON_ERROR_STOP=1 -d fc_test -f auth_stub.sql -f ../migrations/0001_household.sql -f rls_test.sql -f ../migrations/0004_usage_limits.sql -f quota_test.sql
 ```
 
 And the recipe bank's rules and checks:

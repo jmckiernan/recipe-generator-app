@@ -8,6 +8,8 @@ import Anthropic from '@anthropic-ai/sdk';
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { z } from 'zod';
 import { saveToBank } from './bank.js';
+import { type ApiContext, QuotaError, quotaMessage } from './limits.js';
+import { instagramPost, readRecipeText, SocialError, youtubeChannels, youtubeSearch, youtubeVideo } from './social.js';
 
 let client: Anthropic | undefined;
 function anthropic(): Anthropic {
@@ -64,6 +66,17 @@ const RequestSchema = z.object({
   types: z.string().max(300).optional(),
   /** How many people to cook for. */
   servings: z.number().int().min(1).max(20).optional(),
+  /**
+   * Write the recipe for a dish the user has in mind (e.g. something they ordered
+   * out), instead of suggesting what to cook from the fridge.
+   */
+  idea: z
+    .object({
+      dish: z.string().min(1).max(200),
+      notes: z.string().max(500).optional(),
+      ingredients: z.array(z.string().max(100)).max(30).optional(),
+    })
+    .optional(),
 });
 type RecipeRequest = z.infer<typeof RequestSchema>;
 
@@ -116,7 +129,29 @@ Staples (salt, oil, etc.) are assumed on hand; list them as ingredients if used,
 If they list favorite restaurants, make at least one suggestion a cheaper home version of a real menu item from one of them when the filters allow, fill in "copycat", and say which dish in "why". If the extra request asks for a restaurant's dishes, every recipe should be a home version of that restaurant's menu items.
 Keep steps short and practical for a weeknight. Ingredient names must be singular and lowercase so the app can match them to the fridge.`;
 
+function ideaPrompt(r: RecipeRequest, idea: NonNullable<RecipeRequest['idea']>): string {
+  const inv = r.inventory.filter((i) => i.daysLeft >= 0).map((i) => i.name);
+  return [
+    `Write ONE complete home recipe for this dish the user wants to make: "${idea.dish}".`,
+    'This is their idea, not a request for suggestions: stay true to the dish they named, even if they have to buy ingredients. Do not swap it for something else.',
+    idea.ingredients?.length ? `Ingredients they know it has (include all of them): ${idea.ingredients.join(', ')}` : '',
+    idea.notes ? `Their notes (e.g. where they had it): ${idea.notes}` : '',
+    'If the dish is simple (a few ingredients put together), keep it simple: kind "assembly" with 1-3 short steps. Otherwise kind "recipe".',
+    'If it includes a component they would make at home (e.g. quick-pickled onions, a sauce), include short steps for it.',
+    `Allergies (hard rule): ${r.allergies.join(', ') || 'none'}. If the dish normally contains one, use a safe substitute and say so in "why".`,
+    `Dislikes (avoid if the dish works without them): ${r.dislikes.join(', ') || 'none'}`,
+    `Staples on hand: ${r.staples.join(', ') || 'none'}`,
+    inv.length ? `Foods they have now (use where they fit the dish): ${inv.join(', ')}` : '',
+    r.servings ? `Servings: ${r.servings}.` : 'Servings: 2 unless the dish is naturally single-serve.',
+    r.style === 'lighter' ? 'Make it a lighter version.' : r.style === 'hearty' ? 'Make it a hearty version.' : '',
+    'In "why", say in one sentence what makes this version work. Set "copycat" only if they named a restaurant in the notes and this imitates its dish. tryNext may be empty.',
+  ]
+    .filter(Boolean)
+    .join('\n');
+}
+
 function userPrompt(r: RecipeRequest): string {
+  if (r.idea) return ideaPrompt(r, r.idea);
   const inv = r.inventory
     .slice()
     .sort((a, b) => a.daysLeft - b.daysLeft)
@@ -454,8 +489,29 @@ async function parseItems(r: z.infer<typeof ParseItemsRequestSchema>) {
 
 // ---------- One entry point for every route ----------
 
-export type Route = 'recipes' | 'receipt' | 'find-recipes' | 'fetch-recipe' | 'parse-items';
-export const ROUTES: Route[] = ['recipes', 'receipt', 'find-recipes', 'fetch-recipe', 'parse-items'];
+export type Route =
+  | 'recipes'
+  | 'receipt'
+  | 'find-recipes'
+  | 'fetch-recipe'
+  | 'parse-items'
+  | 'youtube-search'
+  | 'youtube-channels'
+  | 'youtube-video'
+  | 'instagram-post'
+  | 'read-recipe-text';
+export const ROUTES: Route[] = [
+  'recipes',
+  'receipt',
+  'find-recipes',
+  'fetch-recipe',
+  'parse-items',
+  'youtube-search',
+  'youtube-channels',
+  'youtube-video',
+  'instagram-post',
+  'read-recipe-text',
+];
 
 /** Largest request body each route accepts (receipt photos are big). */
 export const BODY_LIMIT: Record<Route, number> = {
@@ -464,11 +520,36 @@ export const BODY_LIMIT: Record<Route, number> = {
   'find-recipes': 50_000,
   'fetch-recipe': 10_000,
   'parse-items': 60_000,
+  'youtube-search': 5_000,
+  'youtube-channels': 2_000,
+  'youtube-video': 1_000,
+  'instagram-post': 1_000,
+  'read-recipe-text': 40_000,
 };
 
-export async function handleApi(route: Route, body: unknown): Promise<{ status: number; body: unknown }> {
+/** Routes that call Claude: each one counts against the person's daily AI requests. */
+const AI_ROUTES = new Set<Route>(['recipes', 'receipt', 'find-recipes', 'parse-items', 'read-recipe-text']);
+
+export async function handleApi(route: Route, body: unknown, ctx: ApiContext = {}): Promise<{ status: number; body: unknown }> {
+  // Take one AI request up front; give it back if the call fails.
+  const meter = AI_ROUTES.has(route) ? ctx.meter : undefined;
+  if (meter) {
+    const q = await meter.take('ai');
+    if (!q.allowed) return { status: 429, body: { error: quotaMessage(q), quota: q } };
+  }
+  const out = await dispatch(route, body, ctx);
+  if (meter && out.status >= 400) await meter.refund('ai');
+  return out;
+}
+
+async function dispatch(route: Route, body: unknown, ctx: ApiContext): Promise<{ status: number; body: unknown }> {
   try {
     if (route === 'fetch-recipe') return { status: 200, body: await fetchRecipePage(body) };
+    if (route === 'youtube-search') return { status: 200, body: await youtubeSearch(body, ctx) };
+    if (route === 'youtube-channels') return { status: 200, body: await youtubeChannels(body, ctx) };
+    if (route === 'youtube-video') return { status: 200, body: await youtubeVideo(body, ctx) };
+    if (route === 'instagram-post') return { status: 200, body: await instagramPost(body, ctx.fetch) };
+    if (route === 'read-recipe-text') return { status: 200, body: await readRecipeText(anthropic(), body) };
     if (route === 'receipt') {
       const p = ReceiptRequestSchema.safeParse(body);
       if (!p.success) return { status: 400, body: { error: p.error.message } };
@@ -491,7 +572,8 @@ export async function handleApi(route: Route, body: unknown): Promise<{ status: 
     await saveToBank(out.recipes);
     return { status: 200, body: out };
   } catch (err) {
-    if (err instanceof HttpError) return { status: err.status, body: { error: err.message } };
+    if (err instanceof QuotaError) return { status: 429, body: { error: err.message, quota: err.quota } };
+    if (err instanceof HttpError || err instanceof SocialError) return { status: err.status, body: { error: err.message } };
     if (err instanceof Anthropic.APIConnectionTimeoutError) {
       return { status: 504, body: { error: 'The AI took too long to answer. Try again, or ask for something simpler.' } };
     }

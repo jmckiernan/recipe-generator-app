@@ -10,10 +10,12 @@ import { withVersions } from '../../domain/bankVersions';
 import { bankCoverage } from '../../domain/bankFirst';
 import { expiringItems, suggest, unlockSuggestions } from '../../domain/matcher';
 import { adjacentSuggestions, buildTaste } from '../../domain/taste';
+import { minutesLabel } from '../../domain/userRecipe';
 import { shouldSuggestFreezing } from '../../domain/shelfLife';
 import type { Filters, Recipe, Style, Suggestion } from '../../domain/types';
 import { aiConfigured, generateRecipes } from '../../ai/client';
-import { siteName } from '../../domain/recipeImport';
+import { listStores, storeName } from '../../data/storeMeals';
+import { recipeSourceLabel } from '../../domain/social';
 import { addToShopping, applyChanges, freezeItem } from '../../db/repo';
 import { defaultStyle } from '../../domain/nutrition';
 import { CookingFor } from '../../components/CookingFor';
@@ -48,7 +50,7 @@ export default function Tonight() {
   const wide = useWide();
   const cols = useMainColumns(360, 280);
   // planningProfile includes the allergies of whoever you're cooking for.
-  const { items, planningProfile: profile, ratings, allRecipes, bankVersions, appSettings, ready } = data;
+  const { items, planningProfile: profile, tasteRatings: ratings, allRecipes, bankVersions, appSettings, ready } = data;
   // Links can ask for ideas, e.g. "Get copycat ideas" on a favorite restaurant.
   const params = useLocalSearchParams<{ ask?: string; buy?: string }>();
   const [filters, setFilters] = useState<Filters>({ canBuy: Math.min(3, Math.max(0, Number(params.buy) || 0)) });
@@ -387,9 +389,27 @@ export default function Tonight() {
       <LinkCard href="/plan" title="Plan the week" body="A dinner for each night, using what expires first" />
       <LinkCard href="/meal-prep" title="Meal prep" body="Batch-cook a few dishes for the week" />
       <LinkCard
+        href="/store-meals"
+        title="Store meals"
+        body={
+          profile.myStores.length
+            ? `Easy dinners from ${listStores(profile.myStores)}`
+            : "Dinner from 2-3 things at Trader Joe's, Costco, Aldi, and more"
+        }
+      />
+      <LinkCard
         href="/import"
         title="Find recipes on your sites"
         body={profile.favoriteSites.length ? `Search ${profile.favoriteSites.slice(0, 2).join(', ')} or import a link` : 'Import any recipe by link'}
+      />
+      <LinkCard
+        href="/videos"
+        title="Recipe videos"
+        body={
+          profile.favoriteCreators.length
+            ? `New from ${profile.favoriteCreators.slice(0, 2).map((c) => c.name).join(', ')}, or search YouTube`
+            : 'Recipes from YouTube and Instagram creators'
+        }
       />
     </View>
   );
@@ -476,13 +496,15 @@ function SuggestionCard({ sg }: { sg: Suggestion }) {
     >
         <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap', alignItems: 'flex-start' }}>
           <Text style={{ fontSize: 16, fontWeight: '600', color: C.text, flexShrink: 1 }}>{r.title}</Text>
-          <Text style={{ fontSize: 13, color: C.muted }}>{r.minutes} min</Text>
+          <Text style={{ fontSize: 13, color: C.muted }}>{minutesLabel(r)}</Text>
         </Row>
         <Row>
           {r.kind === 'assembly' && <Tag label="No recipe needed" />}
           {r.source === 'ai' && <Tag label="New idea" />}
+          {r.source === 'user' && <Tag label="Your recipe" />}
           {r.copycat && <Tag label={`${r.copycat.restaurant}-style`} />}
-          {r.sourceUrl && <Tag label={siteName(r.sourceUrl)} />}
+          {r.store && <Tag label={`${storeName(r.store)} meal`} />}
+          {recipeSourceLabel(r) && <Tag label={recipeSourceLabel(r)!} />}
         </Row>
         {r.why && <Text style={{ color: C.text, fontStyle: 'italic', fontSize: 14 }}>{r.why}</Text>}
         {sg.reasons.map((reason) => (

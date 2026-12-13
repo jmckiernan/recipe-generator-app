@@ -8,5 +8,5 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["index.ts", "core.ts", "bank.ts", "../netlify/functions/*.mts"]
+  "include": ["index.ts", "core.ts", "social.ts", "limits.ts", "bank.ts", "../netlify/functions/*.mts"]
 }

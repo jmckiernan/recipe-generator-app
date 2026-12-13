@@ -9,11 +9,14 @@ import type {
   QtyLevel,
   Rating,
   Recipe,
+  RecipeMark,
   ShoppingItem,
+  StoreId,
 } from '../domain/types';
 import type { InventoryChange } from '../domain/inventory';
 import { categorize, defaultLocation, estimateExpiry, toISODate } from '../domain/shelfLife';
 import { DEFAULT_STAPLES } from '../data/recipes';
+import { isStoreId, storeName } from '../data/storeMeals';
 import { coreName, ingredientMatches } from '../domain/normalize';
 import type { Macros } from '../domain/nutrition';
 import { UUID_SQL } from './schema';
@@ -279,6 +282,8 @@ export const DEFAULT_PROFILE: Profile = {
   staples: DEFAULT_STAPLES,
   favoriteRestaurants: [],
   favoriteSites: [],
+  favoriteCreators: [],
+  myStores: [],
   goal: 'maintain',
   expiryWarnDays: 2,
   notifyHour: 16,
@@ -318,6 +323,64 @@ export async function listSavedRecipes(db: SQLiteDatabase): Promise<Recipe[]> {
     'SELECT json FROM recipes WHERE deleted = 0 ORDER BY created_at DESC',
   );
   return rows.map((r) => JSON.parse(r.json) as Recipe);
+}
+
+/** Remove a saved recipe (soft delete, so it leaves the household recipe box too) and your marks on it. */
+export async function deleteRecipe(db: SQLiteDatabase, id: string): Promise<void> {
+  await db.withTransactionAsync(async () => {
+    await db.runAsync('UPDATE recipes SET deleted = 1, dirty = 1, updated_at = ? WHERE id = ?', now(), id);
+    await db.runAsync('DELETE FROM recipe_marks WHERE recipe_id = ?', id);
+    await db.runAsync('DELETE FROM ratings WHERE recipe_id = ?', id);
+  });
+}
+
+// ---------- Bookmarks & likes (personal; kept on this device) ----------
+
+export async function listMarks(db: SQLiteDatabase): Promise<RecipeMark[]> {
+  const rows = await db.getAllAsync<{
+    recipe_id: string;
+    bookmarked: number;
+    liked: number;
+    tags: string;
+    ingredients: string;
+    marked_at: string;
+  }>('SELECT * FROM recipe_marks WHERE bookmarked = 1 OR liked = 1 ORDER BY marked_at DESC');
+  return rows.map((r) => ({
+    recipeId: r.recipe_id,
+    bookmarked: r.bookmarked === 1,
+    liked: r.liked === 1,
+    tags: JSON.parse(r.tags) as string[],
+    ingredients: JSON.parse(r.ingredients) as string[],
+    markedAt: r.marked_at,
+  }));
+}
+
+/** Bookmark/unbookmark and like/unlike. Leaves whichever flag isn't given as it was. */
+export async function setMark(
+  db: SQLiteDatabase,
+  recipe: Recipe,
+  patch: { bookmarked?: boolean; liked?: boolean },
+): Promise<void> {
+  const tags = [...recipe.tags, ...(recipe.cuisine ? [recipe.cuisine] : [])];
+  const flag = (v: boolean | undefined) => (v === undefined ? null : v ? 1 : 0);
+  await db.runAsync(
+    `INSERT INTO recipe_marks (recipe_id, bookmarked, liked, tags, ingredients, marked_at)
+     VALUES (?, COALESCE(?, 0), COALESCE(?, 0), ?, ?, ?)
+     ON CONFLICT(recipe_id) DO UPDATE SET
+       bookmarked = COALESCE(?, bookmarked),
+       liked = COALESCE(?, liked),
+       tags = excluded.tags,
+       ingredients = excluded.ingredients,
+       marked_at = excluded.marked_at`,
+    recipe.id,
+    flag(patch.bookmarked),
+    flag(patch.liked),
+    JSON.stringify(tags),
+    JSON.stringify(recipe.ingredients.map((i) => i.name)),
+    new Date().toISOString(),
+    flag(patch.bookmarked),
+    flag(patch.liked),
+  );
 }
 
 // ---------- Ratings & cook log ----------
@@ -387,34 +450,49 @@ export async function recentCooks(db: SQLiteDatabase, limit = 10): Promise<strin
 // ---------- Shopping list ----------
 
 export async function listShopping(db: SQLiteDatabase): Promise<ShoppingItem[]> {
-  const rows = await db.getAllAsync<{ id: number; name: string; reason: string; checked: number; added_at: string }>(
+  const rows = await db.getAllAsync<{ id: number; name: string; reason: string; checked: number; added_at: string; store: string | null }>(
     'SELECT * FROM shopping WHERE deleted = 0 ORDER BY checked ASC, added_at ASC',
   );
-  return rows.map((r) => ({ id: r.id, name: r.name, reason: r.reason, checked: r.checked === 1, addedAt: r.added_at }));
+  return rows.map((r) => ({
+    id: r.id,
+    name: r.name,
+    reason: r.reason,
+    checked: r.checked === 1,
+    addedAt: r.added_at,
+    store: isStoreId(r.store) ? r.store : undefined,
+  }));
 }
 
 /** Adds items not already on the list (unchecked). Returns how many were added. */
 export async function addToShopping(
   db: SQLiteDatabase,
-  entries: { name: string; reason?: string }[],
+  entries: { name: string; reason?: string; store?: StoreId }[],
 ): Promise<number> {
   const current = await listShopping(db);
   let added = 0;
   for (const e of entries) {
     const name = e.name.trim().toLowerCase();
     if (!name) continue;
-    const dupe = current.some(
+    const dupe = current.find(
       (c) => !c.checked && (coreName(c.name) === coreName(name) || ingredientMatches(c.name, name)),
     );
-    if (dupe) continue;
+    if (dupe) {
+      // Already on the list for "anywhere": now we know where to buy it.
+      if (e.store && !dupe.store && dupe.id > 0) {
+        await db.runAsync('UPDATE shopping SET store = ?, updated_at = ?, dirty = 1 WHERE id = ?', e.store, now(), dupe.id);
+        dupe.store = e.store;
+      }
+      continue;
+    }
     await db.runAsync(
-      `INSERT INTO shopping (uid, name, reason, checked, added_at, updated_at, dirty) VALUES (${UUID_SQL}, ?, ?, 0, ?, ?, 1)`,
+      `INSERT INTO shopping (uid, name, reason, checked, added_at, updated_at, dirty, store) VALUES (${UUID_SQL}, ?, ?, 0, ?, ?, 1, ?)`,
       name,
       e.reason ?? '',
       now(),
       now(),
+      e.store ?? null,
     );
-    current.push({ id: -1, name, reason: '', checked: false, addedAt: '' });
+    current.push({ id: -1, name, reason: '', checked: false, addedAt: '', store: e.store });
     added += 1;
   }
   return added;
@@ -432,7 +510,7 @@ export async function removeShopping(db: SQLiteDatabase, id: number): Promise<vo
 export async function moveCheckedToInventory(db: SQLiteDatabase): Promise<number> {
   const checked = (await listShopping(db)).filter((i) => i.checked);
   for (const i of checked) {
-    await addItem(db, { name: i.name });
+    await addItem(db, { name: i.name, brand: i.store ? storeName(i.store) : undefined });
     await removeShopping(db, i.id);
   }
   return checked.length;

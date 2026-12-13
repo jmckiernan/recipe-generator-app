@@ -112,6 +112,58 @@ export async function generateRecipes(args: {
   return { recipes: safe, tryNext: json.tryNext ?? [], blocked: recipes.length - safe.length };
 }
 
+/**
+ * Write a full recipe for a dish you have in mind ("avocado toast with pickled
+ * onions" from a café). Uses what you know about it and what's in your kitchen.
+ */
+export async function recipeFromIdea(args: {
+  dish: string;
+  notes?: string;
+  ingredients?: string[];
+  inventory: InventoryItem[];
+  profile: Profile;
+  servings?: number;
+}): Promise<Recipe> {
+  const { profile } = args;
+  const json = await post<{ recipes?: ServerRecipe[] }>('/recipes', {
+    inventory: args.inventory.map((i) => ({ name: i.name, amount: describeAmount(i), daysLeft: daysUntil(i.expiresAt) })),
+    staples: profile.staples,
+    likes: profile.likes,
+    dislikes: profile.dislikes,
+    allergies: profile.allergies,
+    favoriteRestaurants: [],
+    topRated: [],
+    lowRated: [],
+    recentCooks: [],
+    filters: { canBuy: 20 },
+    count: 1,
+    servings: args.servings,
+    idea: { dish: args.dish, notes: args.notes || undefined, ingredients: args.ingredients?.length ? args.ingredients : undefined },
+    // Older servers don't know "idea"; this asks for the same thing in words.
+    request: `Write the full recipe for "${args.dish}" exactly as named${args.ingredients?.length ? `, with ${args.ingredients.join(', ')}` : ''}. Buying ingredients is fine.`.slice(0, 500),
+  });
+  const r = json.recipes?.[0];
+  if (!r) throw new Error('The AI didn’t send back a recipe. Try again.');
+  const recipe: Recipe = {
+    id: '',
+    title: r.title,
+    minutes: r.minutes,
+    kind: r.kind,
+    cuisine: r.cuisine,
+    tags: r.tags,
+    ingredients: r.ingredients.map((x) => ({ ...x, name: normalizeName(x.name), amount: x.amount || undefined })),
+    steps: r.steps,
+    why: r.why,
+    servings: r.servings,
+    copycat: r.copycat ?? undefined,
+    source: 'user',
+  };
+  if (violatesAllergies(recipe, profile.allergies)) {
+    throw new Error('The recipe the AI wrote has something you’re allergic to, so it wasn’t used. Try again, or list the ingredients you want.');
+  }
+  return recipe;
+}
+
 async function post<T>(path: string, body: unknown): Promise<T> {
   if (!AI_URL) throw new Error('AI server not configured. Set EXPO_PUBLIC_AI_URL.');
   let res: Response;
@@ -241,4 +293,74 @@ interface AiParsedItem {
   group: string;
   notes: string;
   useSoon: boolean;
+}
+
+// ---------- Recipe videos (YouTube, Instagram) ----------
+
+export interface VideoSummary {
+  id: string;
+  title: string;
+  channelId: string;
+  channelTitle: string;
+  thumbnail?: string;
+  publishedAt?: string;
+}
+
+export interface VideoDetails extends VideoSummary {
+  description: string;
+  minutes?: number;
+}
+
+export interface ChannelSummary {
+  id: string;
+  title: string;
+  handle?: string;
+  thumbnail?: string;
+}
+
+/** Today's use of a daily limit, when the server keeps count. */
+export interface Quota {
+  plan: 'free' | 'paid';
+  used: number;
+  limit: number;
+}
+
+/**
+ * Search YouTube for recipe videos, optionally only on chosen channels (one
+ * search each). No query + channels = their latest videos, which isn't counted.
+ */
+export async function searchYoutube(args: {
+  query: string;
+  channelIds?: string[];
+}): Promise<{ videos: VideoSummary[]; quota?: Quota }> {
+  return post<{ videos: VideoSummary[]; quota?: Quota }>('/youtube-search', args);
+}
+
+/** Find YouTube channels by @handle, channel id, or name. */
+export async function findYoutubeChannels(args: { handle: string } | { channelId: string } | { query: string }): Promise<ChannelSummary[]> {
+  return (await post<{ channels: ChannelSummary[] }>('/youtube-channels', args)).channels;
+}
+
+/** A YouTube video's title and full description. */
+export async function getYoutubeVideo(videoId: string): Promise<VideoDetails> {
+  return post<VideoDetails>('/youtube-video', { videoId });
+}
+
+/** A public Instagram post's caption, when Instagram shows it to the server (often it doesn't: caption is ''). */
+export async function getInstagramPost(code: string, kind: 'p' | 'reel' | 'tv'): Promise<{ url: string; caption: string; author?: string; thumbnail?: string }> {
+  return post('/instagram-post', { code, kind });
+}
+
+export interface ReadRecipe {
+  found: boolean;
+  title: string;
+  minutes: number;
+  servings: number;
+  ingredients: { name: string; amount: string; optional: boolean }[];
+  steps: string[];
+}
+
+/** Let Claude copy the recipe out of a description or caption the app couldn't read itself. */
+export async function readRecipeText(args: { text: string; title?: string; creator?: string; platform: 'youtube' | 'instagram' }): Promise<ReadRecipe> {
+  return post<ReadRecipe>('/read-recipe-text', { ...args, text: args.text.slice(0, 12_000) });
 }

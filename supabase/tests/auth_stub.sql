@@ -15,5 +15,10 @@ do $$ begin
     create publication supabase_realtime;
   end if;
 end $$;
--- Supabase's user table (0005 points app_admins at it).
+-- For 0004_usage_limits.sql and 0005 (app_admins points at auth.users):
+-- the users table and the server's role.
 create table if not exists auth.users (id uuid primary key, email text);
+do $$ begin
+  if not exists (select 1 from pg_roles where rolname = 'service_role') then create role service_role nologin bypassrls; end if;
+end $$;
+grant usage on schema public, auth to service_role;

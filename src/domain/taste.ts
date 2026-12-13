@@ -1,7 +1,7 @@
 // Lightweight preference learning: explicit likes/dislikes + star ratings
 // become per-ingredient and per-tag scores. No ML model needed for v1.
 
-import type { Profile, Rating, Recipe } from './types';
+import type { Profile, Rating, Recipe, RecipeMark } from './types';
 import { coreName, ingredientMatches } from './normalize';
 
 /**
@@ -62,6 +62,21 @@ export function buildTaste(profile: Profile, ratings: Rating[]): TasteModel {
   return { ingredient, tag };
 }
 
+/** A like counts as much as a 4½-star rating. */
+export const LIKE_STARS = 4.5;
+
+/**
+ * Ratings plus your likes, for anything that learns your taste. A liked recipe
+ * adds its own signal on top of any star rating. Bookmarks don't count: wanting
+ * to try something isn't the same as liking it.
+ */
+export function withLikes(ratings: Rating[], marks: RecipeMark[]): Rating[] {
+  const likes = marks
+    .filter((m) => m.liked)
+    .map((m) => ({ recipeId: m.recipeId, stars: LIKE_STARS, tags: m.tags, ingredients: m.ingredients }));
+  return likes.length ? [...ratings, ...likes] : ratings;
+}
+
 export function tasteScore(recipe: Recipe, taste: TasteModel): number {
   let s = 0;
   for (const ing of recipe.ingredients) s += taste.ingredient.get(coreName(ing.name)) ?? 0;
@@ -105,15 +120,19 @@ export function violatesAllergies(recipe: Recipe, allergies: string[]): boolean 
   const expand = (a: string): string[] => ALLERGEN_GROUPS[a] ?? [a];
   const all = terms.flatMap(expand);
   return recipe.ingredients.some((ing) => {
-    const n = ing.name.toLowerCase();
-    return all.some((a) => n.includes(a) || ingredientMatches(n, a));
+    // Packaged products also list what they contain ("pesto" → pine nut, parmesan).
+    const names = [ing.name, ...(ing.contains ?? [])].map((x) => x.toLowerCase());
+    return names.some((n) => terms.includes(n) || all.some((a) => n.includes(a) || ingredientMatches(n, a)));
   });
 }
+
+const GLUTEN = ['bread', 'pasta', 'flour', 'tortilla', 'bun', 'bagel', 'pita', 'naan', 'noodle', 'couscous', 'soy sauce', 'gnocchi', 'english muffin', 'crouton', 'wheat', 'pizza dough', 'penne', 'spaghetti'];
 
 /** Common allergen groups → ingredient words that contain them. */
 const ALLERGEN_GROUPS: Record<string, string[]> = {
   dairy: ['milk', 'cheese', 'butter', 'cream', 'yogurt', 'cheddar', 'mozzarella', 'parmesan', 'feta', 'gruyere', 'gouda', 'provolone', 'brie', 'sour cream'],
-  gluten: ['bread', 'pasta', 'flour', 'tortilla', 'bun', 'bagel', 'pita', 'naan', 'noodle', 'couscous', 'soy sauce', 'gnocchi', 'english muffin', 'crouton'],
+  gluten: GLUTEN,
+  wheat: GLUTEN,
   shellfish: ['shrimp', 'crab', 'lobster', 'scallop', 'clam', 'mussel', 'oyster'],
   nuts: ['almond', 'walnut', 'pecan', 'cashew', 'pistachio', 'hazelnut', 'peanut', 'pine nut'],
   'tree nuts': ['almond', 'walnut', 'pecan', 'cashew', 'pistachio', 'hazelnut', 'pine nut'],

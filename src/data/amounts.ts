@@ -85,5 +85,8 @@ export function amountFor(recipeId: string, ingredient: string, servings: number
   const per = PER_SERVING[ingredient];
   if (!per) return undefined;
   const n = per[0] * servings;
+  // "1 avocado", "2 eggs": the ingredient is its own unit, so the number alone
+  // (the ingredient name follows it on screen).
+  if (per[1] === ingredient) return fraction(n);
   return `${fraction(n)} ${n > 1 ? per[2] : per[1]}`;
 }
