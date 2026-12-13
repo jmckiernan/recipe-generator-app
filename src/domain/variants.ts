@@ -69,7 +69,10 @@ export function makeVariant(
 
   if (style === 'lighter') {
     for (const swap of LIGHTER_SWAPS) {
-      const idx = ingredients.findIndex((i) => ingredientMatches(i.name, swap.from) && coreName(i.name) !== coreName(swap.to));
+      // A store meal's products are the point of it (Shawarma Chicken Thighs stay, not plain breast).
+      const idx = ingredients.findIndex(
+        (i) => !i.product && ingredientMatches(i.name, swap.from) && coreName(i.name) !== coreName(swap.to),
+      );
       if (idx < 0) continue;
       const original = ingredients[idx];
       if (have && have(original.name) && !have(swap.to)) {

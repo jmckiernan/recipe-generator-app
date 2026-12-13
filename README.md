@@ -117,6 +117,41 @@ show up on the other phones within seconds. Likes, ratings, and nutrition stay p
 Supabase's built-in email sender only allows a few emails per hour. That's fine for
 testing; set up your own email provider (Authentication → SMTP) before launch.
 
+## Store meals (new)
+
+Easy dinners from two or three things at one store, plus a protein you'd buy anyway. For
+example: Trader Joe's Thai red curry sauce + their frozen stir-fry vegetables + chicken
+thighs.
+
+- **Store meals** (Tonight → "Store meals", or the sidebar): pick **Trader Joe's**,
+  **Costco**, **Aldi**, **Target**, **Walmart**, or **Sprouts** and see 8–12 meals each.
+  Each card lists the products by their shelf names (with the aisle), the extras you add,
+  and how many you already have. Meals you're closest to making come first. Meals that break your allergies are hidden.
+- **Stores you shop at** (Taste tab, or "I shop here"): those stores' meals also show up on
+  Tonight, tagged "Trader Joe's meal", when you have part of one.
+- **Shopping list by store:** "+ List" adds what's missing under that store, the chicken
+  too, since you're shopping there. The list shows a section per store, then "Anywhere".
+  When you bring the items home, they go into My Food with the store as the brand.
+- **Add-ons:** some meals suggest an extra, like frozen shrimp for a high-protein pesto
+  pasta, with its own "+ List" button.
+- **Allergies:** packaged products list allergens their names don't show (pesto has pine
+  nuts and cheese, satay has peanuts, potstickers have wheat). The filter leans toward
+  hiding too much, and every store meal reminds you to check the label.
+- The meals live in `src/data/storeMeals.ts`. The product names come from general knowledge
+  and haven't been checked in a store yet, and stores change their shelves often. A test
+  makes sure every product counts as its ingredient once it's in My Food.
+- **Scan → dinners:** scan a barcode (Scan groceries) and the app lists store meals that use
+  that product. If the brand belongs to a store (Kirkland, Good & Gather, Great Value,
+  Simply Nature...), that store's meals come first.
+
+**Households:** run `supabase/migrations/0006_shopping_store.sql` once in the Supabase SQL
+Editor so the list's stores are shared. Until then the list still syncs, without the store
+sections on the other phones.
+
+**Open Food Facts:** barcode lookups use their free product API, one barcode at a time, with
+no account. Their full data download (openfoodfacts.org/data) needs no login either, but the
+app doesn't use it. Only their search API asks for a free account now.
+
 ## Recipe videos: YouTube and Instagram (new)
 
 A lot of cooks post recipes as videos and write the recipe underneath. **Recipe videos**
@@ -265,6 +300,7 @@ the server and is never bundled into the app. Set `APP_TOKEN` on the server and
 src/app/             Screens (Expo Router): Tonight, My Food, Taste, recipe detail
 src/domain/          Pure logic, unit-tested: matching, expiry estimates, parsing, taste, partial amounts
 src/data/recipes.ts  Built-in recipe library (works offline)
+src/data/storeMeals.ts  Store meals: Trader Joe's, Costco, Aldi, Target, Walmart, Sprouts
 src/db/              SQLite schema, migrations, and data access
 src/ai/client.ts     Calls the AI server
 src/notifications.ts Nightly "use it up" reminders

@@ -1,4 +1,5 @@
 // Scan groceries in: barcode (camera + Open Food Facts) or receipt photo (Claude reads it).
+// A scanned product also shows the store meals that use it.
 
 import { useRef, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, Text, View } from 'react-native';
@@ -11,6 +12,8 @@ import { lookupBarcode, type Product } from '../domain/barcode';
 import { categorize, defaultLocation, estimateExpiry, toISODate } from '../domain/shelfLife';
 import type { Location } from '../domain/types';
 import { aiConfigured, scanReceipt } from '../ai/client';
+import { STORE_MEALS, storeForBrand, storeName } from '../data/storeMeals';
+import { mealsUsing } from '../domain/storeMeals';
 import { shrinkForUpload } from '../lib/shrinkImage';
 import * as repo from '../db/repo';
 import { Button, C, Card, Chip, H2, Input, Muted, Row } from '../components/ui';
@@ -69,7 +72,7 @@ function BarcodeScan() {
   async function add() {
     const n = name.trim().toLowerCase();
     if (!n) return;
-    await repo.addItem(db, { name: n, category: product?.category ?? categorize(n), location: loc });
+    await repo.addItem(db, { name: n, category: product?.category ?? categorize(n), location: loc, brand: product?.brand });
     await refresh();
     setAdded((a) => [n, ...a]);
     setProduct(undefined);
@@ -158,9 +161,40 @@ function BarcodeScan() {
           </Row>
         </Card>
       )}
+      {product && <MealsWithProduct product={product} />}
       {added.length > 0 && <Text style={{ color: C.primary }}>Added: {added.join(', ')}</Text>}
       <Muted>Product data from Open Food Facts, a free, community-built food database.</Muted>
     </>
+  );
+}
+
+/** Store meals that use the scanned product, its own store's first: Trader Joe's pesto → Pesto pasta. */
+function MealsWithProduct({ product }: { product: Product }) {
+  const { planningProfile } = useAppData();
+  const store = storeForBrand(product.brand ?? product.displayName);
+  const meals = mealsUsing([product.name, product.displayName], STORE_MEALS, { store, allergies: planningProfile.allergies, limit: 4 });
+  if (!meals.length) return null;
+  return (
+    <Card>
+      <H2>Easy dinners with this</H2>
+      {store && <Muted>Looks like a {storeName(store)} product.</Muted>}
+      {meals.map((r) => (
+        <Pressable
+          key={r.id}
+          accessibilityRole="link"
+          onPress={() => router.push({ pathname: '/recipe/[id]', params: { id: r.id } })}
+          style={{ paddingVertical: 4 }}
+        >
+          <Text style={{ fontSize: 15, color: C.text }}>
+            <Text style={{ fontWeight: '600' }}>{r.title}</Text>
+            <Text style={{ color: C.muted }}>
+              {' '}
+              · {r.store ? storeName(r.store) : ''} · {r.minutes} min
+            </Text>
+          </Text>
+        </Pressable>
+      ))}
+    </Card>
   );
 }
 

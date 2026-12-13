@@ -11,6 +11,7 @@ import { adjacentSuggestions, buildTaste } from '../../domain/taste';
 import { shouldSuggestFreezing } from '../../domain/shelfLife';
 import type { Filters, Recipe, Style, Suggestion } from '../../domain/types';
 import { aiConfigured, generateRecipes } from '../../ai/client';
+import { listStores, storeName } from '../../data/storeMeals';
 import { recipeSourceLabel } from '../../domain/social';
 import { addToShopping, applyChanges, freezeItem } from '../../db/repo';
 import { defaultStyle } from '../../domain/nutrition';
@@ -366,6 +367,15 @@ export default function Tonight() {
       <LinkCard href="/plan" title="Plan the week" body="A dinner for each night, using what expires first" />
       <LinkCard href="/meal-prep" title="Meal prep" body="Batch-cook a few dishes for the week" />
       <LinkCard
+        href="/store-meals"
+        title="Store meals"
+        body={
+          profile.myStores.length
+            ? `Easy dinners from ${listStores(profile.myStores)}`
+            : "Dinner from 2-3 things at Trader Joe's, Costco, Aldi, and more"
+        }
+      />
+      <LinkCard
         href="/import"
         title="Find recipes on your sites"
         body={profile.favoriteSites.length ? `Search ${profile.favoriteSites.slice(0, 2).join(', ')} or import a link` : 'Import any recipe by link'}
@@ -470,6 +480,7 @@ function SuggestionCard({ sg }: { sg: Suggestion }) {
           {r.kind === 'assembly' && <Tag label="No recipe needed" />}
           {r.source === 'ai' && <Tag label="New idea" />}
           {r.copycat && <Tag label={`${r.copycat.restaurant}-style`} />}
+          {r.store && <Tag label={`${storeName(r.store)} meal`} />}
           {recipeSourceLabel(r) && <Tag label={recipeSourceLabel(r)!} />}
         </Row>
         {r.why && <Text style={{ color: C.text, fontStyle: 'italic', fontSize: 14 }}>{r.why}</Text>}
