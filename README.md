@@ -119,7 +119,7 @@ Likes, ratings, nutrition, and the week plan stay personal.
   "prefers mild". They appear in Cooking for. Allergies are always avoided; dislikes and spice
   only rank recipes lower, with a note ("Sam doesn't like mushrooms"). Portions set a recipe's
   default batch size and the leftovers estimate. Sharing them (and members' dislikes) needs
-  `supabase/migrations/0009_household_people.sql`; until then they stay on each device.
+  `supabase/migrations/0010_household_people.sql`; until then they stay on each device.
 - Each household's data is private, enforced by Supabase row-level security
   (`supabase/migrations/0001_household.sql`).
 

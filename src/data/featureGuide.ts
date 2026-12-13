@@ -357,7 +357,7 @@ export const FEATURE_GUIDE: FeatureGroup[] = [
           'Add "Sam", child, allergic to peanuts, doesn\'t like mushrooms, prefers mild. On Tonight, Cooking for shows Sam, "Avoiding: peanuts", and "Ranked lower: Sam doesn\'t like mushrooms".',
           'A recipe with mushrooms shows "Sam doesn\'t like mushrooms" in red. A 2-serving recipe for you plus Sam (1.6 servings) opens at Single batch; make Sam a Teen (2.25 servings) and it opens at Double, with about 1 serving of leftovers.',
         ],
-        needs: 'To share people and members\' dislikes with the household: migration 0009_household_people.sql. Before it runs, people stay on each device and upload afterwards.',
+        needs: 'To share people and members\' dislikes with the household: migration 0010_household_people.sql. Before it runs, people stay on each device and upload afterwards.',
       },
       {
         id: 'tonight-extras',

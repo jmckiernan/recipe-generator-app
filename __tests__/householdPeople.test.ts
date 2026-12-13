@@ -230,7 +230,7 @@ describe('spicy, dislikes and ranking', () => {
 });
 
 describe('members from the household database', () => {
-  it('reads dislikes, portion and mild when the 0009 columns exist', () => {
+  it('reads dislikes, portion and mild when the 0010 columns exist', () => {
     expect(toMember({ user_id: 'u', display_name: 'A', allergies: null, dislikes: ['kale'], portion: 'teen', mild: true })).toEqual({
       userId: 'u',
       displayName: 'A',
@@ -325,7 +325,7 @@ describe('people without an account on this device and in the household', () => 
     expect(server.tables.items.size).toBe(1); // everything else still syncs
     expect(await listPeople(a.db)).toHaveLength(1); // still on the phone
 
-    server.missingPeople = false; // the user ran 0009
+    server.missingPeople = false; // the user ran 0010
     await syncOnce(a.local, server, 'h1', syncTables(DEFAULT_SHARE));
     expect(server.tables.household_people.size).toBe(1);
   });

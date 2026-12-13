@@ -149,7 +149,7 @@ export function useHouseholdSync(
       })
       .subscribe();
     // People without an account (kids), on a channel of their own: until the household
-    // database has the table (0009), this one fails without taking the others down.
+    // database has the table (0010), this one fails without taking the others down.
     const peopleChannel = sb
       .channel(`household-people-${household.id}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'household_people', filter }, () => scheduleSync())
@@ -181,7 +181,7 @@ export function useHouseholdSync(
       .catch(() => {});
   }, [sb, household, myRow, myName, allergyKey, refreshMembers]);
 
-  // Share my dislikes, portion and spice preference too (needs 0009; skipped quietly before then).
+  // Share my dislikes, portion and spice preference too (needs 0010; skipped quietly before then).
   const myDislikes = (profile?.dislikes ?? []).join('|');
   const myPortion = profile?.portion ?? 'adult';
   const myMild = !!profile?.mild;

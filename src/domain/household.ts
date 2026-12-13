@@ -28,7 +28,7 @@ export interface Member {
   userId: string;
   displayName: string;
   allergies: string[];
-  /** Softer than allergies: these lower a recipe's ranking. Missing before the 0009 household update. */
+  /** Softer than allergies: these lower a recipe's ranking. Missing before the 0010 household update. */
   dislikes?: string[];
   portion?: PortionSize;
   /** Prefers mild food: spicy recipes rank lower. */

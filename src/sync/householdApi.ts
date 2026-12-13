@@ -71,7 +71,7 @@ interface MemberRow {
   user_id: string;
   display_name: string;
   allergies: string[] | null;
-  // Columns from 0009_household_people; missing on a household database that hasn't run it.
+  // Columns from 0010_household_people; missing on a household database that hasn't run it.
   dislikes?: string[] | null;
   portion?: string | null;
   mild?: boolean | null;
@@ -89,7 +89,7 @@ export function toMember(r: MemberRow): Member {
 }
 
 export async function listMembers(sb: SupabaseClient, householdId: string): Promise<Member[]> {
-  // select * so this works before and after 0009 adds dislikes, portion and mild.
+  // select * so this works before and after 0010 adds dislikes, portion and mild.
   const { data, error } = await sb.from('household_members').select('*').eq('household_id', householdId).order('joined_at');
   fail(error);
   return ((data ?? []) as MemberRow[]).map(toMember);
@@ -122,7 +122,7 @@ const missingFunction = (m: string) => /function .* does not exist|could not fin
 
 /**
  * Share your dislikes, portion and spice preference with the household.
- * Returns false (and changes nothing) if the household database hasn't run 0009 yet.
+ * Returns false (and changes nothing) if the household database hasn't run 0010 yet.
  */
 export async function updateMyPrefs(
   sb: SupabaseClient,
