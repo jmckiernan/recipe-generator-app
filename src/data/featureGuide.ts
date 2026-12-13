@@ -764,6 +764,24 @@ export const FEATURE_GUIDE: FeatureGroup[] = [
         ],
         check: ['Turn on airplane mode, add an item, turn it off. It reaches the other phone.'],
       },
+      {
+        id: 'paid-plan',
+        name: 'Your plan and the paid plan',
+        where: 'Taste & settings → Your plan',
+        href: '/my-plan',
+        how: [
+          'Shows your plan (free or paid), today\'s AI requests and YouTube searches against your daily limits, and what paid adds. Limits reset at midnight UTC.',
+          'On the web, "Upgrade" opens Stripe Checkout for a monthly subscription. The price shown comes from EXPO_PUBLIC_PAID_PLAN_PRICE; Stripe charges the STRIPE_PRICE_ID price.',
+          'Stripe tells the server when you pay, change, cancel, or a payment fails (a webhook). The server sets your plan in Supabase. A failed payment keeps paid for 3 days while Stripe retries.',
+          'Paid people get "Manage subscription", Stripe\'s Customer Portal, to cancel or update their card. Cancelling keeps paid until the end of the month already paid for.',
+          'Phones show the plan and usage only: the App Store and Google Play don\'t allow selling a subscription in the app through Stripe.',
+        ],
+        check: [
+          'With Stripe in test mode, sign in on the web, open Your plan, tap Upgrade, and pay with card 4242 4242 4242 4242. Back on Your plan it says "Paid plan" within a minute.',
+          'Tap Manage subscription and cancel. Your plan says "Cancelled. Paid until …".',
+        ],
+        needs: SIGN_IN + ' Migration 0009_billing.sql, and STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, STRIPE_PRICE_ID in Netlify (see the README, "Paid plan with Stripe").',
+      },
     ],
   },
   {

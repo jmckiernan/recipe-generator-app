@@ -11,6 +11,7 @@ import { getProfile, saveProfile } from '../../db/repo';
 import { ensurePermission } from '../../notifications';
 import { Button, C, Card, Chip, H2, Input, Muted, Row } from '../../components/ui';
 import { Masonry, Page, useGridColumns } from '../../components/layout';
+import { PlanLinkCard } from '../../components/PlanLinkCard';
 import { FavoriteSitesEditor } from '../../components/FavoriteSitesEditor';
 import { CreatorsEditor } from '../../components/CreatorsEditor';
 import { RestaurantStatus } from '../../components/RestaurantStatus';
@@ -125,6 +126,7 @@ export default function ProfileScreen() {
               </Link>
             ),
           },
+          ...(hh.configured ? [{ key: 'plan', weight: 1.2, node: <PlanLinkCard /> }] : []),
           ...(hh.configured ? [{ key: 'share', weight: 8, node: <ShareChoices /> }] : []),
           {
             key: 'recipes',

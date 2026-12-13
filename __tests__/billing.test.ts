@@ -1,0 +1,308 @@
+// server/billing.ts: Stripe Checkout, the portal, and webhooks, with Stripe and
+// Supabase faked. The real SDK is used only to sign and verify webhook payloads,
+// which happens offline.
+
+import Stripe from 'stripe';
+import {
+  applyEvent,
+  type BillingDeps,
+  type BillingStore,
+  createCheckout,
+  createPortal,
+  type CustomerRow,
+  handleWebhook,
+  PAYMENT_GRACE_SECONDS,
+  planFromSubscription,
+  type PlanUpdate,
+  RENEWAL_SLACK_SECONDS,
+  type StripeApi,
+  supabaseBillingStore,
+} from '../server/billing';
+import { signedInUser } from '../server/auth';
+
+const SECRET = 'whsec_test_secret';
+const real = new Stripe('sk_test_not_a_real_key');
+const NOW = 1_800_000_000; // seconds
+const END = NOW + 30 * 86_400;
+const iso = (s: number) => new Date(s * 1000).toISOString();
+
+function sub(over: Partial<Stripe.Subscription> = {}): Stripe.Subscription {
+  return {
+    id: 'sub_1',
+    object: 'subscription',
+    customer: 'cus_1',
+    status: 'active',
+    cancel_at_period_end: false,
+    metadata: { supabase_user_id: 'user-1' },
+    items: { object: 'list', data: [{ current_period_end: END } as Stripe.SubscriptionItem], has_more: false, url: '' },
+    ...over,
+  } as Stripe.Subscription;
+}
+
+function event(type: string, object: object, created = NOW, id = 'evt_1'): Stripe.Event {
+  return { id, object: 'event', type, created, data: { object } } as unknown as Stripe.Event;
+}
+
+function memoryStore(rows: CustomerRow[] = []) {
+  const customers = new Map(rows.map((r) => [r.user_id, r]));
+  const plans = new Map<string, PlanUpdate>();
+  const store: BillingStore = {
+    async customerFor(userId) {
+      return customers.get(userId) ?? null;
+    },
+    async userForCustomer(customerId) {
+      return [...customers.values()].find((r) => r.stripe_customer_id === customerId)?.user_id ?? null;
+    },
+    async saveCustomer(row) {
+      customers.set(row.user_id, { ...customers.get(row.user_id), ...row });
+    },
+    async setPlan(userId, u) {
+      plans.set(userId, u);
+    },
+  };
+  return { store, customers, plans };
+}
+
+function fakeStripe(current: () => Stripe.Subscription = () => sub()) {
+  const calls = { customers: [] as unknown[], checkout: [] as Stripe.Checkout.SessionCreateParams[], portal: [] as unknown[], retrieve: [] as string[] };
+  const stripe: StripeApi = {
+    customers: {
+      async create(p) {
+        calls.customers.push(p);
+        return { id: 'cus_new' };
+      },
+    },
+    checkout: {
+      sessions: {
+        async create(p) {
+          calls.checkout.push(p);
+          return { url: 'https://checkout.stripe.com/c/pay/cs_test_1' };
+        },
+      },
+    },
+    billingPortal: {
+      sessions: {
+        async create(p) {
+          calls.portal.push(p);
+          return { url: 'https://billing.stripe.com/p/session/test_1' };
+        },
+      },
+    },
+    subscriptions: {
+      async retrieve(id) {
+        calls.retrieve.push(id);
+        return current();
+      },
+    },
+    // Real verification (pure crypto, no network).
+    webhooks: { constructEvent: (payload, header, secret) => real.webhooks.constructEvent(payload, header, secret) },
+  };
+  return { stripe, calls };
+}
+
+function setup(rows: CustomerRow[] = [], current?: () => Stripe.Subscription) {
+  const s = memoryStore(rows);
+  const f = fakeStripe(current);
+  const deps: BillingDeps = { stripe: f.stripe, store: s.store, priceId: 'price_monthly', siteUrl: 'https://fridgechef.example/' };
+  return { ...s, ...f, deps };
+}
+
+const linked: CustomerRow = { user_id: 'user-1', stripe_customer_id: 'cus_1' };
+
+describe('plan from a subscription', () => {
+  it('active and trialing are paid until the period ends, plus a day of slack', () => {
+    expect(planFromSubscription(sub(), NOW)).toEqual({ plan: 'paid', paidUntil: iso(END + RENEWAL_SLACK_SECONDS) });
+    expect(planFromSubscription(sub({ status: 'trialing' }), NOW).plan).toBe('paid');
+  });
+
+  it('cancelling at period end stays paid until then', () => {
+    expect(planFromSubscription(sub({ cancel_at_period_end: true }), NOW)).toEqual({ plan: 'paid', paidUntil: iso(END + RENEWAL_SLACK_SECONDS) });
+  });
+
+  it('a failed payment keeps a short grace from when it happened', () => {
+    expect(planFromSubscription(sub({ status: 'past_due' }), NOW)).toEqual({ plan: 'paid', paidUntil: iso(NOW + PAYMENT_GRACE_SECONDS) });
+  });
+
+  it.each(['canceled', 'unpaid', 'incomplete', 'incomplete_expired', 'paused'] as const)('%s is free', (status) => {
+    expect(planFromSubscription(sub({ status }), NOW)).toEqual({ plan: 'free', paidUntil: null });
+  });
+});
+
+describe('checkout', () => {
+  const user = { id: 'user-1', email: 'cook@example.com' };
+
+  it('makes a Stripe customer once, saves the link, and opens subscription Checkout', async () => {
+    const t = setup();
+    const out = await createCheckout(t.deps, user);
+    expect(out).toEqual({ status: 200, body: { url: 'https://checkout.stripe.com/c/pay/cs_test_1' } });
+    expect(t.calls.customers).toEqual([{ email: 'cook@example.com', metadata: { supabase_user_id: 'user-1' } }]);
+    expect(t.customers.get('user-1')).toEqual({ user_id: 'user-1', stripe_customer_id: 'cus_new' });
+    expect(t.calls.checkout[0]).toEqual({
+      mode: 'subscription',
+      customer: 'cus_new',
+      client_reference_id: 'user-1',
+      line_items: [{ price: 'price_monthly', quantity: 1 }],
+      subscription_data: { metadata: { supabase_user_id: 'user-1' } },
+      success_url: 'https://fridgechef.example/my-plan?checkout=success',
+      cancel_url: 'https://fridgechef.example/my-plan?checkout=cancelled',
+    });
+
+    await createCheckout(t.deps, user);
+    expect(t.calls.customers).toHaveLength(1);
+    expect(t.calls.checkout[1].customer).toBe('cus_new');
+  });
+
+  it('refuses a second subscription', async () => {
+    const t = setup([{ ...linked, stripe_subscription_id: 'sub_1', subscription_status: 'active' }]);
+    expect((await createCheckout(t.deps, user)).status).toBe(409);
+    expect(t.calls.checkout).toHaveLength(0);
+  });
+
+  it('lets someone whose subscription ended buy again with the same customer', async () => {
+    const t = setup([{ ...linked, stripe_subscription_id: 'sub_old', subscription_status: 'canceled' }]);
+    expect((await createCheckout(t.deps, user)).status).toBe(200);
+    expect(t.calls.customers).toHaveLength(0);
+    expect(t.calls.checkout[0].customer).toBe('cus_1');
+  });
+});
+
+describe('customer portal', () => {
+  it('opens the portal for a linked customer and returns to the plan page', async () => {
+    const t = setup([linked]);
+    expect(await createPortal(t.deps, { id: 'user-1' })).toEqual({ status: 200, body: { url: 'https://billing.stripe.com/p/session/test_1' } });
+    expect(t.calls.portal).toEqual([{ customer: 'cus_1', return_url: 'https://fridgechef.example/my-plan' }]);
+  });
+
+  it('404s for someone who never paid', async () => {
+    expect((await createPortal(setup().deps, { id: 'user-2' })).status).toBe(404);
+  });
+});
+
+describe('webhook signature', () => {
+  const payload = JSON.stringify(event('customer.subscription.updated', sub()));
+
+  it('accepts a correctly signed event and sets the plan', async () => {
+    const t = setup([linked]);
+    const header = real.webhooks.generateTestHeaderString({ payload, secret: SECRET });
+    const out = await handleWebhook(t.deps, payload, header, SECRET);
+    expect(out).toEqual({ status: 200, body: { received: true, plan: 'paid' } });
+    expect(t.plans.get('user-1')?.plan).toBe('paid');
+  });
+
+  it('rejects a wrong secret, a changed body, and a missing header, without touching plans', async () => {
+    const t = setup([linked]);
+    const bad = real.webhooks.generateTestHeaderString({ payload, secret: 'whsec_other' });
+    expect((await handleWebhook(t.deps, payload, bad, SECRET)).status).toBe(400);
+    const good = real.webhooks.generateTestHeaderString({ payload, secret: SECRET });
+    expect((await handleWebhook(t.deps, payload.replace('active', 'trialing'), good, SECRET)).status).toBe(400);
+    expect((await handleWebhook(t.deps, payload, null, SECRET)).status).toBe(400);
+    expect(t.plans.size).toBe(0);
+    expect(t.calls.retrieve).toHaveLength(0);
+  });
+});
+
+describe('webhook events', () => {
+  it('checkout completed links the customer and makes the person paid', async () => {
+    const t = setup([], () => sub({ customer: 'cus_new', metadata: {} }));
+    const session = { object: 'checkout.session', mode: 'subscription', subscription: 'sub_1', customer: 'cus_new', client_reference_id: 'user-1' };
+    await applyEvent(t.deps, event('checkout.session.completed', session));
+    expect(t.calls.retrieve).toEqual(['sub_1']);
+    expect(t.plans.get('user-1')).toEqual({ plan: 'paid', paidUntil: iso(END + RENEWAL_SLACK_SECONDS) });
+    expect(t.customers.get('user-1')).toMatchObject({ stripe_customer_id: 'cus_new', stripe_subscription_id: 'sub_1', subscription_status: 'active', current_period_end: iso(END) });
+  });
+
+  it('ignores one-off (non-subscription) checkouts and events we do not handle', async () => {
+    const t = setup([linked]);
+    await applyEvent(t.deps, event('checkout.session.completed', { mode: 'payment', client_reference_id: 'user-1' }));
+    await applyEvent(t.deps, event('customer.created', { id: 'cus_1' }));
+    expect(t.plans.size).toBe(0);
+    expect(t.calls.retrieve).toHaveLength(0);
+  });
+
+  it('subscription deleted makes the person free', async () => {
+    const t = setup([{ ...linked, stripe_subscription_id: 'sub_1' }], () => sub({ status: 'canceled' }));
+    await applyEvent(t.deps, event('customer.subscription.deleted', sub({ status: 'canceled' })));
+    expect(t.plans.get('user-1')).toEqual({ plan: 'free', paidUntil: null });
+  });
+
+  it('invoice payment failed gives a grace period, found through the customer link', async () => {
+    const t = setup([linked], () => sub({ status: 'past_due', metadata: {} }));
+    const invoice = { object: 'invoice', customer: 'cus_1', parent: { type: 'subscription_details', subscription_details: { subscription: 'sub_1' } } };
+    await applyEvent(t.deps, event('invoice.payment_failed', invoice));
+    expect(t.plans.get('user-1')).toEqual({ plan: 'paid', paidUntil: iso(NOW + PAYMENT_GRACE_SECONDS) });
+  });
+
+  it('is idempotent: the same event twice, or a stale event, gives the latest state', async () => {
+    let current = sub({ status: 'canceled' });
+    const t = setup([linked], () => current);
+    // A stale "updated: active" event arrives after the subscription was cancelled.
+    const stale = event('customer.subscription.updated', sub({ status: 'active' }));
+    await applyEvent(t.deps, stale);
+    await applyEvent(t.deps, stale);
+    expect(t.plans.get('user-1')).toEqual({ plan: 'free', paidUntil: null });
+    current = sub();
+    await applyEvent(t.deps, stale);
+    await applyEvent(t.deps, stale);
+    expect(t.plans.get('user-1')?.plan).toBe('paid');
+  });
+
+  it('an old subscription ending does not downgrade a newer live one', async () => {
+    const t = setup([{ ...linked, stripe_subscription_id: 'sub_new', subscription_status: 'active' }], () => sub({ id: 'sub_old', status: 'canceled' }));
+    const out = await applyEvent(t.deps, event('customer.subscription.deleted', sub({ id: 'sub_old', status: 'canceled' })));
+    expect(out.body.ignored).toBe('older subscription');
+    expect(t.plans.size).toBe(0);
+  });
+
+  it('a subscription for a customer we do not know is acknowledged and ignored', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const t = setup([], () => sub({ customer: 'cus_stranger', metadata: {} }));
+    const out = await applyEvent(t.deps, event('customer.subscription.updated', sub({ customer: 'cus_stranger', metadata: {} })));
+    expect(out.status).toBe(200);
+    expect(t.plans.size).toBe(0);
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
+  });
+});
+
+describe('Supabase billing store', () => {
+  function fakeFetch(rows: unknown[] = [], status = 200) {
+    const calls: { url: string; init: RequestInit }[] = [];
+    const f = (async (url: string, init: RequestInit) => {
+      calls.push({ url, init });
+      return new Response(status < 300 ? JSON.stringify(rows) : 'nope', { status });
+    }) as unknown as typeof fetch;
+    return { f, calls };
+  }
+
+  it('upserts user_plans with the server key', async () => {
+    const { f, calls } = fakeFetch();
+    await supabaseBillingStore('https://x.supabase.co/', 'sb_secret_abc', f).setPlan('user-1', { plan: 'paid', paidUntil: '2027-01-01T00:00:00.000Z' });
+    expect(calls[0].url).toBe('https://x.supabase.co/rest/v1/user_plans?on_conflict=user_id');
+    expect(calls[0].init.method).toBe('POST');
+    expect((calls[0].init.headers as Record<string, string>).apikey).toBe('sb_secret_abc');
+    expect(JSON.parse(calls[0].init.body as string)).toMatchObject({ user_id: 'user-1', plan: 'paid', paid_until: '2027-01-01T00:00:00.000Z' });
+  });
+
+  it('finds the user for a customer, and throws on errors so Stripe retries', async () => {
+    const ok = fakeFetch([{ user_id: 'user-1' }]);
+    expect(await supabaseBillingStore('https://x.supabase.co', 'k', ok.f).userForCustomer('cus_1')).toBe('user-1');
+    expect(ok.calls[0].url).toContain('billing_customers?select=user_id&stripe_customer_id=eq.cus_1');
+    const down = fakeFetch([], 500);
+    await expect(supabaseBillingStore('https://x.supabase.co', 'k', down.f).setPlan('u', { plan: 'free', paidUntil: null })).rejects.toThrow('500');
+  });
+});
+
+describe('signed-in user', () => {
+  const req = (auth?: string) => new Request('https://site/api/billing/checkout', { method: 'POST', headers: auth ? { authorization: auth } : {} });
+
+  it('asks Supabase who the token belongs to', async () => {
+    const f = (async () => Response.json({ id: 'user-1', email: 'Cook@Example.com' })) as unknown as typeof fetch;
+    expect(await signedInUser(req('Bearer tok'), 'https://x.supabase.co', 'anon', f)).toEqual({ id: 'user-1', email: 'cook@example.com' });
+  });
+
+  it('is null without a token or when Supabase says no', async () => {
+    const no = (async () => new Response('', { status: 401 })) as unknown as typeof fetch;
+    expect(await signedInUser(req(), 'https://x.supabase.co', 'anon', no)).toBeNull();
+    expect(await signedInUser(req('Bearer bad'), 'https://x.supabase.co', 'anon', no)).toBeNull();
+  });
+});
