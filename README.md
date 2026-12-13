@@ -20,6 +20,11 @@ and Claude for fresh recipe ideas.
   - "Worth picking up": the one ingredient that unlocks the most recipes.
   - "You might like": like onions → try shallots, with the reason.
 - **I made this:** removes the ingredients from your food list after you confirm.
+- **Cook mode** (recipe page → Start cooking): full screen, one big step at a time, an
+  ingredient checklist scaled to your batch, tap-to-start timers for the times a step
+  mentions, and the screen stays awake. It ends with "I made this".
+- **Ingredient swaps:** a missing ingredient suggests a swap from food you have ("Out of
+  buttermilk? Use milk + lemon"), never one with an allergen or something you dislike.
 - **Star ratings, likes, dislikes:** these shape the ranking. **Allergies** are a hard filter,
   and groups like dairy, gluten, and nuts are expanded to the foods that contain them.
 - **Staples** (salt, oil, ...) are assumed on hand and don't count toward ingredient limits.
@@ -48,6 +53,9 @@ and Claude for fresh recipe ideas.
 - **Leftovers:** after "I made this," say how many servings are left. Tonight shows
   "Eat your leftovers first" with a 4-day expiry and an "Ate one" button. Leftovers never
   count as raw ingredients.
+- **Leftover remix:** Tonight's "Or turn it into…" offers 2-3 new dishes per leftover
+  (roast chicken → chicken fried rice, chili → chili mac), from recipes the leftover covers
+  an ingredient of, fewest extras first. Allergies are respected; "I made this" uses it up.
 - **Meal prep planner** ("Cooking for the week?" on Tonight):
   - Choose 2–5 dishes, how much you're willing to buy, and whether to make double batches.
   - It picks dishes with different proteins that use up expiring food, without counting the
