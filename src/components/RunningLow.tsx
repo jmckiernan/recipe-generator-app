@@ -26,7 +26,8 @@ import { C, Card, Chip, H2, Muted, Row } from './ui';
 
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-export function RunningLow() {
+/** `onShown` gets the names of the foods on show, so other suggestion lists can leave them out. */
+export function RunningLow({ onShown }: { onShown?: (names: string[]) => void } = {}) {
   const db = useSQLiteContext();
   const { items, shopping, planningProfile, refresh, ready } = useAppData();
   const [history, setHistory] = useState<FoodHistory[] | null>(null);
@@ -57,6 +58,12 @@ export function RunningLow() {
         : [],
     [history, items, shopping, planningProfile, prefs],
   );
+
+  // Tell the screen which foods are on show (only when the set changes).
+  const shownKey = suggestions.map((s) => s.name).join('|');
+  useEffect(() => {
+    onShown?.(shownKey ? shownKey.split('|') : []);
+  }, [shownKey, onShown]);
 
   const save = useCallback(
     async (next: RestockPrefs) => {

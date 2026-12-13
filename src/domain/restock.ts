@@ -6,7 +6,7 @@
 // src/db/restock.ts. Nothing here touches the network.
 
 import type { InventoryItem, Profile, ShoppingItem } from './types';
-import { coreName } from './normalize';
+import { coreName, ingredientMatches } from './normalize';
 import { onList } from './shopping';
 import { findItemFor } from './inventory';
 import { isAllergen } from './taste';
@@ -257,3 +257,9 @@ export const markAutoAdded = (prefs: RestockPrefs, added: Pick<RestockSuggestion
 
 export const confidenceLabel = (c: Confidence) =>
   c === 'high' ? 'High confidence' : c === 'medium' ? 'Medium confidence' : 'Low confidence';
+
+/** Filter for other suggestion lists: leaves out foods already shown as running low. */
+export const withoutRestock =
+  (names: string[]) =>
+  (s: { name: string }): boolean =>
+    !names.some((n) => ingredientMatches(n, s.name) || ingredientMatches(s.name, n));

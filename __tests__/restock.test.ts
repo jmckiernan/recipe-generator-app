@@ -11,6 +11,7 @@ import {
   allowAgain,
   normalizePrefs,
   restockSuggestions,
+  withoutRestock,
   type FoodHistory,
 } from '../src/domain/restock';
 import { addDays } from '../src/domain/shelfLife';
@@ -195,4 +196,10 @@ describe('on-device history', () => {
     await saveRestockPrefs(db, neverSuggest(DEFAULT_RESTOCK_PREFS, 'milk'));
     expect((await getRestockPrefs(db)).never).toEqual(['milk']);
   });
+});
+
+test('other suggestion lists leave out foods shown as running low', () => {
+  const keep = withoutRestock(['milk']);
+  expect([{ name: 'milk' }, { name: 'whole milk' }, { name: 'eggs' }].filter(keep).map((s) => s.name)).toEqual(['eggs']);
+  expect([{ name: 'eggs' }].filter(withoutRestock([]))).toHaveLength(1);
 });

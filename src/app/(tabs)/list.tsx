@@ -1,9 +1,10 @@
 // Shopping list (feature #7): add manually or from recipes and suggestions,
 // check items off at the store, then move them into My Food in one tap.
-// Items from store meals are grouped under their store.
+// Items from store meals are grouped under their store. "Send to…" hands the list
+// to Instacart or Walmart, copies it, or shares it (feature 12).
 
 import { useMemo, useState } from 'react';
-import { Pressable, Share, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData } from '../../state';
 import { listSuggestions } from '../../domain/shopping';
@@ -15,12 +16,17 @@ import * as repo from '../../db/repo';
 import { Button, C, Card, Chip, H2, Input, Muted, Row } from '../../components/ui';
 import { Columns, Page } from '../../components/layout';
 import { RunningLow } from '../../components/RunningLow';
+import { withoutRestock } from '../../domain/restock';
+import { SendToDelivery } from '../../components/SendToDelivery';
+import { deliveryItems } from '../../domain/delivery';
 
 export default function ShoppingList() {
   const db = useSQLiteContext();
   const { shopping, items, allRecipes, planningProfile: profile, tasteRatings: ratings, usedCounts, refresh } = useAppData();
   const [text, setText] = useState('');
   const [toast, setToast] = useState<string>();
+  // Foods shown under "Running low soon" aren't repeated under Suggestions.
+  const [restockNames, setRestockNames] = useState<string[]>([]);
 
   const suggestions = useMemo(
     () =>
@@ -31,8 +37,10 @@ export default function ShoppingList() {
         ratings,
         list: shopping,
         usedCounts,
-      }).slice(0, 6),
-    [items, allRecipes, profile, ratings, shopping, usedCounts],
+      })
+        .filter(withoutRestock(restockNames))
+        .slice(0, 6),
+    [items, allRecipes, profile, ratings, shopping, usedCounts, restockNames],
   );
   const unchecked = shopping.filter((s) => !s.checked);
   const checked = shopping.filter((s) => s.checked);
@@ -40,6 +48,14 @@ export default function ShoppingList() {
   const byStore = groupByStore(unchecked);
   const storeSections = byStore.some((g) => g.store);
   const sectionTitle = (store?: StoreId) => (store ? storeName(store) : 'Anywhere');
+  // Send to… (Instacart, Walmart, copy, share): unchecked items, minus staples you have.
+  const toSend = useMemo(() => deliveryItems(shopping, profile.staples), [shopping, profile.staples]);
+  const skippedStaples = deliveryItems(shopping).length - toSend.length;
+  const shareText =
+    'Shopping list:\n' +
+    byStore
+      .map((grp) => (storeSections ? `${sectionTitle(grp.store)}:\n` : '') + grp.items.map((i) => `☐ ${i.name}`).join('\n'))
+      .join('\n\n');
 
   async function addTyped() {
     const names = parseQuickAdd(text).map((e) => ({ name: e.name }));
@@ -97,19 +113,7 @@ export default function ShoppingList() {
                     ))}
                   </View>
                 ))}
-                <Button
-                  label="Share list"
-                  kind="secondary"
-                  onPress={() =>
-                    Share.share({
-                      message:
-                        'Shopping list:\n' +
-                        byStore
-                          .map((grp) => (storeSections ? `${sectionTitle(grp.store)}:\n` : '') + grp.items.map((i) => `☐ ${i.name}`).join('\n'))
-                          .join('\n\n'),
-                    })
-                  }
-                />
+                <SendToDelivery items={toSend} skipped={skippedStaples} shareText={shareText} />
               </Card>
             )}
 
@@ -127,7 +131,7 @@ export default function ShoppingList() {
         }
         side={
           <>
-            <RunningLow />
+            <RunningLow onShown={setRestockNames} />
             {suggestions.length > 0 && (
               <Card>
                 <H2>Suggestions</H2>

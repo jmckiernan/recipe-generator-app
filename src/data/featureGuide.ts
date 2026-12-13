@@ -612,7 +612,7 @@ export const FEATURE_GUIDE: FeatureGroup[] = [
           'Add items by typing, or from recipes, Worth picking up, the week plan, meal prep, store meals, and the Food report.',
           'Suggestions explain themselves: foods you regularly use and are out of, ingredients that unlock recipes, new foods you\'d likely enjoy. Allergens are never suggested.',
           'Tick items off at the store, then "Home from the store: add to My Food" moves them into your food.',
-          'Items from store meals are grouped under their store, then "Anywhere". "Share list" sends it by text or email.',
+          'Items from store meals are grouped under their store, then "Anywhere". "Send to… → Share…" sends it by text or email.',
         ],
         check: [
           'Add "eggs, limes", tick both, tap "Home from the store". They show in My Food.',
@@ -635,6 +635,23 @@ export const FEATURE_GUIDE: FeatureGroup[] = [
           'Add "milk" in My Food three times with bought dates 6 days apart, the last 5 days ago, then use it up. The List tab shows "Running low soon: Milk".',
           'Tap Dismiss: it goes away. Turn on "Add automatically": due foods appear on the list.',
         ],
+      },
+      {
+        id: 'send-to-delivery',
+        name: 'Send the list to Instacart or Walmart',
+        where: 'List tab → To buy → Send to…',
+        how: [
+          'Sends only unchecked items, leaves out staples you always have (Taste → Staples), and keeps an amount at the start of a name ("2 lb ground beef").',
+          'Instacart: with INSTACART_API_KEY on the server, "Shop on Instacart" makes one shoppable list page where you pick a store and add everything to the cart. Without it, the list is copied and Instacart opens so you can paste it.',
+          'Walmart: a search link per item (walmart.com/search). With the three EXPO_PUBLIC_WALMART_AFFILIATE_* ids set, the links go through your Walmart affiliate link.',
+          '"Copy list" and "Share…" always work.',
+        ],
+        check: [
+          'Add "milk, eggs, salt" (salt is a staple), tap Send to…: it says 2 items to send and 1 staple left out.',
+          'Tap "Walmart: search each item", then "Search Walmart for milk": Walmart\'s milk search opens.',
+          'Without the key, tap "Instacart: copy list & open": Instacart opens and the list is on the clipboard.',
+        ],
+        needs: 'Nothing for links, copy and share. The Instacart list page needs INSTACART_API_KEY in Netlify (see the README, "Send the list to a delivery service").',
       },
       {
         id: 'store-meals',
