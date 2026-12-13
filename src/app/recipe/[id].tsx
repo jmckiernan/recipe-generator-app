@@ -9,7 +9,8 @@ import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { amountFor } from '../../data/amounts';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData } from '../../state';
-import { changesForCooking, findItemFor } from '../../domain/inventory';
+import { findItemFor } from '../../domain/inventory';
+import { cookingChanges } from '../../domain/remix';
 import { isStaple } from '../../domain/matcher';
 import { makeVariant, parseVariantId } from '../../domain/variants';
 import { defaultStyle } from '../../domain/nutrition';
@@ -23,6 +24,7 @@ import * as repo from '../../db/repo';
 import { Button, C, Card, Chip, H1, H2, Muted, Row } from '../../components/ui';
 import { Columns, Page, Segmented, useWide } from '../../components/layout';
 import { BatchStepper } from '../../components/BatchStepper';
+import { LeftoverIdeas } from '../../components/LeftoverRemix';
 import { nameForAmount, scaleAmount, scaleStepText } from '../../domain/scale';
 import { isIdea, minutesLabel } from '../../domain/userRecipe';
 import { aiConfigured } from '../../ai/client';
@@ -35,7 +37,7 @@ const STYLES: { key: Style; label: string }[] = [
 ];
 
 export default function RecipeScreen() {
-  const { id, batch } = useLocalSearchParams<{ id: string; batch?: string }>();
+  const { id, batch, leftover } = useLocalSearchParams<{ id: string; batch?: string; leftover?: string }>();
   const db = useSQLiteContext();
   const data = useAppData();
   const wide = useWide();
@@ -69,8 +71,9 @@ export default function RecipeScreen() {
   const shown = variants?.[style];
   const recipe = shown?.recipe;
   const changes = useMemo(
-    () => (recipe ? changesForCooking(data.items, recipe, data.profile.staples, new Date(), batches) : []),
-    [recipe, data.items, data.profile.staples, batches],
+    // A leftover remix uses up the leftover (domain/remix.ts); otherwise the same as changesForCooking.
+    () => (recipe ? cookingChanges(data.items, recipe, data.profile.staples, data.allRecipes, new Date(), batches, leftover) : []),
+    [recipe, data.items, data.profile.staples, data.allRecipes, batches, leftover],
   );
 
   if (!base || !recipe || !variants || !shown) {
@@ -389,6 +392,7 @@ export default function RecipeScreen() {
             )}
             {step === 'done' && <Text style={{ color: C.primary, fontWeight: '600' }}>Nice! Your food list is updated. How was it?</Text>}
             {note && <Text style={{ color: C.primary }}>{note}</Text>}
+            {step === 'done' && note && <LeftoverIdeas dish={recipe} />}
 
             <Card>
               <H2>Rate it</H2>

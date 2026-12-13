@@ -216,6 +216,25 @@ export const FEATURE_GUIDE: FeatureGroup[] = [
         ],
       },
       {
+        id: 'leftover-remix',
+        name: 'Leftover remix',
+        where: 'Tonight → Or turn it into…  ·  Recipe → I made this → Ideas for your leftovers',
+        href: '/',
+        how: [
+          'Turns a leftover into a new dish: leftover roast chicken → chicken fried rice or quesadillas, leftover chili → chili mac or loaded baked potatoes.',
+          'Works out what the leftover can stand in for from the recipe it came from (its main protein, rice, pasta, potatoes and beans) plus a short list of dish types (chili, roast chicken, rice dishes, pulled pork, roasted vegetables...). Soups, salads and sandwiches are left alone.',
+          'Then finds built-in, bank, and saved recipes where the leftover covers one or more ingredients, ranked by how little else you\'d need. 2-3 ideas per leftover, never the same dish again.',
+          'Allergies of whoever you\'re cooking for are never relaxed: no ideas with an allergen, and none at all if the leftover itself has one. Dishes with a disliked ingredient are skipped.',
+          'Opening an idea and tapping "I made this" uses up the leftover (about one serving per serving of the new dish) instead of fridge food.',
+          '13 built-in remix recipes (tagged remix) fill gaps the recipe bank doesn\'t cover.',
+        ],
+        check: [
+          'Make a recipe with chicken (e.g. Chicken stir-fry) and save 2 servings of leftovers. With rice and eggs in My Food, Tonight shows "Or turn it into…" with Chicken fried rice.',
+          'Tap it, then "I made this": the confirm list shows the leftover used up.',
+          'Set an egg allergy (Taste) and check Chicken fried rice is gone from the ideas.',
+        ],
+      },
+      {
         id: 'share-kitchen',
         name: 'Share what\'s in my kitchen',
         where: 'My Food → Share what\'s in my kitchen',
