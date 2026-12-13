@@ -26,7 +26,7 @@ export interface AdminStats {
   signups: Metric<{ total: number; last7: number; last30: number }>;
   daily: Metric<DayStats[]>;
   ai30: Metric<{ requests: number; estCostUsd: number }>;
-  plans: Metric<{ paid: number; free: number }>;
+  plans: Metric<{ paid: number; free: number; viaInvite?: number }>;
   subscriptions: Metric<{ customers: number; active: number }>;
   households: Metric<{ households: number; members: number }>;
   recipeBank: Metric<{ total: number; published: number; draft: number }>;

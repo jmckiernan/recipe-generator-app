@@ -70,7 +70,9 @@ function StatsBody({ stats }: { stats: AdminStats }) {
       label: 'Paid / free',
       m: stats.plans,
       value: stats.plans.value ? `${stats.plans.value.paid} / ${stats.plans.value.free}` : undefined,
-      sub: stats.subscriptions.value ? `${stats.subscriptions.value.active} active subscriptions` : stats.subscriptions.note,
+      sub:
+        (stats.subscriptions.value ? `${stats.subscriptions.value.active} active subscriptions` : stats.subscriptions.note) +
+        (stats.plans.value?.viaInvite ? ` · ${stats.plans.value.viaInvite} on a free week from an invite` : ''),
     },
     {
       label: 'Households',

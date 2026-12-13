@@ -25,6 +25,9 @@ import {
 } from '../domain/plan';
 import { Button, C, Card, Chip, H2, Muted, Row } from '../components/ui';
 import { Page } from '../components/layout';
+import { bonusLine, type InviteInfo } from '../domain/referral';
+import { latestRedeemOutcome, loadInvite, onRedeemOutcome } from '../sync/referral';
+import { InviteFriendCard } from '../components/InviteFriendCard';
 
 const PRICE = priceLabel(process.env.EXPO_PUBLIC_PAID_PLAN_PRICE);
 const PRICE_YEARLY = priceLabel(process.env.EXPO_PUBLIC_PAID_PLAN_PRICE_YEARLY);
@@ -38,6 +41,18 @@ export default function PlanScreen() {
   const [data, setData] = useState<PlanData>();
   const [loadError, setLoadError] = useState<string>();
   const [tick, setTick] = useState(0);
+  // Invite a friend (null until migration 0012 has been run: the card stays hidden).
+  const [invite, setInvite] = useState<InviteInfo | null>(null);
+  const [inviteNote, setInviteNote] = useState(latestRedeemOutcome());
+  useEffect(() => onRedeemOutcome(setInviteNote), []);
+  useEffect(() => {
+    if (!userId) return;
+    let live = true;
+    loadInvite().then((i) => live && setInvite(i));
+    return () => {
+      live = false;
+    };
+  }, [userId, inviteNote]);
 
   useEffect(() => {
     const sb = getSupabase();
@@ -69,6 +84,11 @@ export default function PlanScreen() {
           <Text style={{ color: C.text, fontSize: 16 }}>{returned.text}</Text>
         </Card>
       )}
+      {inviteNote?.message && (
+        <Card style={{ borderColor: inviteNote.ok ? C.primary : C.border, borderWidth: 1 }}>
+          <Text style={{ color: C.text, fontSize: 16 }}>{inviteNote.message}</Text>
+        </Card>
+      )}
       {!hh.configured ? (
         <Card>
           <H2>Not set up yet</H2>
@@ -87,29 +107,33 @@ export default function PlanScreen() {
       ) : !data ? (
         <Card>{loadError ? <Text style={{ color: C.danger }}>Couldn&apos;t load your plan: {loadError}</Text> : <ActivityIndicator color={C.primary} />}</Card>
       ) : (
-        <PlanDetails data={data} />
+        <PlanDetails data={data} bonusUntil={invite?.bonusUntil ?? null} />
       )}
+      {userId && invite && <InviteFriendCard info={invite} />}
     </Page>
   );
 }
 
-function PlanDetails({ data }: { data: PlanData }) {
-  const summary = summarizePlan({ ...data, now: new Date() });
+function PlanDetails({ data, bonusUntil }: { data: PlanData; bonusUntil: string | null }) {
+  const now = new Date();
+  const summary = summarizePlan({ ...data, now, bonusUntil });
   const paid = summary.plan === 'paid';
+  const bonus = bonusLine(bonusUntil, now);
   return (
     <>
       <Card>
         <Row style={{ justifyContent: 'space-between' }}>
           <H2>{paid ? 'Paid plan' : 'Free plan'}</H2>
-          {paid && <Text style={{ color: C.primary, fontWeight: '700' }}>{summary.trialing ? '✓ Free trial' : '✓ Active'}</Text>}
+          {paid && <Text style={{ color: C.primary, fontWeight: '700' }}>{summary.trialing ? '✓ Free trial' : summary.onBonus ? '✓ Free week' : '✓ Active'}</Text>}
         </Row>
         {summary.billingNote && <Muted>{summary.billingNote}</Muted>}
+        {bonus && <Muted>{bonus}</Muted>}
         <Muted>Today&apos;s use. Limits reset at midnight UTC.</Muted>
         {summary.usage.map((u) => (
           <UsageBar key={u.kind} line={u} />
         ))}
       </Card>
-      {paid ? <ManageCard canManage={summary.canManage} /> : <UpgradeCard perks={paidPerks(data.limits)} />}
+      {paid && !(summary.onBonus && !summary.canManage) ? <ManageCard canManage={summary.canManage} /> : <UpgradeCard perks={paidPerks(data.limits)} />}
     </>
   );
 }

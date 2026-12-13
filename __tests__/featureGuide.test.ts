@@ -23,7 +23,8 @@ function screens(dir = APP): string[] {
 }
 
 // Screens reached from other features rather than having one of their own.
-const NOT_LINKED = ['/recipe/[id]', '/cook/[id]'];
+// (/i/[code] is an invite link, covered by the "Invite a friend" feature.)
+const NOT_LINKED = ['/recipe/[id]', '/cook/[id]', '/i/[code]'];
 
 const features = FEATURE_GUIDE.flatMap((g) => g.features);
 const links = new Set(features.map((f) => f.href).filter((h): h is string => typeof h === 'string'));

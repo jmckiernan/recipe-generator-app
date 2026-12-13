@@ -995,6 +995,25 @@ export const FEATURE_GUIDE: FeatureGroup[] = [
         ],
         needs: SIGN_IN + ' Migration 0009_billing.sql, and STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, STRIPE_PRICE_ID in Netlify (see the README, "Paid plan with Stripe").',
       },
+      {
+        id: 'invite-friend',
+        name: 'Invite a friend',
+        where: 'Taste & settings → Your plan → Invite a friend  ·  invite links open /i/<code>',
+        href: '/my-plan',
+        how: [
+          'Everyone signed in gets a personal link, <site>/i/<code> (a random 10-character code). Share and Copy link are on the Invite a friend card, with "2 friends joined · 2 free weeks earned".',
+          'Opening the link saves the code on that device and asks the friend to sign up. In the app, fridgechef://i/<code> does the same. After they sign in, the app sends the code to the server.',
+          'The server (POST /api/referral/redeem) decides who is redeeming from their login, then checks: the code exists and isn’t yours, the account is under 7 days old and has never used an invite, and the email is confirmed. Redeeming twice does nothing extra.',
+          'Both people get 7 days of the paid plan, stacking. A referrer earns at most 10 weeks a year; after that the friend still gets theirs. Free weeks are kept apart from Stripe (referral_rewards), so a subscription change never wipes them. Subscribers get the week recorded but no Stripe credit.',
+          'Your plan shows "Free week from inviting a friend: until …". Until migration 0012 is run, the card is hidden and nothing changes.',
+        ],
+        check: [
+          'Sign in on the web, open Your plan: the Invite a friend card shows your link. Copy it.',
+          'In a private window, open the link, sign up with a new email, then open Your plan: "Paid plan ✓ Free week" and "Free week from inviting a friend: until …". Back in the first account, the card says "1 friend joined · 1 free week earned".',
+          'Open your own link while signed in: it says it’s your own link, and nothing changes.',
+        ],
+        needs: SIGN_IN + ' Migration 0012_referrals.sql, and SUPABASE_SECRET_KEY in Netlify (see the README, "Invite a friend").',
+      },
     ],
   },
   {

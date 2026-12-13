@@ -4,6 +4,10 @@
 export interface SignedInUser {
   id: string;
   email: string;
+  /** When the account was made (ISO), if Supabase said. */
+  createdAt?: string;
+  /** When the email was confirmed (ISO); null = not confirmed; undefined = Supabase didn't say. */
+  emailConfirmedAt?: string | null;
 }
 
 export async function signedInUser(
@@ -20,8 +24,14 @@ export async function signedInUser(
       signal: AbortSignal.timeout(8_000),
     });
     if (!res.ok) return null;
-    const user = (await res.json()) as { email?: string; id?: string };
-    return user.id ? { id: user.id, email: (user.email ?? '').toLowerCase() } : null;
+    const user = (await res.json()) as { email?: string; id?: string; created_at?: string; email_confirmed_at?: string | null };
+    if (!user.id) return null;
+    return {
+      id: user.id,
+      email: (user.email ?? '').toLowerCase(),
+      ...(typeof user.created_at === 'string' ? { createdAt: user.created_at } : {}),
+      ...('email_confirmed_at' in user ? { emailConfirmedAt: user.email_confirmed_at ?? null } : {}),
+    };
   } catch {
     return null;
   }
