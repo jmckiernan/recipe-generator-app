@@ -150,4 +150,53 @@ export async function migrate(db: SQLiteDatabase): Promise<void> {
     version += 1;
     await db.execAsync(`PRAGMA user_version = ${version}`);
   }
+  await ensureSchema(db);
+}
+
+type SchemaDb = Pick<SQLiteDatabase, 'execAsync' | 'getAllAsync' | 'getFirstAsync' | 'withTransactionAsync'>;
+
+/**
+ * Make sure the tables and columns the app needs exist, whatever user_version
+ * says. Test builds of feature branches were once published to the live site
+ * with their own v7/v8 steps, so a browser that opened one reports a version
+ * whose steps here never ran (e.g. no shopping.store column). Every check is
+ * safe to repeat, and runs after the numbered migrations above.
+ */
+export async function ensureSchema(db: SchemaDb): Promise<void> {
+  const columns = async (table: string) =>
+    (await db.getAllAsync<{ name: string }>(`PRAGMA table_info(${table})`)).map((c) => c.name);
+  const addColumn = async (table: string, column: string, def: string) => {
+    if (!(await columns(table)).includes(column)) await db.execAsync(`ALTER TABLE ${table} ADD COLUMN ${column} ${def}`);
+  };
+  await db.withTransactionAsync(async () => {
+    // v7: store meals.
+    await addColumn('shopping', 'store', 'TEXT');
+    // v8: bookmarks and likes.
+    await db.execAsync(`
+      CREATE TABLE IF NOT EXISTS recipe_marks (
+        recipe_id TEXT PRIMARY KEY NOT NULL,
+        bookmarked INTEGER NOT NULL DEFAULT 0,
+        liked INTEGER NOT NULL DEFAULT 0,
+        tags TEXT NOT NULL DEFAULT '[]',
+        ingredients TEXT NOT NULL DEFAULT '[]',
+        marked_at TEXT NOT NULL
+      );
+    `);
+    // Bookmarks can be shared with the household (if you choose to): a change
+    // time and a "needs upload" flag, like other shared rows. Likes never upload.
+    await addColumn('recipe_marks', 'updated_at', "TEXT NOT NULL DEFAULT ''");
+    await addColumn('recipe_marks', 'dirty', 'INTEGER NOT NULL DEFAULT 0');
+    // A test build of the first "Cook later" version kept bookmarks in a table
+    // of their own: move them into recipe_marks.
+    const old = await db.getFirstAsync<{ name: string }>("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'bookmarks'");
+    if (old) {
+      const live = (await columns('bookmarks')).includes('deleted') ? 'deleted = 0' : '1';
+      await db.execAsync(`
+        INSERT INTO recipe_marks (recipe_id, bookmarked, liked, tags, ingredients, marked_at)
+          SELECT recipe_id, 1, 0, '[]', '[]', added_at FROM bookmarks WHERE ${live}
+          ON CONFLICT(recipe_id) DO UPDATE SET bookmarked = 1;
+        DROP TABLE bookmarks;
+      `);
+    }
+  });
 }

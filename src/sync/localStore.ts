@@ -1,7 +1,7 @@
 // The phone's side of household sync, backed by the app's SQLite database.
 
 import type { SQLiteDatabase } from 'expo-sqlite';
-import { decideMerge, EPOCH, type LocalStore, type PendingRow, type Table, type WireRow } from './engine';
+import { decideMerge, EPOCH, TABLES, type LocalStore, type PendingRow, type Table, type WireRow } from './engine';
 
 /** The subset of expo-sqlite we use (lets tests run the same code on Node's SQLite). */
 export type Db = Pick<SQLiteDatabase, 'runAsync' | 'getAllAsync' | 'getFirstAsync' | 'execAsync' | 'withTransactionAsync'>;
@@ -55,6 +55,15 @@ function toWire(table: Table, r: Row, householdId: string): WireRow {
       deleted: r.deleted === 1,
     };
   }
+  if (table === 'bookmarks') {
+    // A row in recipe_marks; "deleted" on the server means "not bookmarked".
+    return {
+      id: String(r.recipe_id),
+      household_id: householdId,
+      added_at: r.marked_at,
+      deleted: r.bookmarked !== 1,
+    };
+  }
   return {
     id: String(r.id),
     household_id: householdId,
@@ -66,19 +75,31 @@ function toWire(table: Table, r: Row, householdId: string): WireRow {
 /** Server dates can come back as "2026-11-08" or full timestamps; keep the local format. */
 const day = (v: unknown) => String(v).slice(0, 10);
 
+/**
+ * Each sync table's local table and id column (what the server calls `id`).
+ * Bookmarks live in recipe_marks, next to likes, which are never sent.
+ */
+const LOCAL: Record<Table, { table: string; key: string }> = {
+  items: { table: 'items', key: 'uid' },
+  shopping: { table: 'shopping', key: 'uid' },
+  waste_log: { table: 'waste_log', key: 'uid' },
+  recipes: { table: 'recipes', key: 'id' },
+  bookmarks: { table: 'recipe_marks', key: 'recipe_id' },
+};
+
 export function sqliteLocalStore(db: Db): LocalStore {
-  const key = (t: Table) => (t === 'recipes' ? 'id' : 'uid');
-  const SHARED = ['items', 'shopping', 'recipes', 'waste_log'];
+  const key = (t: Table) => LOCAL[t].key;
+  const local = (t: Table) => LOCAL[t].table;
 
   return {
     async pending(table, householdId): Promise<PendingRow[]> {
-      const rows = await db.getAllAsync<Row>(`SELECT * FROM ${table} WHERE dirty = 1`);
+      const rows = await db.getAllAsync<Row>(`SELECT * FROM ${local(table)} WHERE dirty = 1`);
       return rows.map((r) => ({ row: toWire(table, r, householdId), stamp: String(r.updated_at) }));
     },
 
     async markClean(table, rows) {
       for (const r of rows) {
-        await db.runAsync(`UPDATE ${table} SET dirty = 0 WHERE ${key(table)} = ? AND updated_at = ?`, r.id, r.stamp);
+        await db.runAsync(`UPDATE ${local(table)} SET dirty = 0 WHERE ${key(table)} = ? AND updated_at = ?`, r.id, r.stamp);
       }
     },
 
@@ -86,16 +107,31 @@ export function sqliteLocalStore(db: Db): LocalStore {
       let changed = 0;
       await db.withTransactionAsync(async () => {
         for (const w of rows) {
-          const local = await db.getFirstAsync<{ dirty: number; updated_at: string }>(
-            `SELECT dirty, updated_at FROM ${table} WHERE ${key(table)} = ?`,
+          const mine = await db.getFirstAsync<{ dirty: number; updated_at: string }>(
+            `SELECT dirty, updated_at FROM ${local(table)} WHERE ${key(table)} = ?`,
             w.id,
           );
-          const action = decideMerge(local ? { dirty: local.dirty === 1 } : undefined, w);
+          const action = decideMerge(mine ? { dirty: mine.dirty === 1 } : undefined, w);
           if (action === 'skip') continue;
           // Already have exactly this version (e.g. our own upload coming back).
-          if (action === 'update' && local?.updated_at === w.updated_at) continue;
+          if (action === 'update' && mine?.updated_at === w.updated_at) continue;
           const ts = String(w.updated_at ?? '');
-          if (action === 'delete') {
+          if (table === 'bookmarks') {
+            if (action === 'delete') {
+              // Un-bookmark only; a like on the same recipe stays.
+              await db.runAsync('UPDATE recipe_marks SET bookmarked = 0, dirty = 0, updated_at = ? WHERE recipe_id = ?', ts, w.id);
+            } else {
+              // tags/ingredients only feed likes into your taste, so a bookmark from someone else leaves them empty.
+              await db.runAsync(
+                `INSERT INTO recipe_marks (recipe_id, bookmarked, liked, tags, ingredients, marked_at, updated_at, dirty)
+                 VALUES (?, 1, 0, '[]', '[]', ?, ?, 0)
+                 ON CONFLICT(recipe_id) DO UPDATE SET bookmarked = 1, marked_at = excluded.marked_at, updated_at = excluded.updated_at, dirty = 0`,
+                w.id,
+                String(w.added_at ?? ts),
+                ts,
+              );
+            }
+          } else if (action === 'delete') {
             await db.runAsync(`UPDATE ${table} SET deleted = 1, dirty = 0, updated_at = ? WHERE ${key(table)} = ?`, ts, w.id);
           } else if (table === 'items') {
             const vals = [
@@ -186,24 +222,35 @@ export function sqliteLocalStore(db: Db): LocalStore {
     },
 
     async purgeDeleted() {
-      for (const t of SHARED) {
-        await db.runAsync(`DELETE FROM ${t} WHERE deleted = 1 AND dirty = 0`);
+      for (const t of TABLES) {
+        if (t === 'bookmarks') {
+          await db.runAsync('DELETE FROM recipe_marks WHERE bookmarked = 0 AND liked = 0 AND dirty = 0');
+        } else {
+          await db.runAsync(`DELETE FROM ${t} WHERE deleted = 1 AND dirty = 0`);
+        }
       }
     },
   };
 }
 
 /**
- * Starting fresh with a household (join or create): forget old sync positions,
- * drop deletions that were never shared, and mark everything on this phone
- * for upload so your food merges into the household.
+ * Starting fresh with a household (join or create), or starting to share
+ * something you weren't: forget the old sync position, drop deletions that
+ * were never shared, and mark everything on this phone for upload so it merges
+ * into the household. Pass `tables` to do this for just those.
  */
-export async function prepareForHousehold(db: Db): Promise<void> {
+export async function prepareForHousehold(db: Db, tables: Table[] = TABLES): Promise<void> {
   await db.withTransactionAsync(async () => {
-    for (const t of ['items', 'shopping', 'recipes', 'waste_log']) {
-      await db.runAsync(`DELETE FROM ${t} WHERE deleted = 1`);
-      await db.runAsync(`UPDATE ${t} SET dirty = 1`);
+    for (const t of tables) {
+      if (t === 'bookmarks') {
+        // Upload your bookmarks; an un-bookmark (or a like) was never shared, so there's nothing to send for it.
+        await db.runAsync('DELETE FROM recipe_marks WHERE bookmarked = 0 AND liked = 0');
+        await db.runAsync('UPDATE recipe_marks SET dirty = bookmarked');
+      } else {
+        await db.runAsync(`DELETE FROM ${t} WHERE deleted = 1`);
+        await db.runAsync(`UPDATE ${t} SET dirty = 1`);
+      }
+      await db.runAsync('DELETE FROM settings WHERE key = ?', `sync_cursor_${t}`);
     }
-    await db.runAsync("DELETE FROM settings WHERE key LIKE 'sync_cursor_%'");
   });
 }
