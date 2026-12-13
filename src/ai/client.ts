@@ -12,6 +12,7 @@ import { normalizeName } from '../domain/normalize';
 import { violatesAllergies } from '../domain/taste';
 import { getSupabase } from '../sync/supabase';
 import { describeTypes } from '../domain/recipeTypes';
+import { cleanPhotoItems, type PhotoFoodItem } from '../domain/foodReview';
 
 const AI_URL = process.env.EXPO_PUBLIC_AI_URL;
 const AI_TOKEN = process.env.EXPO_PUBLIC_AI_TOKEN;
@@ -205,6 +206,18 @@ export async function scanReceipt(
       .map((i) => ({ name: normalizeName(i.name), count: Math.max(1, Math.round(i.count) || 1) }))
       .filter((i) => i.name),
   };
+}
+
+/**
+ * Photo of a fridge shelf, pantry or grocery haul → the foods in it, with rough
+ * amounts where the AI can tell. Counts as one AI request; `quota` is what's left today.
+ */
+export async function scanFoodPhoto(
+  imageBase64: string,
+  mediaType: 'image/jpeg' | 'image/png' | 'image/webp',
+): Promise<{ items: PhotoFoodItem[]; quota?: Quota }> {
+  const r = await post<{ items: unknown; quota?: Quota }>('/food-photo', { imageBase64, mediaType });
+  return { items: cleanPhotoItems(r), quota: r.quota };
 }
 
 export interface FoundRecipe {

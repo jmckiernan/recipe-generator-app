@@ -173,7 +173,7 @@ export const FEATURE_GUIDE: FeatureGroup[] = [
       {
         id: 'scan-barcode',
         name: 'Scan a barcode',
-        where: 'My Food → Scan barcode or receipt → Barcode',
+        where: 'My Food → Scan barcode, receipt or photo of food → Barcode',
         href: '/scan',
         how: [
           'Point the camera at a package, or type the number. The product is looked up in Open Food Facts (free, no key).',
@@ -189,7 +189,7 @@ export const FEATURE_GUIDE: FeatureGroup[] = [
       {
         id: 'scan-receipt',
         name: 'Scan a receipt',
-        where: 'My Food → Scan barcode or receipt → Receipt',
+        where: 'My Food → Scan barcode, receipt or photo of food → Receipt',
         href: '/scan',
         how: [
           'Take a photo of a receipt (or pick one). AI reads it, expands abbreviations ("BNLS CHKN BRST" → chicken breast), and skips things that aren\'t food.',
@@ -200,6 +200,39 @@ export const FEATURE_GUIDE: FeatureGroup[] = [
           'Photograph a grocery receipt. The foods on it come back as a list you can tick.',
         ],
         needs: AI,
+      },
+      {
+        id: 'photo-of-food',
+        name: 'Photo of food',
+        where: 'My Food → Scan barcode, receipt or photo of food → Photo of food',
+        href: '/scan',
+        how: [
+          'Photograph a fridge shelf, the pantry, or your shopping on the counter (or pick a photo). AI lists the foods it can see, with rough amounts ("half full", "about 1 lb") where it can tell.',
+          'The photo is shrunk on your device before it\'s sent, so it uploads quickly.',
+          'Nothing is added until you review the list: untick, fix names and amounts, and set fridge, freezer or pantry. Each food then gets a category and an estimated expiry, the same as quick add.',
+          'Counts as one AI request toward the daily limit; "N of M AI requests left today" shows under the buttons.',
+        ],
+        check: [
+          'Tap "Photo of food" and pick a photo of a fridge shelf. A list of foods comes back with checkboxes and fridge/freezer/pantry chips.',
+          'Untick one, rename one, and tap "Add N to My Food". Only the ticked foods appear on My Food, with ~ estimated dates.',
+        ],
+        needs: AI,
+      },
+      {
+        id: 'voice-add',
+        name: 'Voice add',
+        where: 'My Food → Add food → 🎤',
+        href: '/fridge',
+        how: [
+          'Tap 🎤 next to the quick-add box and say what you bought: "I just bought chicken, two peppers and rice". The words show as they\'re heard.',
+          'What you said goes through the quick-add reader (lead-ins like "I just bought" are skipped; "ice cream in the freezer" sets the place), then the same review step as Photo of food.',
+          'Web: uses the browser\'s speech recognition (Chrome, Edge, Safari); 🎤 is hidden in browsers without it. Phones: 🎤 opens a box for your keyboard\'s dictation mic.',
+        ],
+        check: [
+          'In Chrome, tap 🎤, allow the microphone, and say "chicken, two peppers and rice". Three foods appear to review; tap Add.',
+          'On a phone, tap 🎤, use the keyboard mic, then tap Review.',
+        ],
+        needs: 'Web: a browser with speech recognition and microphone access. No AI request is used.',
       },
       {
         id: 'leftovers',
@@ -648,7 +681,7 @@ export const FEATURE_GUIDE: FeatureGroup[] = [
         href: '/videos',
         how: [
           'Each signed-in person gets a daily allowance, reset at midnight UTC. Free: 5 YouTube searches and 20 AI requests. Paid: 50 and 200.',
-          'An AI request is any call to Claude (ideas, receipts, site search, reading lists, reading recipes). A failed call is given back.',
+          'An AI request is any call to Claude (ideas, receipts, food photos, site search, reading lists, reading recipes). A failed call is given back.',
           'YouTube answers are saved in Supabase and shared, so a search anyone already made today is free.',
           'Change limits or make someone paid in the SQL Editor (README, "Daily limits"). If Supabase can\'t be reached, requests are allowed.',
         ],

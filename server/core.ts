@@ -259,6 +259,58 @@ async function readReceipt(r: z.infer<typeof ReceiptRequestSchema>) {
   return response.parsed_output;
 }
 
+// ---------- Photo of the fridge, pantry or a grocery haul (Claude vision) ----------
+
+const FoodPhotoRequestSchema = z.object({
+  imageBase64: z.string().min(100),
+  mediaType: z.enum(['image/jpeg', 'image/png', 'image/webp']),
+});
+
+/** What the AI must send back for a food photo. Exported so tests can check fixture replies. */
+export const FoodPhotoSchema = z.object({
+  items: z
+    .array(
+      z.object({
+        name: z.string().describe('plain food name, singular, lowercase, no brand, e.g. "greek yogurt"'),
+        count: z.number().describe('how many separate units you can see; 1 if unclear'),
+        amount: z.string().describe('rough amount left if you can tell, e.g. "half full", "about 1 lb", "nearly empty"; empty string if not'),
+        location: z.enum(['fridge', 'freezer', 'pantry', 'unknown']).describe('where it is kept, if the photo shows it'),
+      }),
+    )
+    .max(60),
+});
+
+const FOOD_PHOTO_SYSTEM = `You list the food in a photo for a kitchen inventory app. The photo is a fridge shelf, a freezer, a pantry or cupboard, or groceries laid out after shopping.
+List each distinct food or drink you can actually see, once, with how many units. Use plain generic names without brands ("milk", not "Horizon Organic 2%").
+Give a rough amount only when you can tell (a half-full jar, a nearly empty carton); otherwise leave amount empty.
+Set location from what the photo shows (fridge shelves, a freezer, a pantry shelf); use "unknown" for a grocery haul on a counter.
+Skip non-food (cleaning products, containers you can't see into, appliances). If you can't tell what something is, leave it out rather than guessing.`;
+
+async function readFoodPhoto(r: z.infer<typeof FoodPhotoRequestSchema>) {
+  const response = await anthropic().beta.messages.parse({
+    model: 'claude-opus-5-5',
+    max_tokens: 8000,
+    betas: ['server-side-fallback-2026-07-01'],
+    fallbacks: 'default',
+    system: FOOD_PHOTO_SYSTEM,
+    output_config: { effort: 'low', format: betaZodOutputFormat(FoodPhotoSchema) },
+    messages: [
+      {
+        role: 'user',
+        content: [
+          { type: 'image', source: { type: 'base64', media_type: r.mediaType, data: r.imageBase64 } },
+          { type: 'text', text: 'List the food you can see in this photo.' },
+        ],
+      },
+    ],
+  });
+  if (response.stop_reason === 'refusal') throw new HttpError(422, 'Could not read this image.');
+  // Parse strictly: anything that doesn't fit the shape is an error, never half-read.
+  const parsed = FoodPhotoSchema.safeParse(response.parsed_output);
+  if (!parsed.success) throw new HttpError(502, 'Could not make out the food in this photo. Try a closer, brighter photo.');
+  return parsed.data;
+}
+
 // ---------- Find recipes on your favorite sites (web search) ----------
 
 const FindRequestSchema = z.object({
@@ -492,6 +544,7 @@ async function parseItems(r: z.infer<typeof ParseItemsRequestSchema>) {
 export type Route =
   | 'recipes'
   | 'receipt'
+  | 'food-photo'
   | 'find-recipes'
   | 'fetch-recipe'
   | 'parse-items'
@@ -503,6 +556,7 @@ export type Route =
 export const ROUTES: Route[] = [
   'recipes',
   'receipt',
+  'food-photo',
   'find-recipes',
   'fetch-recipe',
   'parse-items',
@@ -517,6 +571,8 @@ export const ROUTES: Route[] = [
 export const BODY_LIMIT: Record<Route, number> = {
   recipes: 200_000,
   receipt: 6_000_000,
+  // The app shrinks food photos before upload; this leaves room for an older app that doesn't.
+  'food-photo': 6_000_000,
   'find-recipes': 50_000,
   'fetch-recipe': 10_000,
   'parse-items': 60_000,
@@ -528,17 +584,17 @@ export const BODY_LIMIT: Record<Route, number> = {
 };
 
 /** Routes that call Claude: each one counts against the person's daily AI requests. */
-const AI_ROUTES = new Set<Route>(['recipes', 'receipt', 'find-recipes', 'parse-items', 'read-recipe-text']);
+const AI_ROUTES = new Set<Route>(['recipes', 'receipt', 'food-photo', 'find-recipes', 'parse-items', 'read-recipe-text']);
 
 export async function handleApi(route: Route, body: unknown, ctx: ApiContext = {}): Promise<{ status: number; body: unknown }> {
   // Take one AI request up front; give it back if the call fails.
   const meter = AI_ROUTES.has(route) ? ctx.meter : undefined;
-  if (meter) {
-    const q = await meter.take('ai');
-    if (!q.allowed) return { status: 429, body: { error: quotaMessage(q), quota: q } };
-  }
+  const q = meter ? await meter.take('ai') : undefined;
+  if (q && !q.allowed) return { status: 429, body: { error: quotaMessage(q), quota: q } };
   const out = await dispatch(route, body, ctx);
   if (meter && out.status >= 400) await meter.refund('ai');
+  // Food photos show "N AI requests left today" in the app.
+  if (q && route === 'food-photo' && out.status < 400) return { ...out, body: { ...(out.body as object), quota: q } };
   return out;
 }
 
@@ -554,6 +610,11 @@ async function dispatch(route: Route, body: unknown, ctx: ApiContext): Promise<{
       const p = ReceiptRequestSchema.safeParse(body);
       if (!p.success) return { status: 400, body: { error: p.error.message } };
       return { status: 200, body: await readReceipt(p.data) };
+    }
+    if (route === 'food-photo') {
+      const p = FoodPhotoRequestSchema.safeParse(body);
+      if (!p.success) return { status: 400, body: { error: p.error.message } };
+      return { status: 200, body: await readFoodPhoto(p.data) };
     }
     if (route === 'parse-items') {
       const p = ParseItemsRequestSchema.safeParse(body);
