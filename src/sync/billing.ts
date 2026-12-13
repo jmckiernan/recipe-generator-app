@@ -5,7 +5,7 @@
 //   link, sending your login token; the server decides who you are.
 
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { type BillingRow, type PlanLimitRow, type UsageRow, type UserPlanRow, utcDay } from '../domain/plan';
+import { type BillingOptions, type BillingPeriod, type BillingRow, type PlanLimitRow, type UsageRow, type UserPlanRow, utcDay } from '../domain/plan';
 import { getSupabase } from './supabase';
 
 const AI_URL = process.env.EXPO_PUBLIC_AI_URL;
@@ -34,16 +34,32 @@ export async function loadPlanData(sb: SupabaseClient, userId: string, now = new
   };
 }
 
-/** Asks the server for a Stripe Checkout or Customer Portal link. */
-export async function billingLink(action: 'checkout' | 'portal'): Promise<string> {
+async function billingPost(action: 'checkout' | 'portal' | 'options', payload: object = {}): Promise<Response> {
   if (!AI_URL) throw new Error('Payments need the hosted web app.');
   const token = (await getSupabase()?.auth.getSession())?.data.session?.access_token;
   if (!token) throw new Error('Sign in first (Taste → Household).');
-  const res = await fetch(`${AI_URL.replace(/\/$/, '')}/billing/${action}`, {
+  return fetch(`${AI_URL.replace(/\/$/, '')}/billing/${action}`, {
     method: 'POST',
     headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-    body: '{}',
+    body: JSON.stringify(payload),
   });
+}
+
+/** Monthly/yearly prices and the trial this person would get. Null if payments aren't reachable. */
+export async function loadBillingOptions(): Promise<BillingOptions | null> {
+  try {
+    const res = await billingPost('options');
+    if (!res.ok) return null;
+    const body = (await res.json()) as BillingOptions;
+    return body && typeof body.trialDays === 'number' ? body : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Asks the server for a Stripe Checkout or Customer Portal link. Checkout names a period, never a price. */
+export async function billingLink(action: 'checkout' | 'portal', period: BillingPeriod = 'monthly'): Promise<string> {
+  const res = await billingPost(action, action === 'checkout' ? { plan: period } : {});
   let body: { url?: string; error?: string } = {};
   try {
     body = await res.json();
