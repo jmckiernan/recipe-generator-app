@@ -8,6 +8,7 @@ import { useAppData } from '../../state';
 import { planWeek, type PlannedDay } from '../../domain/weekPlan';
 import { recipeTypeLabel, type RecipeTypeId } from '../../domain/recipeTypes';
 import { RecipeTypePicker } from '../../components/RecipeTypePicker';
+import { BudgetBar } from '../../components/BudgetBar';
 import { addDays, daysUntil, toISODate } from '../../domain/shelfLife';
 import * as repo from '../../db/repo';
 import { Button, C, Card, Chip, H2, Muted, Row } from '../../components/ui';
@@ -183,6 +184,7 @@ export default function PlanScreen() {
         <Card>
           <H2>To buy this week</H2>
           <Text style={{ color: C.text }}>{view.shopping.join(', ')}</Text>
+          <BudgetBar names={view.shopping} />
           <Button label="Add to shopping list" kind="secondary" onPress={addShopping} />
         </Card>
       )}

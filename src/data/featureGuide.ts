@@ -439,6 +439,23 @@ export const FEATURE_GUIDE: FeatureGroup[] = [
           'Mark an item Tossed: the Food report shows a "wasted" dollar figure.',
         ],
       },
+      {
+        id: 'budget-mode',
+        name: 'Budget mode',
+        where: 'Taste & settings → Budget mode  ·  Tonight and My recipes ("💵 Cheap eats")  ·  Week plan and Shopping list (budget bar)',
+        href: '/profile',
+        how: [
+          'Off by default. Turn it on, and optionally pick a weekly grocery budget ($50–$200). Saved in the profile on this device only; nothing goes to Supabase.',
+          'Suggestions and the week plan rank cheaper dinners higher. Only what you would still have to buy counts, so recipes that use up your fridge count as cheaper (src/domain/budget.ts, on top of the price table in cost.ts). The boost is capped, so food about to expire still comes first.',
+          '"💵 Cheap eats" on Tonight and My recipes sorts by cost per serving, low to high (what you would spend first, then the full cost).',
+          'Recipe cards show "about $2.40/serving (est.)". The week plan\'s "To buy this week" and the shopping list show "About $32 of $75 this week (est.)" with a calm bar: a typical pack of each item, counted once. Going over turns the bar amber, with no warnings.',
+        ],
+        check: [
+          'Taste & settings → Budget mode → On, then pick $75.',
+          'Tonight: cards show "about $X/serving (est.)", and the 💵 Cheap eats chip puts the cheapest first.',
+          'Week plan and Shopping list: the "About $X of $75 this week (est.)" bar appears. Turn Budget mode off: it goes away.',
+        ],
+      },
     ],
   },
   {

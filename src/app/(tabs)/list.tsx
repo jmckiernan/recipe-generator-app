@@ -18,6 +18,7 @@ import { Columns, Page } from '../../components/layout';
 import { RunningLow } from '../../components/RunningLow';
 import { withoutRestock } from '../../domain/restock';
 import { SendToDelivery } from '../../components/SendToDelivery';
+import { BudgetBar } from '../../components/BudgetBar';
 import { deliveryItems } from '../../domain/delivery';
 
 export default function ShoppingList() {
@@ -101,6 +102,7 @@ export default function ShoppingList() {
             {unchecked.length > 0 && (
               <Card>
                 <H2>To buy ({unchecked.length})</H2>
+                <BudgetBar names={shopping.map((i) => i.name)} note={checked.length ? 'includes what’s in the cart' : undefined} />
                 {byStore.map((grp) => (
                   <View key={grp.store ?? 'anywhere'} style={{ gap: 4 }}>
                     {storeSections && (

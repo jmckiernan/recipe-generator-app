@@ -7,6 +7,7 @@ import { daysUntil } from './shelfLife';
 import { buildTaste, tableNotes, tasteScore, violatesAllergies } from './taste';
 import { findItemFor } from './inventory';
 import { matchesTypes } from './recipeTypes';
+import { budgetModeOn, budgetPenalty } from './budget';
 
 export function isStaple(name: string, staples: string[]): boolean {
   return staples.some((s) => ingredientMatches(s, name) || ingredientMatches(name, s));
@@ -105,7 +106,9 @@ export function suggest(
       (copycatFav ? 8 : 0) -
       missing.length * 6 +
       have.length * 1.5 -
-      recipe.minutes / 15;
+      recipe.minutes / 15 -
+      // Budget mode: what you'd still have to buy lowers the score (food you have is free).
+      (budgetModeOn(profile) ? budgetPenalty(recipe, missing) : 0);
 
     out.push({ recipe, have, missing, usesExpiring, score, reasons });
   }

@@ -200,6 +200,8 @@ export interface Profile {
   units?: import('./units').UnitSystem;
   /** Weekly "plan next week" reminder. Kept on this device only. Missing = off (domain/planReminder). */
   planReminder?: import('./planReminder').PlanReminderSettings;
+  /** Budget mode and an optional weekly grocery budget. Kept on this device only. Missing = off (domain/budget). */
+  budget?: import('./budget').BudgetSettings;
 }
 
 export interface Rating {
