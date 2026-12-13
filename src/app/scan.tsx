@@ -1,35 +1,42 @@
-// Scan groceries in: barcode (camera + Open Food Facts) or receipt photo (Claude reads it).
+// Scan groceries in: barcode (camera + Open Food Facts), receipt photo (Claude reads it),
+// or a photo of the fridge, pantry or a grocery haul (Claude lists the food it sees).
 // A scanned product also shows the store meals that use it.
 
 import { useRef, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, Text, View } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData } from '../state';
 import { lookupBarcode, type Product } from '../domain/barcode';
 import { categorize, defaultLocation, estimateExpiry, toISODate } from '../domain/shelfLife';
 import type { Location } from '../domain/types';
-import { aiConfigured, scanReceipt } from '../ai/client';
+import { aiConfigured, scanFoodPhoto, scanReceipt, type Quota } from '../ai/client';
 import { STORE_MEALS, storeForBrand, storeName } from '../data/storeMeals';
 import { mealsUsing } from '../domain/storeMeals';
 import { shrinkForUpload } from '../lib/shrinkImage';
+import { compressPhoto } from '../lib/compressPhoto';
+import { photoRows, type ReviewRow } from '../domain/foodReview';
+import { aiRequestsLeft } from '../domain/quota';
+import { FoodReview } from '../components/FoodReview';
 import * as repo from '../db/repo';
 import { Button, C, Card, Chip, H2, Input, Muted, Row } from '../components/ui';
 import { Page } from '../components/layout';
 
-type Mode = 'barcode' | 'receipt';
+type Mode = 'barcode' | 'receipt' | 'photo';
 
 export default function Scan() {
-  const [mode, setMode] = useState<Mode>('barcode');
+  const params = useLocalSearchParams<{ mode?: string }>();
+  const [mode, setMode] = useState<Mode>(params.mode === 'photo' || params.mode === 'receipt' ? params.mode : 'barcode');
   return (
-    <Page title="Scan groceries" subtitle="Add food by barcode or a photo of your receipt." maxWidth={820}>
+    <Page title="Scan groceries" subtitle="Add food by barcode, a photo of your receipt, or a photo of the food itself." maxWidth={820}>
       <Row>
         <Chip label="Barcode" active={mode === 'barcode'} onPress={() => setMode('barcode')} />
         <Chip label="Receipt" active={mode === 'receipt'} onPress={() => setMode('receipt')} />
+        <Chip label="Photo of food" active={mode === 'photo'} onPress={() => setMode('photo')} />
       </Row>
-      {mode === 'barcode' ? <BarcodeScan /> : <ReceiptScan />}
+      {mode === 'barcode' ? <BarcodeScan /> : mode === 'receipt' ? <ReceiptScan /> : <FoodPhotoScan />}
     </Page>
   );
 }
@@ -296,6 +303,89 @@ function ReceiptScan() {
           ))}
           <Button label={`Add ${items.filter((i) => i.keep).length} to My Food`} onPress={addAll} />
         </Card>
+      )}
+    </>
+  );
+}
+
+// ---------- Photo of food (fridge shelf, pantry, grocery haul) ----------
+
+function FoodPhotoScan() {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string>();
+  const [rows, setRows] = useState<ReviewRow[]>();
+  const [quota, setQuota] = useState<Quota>();
+  const [round, setRound] = useState(0);
+
+  async function pick(fromCamera: boolean) {
+    setError(undefined);
+    // No base64 here: the photo is shrunk on the device first, then read.
+    const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 1 };
+    if (fromCamera && Platform.OS !== 'web') {
+      const perm = await ImagePicker.requestCameraPermissionsAsync();
+      if (!perm.granted) return setError('Camera permission is needed to photograph your food.');
+    }
+    const res = fromCamera ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
+    const asset = res.canceled ? undefined : res.assets[0];
+    if (!asset) return;
+    setBusy(true);
+    setRows(undefined);
+    try {
+      const base64 = await compressPhoto(asset);
+      const r = await scanFoodPhoto(base64, 'image/jpeg');
+      if (r.quota) setQuota(r.quota);
+      if (!r.items.length) setError('Couldn’t make out any food in that photo. Try closer, with the light on.');
+      else {
+        setRows(photoRows(r.items));
+        setRound((n) => n + 1);
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (!aiConfigured()) {
+    return (
+      <Card>
+        <H2>Photo of food needs the AI server</H2>
+        <Muted>Set EXPO_PUBLIC_AI_URL (see the README). Barcode scanning works without it.</Muted>
+      </Card>
+    );
+  }
+
+  const left = aiRequestsLeft(quota);
+  return (
+    <>
+      <Card>
+        <Muted>Photograph a fridge shelf, the pantry, or your shopping laid out on the counter. AI lists the food it can see, and you check the list before anything is added.</Muted>
+        <Row>
+          <View style={{ flex: 1 }}>
+            <Button label="Take photo" onPress={() => pick(true)} disabled={busy} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Button label="From photos" kind="secondary" onPress={() => pick(false)} disabled={busy} />
+          </View>
+        </Row>
+        {busy && (
+          <Row>
+            <ActivityIndicator color={C.primary} />
+            <Muted>Looking at your food…</Muted>
+          </Row>
+        )}
+        {error && <Text style={{ color: C.danger }}>{error}</Text>}
+        {left && !error && <Muted>{left}</Muted>}
+      </Card>
+      {rows && (
+        <FoodReview
+          key={round}
+          title="Food in your photo"
+          hint="Untick anything that isn’t there or you don’t want, fix names and rough amounts, and choose fridge, freezer or pantry."
+          rows={rows}
+          onAdded={() => router.replace('/fridge')}
+          onCancel={() => setRows(undefined)}
+        />
       )}
     </>
   );

@@ -58,7 +58,7 @@ and Claude for fresh recipe ideas.
 
 ## Phase 3
 
-- **Scan groceries** (My Food → "Scan barcode or receipt"):
+- **Scan groceries** (My Food → "Scan barcode, receipt or photo of food"):
   - **Barcode:** point the camera at the package (or type the number). The product is
     looked up in [Open Food Facts](https://world.openfoodfacts.org), a free food database
     that needs no API key. You get the product name, a better expiry estimate based on its
@@ -66,6 +66,14 @@ and Claude for fresh recipe ideas.
   - **Receipt:** take a photo and Claude reads it on your server. It expands
     abbreviations ("BNLS CHKN BRST" → chicken breast) and skips non-food lines. You
     untick anything you don't want, then add the rest in one tap.
+  - **Photo of food:** photograph a fridge shelf, the pantry or a grocery haul. The photo
+    is shrunk on the device, Claude lists the foods it sees (with rough amounts), and you
+    review the list (untick, rename, set fridge/freezer/pantry) before anything is added.
+    One AI request; shows "N of M AI requests left today".
+- **Voice add** (🎤 next to the quick-add box on My Food): say "I just bought chicken, two
+  peppers and rice" and it goes through the quick-add reader, then the same review step.
+  Web uses the browser's speech recognition (hidden where unsupported); phones use the
+  keyboard's dictation mic, since Expo has no built-in speech recognition.
 - **Recipes from your favorite sites** ("Find recipes on your sites" on Tonight):
   - Import any recipe by pasting its link. Most recipe sites publish structured recipe
     data. The app saves a summary (ingredients matched against your fridge, steps,
@@ -213,7 +221,7 @@ hosted app gives each signed-in person a daily allowance, reset at midnight UTC:
 - A **YouTube search** is one search of all of YouTube, or one per creator when searching
   "My creators". Creators' latest videos, a video's description, and pasted links aren't
   counted. Recipe videos shows "N of M YouTube searches left today".
-- An **AI request** is any call to Claude: recipe ideas, receipt reading, web recipe search,
+- An **AI request** is any call to Claude: recipe ideas, receipt reading, food photos, web recipe search,
   typed or spoken items, and reading a recipe from a video description.
 - A failed call is given back.
 - YouTube answers are saved in Supabase and shared, so a search anyone already made today
@@ -332,7 +340,7 @@ src/ai/client.ts     Calls the AI server
 src/notifications.ts Nightly "use it up" reminders
 src/sync/            Household sync: Supabase client, sign-in, sync engine, realtime
 supabase/            Database tables + security rules (migrations/) and their tests (tests/)
-server/              Tiny Node server that calls the Claude API (/recipes, /receipt, /find-recipes)
+server/              Tiny Node server that calls the Claude API (/recipes, /receipt, /food-photo, /find-recipes)
                      and YouTube / Instagram (server/social.ts); daily limits and cache (server/limits.ts)
 ```
 

@@ -1,0 +1,225 @@
+// Add food by photo (server route + parsing the AI's reply) and by voice.
+// No real AI calls: the Anthropic client is replaced with one that returns fixture replies.
+
+import { cleanPhotoItems, entryRows, homeFor, photoRows, qtyFromAmount, rowsToNewFoods } from '../src/domain/foodReview';
+import { cleanSpoken, voiceEntries } from '../src/domain/voiceAdd';
+import { aiRequestsLeft } from '../src/domain/quota';
+import type { Meter, Quota } from '../server/limits';
+
+const mockParse = jest.fn();
+jest.mock('@anthropic-ai/sdk', () => {
+  const actual = jest.requireActual('@anthropic-ai/sdk');
+  class FakeAnthropic {
+    static APIError = actual.APIError;
+    static APIConnectionTimeoutError = actual.APIConnectionTimeoutError;
+    static RateLimitError = actual.RateLimitError;
+    static AuthenticationError = actual.AuthenticationError;
+    beta = { messages: { parse: (...args: unknown[]) => mockParse(...args) } };
+  }
+  return { __esModule: true, ...actual, default: FakeAnthropic };
+});
+
+// Imported after the mock so the server uses the fake client.
+import { BODY_LIMIT, FoodPhotoSchema, handleApi, ROUTES } from '../server/core';
+
+// ---------- Fixture replies ----------
+
+const FRIDGE_REPLY = {
+  items: [
+    { name: 'Eggs', count: 12, amount: '', location: 'fridge' },
+    { name: 'milk', count: 1, amount: 'half full', location: 'fridge' },
+    { name: 'Red Peppers', count: 2, amount: '', location: 'fridge' },
+    { name: 'red pepper', count: 1, amount: '', location: 'unknown' },
+    { name: 'frozen peas', count: 1, amount: 'nearly empty', location: 'freezer' },
+    { name: 'ground beef', count: 1, amount: 'about 1 lb', location: 'unknown' },
+    { name: '   ', count: 3, amount: '', location: 'pantry' },
+  ],
+};
+
+const IMAGE = { imageBase64: 'x'.repeat(200), mediaType: 'image/jpeg' };
+
+function fakeMeter(over: Partial<Quota> = {}) {
+  const calls: string[] = [];
+  const meter: Meter = {
+    async take(kind) {
+      calls.push(`take:${kind}`);
+      return { allowed: true, plan: 'free', kind, used: 4, limit: 20, ...over };
+    },
+    async refund(kind) {
+      calls.push(`refund:${kind}`);
+    },
+    async peek() {
+      return undefined;
+    },
+  };
+  return { meter, calls };
+}
+
+beforeAll(() => {
+  process.env.ANTHROPIC_API_KEY = 'test-key-not-real';
+});
+beforeEach(() => mockParse.mockReset());
+
+describe('food-photo route', () => {
+  it('is a request kind next to receipt, with an upload limit', () => {
+    expect(ROUTES).toContain('food-photo');
+    expect(BODY_LIMIT['food-photo']).toBeGreaterThan(1_000_000);
+  });
+
+  it('sends the photo with the server-side prompt and returns the items plus what is left today', async () => {
+    mockParse.mockResolvedValue({ stop_reason: 'end_turn', parsed_output: FRIDGE_REPLY });
+    const { meter, calls } = fakeMeter();
+    const out = await handleApi('food-photo', IMAGE, { meter });
+    expect(out.status).toBe(200);
+    expect(out.body).toEqual({ ...FRIDGE_REPLY, quota: expect.objectContaining({ used: 4, limit: 20 }) });
+    expect(calls).toEqual(['take:ai']);
+    const req = mockParse.mock.calls[0][0];
+    expect(req.system).toMatch(/fridge shelf/);
+    expect(req.messages[0].content[0]).toEqual({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: IMAGE.imageBase64 } });
+  });
+
+  it('counts as one AI request and refuses when the daily limit is used up', async () => {
+    const { meter, calls } = fakeMeter({ allowed: false, used: 20, limit: 20 });
+    const out = await handleApi('food-photo', IMAGE, { meter });
+    expect(out.status).toBe(429);
+    expect((out.body as { error: string }).error).toMatch(/AI requests for today/);
+    expect(mockParse).not.toHaveBeenCalled();
+    expect(calls).toEqual(['take:ai']);
+  });
+
+  it('rejects a reply that does not fit the shape, and gives the request back', async () => {
+    mockParse.mockResolvedValue({ stop_reason: 'end_turn', parsed_output: { items: [{ name: 'milk', count: 'one' }] } });
+    const { meter, calls } = fakeMeter();
+    const out = await handleApi('food-photo', IMAGE, { meter });
+    expect(out.status).toBe(502);
+    expect(calls).toEqual(['take:ai', 'refund:ai']);
+  });
+
+  it('handles a refusal and a missing reply', async () => {
+    mockParse.mockResolvedValueOnce({ stop_reason: 'refusal', parsed_output: null });
+    expect((await handleApi('food-photo', IMAGE)).status).toBe(422);
+    mockParse.mockResolvedValueOnce({ stop_reason: 'max_tokens', parsed_output: null });
+    expect((await handleApi('food-photo', IMAGE)).status).toBe(502);
+  });
+
+  it('rejects a bad request without calling the AI', async () => {
+    const out = await handleApi('food-photo', { imageBase64: 'short', mediaType: 'image/gif' });
+    expect(out.status).toBe(400);
+    expect(mockParse).not.toHaveBeenCalled();
+  });
+
+  it('the reply schema accepts the fixture and rejects unknown places', () => {
+    expect(FoodPhotoSchema.safeParse(FRIDGE_REPLY).success).toBe(true);
+    expect(FoodPhotoSchema.safeParse({ items: [{ name: 'a', count: 1, amount: '', location: 'garage' }] }).success).toBe(false);
+  });
+});
+
+describe('cleaning the photo reply in the app', () => {
+  it('normalizes names, merges duplicates and drops blanks', () => {
+    const items = cleanPhotoItems(FRIDGE_REPLY);
+    expect(items.map((i) => i.name)).toEqual(['egg', 'milk', 'red pepper', 'frozen pea', 'ground beef']);
+    expect(items.find((i) => i.name === 'red pepper')).toEqual({ name: 'red pepper', count: 3, amount: '', location: 'fridge' });
+    expect(items.find((i) => i.name === 'ground beef')?.location).toBeUndefined();
+  });
+
+  it('keeps counts sensible', () => {
+    const items = cleanPhotoItems({ items: [{ name: 'rice', count: 0, amount: '', location: 'pantry' }, { name: 'egg', count: 500, amount: '', location: 'fridge' }] });
+    expect(items.map((i) => i.count)).toEqual([1, 99]);
+  });
+
+  it('throws on a malformed reply instead of half-reading it', () => {
+    expect(() => cleanPhotoItems({ items: [{ name: 'milk' }] })).toThrow(/unexpected/);
+    expect(() => cleanPhotoItems('<html>')).toThrow();
+    expect(() => cleanPhotoItems({})).toThrow();
+  });
+
+  it('review rows fill in the usual place when the photo did not show one', () => {
+    const rows = photoRows(cleanPhotoItems(FRIDGE_REPLY));
+    expect(rows.every((r) => r.keep)).toBe(true);
+    expect(rows.find((r) => r.name === 'frozen pea')?.location).toBe('freezer');
+    expect(rows.find((r) => r.name === 'ground beef')?.location).toBe(homeFor('ground beef'));
+    expect(homeFor('rice')).toBe('pantry');
+  });
+});
+
+describe('review → foods to add', () => {
+  it('adds only ticked rows, with edited names, amounts and places', () => {
+    const rows = photoRows(cleanPhotoItems(FRIDGE_REPLY));
+    rows[0].keep = false; // egg
+    rows[1].location = 'pantry'; // milk, edited
+    rows[2].name = 'Bell Peppers'; // renamed
+    const foods = rowsToNewFoods(rows);
+    expect(foods.map((f) => f.name)).toEqual(['milk', 'bell pepper', 'frozen pea', 'ground beef']);
+    expect(foods[0]).toEqual({ name: 'milk', count: 1, qtyLevel: 'half', location: 'pantry', size: undefined });
+    expect(foods.find((f) => f.name === 'frozen pea')?.qtyLevel).toBe('little');
+    expect(foods.find((f) => f.name === 'ground beef')).toMatchObject({ qtyLevel: 'full', size: 'about 1 lb' });
+  });
+
+  it('drops rows whose name was cleared', () => {
+    const rows = photoRows([{ name: 'milk', count: 1, amount: '' }]);
+    rows[0].name = '  ';
+    expect(rowsToNewFoods(rows)).toEqual([]);
+  });
+
+  it('reads rough amounts', () => {
+    expect(qtyFromAmount('half full')).toBe('half');
+    expect(qtyFromAmount('1/2 bag')).toBe('half');
+    expect(qtyFromAmount('nearly empty')).toBe('little');
+    expect(qtyFromAmount('a little')).toBe('little');
+    expect(qtyFromAmount('')).toBe('full');
+    expect(qtyFromAmount('2 lb')).toBe('full');
+  });
+});
+
+describe('voice add', () => {
+  it('reads the example sentence', () => {
+    const e = voiceEntries('I just bought chicken, two peppers and rice');
+    expect(e).toEqual([
+      { name: 'chicken', count: 1, qtyLevel: 'full' },
+      { name: 'pepper', count: 2, qtyLevel: 'full' },
+      { name: 'rice', count: 1, qtyLevel: 'full' },
+    ]);
+  });
+
+  it('copes with speech without commas, fillers and sentences', () => {
+    expect(voiceEntries('Um I got a dozen eggs and half a bag of spinach. We also picked up milk please').map((x) => [x.name, x.count, x.qtyLevel])).toEqual([
+      ['egg', 12, 'full'],
+      ['spinach', 1, 'half'],
+      ['milk', 1, 'full'],
+    ]);
+  });
+
+  it('notices where something goes', () => {
+    const e = voiceEntries('ice cream in the freezer and pasta for the pantry');
+    expect(e).toEqual([
+      { name: 'ice cream', count: 1, qtyLevel: 'full', location: 'freezer' },
+      { name: 'pasta', count: 1, qtyLevel: 'full', location: 'pantry' },
+    ]);
+    const rows = entryRows(e);
+    expect(rows.map((r) => r.location)).toEqual(['freezer', 'pantry']);
+  });
+
+  it('gives review rows the usual place and amount words', () => {
+    const rows = entryRows(voiceEntries('half a carton of milk and some rice'));
+    expect(rows[0]).toMatchObject({ name: 'milk', amount: 'half', location: homeFor('milk'), keep: true });
+    expect(rowsToNewFoods(rows)[0]).toMatchObject({ name: 'milk', qtyLevel: 'half' });
+  });
+
+  it('finds nothing in filler alone', () => {
+    expect(voiceEntries('um okay so')).toEqual([]);
+    expect(cleanSpoken('I just bought. Thanks!')).toBe('');
+  });
+
+  it('leaves food words that contain filler words alone', () => {
+    expect(voiceEntries('soy sauce and okra').map((x) => x.name)).toEqual(['soy sauce', 'okra']);
+  });
+});
+
+describe('N AI requests left today', () => {
+  it('says what is left, or nothing when the server is not counting', () => {
+    expect(aiRequestsLeft({ used: 4, limit: 20 })).toBe('16 of 20 AI requests left today.');
+    expect(aiRequestsLeft({ used: 20, limit: 20 })).toMatch(/No AI requests left/);
+    expect(aiRequestsLeft({ used: 0, limit: 0 })).toBeUndefined();
+    expect(aiRequestsLeft(undefined)).toBeUndefined();
+  });
+});

@@ -17,6 +17,7 @@ import { FridgeIcon } from '../../components/FridgeIcon';
 import { Button, C, Card, Chip, ExpiryBadge, H2, Input, Muted, Row } from '../../components/ui';
 import { Columns, Masonry, Page, SectionTitle, Segmented, useMainColumns, useWide } from '../../components/layout';
 import { confirm } from '../../components/confirm';
+import { useVoiceAdd } from '../../components/VoiceAdd';
 import { daysUntil } from '../../domain/shelfLife';
 
 const LOCATIONS: Location[] = ['fridge', 'freezer', 'pantry'];
@@ -54,6 +55,7 @@ export default function Fridge() {
   const db = useSQLiteContext();
   const { items, refresh } = useAppData();
   const [text, setText] = useState('');
+  const voice = useVoiceAdd();
   const [loc, setLoc] = useState<Location | 'auto'>('auto');
   const [open, setOpen] = useState<number | null>(null);
   const [view, setView] = useState<'section' | 'place'>('section');
@@ -150,14 +152,19 @@ export default function Fridge() {
   const addCard = (
     <Card>
       <H2>Add food</H2>
-      <Input
-        value={text}
-        onChangeText={setText}
-        placeholder="2 onions, milk, cream cheese best by Jan 4"
-        returnKeyType="done"
-        onSubmitEditing={add}
-        multiline={false}
-      />
+      <Row style={{ flexWrap: 'nowrap' }}>
+        <Input
+          value={text}
+          onChangeText={setText}
+          placeholder="2 onions, milk, cream cheese best by Jan 4"
+          returnKeyType="done"
+          onSubmitEditing={add}
+          multiline={false}
+          style={{ flex: 1, minWidth: 0 }}
+        />
+        {voice.button}
+      </Row>
+      {voice.panel}
       <Segmented
         label="Where"
         options={[
@@ -173,7 +180,7 @@ export default function Fridge() {
         and where it&apos;s kept.
       </Muted>
       <Button label="Import a list" kind="secondary" onPress={() => router.push('/import-list')} />
-      <Button label="Scan barcode or receipt" kind="secondary" onPress={() => router.push('/scan')} />
+      <Button label="Scan barcode, receipt or photo of food" kind="secondary" onPress={() => router.push('/scan')} />
     </Card>
   );
 
