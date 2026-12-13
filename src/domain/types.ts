@@ -200,6 +200,8 @@ export interface Profile {
   units?: import('./units').UnitSystem;
   /** Weekly "plan next week" reminder. Kept on this device only. Missing = off (domain/planReminder). */
   planReminder?: import('./planReminder').PlanReminderSettings;
+  /** "My kitchen gear": ids from domain/equipment. Kept on this device only. Missing = not set (no gear filter). */
+  gear?: string[];
 }
 
 export interface Rating {

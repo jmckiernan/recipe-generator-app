@@ -1,0 +1,87 @@
+// "Get the gear" links at the bottom of a recipe (Amazon first, Walmart second).
+//
+// Hand-picked products first: a tool's curated Amazon ASIN or Walmart item id in
+// domain/equipment.ts. Without one, a store search for the tool's query.
+// Tracking ids are optional and come from the build's env (lib/affiliateConfig.ts):
+//   Amazon: the Associates tracking id as the `tag=` param on amazon.com links.
+//   Walmart: the same Impact wrapper the grocery links use (domain/delivery.ts
+//   walmartAffiliateFrom), so there's one source of truth.
+// With no ids set, the links still work, just untagged. US stores only for now.
+
+import type { Equipment } from './equipment';
+import { walmartAffiliateFrom, type WalmartAffiliate } from './delivery';
+
+export interface AffiliateIds {
+  /** Amazon Associates tracking id, e.g. "yourname-20". */
+  amazonTag?: string;
+  walmart?: WalmartAffiliate;
+}
+
+export interface GearLinks {
+  amazon: string;
+  walmart: string;
+  /** True when the link goes to a hand-picked product rather than a search. */
+  amazonCurated: boolean;
+  walmartCurated: boolean;
+}
+
+const AMAZON_TAG = /^[A-Za-z0-9_-]{1,64}$/;
+const ASIN = /^[A-Z0-9]{10}$/;
+const WALMART_ITEM = /^\d{4,15}$/;
+
+/** The Amazon tracking id, only when it looks like one. */
+export function amazonTagFrom(tag: string | undefined): string | undefined {
+  const t = tag?.trim();
+  return t && AMAZON_TAG.test(t) ? t : undefined;
+}
+
+/** A product page (curated ASIN) or a search on amazon.com, tagged when the id is set. */
+export function amazonUrl(tool: Pick<Equipment, 'query' | 'amazonAsin'>, tag?: string): string {
+  const asin = tool.amazonAsin?.trim().toUpperCase();
+  const url = asin && ASIN.test(asin) ? new URL(`https://www.amazon.com/dp/${asin}`) : new URL('https://www.amazon.com/s');
+  if (!(asin && ASIN.test(asin))) url.searchParams.set('k', tool.query.trim());
+  const t = amazonTagFrom(tag);
+  if (t) url.searchParams.set('tag', t);
+  return url.toString();
+}
+
+/** A product page (curated item id) or a search on walmart.com, wrapped in the affiliate link when it's set up. */
+export function walmartUrl(tool: Pick<Equipment, 'query' | 'walmartItemId'>, affiliate?: WalmartAffiliate): string {
+  const item = tool.walmartItemId?.trim();
+  let url: URL;
+  if (item && WALMART_ITEM.test(item)) url = new URL(`https://www.walmart.com/ip/${item}`);
+  else {
+    url = new URL('https://www.walmart.com/search');
+    url.searchParams.set('q', tool.query.trim());
+  }
+  const aff = walmartAffiliateFrom(affiliate);
+  if (!aff) return url.toString();
+  const wrapped = new URL(`https://goto.walmart.com/c/${aff.publisherId}/${aff.adId}/${aff.campaignId}`);
+  wrapped.searchParams.set('veh', 'aff');
+  wrapped.searchParams.set('u', url.toString());
+  return wrapped.toString();
+}
+
+export function gearLinks(tool: Equipment, ids: AffiliateIds = {}): GearLinks {
+  return {
+    amazon: amazonUrl(tool, ids.amazonTag),
+    walmart: walmartUrl(tool, ids.walmart),
+    amazonCurated: !!tool.amazonAsin && ASIN.test(tool.amazonAsin.trim().toUpperCase()),
+    walmartCurated: !!tool.walmartItemId && WALMART_ITEM.test(tool.walmartItemId.trim()),
+  };
+}
+
+/**
+ * Show the store links only in the US. The region comes from the device locale
+ * ("en-US" → US); a locale with no region ("en") or none at all counts as US.
+ */
+export function storeRegionOk(locale: string | undefined): boolean {
+  if (!locale) return true;
+  const parts = locale.replace(/_/g, '-').split('-');
+  const region = parts.slice(1).find((p) => /^[A-Za-z]{2}$/.test(p) || /^\d{3}$/.test(p));
+  if (!region) return true;
+  return region.toUpperCase() === 'US';
+}
+
+export const AMAZON_DISCLOSURE = 'As an Amazon Associate we earn from qualifying purchases.';
+export const AFFILIATE_NOTE = 'FridgeChef may earn a small commission from store links, at no extra cost to you.';

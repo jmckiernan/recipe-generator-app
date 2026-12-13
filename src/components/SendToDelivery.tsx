@@ -8,14 +8,11 @@ import { Linking, Pressable, Share, Text, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { type DeliveryItem, deliveryText, INSTACART_HOME, walmartLinks } from '../domain/delivery';
 import { instacartListUrl, instacartReady } from '../sync/delivery';
+import { AFFILIATE_IDS } from '../lib/affiliateConfig';
 import { Button, C, H2, Muted, Row } from './ui';
 
-// Optional Walmart affiliate ids (Impact). Public values, baked in at build time; unset = plain links.
-const WALMART_AFFILIATE = {
-  publisherId: process.env.EXPO_PUBLIC_WALMART_AFFILIATE_ID,
-  adId: process.env.EXPO_PUBLIC_WALMART_AFFILIATE_AD_ID,
-  campaignId: process.env.EXPO_PUBLIC_WALMART_AFFILIATE_CAMPAIGN_ID,
-};
+// Optional Walmart affiliate ids (Impact), shared with the gear links (lib/affiliateConfig). Unset = plain links.
+const WALMART_AFFILIATE = AFFILIATE_IDS.walmart;
 
 // Instacart's own button colors (dark theme) and approved wording, for when the API is on.
 const IC_BG = '#003D29';

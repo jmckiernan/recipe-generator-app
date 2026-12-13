@@ -29,6 +29,7 @@ import { addFoodText } from '../lib/addFoodText';
 import { ensurePermission } from '../notifications';
 import { useVoiceAdd } from '../components/VoiceAdd';
 import { HouseholdPeople } from '../components/HouseholdPeople';
+import { GearPicker } from '../components/GearPicker';
 import { Button, C, Card, Chip, H2, Input, Muted, Row } from '../components/ui';
 import { Page, useWide } from '../components/layout';
 
@@ -79,6 +80,7 @@ export default function Setup() {
           />
         </StepCard>
       )}
+      {step === 0 && <KitchenGear />}
       {step === 1 && (
         <>
           <StepCard title="Anything to avoid?" hint="Allergies are a hard rule: never suggested. Groups like dairy, gluten and nuts include the foods that contain them.">
@@ -207,6 +209,30 @@ function CookingForOthers() {
           <Muted>Add their allergies and portion sizes. Optional; you can do it later on Household.</Muted>
         </View>
         <Chip label="Add people" onPress={() => setOpen(true)} />
+      </Row>
+    </Card>
+  );
+}
+
+/** Optional: special tools you have (air fryer, slow cooker...), folded away until wanted. Saves as you tap. */
+function KitchenGear() {
+  const { profile } = useAppData();
+  const [open, setOpen] = useState(profile.gear !== undefined);
+  if (open) {
+    return (
+      <Card>
+        <GearPicker title="Your kitchen gear (optional)" />
+      </Card>
+    );
+  }
+  return (
+    <Card>
+      <Row style={{ justifyContent: 'space-between' }}>
+        <View style={{ flexShrink: 1, gap: 2 }}>
+          <H2>Have an air fryer or slow cooker?</H2>
+          <Muted>Tick your kitchen gear to see recipes you can make with it. Optional; you can do it later on Taste &amp; settings.</Muted>
+        </View>
+        <Chip label="Pick gear" onPress={() => setOpen(true)} />
       </Row>
     </Card>
   );

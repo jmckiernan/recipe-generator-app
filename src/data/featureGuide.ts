@@ -710,6 +710,24 @@ export const FEATURE_GUIDE: FeatureGroup[] = [
         needs: 'Nothing for links, copy and share. The Instacart list page needs INSTACART_API_KEY in Netlify (see the README, "Send the list to a delivery service").',
       },
       {
+        id: 'kitchen-gear',
+        name: 'Kitchen gear filter and "get the gear" links',
+        where: 'Taste & settings → My kitchen gear (and the first step of the setup); Tonight → "Only recipes I have the gear for"; bottom of a recipe',
+        href: '/profile',
+        how: [
+          'Tick the special tools you have (air fryer, slow cooker, Dutch oven...). Saved on this device only. Pots, pans, knives, the oven and the stovetop always count.',
+          'Each recipe\'s gear is read from its title, steps and notes (src/domain/equipment.ts). "A skillet or wok" doesn\'t need a wok; "no skewers needed" and "(cast iron is best)" don\'t count.',
+          'Once your gear is set, Tonight shows only recipes you have the gear for (a chip turns it off), and recipes that need something else get a "needs: …" tag.',
+          'At the bottom of a recipe that needs gear you haven\'t marked: "Need a …?" with View on Amazon and "or Walmart", and the Amazon Associates disclosure. US only, every plan, no pop-ups. Hand-picked products when an ASIN or Walmart item id is filled in, a store search otherwise.',
+        ],
+        check: [
+          'Open Taste & settings → My kitchen gear and tap "keep these". On Tonight, the "Only recipes I have the gear for" chip appears and is on.',
+          'Open a recipe with "9x13-inch baking dish" in its steps (e.g. stuffed shells), untick 9x13 baking dish: the recipe shows "Need a 9x13 baking dish?" at the bottom; tick it again and the section goes away.',
+          'Tap View on Amazon: an Amazon search for the tool opens (with tag= when EXPO_PUBLIC_AMAZON_ASSOCIATE_TAG is set).',
+        ],
+        needs: 'Nothing. Optional tracking ids: EXPO_PUBLIC_AMAZON_ASSOCIATE_TAG and the EXPO_PUBLIC_WALMART_AFFILIATE_* ids (README, "Kitchen gear and affiliate links").',
+      },
+      {
         id: 'store-meals',
         name: 'Store meals',
         where: 'Tonight → Store meals (sidebar: Store meals)',

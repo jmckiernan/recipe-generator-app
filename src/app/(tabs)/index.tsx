@@ -26,6 +26,7 @@ import { RecipeTypePicker } from '../../components/RecipeTypePicker';
 import { useFirstRunRedirect } from '../../components/useFirstRun';
 import { amountAfterUse, describeAmount } from '../../domain/inventory';
 import { cookLaterList, missingLabel } from '../../domain/bookmarks';
+import { missingGear, needsTag } from '../../domain/equipment';
 import { Button, C, Card, Chip, ExpiryBadge, H2, Input, Muted, Row } from '../../components/ui';
 import { Columns, Grid, LinkCard, Page, Segmented, SectionTitle, useMainColumns, useWide, type PressState } from '../../components/layout';
 
@@ -70,6 +71,9 @@ export default function Tonight() {
   const [showAll, setShowAll] = useState<Record<number, boolean>>({});
   const [moreFor, setMoreFor] = useState<number>();
   const [moreError, setMoreError] = useState<string>();
+  // "Only recipes I have the gear for": on by default once you've set your kitchen gear.
+  const [gearOnly, setGearOnly] = useState(true);
+  const gear = profile.gear;
 
   const leftovers = useMemo(
     () => items.filter((i) => i.category === 'leftovers').sort((a, b) => a.expiresAt.localeCompare(b.expiresAt)),
@@ -79,10 +83,14 @@ export default function Tonight() {
     () => expiringItems(items, profile.expiryWarnDays).filter((i) => i.category !== 'leftovers'),
     [items, profile],
   );
-  const suggestions = useMemo(
+  const allSuggestions = useMemo(
     // Bank dishes come in their 20-minute or high-protein version when the filters call for it.
     () => suggest([...aiRecipes, ...withVersions(allRecipes, bankVersions, filters)], items, profile, ratings, filters),
     [aiRecipes, allRecipes, bankVersions, items, profile, ratings, filters],
+  );
+  const suggestions = useMemo(
+    () => (gear && gearOnly ? allSuggestions.filter((sg) => missingGear(sg.recipe, gear).length === 0) : allSuggestions),
+    [allSuggestions, gear, gearOnly],
   );
   // Few good matches in the recipe bank for what you have: offer AI ideas.
   // The cutoff is set on the admin screen (Taste → Admin).
@@ -264,6 +272,11 @@ export default function Tonight() {
       <View style={{ width: '100%' }}>
         <RecipeTypePicker value={filters.types ?? []} onChange={(types) => setFilters({ ...filters, types })} />
       </View>
+      {gear && (
+        <Row>
+          <Chip label={gearOnly ? '✓ Only recipes I have the gear for' : 'Only recipes I have the gear for'} active={gearOnly} onPress={() => setGearOnly(!gearOnly)} />
+        </Row>
+      )}
     </View>
   );
 
@@ -283,6 +296,12 @@ export default function Tonight() {
         <SectionTitle right={suggestions.length ? <Muted>{suggestions.length} ideas</Muted> : undefined}>
           {suggestions.length ? 'You can make' : 'No matches with these filters'}
         </SectionTitle>
+        {allSuggestions.length > suggestions.length && (
+          <Muted>
+            {allSuggestions.length - suggestions.length} more need gear you haven&apos;t marked. Turn off “Only recipes I have the gear for” to see
+            them.
+          </Muted>
+        )}
         {suggestions.length === 0 && filters.canBuy === 0 && (
           <Muted>
             Try “Buy up to 1” under Shopping{filters.types?.length ? ', pick fewer kinds of recipe' : ''}, or loosen the time or ingredient
@@ -308,7 +327,7 @@ export default function Tonight() {
               <View key={n} style={{ gap: 12 }}>
                 <Grid columns={cols}>
                   {shown.map((sg) => (
-                    <SuggestionCard key={sg.recipe.id} sg={sg} bookmarked={isBookmarked(sg.recipe)} />
+                    <SuggestionCard key={sg.recipe.id} sg={sg} bookmarked={isBookmarked(sg.recipe)} gear={gear} />
                   ))}
                 </Grid>
                 {list.length > shown.length && (
@@ -335,7 +354,7 @@ export default function Tonight() {
               {shown.length > 0 && (
                 <Grid columns={cols}>
                   {shown.map((sg) => (
-                    <SuggestionCard key={sg.recipe.id} sg={sg} bookmarked={isBookmarked(sg.recipe)} />
+                    <SuggestionCard key={sg.recipe.id} sg={sg} bookmarked={isBookmarked(sg.recipe)} gear={gear} />
                   ))}
                 </Grid>
               )}
@@ -535,8 +554,9 @@ export default function Tonight() {
   );
 }
 
-function SuggestionCard({ sg, bookmarked }: { sg: Suggestion; bookmarked?: boolean }) {
+function SuggestionCard({ sg, bookmarked, gear }: { sg: Suggestion; bookmarked?: boolean; gear?: string[] }) {
   const r = sg.recipe;
+  const needs = needsTag(missingGear(r, gear));
   return (
     <Pressable
       accessibilityRole="link"
@@ -555,6 +575,7 @@ function SuggestionCard({ sg, bookmarked }: { sg: Suggestion; bookmarked?: boole
           {r.copycat && <Tag label={`${r.copycat.restaurant}-style`} />}
           {r.store && <Tag label={`${storeName(r.store)} meal`} />}
           {recipeSourceLabel(r) && <Tag label={recipeSourceLabel(r)!} />}
+          {needs && <Tag label={needs} warn />}
         </Row>
         {r.why && <Text style={{ color: C.text, fontStyle: 'italic', fontSize: 14 }}>{r.why}</Text>}
         {sg.reasons.map((reason) => (
@@ -566,10 +587,10 @@ function SuggestionCard({ sg, bookmarked }: { sg: Suggestion; bookmarked?: boole
   );
 }
 
-function Tag({ label }: { label: string }) {
+function Tag({ label, warn }: { label: string; warn?: boolean }) {
   return (
-    <View style={{ backgroundColor: C.primarySoft, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 }}>
-      <Text style={{ color: C.primary, fontSize: 12, fontWeight: '600' }}>{label}</Text>
+    <View style={{ backgroundColor: warn ? C.warnSoft : C.primarySoft, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 }}>
+      <Text style={{ color: warn ? C.warn : C.primary, fontSize: 12, fontWeight: '600' }}>{label}</Text>
     </View>
   );
 }

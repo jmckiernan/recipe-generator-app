@@ -21,6 +21,7 @@ import { sharingSummary } from '../../domain/sharing';
 import { DEFAULT_TAKEOUT } from '../../domain/cost';
 import { PlanReminderSettings } from '../../components/PlanReminderSettings';
 import { unitSystemFor, unitSystemForLocale, deviceLocale, type UnitSystem } from '../../domain/units';
+import { GearPicker } from '../../components/GearPicker';
 
 type ListKey = 'likes' | 'dislikes' | 'allergies' | 'staples' | 'favoriteRestaurants' | 'favoriteSites';
 
@@ -206,6 +207,15 @@ export default function ProfileScreen() {
                     <Text style={{ color: C.primary, fontWeight: '600' }}>See store meals ›</Text>
                   </Pressable>
                 </Link>
+              </Card>
+            ),
+          },
+          {
+            key: 'gear',
+            weight: 9,
+            node: (
+              <Card>
+                <GearPicker />
               </Card>
             ),
           },
