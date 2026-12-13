@@ -114,6 +114,20 @@ and Claude for fresh recipe ideas.
 - **Share** your shopping list, or what's in your kitchen, through the phone's share menu
   (text, email, and so on).
 
+## First-run setup
+
+New users don't land in an empty app. On a fresh start, a four-step setup (about a minute)
+opens on top of Tonight: **staples** you always have, **allergies and dislikes** (plus people
+you cook for, from Household), **add food** (tap common foods, quick add, 🎤 voice, Import a
+list, or Photo of food — the only step that uses AI, one request, and only if you pick it),
+then **Done**, which lands on Tonight → "You can make". Every step can be skipped.
+
+- Saved in the usual profile and My Food; its own state is one `first_run` row in the
+  settings table (`src/db/firstRun.ts`).
+- It opens by itself only once, and only with no food ever added, no saved profile, no other
+  history, and not signed in (`src/domain/firstRun.ts`). Existing users never see it
+  automatically (`__tests__/firstRun.test.ts`). **Taste & settings → Run setup again** opens it.
+
 ## Shared household (new)
 
 A household can share **My Food, the shopping list, saved recipes, food history, and the
