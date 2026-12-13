@@ -10,7 +10,8 @@
 import type { InventoryItem, Recipe } from './types';
 import { countedIngredients, expiringItems } from './matcher';
 import { findItemFor } from './inventory';
-import { violatesAllergies } from './taste';
+import { tablePenalty, violatesAllergies } from './taste';
+import type { TablePrefs } from './household';
 import { RECIPE_TYPES, type RecipeTypeId } from './recipeTypes';
 
 /** Collections smaller than this are skipped. */
@@ -57,6 +58,8 @@ export interface CollectionInput {
   expiryWarnDays: number;
   /** When each bank recipe last changed on the server (bank_recipes.updated_at), by id. */
   bankUpdatedAt?: Map<string, string>;
+  /** Dislikes and spice preferences of whoever you're cooking for: those recipes go later, never away. */
+  tablePrefs?: TablePrefs;
   today?: Date;
 }
 
@@ -219,7 +222,9 @@ export function buildCollections(input: CollectionInput): Collection[] {
   const expiring = expiringItems(input.inventory, input.expiryWarnDays, today);
   // Allergies first: nothing with an allergen goes anywhere.
   const safe = input.recipes.filter((r) => !violatesAllergies(r, input.allergies));
-  const entries = safe.map((r) => entryFor(r, input.inventory, input.staples, expiring, today));
+  // Dislikes rank lower: a stable sort keeps each collection's order otherwise.
+  const ranked = input.tablePrefs ? sortByTable(safe, input.tablePrefs) : safe;
+  const entries = ranked.map((r) => entryFor(r, input.inventory, input.staples, expiring, today));
   const out: Collection[] = [];
 
   const expiringEntries = entries
@@ -265,6 +270,12 @@ export function buildCollections(input: CollectionInput): Collection[] {
     });
 
   return out;
+}
+
+/** Recipes nobody at the table minds first, then the rest, otherwise in the same order. */
+export function sortByTable(recipes: Recipe[], prefs: TablePrefs): Recipe[] {
+  const penalty = new Map(recipes.map((r) => [r, tablePenalty(r, prefs)]));
+  return [...recipes].sort((a, b) => penalty.get(a)! - penalty.get(b)!);
 }
 
 export type CollectionSort = 'default' | 'can-make' | 'quickest' | 'az';

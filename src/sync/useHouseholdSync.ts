@@ -12,7 +12,7 @@ import { syncOnce, type Table } from './engine';
 import { prepareForHousehold, sqliteLocalStore } from './localStore';
 import type { Member } from '../domain/household';
 import type { Profile } from '../domain/types';
-import { sharedTables, tableFor, type ShareKey } from '../domain/sharing';
+import { syncTables, tableFor, type ShareKey } from '../domain/sharing';
 
 export type SyncState = 'off' | 'syncing' | 'ok' | 'error';
 
@@ -57,8 +57,8 @@ export function useHouseholdSync(
   const householdRef = useRef<api.Household | null>(null);
   householdRef.current = household;
   // What you share; read at sync time so a change applies to the next sync.
-  const tablesRef = useRef<Table[]>(sharedTables(profile?.share));
-  tablesRef.current = sharedTables(profile?.share);
+  const tablesRef = useRef<Table[]>(syncTables(profile?.share));
+  tablesRef.current = syncTables(profile?.share);
   const userId = session?.user.id;
 
   const local = useMemo(() => sqliteLocalStore(db), [db]);
@@ -148,6 +148,12 @@ export function useHouseholdSync(
         refreshMembers().catch(() => {});
       })
       .subscribe();
+    // People without an account (kids), on a channel of their own: until the household
+    // database has the table (0010), this one fails without taking the others down.
+    const peopleChannel = sb
+      .channel(`household-people-${household.id}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'household_people', filter }, () => scheduleSync())
+      .subscribe();
     const appState = AppState.addEventListener('change', (st) => {
       if (st === 'active') {
         syncNow();
@@ -156,6 +162,7 @@ export function useHouseholdSync(
     });
     return () => {
       sb.removeChannel(channel);
+      sb.removeChannel(peopleChannel);
       appState.remove();
     };
   }, [sb, household, syncNow, scheduleSync, refreshMembers]);
@@ -173,6 +180,23 @@ export function useHouseholdSync(
       .then(refreshMembers)
       .catch(() => {});
   }, [sb, household, myRow, myName, allergyKey, refreshMembers]);
+
+  // Share my dislikes, portion and spice preference too (needs 0010; skipped quietly before then).
+  const myDislikes = (profile?.dislikes ?? []).join('|');
+  const myPortion = profile?.portion ?? 'adult';
+  const myMild = !!profile?.mild;
+  const prefsMissing = useRef(false);
+  useEffect(() => {
+    if (!sb || !household || !myRow || prefsMissing.current) return;
+    if ((myRow.dislikes ?? []).join('|') === myDislikes && (myRow.portion ?? 'adult') === myPortion && !!myRow.mild === myMild) return;
+    api
+      .updateMyPrefs(sb, { dislikes: myDislikes ? myDislikes.split('|') : [], portion: myPortion, mild: myMild })
+      .then((ok) => {
+        if (!ok) prefsMissing.current = true;
+        else return refreshMembers();
+      })
+      .catch(() => {});
+  }, [sb, household, myRow, myDislikes, myPortion, myMild, refreshMembers]);
 
   const startHousehold = useCallback(
     async (h: api.Household) => {

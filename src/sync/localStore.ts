@@ -55,6 +55,18 @@ function toWire(table: Table, r: Row, householdId: string): WireRow {
       deleted: r.deleted === 1,
     };
   }
+  if (table === 'household_people') {
+    return {
+      id: String(r.id),
+      household_id: householdId,
+      name: r.name,
+      allergies: jsonList(r.allergies),
+      dislikes: jsonList(r.dislikes),
+      portion: r.portion,
+      mild: r.mild === 1,
+      deleted: r.deleted === 1,
+    };
+  }
   if (table === 'bookmarks') {
     // A row in recipe_marks; "deleted" on the server means "not bookmarked".
     return {
@@ -72,6 +84,17 @@ function toWire(table: Table, r: Row, householdId: string): WireRow {
   };
 }
 
+function jsonList(v: unknown): string[] {
+  try {
+    const x = JSON.parse(String(v ?? '[]')) as unknown;
+    return Array.isArray(x) ? x.map(String) : [];
+  } catch {
+    return [];
+  }
+}
+
+const textList = (v: unknown) => JSON.stringify(Array.isArray(v) ? v.map(String) : []);
+
 /** Server dates can come back as "2026-11-08" or full timestamps; keep the local format. */
 const day = (v: unknown) => String(v).slice(0, 10);
 
@@ -85,6 +108,7 @@ const LOCAL: Record<Table, { table: string; key: string }> = {
   waste_log: { table: 'waste_log', key: 'uid' },
   recipes: { table: 'recipes', key: 'id' },
   bookmarks: { table: 'recipe_marks', key: 'recipe_id' },
+  household_people: { table: 'household_people', key: 'id' },
 };
 
 export function sqliteLocalStore(db: Db): LocalStore {
@@ -191,6 +215,21 @@ export function sqliteLocalStore(db: Db): LocalStore {
                 w.id,
               );
             }
+          } else if (table === 'household_people') {
+            await db.runAsync(
+              `INSERT INTO household_people (id, name, allergies, dislikes, portion, mild, created_at, updated_at, dirty, deleted)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, 0)
+               ON CONFLICT(id) DO UPDATE SET name = excluded.name, allergies = excluded.allergies, dislikes = excluded.dislikes,
+                 portion = excluded.portion, mild = excluded.mild, updated_at = excluded.updated_at, dirty = 0, deleted = 0`,
+              w.id,
+              String(w.name ?? ''),
+              textList(w.allergies),
+              textList(w.dislikes),
+              String(w.portion ?? 'adult'),
+              bool(w.mild),
+              String(w.created_at ?? ts),
+              ts,
+            );
           } else {
             const json = JSON.stringify(w.json);
             await db.runAsync(

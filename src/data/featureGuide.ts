@@ -366,14 +366,31 @@ export const FEATURE_GUIDE: FeatureGroup[] = [
       {
         id: 'cooking-for',
         name: 'Cooking for',
-        where: 'Tonight → Cooking for (in a household)',
+        where: 'Tonight → Cooking for (in a household, or once you add someone under People you cook for)',
         href: '/',
         how: [
           'Everyone avoids every member\'s allergies. Just me avoids only yours. Or pick specific people.',
           'The "Avoiding: …" line shows which allergies are in effect. It applies to suggestions, AI ideas, Want to cook, and the shopping list.',
         ],
         check: ['With a member who lists peanuts, pick Everyone: "Avoiding" includes peanuts.'],
-        needs: 'A household with more than one member.',
+        needs: 'A household with more than one member, or a person without an account (Household → People you cook for).',
+      },
+      {
+        id: 'people-profiles',
+        name: 'People you cook for (kids and picky eaters)',
+        where: 'Household → People you cook for',
+        href: '/household',
+        how: [
+          'Add people without an account, usually kids: name, allergies, foods they don\'t like, portion size (adult, teen, child, small child) and "Prefers mild". Works without signing in; in a household any member can edit them and everyone sees the change.',
+          'They show in Cooking for on Tonight next to members. Their allergies are always avoided, on Tonight, the week plan, collections and everywhere else.',
+          'Dislikes and "Prefers mild" only rank recipes lower, with a note like "Sam doesn\'t like mushrooms" or "Spicy: Mia prefers mild", so you can still pick them. Spicy means a spicy tag or a hot ingredient (chili, jalapeño, sriracha…).',
+          'Portion sizes (1, 1.25, 0.6, 0.4 of an adult serving) add up to the servings you need. A recipe opens with a batch size that feeds everyone and says how many leftovers to expect. Members set their own portion and spice preference here; their dislikes come from their Taste tab.',
+        ],
+        check: [
+          'Add "Sam", child, allergic to peanuts, doesn\'t like mushrooms, prefers mild. On Tonight, Cooking for shows Sam, "Avoiding: peanuts", and "Ranked lower: Sam doesn\'t like mushrooms".',
+          'A recipe with mushrooms shows "Sam doesn\'t like mushrooms" in red. A 2-serving recipe for you plus Sam (1.6 servings) opens at Single batch; make Sam a Teen (2.25 servings) and it opens at Double, with about 1 serving of leftovers.',
+        ],
+        needs: 'To share people and members\' dislikes with the household: migration 0010_household_people.sql. Before it runs, people stay on each device and upload afterwards.',
       },
       {
         id: 'tonight-extras',

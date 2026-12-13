@@ -15,7 +15,8 @@ import { makeVariant, parseVariantId } from './domain/variants';
 import { versionsByMain, type BankVersions } from './domain/bankVersions';
 import type { Macros } from './domain/nutrition';
 import { useHouseholdSync, type HouseholdSync } from './sync/useHouseholdSync';
-import { effectiveAllergies } from './domain/household';
+import { planTable, type Person } from './domain/household';
+import { listPeople } from './db/people';
 import { bankCheckDue, combineRecipes, listBankRecipes, pullBank, supabaseBankRemote } from './sync/bank';
 import {
   appSettingsCheckDue,
@@ -38,6 +39,8 @@ interface AppData {
    */
   planningProfile: Profile;
   household: HouseholdSync;
+  /** People without an account (kids) you cook for. They count in "Cooking for" with members. */
+  people: Person[];
   ratings: Rating[];
   /** Bookmarks ("want to cook") and likes. */
   marks: RecipeMark[];
@@ -89,10 +92,11 @@ interface Loaded {
   today: Macros & { meals: number };
   /** App-wide settings an admin can change (src/sync/appSettings.ts). */
   appSettings: AppSettings;
+  people: Person[];
 }
 
 async function loadAll(db: SQLiteDatabase): Promise<Loaded> {
-  const [items, profile, ratings, marks, savedRecipes, bank, recentCooks, stats, shopping, usedCounts, today, appSettings] = await Promise.all([
+  const [items, profile, ratings, marks, savedRecipes, bank, recentCooks, stats, shopping, usedCounts, today, appSettings, people] = await Promise.all([
     repo.listItems(db),
     repo.getProfile(db),
     repo.listRatings(db),
@@ -105,6 +109,7 @@ async function loadAll(db: SQLiteDatabase): Promise<Loaded> {
     repo.usedCounts(db),
     repo.todayTotals(db),
     loadAppSettings(db),
+    listPeople(db),
   ]);
   return {
     items,
@@ -120,6 +125,7 @@ async function loadAll(db: SQLiteDatabase): Promise<Loaded> {
     usedCounts,
     today,
     appSettings,
+    people,
   };
 }
 
@@ -194,15 +200,20 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
       shopping: [],
       usedCounts: new Map<string, number>(),
       today: { kcal: 0, protein: 0, carbs: 0, fat: 0, meals: 0 },
+      people: [],
     };
     const allRecipes = combineRecipes(d.savedRecipes, d.bankRecipes, BUILTIN_RECIPES, storeMealsFor(d.profile.myStores));
     const bankVersions = versionsByMain(d.bankVariants.values());
-    const planningProfile: Profile = household.household
-      ? {
-          ...d.profile,
-          allergies: effectiveAllergies(d.profile.allergies, household.members, d.profile.cookingFor, household.myUserId),
-        }
-      : d.profile;
+    // Who you're cooking for: household members (if in one) and people without an account.
+    // Their allergies are absolute; their dislikes and spice preference only rank recipes lower.
+    const members = household.household ? household.members : [];
+    const table = planTable(d.profile, members, d.people, d.profile.cookingFor, household.myUserId);
+    const planningProfile: Profile = {
+      ...d.profile,
+      allergies: table.allergies,
+      cookingForPrefs: table.prefs,
+      cookingForServings: table.servings,
+    };
     const marksById = new Map(d.marks.map((m) => [m.recipeId, m]));
     return {
       ...d,

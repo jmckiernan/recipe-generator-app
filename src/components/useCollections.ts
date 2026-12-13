@@ -35,6 +35,7 @@ export function useCollections(): { ready: boolean; collections: Collection[] } 
         allergies: planningProfile.allergies,
         expiryWarnDays: planningProfile.expiryWarnDays,
         bankUpdatedAt: updatedAt,
+        tablePrefs: planningProfile.cookingForPrefs,
       }),
     [allRecipes, items, planningProfile, updatedAt],
   );

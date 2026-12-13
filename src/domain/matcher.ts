@@ -4,7 +4,7 @@
 import type { Filters, InventoryItem, Profile, Rating, Recipe, Suggestion } from './types';
 import { ingredientMatches } from './normalize';
 import { daysUntil } from './shelfLife';
-import { buildTaste, tasteScore, violatesAllergies } from './taste';
+import { buildTaste, tableNotes, tasteScore, violatesAllergies } from './taste';
 import { findItemFor } from './inventory';
 import { matchesTypes } from './recipeTypes';
 
@@ -94,6 +94,8 @@ export function suggest(
     else reasons.push(`Just grab ${listify(missing)}`);
     if (t >= 2) reasons.push('Matches what you like');
     if (recipe.minutes > 0 && recipe.minutes <= 15) reasons.push(`Ready in ${recipe.minutes} min`);
+    // Dislikes and spice of whoever you're cooking for: ranked lower (in tasteScore), never hidden.
+    reasons.push(...tableNotes(recipe, profile.cookingForPrefs));
 
     const score =
       20 +

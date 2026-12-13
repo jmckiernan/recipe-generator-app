@@ -186,6 +186,23 @@ export async function ensureSchema(db: SchemaDb): Promise<void> {
     // time and a "needs upload" flag, like other shared rows. Likes never upload.
     await addColumn('recipe_marks', 'updated_at', "TEXT NOT NULL DEFAULT ''");
     await addColumn('recipe_marks', 'dirty', 'INTEGER NOT NULL DEFAULT 0');
+    // People without an account (kids) you cook for: name, allergies, dislikes,
+    // portion. Shared with the household like other synced rows. Here rather than
+    // a numbered step so parallel branches don't fight over the next number.
+    await db.execAsync(`
+      CREATE TABLE IF NOT EXISTS household_people (
+        id TEXT PRIMARY KEY NOT NULL,
+        name TEXT NOT NULL,
+        allergies TEXT NOT NULL DEFAULT '[]',
+        dislikes TEXT NOT NULL DEFAULT '[]',
+        portion TEXT NOT NULL DEFAULT 'adult',
+        mild INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL DEFAULT '',
+        updated_at TEXT NOT NULL DEFAULT '',
+        dirty INTEGER NOT NULL DEFAULT 1,
+        deleted INTEGER NOT NULL DEFAULT 0
+      );
+    `);
     // A test build of the first "Cook later" version kept bookmarks in a table
     // of their own: move them into recipe_marks.
     const old = await db.getFirstAsync<{ name: string }>("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'bookmarks'");

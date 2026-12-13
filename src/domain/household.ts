@@ -1,33 +1,184 @@
-// Household rules that don't depend on Supabase: whose allergies count, invite codes.
+// Household rules that don't depend on Supabase: whose allergies count, who
+// you're cooking for (members and people without an account, like kids), how
+// many servings that is, and invite codes.
+
+/** How much someone eats, as a share of an adult serving. */
+export type PortionSize = 'adult' | 'teen' | 'child' | 'small';
+
+export const PORTIONS: { value: PortionSize; label: string; multiplier: number }[] = [
+  { value: 'adult', label: 'Adult', multiplier: 1 },
+  { value: 'teen', label: 'Teen', multiplier: 1.25 },
+  { value: 'child', label: 'Child', multiplier: 0.6 },
+  { value: 'small', label: 'Small child', multiplier: 0.4 },
+];
+
+export function portionMultiplier(p: PortionSize | undefined): number {
+  return PORTIONS.find((x) => x.value === p)?.multiplier ?? 1;
+}
+
+export function portionLabel(p: PortionSize | undefined): string {
+  return PORTIONS.find((x) => x.value === p)?.label ?? 'Adult';
+}
+
+export function isPortionSize(v: unknown): v is PortionSize {
+  return PORTIONS.some((x) => x.value === v);
+}
 
 export interface Member {
   userId: string;
   displayName: string;
   allergies: string[];
+  /** Softer than allergies: these lower a recipe's ranking. Missing before the 0010 household update. */
+  dislikes?: string[];
+  portion?: PortionSize;
+  /** Prefers mild food: spicy recipes rank lower. */
+  mild?: boolean;
 }
 
-/** Who you're cooking for: everyone in the house, just you, or specific people (user ids). */
+/** Someone the household cooks for who has no account (usually a kid). Any member can edit them. */
+export interface Person {
+  id: string;
+  name: string;
+  allergies: string[];
+  dislikes: string[];
+  portion: PortionSize;
+  mild: boolean;
+}
+
+/** Anyone you might be cooking for: a member or a person without an account. */
+export interface Eater {
+  id: string;
+  name: string;
+  allergies: string[];
+  dislikes: string[];
+  portion: PortionSize;
+  mild: boolean;
+  hasAccount: boolean;
+}
+
+/** Who you're cooking for: everyone in the house, just you, or specific people (user ids and person ids). */
 export type CookingFor = 'everyone' | 'me' | string[];
+
+/** Everyone but you: other members first, then people without an account. */
+export function otherEaters(members: Member[], people: Person[], myUserId: string | undefined): Eater[] {
+  return [
+    ...members
+      .filter((m) => m.userId !== myUserId)
+      .map((m) => ({
+        id: m.userId,
+        name: m.displayName || 'Someone',
+        allergies: m.allergies,
+        dislikes: m.dislikes ?? [],
+        portion: m.portion ?? 'adult',
+        mild: !!m.mild,
+        hasAccount: true,
+      })),
+    ...people.map((p) => ({ ...p, name: p.name || 'Someone', hasAccount: false })),
+  ];
+}
+
+/** The people (besides you) whose needs count for this meal. */
+export function chosenEaters(cookingFor: CookingFor | undefined, others: Eater[]): Eater[] {
+  if (cookingFor === 'me') return [];
+  if (cookingFor === 'everyone' || cookingFor === undefined) return others;
+  return others.filter((e) => cookingFor.includes(e.id));
+}
+
+const clean = (list: string[]) => Array.from(new Set(list.map((a) => a.trim().toLowerCase()).filter(Boolean)));
 
 /**
  * Allergies that suggestions must avoid: always yours, plus those of whoever
- * you're cooking for. Duplicates removed, lowercase.
+ * you're cooking for (members and people without an account). Duplicates removed, lowercase.
  */
 export function effectiveAllergies(
   mine: string[],
   members: Member[],
   cookingFor: CookingFor | undefined,
   myUserId: string | undefined,
+  people: Person[] = [],
 ): string[] {
-  const others = members.filter((m) => m.userId !== myUserId);
-  const chosen =
-    cookingFor === 'me'
-      ? []
-      : cookingFor === 'everyone' || cookingFor === undefined
-        ? others
-        : others.filter((m) => cookingFor.includes(m.userId));
-  const all = [...mine, ...chosen.flatMap((m) => m.allergies)].map((a) => a.trim().toLowerCase()).filter(Boolean);
-  return Array.from(new Set(all));
+  const chosen = chosenEaters(cookingFor, otherEaters(members, people, myUserId));
+  return clean([...mine, ...chosen.flatMap((e) => e.allergies)]);
+}
+
+/** Soft preferences of the people at the table, used for ranking (never filtering). */
+export interface TablePrefs {
+  /** Foods someone you're cooking for doesn't like. Your own dislikes are already in your taste. */
+  dislikes: { who: string; food: string }[];
+  /** Who prefers mild food ("you" for yourself). */
+  mild: string[];
+}
+
+export const NO_TABLE_PREFS: TablePrefs = { dislikes: [], mild: [] };
+
+/** What a meal for you plus these people needs. */
+export interface TablePlan {
+  allergies: string[];
+  prefs: TablePrefs;
+  /** Adult-sized servings needed, e.g. 2 adults + a child = 2.6. */
+  servings: number;
+  /** "2 adults, 1 child". */
+  summary: string;
+}
+
+/** Everything about who's at the table: allergies (absolute), dislikes and spice (ranking), servings. */
+export function planTable(
+  me: { allergies: string[]; portion?: PortionSize; mild?: boolean },
+  members: Member[],
+  people: Person[],
+  cookingFor: CookingFor | undefined,
+  myUserId: string | undefined,
+): TablePlan {
+  const chosen = chosenEaters(cookingFor, otherEaters(members, people, myUserId));
+  const dislikes: TablePrefs['dislikes'] = [];
+  for (const e of chosen) {
+    for (const food of clean(e.dislikes)) dislikes.push({ who: e.name, food });
+  }
+  const mild = [...(me.mild ? ['you'] : []), ...chosen.filter((e) => e.mild).map((e) => e.name)];
+  const portions = [me.portion ?? 'adult', ...chosen.map((e) => e.portion)];
+  return {
+    allergies: clean([...me.allergies, ...chosen.flatMap((e) => e.allergies)]),
+    prefs: { dislikes, mild },
+    servings: servingsFor(portions),
+    summary: portionSummary(portions),
+  };
+}
+
+/** Adult-sized servings for these portions, to one decimal place. */
+export function servingsFor(portions: (PortionSize | undefined)[]): number {
+  return Math.round(portions.reduce((s, p) => s + portionMultiplier(p), 0) * 10) / 10;
+}
+
+/** "2 adults, 1 teen, 2 small children". */
+export function portionSummary(portions: (PortionSize | undefined)[]): string {
+  const plural: Record<PortionSize, [string, string]> = {
+    adult: ['adult', 'adults'],
+    teen: ['teen', 'teens'],
+    child: ['child', 'children'],
+    small: ['small child', 'small children'],
+  };
+  return PORTIONS.map((p) => {
+    const n = portions.filter((x) => (x ?? 'adult') === p.value).length;
+    return n ? `${n} ${plural[p.value][n === 1 ? 0 : 1]}` : '';
+  })
+    .filter(Boolean)
+    .join(', ');
+}
+
+/**
+ * Batches of a recipe that feed everyone: 2.6 servings from a 2-serving recipe
+ * is 2 batches. A small overshoot (under a fifth of a serving) still counts as one batch fewer.
+ */
+export function batchesFor(recipeServings: number | undefined, needed: number | undefined, max = 12): number {
+  const per = recipeServings && recipeServings > 0 ? recipeServings : 2;
+  if (!needed || needed <= 0) return 1;
+  return Math.min(max, Math.max(1, Math.ceil((needed - 0.2) / per)));
+}
+
+/** Whole servings likely left over after everyone eats. */
+export function leftoverEstimate(madeServings: number, needed: number | undefined): number {
+  if (!needed || needed <= 0) return 0;
+  return Math.max(0, Math.floor(madeServings - needed + 0.2));
 }
 
 /** "k7q-2mx " → "K7Q2MX". */
@@ -39,10 +190,15 @@ export function isValidInviteCode(input: string): boolean {
   return /^[A-Z0-9]{6}$/.test(normalizeInviteCode(input));
 }
 
-/** Friendly label for the "Cooking for" row. */
-export function cookingForLabel(cookingFor: CookingFor | undefined, members: Member[], myUserId?: string): string {
+/** "eggs, Mushrooms ,, kale" → ["eggs", "mushrooms", "kale"]. */
+export function parseFoodList(input: string): string[] {
+  return clean(input.split(/[,;\n]/));
+}
+
+/** Friendly label for the "Cooking for" row. Pass people to include those without an account. */
+export function cookingForLabel(cookingFor: CookingFor | undefined, members: Member[], myUserId?: string, people: Person[] = []): string {
   if (cookingFor === 'me') return 'Just me';
   if (cookingFor === 'everyone' || cookingFor === undefined) return 'Everyone';
-  const names = members.filter((m) => m.userId !== myUserId && cookingFor.includes(m.userId)).map((m) => m.displayName || 'someone');
+  const names = chosenEaters(cookingFor, otherEaters(members, people, myUserId)).map((e) => e.name.replace(/^Someone$/, 'someone'));
   return names.length ? `Me + ${names.join(', ')}` : 'Just me';
 }

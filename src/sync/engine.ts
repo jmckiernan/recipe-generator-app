@@ -10,8 +10,8 @@
 // This file has no Supabase or SQLite imports: both sides are interfaces, so it
 // can be tested with a fake server and Node's SQLite.
 
-export type Table = 'items' | 'shopping' | 'recipes' | 'waste_log' | 'bookmarks';
-export const TABLES: Table[] = ['items', 'shopping', 'recipes', 'waste_log', 'bookmarks'];
+export type Table = 'items' | 'shopping' | 'recipes' | 'waste_log' | 'bookmarks' | 'household_people';
+export const TABLES: Table[] = ['items', 'shopping', 'recipes', 'waste_log', 'bookmarks', 'household_people'];
 
 /**
  * The household database doesn't have this table yet (its SQL update hasn't

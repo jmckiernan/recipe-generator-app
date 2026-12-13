@@ -21,6 +21,7 @@ function fakeServer() {
     recipes: new Map(),
     waste_log: new Map(),
     bookmarks: new Map(),
+    household_people: new Map(),
   };
   let clock = Date.parse('2026-11-08T12:00:00.000Z');
   const remote: RemoteStore & { tables: typeof tables; offline: boolean } = {

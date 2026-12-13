@@ -36,6 +36,15 @@ export function sharedTables(saved: Partial<ShareSettings> | undefined): Table[]
   return SHARE_OPTIONS.filter((o) => s[o.key]).map((o) => o.table);
 }
 
+/**
+ * Everything that syncs: what you share, plus the people without an account
+ * (kids) the household cooks for. Their allergies keep everyone's suggestions
+ * safe, so they always sync.
+ */
+export function syncTables(saved: Partial<ShareSettings> | undefined): Table[] {
+  return [...sharedTables(saved), 'household_people'];
+}
+
 export function tableFor(key: ShareKey): Table {
   return SHARE_OPTIONS.find((o) => o.key === key)!.table;
 }
