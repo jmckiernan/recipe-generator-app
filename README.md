@@ -129,6 +129,22 @@ and Claude for fresh recipe ideas.
 - Display only: stored recipes never change, and matching against My Food uses the
   original ingredients (`__tests__/units.test.ts` checks this).
 
+## Seasonal picks (new)
+
+- **Tonight → 🍃 In season now:** 4–8 recipes from the local recipe bank (bank, built-in, and
+  saved recipes) that use produce in season this month. Recipes you can mostly make from My Food
+  come first (the existing matcher decides what you have), then the most seasonal. It also leans
+  toward seasonal comfort food: soups and stews in winter (Nov–Feb), grilling and salads in
+  summer (Jun–Aug), and holiday baking from Nov 20 through December. Allergies of whoever
+  you're cooking for are a hard filter, as everywhere else.
+- **Collections → 🍃 Seasonal** chip filters every collection to seasonal recipes
+  (`/collections?seasonal=1`; "See all" on the home card opens it).
+- **Recipe page:** a small 🍃 next to in-season ingredients.
+- Offline and static: the produce-by-month table (US, temperate Northern Hemisphere) and the
+  scoring live in `src/domain/seasonal.ts`, matched with the usual ingredient normalization
+  (`src/domain/normalize.ts`). No AI calls, no network, nothing stored, no migration.
+  Tests inject the date (`__tests__/seasonal.test.ts`).
+
 ## First-run setup
 
 New users don't land in an empty app. On a fresh start, a four-step setup (about a minute)

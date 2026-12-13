@@ -3,13 +3,14 @@
 // shows how many you can make now from My Food. ?c=<id> opens one set in full.
 // Recipes with an allergen for whoever you're cooking for are left out, as on Tonight.
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useAppData } from '../state';
 import { sortEntries, entryStatus, SORT_OPTIONS, type Collection, type CollectionEntry, type CollectionSort } from '../domain/collections';
 import { minutesLabel } from '../domain/userRecipe';
-import { C, Card, Muted } from '../components/ui';
+import { C, Card, Chip, Muted, Row } from '../components/ui';
+import { seasonalCollections } from '../domain/seasonal';
 import { Grid, Page, Segmented, SectionTitle, useMainColumns, useWide, type PressState } from '../components/layout';
 import { CookingFor } from '../components/CookingFor';
 import { useCollections } from '../components/useCollections';
@@ -57,8 +58,12 @@ function Overview({ collections }: { collections: Collection[] }) {
   const byCanMake = sort === 'can-make';
   // "Can make now": collections with the most you can make first, and those recipes first in each row.
   const shown = byCanMake ? [...collections].sort((a, b) => b.canMakeNow - a.canMakeNow) : collections;
+  const { seasonal } = useLocalSearchParams<{ seasonal?: string }>();
   const open = (c: Collection) =>
-    router.push({ pathname: '/collections', params: byCanMake ? { c: c.id, sort: 'can-make' } : { c: c.id } });
+    router.push({
+      pathname: '/collections',
+      params: { c: c.id, ...(byCanMake ? { sort: 'can-make' } : {}), ...(seasonal === '1' ? { seasonal: '1' } : {}) },
+    });
 
   return (
     <>
@@ -128,12 +133,27 @@ function FullList({ c, initialSort }: { c: Collection; initialSort: CollectionSo
 }
 
 export default function Collections() {
-  const params = useLocalSearchParams<{ c?: string; sort?: string }>();
+  const params = useLocalSearchParams<{ c?: string; sort?: string; seasonal?: string }>();
   const wide = useWide();
-  const { ready, collections } = useCollections();
+  const { ready, collections: everything } = useCollections();
+  const { planningProfile } = useAppData();
+  // Seasonal filter: only recipes with produce in season now, or seasonal comfort food.
+  const seasonal = params.seasonal === '1';
+  const collections = useMemo(
+    () => (seasonal ? seasonalCollections(everything, new Date(), planningProfile.staples) : everything),
+    [seasonal, everything, planningProfile.staples],
+  );
+  const seasonalChip = (
+    <Row>
+      <Chip label="🍃 Seasonal" active={seasonal} onPress={() => router.setParams({ seasonal: seasonal ? undefined : '1' })} />
+    </Row>
+  );
   const current = params.c ? collections.find((c) => c.id === params.c) : undefined;
   const back = (
-    <Pressable onPress={() => router.navigate('/collections')} accessibilityRole="link">
+    <Pressable
+      onPress={() => router.navigate(seasonal ? { pathname: '/collections', params: { seasonal: '1' } } : '/collections')}
+      accessibilityRole="link"
+    >
       <Text style={st.link}>‹ All collections</Text>
     </Pressable>
   );
@@ -143,6 +163,7 @@ export default function Collections() {
       <Page title={current ? `${current.icon} ${current.title}` : 'Collections'} maxWidth={1180}>
         {back}
         {!wide && current && <Text style={st.heading}>{`${current.icon} ${current.title}`}</Text>}
+        {seasonalChip}
         {current ? (
           <FullList key={current.id} c={current} initialSort={isSort(params.sort) ? params.sort : 'default'} />
         ) : (
@@ -159,9 +180,16 @@ export default function Collections() {
       {!wide && <Muted>Bank, built-in, and your own recipes, grouped. Recipes with an allergen for who you’re cooking for are left out.</Muted>}
       {wide && <Muted>Recipes with an allergen for who you’re cooking for are left out.</Muted>}
       <CookingFor />
+      {seasonalChip}
       {collections.length === 0 ? (
         <Card>
-          <Muted>{ready ? 'Collections fill in once the recipe bank has downloaded. Check back in a minute.' : 'Loading…'}</Muted>
+          <Muted>
+            {!ready
+              ? 'Loading…'
+              : seasonal
+                ? 'No seasonal recipes right now. Tap 🍃 Seasonal again to see everything.'
+                : 'Collections fill in once the recipe bank has downloaded. Check back in a minute.'}
+          </Muted>
         </Card>
       ) : (
         <Overview collections={collections} />
