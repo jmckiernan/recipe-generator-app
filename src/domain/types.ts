@@ -202,6 +202,8 @@ export interface Profile {
   planReminder?: import('./planReminder').PlanReminderSettings;
   /** "My kitchen gear": ids from domain/equipment. Kept on this device only. Missing = not set (no gear filter). */
   gear?: string[];
+  /** Budget mode and an optional weekly grocery budget. Kept on this device only. Missing = off (domain/budget). */
+  budget?: import('./budget').BudgetSettings;
 }
 
 export interface Rating {

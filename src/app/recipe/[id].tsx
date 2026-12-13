@@ -13,6 +13,7 @@ import { useAppData } from '../../state';
 import { findItemFor } from '../../domain/inventory';
 import { cookingChanges } from '../../domain/remix';
 import { isStaple } from '../../domain/matcher';
+import { isInSeasonIngredient } from '../../domain/seasonal';
 import { makeVariant, parseVariantId } from '../../domain/variants';
 import { defaultStyle } from '../../domain/nutrition';
 import { siteName } from '../../domain/recipeImport';
@@ -122,6 +123,8 @@ export default function RecipeScreen() {
 
   const haveFood = (n: string) => isStaple(n, data.profile.staples) || !!findItemFor(data.items, n);
   const missing = recipe.ingredients.filter((i) => !i.optional && !chosen[i.name] && !haveFood(i.name));
+  // 🍃 next to in-season produce (src/domain/seasonal.ts).
+  const today = new Date();
   const swapCtx = { have: haveFood, allergies: data.planningProfile.allergies, dislikes: data.profile.dislikes };
   const pickSwap = (name: string, sw: Swap | undefined) => {
     const next = { ...chosen };
@@ -347,6 +350,11 @@ export default function RecipeScreen() {
                         {have || swapped ? '✓' : '○'}{' '}
                         {amt ? <Text style={{ fontWeight: '600' }}>{amt} </Text> : null}
                         {nameForAmount(amt, ing.name)}
+                        {!staple && isInSeasonIngredient(ing.name, today) ? (
+                          <Text accessibilityLabel="In season" style={{ fontSize: 12 }}>
+                            {' '}🍃
+                          </Text>
+                        ) : null}
                         {ing.optional ? <Text style={{ color: C.muted }}> optional</Text> : null}
                         {ing.product && base.store ? (
                           <Text style={{ color: C.muted, fontSize: 13 }}>

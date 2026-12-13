@@ -129,6 +129,22 @@ and Claude for fresh recipe ideas.
 - Display only: stored recipes never change, and matching against My Food uses the
   original ingredients (`__tests__/units.test.ts` checks this).
 
+## Seasonal picks (new)
+
+- **Tonight → 🍃 In season now:** 4–8 recipes from the local recipe bank (bank, built-in, and
+  saved recipes) that use produce in season this month. Recipes you can mostly make from My Food
+  come first (the existing matcher decides what you have), then the most seasonal. It also leans
+  toward seasonal comfort food: soups and stews in winter (Nov–Feb), grilling and salads in
+  summer (Jun–Aug), and holiday baking from Nov 20 through December. Allergies of whoever
+  you're cooking for are a hard filter, as everywhere else.
+- **Collections → 🍃 Seasonal** chip filters every collection to seasonal recipes
+  (`/collections?seasonal=1`; "See all" on the home card opens it).
+- **Recipe page:** a small 🍃 next to in-season ingredients.
+- Offline and static: the produce-by-month table (US, temperate Northern Hemisphere) and the
+  scoring live in `src/domain/seasonal.ts`, matched with the usual ingredient normalization
+  (`src/domain/normalize.ts`). No AI calls, no network, nothing stored, no migration.
+  Tests inject the date (`__tests__/seasonal.test.ts`).
+
 ## First-run setup
 
 New users don't land in an empty app. On a fresh start, a four-step setup (about a minute)
@@ -142,6 +158,22 @@ then **Done**, which lands on Tonight → "You can make". Every step can be skip
 - It opens by itself only once, and only with no food ever added, no saved profile, no other
   history, and not signed in (`src/domain/firstRun.ts`). Existing users never see it
   automatically (`__tests__/firstRun.test.ts`). **Taste & settings → Run setup again** opens it.
+
+## Budget mode (new)
+
+Off by default (Taste & settings → **Budget mode**), with an optional **weekly grocery budget**.
+When it's on:
+
+- Tonight's suggestions and the week plan put cheaper dinners first. Only the ingredients you'd
+  still have to buy count, so using up what's in the fridge counts as cheaper. The nudge is
+  capped, so food about to expire still comes first.
+- **💵 Cheap eats** on Tonight and My recipes sorts by cost per serving, low to high.
+- Recipe cards show "about $2.40/serving (est.)".
+- The week plan's "To buy this week" and the shopping list show "About $32 of $75 this week
+  (est.)" with a calm bar. Going over turns it amber; there are no warnings.
+- Every figure is an estimate from the price table in `src/domain/cost.ts`; the budget logic
+  is in `src/domain/budget.ts` (`__tests__/budget.test.ts`). Saved in the profile on this
+  device only: no migration, no Supabase writes.
 
 ## Shared household (new)
 
@@ -397,8 +429,16 @@ on conflict (user_id) do update set plan = 'paid', paid_until = null;
 
 - **Your plan** (Taste & settings → Your plan): free or paid, today's AI requests and
   YouTube searches against the limits, and what paid adds.
-- **Upgrade** (web only) opens Stripe Checkout for a monthly subscription. **Manage
-  subscription** opens Stripe's Customer Portal to cancel or update the card.
+- **Upgrade** (web only) opens Stripe Checkout for a monthly subscription, or yearly when
+  `STRIPE_PRICE_ID_YEARLY` is set (a Monthly / Yearly toggle shows the savings, e.g.
+  "2 months free", from the two Stripe prices). **Manage subscription** opens Stripe's
+  Customer Portal to cancel or update the card.
+- **Free trial** (optional, `STRIPE_TRIAL_DAYS`): first-time subscribers see "Start 7-day
+  free trial". A card is required up front (`payment_method_collection: "always"`); the
+  first charge is when the trial ends, and cancelling before then costs nothing. Anyone who
+  has had a subscription before (recorded on `billing_customers`) gets no second trial.
+  A trial counts as paid; Your plan shows "Trial ends <date>".
+- The app only sends `plan: "monthly" | "yearly"`; the server maps it to the price id.
 - Phones show the plan and usage but no Upgrade button: the App Store and Google Play
   don't allow selling a digital subscription inside the app through Stripe.
 - A Stripe webhook (`/api/billing/webhook`, `netlify/functions/billing.mts`) sets
@@ -410,7 +450,8 @@ To turn it on (Stripe **test mode** first):
 
 1. Run `supabase/migrations/0009_billing.sql` in the Supabase SQL Editor (needs 0004).
 2. In Stripe → **Product catalog**, add a product "FridgeChef Paid" with a **recurring,
-   monthly** price. Copy the price id (`price_…`).
+   monthly** price. Copy the price id (`price_…`). Optional: add a second, **yearly**
+   price to the same product and copy its id too.
 3. In Stripe → **Developers → Webhooks**, add an endpoint
    `https://<your-site>/api/billing/webhook` listening to `checkout.session.completed`,
    `customer.subscription.updated`, `customer.subscription.deleted`, and
@@ -421,7 +462,13 @@ To turn it on (Stripe **test mode** first):
 5. In Netlify, add (Functions scope; mark the first two secret): `STRIPE_SECRET_KEY`
    (`sk_test_…`), `STRIPE_WEBHOOK_SECRET` (`whsec_…`), `STRIPE_PRICE_ID` (`price_…`). Add
    `EXPO_PUBLIC_PAID_PLAN_PRICE`, e.g. `$3.99/month` (Builds scope), for the price shown on
-   Your plan. `SUPABASE_SECRET_KEY` must be set too. Redeploy.
+   Your plan. `SUPABASE_SECRET_KEY` must be set too. Optional (Functions scope):
+   `STRIPE_PRICE_ID_YEARLY` (`price_…` of the yearly price; unset hides yearly) and
+   `STRIPE_TRIAL_DAYS` (e.g. `7`; unset or `0` = no trial). Optional (Builds scope):
+   `EXPO_PUBLIC_PAID_PLAN_PRICE_YEARLY`, e.g. `$39.90/year`, shown only if Stripe's price
+   can't be read. Redeploy.
+   With yearly on, also allow switching between the two prices in the Customer portal
+   (Products → add both prices) if you want people to change period themselves.
 6. Pay with test card `4242 4242 4242 4242`. When it works, repeat 2–5 in live mode.
 
 ## Web app (new)
@@ -486,7 +533,10 @@ Environment variables**:
 | `STRIPE_SECRET_KEY` | Stripe secret key (`sk_test_…` / `sk_live_…`) | **Secret**, Functions scope only. Paid plan (see "Paid plan with Stripe") |
 | `STRIPE_WEBHOOK_SECRET` | webhook signing secret (`whsec_…`) | **Secret**, Functions scope only |
 | `STRIPE_PRICE_ID` | monthly price id (`price_…`) | Functions scope |
-| `EXPO_PUBLIC_PAID_PLAN_PRICE` | e.g. `$3.99/month` | Public; the price shown on Your plan |
+| `EXPO_PUBLIC_PAID_PLAN_PRICE` | e.g. `$3.99/month` | Public; the price shown on Your plan (if Stripe's price can't be read) |
+| `STRIPE_PRICE_ID_YEARLY` | optional yearly price id (`price_…`) | Functions scope; unset = monthly only |
+| `STRIPE_TRIAL_DAYS` | optional free-trial days, e.g. `7` | Functions scope; unset or `0` = no trial; first-time subscribers only |
+| `EXPO_PUBLIC_PAID_PLAN_PRICE_YEARLY` | optional, e.g. `$39.90/year` | Public; fallback yearly price label |
 | `INSTACART_API_KEY` | Instacart Developer Platform key (`keys.…`) | **Secret**, Functions scope only. Optional: Instacart list pages (see "Send the list to a delivery service") |
 | `INSTACART_API_URL` | `https://connect.dev.instacart.tools` | Only with a Development key; unset for production |
 | `EXPO_PUBLIC_WALMART_AFFILIATE_ID`, `…_AD_ID`, `…_CAMPAIGN_ID` | Impact publisher, ad and campaign ids | Optional, public. Walmart affiliate links |

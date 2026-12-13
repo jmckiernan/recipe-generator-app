@@ -124,6 +124,7 @@ export interface StripeApi {
   checkout: { sessions: { create(params: Stripe.Checkout.SessionCreateParams): Promise<{ url: string | null }> } };
   billingPortal: { sessions: { create(params: Stripe.BillingPortal.SessionCreateParams): Promise<{ url: string }> } };
   subscriptions: { retrieve(id: string): Promise<Stripe.Subscription> };
+  prices: { retrieve(id: string): Promise<Pick<Stripe.Price, 'id' | 'unit_amount' | 'currency' | 'recurring'>> };
   webhooks: { constructEvent(payload: string, header: string, secret: string): Stripe.Event };
 }
 
@@ -132,6 +133,10 @@ export interface BillingDeps {
   store: BillingStore;
   /** STRIPE_PRICE_ID: the monthly price of the paid plan. */
   priceId: string;
+  /** STRIPE_PRICE_ID_YEARLY (optional): the yearly price. Unset = monthly only. */
+  yearlyPriceId?: string;
+  /** STRIPE_TRIAL_DAYS (optional): free-trial length for first-time subscribers. 0 = no trial. */
+  trialDays?: number;
   /** The site's address, for Checkout's return links, e.g. https://fridgechef.netlify.app */
   siteUrl: string;
 }
@@ -144,9 +149,110 @@ export interface Reply {
 const PLAN_PAGE = '/my-plan';
 const idOf = (x: string | { id: string } | null | undefined) => (typeof x === 'string' ? x : (x?.id ?? null));
 
+// ---------- Plans and trials ----------
+
+export type BillingPeriod = 'monthly' | 'yearly';
+
+/** Stripe allows trials of up to 730 days. */
+export const MAX_TRIAL_DAYS = 730;
+
+/** STRIPE_TRIAL_DAYS as a whole number of days; unset, 0 or anything odd means no trial. */
+export function parseTrialDays(raw: string | undefined): number {
+  const t = raw?.trim();
+  if (!t) return 0;
+  if (!/^\d+$/.test(t)) {
+    console.warn(`billing: STRIPE_TRIAL_DAYS="${t.slice(0, 20)}" is not a whole number; no trial offered`);
+    return 0;
+  }
+  return Math.min(Number(t), MAX_TRIAL_DAYS);
+}
+
+/**
+ * Which billing period the app asked for. Missing means monthly (older app
+ * versions send `{}`); anything else that isn't "monthly"/"yearly" is null.
+ * The app only ever names a period; the price id is chosen here.
+ */
+export function parsePeriod(body: unknown): BillingPeriod | null {
+  const plan = body && typeof body === 'object' ? (body as { plan?: unknown }).plan : undefined;
+  if (plan === undefined || plan === null) return 'monthly';
+  return plan === 'monthly' || plan === 'yearly' ? plan : null;
+}
+
+/**
+ * A free trial is for people who have never had a subscription. The webhook
+ * records every subscription on billing_customers (id and status) and never
+ * clears them, so a cancelled or lapsed subscriber can't get a second trial.
+ * A row with only a customer id (opened Checkout, never finished) still qualifies.
+ */
+export function trialEligible(row: CustomerRow | null): boolean {
+  return !row?.stripe_subscription_id && !row?.subscription_status;
+}
+
+/** The trial this person would get at Checkout, in days (0 = none). */
+export function trialDaysFor(deps: Pick<BillingDeps, 'trialDays'>, row: CustomerRow | null): number {
+  const days = deps.trialDays ?? 0;
+  return days > 0 && trialEligible(row) ? days : 0;
+}
+
+/** A price as the Plan screen needs it (amounts in the currency's minor unit, e.g. cents). */
+export interface PriceInfo {
+  amount: number;
+  currency: string;
+  interval: 'day' | 'week' | 'month' | 'year';
+  intervalCount: number;
+}
+
+const INTERVALS = new Set<string>(['day', 'week', 'month', 'year']);
+const PRICE_CACHE_MS = 60 * 60 * 1000;
+const priceCache = new Map<string, { at: number; info: PriceInfo | null }>();
+/** Tests only. */
+export const clearPriceCache = () => priceCache.clear();
+
+/** Looks a price up in Stripe (cached for an hour per instance). Null if it can't be read. */
+export async function priceInfo(stripe: StripeApi, id: string, now = Date.now()): Promise<PriceInfo | null> {
+  const hit = priceCache.get(id);
+  if (hit && now - hit.at < PRICE_CACHE_MS) return hit.info;
+  let info: PriceInfo | null = null;
+  try {
+    const p = await stripe.prices.retrieve(id);
+    const interval = String(p.recurring?.interval ?? '') as PriceInfo['interval'];
+    if (typeof p.unit_amount === 'number' && p.recurring && INTERVALS.has(interval)) {
+      info = { amount: p.unit_amount, currency: p.currency, interval, intervalCount: p.recurring.interval_count ?? 1 };
+    }
+  } catch (e) {
+    console.warn(`billing: could not read price ${id}`, e instanceof Error ? e.message : e);
+    return null; // don't cache failures
+  }
+  priceCache.set(id, { at: now, info });
+  return info;
+}
+
+/**
+ * What the Plan screen can offer this person: which periods exist, their
+ * prices (when Stripe answers), and the free trial they'd get.
+ */
+export async function billingOptions(deps: BillingDeps, user: { id: string }): Promise<Reply> {
+  const row = await deps.store.customerFor(user.id);
+  const [monthly, yearly] = await Promise.all([
+    priceInfo(deps.stripe, deps.priceId),
+    deps.yearlyPriceId ? priceInfo(deps.stripe, deps.yearlyPriceId) : Promise.resolve(null),
+  ]);
+  return {
+    status: 200,
+    body: {
+      monthly: { available: true, price: monthly },
+      yearly: { available: Boolean(deps.yearlyPriceId), price: yearly },
+      trialDays: trialDaysFor(deps, row),
+    },
+  };
+}
+
 /** A Checkout Session (subscription mode) for the signed-in person. */
-export async function createCheckout(deps: BillingDeps, user: { id: string; email: string }): Promise<Reply> {
+export async function createCheckout(deps: BillingDeps, user: { id: string; email: string }, period: BillingPeriod | null = 'monthly'): Promise<Reply> {
   const { stripe, store } = deps;
+  if (period === null) return { status: 400, body: { error: 'Choose "monthly" or "yearly".' } };
+  const priceId = period === 'yearly' ? deps.yearlyPriceId : deps.priceId;
+  if (!priceId) return { status: 400, body: { error: 'The yearly plan isn’t available right now. Choose monthly.' } };
   let row = await store.customerFor(user.id);
   if (row?.stripe_subscription_id && row.subscription_status && isPaidStatus(row.subscription_status)) {
     return { status: 409, body: { error: 'You already have the paid plan. Use "Manage subscription" to change it.' } };
@@ -159,13 +265,26 @@ export async function createCheckout(deps: BillingDeps, user: { id: string; emai
     row = { user_id: user.id, stripe_customer_id: customer.id };
     await store.saveCustomer(row);
   }
+  const trialDays = trialDaysFor(deps, row);
   const site = deps.siteUrl.replace(/\/$/, '');
   const session = await stripe.checkout.sessions.create({
     mode: 'subscription',
     customer: row.stripe_customer_id,
     client_reference_id: user.id,
-    line_items: [{ price: deps.priceId, quantity: 1 }],
-    subscription_data: { metadata: { supabase_user_id: user.id } },
+    line_items: [{ price: priceId, quantity: 1 }],
+    subscription_data: {
+      metadata: { supabase_user_id: user.id },
+      ...(trialDays > 0
+        ? {
+            trial_period_days: trialDays,
+            // Belt and braces: if a trial somehow ends with no card, cancel rather than bill nothing.
+            trial_settings: { end_behavior: { missing_payment_method: 'cancel' } },
+          }
+        : {}),
+    },
+    // Card required up front, trial or not (Stripe's default, made explicit). Fewer
+    // throwaway sign-ups, and the plan carries on after the trial without asking again.
+    ...(trialDays > 0 ? { payment_method_collection: 'always' as const } : {}),
     success_url: `${site}${PLAN_PAGE}?checkout=success`,
     cancel_url: `${site}${PLAN_PAGE}?checkout=cancelled`,
   });

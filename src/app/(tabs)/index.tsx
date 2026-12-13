@@ -13,6 +13,7 @@ import { adjacentSuggestions, buildTaste } from '../../domain/taste';
 import { minutesLabel } from '../../domain/userRecipe';
 import { shouldSuggestFreezing } from '../../domain/shelfLife';
 import type { Filters, Recipe, Style, Suggestion } from '../../domain/types';
+import { budgetModeOn, cheapestFirst, perServingLabel } from '../../domain/budget';
 import { aiConfigured, generateRecipes } from '../../ai/client';
 import { listStores, storeName } from '../../data/storeMeals';
 import { recipeSourceLabel } from '../../domain/social';
@@ -23,6 +24,7 @@ import { MoneySavedCard } from '../../components/MoneySavedCard';
 import { PlanReminderCard } from '../../components/PlanReminderCard';
 import { LeftoverRemixCard } from '../../components/LeftoverRemix';
 import { RecipeTypePicker } from '../../components/RecipeTypePicker';
+import { SeasonalPicks } from '../../components/SeasonalPicks';
 import { useFirstRunRedirect } from '../../components/useFirstRun';
 import { amountAfterUse, describeAmount } from '../../domain/inventory';
 import { cookLaterList, missingLabel } from '../../domain/bookmarks';
@@ -83,11 +85,15 @@ export default function Tonight() {
     () => expiringItems(items, profile.expiryWarnDays).filter((i) => i.category !== 'leftovers'),
     [items, profile],
   );
-  const allSuggestions = useMemo(
+  // Budget mode: "Cheap eats" sorts cheapest first (food you have counts as free).
+  const budgetOn = budgetModeOn(profile);
+  const [cheapEats, setCheapEats] = useState(false);
+  const cheapSort = budgetOn && cheapEats;
+  const allSuggestions = useMemo(() => {
     // Bank dishes come in their 20-minute or high-protein version when the filters call for it.
-    () => suggest([...aiRecipes, ...withVersions(allRecipes, bankVersions, filters)], items, profile, ratings, filters),
-    [aiRecipes, allRecipes, bankVersions, items, profile, ratings, filters],
-  );
+    const ranked = suggest([...aiRecipes, ...withVersions(allRecipes, bankVersions, filters)], items, profile, ratings, filters);
+    return cheapSort ? cheapestFirst(ranked) : ranked;
+  }, [aiRecipes, allRecipes, bankVersions, items, profile, ratings, filters, cheapSort]);
   const suggestions = useMemo(
     () => (gear && gearOnly ? allSuggestions.filter((sg) => missingGear(sg.recipe, gear).length === 0) : allSuggestions),
     [allSuggestions, gear, gearOnly],
@@ -277,6 +283,12 @@ export default function Tonight() {
           <Chip label={gearOnly ? '✓ Only recipes I have the gear for' : 'Only recipes I have the gear for'} active={gearOnly} onPress={() => setGearOnly(!gearOnly)} />
         </Row>
       )}
+      {budgetOn && (
+        <Row>
+          <Chip label="💵 Cheap eats" active={cheapEats} onPress={() => setCheapEats(!cheapEats)} />
+          <Muted>{cheapEats ? 'Cheapest per serving first (est.)' : 'Budget mode: cheaper dinners rank higher'}</Muted>
+        </Row>
+      )}
     </View>
   );
 
@@ -327,7 +339,7 @@ export default function Tonight() {
               <View key={n} style={{ gap: 12 }}>
                 <Grid columns={cols}>
                   {shown.map((sg) => (
-                    <SuggestionCard key={sg.recipe.id} sg={sg} bookmarked={isBookmarked(sg.recipe)} gear={gear} />
+                    <SuggestionCard key={sg.recipe.id} sg={sg} bookmarked={isBookmarked(sg.recipe)} gear={gear} showCost={budgetOn} />
                   ))}
                 </Grid>
                 {list.length > shown.length && (
@@ -354,7 +366,7 @@ export default function Tonight() {
               {shown.length > 0 && (
                 <Grid columns={cols}>
                   {shown.map((sg) => (
-                    <SuggestionCard key={sg.recipe.id} sg={sg} bookmarked={isBookmarked(sg.recipe)} gear={gear} />
+                    <SuggestionCard key={sg.recipe.id} sg={sg} bookmarked={isBookmarked(sg.recipe)} gear={gear} showCost={budgetOn} />
                   ))}
                 </Grid>
               )}
@@ -509,6 +521,7 @@ export default function Tonight() {
         <CookingFor />
         {filterBar}
         {suggestionsBlock}
+        <SeasonalPicks />
         {aiCard}
         {unlocksCard}
         {likeCard}
@@ -541,6 +554,7 @@ export default function Tonight() {
             <LeftoverRemixCard />
             {expiringCard}
             {cookLaterCard}
+            <SeasonalPicks />
             {aiCard}
             {unlocksCard}
             {likeCard}
@@ -554,9 +568,10 @@ export default function Tonight() {
   );
 }
 
-function SuggestionCard({ sg, bookmarked, gear }: { sg: Suggestion; bookmarked?: boolean; gear?: string[] }) {
+function SuggestionCard({ sg, bookmarked, gear, showCost }: { sg: Suggestion; bookmarked?: boolean; gear?: string[]; showCost?: boolean }) {
   const r = sg.recipe;
   const needs = needsTag(missingGear(r, gear));
+  const cost = showCost ? perServingLabel(r) : '';
   return (
     <Pressable
       accessibilityRole="link"
@@ -577,6 +592,7 @@ function SuggestionCard({ sg, bookmarked, gear }: { sg: Suggestion; bookmarked?:
           {recipeSourceLabel(r) && <Tag label={recipeSourceLabel(r)!} />}
           {needs && <Tag label={needs} warn />}
         </Row>
+        {cost ? <Text style={{ color: C.primary, fontSize: 13 }}>💵 {cost} (est.)</Text> : null}
         {r.why && <Text style={{ color: C.text, fontStyle: 'italic', fontSize: 14 }}>{r.why}</Text>}
         {sg.reasons.map((reason) => (
           <Text key={reason} style={{ color: C.muted, fontSize: 13 }}>

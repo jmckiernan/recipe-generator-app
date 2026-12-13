@@ -362,6 +362,24 @@ export const FEATURE_GUIDE: FeatureGroup[] = [
         ],
       },
       {
+        id: 'seasonal-picks',
+        name: 'In season now',
+        where: 'Tonight → 🍃 In season now (wide screens: right column); Collections → 🍃 Seasonal',
+        href: '/',
+        how: [
+          '4–8 recipes from the recipe bank, built-in, and saved recipes that use produce in season this month, from a fixed produce-by-month table for the US (src/domain/seasonal.ts). No AI, no network.',
+          'Recipes you can mostly make from My Food come first, then the most seasonal: each needed in-season ingredient counts, plus seasonal comfort food (soups and stews Nov–Feb, grilling and salads Jun–Aug, holiday baking from Nov 20 through December).',
+          'Collections has a 🍃 Seasonal chip that cuts every set down to seasonal recipes. The recipe page shows a small 🍃 next to in-season ingredients.',
+          'Recipes with an allergen for whoever you\'re cooking for are left out.',
+        ],
+        check: [
+          'In December, Tonight shows "In season now" with winter dishes (soups, squash, kale, citrus) and lists the month\'s produce.',
+          'Add the ingredients of one of them to My Food: it moves to the top with "You can make this now".',
+          'Tap See all: Collections opens with 🍃 Seasonal on. Tap it again to see everything.',
+          'Open a recipe with broccoli or sweet potato: a 🍃 shows next to it.',
+        ],
+      },
+      {
         id: 'worth-picking-up',
         name: 'Worth picking up',
         where: 'Tonight → Worth picking up (only with Shopping: Only what I have)',
@@ -437,6 +455,23 @@ export const FEATURE_GUIDE: FeatureGroup[] = [
           'Make a recipe with "I made this". The Money saved card appears on Tonight.',
           'Change the takeout price on Taste & settings: the figure changes.',
           'Mark an item Tossed: the Food report shows a "wasted" dollar figure.',
+        ],
+      },
+      {
+        id: 'budget-mode',
+        name: 'Budget mode',
+        where: 'Taste & settings → Budget mode  ·  Tonight and My recipes ("💵 Cheap eats")  ·  Week plan and Shopping list (budget bar)',
+        href: '/profile',
+        how: [
+          'Off by default. Turn it on, and optionally pick a weekly grocery budget ($50–$200). Saved in the profile on this device only; nothing goes to Supabase.',
+          'Suggestions and the week plan rank cheaper dinners higher. Only what you would still have to buy counts, so recipes that use up your fridge count as cheaper (src/domain/budget.ts, on top of the price table in cost.ts). The boost is capped, so food about to expire still comes first.',
+          '"💵 Cheap eats" on Tonight and My recipes sorts by cost per serving, low to high (what you would spend first, then the full cost).',
+          'Recipe cards show "about $2.40/serving (est.)". The week plan\'s "To buy this week" and the shopping list show "About $32 of $75 this week (est.)" with a calm bar: a typical pack of each item, counted once. Going over turns the bar amber, with no warnings.',
+        ],
+        check: [
+          'Taste & settings → Budget mode → On, then pick $75.',
+          'Tonight: cards show "about $X/serving (est.)", and the 💵 Cheap eats chip puts the cheapest first.',
+          'Week plan and Shopping list: the "About $X of $75 this week (est.)" bar appears. Turn Budget mode off: it goes away.',
         ],
       },
     ],
@@ -948,7 +983,8 @@ export const FEATURE_GUIDE: FeatureGroup[] = [
         href: '/my-plan',
         how: [
           'Shows your plan (free or paid), today\'s AI requests and YouTube searches against your daily limits, and what paid adds. Limits reset at midnight UTC.',
-          'On the web, "Upgrade" opens Stripe Checkout for a monthly subscription. The price shown comes from EXPO_PUBLIC_PAID_PLAN_PRICE; Stripe charges the STRIPE_PRICE_ID price.',
+          'On the web, "Upgrade" opens Stripe Checkout for a monthly subscription. Stripe charges the STRIPE_PRICE_ID price; the price shown is read from Stripe (EXPO_PUBLIC_PAID_PLAN_PRICE if it can\'t be).',
+          'With STRIPE_PRICE_ID_YEARLY set, a Monthly / Yearly toggle shows the savings ("2 months free"). With STRIPE_TRIAL_DAYS set, people who never subscribed see "Start 7-day free trial" (card required); while trialing, Your plan says "Trial ends …".',
           'Stripe tells the server when you pay, change, cancel, or a payment fails (a webhook). The server sets your plan in Supabase. A failed payment keeps paid for 3 days while Stripe retries.',
           'Paid people get "Manage subscription", Stripe\'s Customer Portal, to cancel or update their card. Cancelling keeps paid until the end of the month already paid for.',
           'Phones show the plan and usage only: the App Store and Google Play don\'t allow selling a subscription in the app through Stripe.',
