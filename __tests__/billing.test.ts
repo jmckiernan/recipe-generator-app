@@ -5,18 +5,24 @@
 import Stripe from 'stripe';
 import {
   applyEvent,
+  billingOptions,
+  clearPriceCache,
   type BillingDeps,
   type BillingStore,
   createCheckout,
   createPortal,
   type CustomerRow,
   handleWebhook,
+  isPaidStatus,
+  parsePeriod,
+  parseTrialDays,
   PAYMENT_GRACE_SECONDS,
   planFromSubscription,
   type PlanUpdate,
   RENEWAL_SLACK_SECONDS,
   type StripeApi,
   supabaseBillingStore,
+  trialEligible,
 } from '../server/billing';
 import { signedInUser } from '../server/auth';
 
@@ -64,7 +70,7 @@ function memoryStore(rows: CustomerRow[] = []) {
 }
 
 function fakeStripe(current: () => Stripe.Subscription = () => sub()) {
-  const calls = { customers: [] as unknown[], checkout: [] as Stripe.Checkout.SessionCreateParams[], portal: [] as unknown[], retrieve: [] as string[] };
+  const calls = { customers: [] as unknown[], checkout: [] as Stripe.Checkout.SessionCreateParams[], portal: [] as unknown[], retrieve: [] as string[], prices: [] as string[] };
   const stripe: StripeApi = {
     customers: {
       async create(p) {
@@ -94,16 +100,24 @@ function fakeStripe(current: () => Stripe.Subscription = () => sub()) {
         return current();
       },
     },
+    prices: {
+      async retrieve(id) {
+        calls.prices.push(id);
+        if (id === 'price_broken') throw new Error('No such price');
+        const yearly = id === 'price_yearly';
+        return { id, unit_amount: yearly ? 3990 : 399, currency: 'usd', recurring: { interval: yearly ? 'year' : 'month', interval_count: 1 } as Stripe.Price.Recurring };
+      },
+    },
     // Real verification (pure crypto, no network).
     webhooks: { constructEvent: (payload, header, secret) => real.webhooks.constructEvent(payload, header, secret) },
   };
   return { stripe, calls };
 }
 
-function setup(rows: CustomerRow[] = [], current?: () => Stripe.Subscription) {
+function setup(rows: CustomerRow[] = [], current?: () => Stripe.Subscription, extra: Partial<BillingDeps> = {}) {
   const s = memoryStore(rows);
   const f = fakeStripe(current);
-  const deps: BillingDeps = { stripe: f.stripe, store: s.store, priceId: 'price_monthly', siteUrl: 'https://fridgechef.example/' };
+  const deps: BillingDeps = { stripe: f.stripe, store: s.store, priceId: 'price_monthly', siteUrl: 'https://fridgechef.example/', ...extra };
   return { ...s, ...f, deps };
 }
 
@@ -163,6 +177,148 @@ describe('checkout', () => {
     expect((await createCheckout(t.deps, user)).status).toBe(200);
     expect(t.calls.customers).toHaveLength(0);
     expect(t.calls.checkout[0].customer).toBe('cus_1');
+  });
+});
+
+describe('yearly plan', () => {
+  const user = { id: 'user-1', email: 'cook@example.com' };
+  const withYearly = { yearlyPriceId: 'price_yearly' };
+
+  it('reads the period from the body, defaulting to monthly, and rejects anything else', () => {
+    expect(parsePeriod({})).toBe('monthly');
+    expect(parsePeriod(null)).toBe('monthly');
+    expect(parsePeriod({ plan: 'monthly' })).toBe('monthly');
+    expect(parsePeriod({ plan: 'yearly' })).toBe('yearly');
+    expect(parsePeriod({ plan: 'price_cheap' })).toBeNull();
+    expect(parsePeriod({ plan: 12 })).toBeNull();
+  });
+
+  it('maps "yearly" to STRIPE_PRICE_ID_YEARLY on the server', async () => {
+    const t = setup([], undefined, withYearly);
+    expect((await createCheckout(t.deps, user, 'yearly')).status).toBe(200);
+    expect(t.calls.checkout[0].line_items).toEqual([{ price: 'price_yearly', quantity: 1 }]);
+    await createCheckout(t.deps, user, 'monthly');
+    expect(t.calls.checkout[1].line_items).toEqual([{ price: 'price_monthly', quantity: 1 }]);
+  });
+
+  it('never takes a price id from the client', async () => {
+    const t = setup([], undefined, withYearly);
+    const out = await createCheckout(t.deps, user, parsePeriod({ plan: 'price_attacker', price: 'price_attacker' }));
+    expect(out.status).toBe(400);
+    expect(t.calls.checkout).toHaveLength(0);
+    expect(t.calls.customers).toHaveLength(0);
+  });
+
+  it('rejects yearly with a clear 400 when STRIPE_PRICE_ID_YEARLY is unset', async () => {
+    const t = setup();
+    const out = await createCheckout(t.deps, user, 'yearly');
+    expect(out.status).toBe(400);
+    expect(String(out.body.error)).toMatch(/yearly/i);
+    expect(t.calls.checkout).toHaveLength(0);
+  });
+});
+
+describe('free trial', () => {
+  const user = { id: 'user-1', email: 'cook@example.com' };
+  const trial = { trialDays: 7 };
+
+  it('parses STRIPE_TRIAL_DAYS: unset, 0 or junk is no trial; capped at Stripe\'s 730', () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    expect(parseTrialDays(undefined)).toBe(0);
+    expect(parseTrialDays('')).toBe(0);
+    expect(parseTrialDays('0')).toBe(0);
+    expect(parseTrialDays(' 7 ')).toBe(7);
+    expect(parseTrialDays('7.5')).toBe(0);
+    expect(parseTrialDays('-3')).toBe(0);
+    expect(parseTrialDays('seven')).toBe(0);
+    expect(parseTrialDays('9999')).toBe(730);
+    warn.mockRestore();
+  });
+
+  it('is only for people who never had a subscription', () => {
+    expect(trialEligible(null)).toBe(true);
+    expect(trialEligible(linked)).toBe(true); // opened Checkout once, never finished
+    expect(trialEligible({ ...linked, stripe_subscription_id: 'sub_old', subscription_status: 'canceled' })).toBe(false);
+    expect(trialEligible({ ...linked, subscription_status: 'canceled' })).toBe(false);
+  });
+
+  it('a first-time subscriber gets the trial, with a card required up front', async () => {
+    const t = setup([], undefined, trial);
+    await createCheckout(t.deps, user);
+    expect(t.calls.checkout[0]).toMatchObject({
+      payment_method_collection: 'always',
+      subscription_data: {
+        metadata: { supabase_user_id: 'user-1' },
+        trial_period_days: 7,
+        trial_settings: { end_behavior: { missing_payment_method: 'cancel' } },
+      },
+    });
+  });
+
+  it('a cancelled subscriber gets no second trial', async () => {
+    const t = setup([{ ...linked, stripe_subscription_id: 'sub_old', subscription_status: 'canceled' }], undefined, trial);
+    await createCheckout(t.deps, user, 'monthly');
+    expect(t.calls.checkout[0].subscription_data).toEqual({ metadata: { supabase_user_id: 'user-1' } });
+    expect(t.calls.checkout[0].payment_method_collection).toBeUndefined();
+  });
+
+  it('no trial when STRIPE_TRIAL_DAYS is unset', async () => {
+    const t = setup();
+    await createCheckout(t.deps, user);
+    expect(t.calls.checkout[0].subscription_data).toEqual({ metadata: { supabase_user_id: 'user-1' } });
+  });
+
+  it('someone already trialing counts as paid and cannot check out again', async () => {
+    expect(isPaidStatus('trialing')).toBe(true);
+    const t = setup([{ ...linked, stripe_subscription_id: 'sub_1', subscription_status: 'trialing' }], undefined, trial);
+    expect((await createCheckout(t.deps, user)).status).toBe(409);
+  });
+
+  it('a trialing subscription webhook makes the person paid until the trial ends', async () => {
+    const trialEnd = NOW + 7 * 86_400;
+    const trialing = sub({ status: 'trialing', items: { object: 'list', data: [{ current_period_end: trialEnd } as Stripe.SubscriptionItem], has_more: false, url: '' } });
+    const t = setup([linked], () => trialing, trial);
+    const out = await applyEvent(t.deps, event('customer.subscription.updated', trialing));
+    expect(out.body.plan).toBe('paid');
+    expect(t.plans.get('user-1')).toEqual({ plan: 'paid', paidUntil: iso(trialEnd + RENEWAL_SLACK_SECONDS) });
+    expect(t.customers.get('user-1')).toMatchObject({ subscription_status: 'trialing', current_period_end: iso(trialEnd) });
+    // ...and that recorded subscription rules out another trial.
+    expect(trialEligible(t.customers.get('user-1') ?? null)).toBe(false);
+  });
+});
+
+describe('billing options', () => {
+  beforeEach(() => clearPriceCache());
+
+  it('reports prices, whether yearly exists, and the trial this person gets', async () => {
+    const t = setup([], undefined, { yearlyPriceId: 'price_yearly', trialDays: 7 });
+    expect(await billingOptions(t.deps, { id: 'user-1' })).toEqual({
+      status: 200,
+      body: {
+        monthly: { available: true, price: { amount: 399, currency: 'usd', interval: 'month', intervalCount: 1 } },
+        yearly: { available: true, price: { amount: 3990, currency: 'usd', interval: 'year', intervalCount: 1 } },
+        trialDays: 7,
+      },
+    });
+  });
+
+  it('hides yearly when unset, and offers no trial to a past subscriber', async () => {
+    const t = setup([{ ...linked, stripe_subscription_id: 'sub_old', subscription_status: 'canceled' }], undefined, { trialDays: 7 });
+    const out = await billingOptions(t.deps, { id: 'user-1' });
+    expect(out.body.yearly).toEqual({ available: false, price: null });
+    expect(out.body.trialDays).toBe(0);
+    expect(t.calls.prices).toEqual(['price_monthly']);
+  });
+
+  it('caches prices, and a price Stripe can\'t read is null rather than an error', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const t = setup([], undefined, { priceId: 'price_broken', yearlyPriceId: 'price_yearly' });
+    const out = await billingOptions(t.deps, { id: 'user-1' });
+    expect(out.status).toBe(200);
+    expect(out.body.monthly).toEqual({ available: true, price: null });
+    await billingOptions(t.deps, { id: 'user-1' });
+    expect(t.calls.prices.filter((p) => p === 'price_yearly')).toHaveLength(1);
+    warn.mockRestore();
   });
 });
 

@@ -947,7 +947,8 @@ export const FEATURE_GUIDE: FeatureGroup[] = [
         href: '/my-plan',
         how: [
           'Shows your plan (free or paid), today\'s AI requests and YouTube searches against your daily limits, and what paid adds. Limits reset at midnight UTC.',
-          'On the web, "Upgrade" opens Stripe Checkout for a monthly subscription. The price shown comes from EXPO_PUBLIC_PAID_PLAN_PRICE; Stripe charges the STRIPE_PRICE_ID price.',
+          'On the web, "Upgrade" opens Stripe Checkout for a monthly subscription. Stripe charges the STRIPE_PRICE_ID price; the price shown is read from Stripe (EXPO_PUBLIC_PAID_PLAN_PRICE if it can\'t be).',
+          'With STRIPE_PRICE_ID_YEARLY set, a Monthly / Yearly toggle shows the savings ("2 months free"). With STRIPE_TRIAL_DAYS set, people who never subscribed see "Start 7-day free trial" (card required); while trialing, Your plan says "Trial ends …".',
           'Stripe tells the server when you pay, change, cancel, or a payment fails (a webhook). The server sets your plan in Supabase. A failed payment keeps paid for 3 days while Stripe retries.',
           'Paid people get "Manage subscription", Stripe\'s Customer Portal, to cancel or update their card. Cancelling keeps paid until the end of the month already paid for.',
           'Phones show the plan and usage only: the App Store and Google Play don\'t allow selling a subscription in the app through Stripe.',

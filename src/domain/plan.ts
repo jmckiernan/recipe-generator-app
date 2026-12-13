@@ -45,6 +45,8 @@ export interface PlanSummary {
   canManage: boolean;
   /** Short line about the subscription, e.g. "Renews Jan 5" or "Ends Jan 5". */
   billingNote?: string;
+  /** In a Stripe free trial (still counts as paid). */
+  trialing: boolean;
 }
 
 /** The kinds the server meters, in display order. Same numbers as the README table. */
@@ -94,11 +96,14 @@ export function summarizePlan(args: {
   let billingNote: string | undefined;
   const b = args.billing;
   const end = b?.current_period_end ? new Date(b.current_period_end) : null;
-  if (b?.subscription_status === 'past_due') billingNote = 'Your last payment didn’t go through. Update your card to keep the paid plan.';
+  const trialing = plan === 'paid' && b?.subscription_status === 'trialing';
+  if (trialing && end && b?.cancel_at_period_end) billingNote = `Trial cancelled. Paid features until ${shortDate(end)}.`;
+  else if (trialing && end) billingNote = `Trial ends ${shortDate(end)}. Your first payment is then; cancel before to pay nothing.`;
+  else if (b?.subscription_status === 'past_due') billingNote = 'Your last payment didn’t go through. Update your card to keep the paid plan.';
   else if (plan === 'paid' && end && b?.cancel_at_period_end) billingNote = `Cancelled. Paid until ${shortDate(end)}.`;
   else if (plan === 'paid' && end && (b?.subscription_status === 'active' || b?.subscription_status === 'trialing')) billingNote = `Renews ${shortDate(end)}.`;
 
-  return { plan, paidUntil, usage, canManage: Boolean(b), billingNote };
+  return { plan, paidUntil, usage, canManage: Boolean(b), billingNote, trialing };
 }
 
 /** What paid adds, from the limits, e.g. "200 AI requests a day (free: 20)". */
@@ -120,4 +125,88 @@ export function checkoutReturnMessage(param: string | string[] | undefined): { t
 export function priceLabel(raw: string | undefined): string | undefined {
   const t = raw?.trim();
   return t ? t.slice(0, 40) : undefined;
+}
+
+// ---------- Monthly / yearly, and the free trial ----------
+
+export type BillingPeriod = 'monthly' | 'yearly';
+
+/** A Stripe price as the server reports it (amount in the minor unit, e.g. cents). */
+export interface PriceInfo {
+  amount: number;
+  currency: string;
+  interval: 'day' | 'week' | 'month' | 'year';
+  intervalCount: number;
+}
+
+/** What POST /api/billing/options returns. */
+export interface BillingOptions {
+  monthly: { available: boolean; price: PriceInfo | null };
+  yearly: { available: boolean; price: PriceInfo | null };
+  /** The free trial this person gets at Checkout; 0 = none (or already had one). */
+  trialDays: number;
+}
+
+const ZERO_DECIMAL = new Set(['bif', 'clp', 'djf', 'gnf', 'jpy', 'kmf', 'krw', 'mga', 'pyg', 'rwf', 'ugx', 'vnd', 'vuv', 'xaf', 'xof', 'xpf']);
+const major = (p: PriceInfo) => (ZERO_DECIMAL.has(p.currency.toLowerCase()) ? p.amount : p.amount / 100);
+
+function money(amount: number, currency: string): string {
+  try {
+    const whole = Number.isInteger(amount);
+    return new Intl.NumberFormat('en-US', { style: 'currency', currency: currency.toUpperCase(), minimumFractionDigits: whole ? 0 : 2 }).format(amount);
+  } catch {
+    return `${amount.toFixed(2)} ${currency.toUpperCase()}`;
+  }
+}
+
+/** "$3.99/month", "$39.99/year", "$10 every 3 months". */
+export function formatPrice(p: PriceInfo): string {
+  const amt = money(major(p), p.currency);
+  return p.intervalCount > 1 ? `${amt} every ${p.intervalCount} ${p.interval}s` : `${amt}/${p.interval}`;
+}
+
+/** The price per month, in major units (for comparing). */
+function perMonth(p: PriceInfo): number | null {
+  const months = { day: 12 / 365, week: 12 / 52, month: 1, year: 12 }[p.interval] * p.intervalCount;
+  return months > 0 ? major(p) / months : null;
+}
+
+/** A bare amount out of a display label like "$3.99/month" or "€39,99 a year". */
+export function amountFromLabel(label: string | undefined): number | null {
+  const m = label?.match(/(\d+(?:[.,]\d{1,2})?)/);
+  return m ? Number(m[1].replace(',', '.')) : null;
+}
+
+/**
+ * How much yearly saves over 12 monthly payments: "2 months free" when it's
+ * (about) a whole number of months, else "Save 15%". Null if it saves nothing.
+ * Takes per-month and per-year amounts in the same currency.
+ */
+export function yearlySavings(monthlyAmount: number | null, yearlyAmount: number | null): string | null {
+  if (!monthlyAmount || !yearlyAmount || monthlyAmount <= 0 || yearlyAmount <= 0) return null;
+  const saved = monthlyAmount * 12 - yearlyAmount;
+  if (saved <= 0.005) return null;
+  const months = saved / monthlyAmount;
+  const whole = Math.round(months);
+  if (whole >= 1 && Math.abs(months - whole) < 0.1) return whole === 1 ? '1 month free' : `${whole} months free`;
+  const pct = Math.floor((saved / (monthlyAmount * 12)) * 100);
+  return pct >= 1 ? `Save ${pct}%` : null;
+}
+
+/** Savings from Stripe's prices, falling back to the display labels. */
+export function savingsFor(opts: BillingOptions | undefined, monthlyLabel?: string, yearlyLabel?: string): string | null {
+  const m = opts?.monthly.price;
+  const y = opts?.yearly.price;
+  if (m && y && m.currency.toLowerCase() === y.currency.toLowerCase()) {
+    const pm = perMonth(m);
+    const py = perMonth(y);
+    return pm && py ? yearlySavings(pm, py * 12) : null;
+  }
+  return yearlySavings(amountFromLabel(monthlyLabel), amountFromLabel(yearlyLabel));
+}
+
+/** The Upgrade button's words. */
+export function upgradeLabel(trialDays: number, period: BillingPeriod): string {
+  if (trialDays > 0) return `Start ${trialDays}-day free trial`;
+  return period === 'yearly' ? 'Upgrade (yearly)' : 'Upgrade';
 }

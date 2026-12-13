@@ -10,12 +10,24 @@ import { ActivityIndicator, Platform, Pressable, Text, View } from 'react-native
 import { Link, useLocalSearchParams } from 'expo-router';
 import { useAppData } from '../state';
 import { getSupabase } from '../sync/supabase';
-import { billingLink, loadPlanData, type PlanData } from '../sync/billing';
-import { checkoutReturnMessage, paidPerks, priceLabel, summarizePlan, type UsageLine } from '../domain/plan';
-import { Button, C, Card, H2, Muted, Row } from '../components/ui';
+import { billingLink, loadBillingOptions, loadPlanData, type PlanData } from '../sync/billing';
+import {
+  type BillingOptions,
+  type BillingPeriod,
+  checkoutReturnMessage,
+  formatPrice,
+  paidPerks,
+  priceLabel,
+  savingsFor,
+  summarizePlan,
+  upgradeLabel,
+  type UsageLine,
+} from '../domain/plan';
+import { Button, C, Card, Chip, H2, Muted, Row } from '../components/ui';
 import { Page } from '../components/layout';
 
 const PRICE = priceLabel(process.env.EXPO_PUBLIC_PAID_PLAN_PRICE);
+const PRICE_YEARLY = priceLabel(process.env.EXPO_PUBLIC_PAID_PLAN_PRICE_YEARLY);
 const WEB = Platform.OS === 'web';
 
 export default function PlanScreen() {
@@ -89,7 +101,7 @@ function PlanDetails({ data }: { data: PlanData }) {
       <Card>
         <Row style={{ justifyContent: 'space-between' }}>
           <H2>{paid ? 'Paid plan' : 'Free plan'}</H2>
-          {paid && <Text style={{ color: C.primary, fontWeight: '700' }}>✓ Active</Text>}
+          {paid && <Text style={{ color: C.primary, fontWeight: '700' }}>{summary.trialing ? '✓ Free trial' : '✓ Active'}</Text>}
         </Row>
         {summary.billingNote && <Muted>{summary.billingNote}</Muted>}
         <Muted>Today&apos;s use. Limits reset at midnight UTC.</Muted>
@@ -123,11 +135,11 @@ function UsageBar({ line }: { line: UsageLine }) {
 function usePaymentLink() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
-  async function go(action: 'checkout' | 'portal') {
+  async function go(action: 'checkout' | 'portal', period?: BillingPeriod) {
     setBusy(true);
     setError(undefined);
     try {
-      const url = await billingLink(action);
+      const url = await billingLink(action, period);
       // Leave the app for Stripe's page; it sends you back to /my-plan.
       window.location.assign(url);
     } catch (e) {
@@ -140,9 +152,37 @@ function usePaymentLink() {
 
 function UpgradeCard({ perks }: { perks: string[] }) {
   const { busy, error, go } = usePaymentLink();
+  // Which periods exist and whether a trial applies come from the server (its env
+  // vars and your billing history). Until it answers, offer monthly with no trial.
+  const [opts, setOpts] = useState<BillingOptions>();
+  const [period, setPeriod] = useState<BillingPeriod>('monthly');
+  useEffect(() => {
+    if (!WEB) return;
+    let live = true;
+    loadBillingOptions().then((o) => live && o && setOpts(o));
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  const yearly = Boolean(opts?.yearly.available);
+  const chosen: BillingPeriod = yearly ? period : 'monthly';
+  const trialDays = opts?.trialDays ?? 0;
+  const savings = yearly ? savingsFor(opts, PRICE, PRICE_YEARLY) : null;
+  const priceText =
+    chosen === 'yearly'
+      ? (opts?.yearly.price ? formatPrice(opts.yearly.price) : PRICE_YEARLY)
+      : (opts?.monthly.price ? formatPrice(opts.monthly.price) : PRICE);
+
   return (
     <Card>
-      <H2>Go paid{PRICE ? ` · ${PRICE}` : ''}</H2>
+      <H2>Go paid{priceText ? ` · ${priceText}` : ''}</H2>
+      {WEB && yearly && (
+        <Row style={{ flexWrap: 'wrap' }}>
+          <Chip label="Monthly" active={chosen === 'monthly'} onPress={() => setPeriod('monthly')} />
+          <Chip label={savings ? `Yearly · ${savings}` : 'Yearly'} active={chosen === 'yearly'} onPress={() => setPeriod('yearly')} />
+        </Row>
+      )}
       <Muted>More room for AI ideas, receipt reading, and recipe-video searches:</Muted>
       {perks.map((p) => (
         <Text key={p} style={{ color: C.text, fontSize: 15 }}>
@@ -151,8 +191,12 @@ function UpgradeCard({ perks }: { perks: string[] }) {
       ))}
       {WEB ? (
         <>
-          <Button label={busy ? 'Opening checkout…' : 'Upgrade'} disabled={busy} onPress={() => go('checkout')} />
-          <Muted>Secure checkout by Stripe. Cancel anytime.</Muted>
+          <Button label={busy ? 'Opening checkout…' : upgradeLabel(trialDays, chosen)} disabled={busy} onPress={() => go('checkout', chosen)} />
+          <Muted>
+            {trialDays > 0
+              ? `Free for ${trialDays} days, then ${priceText ?? 'the plan price'}. Card needed; cancel before the trial ends and you won't be charged.`
+              : 'Secure checkout by Stripe. Cancel anytime.'}
+          </Muted>
         </>
       ) : (
         <Muted>Upgrading isn&apos;t available in the app yet.</Muted>
