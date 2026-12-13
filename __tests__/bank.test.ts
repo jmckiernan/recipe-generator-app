@@ -8,6 +8,7 @@ import {
   BANK_CHECK_EVERY_MS,
   combineRecipes,
   listBankRecipes,
+  listBankUpdatedAt,
   parseBankRecipe,
   pullBank,
   type BankRemote,
@@ -99,6 +100,11 @@ describe('recipe bank download', () => {
     expect(r.ingredients[1].amount).toBe('1 large');
     expect(r.mainProtein).toBe('chicken thigh');
     expect(r.activeMinutes).toBe(10);
+
+    // Server timestamps of main dishes, for "New this week" on Collections.
+    const at = await listBankUpdatedAt(db);
+    expect([...at.keys()]).toEqual(['stir-fry']);
+    expect(at.get('stir-fry')).toBe('2026-12-01T12:00:01.000Z');
   });
 
   test('later downloads pick up edits and drop retired recipes', async () => {

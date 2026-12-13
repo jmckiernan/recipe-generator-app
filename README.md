@@ -361,6 +361,10 @@ the front, at most every 6 hours, signed in or not (`src/sync/bank.ts`).
   set on the AI server (the same key as daily limits; Netlify environment variable, marked secret), what the AI writes is
   saved to the bank as drafts for review (`server/bank.ts`).
 - To fill the bank, see `scripts/recipe-bank/README.md`.
+- Collections (`/collections`) group bank, built-in and saved recipes into curated sets
+  (Weeknight in 20, High-protein, each cuisine with 12+ dishes, …), each showing how many you
+  can make now. Sets are rules over recipe fields (`src/domain/collections.ts`), never id lists,
+  and skip recipes with an allergen for whoever you're cooking for.
 
 ## Admin
 

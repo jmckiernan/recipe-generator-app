@@ -402,6 +402,24 @@ export const FEATURE_GUIDE: FeatureGroup[] = [
         ],
       },
       {
+        id: 'collections',
+        name: 'Collections',
+        where: 'Sidebar → Collections (phone: Taste & settings → Collections, or My recipes → Browse collections)',
+        href: '/collections',
+        how: [
+          'Recipe-bank dishes, built-in recipes, and your saved recipes grouped into sets: Weeknight in 20, One-pot & sheet-pan, High-protein, Vegetarian, Breakfast & brunch, Comfort food, Under 500 calories, and each cuisine with at least 12 dishes.',
+          'Every set is a rule over the recipe\'s own fields (minutes, tags, cuisine, nutrition, ingredients), not a hand-picked list, so new bank recipes land in the right sets by themselves (src/domain/collections.ts). Sets with fewer than 8 recipes are skipped.',
+          '"Uses what\'s expiring" shows up when at least 3 recipes use food from My Food that expires soon. "New this week" lists bank recipes added or changed in the last 7 days, but is skipped when that\'s most of the bank (right after a first download).',
+          'Each set says how many you can make now from My Food. Order by "Can make now" to put those first; "See all" opens the full list with more sorts.',
+          'Recipes with an allergen for whoever you\'re cooking for are left out of every set, as on Tonight.',
+        ],
+        check: [
+          'Open Collections: Weeknight in 20, High-protein, Italian, and others show, each with "N you can make now".',
+          'Add spaghetti and parmesan to My Food: the count goes up on sets with pasta, and "Can make now" puts those first.',
+          'Add a peanut allergy in Taste: peanut recipes disappear from every set.',
+        ],
+      },
+      {
         id: 'add-recipe',
         name: 'Add a recipe or idea',
         where: 'My recipes → + Add a recipe or idea',

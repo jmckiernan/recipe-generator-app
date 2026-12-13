@@ -144,6 +144,23 @@ export default function ProfileScreen() {
             ),
           },
           {
+            key: 'collections',
+            weight: 1.2,
+            node: (
+              <Link href="/collections" asChild>
+                <Pressable>
+                  <Card>
+                    <Row style={{ justifyContent: 'space-between' }}>
+                      <H2>Collections</H2>
+                      <Text style={{ color: C.primary, fontSize: 22 }}>›</Text>
+                    </Row>
+                    <Muted>Weeknight in 20, high-protein, cuisines, and more, with what you can make now</Muted>
+                  </Card>
+                </Pressable>
+              </Link>
+            ),
+          },
+          {
             key: 'stores',
             weight: 3 + STORES.length,
             node: (

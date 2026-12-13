@@ -140,6 +140,14 @@ export async function listBankRecipes(db: Db): Promise<BankRecipes> {
   return { recipes, variants };
 }
 
+/** When each main bank recipe last changed on the server, by id (for "New this week"). */
+export async function listBankUpdatedAt(db: Db): Promise<Map<string, string>> {
+  const rows = await db.getAllAsync<{ id: string; updated_at: string }>(
+    'SELECT id, updated_at FROM bank_recipes WHERE variant_of IS NULL',
+  );
+  return new Map(rows.map((r) => [r.id, r.updated_at]));
+}
+
 export async function getSetting(db: Db, key: string): Promise<string | undefined> {
   const row = await db.getFirstAsync<{ value: string }>('SELECT value FROM settings WHERE key = ?', key);
   return row?.value;
