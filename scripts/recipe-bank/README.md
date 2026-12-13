@@ -49,6 +49,28 @@ npm run bank -- publish               # phones download them on their next check
 `load` is safe to run again: new rows are added, drafts are updated, published rows are
 left alone (add `--update-published` to send edits to phones).
 
+## Choosing a model (compare before the full run)
+
+Plan once, then write the same few dishes with each model into separate folders and
+compare `review.md`, `report.md` and `cost` side by side:
+
+```bash
+npm run bank -- plan --total 600 --yes                       # Claude Opus 5.5 plans (about $2)
+mkdir -p recipe-bank-opus && cp recipe-bank/plan.json recipe-bank-opus/
+npm run bank -- sample --slugs a,b,c,d,e,f --model claude-sonnet-5-5 --effort medium --yes
+npm run bank -- sample --slugs a,b,c,d,e,f --dir recipe-bank-opus --yes
+npm run bank -- cost --model claude-sonnet-5-5
+npm run bank -- cost --dir recipe-bank-opus
+```
+
+Then send the full run with the model you picked and a spending cap. `--budget` refuses
+to send a batch that could go over (spent so far, plus the estimate from your samples
+with 20% extra), and says how many dishes would fit:
+
+```bash
+npm run bank -- submit --model claude-sonnet-5-5 --effort medium --budget 25 --yes
+```
+
 ## Dishes people asked the AI for
 
 When the AI server has `SUPABASE_SERVICE_ROLE_KEY` set, every recipe it writes for

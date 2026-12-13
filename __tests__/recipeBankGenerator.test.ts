@@ -404,6 +404,9 @@ describe('cost', () => {
     // sample: (1000*4 + 4000*20)/1e6 = 0.084; batch: (1000*4 + 6000*20)/1e6/2 = 0.062
     expect(s.usd).toBeCloseTo(0.146, 6);
     expect(s).toMatchObject({ calls: 3, unpriced: 1, perDish: { input: 1000, output: 5000 } });
+    // Per-dish averages only count the model asked about.
+    expect(spending(store, 'claude-opus-5-5').perDish).toEqual({ input: 1000, output: 5000 });
+    expect(spending(store, 'claude-sonnet-5-5').perDish).toBeUndefined();
     // 100 dishes in a batch at 1,000 in + 5,000 out each: (100k*4 + 500k*20)/1e6/2 = $5.20
     expect(estimateCost(100, { batch: true, perDish: s.perDish })).toBe('about $5.20, from your samples');
     expect(estimateCost(300, { batch: true })).toBe('about $24.90, a high guess until you run a sample');

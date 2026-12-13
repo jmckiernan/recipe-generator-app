@@ -164,6 +164,18 @@ export function dollars(tokens: { input: number; output: number }, model: string
   return ((tokens.input * p[0] + tokens.output * p[1]) / 1_000_000) * (batch ? 0.5 : 1);
 }
 
+/** Dollars for `dishes` more dishes, from measured tokens per dish or the planning guess. */
+export function estimateUsd(
+  dishes: number,
+  opts: { batch: boolean; model?: string; perDish?: { input: number; output: number } },
+): number | undefined {
+  const per = opts.perDish ?? GUESS;
+  return dollars({ input: per.input * dishes, output: per.output * dishes }, opts.model ?? DEFAULT_MODEL, opts.batch);
+}
+
+/** Headroom on a budget check: some dishes run longer than the sample average. */
+export const BUDGET_MARGIN = 1.2;
+
 /**
  * Cost to show before spending: measured tokens per dish when samples have run,
  * otherwise the planning guess. Batches are half price.

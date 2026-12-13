@@ -70,7 +70,7 @@ export function coverageReport(briefs: Brief[], total: number): string {
  * What the Claude calls really cost so far, from the token counts each reply
  * reported (generated.jsonl), and the average per finished dish.
  */
-export function spending(store: Store): {
+export function spending(store: Store, model?: string): {
   calls: number;
   input: number;
   output: number;
@@ -87,7 +87,8 @@ export function spending(store: Store): {
     const d = dollars(l.usage, l.usage.model, l.via === 'batch');
     if (d === undefined) unpriced += 1;
     else usd += d;
-    if (l.ok) {
+    // Per-dish average only from the model asked about: models use different amounts of tokens.
+    if (l.ok && (!model || l.usage.model === model)) {
       okCalls += 1;
       okIn += l.usage.input;
       okOut += l.usage.output;

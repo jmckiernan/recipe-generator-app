@@ -6,7 +6,9 @@
 //   import-ai [--limit N]                        add dishes people asked the app's AI for (free)
 //   sample    [--count 3 | --slugs a,b] [--retry] --yes
 //                                                write a few dishes now, to check quality
-//   submit    [--limit N] [--retry] --yes        send the rest as a batch (half price)
+//   submit    [--limit N] [--retry] [--budget 25] --yes
+//                                                send the rest as a batch (half price);
+//                                                --budget refuses if it could go over
 //   collect   [--wait]                           fetch finished batches, rebuild the outputs
 //   build                                        rebuild bank.jsonl / report.md / review.md
 //   load      [--update-published]               put bank.jsonl in Supabase as drafts
@@ -18,7 +20,7 @@
 // Credentials: Claude via `ant auth login` or ANTHROPIC_API_KEY. Supabase via
 // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (import-ai, load and publish only).
 
-import { anthropicClient, DEFAULT_MODEL, estimateCost, type Effort } from './claude';
+import { anthropicClient, BUDGET_MARGIN, DEFAULT_MODEL, estimateCost, estimateUsd, type Effort } from './claude';
 import { coverageReport, buildStep, collectStep, dishesToSend, importAiStep, loadStep, planStep, publishStep, sampleStep, spending, submitStep } from './run';
 import { fileStore } from './store';
 import { supabaseBankTable } from './supabase';
@@ -78,7 +80,7 @@ async function main() {
     case 'cost': {
       log(spent());
       const left = dishesToSend(store).length;
-      if (left) log(`${left} dishes left to write. As a batch with ${model ?? DEFAULT_MODEL}: ${estimateCost(left, { batch: true, model, perDish: spending(store).perDish })}.`);
+      if (left) log(`${left} dishes left to write. As a batch with ${model ?? DEFAULT_MODEL}: ${estimateCost(left, { batch: true, model, perDish: spending(store, model ?? DEFAULT_MODEL).perDish })}.`);
       return;
     }
     case 'coverage': {
@@ -91,21 +93,38 @@ async function main() {
       const briefs = dishesToSend(store, { retry: flags.retry === true, slugs, limit: slugs ? undefined : num(flags.count, 3) });
       if (!briefs.length) return log('Nothing to write: no plan, or every dish is done.');
       if (!yes) {
-        log(`Would write ${briefs.length} dishes now (${estimateCost(briefs.length, { batch: false, model, perDish: spending(store).perDish })}):\n${briefs.map((b) => `  ${b.slug}`).join('\n')}\nAdd --yes to go ahead.`);
+        log(`Would write ${briefs.length} dishes now (${estimateCost(briefs.length, { batch: false, model, perDish: spending(store, model ?? DEFAULT_MODEL).perDish })}):\n${briefs.map((b) => `  ${b.slug}`).join('\n')}\nAdd --yes to go ahead.`);
         return;
       }
       await sampleStep(store, claude(), briefs, log);
       log('\nRead them in review.md; problems are in report.md.');
       log(spent());
       const left = dishesToSend(store).length;
-      if (left) log(`The other ${left} dishes as a batch: ${estimateCost(left, { batch: true, model, perDish: spending(store).perDish })}.`);
+      if (left) log(`The other ${left} dishes as a batch: ${estimateCost(left, { batch: true, model, perDish: spending(store, model ?? DEFAULT_MODEL).perDish })}.`);
       return;
     }
     case 'submit': {
       const briefs = dishesToSend(store, { retry: flags.retry === true, limit: flags.limit ? num(flags.limit, 0) : undefined });
       if (!briefs.length) return log('Nothing to send: every planned dish is written or waiting in a batch.');
+      const s = spending(store, model ?? DEFAULT_MODEL);
+      if (typeof flags.budget === 'string') {
+        // A batch can't be stopped halfway, so check before sending, with headroom.
+        const budget = num(flags.budget, 0);
+        const est = estimateUsd(briefs.length, { batch: true, model, perDish: s.perDish });
+        if (!s.perDish) return log('Run a sample with this model first, so the budget check uses real token counts.');
+        if (est === undefined) return log(`No known price for ${model}, so the budget can't be checked.`);
+        const worst = s.usd + est * BUDGET_MARGIN;
+        if (worst > budget) {
+          const fits = Math.floor((budget - s.usd) / ((est * BUDGET_MARGIN) / briefs.length));
+          return log(
+            `Over budget: $${s.usd.toFixed(2)} spent + about $${est.toFixed(2)} for ${briefs.length} dishes (allowing ${Math.round((BUDGET_MARGIN - 1) * 100)}% extra) is more than $${budget}. ` +
+              `About ${Math.max(0, fits)} dishes fit: add --limit ${Math.max(0, fits)}.`,
+          );
+        }
+        log(`Budget check: $${s.usd.toFixed(2)} spent + about $${est.toFixed(2)} for this batch, within $${budget}.`);
+      }
       if (!yes) {
-        log(`Would send ${briefs.length} dishes as a batch (${estimateCost(briefs.length, { batch: true, model, perDish: spending(store).perDish })}). Add --yes to go ahead.`);
+        log(`Would send ${briefs.length} dishes as a batch (${estimateCost(briefs.length, { batch: true, model, perDish: s.perDish })}). Add --yes to go ahead.`);
         return;
       }
       const id = await submitStep(store, claude(), briefs);

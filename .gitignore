@@ -49,3 +49,4 @@ server/node_modules/
 
 # Recipe bank generator working files (plans, raw results); Supabase holds the real bank
 /recipe-bank/
+/recipe-bank-*/
