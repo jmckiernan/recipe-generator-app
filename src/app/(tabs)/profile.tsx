@@ -17,6 +17,7 @@ import { RestaurantStatus } from '../../components/RestaurantStatus';
 import { STORES } from '../../data/storeMeals';
 import { ShareChoices } from '../../components/ShareChoices';
 import { sharingSummary } from '../../domain/sharing';
+import { DEFAULT_TAKEOUT } from '../../domain/cost';
 
 type ListKey = 'likes' | 'dislikes' | 'allergies' | 'staples' | 'favoriteRestaurants' | 'favoriteSites';
 
@@ -281,6 +282,17 @@ export default function ProfileScreen() {
                       label={t ? `${t} g` : 'None'}
                       active={p.proteinTarget === t}
                       onPress={() => persist({ proteinTarget: t })}
+                    />
+                  ))}
+                </Row>
+                <Muted>A takeout meal costs me about (for “money saved”):</Muted>
+                <Row>
+                  {[10, 15, 20, 25].map((d) => (
+                    <Chip
+                      key={d}
+                      label={`$${d}`}
+                      active={(p.takeoutPerServing ?? DEFAULT_TAKEOUT) === d}
+                      onPress={() => persist({ takeoutPerServing: d })}
                     />
                   ))}
                 </Row>

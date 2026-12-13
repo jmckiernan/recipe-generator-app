@@ -79,6 +79,10 @@ and Claude for fresh recipe ideas.
   - A **goal** (cut / maintain / bulk) on the Taste tab sets the default recipe version.
   - An optional daily **protein target**, plus a "Today: ≈1,450 kcal · 98 g protein of
     130 g" line on Tonight based on the meals you log with "I made this".
+- **Money saved:** "Saved ≈$38 this month vs. takeout" on Tonight, from the meals you log
+  with "I made this", plus cost per serving on recipes and dollars wasted on the Food report.
+  Costs are rough estimates from a built-in US grocery price table (`src/domain/cost.ts`);
+  the takeout price (default ≈$15 a serving) is set on Taste & settings.
 - **Share** your shopping list, or what's in your kitchen, through the phone's share menu
   (text, email, and so on).
 

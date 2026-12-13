@@ -177,6 +177,8 @@ export interface Profile {
   goal: Goal;
   /** Optional daily protein target in grams. */
   proteinTarget?: number;
+  /** What a takeout meal costs you, per serving, for "money saved". Missing = domain/cost DEFAULT_TAKEOUT. */
+  takeoutPerServing?: number;
   /** Your name as other household members see it. */
   displayName?: string;
   /** Whose allergies suggestions avoid: everyone in the household (default), just me, or chosen members' user ids. */
