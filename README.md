@@ -84,8 +84,16 @@ and Claude for fresh recipe ideas.
 
 ## Shared household (new)
 
-Everyone in a household shares **My Food, the shopping list, and saved recipes**. Changes
-show up on the other phones within seconds. Likes, ratings, and nutrition stay personal.
+A household can share **My Food, the shopping list, saved recipes, food history, and the
+Want to cook list** (your bookmarks). Changes show up on the other phones within seconds.
+Likes, ratings, nutrition, and the week plan stay personal.
+
+- **You choose what you share** (Taste & settings, or Household → "Share with your
+  household"). Each category is on or off for you. Shared things go both ways: yours go to
+  the household and you see what others share. Something you don't share stays on this
+  device, and you don't get the household's. Turning one on later adds what's on your
+  device to the household. Food, the list, recipes, and history are on by default; the
+  Want to cook list is off until you turn it on.
 
 - **Sign in** with a 6-digit code emailed to you (Taste → Household). No password needed.
 - **Create** a household, or **join** one with a 6-character invite code like `K7Q-2MX`.
@@ -100,7 +108,12 @@ show up on the other phones within seconds. Likes, ratings, and nutrition stay p
 ### Set up Supabase (one time)
 
 1. In your Supabase dashboard, open **SQL Editor**, paste the whole of
-   `supabase/migrations/0001_household.sql`, and click **Run**. It's safe to run again.
+   `supabase/migrations/0001_household.sql`, and click **Run**. Do the same, in order, for
+   each later file in `supabase/migrations/`, by number (`0002_…`, `0003_…`, `0004_usage_limits.sql`,
+   `0005_app_settings.sql`, `0006_shopping_store.sql`, `0007_recipe_bank.sql`,
+   `0008_bookmarks.sql` for the shared Want to cook list). Each is safe to run again.
+   Until a file is run, the app keeps that kind of data on the phone and shares it once
+   the table exists.
 2. Go to **Authentication → Emails → Templates**. In both **Magic Link** and
    **Confirm signup**, add the code to the message, for example
    `Your FridgeChef code is {{ .Token }}`. Without this, Supabase emails a link instead
@@ -314,6 +327,50 @@ server/              Tiny Node server that calls the Claude API (/recipes, /rece
                      and YouTube / Instagram (server/social.ts); daily limits and cache (server/limits.ts)
 ```
 
+## Recipe bank
+
+Ready-made recipes live in Supabase (`recipe_bank`, from `0007_recipe_bank.sql`) and every
+phone downloads them into its own SQLite, so suggestions from them are instant, free and
+work offline. The app checks for new and changed recipes at start and when it comes back to
+the front, at most every 6 hours, signed in or not (`src/sync/bank.ts`).
+
+- Only our own tools write to the bank, with the `service_role` key. The app can only read.
+- `recipe` holds the whole recipe in the app's `Recipe` shape. The trigger checks it and fills
+  the search columns (`minutes`, `protein_g`, `tags`, `ingredients`, …) from it.
+- New rows start as `draft` (hidden from phones). Set `status = 'published'` to send them out.
+- Don't delete published recipes: set `status = 'retired'`, and phones drop them. Retiring a
+  recipe retires its versions too.
+- A quick or high-protein version is its own row with `variant_of` (the main recipe's id) and
+  `variant` (`quick` or `high-protein`). Versions aren't suggested on their own: when the time
+  limit rules out a dish, its 20-minute version takes its place, and when "High protein" is
+  picked, its high-protein version does (Tonight and Week plan, `src/domain/bankVersions.ts`).
+  The recipe screen links a dish and its versions.
+- Bank recipes carry real nutrition, so their calories and protein aren't the rough estimate,
+  and "High protein" means 30 g or more per serving for them.
+- Bank first, AI second: when fewer than 3 suggestions are good matches for your food,
+  Tonight offers fresh AI ideas (`src/domain/bankFirst.ts`). With `SUPABASE_SECRET_KEY`
+  set on the AI server (the same key as daily limits; Netlify environment variable, marked secret), what the AI writes is
+  saved to the bank as drafts for review (`server/bank.ts`).
+- To fill the bank, see `scripts/recipe-bank/README.md`.
+
+## Admin
+
+Settings for everyone who uses the app live in Supabase `app_settings`
+(`0005_app_settings.sql`). Right now there is one: how few good matches make Tonight offer
+AI ideas (default 3). Admins change it under Taste → Admin; phones pick changes up within
+about 30 minutes.
+
+Only accounts in `app_admins` see the Admin screen, and the database refuses changes from
+anyone else. To make yourself an admin, run this once in the SQL Editor with the email you
+sign in with:
+
+```sql
+insert into public.app_admins (user_id)
+select id from auth.users where email = '<your email>'
+on conflict do nothing;
+```
+- Load in batches of a few hundred rows per transaction.
+
 ## Checks
 
 ```bash
@@ -326,7 +383,14 @@ The security rules have their own test. It runs against a local Postgres, with a
 for Supabase's auth:
 
 ```bash
-cd supabase/tests && createdb fc_test && psql -v ON_ERROR_STOP=1 -d fc_test -f auth_stub.sql -f ../migrations/0001_household.sql -f rls_test.sql -f ../migrations/0004_usage_limits.sql -f quota_test.sql
+cd supabase/tests && createdb fc_test && psql -v ON_ERROR_STOP=1 -d fc_test -f auth_stub.sql -f ../migrations/0001_household.sql -f ../migrations/0002_item_details.sql -f ../migrations/0003_food_history.sql -f ../migrations/0008_bookmarks.sql -f rls_test.sql -f ../migrations/0004_usage_limits.sql -f quota_test.sql
+```
+
+And the recipe bank's rules and checks:
+
+```bash
+cd supabase/tests && createdb fc_bank_test && psql -v ON_ERROR_STOP=1 -d fc_bank_test -f auth_stub.sql -f ../migrations/0007_recipe_bank.sql -f recipe_bank_test.sql
+cd supabase/tests && createdb fc_settings_test && psql -v ON_ERROR_STOP=1 -d fc_settings_test -f auth_stub.sql -f ../migrations/0005_app_settings.sql -f app_settings_test.sql
 ```
 
 ## Shipping to the App Store

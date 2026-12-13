@@ -8,10 +8,11 @@ import type { Session } from '@supabase/supabase-js';
 import type { SQLiteDatabase } from 'expo-sqlite';
 import { getSupabase, supabaseConfigured } from './supabase';
 import * as api from './householdApi';
-import { syncOnce } from './engine';
+import { syncOnce, type Table } from './engine';
 import { prepareForHousehold, sqliteLocalStore } from './localStore';
 import type { Member } from '../domain/household';
 import type { Profile } from '../domain/types';
+import { sharedTables, tableFor, type ShareKey } from '../domain/sharing';
 
 export type SyncState = 'off' | 'syncing' | 'ok' | 'error';
 
@@ -22,9 +23,14 @@ export interface HouseholdSync {
   myUserId: string | undefined;
   household: api.Household | null;
   members: Member[];
-  sync: { state: SyncState; lastSyncedAt?: Date; error?: string };
+  sync: { state: SyncState; lastSyncedAt?: Date; error?: string; missing?: Table[] };
   scheduleSync: () => void;
   syncNow: () => Promise<void>;
+  /**
+   * Call after turning sharing for a category on or off (the profile is saved
+   * separately). Turning one on adds what's on this phone to the household.
+   */
+  sharingChanged: (key: ShareKey, on: boolean) => Promise<void>;
   sendCode: (email: string) => Promise<void>;
   signInWithGoogle: () => Promise<void>;
   verifyCode: (email: string, code: string) => Promise<void>;
@@ -50,6 +56,9 @@ export function useHouseholdSync(
   const again = useRef(false);
   const householdRef = useRef<api.Household | null>(null);
   householdRef.current = household;
+  // What you share; read at sync time so a change applies to the next sync.
+  const tablesRef = useRef<Table[]>(sharedTables(profile?.share));
+  tablesRef.current = sharedTables(profile?.share);
   const userId = session?.user.id;
 
   const local = useMemo(() => sqliteLocalStore(db), [db]);
@@ -62,14 +71,16 @@ export function useHouseholdSync(
       return;
     }
     running.current = true;
+    let missing: Table[] = [];
     setSync((s) => ({ ...s, state: 'syncing' }));
     try {
       do {
         again.current = false;
-        const r = await syncOnce(local, api.supabaseRemote(sb), h.id);
+        const r = await syncOnce(local, api.supabaseRemote(sb), h.id, tablesRef.current);
+        missing = r.missing;
         if (r.changed > 0) await reload();
       } while (again.current);
-      setSync({ state: 'ok', lastSyncedAt: new Date() });
+      setSync({ state: 'ok', lastSyncedAt: new Date(), missing });
     } catch (e) {
       // Changes stay on the phone and upload on the next try.
       setSync((s) => ({ ...s, state: 'error', error: e instanceof Error ? e.message : String(e) }));
@@ -132,6 +143,7 @@ export function useHouseholdSync(
       .on('postgres_changes', { event: '*', schema: 'public', table: 'shopping', filter }, () => scheduleSync())
       .on('postgres_changes', { event: '*', schema: 'public', table: 'recipes', filter }, () => scheduleSync())
       .on('postgres_changes', { event: '*', schema: 'public', table: 'waste_log', filter }, () => scheduleSync())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'bookmarks', filter }, () => scheduleSync())
       .on('postgres_changes', { event: '*', schema: 'public', table: 'household_members', filter }, () => {
         refreshMembers().catch(() => {});
       })
@@ -186,6 +198,11 @@ export function useHouseholdSync(
     sync,
     scheduleSync,
     syncNow,
+    sharingChanged: async (key, on) => {
+      // Start sharing: upload everything on this phone and read the household's from the start.
+      if (on) await prepareForHousehold(db, [tableFor(key)]);
+      scheduleSync();
+    },
     sendCode: (email) => api.sendCode(need(), email),
     signInWithGoogle: () => api.signInWithGoogle(need()),
     verifyCode: (email, code) => api.verifyCode(need(), email, code),

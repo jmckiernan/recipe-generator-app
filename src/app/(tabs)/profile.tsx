@@ -5,6 +5,7 @@ import { Pressable, Text } from 'react-native';
 import { Link } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData } from '../../state';
+import { useIsAdmin } from '../../sync/useIsAdmin';
 import type { Goal, Profile } from '../../domain/types';
 import { getProfile, saveProfile } from '../../db/repo';
 import { ensurePermission } from '../../notifications';
@@ -14,6 +15,8 @@ import { FavoriteSitesEditor } from '../../components/FavoriteSitesEditor';
 import { CreatorsEditor } from '../../components/CreatorsEditor';
 import { RestaurantStatus } from '../../components/RestaurantStatus';
 import { STORES } from '../../data/storeMeals';
+import { ShareChoices } from '../../components/ShareChoices';
+import { sharingSummary } from '../../domain/sharing';
 
 type ListKey = 'likes' | 'dislikes' | 'allergies' | 'staples' | 'favoriteRestaurants' | 'favoriteSites';
 
@@ -64,6 +67,7 @@ const SECTIONS: {
 export default function ProfileScreen() {
   const db = useSQLiteContext();
   const { profile: p, refresh, ratings, household: hh } = useAppData();
+  const admin = useIsAdmin();
   const cols = useGridColumns(1, 2);
   const [drafts, setDrafts] = useState<Record<ListKey, string>>({
     likes: '',
@@ -112,14 +116,15 @@ export default function ProfileScreen() {
                     </Row>
                     <Muted>
                       {hh.household
-                        ? `${hh.household.name} · ${hh.members.length} member${hh.members.length === 1 ? '' : 's'}`
-                        : 'Share your fridge and shopping list with the people you live with'}
+                        ? `${hh.household.name} · ${hh.members.length} member${hh.members.length === 1 ? '' : 's'} · ${sharingSummary(p.share)}`
+                        : 'Share your fridge, shopping list, recipes, and more with the people you live with'}
                     </Muted>
                   </Card>
                 </Pressable>
               </Link>
             ),
           },
+          ...(hh.configured ? [{ key: 'share', weight: 8, node: <ShareChoices /> }] : []),
           {
             key: 'recipes',
             weight: 1.2,
@@ -165,6 +170,28 @@ export default function ProfileScreen() {
               </Card>
             ),
           },
+          // Only admins (app_admins in Supabase) see this.
+          ...(admin
+            ? [
+                {
+                  key: 'admin',
+                  weight: 1,
+                  node: (
+                    <Link href="/admin" asChild>
+                      <Pressable>
+                        <Card>
+                          <Row style={{ justifyContent: 'space-between' }}>
+                            <H2>Admin</H2>
+                            <Text style={{ color: C.primary, fontSize: 22 }}>›</Text>
+                          </Row>
+                          <Muted>Settings for everyone who uses the app</Muted>
+                        </Card>
+                      </Pressable>
+                    </Link>
+                  ),
+                },
+              ]
+            : []),
           ...SECTIONS.map((sec) => ({
             key: sec.key,
             // Roughly how tall the card is: title, hint, input, plus rows of chips.
