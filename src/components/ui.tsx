@@ -51,11 +51,14 @@ export function Button({
   onPress,
   kind = 'primary',
   disabled,
+  center,
 }: {
   label: string;
   onPress: () => void;
   kind?: 'primary' | 'secondary' | 'danger';
   disabled?: boolean;
+  /** Center the label-sized desktop button instead of pinning it left (for centered layouts). */
+  center?: boolean;
 }) {
   const wide = useWide();
   const bg = kind === 'primary' ? C.primary : kind === 'danger' ? C.dangerSoft : C.primarySoft;
@@ -68,7 +71,7 @@ export function Button({
       style={({ pressed, hovered }: PressState) => [
         s.btn,
         // Full-width buttons suit phones; on desktop they size to their label.
-        wide && { alignSelf: 'flex-start', paddingHorizontal: 20, paddingVertical: 10 },
+        wide && { alignSelf: center ? 'center' : 'flex-start', paddingHorizontal: 20, paddingVertical: 10 },
         { backgroundColor: bg, opacity: disabled ? 0.5 : pressed ? 0.8 : hovered ? 0.92 : 1 },
       ]}
     >

@@ -101,6 +101,7 @@ function WebTabGuard({ children }: { children: React.ReactNode }) {
         </Text>
         <Button
           label="Use FridgeChef here"
+          center
           onPress={() => {
             setState('taking-over');
             queue();

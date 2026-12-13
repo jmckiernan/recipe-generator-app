@@ -139,7 +139,7 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: C.bg, padding: 24, gap: 12 }}>
         <Text style={{ fontSize: 20, fontWeight: '700', color: C.text }}>FridgeChef was updated</Text>
         <Text style={{ fontSize: 14, color: C.muted, textAlign: 'center', maxWidth: 560 }}>Reload to get the new version.</Text>
-        <Button label="Reload" onPress={() => window.location.reload()} />
+        <Button center label="Reload" onPress={() => window.location.reload()} />
       </View>
     );
   }
@@ -149,8 +149,8 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
       <Text selectable style={{ fontSize: 14, color: C.muted, textAlign: 'center', maxWidth: 560 }}>
         {error.message}
       </Text>
-      <Button label="Try again" onPress={() => retry()} />
-      <Button label="Reload the page" kind="secondary" onPress={() => (typeof window !== 'undefined' ? window.location.reload() : retry())} />
+      <Button center label="Try again" onPress={() => retry()} />
+      <Button center label="Reload the page" kind="secondary" onPress={() => (typeof window !== 'undefined' ? window.location.reload() : retry())} />
     </View>
   );
 }
