@@ -13,7 +13,7 @@ import { BatchStepper } from '../components/BatchStepper';
 
 export default function MealPrep() {
   const db = useSQLiteContext();
-  const { items, allRecipes, planningProfile: profile, ratings, refresh } = useAppData();
+  const { items, allRecipes, planningProfile: profile, tasteRatings: ratings, refresh } = useAppData();
   const [dishes, setDishes] = useState(3);
   const [canBuy, setCanBuy] = useState(1);
   const [batches, setBatches] = useState(1);

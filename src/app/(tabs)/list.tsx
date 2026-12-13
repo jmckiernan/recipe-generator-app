@@ -17,7 +17,7 @@ import { Columns, Page } from '../../components/layout';
 
 export default function ShoppingList() {
   const db = useSQLiteContext();
-  const { shopping, items, allRecipes, planningProfile: profile, ratings, usedCounts, refresh } = useAppData();
+  const { shopping, items, allRecipes, planningProfile: profile, tasteRatings: ratings, usedCounts, refresh } = useAppData();
   const [text, setText] = useState('');
   const [toast, setToast] = useState<string>();
 

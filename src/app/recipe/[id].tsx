@@ -1,5 +1,7 @@
-// Recipe detail: lighter / classic / hearty versions, what you have vs need,
-// steps, "I made this" (updates My Food + saves leftovers), and star rating.
+// Recipe detail: bookmark ("want to cook") and like, lighter / classic / hearty
+// versions, what you have vs need, steps, "I made this" (updates My Food + saves
+// leftovers), and star rating. Your own recipes and ideas can be edited, filled
+// in by the AI, or deleted.
 
 import { useMemo, useState } from 'react';
 import { Image, Linking, Pressable, Text, View } from 'react-native';
@@ -21,6 +23,9 @@ import { Button, C, Card, Chip, H1, H2, Muted, Row } from '../../components/ui';
 import { Columns, Page, Segmented, useWide } from '../../components/layout';
 import { BatchStepper } from '../../components/BatchStepper';
 import { nameForAmount, scaleAmount, scaleStepText } from '../../domain/scale';
+import { isIdea, minutesLabel } from '../../domain/userRecipe';
+import { aiConfigured } from '../../ai/client';
+import { confirm } from '../../components/confirm';
 
 const STYLES: { key: Style; label: string }[] = [
   { key: 'lighter', label: 'Lighter' },
@@ -101,6 +106,26 @@ export default function RecipeScreen() {
     await data.refresh();
   }
 
+  const mark = data.markOf(base.id);
+  const mine = base.source === 'user';
+  const idea = isIdea(base);
+
+  async function setMark(patch: { bookmarked?: boolean; liked?: boolean }) {
+    if (!base || !recipe) return;
+    if (base.source === 'ai') await repo.saveRecipe(db, base);
+    // Like ratings: stored under the base id with the shown version's tags.
+    await repo.setMark(db, { ...recipe, id: base.id }, patch);
+    await data.refresh();
+  }
+
+  async function remove() {
+    if (!base) return;
+    if (!(await confirm('Delete this recipe?', `“${base.title}” will be removed from My recipes.`, 'Delete'))) return;
+    await repo.deleteRecipe(db, base.id);
+    await data.refresh();
+    router.replace('/recipes');
+  }
+
   async function addMissing() {
     if (!recipe || !base) return;
     // Store meals list products by their shelf name, under the store.
@@ -126,13 +151,38 @@ export default function RecipeScreen() {
           <Text style={{ color: C.primary, fontWeight: '600' }}>← Back</Text>
         </Pressable>
       )}
-      <Stack.Screen options={{ title: recipe.kind === 'assembly' ? 'Quick idea' : 'Recipe' }} />
+      <Stack.Screen options={{ title: mine && idea ? 'Your idea' : recipe.kind === 'assembly' ? 'Quick idea' : 'Recipe' }} />
       <H1>{base.title}</H1>
       <Muted>
-        {recipe.minutes} min · {servings} serving{servings === 1 ? '' : 's'}
-        {recipe.cuisine ? ` · ${recipe.cuisine}` : ''}
-        {recipe.kind === 'assembly' ? ' · no recipe needed' : ''}
+        {[
+          minutesLabel(recipe),
+          `${servings} serving${servings === 1 ? '' : 's'}`,
+          recipe.cuisine,
+          mine ? (idea ? 'your idea, no recipe yet' : 'your recipe') : recipe.kind === 'assembly' ? 'no recipe needed' : '',
+        ]
+          .filter(Boolean)
+          .join(' · ')}
       </Muted>
+      <Row>
+        <Chip
+          label={mark?.bookmarked ? '🔖 Bookmarked' : '🔖 Bookmark'}
+          active={!!mark?.bookmarked}
+          onPress={() => setMark({ bookmarked: !mark?.bookmarked })}
+        />
+        <Chip label={mark?.liked ? '♥ Liked' : '♡ Like'} active={!!mark?.liked} onPress={() => setMark({ liked: !mark?.liked })} />
+        {mine && <Chip label="Edit" onPress={() => router.push({ pathname: '/new-recipe', params: { id: base.id } })} />}
+        {mine && <Chip label="Delete" onPress={remove} />}
+      </Row>
+      {(mark?.bookmarked || mark?.liked) && (
+        <Muted>
+          {mark.bookmarked && mark.liked
+            ? 'In Want to cook and Liked. Liked recipes help build your taste profile.'
+            : mark.bookmarked
+              ? 'Saved to Want to cook in My recipes.'
+              : 'Liked. This helps build your taste profile.'}
+        </Muted>
+      )}
+      {base.notes && <Text style={{ color: C.text }}>📝 {base.notes}</Text>}
       {base.why && <Text style={{ fontStyle: 'italic', color: C.text }}>{base.why}</Text>}
       {base.video && <VideoLink video={base.video} />}
       {base.sourceUrl && base.sourceUrl !== base.video?.url && (
@@ -166,28 +216,33 @@ export default function RecipeScreen() {
         sideWidth={380}
         side={
           <>
-            <Card>
-              <Segmented
-                label="Version · calories per serving"
-                options={STYLES.map((st) => ({ label: `${st.label} ≈${variants[st.key].kcal}`, value: st.key }))}
-                value={style}
-                onChange={setStyle}
-              />
-              <Text style={{ color: C.text, fontSize: 14 }}>
-                Per serving ≈ {shown.macros.kcal} kcal · {shown.macros.protein} g protein · {shown.macros.carbs} g carbs ·{' '}
-                {shown.macros.fat} g fat
-              </Text>
-              <Muted>Rough estimates, to compare versions.</Muted>
-              {shown.changes.map((c) => (
-                <Text key={c} style={{ color: C.text, fontSize: 14 }}>
-                  • {c}
+            {recipe.ingredients.length > 0 && !(mine && idea) && (
+              <Card>
+                <Segmented
+                  label="Version · calories per serving"
+                  options={STYLES.map((st) => ({ label: `${st.label} ≈${variants[st.key].kcal}`, value: st.key }))}
+                  value={style}
+                  onChange={setStyle}
+                />
+                <Text style={{ color: C.text, fontSize: 14 }}>
+                  Per serving ≈ {shown.macros.kcal} kcal · {shown.macros.protein} g protein · {shown.macros.carbs} g carbs ·{' '}
+                  {shown.macros.fat} g fat
                 </Text>
-              ))}
-            </Card>
+                <Muted>Rough estimates, to compare versions.</Muted>
+                {shown.changes.map((c) => (
+                  <Text key={c} style={{ color: C.text, fontSize: 14 }}>
+                    • {c}
+                  </Text>
+                ))}
+              </Card>
+            )}
 
             <Card>
               <H2>Ingredients</H2>
-              <BatchStepper value={batches} onChange={setBatches} />
+              {recipe.ingredients.length === 0 && (
+                <Muted>{mine ? 'No ingredients yet. Edit to add the ones you know.' : 'No ingredients listed.'}</Muted>
+              )}
+              {recipe.ingredients.length > 0 && <BatchStepper value={batches} onChange={setBatches} />}
               {recipe.ingredients.map((ing) => {
                 const staple = isStaple(ing.name, data.profile.staples);
                 const have = staple || !!findItemFor(data.items, ing.name);
@@ -239,6 +294,30 @@ export default function RecipeScreen() {
               <H2>{recipe.kind === 'assembly' ? 'How' : 'Steps'}</H2>
               {batches > 1 && (
                 <Muted>Amounts below are for your {batches}x batch. A bigger batch may need a larger pan or a few extra minutes.</Muted>
+              )}
+              {recipe.steps.length === 0 && (
+                <>
+                  <Muted>
+                    {mine
+                      ? 'No steps yet. This is saved as an idea. Add steps yourself, or let FridgeChef write the recipe.'
+                      : 'No steps listed.'}
+                  </Muted>
+                  {mine && (
+                    <Row>
+                      {aiConfigured() && (
+                        <Button
+                          label="Write the full recipe with AI"
+                          onPress={() => router.push({ pathname: '/new-recipe', params: { id: base.id, fill: '1' } })}
+                        />
+                      )}
+                      <Button
+                        label="Add steps"
+                        kind="secondary"
+                        onPress={() => router.push({ pathname: '/new-recipe', params: { id: base.id } })}
+                      />
+                    </Row>
+                  )}
+                </>
               )}
               {recipe.steps.map((st, idx) => (
                 <Text key={idx} style={{ fontSize: 15, color: C.text, lineHeight: 22 }}>

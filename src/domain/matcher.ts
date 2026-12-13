@@ -93,7 +93,7 @@ export function suggest(
     if (missing.length === 0) reasons.push('You have everything');
     else reasons.push(`Just grab ${listify(missing)}`);
     if (t >= 2) reasons.push('Matches what you like');
-    if (recipe.minutes <= 15) reasons.push(`Ready in ${recipe.minutes} min`);
+    if (recipe.minutes > 0 && recipe.minutes <= 15) reasons.push(`Ready in ${recipe.minutes} min`);
 
     const score =
       20 +
