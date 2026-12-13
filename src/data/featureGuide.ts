@@ -353,6 +353,23 @@ export const FEATURE_GUIDE: FeatureGroup[] = [
         ],
         check: ['Make a recipe with "I made this". The Today line appears.'],
       },
+      {
+        id: 'money-saved',
+        name: 'Money saved vs. takeout',
+        where: 'Tonight, near the bottom  ·  Food report  ·  Recipe page and My recipes (cost per serving)',
+        href: '/',
+        how: [
+          '"Saved ≈$38 this month vs. takeout" compares each meal you logged with "I made this" (one serving each) against a takeout meal, this month and all time. "How this is worked out" explains it.',
+          'Home cost comes from a built-in table of rough US grocery prices (src/domain/cost.ts), with a fallback by food group. No live prices, no paid calls. Every figure is labeled ≈ as an estimate.',
+          'Takeout defaults to ≈$15 a serving (60% of that for no-recipe meals like sandwiches). Copycat recipes use their own "about $N cheaper" figure. Change the takeout price on Taste & settings → Your goal.',
+          'Recipe pages show "≈$2.40 a serving · ≈$9.60 for 4"; My recipes shows the per-serving cost. The Food report adds dollars wasted on tossed food.',
+        ],
+        check: [
+          'Make a recipe with "I made this". The Money saved card appears on Tonight.',
+          'Change the takeout price on Taste & settings: the figure changes.',
+          'Mark an item Tossed: the Food report shows a "wasted" dollar figure.',
+        ],
+      },
     ],
   },
   {
@@ -401,6 +418,24 @@ export const FEATURE_GUIDE: FeatureGroup[] = [
         ],
         check: [
           'Tap Bookmark on a recipe. It shows under Want to cook, with what it needs.',
+        ],
+      },
+      {
+        id: 'collections',
+        name: 'Collections',
+        where: 'Sidebar → Collections (phone: Taste & settings → Collections, or My recipes → Browse collections)',
+        href: '/collections',
+        how: [
+          'Recipe-bank dishes, built-in recipes, and your saved recipes grouped into sets: Weeknight in 20, One-pot & sheet-pan, High-protein, Vegetarian, Breakfast & brunch, Comfort food, Under 500 calories, and each cuisine with at least 12 dishes.',
+          'Every set is a rule over the recipe\'s own fields (minutes, tags, cuisine, nutrition, ingredients), not a hand-picked list, so new bank recipes land in the right sets by themselves (src/domain/collections.ts). Sets with fewer than 8 recipes are skipped.',
+          '"Uses what\'s expiring" shows up when at least 3 recipes use food from My Food that expires soon. "New this week" lists bank recipes added or changed in the last 7 days, but is skipped when that\'s most of the bank (right after a first download).',
+          'Each set says how many you can make now from My Food. Order by "Can make now" to put those first; "See all" opens the full list with more sorts.',
+          'Recipes with an allergen for whoever you\'re cooking for are left out of every set, as on Tonight.',
+        ],
+        check: [
+          'Open Collections: Weeknight in 20, High-protein, Italian, and others show, each with "N you can make now".',
+          'Add spaghetti and parmesan to My Food: the count goes up on sets with pasta, and "Can make now" puts those first.',
+          'Add a peanut allergy in Taste: peanut recipes disappear from every set.',
         ],
       },
       {

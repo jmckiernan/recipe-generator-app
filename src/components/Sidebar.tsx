@@ -15,6 +15,7 @@ const MAIN: { href: Href; path: string; label: string; icon: string }[] = [
   { href: '/fridge', path: '/fridge', label: 'My food', icon: 'fridge' },
   { href: '/list', path: '/list', label: 'Shopping list', icon: '🛒' },
   { href: '/recipes', path: '/recipes', label: 'My recipes', icon: '📖' },
+  { href: '/collections', path: '/collections', label: 'Collections', icon: '📚' },
 ];
 
 const MORE: { href: Href; path: string; label: string }[] = [
