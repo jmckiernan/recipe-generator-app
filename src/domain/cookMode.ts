@@ -1,0 +1,60 @@
+// Cook mode: a recipe as big, one-at-a-time steps, after an ingredient checklist.
+
+import type { Recipe } from './types';
+import { nameForAmount, scaleAmount, scaleStepText } from './scale';
+import { swapFoods, type ChosenSwaps } from './swaps';
+
+export interface CookStep {
+  title?: string;
+  text: string;
+}
+
+/**
+ * The steps to show, scaled for the batch. Quick ideas (kind "assembly") and
+ * recipes without steps get one "Put it together" step.
+ */
+export function cookSteps(recipe: Recipe, batches = 1): CookStep[] {
+  const foods = recipe.ingredients.map((i) => i.name);
+  const steps = recipe.steps.map((st) => st.trim()).filter(Boolean);
+  if (recipe.kind === 'assembly' || steps.length === 0) {
+    const text = steps.length
+      ? steps.map((st) => scaleStepText(st, batches, foods)).join(' ')
+      : 'Put the ingredients together your way, then enjoy.';
+    return [{ title: 'Put it together', text }];
+  }
+  return steps.map((st) => ({ text: scaleStepText(st, batches, foods) }));
+}
+
+export interface ChecklistItem {
+  key: string;
+  /** "1½ cups milk" */
+  label: string;
+  optional: boolean;
+  /** Swapped: what you're using instead, and how much. */
+  swap?: { foods: string; ratio: string; note: string };
+}
+
+/**
+ * The ingredient checklist: amounts scaled to the batch, swapped ingredients
+ * shown as what you'll actually use.
+ * `amountOf` gives the single-batch amount (from the recipe or the amounts table).
+ */
+export function cookChecklist(
+  recipe: Recipe,
+  batches: number,
+  chosen: ChosenSwaps,
+  amountOf: (name: string) => string | undefined,
+): ChecklistItem[] {
+  return recipe.ingredients.map((ing) => {
+    const one = ing.amount ?? amountOf(ing.name);
+    const amt = one ? scaleAmount(one, batches) : undefined;
+    const label = `${amt ? `${amt} ` : ''}${nameForAmount(amt, ing.name)}`;
+    const sw = chosen[ing.name];
+    return {
+      key: ing.name,
+      label,
+      optional: !!ing.optional,
+      swap: sw ? { foods: swapFoods(sw), ratio: sw.ratio, note: sw.note } : undefined,
+    };
+  });
+}
