@@ -1,5 +1,5 @@
 // Write generated recipes to the recipe_bank table with the service_role key.
-// SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY come from the environment; the key
+// SUPABASE_URL and SUPABASE_SECRET_KEY (or SUPABASE_SERVICE_ROLE_KEY) come from the environment; the key
 // stays on your machine and never goes in the app.
 
 import { createClient } from '@supabase/supabase-js';
@@ -40,8 +40,8 @@ const IN_CHUNK = 100;
 
 export function supabaseBankTable(): BankTable {
   const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) throw new Error('Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (Supabase → Project Settings → API).');
+  const key = process.env.SUPABASE_SECRET_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) throw new Error('Set SUPABASE_URL and SUPABASE_SECRET_KEY (Supabase → Project Settings → API Keys).');
   const sb = createClient(url, key, {
     auth: { persistSession: false, autoRefreshToken: false },
     global: { fetch: apikeyOnly(key) },

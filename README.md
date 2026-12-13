@@ -101,8 +101,8 @@ show up on the other phones within seconds. Likes, ratings, and nutrition stay p
 
 1. In your Supabase dashboard, open **SQL Editor**, paste the whole of
    `supabase/migrations/0001_household.sql`, and click **Run**. Do the same, in order, for
-   each later file in `supabase/migrations/` (`0002_…`, `0003_…`, `0004_recipe_bank.sql`,
-   `0005_app_settings.sql`).
+   each later file in `supabase/migrations/`, by number (`0002_…`, `0003_…`, `0004_usage_limits.sql`,
+   `0005_app_settings.sql`, `0006_shopping_store.sql`, `0007_recipe_bank.sql`).
    Each is safe to run again.
 2. Go to **Authentication → Emails → Templates**. In both **Magic Link** and
    **Confirm signup**, add the code to the message, for example
@@ -319,7 +319,7 @@ server/              Tiny Node server that calls the Claude API (/recipes, /rece
 
 ## Recipe bank
 
-Ready-made recipes live in Supabase (`recipe_bank`, from `0004_recipe_bank.sql`) and every
+Ready-made recipes live in Supabase (`recipe_bank`, from `0007_recipe_bank.sql`) and every
 phone downloads them into its own SQLite, so suggestions from them are instant, free and
 work offline. The app checks for new and changed recipes at start and when it comes back to
 the front, at most every 6 hours, signed in or not (`src/sync/bank.ts`).
@@ -338,8 +338,8 @@ the front, at most every 6 hours, signed in or not (`src/sync/bank.ts`).
 - Bank recipes carry real nutrition, so their calories and protein aren't the rough estimate,
   and "High protein" means 30 g or more per serving for them.
 - Bank first, AI second: when fewer than 3 suggestions are good matches for your food,
-  Tonight offers fresh AI ideas (`src/domain/bankFirst.ts`). With `SUPABASE_SERVICE_ROLE_KEY`
-  set on the AI server (Netlify environment variable, marked secret), what the AI writes is
+  Tonight offers fresh AI ideas (`src/domain/bankFirst.ts`). With `SUPABASE_SECRET_KEY`
+  set on the AI server (the same key as daily limits; Netlify environment variable, marked secret), what the AI writes is
   saved to the bank as drafts for review (`server/bank.ts`).
 - To fill the bank, see `scripts/recipe-bank/README.md`.
 
@@ -379,7 +379,7 @@ cd supabase/tests && createdb fc_test && psql -v ON_ERROR_STOP=1 -d fc_test -f a
 And the recipe bank's rules and checks:
 
 ```bash
-cd supabase/tests && createdb fc_bank_test && psql -v ON_ERROR_STOP=1 -d fc_bank_test -f auth_stub.sql -f ../migrations/0004_recipe_bank.sql -f recipe_bank_test.sql
+cd supabase/tests && createdb fc_bank_test && psql -v ON_ERROR_STOP=1 -d fc_bank_test -f auth_stub.sql -f ../migrations/0007_recipe_bank.sql -f recipe_bank_test.sql
 cd supabase/tests && createdb fc_settings_test && psql -v ON_ERROR_STOP=1 -d fc_settings_test -f auth_stub.sql -f ../migrations/0005_app_settings.sql -f app_settings_test.sql
 ```
 

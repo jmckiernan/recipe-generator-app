@@ -80,7 +80,7 @@ export interface Recipe {
   tags: string[];
   ingredients: RecipeIngredient[];
   steps: string[];
-  /** "bank" = from the shared recipe bank (supabase/migrations/0004_recipe_bank.sql). */
+  /** "bank" = from the shared recipe bank (supabase/migrations/0007_recipe_bank.sql). */
   source?: 'builtin' | 'ai' | 'user' | 'bank';
   sourceUrl?: string;
   /** AI-provided explanation of why this suits the user. */

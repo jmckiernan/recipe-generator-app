@@ -2,7 +2,7 @@
 // The hosted web app uses the same core through netlify/functions instead.
 //
 //   ANTHROPIC_API_KEY=... npm start        # listens on PORT (default 8787)
-//   Optional: SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY save AI recipes to the
+//   Optional: SUPABASE_URL and SUPABASE_SECRET_KEY save AI recipes to the
 //   recipe bank as drafts (server/bank.ts).
 //
 // Endpoints (all POST, JSON): /recipes, /receipt, /find-recipes, /fetch-recipe, /parse-items,

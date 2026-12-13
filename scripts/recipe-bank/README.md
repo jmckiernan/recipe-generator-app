@@ -1,6 +1,6 @@
 # Recipe bank generator
 
-Fills the Supabase `recipe_bank` table (`supabase/migrations/0004_recipe_bank.sql`) with
+Fills the Supabase `recipe_bank` table (`supabase/migrations/0007_recipe_bank.sql`) with
 ready-made recipes. For each dish, Claude writes the recipe plus a **20-minute version**
 and a **high-protein version**. The app downloads them and serves them without an AI call.
 
@@ -10,12 +10,12 @@ Work happens in `recipe-bank/` (git-ignored). Supabase holds the real bank.
 
 - Claude: `ant auth login`, or set `ANTHROPIC_API_KEY`.
 - Supabase (only for `import-ai`, `load` and `publish`): set `SUPABASE_URL` and
-  `SUPABASE_SERVICE_ROLE_KEY`. For the key, use either a secret key (`sb_secret_…`, under
+  `SUPABASE_SECRET_KEY` (`SUPABASE_SERVICE_ROLE_KEY` works too). For the key, use either a secret key (`sb_secret_…`, under
   Project Settings → API Keys) or the legacy `service_role` key (same page, legacy tab).
   It can write anything in the database: keep it on your machine or server, never in the app.
   In a cloud session where the key is saved as a network secret for your Supabase host,
-  set `SUPABASE_SERVICE_ROLE_KEY` to any placeholder: the key is added on the way out.
-- Run `0004_recipe_bank.sql` in the Supabase SQL Editor if you haven't yet.
+  set `SUPABASE_SECRET_KEY` to any placeholder: the key is added on the way out.
+- Run `0007_recipe_bank.sql` in the Supabase SQL Editor if you haven't yet.
 
 Commands that cost money only print what they would do until you add `--yes`.
 
@@ -73,7 +73,7 @@ npm run bank -- submit --model claude-sonnet-5-5 --effort medium --budget 25 --y
 
 ## Dishes people asked the AI for
 
-When the AI server has `SUPABASE_SERVICE_ROLE_KEY` set, every recipe it writes for
+When the AI server has `SUPABASE_SECRET_KEY` set, every recipe it writes for
 someone is saved to the bank as a draft with origin `ai-request` (`server/bank.ts`). Only
 the recipe is kept: never the person's request, their food, or the "why this fits you"
 line. One draft per dish title; repeats are ignored. Drafts never reach phones.

@@ -69,6 +69,15 @@ describe('saving AI recipes to the bank', () => {
     expect(calls).toHaveLength(0);
   });
 
+  it('uses SUPABASE_SECRET_KEY, the key daily limits already use, before the older name', async () => {
+    const { f, calls } = fakeFetch();
+    const both = { ...env, SUPABASE_SECRET_KEY: 'secret-key' };
+    expect(await saveToBank([ai()], both, f)).toBe(1);
+    expect((calls[0].init.headers as Record<string, string>).apikey).toBe('secret-key');
+    const only = { SUPABASE_URL: env.SUPABASE_URL, SUPABASE_SECRET_KEY: 'secret-key' };
+    expect(await saveToBank([ai()], only, f)).toBe(1);
+  });
+
   it('sends one insert that leaves existing dishes alone', async () => {
     const { f, calls } = fakeFetch();
     expect(await saveToBank([ai(), ai({ title: 'crispy gnocchi peas' }), ai({ title: 'Tomato soup' })], env, f)).toBe(2);

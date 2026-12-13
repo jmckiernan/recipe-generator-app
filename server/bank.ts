@@ -4,8 +4,8 @@
 // dishes join the bank and need no AI call at all.
 //
 // Only the recipe itself is saved: never the person's request, food, or the
-// "why this fits you" line. Off unless SUPABASE_SERVICE_ROLE_KEY is set on the
-// server (it must never be in the app).
+// "why this fits you" line. Off unless the project's secret key is set on the
+// server as SUPABASE_SECRET_KEY (or SUPABASE_SERVICE_ROLE_KEY); it must never be in the app.
 
 export interface AiRecipe {
   title: string;
@@ -78,7 +78,8 @@ type Env = Record<string, string | undefined>;
  */
 export async function saveToBank(recipes: AiRecipe[], env: Env = process.env, doFetch: typeof fetch = fetch): Promise<number> {
   const url = env.SUPABASE_URL?.replace(/\/$/, '');
-  const key = env.SUPABASE_SERVICE_ROLE_KEY;
+  // The same key main uses for daily limits; the older name still works.
+  const key = env.SUPABASE_SECRET_KEY ?? env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) return 0;
   const rows = new Map<string, BankDraft>();
   for (const r of recipes) {

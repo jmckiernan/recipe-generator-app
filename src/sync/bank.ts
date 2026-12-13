@@ -1,4 +1,4 @@
-// Download the shared recipe bank (supabase/migrations/0004_recipe_bank.sql) to the phone.
+// Download the shared recipe bank (supabase/migrations/0007_recipe_bank.sql) to the phone.
 //
 // - Download only: phones never write to the bank.
 // - Works signed out: published recipes are readable with the anon key.

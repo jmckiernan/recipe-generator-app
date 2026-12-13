@@ -1,5 +1,5 @@
--- Recipe bank checks. Run after auth_stub.sql and 0004_recipe_bank.sql:
---   psql -v ON_ERROR_STOP=1 -f auth_stub.sql -f ../migrations/0004_recipe_bank.sql -f recipe_bank_test.sql
+-- Recipe bank checks. Run after auth_stub.sql and 0007_recipe_bank.sql:
+--   psql -v ON_ERROR_STOP=1 -f auth_stub.sql -f ../migrations/0007_recipe_bank.sql -f recipe_bank_test.sql
 -- Writes run as the database owner, like our tools with the service_role key.
 
 -- A main recipe, a draft, and a quick version.

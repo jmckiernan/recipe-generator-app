@@ -18,7 +18,7 @@
 // Paid commands only print what they would do unless you add --yes.
 //
 // Credentials: Claude via `ant auth login` or ANTHROPIC_API_KEY. Supabase via
-// SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (import-ai, load and publish only).
+// SUPABASE_URL and SUPABASE_SECRET_KEY (import-ai, load and publish only).
 
 import { anthropicClient, BUDGET_MARGIN, DEFAULT_MODEL, estimateCost, estimateUsd, type Effort } from './claude';
 import { coverageReport, buildStep, collectStep, dishesToSend, importAiStep, loadStep, planStep, publishStep, sampleStep, spending, submitStep } from './run';
