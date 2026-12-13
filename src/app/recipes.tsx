@@ -14,7 +14,7 @@ import { isIdea, minutesLabel } from '../domain/userRecipe';
 import type { Recipe } from '../domain/types';
 import { Button, C, Card, H2, Muted, Row } from '../components/ui';
 import { ImportByLink, useRecipeImport } from '../components/ImportByLink';
-import { Page, useWide } from '../components/layout';
+import { LinkCard, Page, useWide } from '../components/layout';
 
 function origin(r: Recipe): string {
   const source = recipeSourceLabel(r);
@@ -131,6 +131,7 @@ export default function MyRecipes() {
         Bookmark what you want to cook, and like what you enjoy. Likes, ratings, and favorites shape what FridgeChef suggests next.
       </Muted>
       {!wide && <Button label="+ Add a recipe or idea" onPress={add} />}
+      <LinkCard href="/collections" title="📚 Browse collections" body="Weeknight in 20, high-protein, cuisines, and more from the recipe bank" />
 
       <Card>
         <H2>🔖 Want to cook</H2>
