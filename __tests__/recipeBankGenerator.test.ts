@@ -141,7 +141,11 @@ describe('quality checks', () => {
     // The stored main protein is the ingredient's own name.
     expect(matchMainProtein(korma)).toBe(matchMainProtein({ mainProtein: 'boneless skinless chicken thighs', ingredients: korma.ingredients }));
     expect(validateSet(brief(), goodSetWith(korma)).entries[0].recipe.mainProtein).toBe(matchMainProtein(korma));
-    // A different food still fails.
+    // The whole name inside a longer one.
+    const tuna = [{ name: 'canned tuna in oil', use: 'all' as const, optional: false, amount: '2 cans' }];
+    expect(matchMainProtein({ mainProtein: 'canned tuna', ingredients: tuna })).toBe('canned tuna in oil');
+    // A different food still fails, and one word doesn't match inside a different food.
+    expect(matchMainProtein({ mainProtein: 'chicken', ingredients: [{ name: 'chicken broth', use: 'all', optional: false, amount: '2 cups' }] })).toBeUndefined();
     expect(matchMainProtein({ ...korma, mainProtein: 'salmon' })).toBeUndefined();
     expect(matchMainProtein({ ...korma, mainProtein: '' })).toBeUndefined();
   });

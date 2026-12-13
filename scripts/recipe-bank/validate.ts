@@ -99,7 +99,13 @@ export function matchMainProtein(r: Pick<GeneratedRecipe, 'mainProtein' | 'ingre
   const want = normalizeName(r.mainProtein);
   const names = r.ingredients.map((i) => normalizeName(i.name)).filter(Boolean);
   if (names.includes(want)) return want;
-  return names.find((n) => ingredientMatches(n, want) || ingredientMatches(want, n));
+  const close = names.find((n) => ingredientMatches(n, want) || ingredientMatches(want, n));
+  if (close) return close;
+  // "canned tuna" for "canned tuna in oil": every word of a two-word-or-longer name, in order.
+  // (Not single words: "chicken" mustn't match "chicken broth".)
+  const words = want.split(' ');
+  if (words.length < 2) return undefined;
+  return names.find((n) => ` ${n} `.includes(` ${want} `));
 }
 
 /** Tags the app relies on, worked out from the recipe itself (so they're never wrong). */
