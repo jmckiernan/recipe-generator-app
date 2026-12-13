@@ -15,6 +15,8 @@ import { parseQuickAdd } from '../../domain/quickAdd';
 import * as repo from '../../db/repo';
 import { Button, C, Card, Chip, H2, Input, Muted, Row } from '../../components/ui';
 import { Columns, Page } from '../../components/layout';
+import { RunningLow } from '../../components/RunningLow';
+import { withoutRestock } from '../../domain/restock';
 import { SendToDelivery } from '../../components/SendToDelivery';
 import { deliveryItems } from '../../domain/delivery';
 
@@ -23,6 +25,8 @@ export default function ShoppingList() {
   const { shopping, items, allRecipes, planningProfile: profile, tasteRatings: ratings, usedCounts, refresh } = useAppData();
   const [text, setText] = useState('');
   const [toast, setToast] = useState<string>();
+  // Foods shown under "Running low soon" aren't repeated under Suggestions.
+  const [restockNames, setRestockNames] = useState<string[]>([]);
 
   const suggestions = useMemo(
     () =>
@@ -33,8 +37,10 @@ export default function ShoppingList() {
         ratings,
         list: shopping,
         usedCounts,
-      }).slice(0, 6),
-    [items, allRecipes, profile, ratings, shopping, usedCounts],
+      })
+        .filter(withoutRestock(restockNames))
+        .slice(0, 6),
+    [items, allRecipes, profile, ratings, shopping, usedCounts, restockNames],
   );
   const unchecked = shopping.filter((s) => !s.checked);
   const checked = shopping.filter((s) => s.checked);
@@ -125,6 +131,7 @@ export default function ShoppingList() {
         }
         side={
           <>
+            <RunningLow onShown={setRestockNames} />
             {suggestions.length > 0 && (
               <Card>
                 <H2>Suggestions</H2>
