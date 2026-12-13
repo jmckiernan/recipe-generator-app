@@ -35,6 +35,8 @@ import { confirm } from '../../components/confirm';
 import { RecipeCost } from '../../components/RecipeCost';
 import { applySwaps, decodeSwaps, encodeSwaps, haveLabel, swapFoods, swapOptions, type ChosenSwaps, type Swap } from '../../domain/swaps';
 import { takeMade } from '../../lib/cookSession';
+import { shareRecipe } from '../../lib/shareRecipe';
+import { RecipeNotFound } from '../../components/RecipeNotFound';
 
 const STYLES: { key: Style; label: string }[] = [
   { key: 'lighter', label: 'Lighter' },
@@ -57,6 +59,7 @@ export default function RecipeScreen() {
   const [stars, setStars] = useState(existing);
   const [step, setStep] = useState<'idle' | 'confirm' | 'leftovers' | 'done'>('idle');
   const [note, setNote] = useState<string>();
+  const [shareNote, setShareNote] = useState<string>();
   // 2x, 3x... batches multiply every amount (meal prep links arrive with one set).
   const [batches, setBatches] = useState(() => Math.min(12, Math.max(1, Number(batch) || batchesFor(base?.servings, data.planningProfile.cookingForServings))));
   // Swaps you picked for missing ingredients, for this visit only.
@@ -98,11 +101,7 @@ export default function RecipeScreen() {
   );
 
   if (!base || !recipe || !variants || !shown) {
-    return (
-      <View style={{ padding: 16 }}>
-        <Muted>Recipe not found.</Muted>
-      </View>
-    );
+    return <RecipeNotFound id={parsed.baseId} />;
   }
 
   const haveFood = (n: string) => isStaple(n, data.profile.staples) || !!findItemFor(data.items, n);
@@ -224,7 +223,12 @@ export default function RecipeScreen() {
         <Chip label={mark?.liked ? '♥ Liked' : '♡ Like'} active={!!mark?.liked} onPress={() => setMark({ liked: !mark?.liked })} />
         {mine && <Chip label="Edit" onPress={() => router.push({ pathname: '/new-recipe', params: { id: base.id } })} />}
         {mine && <Chip label="Delete" onPress={remove} />}
+        <Chip
+          label="↗ Share"
+          onPress={async () => setShareNote(await shareRecipe(base, (n) => amountFor(base.id, n, baseServings)))}
+        />
       </Row>
+      {shareNote && <Muted>{shareNote}</Muted>}
       {(mark?.bookmarked || mark?.liked) && (
         <Muted>
           {mark.bookmarked && mark.liked
