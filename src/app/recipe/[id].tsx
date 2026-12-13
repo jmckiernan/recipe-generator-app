@@ -39,6 +39,7 @@ import { applySwaps, decodeSwaps, encodeSwaps, haveLabel, swapFoods, swapOptions
 import { takeMade } from '../../lib/cookSession';
 import { shareRecipe } from '../../lib/shareRecipe';
 import { RecipeNotFound } from '../../components/RecipeNotFound';
+import { GearLinks } from '../../components/GearLinks';
 
 const STYLES: { key: Style; label: string }[] = [
   { key: 'lighter', label: 'Lighter' },
@@ -490,6 +491,8 @@ export default function RecipeScreen() {
           </>
         }
       />
+      {/* Affiliate gear links: only for gear this recipe needs that you haven't marked as owned. */}
+      <GearLinks recipe={{ ...recipe, notes: base.notes }} owned={data.profile.gear} />
     </Page>
   );
 }

@@ -13,6 +13,7 @@ import { STORE_MEALS } from '../data/storeMeals';
 import { recipeSourceLabel } from '../domain/social';
 import { isIdea, minutesLabel } from '../domain/userRecipe';
 import { costLabel } from '../domain/cost';
+import { missingGear, needsTag } from '../domain/equipment';
 import { budgetModeOn, perServingLabel, recipesCheapestFirst } from '../domain/budget';
 import type { Recipe } from '../domain/types';
 import { Button, C, Card, Chip, H2, Muted, Row } from '../components/ui';
@@ -30,7 +31,8 @@ function origin(r: Recipe): string {
 function RecipeRow({ r, stars, bookmarked, liked, budget }: { r: Recipe; stars?: number; bookmarked?: boolean; liked?: boolean; budget?: boolean }) {
   // Budget mode: "about $2.40/serving (est.)" instead of the plain cost.
   const cost = budget ? (perServingLabel(r) ? `${perServingLabel(r)} (est.)` : '') : costLabel(r);
-  const meta = [minutesLabel(r), cost, origin(r)].filter(Boolean).join(' · ');
+  const gear = useAppData().profile.gear;
+  const meta = [minutesLabel(r), cost, origin(r), needsTag(missingGear(r, gear))].filter(Boolean).join(' · ');
   return (
     <Link href={{ pathname: '/recipe/[id]', params: { id: r.id } }} asChild>
       <Pressable style={{ paddingVertical: 6 }}>

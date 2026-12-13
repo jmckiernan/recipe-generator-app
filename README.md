@@ -306,6 +306,49 @@ Impact dashboard's Walmart link, copy your publisher id, ad id and campaign id i
 go through `https://goto.walmart.com/c/<publisher>/<ad>/<campaign>?veh=aff&u=<search url>`.
 With any of the three missing, the links are plain Walmart links.
 
+## Kitchen gear and affiliate links (new)
+
+**My kitchen gear.** Taste & settings → **My kitchen gear** (also an optional, folded-away
+card on the first step of the setup) lists about 45 special tools: air fryer, slow cooker,
+Instant Pot, blender, stand mixer, cast iron skillet, Dutch oven, 9x13 baking dish, muffin
+tin, wok, grill, mandoline and so on (`src/domain/equipment.ts`). Pots, pans, knives, a
+cutting board, the oven and the stovetop always count and are never flagged. Your picks are
+saved on this device only (in the local profile; no Supabase table).
+
+The app reads each recipe's title, steps and notes to work out the gear it needs, with
+keyword rules and negatives: "a large skillet or wok" doesn't need a wok, "no skewers
+needed" and "(cast iron is best)" don't count, and "a hand mixer or stand mixer" is met by
+either. Tests check it against real recipe-bank recipes (`__tests__/equipment.test.ts`).
+
+Once you've set your gear, Tonight shows **Only recipes I have the gear for** (on by
+default), and recipes that need something you don't have show a small "needs: air fryer"
+tag (Tonight and My recipes). Before you set it, nothing is filtered.
+
+**"Get the gear" links.** At the bottom of a recipe, only when it needs gear you haven't
+marked as owned, one quiet section: "Need a slow cooker?" with **View on Amazon** and a
+text link **or Walmart**, plus the disclosure "As an Amazon Associate we earn from
+qualifying purchases." No pop-ups, shown on every plan, US only (device region US or no
+region). Before you've set your gear, the common bakeware (sheet pan, baking dishes)
+counts as owned. Links open in the system browser (`rel="sponsored noopener"` on the web).
+Amazon Fresh isn't used: groceries still go through Send to… (Instacart, Walmart).
+
+- **Amazon tracking id (optional):** set `EXPO_PUBLIC_AMAZON_ASSOCIATE_TAG` to your Amazon
+  Associates tracking id (e.g. `yourname-20`) in Netlify's environment variables and
+  `.env.local` for phone builds. It's added as `tag=` on amazon.com links.
+- **Walmart:** the same three `EXPO_PUBLIC_WALMART_AFFILIATE_*` ids as the grocery links
+  (above), read in one place (`src/lib/affiliateConfig.ts`).
+- With no ids set, the links still work, just untagged.
+
+**Hand-picked products.** Each tool in `src/domain/equipment.ts` has `amazonAsin` and
+`walmartItemId`, both `null` for now. To recommend a specific product, fill them in:
+- Amazon ASIN: the 10 characters after `/dp/` in the product URL
+  (`amazon.com/dp/B0XXXXXXXX` → `'B0XXXXXXXX'`).
+- Walmart item id: the number at the end of the product URL
+  (`walmart.com/ip/Some-Name/123456789` → `'123456789'`).
+
+A tool with an id links to that product; one without links to a store search for its
+`query` (e.g. "cast iron skillet 12 inch"). Ids that don't look right are ignored.
+
 ## Recipe videos: YouTube and Instagram (new)
 
 A lot of cooks post recipes as videos and write the recipe underneath. **Recipe videos**
