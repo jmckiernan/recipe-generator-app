@@ -329,12 +329,17 @@ export async function listSavedRecipes(db: SQLiteDatabase): Promise<Recipe[]> {
 export async function deleteRecipe(db: SQLiteDatabase, id: string): Promise<void> {
   await db.withTransactionAsync(async () => {
     await db.runAsync('UPDATE recipes SET deleted = 1, dirty = 1, updated_at = ? WHERE id = ?', now(), id);
-    await db.runAsync('DELETE FROM recipe_marks WHERE recipe_id = ?', id);
+    // Un-mark rather than delete, so a shared bookmark is removed for the household too.
+    await db.runAsync(
+      'UPDATE recipe_marks SET dirty = MAX(dirty, bookmarked), bookmarked = 0, liked = 0, updated_at = ? WHERE recipe_id = ?',
+      now(),
+      id,
+    );
     await db.runAsync('DELETE FROM ratings WHERE recipe_id = ?', id);
   });
 }
 
-// ---------- Bookmarks & likes (personal; kept on this device) ----------
+// ---------- Bookmarks & likes (likes stay on this device; bookmarks are shared if you choose) ----------
 
 export async function listMarks(db: SQLiteDatabase): Promise<RecipeMark[]> {
   const rows = await db.getAllAsync<{
@@ -355,7 +360,11 @@ export async function listMarks(db: SQLiteDatabase): Promise<RecipeMark[]> {
   }));
 }
 
-/** Bookmark/unbookmark and like/unlike. Leaves whichever flag isn't given as it was. */
+/**
+ * Bookmark/unbookmark and like/unlike. Leaves whichever flag isn't given as it was.
+ * A bookmark change is marked for upload (it reaches the household if you share
+ * bookmarks); a like-only change isn't.
+ */
 export async function setMark(
   db: SQLiteDatabase,
   recipe: Recipe,
@@ -364,22 +373,28 @@ export async function setMark(
   const tags = [...recipe.tags, ...(recipe.cuisine ? [recipe.cuisine] : [])];
   const flag = (v: boolean | undefined) => (v === undefined ? null : v ? 1 : 0);
   await db.runAsync(
-    `INSERT INTO recipe_marks (recipe_id, bookmarked, liked, tags, ingredients, marked_at)
-     VALUES (?, COALESCE(?, 0), COALESCE(?, 0), ?, ?, ?)
+    `INSERT INTO recipe_marks (recipe_id, bookmarked, liked, tags, ingredients, marked_at, updated_at, dirty)
+     VALUES (?, COALESCE(?, 0), COALESCE(?, 0), ?, ?, ?, ?, ?)
      ON CONFLICT(recipe_id) DO UPDATE SET
        bookmarked = COALESCE(?, bookmarked),
        liked = COALESCE(?, liked),
        tags = excluded.tags,
        ingredients = excluded.ingredients,
-       marked_at = excluded.marked_at`,
+       marked_at = excluded.marked_at,
+       updated_at = CASE WHEN ? IS NULL THEN updated_at ELSE excluded.updated_at END,
+       dirty = CASE WHEN ? IS NULL THEN dirty ELSE 1 END`,
     recipe.id,
     flag(patch.bookmarked),
     flag(patch.liked),
     JSON.stringify(tags),
     JSON.stringify(recipe.ingredients.map((i) => i.name)),
     new Date().toISOString(),
+    now(),
+    patch.bookmarked === undefined ? 0 : 1,
     flag(patch.bookmarked),
     flag(patch.liked),
+    flag(patch.bookmarked),
+    flag(patch.bookmarked),
   );
 }
 
