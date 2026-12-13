@@ -165,6 +165,23 @@ export default function ProfileScreen() {
             ),
           },
           {
+            key: 'setup',
+            weight: 1.2,
+            node: (
+              <Link href="/setup" asChild>
+                <Pressable accessibilityRole="link">
+                  <Card>
+                    <Row style={{ justifyContent: 'space-between' }}>
+                      <H2>Run setup again</H2>
+                      <Text style={{ color: C.primary, fontSize: 22 }}>›</Text>
+                    </Row>
+                    <Muted>Staples, allergies, and adding food, one step at a time</Muted>
+                  </Card>
+                </Pressable>
+              </Link>
+            ),
+          },
+          {
             key: 'stores',
             weight: 3 + STORES.length,
             node: (

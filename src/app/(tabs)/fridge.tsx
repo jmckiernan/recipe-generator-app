@@ -6,8 +6,8 @@ import { Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData } from '../../state';
-import { parseQuickAdd } from '../../domain/quickAdd';
-import { findDate, parseNote, parseNoteLine, type NoteItem } from '../../domain/noteParser';
+import { findDate } from '../../domain/noteParser';
+import { addFoodText } from '../../lib/addFoodText';
 import { classify, GROUPS, SECTIONS, type GroupId } from '../../domain/taxonomy';
 import { describeAmount, amountAfterUse } from '../../domain/inventory';
 import type { InventoryItem, Location, QtyLevel } from '../../domain/types';
@@ -32,9 +32,6 @@ const LOC_ICON: Record<Location, React.ReactNode> = {
   pantry: '🥫',
 };
 const SOON_DAYS = 3;
-
-/** Words that mean a line has details worth reading properly (dates, opened, sizes). */
-const DETAIL = /\b(best|use|sell|expir\w*|exp|packed|opened|unopened|sealed|frozen|left|oz|lbs?|ml|use soon|\d{1,2}\/\d{1,2})\b/i;
 
 /** What the date means, in words for the list. */
 const KIND_WORD: Record<string, string> = { 'best-by': 'best by', 'use-by': 'expires', 'sell-by': 'sell by', packed: 'packed' };
@@ -109,40 +106,8 @@ export default function Fridge() {
   }
 
   async function add() {
-    const where = loc === 'auto' ? undefined : loc;
-    // Several lines, or one line with dates/sizes/"opened": read it like a kitchen list.
-    let notes: NoteItem[] | null = null;
-    if (text.includes('\n')) notes = parseNote(text, { defaultLocation: where });
-    else if (DETAIL.test(text)) {
-      const one = parseNoteLine(text, { location: where });
-      notes = one ? [one] : [];
-    }
-    if (notes) {
-      if (!notes.length) return;
-      for (const n of notes) {
-        await repo.addItem(db, {
-          name: n.name,
-          count: n.count,
-          qtyLevel: n.qtyLevel,
-          location: where ?? n.location,
-          group: n.group,
-          brand: n.brand,
-          size: n.size,
-          opened: n.opened,
-          expiresAt: n.expiresAt,
-          expiryEstimated: n.expiryEstimated,
-          dateKind: n.dateKind,
-          notes: n.notes,
-          useSoon: n.useSoon,
-        });
-      }
-    } else {
-      const entries = parseQuickAdd(text);
-      if (!entries.length) return;
-      for (const e of entries) {
-        await repo.addItem(db, { ...e, location: where });
-      }
-    }
+    const added = await addFoodText(db, text, loc === 'auto' ? undefined : loc);
+    if (!added.length) return;
     setText('');
     await refresh();
     // Ask for notification permission the first time food is added, when it makes sense.

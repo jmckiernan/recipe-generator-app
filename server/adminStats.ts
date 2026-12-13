@@ -1,0 +1,332 @@
+// The owner dashboard's numbers (GET /api/admin/stats, netlify/functions/admin.mts).
+//
+// Security:
+// - Who is calling comes from their Supabase login token (signedInUser), never
+//   from anything the app sends about itself.
+// - Admin is the app's existing rule: the account is listed in public.app_admins
+//   (migration 0005_app_settings.sql), the same list the database's is_admin()
+//   reads for the Admin screen. We read it here with the server's secret key, so
+//   the decision is made on the server. If the list can't be read, nobody is admin.
+// - Everyone else gets 401 (not signed in) or 403 (signed in, not an admin).
+//
+// Read only: every query here is a GET/HEAD. Nothing is written, not even the
+// cache (that lives in this function's memory for a few minutes).
+//
+// A metric whose table is missing (e.g. billing_customers before migration
+// 0009 runs) comes back as { value: null, note } instead of failing the page.
+
+import { signedInUser } from './auth.js';
+import { type CacheStore, memoryCache, supabaseHeaders } from './limits.js';
+
+// ---------- Estimated AI cost ----------
+
+/**
+ * List price of the model the server uses for AI requests (claude-opus-5-5,
+ * server/core.ts), in US dollars per million tokens.
+ */
+export const AI_PRICE_USD_PER_MTOK = { input: 4, output: 20 } as const;
+
+/**
+ * A typical AI request, in tokens: the prompt (profile, foods, instructions, or a
+ * photo) and the answer (thinking plus one or more recipes as JSON). A rough
+ * middle between a short "ideas" call and a long recipe or photo call.
+ */
+export const AI_TOKENS_PER_REQUEST_ESTIMATE = { input: 3_000, output: 2_500 } as const;
+
+/**
+ * Estimated cost of one AI request in US dollars:
+ * (3,000 × $4 + 2,500 × $20) / 1,000,000 = $0.062.
+ * An estimate for spotting trends, not a bill: check the Claude Console for real spend.
+ */
+export const EST_AI_COST_PER_REQUEST_USD =
+  (AI_TOKENS_PER_REQUEST_ESTIMATE.input * AI_PRICE_USD_PER_MTOK.input + AI_TOKENS_PER_REQUEST_ESTIMATE.output * AI_PRICE_USD_PER_MTOK.output) /
+  1_000_000;
+
+/** Estimated dollars for a number of AI requests, rounded to the cent. */
+export function estimateAiCostUsd(requests: number, perRequest = EST_AI_COST_PER_REQUEST_USD): number {
+  return Math.round(Math.max(0, requests) * perRequest * 100) / 100;
+}
+
+// ---------- Shape of the answer ----------
+
+/** A number that may be missing (table not there yet, or Supabase failed). */
+export interface Metric<T> {
+  value: T | null;
+  note?: string;
+}
+
+export interface DayStats {
+  /** UTC day, YYYY-MM-DD. */
+  day: string;
+  /** People with at least one metered request (AI or video search) that day. */
+  activeUsers: number;
+  aiRequests: number;
+  estAiCostUsd: number;
+}
+
+export interface AdminStats {
+  generatedAt: string;
+  /** How long the server keeps this answer before asking the database again. */
+  cacheSeconds: number;
+  windowDays: number;
+  aiCost: { perRequestUsd: number; pricePerMTokUsd: typeof AI_PRICE_USD_PER_MTOK; tokensPerRequest: typeof AI_TOKENS_PER_REQUEST_ESTIMATE };
+  signups: Metric<{ total: number; last7: number; last30: number }>;
+  /** Oldest first, one entry per UTC day for the last `windowDays` days (today last). */
+  daily: Metric<DayStats[]>;
+  ai30: Metric<{ requests: number; estCostUsd: number }>;
+  plans: Metric<{ paid: number; free: number }>;
+  subscriptions: Metric<{ customers: number; active: number }>;
+  households: Metric<{ households: number; members: number }>;
+  recipeBank: Metric<{ total: number; published: number; draft: number }>;
+}
+
+// ---------- Reading Supabase (GET/HEAD only) ----------
+
+const DAY_MS = 86_400_000;
+export const WINDOW_DAYS = 30;
+export const STATS_CACHE_MS = 3 * 60_000;
+/** Safety caps so one request can't page forever on a big project. */
+const MAX_USER_PAGES = 20;
+const USER_PAGE = 1000;
+const MAX_USAGE_PAGES = 50;
+const USAGE_PAGE = 1000;
+
+export const utcDay = (d: Date) => d.toISOString().slice(0, 10);
+
+class ReadError extends Error {
+  constructor(
+    message: string,
+    readonly missing = false,
+  ) {
+    super(message);
+  }
+}
+
+export interface Reader {
+  /** Rows from a table (PostgREST query string after `table?`). */
+  rows<T>(table: string, query: string): Promise<T[]>;
+  /** Exact row count for a table and filter. */
+  count(table: string, filter?: string): Promise<number>;
+  /** Every sign-up time (from Supabase Auth's admin list), and whether the list was cut short. */
+  signupTimes(): Promise<{ times: string[]; truncated: boolean }>;
+}
+
+export function supabaseReader(url: string, secretKey: string, fetcher: typeof fetch = fetch): Reader {
+  const base = url.replace(/\/$/, '');
+  const headers = supabaseHeaders(secretKey);
+  const get = (path: string, init: RequestInit = {}) =>
+    fetcher(`${base}${path}`, { method: 'GET', ...init, headers: { ...headers, ...(init.headers as object) }, signal: AbortSignal.timeout(8_000) });
+
+  async function fail(res: Response, what: string): Promise<never> {
+    let code = '';
+    try {
+      code = ((await res.json()) as { code?: string }).code ?? '';
+    } catch {
+      // HEAD responses and errors without a body.
+    }
+    // PGRST205: table not in the schema cache; 42P01: relation does not exist.
+    const missing = res.status === 404 || code === 'PGRST205' || code === '42P01';
+    throw new ReadError(`${what} ${res.status}${code ? ` ${code}` : ''}`, missing);
+  }
+
+  return {
+    async rows<T>(table: string, query: string) {
+      const res = await get(`/rest/v1/${table}?${query}`);
+      if (!res.ok) await fail(res, table);
+      return (await res.json()) as T[];
+    },
+    async count(table, filter = '') {
+      const res = await get(`/rest/v1/${table}?select=*${filter ? `&${filter}` : ''}`, { method: 'HEAD', headers: { prefer: 'count=exact', range: '0-0' } });
+      if (!res.ok && res.status !== 206) await fail(res, table);
+      const total = Number(res.headers.get('content-range')?.split('/')[1]);
+      if (!Number.isFinite(total)) throw new ReadError(`${table}: no count in the answer`);
+      return total;
+    },
+    async signupTimes() {
+      const times: string[] = [];
+      for (let page = 1; page <= MAX_USER_PAGES; page++) {
+        const res = await get(`/auth/v1/admin/users?page=${page}&per_page=${USER_PAGE}`);
+        if (!res.ok) await fail(res, 'auth users');
+        const users = ((await res.json()) as { users?: { created_at?: string }[] }).users ?? [];
+        for (const u of users) if (u.created_at) times.push(u.created_at);
+        if (users.length < USER_PAGE) return { times, truncated: false };
+      }
+      return { times, truncated: true };
+    },
+  };
+}
+
+// ---------- Admin check ----------
+
+/** Is this account in app_admins? Any error means no (fail closed). */
+export async function isAdmin(reader: Reader, userId: string): Promise<boolean> {
+  if (!/^[0-9a-f-]{36}$/i.test(userId)) return false;
+  try {
+    const rows = await reader.rows<{ user_id: string }>('app_admins', `select=user_id&user_id=eq.${userId}&limit=1`);
+    return rows.some((r) => r.user_id === userId);
+  } catch (e) {
+    console.error('admin check failed', e);
+    return false;
+  }
+}
+
+// ---------- Working out the numbers ----------
+
+const noteFor = (e: unknown, table: string) =>
+  e instanceof ReadError && e.missing ? `${table} isn't there yet (run its migration).` : `Couldn't read ${table}.`;
+
+async function metric<T>(table: string, work: () => Promise<T>): Promise<Metric<T>> {
+  try {
+    return { value: await work() };
+  } catch (e) {
+    if (!(e instanceof ReadError && e.missing)) console.error(`admin stats: ${table}`, e);
+    return { value: null, note: noteFor(e, table) };
+  }
+}
+
+/** The last `days` UTC days, oldest first, ending today. */
+export function lastDays(now: Date, days = WINDOW_DAYS): string[] {
+  const today = Date.parse(utcDay(now));
+  return Array.from({ length: days }, (_, i) => utcDay(new Date(today - (days - 1 - i) * DAY_MS)));
+}
+
+interface UsageRow {
+  user_id: string;
+  day: string;
+  kind: string;
+  used: number;
+}
+
+/** Daily active people and AI requests from usage_daily rows. Days with no rows are 0. */
+export function dailyFromUsage(rows: UsageRow[], days: string[], perRequest = EST_AI_COST_PER_REQUEST_USD): DayStats[] {
+  const active = new Map<string, Set<string>>();
+  const ai = new Map<string, number>();
+  for (const r of rows) {
+    const day = String(r.day).slice(0, 10);
+    if ((r.used ?? 0) > 0) {
+      if (!active.has(day)) active.set(day, new Set());
+      active.get(day)!.add(r.user_id);
+    }
+    if (r.kind === 'ai') ai.set(day, (ai.get(day) ?? 0) + (r.used ?? 0));
+  }
+  return days.map((day) => {
+    const aiRequests = ai.get(day) ?? 0;
+    return { day, activeUsers: active.get(day)?.size ?? 0, aiRequests, estAiCostUsd: estimateAiCostUsd(aiRequests, perRequest) };
+  });
+}
+
+async function usageRows(reader: Reader, from: string): Promise<UsageRow[]> {
+  const all: UsageRow[] = [];
+  for (let page = 0; page < MAX_USAGE_PAGES; page++) {
+    const rows = await reader.rows<UsageRow>(
+      'usage_daily',
+      `select=user_id,day,kind,used&day=gte.${from}&order=day.asc,user_id.asc,kind.asc&limit=${USAGE_PAGE}&offset=${page * USAGE_PAGE}`,
+    );
+    all.push(...rows);
+    if (rows.length < USAGE_PAGE) break;
+  }
+  return all;
+}
+
+export async function computeStats(reader: Reader, now = new Date()): Promise<AdminStats> {
+  const days = lastDays(now);
+  const nowIso = now.toISOString();
+
+  const [signups, daily, paid, subscriptions, households, recipeBank] = await Promise.all([
+    metric('auth users', async () => {
+      const { times, truncated } = await reader.signupTimes();
+      const since = (d: number) => times.filter((t) => Date.parse(t) >= now.getTime() - d * DAY_MS).length;
+      if (truncated) console.warn('admin stats: sign-up list cut short');
+      return { total: times.length, last7: since(7), last30: since(30) };
+    }),
+    metric('usage_daily', async () => dailyFromUsage(await usageRows(reader, days[0]), days)),
+    metric('user_plans', () => reader.count('user_plans', `plan=eq.paid&or=(paid_until.is.null,paid_until.gt.${encodeURIComponent(nowIso)})`)),
+    metric('billing_customers', async () => {
+      const [customers, active] = await Promise.all([
+        reader.count('billing_customers'),
+        reader.count('billing_customers', 'subscription_status=in.(active,trialing,past_due)'),
+      ]);
+      return { customers, active };
+    }),
+    metric('households', async () => {
+      const [h, m] = await Promise.all([reader.count('households'), reader.count('household_members')]);
+      return { households: h, members: m };
+    }),
+    metric('recipe_bank', async () => {
+      const [total, published, draft] = await Promise.all([
+        reader.count('recipe_bank'),
+        reader.count('recipe_bank', 'status=eq.published'),
+        reader.count('recipe_bank', 'status=eq.draft'),
+      ]);
+      return { total, published, draft };
+    }),
+  ]);
+
+  const plans: Metric<{ paid: number; free: number }> =
+    paid.value === null
+      ? { value: null, note: paid.note }
+      : signups.value === null
+        ? { value: null, note: `Paid: ${paid.value}. Free needs the sign-up count, which couldn't be read.` }
+        : { value: { paid: paid.value, free: Math.max(0, signups.value.total - paid.value) } };
+
+  const ai30: Metric<{ requests: number; estCostUsd: number }> =
+    daily.value === null
+      ? { value: null, note: daily.note }
+      : (() => {
+          const requests = daily.value.reduce((n, d) => n + d.aiRequests, 0);
+          return { value: { requests, estCostUsd: estimateAiCostUsd(requests) } };
+        })();
+
+  return {
+    generatedAt: nowIso,
+    cacheSeconds: STATS_CACHE_MS / 1000,
+    windowDays: WINDOW_DAYS,
+    aiCost: { perRequestUsd: EST_AI_COST_PER_REQUEST_USD, pricePerMTokUsd: AI_PRICE_USD_PER_MTOK, tokensPerRequest: AI_TOKENS_PER_REQUEST_ESTIMATE },
+    signups,
+    daily,
+    ai30,
+    plans,
+    subscriptions,
+    households,
+    recipeBank,
+  };
+}
+
+// ---------- The request ----------
+
+export interface StatsDeps {
+  supabaseUrl?: string;
+  anonKey?: string;
+  secretKey?: string;
+  fetcher?: typeof fetch;
+  now?: () => Date;
+  /** Where the finished answer is kept for a few minutes (the same for every admin). */
+  cache?: CacheStore;
+}
+
+export interface StatsReply {
+  status: number;
+  body: AdminStats | { error: string };
+}
+
+/** Shared by every request this function instance serves. */
+export const statsCache = memoryCache(4);
+const CACHE_KEY = 'admin-stats-v1';
+
+export async function handleAdminStats(req: Request, deps: StatsDeps): Promise<StatsReply> {
+  const fetcher = deps.fetcher ?? fetch;
+  const user = await signedInUser(req, deps.supabaseUrl, deps.anonKey, fetcher);
+  if (!user) return { status: 401, body: { error: 'Sign in with your admin account first.' } };
+  if (!deps.supabaseUrl || !deps.secretKey) return { status: 503, body: { error: 'Stats need SUPABASE_SECRET_KEY on the server.' } };
+
+  const reader = supabaseReader(deps.supabaseUrl, deps.secretKey, fetcher);
+  // Checked on every request (never cached), so removing someone from app_admins takes effect at once.
+  if (!(await isAdmin(reader, user.id))) return { status: 403, body: { error: 'Only the app’s admin can see these numbers.' } };
+
+  const cache = deps.cache ?? statsCache;
+  const hit = (await cache.get(CACHE_KEY)) as AdminStats | undefined;
+  if (hit) return { status: 200, body: hit };
+  const stats = await computeStats(reader, deps.now?.() ?? new Date());
+  await cache.put(CACHE_KEY, stats, STATS_CACHE_MS);
+  return { status: 200, body: stats };
+}

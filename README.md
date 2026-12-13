@@ -66,6 +66,15 @@ and Claude for fresh recipe ideas.
   - It shows total servings, a cooking order (longest dish first), and a combined shopping
     list.
 - **AI ideas** take a Lighter/Classic/Hearty style too.
+- **Running low soon** (List tab): learns how often you buy each food ("milk about every 6
+  days") from this device's history and suggests it a day or two before you usually run out:
+  "Milk: you usually buy it every 6 days; last bought 5 days ago". The interval is the median
+  gap between purchases (at least 3 purchase days; unusually long or short gaps are ignored),
+  shown with a confidence level. One tap to **Add**, **Dismiss** (until you next buy it) or
+  **Never for this item**. Anything already on the list or in good supply in My Food is left
+  out. "Add these to the list automatically" is off by default. Fully offline: purchase days
+  are kept in a local-only table (`restock_purchases`), and nothing new is synced
+  (`src/domain/restock.ts`, `src/db/restock.ts`).
 
 ## Phase 3
 
@@ -119,6 +128,20 @@ and Claude for fresh recipe ideas.
   whole eggs, sensible grams); "to taste" and "a handful" stay as written.
 - Display only: stored recipes never change, and matching against My Food uses the
   original ingredients (`__tests__/units.test.ts` checks this).
+
+## First-run setup
+
+New users don't land in an empty app. On a fresh start, a four-step setup (about a minute)
+opens on top of Tonight: **staples** you always have, **allergies and dislikes** (plus people
+you cook for, from Household), **add food** (tap common foods, quick add, 🎤 voice, Import a
+list, or Photo of food — the only step that uses AI, one request, and only if you pick it),
+then **Done**, which lands on Tonight → "You can make". Every step can be skipped.
+
+- Saved in the usual profile and My Food; its own state is one `first_run` row in the
+  settings table (`src/db/firstRun.ts`).
+- It opens by itself only once, and only with no food ever added, no saved profile, no other
+  history, and not signed in (`src/domain/firstRun.ts`). Existing users never see it
+  automatically (`__tests__/firstRun.test.ts`). **Taste & settings → Run setup again** opens it.
 
 ## Shared household (new)
 
@@ -386,6 +409,19 @@ household's phones.
   grid beside a side column; My food shows Fridge, Freezer, and Pantry side by side; the
   week plan is a grid of days. Phones keep the mobile layout. The building blocks are in
   `src/components/layout.tsx` and `src/components/Sidebar.tsx`.
+- **Share a recipe** (↗ Share on any recipe page). A recipe bank dish shares a link to its
+  public page, `/r/<id>` (for example `/r/spaghetti-bolognese`): plain server-rendered HTML
+  with the title, time, servings, ingredients and steps, link previews (Open Graph / Twitter
+  tags), schema.org `Recipe` data for search results, and a "Get FridgeChef · Open this
+  recipe" button into the app. It loads without the app or its in-browser database.
+  `/sitemap.xml` lists every published recipe page and `/robots.txt` points to it. All three
+  come from `netlify/functions/share.mts` (logic and tests in `server/share.ts`), which reads
+  published `recipe_bank` rows with `SUPABASE_URL` and `SUPABASE_ANON_KEY`; pages are cached
+  for a day on Netlify's CDN and refreshed by each deploy. Your own recipes and AI ideas
+  only exist on your device, so they're shared as text (ingredients, steps, the original
+  link, and a link to FridgeChef), never uploaded. Phones open the share menu; the web uses
+  the browser's share menu or copies the link. Links shared from phones point to
+  `EXPO_PUBLIC_SITE_URL` (default `https://fridgechef-0791.netlify.app`).
 - Reminders don't pop up on the web yet. Tonight's "Use these up soon" card shows the same
   warnings when you open the app.
 
@@ -411,6 +447,7 @@ Environment variables**:
 | `INSTACART_API_KEY` | Instacart Developer Platform key (`keys.…`) | **Secret**, Functions scope only. Optional: Instacart list pages (see "Send the list to a delivery service") |
 | `INSTACART_API_URL` | `https://connect.dev.instacart.tools` | Only with a Development key; unset for production |
 | `EXPO_PUBLIC_WALMART_AFFILIATE_ID`, `…_AD_ID`, `…_CAMPAIGN_ID` | Impact publisher, ad and campaign ids | Optional, public. Walmart affiliate links |
+| `EXPO_PUBLIC_SITE_URL` | optional, e.g. `https://fridgechef-0791.netlify.app` | Public; where links shared from phones point. The web uses its own address |
 
 To test the production build locally: `npx expo export --platform web`, then serve `dist/`.
 
@@ -502,6 +539,34 @@ insert into public.app_admins (user_id)
 select id from auth.users where email = '<your email>'
 on conflict do nothing;
 ```
+
+### Owner dashboard (Admin → Stats)
+
+The Admin screen opens with Stats: sign-ups (total, last 7 and 30 days), people active
+today, AI requests per day for 30 days with an estimated cost, paid vs free accounts,
+households, and recipe bank size, plus a 30-day chart of daily active people and AI requests.
+
+- **Where the numbers come from:** `GET /api/admin/stats` (`netlify/functions/admin.mts`,
+  logic in `server/adminStats.ts`). Read-only queries with the server's secret key: Supabase
+  Auth's user list for sign-ups, `usage_daily` for activity and AI requests ("active" = at
+  least one AI request or video search that day), `user_plans`, `billing_customers`,
+  `households`/`household_members` and `recipe_bank` for the rest.
+- **Who can see them:** the server reads the caller's Supabase login token
+  (`server/auth.ts`), then checks that the account is in `app_admins`, the same list the
+  Admin screen uses. Not signed in → 401; signed in but not an admin → 403. If `app_admins`
+  can't be read, nobody is an admin. The admin check runs on every request.
+- **Env vars:** nothing new. It uses `SUPABASE_URL`, `SUPABASE_ANON_KEY` and
+  `SUPABASE_SECRET_KEY` (or the older `SUPABASE_SERVICE_ROLE_KEY`), which `/api` already
+  needs; they must be scoped to Functions, and the secret key must stay out of any
+  `EXPO_PUBLIC_` variable. Without the secret key the route answers 503.
+- **Estimated AI cost:** `EST_AI_COST_PER_REQUEST_USD` in `server/adminStats.ts` = $0.062,
+  from an assumed 3,000 input and 2,500 output tokens per request at Claude Opus 5.5 list
+  prices ($4 / $20 per million tokens). Change `AI_TOKENS_PER_REQUEST_ESTIMATE` or
+  `AI_PRICE_USD_PER_MTOK` if your usage differs; the Claude Console has the real spend.
+- **Caching:** the finished numbers are kept in the function's memory for 3 minutes, so
+  refreshing doesn't hit the database each time.
+- **Missing tables:** a metric whose table isn't there yet (for example `billing_customers`
+  before `0009_billing.sql`) comes back as `null` with a note, and the tile shows "—".
 - Load in batches of a few hundred rows per transaction.
 
 ## Checks

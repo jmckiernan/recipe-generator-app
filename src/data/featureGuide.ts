@@ -70,6 +70,25 @@ export const FEATURE_GUIDE: FeatureGroup[] = [
         ],
         needs: 'Migration 0005_app_settings.sql, and your account added to app_admins.',
       },
+      {
+        id: 'owner-stats',
+        name: 'Owner dashboard (Stats)',
+        where: 'Admin → Stats',
+        href: '/admin',
+        how: [
+          'Tiles for sign-ups (total, last 7 and 30 days), people active today, AI requests and their estimated cost over 30 days, paid vs free accounts, households, and the recipe bank size.',
+          'Two 30-day bar charts: daily active people and AI requests per day. "Active" means at least one AI request or video search that day (from usage_daily).',
+          'Estimated AI cost is $0.062 a request (EST_AI_COST_PER_REQUEST_USD in server/adminStats.ts: 3,000 tokens in and 2,500 out at the model\'s list price). It shows trends; the Claude Console has the real bill.',
+          'The numbers come from GET /api/admin/stats. The server works out who you are from your login token and checks app_admins itself, so non-admins get "Only the app\'s admin…" (403) even if they call it directly. It only reads, and keeps the answer for 3 minutes.',
+          'A number whose table isn\'t there yet (e.g. subscriptions before 0009_billing.sql) shows "—" with a note instead of breaking the page.',
+        ],
+        check: [
+          'Open Admin as an admin on the web app: the Stats tiles and both charts fill in.',
+          'Use AI once (e.g. Tonight → fresh ideas), wait 3 minutes, press Refresh: today\'s AI bar goes up.',
+          'Sign in as a non-admin and open /admin: "Not available", and no numbers are loaded.',
+        ],
+        needs: 'The hosted web app (Netlify) with SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SECRET_KEY set for Functions (already set for /api), migration 0005 and your account in app_admins. Daily numbers need 0004_usage_limits.sql.',
+      },
     ],
   },
   {
@@ -571,6 +590,24 @@ export const FEATURE_GUIDE: FeatureGroup[] = [
         needs: 'Migration 0007_recipe_bank.sql, and published recipes.',
       },
       {
+        id: 'share-recipe',
+        name: 'Share a recipe (public recipe pages)',
+        where: 'Any recipe → ↗ Share',
+        how: [
+          'Recipe bank dishes share a link to their public page, /r/<id>: title, time, servings, ingredients, steps, and a "Get FridgeChef · Open this recipe" button. It opens fast without loading the app, and search engines can read it (sitemap.xml lists every published recipe).',
+          'Phones open the share menu. On the web, the browser\'s share menu where there is one, otherwise the link is copied.',
+          'Your own recipes and AI ideas live only on this device, so they\'re shared as text (ingredients with amounts, steps, the original link) with a link to FridgeChef. Personal notes stay private. Nothing is uploaded.',
+          'Pages are made by netlify/functions/share.mts from published recipe_bank rows, read with the public anon key. Cached for a day by Netlify; a new deploy refreshes them.',
+        ],
+        check: [
+          'Open a bank recipe and tap ↗ Share. On a laptop browser the link is copied (or the share menu opens). Paste it in a new tab: the recipe page loads, and its button opens the recipe in the app.',
+          'Open /r/not-a-recipe: a "Recipe not found" page (404).',
+          'Open /sitemap.xml and /robots.txt.',
+          'Share one of your own recipes: the share menu (or clipboard) gets the recipe as text.',
+        ],
+        needs: 'Public pages need SUPABASE_URL and SUPABASE_ANON_KEY on Netlify (Functions scope), and published recipes. Phones link to EXPO_PUBLIC_SITE_URL (default https://fridgechef-0791.netlify.app).',
+      },
+      {
         id: 'copycats',
         name: 'Restaurant copycats',
         where: 'Taste & settings → Favorite restaurants',
@@ -635,6 +672,24 @@ export const FEATURE_GUIDE: FeatureGroup[] = [
         ],
         check: [
           'Add "eggs, limes", tick both, tap "Home from the store". They show in My Food.',
+        ],
+      },
+      {
+        id: 'restock',
+        name: 'Running low soon (restock predictions)',
+        where: 'List tab → Running low soon',
+        href: '/list',
+        how: [
+          'Learns how often you buy each food from the history on this device: the days things were added to My Food (kept locally even after they\'re removed), or, failing that, the days they were used up.',
+          'The interval is the median gap between purchases. It needs at least 3 different days; gaps far from the usual one (a trip away, stocking up) are ignored. Each suggestion shows high, medium or low confidence.',
+          '"Milk: you usually buy it every 6 days; last bought 5 days ago" shows a day or two before it\'s due. "+ Add" puts it on the list, "Dismiss" hides it until you next buy it, "Never for this item" hides it for good (undo under "Show never-suggest list").',
+          'Never suggests something already on the list, in good supply in My Food (anything but "a little" left), an allergen, or a leftover. Not bought for three of its intervals: treated as no longer bought.',
+          '"Add these to the list automatically" (off by default) adds each due food once per purchase cycle.',
+          'Works offline. With household sync on it uses the shared food history this device already has; nothing new is synced.',
+        ],
+        check: [
+          'Add "milk" in My Food three times with bought dates 6 days apart, the last 5 days ago, then use it up. The List tab shows "Running low soon: Milk".',
+          'Tap Dismiss: it goes away. Turn on "Add automatically": due foods appear on the list.',
         ],
       },
       {
@@ -911,6 +966,24 @@ export const FEATURE_GUIDE: FeatureGroup[] = [
     title: 'The app itself',
     blurb: 'Web, desktop, and staying up to date.',
     features: [
+      {
+        id: 'first-run',
+        name: 'First-run setup',
+        where: 'Opens by itself on a fresh start; Taste & settings → Run setup again',
+        href: '/setup',
+        how: [
+          'Four steps, about a minute: staples you always have, allergies and dislikes (plus people you cook for), add food, then done.',
+          'Add food reuses quick add, voice add (🎤), Import a list, and Photo of food. Photo of food is the only step that uses AI (1 AI request), and only when you choose it.',
+          'Every step can be skipped, and "Skip setup" leaves at any point. Done goes to Tonight, showing what you can make.',
+          'Choices are saved in your usual profile and My Food, the same as entering them on those screens.',
+          'It opens by itself only once, and only when there is no food (ever), no saved profile, no other history (ratings, cooked meals, shopping list, recipes, people, sync), and you are not signed in. Existing users never see it automatically.',
+        ],
+        check: [
+          'Open the site in a private window: the setup opens on top of Tonight.',
+          'Pick a few staples, an allergy, tap "+ eggs" and "+ bread", then "Show me what I can make": Tonight shows "You can make".',
+          'Reload: the setup doesn\'t come back. Taste & settings → Run setup again opens it.',
+        ],
+      },
       {
         id: 'web',
         name: 'Web app and desktop layout',
