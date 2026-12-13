@@ -8,7 +8,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData } from '../state';
 import { setBookmarked } from '../db/repo';
 import { cookLaterList, missingLabel, type CookLaterEntry } from '../domain/bookmarks';
-import { siteName } from '../domain/recipeImport';
+import { recipeSourceLabel } from '../domain/social';
 import type { Recipe } from '../domain/types';
 import { C, Card, H2, Muted, Row } from '../components/ui';
 import { ImportByLink, useRecipeImport } from '../components/ImportByLink';
@@ -23,7 +23,7 @@ function RecipeRow({ r, stars }: { r: Recipe; stars?: number }) {
             <Text style={{ fontSize: 16, color: C.text }}>{r.title}</Text>
             <Muted>
               {r.minutes} min
-              {r.sourceUrl ? ` · ${siteName(r.sourceUrl)}` : r.source === 'ai' ? ' · FridgeChef idea' : ''}
+              {recipeSourceLabel(r) ? ` · ${recipeSourceLabel(r)}` : r.source === 'ai' ? ' · FridgeChef idea' : ''}
             </Muted>
           </View>
           {stars ? <Text style={{ color: '#E0A100', fontSize: 15 }}>{'★'.repeat(stars)}</Text> : null}

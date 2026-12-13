@@ -82,3 +82,53 @@ export function nameForAmount(amount: string | undefined, name: string): string 
   if (/[^aeiou]y$/.test(name)) return `${name.slice(0, -1)}ies`;
   return `${name}s`;
 }
+
+// ---- Step text ----
+// Only quantities of food get multiplied: "whisk in 2 cups milk" → "6 cups milk", "6-8 whisked eggs" → "18-24 whisked eggs".
+// Times, temperatures, pan sizes and "cut into 4 pieces" stay as written.
+
+const ABBR = new Set(['tbsp', 'tsp', 'oz', 'lb', 'g', 'kg', 'ml', 'l', 'qt', 'pt', 'ounce', 'gram', 'liter', 'litre', 'quart', 'pint']);
+const TIME = new Set(['min', 'mins', 'minute', 'minutes', 's', 'sec', 'secs', 'second', 'seconds', 'hour', 'hours', 'hr', 'hrs', 'day', 'days', 'degree', 'degrees', 'week', 'weeks', 'time', 'times', 'more']);
+
+function singular(word: string): string {
+  const w = word.toLowerCase();
+  if (w.length < 4) return w.replace(/s$/, '');
+  if (/ies$/.test(w)) return w.slice(0, -3) + 'y';
+  if (/(oes|ches|shes|xes)$/.test(w)) return w.slice(0, -2);
+  if (/ves$/.test(w)) return w.slice(0, -3) + 'f';
+  return w.replace(/s$/, '');
+}
+
+function isUnit(word: string): boolean {
+  const s = singular(word);
+  return UNITS.has(s) || ES.has(s) || ABBR.has(word.toLowerCase()) || ABBR.has(s) || s === 'cup';
+}
+
+const Q = String.raw`(?:\d+\s+\d+\/\d+|\d+\/\d+|\d*[½⅓⅔¼¾⅛]|\d+(?:\.\d+)?)`;
+const STEP_QTY = new RegExp(String.raw`(^|[^\w°/.\-–])(${Q})(?:(\s*(?:-|–|to)\s*)(${Q}))?(\s+)([A-Za-z]+)(?=(?:\s+([A-Za-z]+))?)`, 'g');
+
+/** Scale the food amounts inside a recipe step. `foods` are the recipe's ingredient names. */
+export function scaleStepText(text: string, factor: number, foods: string[]): string {
+  if (factor === 1 || !text) return text;
+  const foodWords = new Set(foods.flatMap((f) => f.toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 2).map(singular)));
+  const isFood = (w?: string) => !!w && foodWords.has(singular(w));
+  const out = text.replace(STEP_QTY, (m, pre: string, a: string, dash: string | undefined, b: string | undefined, sp: string, w1: string, ...rest) => {
+    const offset = rest[rest.length - 2] as number;
+    const whole = rest[rest.length - 1] as string;
+    const w2 = rest[0] as string | undefined;
+    if (TIME.has(w1.toLowerCase())) return m;
+    if (!(isUnit(w1) || isFood(w1) || isUnit(w2 ?? '') || isFood(w2))) return m;
+    if (/\b(?:into|every|per)\s*$/i.test(whole.slice(0, offset + pre.length))) return m;
+    const before = parseNum(b ?? a);
+    const scaledA = formatQty(parseNum(a) * factor);
+    const scaled = b ? `${scaledA}${dash}${formatQty(parseNum(b) * factor)}` : scaledA;
+    let word = w1;
+    if (before <= 1 && parseNum(b ?? a) * factor > 1) {
+      const s = w1.toLowerCase();
+      if (UNITS.has(s) || ES.has(s)) word = plural(w1);
+      else if (isFood(w1) && singular(w1) === s && !isUnit(w2 ?? '') && !isFood(w2)) word = nameForAmount('2', w1);
+    }
+    return `${pre}${scaled}${sp}${word}`;
+  });
+  return out.replace(/\b(?:half a|a half) cup\b/gi, () => `${formatQty(0.5 * factor)} ${0.5 * factor > 1 ? 'cups' : 'cup'}`);
+}

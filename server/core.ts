@@ -7,6 +7,8 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { z } from 'zod';
+import { type ApiContext, QuotaError, quotaMessage } from './limits.js';
+import { instagramPost, readRecipeText, SocialError, youtubeChannels, youtubeSearch, youtubeVideo } from './social.js';
 
 let client: Anthropic | undefined;
 function anthropic(): Anthropic {
@@ -453,8 +455,29 @@ async function parseItems(r: z.infer<typeof ParseItemsRequestSchema>) {
 
 // ---------- One entry point for every route ----------
 
-export type Route = 'recipes' | 'receipt' | 'find-recipes' | 'fetch-recipe' | 'parse-items';
-export const ROUTES: Route[] = ['recipes', 'receipt', 'find-recipes', 'fetch-recipe', 'parse-items'];
+export type Route =
+  | 'recipes'
+  | 'receipt'
+  | 'find-recipes'
+  | 'fetch-recipe'
+  | 'parse-items'
+  | 'youtube-search'
+  | 'youtube-channels'
+  | 'youtube-video'
+  | 'instagram-post'
+  | 'read-recipe-text';
+export const ROUTES: Route[] = [
+  'recipes',
+  'receipt',
+  'find-recipes',
+  'fetch-recipe',
+  'parse-items',
+  'youtube-search',
+  'youtube-channels',
+  'youtube-video',
+  'instagram-post',
+  'read-recipe-text',
+];
 
 /** Largest request body each route accepts (receipt photos are big). */
 export const BODY_LIMIT: Record<Route, number> = {
@@ -463,11 +486,36 @@ export const BODY_LIMIT: Record<Route, number> = {
   'find-recipes': 50_000,
   'fetch-recipe': 10_000,
   'parse-items': 60_000,
+  'youtube-search': 5_000,
+  'youtube-channels': 2_000,
+  'youtube-video': 1_000,
+  'instagram-post': 1_000,
+  'read-recipe-text': 40_000,
 };
 
-export async function handleApi(route: Route, body: unknown): Promise<{ status: number; body: unknown }> {
+/** Routes that call Claude: each one counts against the person's daily AI requests. */
+const AI_ROUTES = new Set<Route>(['recipes', 'receipt', 'find-recipes', 'parse-items', 'read-recipe-text']);
+
+export async function handleApi(route: Route, body: unknown, ctx: ApiContext = {}): Promise<{ status: number; body: unknown }> {
+  // Take one AI request up front; give it back if the call fails.
+  const meter = AI_ROUTES.has(route) ? ctx.meter : undefined;
+  if (meter) {
+    const q = await meter.take('ai');
+    if (!q.allowed) return { status: 429, body: { error: quotaMessage(q), quota: q } };
+  }
+  const out = await dispatch(route, body, ctx);
+  if (meter && out.status >= 400) await meter.refund('ai');
+  return out;
+}
+
+async function dispatch(route: Route, body: unknown, ctx: ApiContext): Promise<{ status: number; body: unknown }> {
   try {
     if (route === 'fetch-recipe') return { status: 200, body: await fetchRecipePage(body) };
+    if (route === 'youtube-search') return { status: 200, body: await youtubeSearch(body, ctx) };
+    if (route === 'youtube-channels') return { status: 200, body: await youtubeChannels(body, ctx) };
+    if (route === 'youtube-video') return { status: 200, body: await youtubeVideo(body, ctx) };
+    if (route === 'instagram-post') return { status: 200, body: await instagramPost(body, ctx.fetch) };
+    if (route === 'read-recipe-text') return { status: 200, body: await readRecipeText(anthropic(), body) };
     if (route === 'receipt') {
       const p = ReceiptRequestSchema.safeParse(body);
       if (!p.success) return { status: 400, body: { error: p.error.message } };
@@ -487,7 +535,8 @@ export async function handleApi(route: Route, body: unknown): Promise<{ status: 
     if (!p.success) return { status: 400, body: { error: p.error.message } };
     return { status: 200, body: await generate(p.data) };
   } catch (err) {
-    if (err instanceof HttpError) return { status: err.status, body: { error: err.message } };
+    if (err instanceof QuotaError) return { status: 429, body: { error: err.message, quota: err.quota } };
+    if (err instanceof HttpError || err instanceof SocialError) return { status: err.status, body: { error: err.message } };
     if (err instanceof Anthropic.APIConnectionTimeoutError) {
       return { status: 504, body: { error: 'The AI took too long to answer. Try again, or ask for something simpler.' } };
     }
