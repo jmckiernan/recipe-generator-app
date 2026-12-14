@@ -262,8 +262,17 @@ It never adds an allergen or a dislike, and a swap never sends you shopping: if 
 original and not the swap, it's a tip instead. Sides and desserts get none, and the chip only
 shows when the version adds 8 g a serving or more.
 
-Saved in the profile on this device: no migration, no Supabase writes
-(`__tests__/highProtein.test.ts`, `__tests__/proteinServer.test.ts`).
+**A high-protein version written by the AI** (paid plan by default; see "Free and paid
+features" under Admin). On a main dish under the bar, "High-protein version with AI" asks
+Claude to rewrite the recipe to reach 30 g a serving (25 g at breakfast). It keeps the same
+dish, puts allergies first, avoids dislikes, and uses foods you have for any extras. The new
+recipe is saved to your recipes, bookmarked, and opens. Its note says which recipe it came
+from and what changed (`POST /api/high-protein`, `src/components/AiHighProtein.tsx`). On the
+free plan the button is a lock with "See plans", and the server refuses it either way.
+
+Protein first and the rule-based version are saved in the profile on this device: no
+migration, no Supabase writes (`__tests__/highProtein.test.ts`,
+`__tests__/proteinServer.test.ts`, `__tests__/paidFeatures.test.ts`).
 
 ## Shared household (new)
 
@@ -561,8 +570,8 @@ hosted app gives each signed-in person a daily allowance, reset at midnight UTC:
 - A **YouTube search** is one search of all of YouTube, or one per creator when searching
   "My creators". Creators' latest videos, a video's description, and pasted links aren't
   counted. Recipe videos shows "N of M YouTube searches left today".
-- An **AI request** is any call to Claude: recipe ideas, receipt reading, food photos, web recipe search,
-  typed or spoken items, and reading a recipe from a video description.
+- An **AI request** is any call to Claude: recipe ideas, AI high-protein versions, receipt reading,
+  food photos, web recipe search, typed or spoken items, and reading a recipe from a video description.
 - A failed call is given back.
 - YouTube answers are saved in Supabase and shared, so a search anyone already made today
   is free: searches and video details for 24 hours, channels for 7 days, latest uploads for
@@ -833,9 +842,43 @@ the front, at most every 6 hours, signed in or not (`src/sync/bank.ts`).
 ## Admin
 
 Settings for everyone who uses the app live in Supabase `app_settings`
-(`0005_app_settings.sql`). Right now there is one: how few good matches make Tonight offer
-AI ideas (default 3). Admins change it under Taste → Admin; phones pick changes up within
-about 30 minutes.
+(`0005_app_settings.sql`). Admins change them under Taste → Admin; phones pick changes up
+within about 30 minutes.
+
+- **Free and paid features**: which features need the paid plan (below).
+- **When to offer AI ideas**: how few good matches make Tonight offer AI ideas (default 3).
+
+### Free and paid features
+
+Each costly feature is Free or Paid. Until you save a choice, everything is free except the
+AI high-protein version.
+
+| Feature | What it covers |
+|---|---|
+| AI high-protein version | "High-protein version with AI" on a recipe |
+| AI recipe ideas | Tonight's AI ideas and "Ask for something specific", Cook with these |
+| AI-written recipes | Add a recipe → "Write the full recipe with AI", and the same on an idea |
+| Receipt scanning | Scan a receipt |
+| Food photos | A photo of your fridge or shelf |
+| AI item reader | Import a list → "Let AI try" on lines it couldn't read |
+| Recipe site search | Import → "Find on your sites" |
+| Recipes from videos | The AI reading a recipe out of a video's caption or transcript |
+| YouTube search | Searching YouTube in the app (your creators' latest videos stay free) |
+
+- **On the free plan, a paid feature** shows a lock with "See plans" in the app, and the
+  server answers "This is part of the paid plan" (HTTP 402) without using an AI request.
+  Your plan lists the paid-only features under "Go paid".
+- **Who counts as paid**: the paid plan, a Stripe free trial, and a free week from an invite,
+  the same as the daily limits.
+- **Changes take effect** on the server within a minute and in the app within about 30
+  minutes. Until a phone catches up, the server's message explains the refusal.
+- It needs what the daily limits need (`0004`, and `SUPABASE_SECRET_KEY` on Netlify). The
+  choice is stored as the `paid_features` row of `app_settings`. No new migration is needed:
+  the first save adds the row. If the server can't read it, it uses the defaults; if it can't
+  read someone's plan, it lets the request through, like the limits. The local server has no
+  plans, so nothing is paid there.
+- The feature list is in `src/domain/features.ts` and `server/features.ts` (a test keeps the
+  two the same).
 
 Only accounts in `app_admins` see the Admin screen, and the database refuses changes from
 anyone else. To make yourself an admin, run this once in the SQL Editor with the email you

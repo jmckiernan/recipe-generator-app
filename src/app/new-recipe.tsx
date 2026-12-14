@@ -9,6 +9,8 @@ import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData } from '../state';
 import { aiConfigured, recipeFromIdea } from '../ai/client';
+import { PaidLock } from '../components/PaidLock';
+import { useFeatureLocked } from '../sync/usePlan';
 import { buildUserRecipe, draftFrom, EMPTY_DRAFT, parseUserIngredients, type RecipeDraft } from '../domain/userRecipe';
 import type { Recipe } from '../domain/types';
 import * as repo from '../db/repo';
@@ -91,8 +93,9 @@ function RecipeForm({ editing, autoFill }: { editing?: Recipe; autoFill: boolean
 
   // "Write the full recipe" on an idea opens this page and starts the AI.
   const autoFilled = useRef(false);
+  const writeLocked = useFeatureLocked('ai_recipe');
   useEffect(() => {
-    if (autoFill && editing && !autoFilled.current && aiConfigured()) {
+    if (autoFill && editing && !autoFilled.current && aiConfigured() && !writeLocked) {
       autoFilled.current = true;
       writeWithAi();
     }
@@ -169,7 +172,9 @@ function RecipeForm({ editing, autoFill }: { editing?: Recipe; autoFill: boolean
         <Card>
           <H2>{t('library.newRecipe.aiTitle')}</H2>
           <Muted>{t('library.newRecipe.aiBody')}</Muted>
-          {busy ? (
+          {writeLocked ? (
+            <PaidLock feature="ai_recipe" />
+          ) : busy ? (
             <Row>
               <ActivityIndicator color={C.primary} />
               <Muted>{t('library.newRecipe.writing')}</Muted>

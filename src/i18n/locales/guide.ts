@@ -88,6 +88,20 @@ export const en = {
       },
       needs: 'Migration 0005_app_settings.sql, and an admin account.',
     },
+    'paid-features': {
+      name: 'Free and paid features',
+      where: 'Admin → Free and paid features',
+      how: {
+        h1: 'Each costly feature is Free or Paid: AI high-protein versions, AI recipe ideas, AI-written recipes, receipt scanning, food photos, the AI item reader, recipe site search, recipes from videos, and YouTube search. Until you save, only the AI high-protein version is paid.',
+        h2: 'On the free plan, a paid feature shows a lock with "See plans", and the server answers "This is part of the paid plan" without using an AI request. The paid plan, a free trial and a free week from an invite count as paid.',
+        h3: 'Saved in Supabase (app_settings, paid_features). The server reads it within a minute; phones within about 30 minutes. Your plan lists the paid-only features under "Go paid".',
+      },
+      check: {
+        c1: 'Make Receipt scanning paid and save. Signed in on the free plan, Scan a receipt shows the lock (or, before the phone catches up, the server\'s message).',
+        c2: 'Make it free again and save.',
+      },
+      needs: '{signIn} Migrations 0004_usage_limits.sql and 0005_app_settings.sql, SUPABASE_SECRET_KEY in Netlify, and an admin account (see the README, "Free and paid features").',
+    },
     'who-is-admin': {
       name: 'Who sees the Admin screen',
       where: 'Taste & settings → Admin (only shown to admins)',
@@ -528,6 +542,21 @@ export const en = {
         c2: 'Tap Light: back to the light look. Tap System, then switch your phone or computer to dark mode: the app follows.',
         c3: 'With Dark picked, reload the web page: it opens dark, with no white flash.',
       },
+    },
+    'high-protein': {
+      name: 'High protein',
+      where: 'Taste & settings → Protein first  ·  a recipe\'s versions',
+      how: {
+        h1: 'High protein means 30 g or more a serving (25 g at breakfast), from the recipe\'s own nutrition or else the estimate from its ingredient amounts.',
+        h2: 'Protein first (off by default) puts high-protein dishes first on Tonight, the week plan and meal prep, without hiding anything, and recipes open on their high-protein version.',
+        h3: 'The "High protein · 38 g" chip under a recipe\'s versions is a rule-based version, free: more of the dish\'s own protein, protein swaps and add-ins, never an allergen or a dislike.',
+        h4: '"High-protein version with AI" (paid plan by default) has Claude rewrite a main dish under the bar to reach it, saves the new recipe to your recipes, bookmarked, and opens it.',
+      },
+      check: {
+        c1: 'Turn on Protein first. Tonight shows "38 g protein" on cards and puts high-protein dishes first.',
+        c2: 'Open a pasta or rice dish under 30 g. With the paid plan, tap "High-protein version with AI": a new recipe opens with about 30 g or more a serving and a note on what changed. On the free plan the button is a lock.',
+      },
+      needs: '{ai}',
     },
     'ingredient-swaps': {
       name: 'Ingredient swaps',
@@ -1125,6 +1154,20 @@ export const es: typeof en = {
       },
       needs: 'La migración 0005_app_settings.sql y una cuenta de administrador.',
     },
+    'paid-features': {
+      name: 'Funciones gratis y de pago',
+      where: 'Admin → Free and paid features',
+      how: {
+        h1: 'Cada función costosa es gratis o de pago: versiones altas en proteína con IA, ideas de recetas con IA, recetas escritas con IA, escaneo de tickets, fotos de comida, el lector de artículos con IA, la búsqueda en sitios de recetas, recetas de videos y la búsqueda en YouTube. Hasta que guardes, solo la versión alta en proteína con IA es de pago.',
+        h2: 'En el plan gratis, una función de pago muestra un candado con "Ver planes", y el servidor responde "Esto es parte del plan de pago" sin usar una solicitud de IA. El plan de pago, una prueba gratis y una semana gratis por invitación cuentan como de pago.',
+        h3: 'Se guarda en Supabase (app_settings, paid_features). El servidor lo lee en menos de un minuto; los teléfonos, en unos 30 minutos. Tu plan muestra las funciones solo de pago en "Pásate al plan de pago".',
+      },
+      check: {
+        c1: 'Pon Receipt scanning como Paid y guarda. Con sesión iniciada en el plan gratis, Escanear un ticket muestra el candado (o, antes de que el teléfono se actualice, el mensaje del servidor).',
+        c2: 'Vuelve a ponerla gratis y guarda.',
+      },
+      needs: '{signIn} Las migraciones 0004_usage_limits.sql y 0005_app_settings.sql, SUPABASE_SECRET_KEY en Netlify y una cuenta de administración (ver el README, "Free and paid features").',
+    },
     'who-is-admin': {
       name: 'Quién ve la pantalla Admin',
       where: 'Gustos y ajustes → Admin (solo la ven los administradores)',
@@ -1565,6 +1608,21 @@ export const es: typeof en = {
         c2: 'Toca Claro: vuelve el aspecto claro. Toca Sistema y cambia tu teléfono o computadora a modo oscuro: la app lo sigue.',
         c3: 'Con Oscuro elegido, recarga la página web: abre en oscuro, sin destello blanco.',
       },
+    },
+    'high-protein': {
+      name: 'Alta en proteína',
+      where: 'Gustos y ajustes → Primero la proteína  ·  las versiones de una receta',
+      how: {
+        h1: 'Alta en proteína significa 30 g o más por porción (25 g en el desayuno), según la nutrición de la propia receta o, si no, la estimación por las cantidades de sus ingredientes.',
+        h2: 'Primero la proteína (apagada al inicio) pone primero los platos altos en proteína en Esta noche, el plan semanal y la preparación de comidas, sin ocultar nada, y las recetas se abren en su versión alta en proteína.',
+        h3: 'El chip "Alta en proteína · 38 g" bajo las versiones de una receta es una versión con reglas, gratis: más de la proteína del plato, cambios e ingredientes con proteína, nunca un alérgeno ni algo que no te gusta.',
+        h4: '"Versión alta en proteína con IA" (del plan de pago al inicio) le pide a Claude reescribir un plato principal que no llega para que llegue, guarda la receta nueva en tus recetas, marcada, y la abre.',
+      },
+      check: {
+        c1: 'Activa Primero la proteína. Esta noche muestra "38 g de proteína" en las tarjetas y pone primero los platos altos en proteína.',
+        c2: 'Abre un plato de pasta o arroz con menos de 30 g. Con el plan de pago, toca "Versión alta en proteína con IA": se abre una receta nueva con unos 30 g o más por porción y una nota con los cambios. En el plan gratis, el botón es un candado.',
+      },
+      needs: '{ai}',
     },
     'ingredient-swaps': {
       name: 'Cambios de ingredientes',

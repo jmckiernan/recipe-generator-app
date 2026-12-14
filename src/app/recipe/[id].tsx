@@ -19,6 +19,7 @@ import { defaultStyle } from '../../domain/nutrition';
 import { siteName } from '../../domain/recipeImport';
 import { versionLinks } from '../../domain/bankVersions';
 import { worthHighProtein } from '../../domain/proteinVersion';
+import { offerAiHighProtein } from '../../domain/proteinRewrite';
 import { recipeMatchesTypes } from '../../domain/recipeFacts';
 import { shoppingFor } from '../../domain/storeMeals';
 import { storeName, storeProducts } from '../../data/storeMeals';
@@ -42,6 +43,9 @@ import { takeMade } from '../../lib/cookSession';
 import { shareRecipe } from '../../lib/shareRecipe';
 import { RecipeNotFound } from '../../components/RecipeNotFound';
 import { GearLinks } from '../../components/GearLinks';
+import { AiHighProtein } from '../../components/AiHighProtein';
+import { PaidLock } from '../../components/PaidLock';
+import { useFeatureLocked } from '../../sync/usePlan';
 import { useT } from '../../i18n/LanguageProvider';
 import type { TKey } from '../../i18n';
 
@@ -105,6 +109,9 @@ export default function RecipeScreen() {
   const usual = (): Style =>
     data.profile.proteinFirst && offerHp && base && !recipeMatchesTypes(base, ['high-protein']) ? 'high-protein' : defaultStyle(data.profile.goal);
   const style: Style = picked && (picked !== 'high-protein' || offerHp) ? picked : usual();
+  // The AI's own high-protein rewrite (paid by default): for dishes under the protein bar.
+  const offerAiHp = !!base && aiConfigured() && offerAiHighProtein(base, curatedHp);
+  const writeLocked = useFeatureLocked('ai_recipe');
 
   const shown = variants?.[style];
   const recipe = shown?.recipe;
@@ -343,6 +350,7 @@ export default function RecipeScreen() {
                     • {c}
                   </Text>
                 ))}
+                {offerAiHp && <AiHighProtein recipe={base} />}
               </Card>
             )}
 
@@ -449,9 +457,10 @@ export default function RecipeScreen() {
                       ? t('plan.recipe.noStepsMine')
                       : t('plan.recipe.noSteps')}
                   </Muted>
+                  {mine && aiConfigured() && writeLocked && <PaidLock feature="ai_recipe" />}
                   {mine && (
                     <Row>
-                      {aiConfigured() && (
+                      {aiConfigured() && !writeLocked && (
                         <Button
                           label={t('plan.recipe.writeWithAi')}
                           onPress={() => router.push({ pathname: '/new-recipe', params: { id: base.id, fill: '1' } })}

@@ -477,6 +477,23 @@ export const en = {
     light: 'Light',
     dark: 'Dark',
   },
+  features: {
+    names: {
+      ai_high_protein: 'AI high-protein version',
+      ai_ideas: 'AI recipe ideas',
+      ai_recipe: 'AI-written recipes',
+      receipt_scan: 'Receipt scanning',
+      food_photo: 'Food photos',
+      item_reader: 'AI item reader',
+      site_search: 'Recipe site search',
+      video_recipe: 'Recipes from videos',
+      youtube_search: 'YouTube search',
+    },
+    paidOnly: '{feature}: paid plan only.',
+    paidOnlyAny: 'This is part of the paid plan. See Taste & settings → Your plan.',
+    seePlans: 'See plans',
+    perkOnly: '{feature} (paid plan only)',
+  },
 };
 
 export const es: typeof en = {
@@ -953,5 +970,22 @@ export const es: typeof en = {
     system: 'Sistema',
     light: 'Claro',
     dark: 'Oscuro',
+  },
+  features: {
+    names: {
+      ai_high_protein: 'Versión alta en proteína con IA',
+      ai_ideas: 'Ideas de recetas con IA',
+      ai_recipe: 'Recetas escritas con IA',
+      receipt_scan: 'Escaneo de tickets',
+      food_photo: 'Fotos de comida',
+      item_reader: 'Lector de artículos con IA',
+      site_search: 'Búsqueda en sitios de recetas',
+      video_recipe: 'Recetas de videos',
+      youtube_search: 'Búsqueda en YouTube',
+    },
+    paidOnly: '{feature}: solo en el plan de pago.',
+    paidOnlyAny: 'Esto es parte del plan de pago. Mira Gustos y ajustes → Tu plan.',
+    seePlans: 'Ver planes',
+    perkOnly: '{feature} (solo en el plan de pago)',
   },
 };
