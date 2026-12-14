@@ -3,6 +3,7 @@
 
 import type { Profile, Rating, Recipe, RecipeMark } from './types';
 import { coreName, ingredientMatches } from './normalize';
+import { memoString } from './memo';
 import type { TablePrefs } from './household';
 import { joinList, t as tr, type TKey } from '../i18n';
 
@@ -211,16 +212,34 @@ export function isAllergen(ingredient: string, allergies: string[]): boolean {
 /** Hard allergy check. Never treat allergies as a preference. */
 export function violatesAllergies(recipe: Recipe, allergies: string[]): boolean {
   if (allergies.length === 0) return false;
-  const terms = allergies.map((a) => a.toLowerCase().trim()).filter(Boolean);
-  // Spanish group names ("lácteos", "mariscos", "nueces") expand like the English ones.
-  const expand = (a: string): string[] => ALLERGEN_GROUPS[a] ?? ALLERGEN_GROUPS[SPANISH_ALLERGEN_GROUPS[fold(a)] ?? ''] ?? [a];
-  const all = terms.flatMap(expand);
-  return recipe.ingredients.some((ing) => {
-    // Packaged products also list what they contain ("pesto" → pine nut, parmesan).
-    const names = [ing.name, ...(ing.contains ?? [])].map((x) => x.toLowerCase());
-    return names.some((n) => terms.includes(n) || all.some((a) => n.includes(a) || ingredientMatches(n, a)));
-  });
+  const hasAllergen = allergenCheck(allergies);
+  // Packaged products also list what they contain ("pesto" → pine nut, parmesan).
+  return recipe.ingredients.some((ing) => hasAllergen(ing.name) || (ing.contains ?? []).some(hasAllergen));
 }
+
+/**
+ * "Does this food name conflict with these allergies?", remembered per set of allergies
+ * and per name: every screen checks every recipe in the bank, and recipes share ingredients.
+ */
+function allergenCheck(allergies: string[]): (name: string) => boolean {
+  const key = JSON.stringify(allergies);
+  let check = allergenChecks.get(key);
+  if (!check) {
+    const terms = allergies.map((a) => a.toLowerCase().trim()).filter(Boolean);
+    // Spanish group names ("lácteos", "mariscos", "nueces") expand like the English ones.
+    const expand = (a: string): string[] => ALLERGEN_GROUPS[a] ?? ALLERGEN_GROUPS[SPANISH_ALLERGEN_GROUPS[fold(a)] ?? ''] ?? [a];
+    const all = terms.flatMap(expand);
+    check = memoString((name: string) => {
+      const n = name.toLowerCase();
+      return terms.includes(n) || all.some((a) => n.includes(a) || ingredientMatches(n, a));
+    });
+    if (allergenChecks.size >= 50) allergenChecks.clear();
+    allergenChecks.set(key, check);
+  }
+  return check;
+}
+
+const allergenChecks = new Map<string, (name: string) => boolean>();
 
 const GLUTEN = ['bread', 'pasta', 'flour', 'tortilla', 'bun', 'bagel', 'pita', 'naan', 'noodle', 'couscous', 'soy sauce', 'gnocchi', 'english muffin', 'crouton', 'wheat', 'pizza dough', 'penne', 'spaghetti'];
 

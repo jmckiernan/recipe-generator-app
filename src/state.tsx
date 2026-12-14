@@ -2,8 +2,14 @@
 // keeps the nightly nudges in sync with the inventory, and (when signed in to a
 // household) syncs shared food, list, and recipes with the other members.
 // Also keeps the phone's copy of the shared recipe bank up to date.
+//
+// Speed: nearly every screen reads this, and the busy ones work out suggestions from
+// it, so each value keeps its identity until its data really changes. After a bookmark,
+// refresh() re-reads the bookmarks but hands screens the same food, recipes and profile,
+// so nothing is worked out again. The recipe bank (thousands of recipes, megabytes) is
+// read at start and again only after a download brings new recipes.
 
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import { useSQLiteContext, type SQLiteDatabase } from 'expo-sqlite';
 import type { InventoryItem, Profile, Rating, Recipe, RecipeMark, ShoppingItem } from './domain/types';
@@ -15,9 +21,9 @@ import { makeVariant, parseVariantId } from './domain/variants';
 import { versionsByMain, type BankVersions } from './domain/bankVersions';
 import type { Macros } from './domain/nutrition';
 import { useHouseholdSync, type HouseholdSync } from './sync/useHouseholdSync';
-import { planTable, type Person } from './domain/household';
+import { planTable, type Member, type Person } from './domain/household';
 import { listPeople } from './db/people';
-import { bankCheckDue, combineRecipes, listBankRecipes, pullBank, supabaseBankRemote } from './sync/bank';
+import { bankCheckDue, combineRecipes, listBankRecipes, pullBank, supabaseBankRemote, type BankRecipes } from './sync/bank';
 import {
   appSettingsCheckDue,
   DEFAULT_APP_SETTINGS,
@@ -28,6 +34,9 @@ import {
 } from './sync/appSettings';
 import { getSupabase } from './sync/supabase';
 import { withLikes } from './domain/taste';
+import { keepUnchanged } from './lib/keepUnchanged';
+import { resolveLanguage, setLanguage } from './i18n';
+import { useT } from './i18n/LanguageProvider';
 
 interface AppData {
   ready: boolean;
@@ -76,15 +85,13 @@ export const pendingRecipes = {
   get: (id: string) => pending.get(id),
 };
 
+/** What's read from the database, apart from the recipe bank. */
 interface Loaded {
   items: InventoryItem[];
   profile: Profile;
   ratings: Rating[];
   marks: RecipeMark[];
   savedRecipes: Recipe[];
-  bankRecipes: Recipe[];
-  /** Ready-made quick / high-protein versions of bank recipes, by id. */
-  bankVariants: Map<string, Recipe>;
   recentCooks: string[];
   stats: { used: number; tossed: number };
   shopping: ShoppingItem[];
@@ -96,13 +103,12 @@ interface Loaded {
 }
 
 async function loadAll(db: SQLiteDatabase): Promise<Loaded> {
-  const [items, profile, ratings, marks, savedRecipes, bank, recentCooks, stats, shopping, usedCounts, today, appSettings, people] = await Promise.all([
+  const [items, profile, ratings, marks, savedRecipes, recentCooks, stats, shopping, usedCounts, today, appSettings, people] = await Promise.all([
     repo.listItems(db),
     repo.getProfile(db),
     repo.listRatings(db),
     repo.listMarks(db),
     repo.listSavedRecipes(db),
-    listBankRecipes(db),
     repo.recentCooks(db),
     repo.wasteStats(db),
     repo.listShopping(db),
@@ -111,34 +117,51 @@ async function loadAll(db: SQLiteDatabase): Promise<Loaded> {
     loadAppSettings(db),
     listPeople(db),
   ]);
-  return {
-    items,
-    profile,
-    ratings,
-    marks,
-    savedRecipes,
-    bankRecipes: bank.recipes,
-    bankVariants: bank.variants,
-    recentCooks,
-    stats,
-    shopping,
-    usedCounts,
-    today,
-    appSettings,
-    people,
-  };
+  return { items, profile, ratings, marks, savedRecipes, recentCooks, stats, shopping, usedCounts, today, appSettings, people };
 }
+
+const NOTHING_LOADED: Loaded = {
+  items: [],
+  profile: repo.DEFAULT_PROFILE,
+  ratings: [],
+  marks: [],
+  savedRecipes: [],
+  appSettings: DEFAULT_APP_SETTINGS,
+  recentCooks: [],
+  stats: { used: 0, tossed: 0 },
+  shopping: [],
+  usedCounts: new Map<string, number>(),
+  today: { kcal: 0, protein: 0, carbs: 0, fat: 0, meals: 0 },
+  people: [],
+};
+const NO_BANK: BankRecipes = { recipes: [], variants: new Map<string, Recipe>() };
+const NO_MEMBERS: Member[] = [];
 
 export function AppDataProvider({ children }: { children: React.ReactNode }) {
   const db = useSQLiteContext();
   const [loaded, setLoaded] = useState<Loaded | null>(null);
+  const [bank, setBank] = useState<BankRecipes | null>(null);
+  // Reads can finish out of order; show only the newest of each kind.
+  const reads = useRef({ started: 0, shown: 0, bankStarted: 0, bankShown: 0 });
 
-  const apply = useCallback((d: Loaded) => {
-    setLoaded(d);
+  // Re-read everything but the bank: local changes never touch it.
+  const reload = useCallback(async () => {
+    const n = ++reads.current.started;
+    const d = await loadAll(db);
+    if (n < reads.current.shown) return;
+    reads.current.shown = n;
+    setLoaded((prev) => keepUnchanged(prev, d));
     rescheduleNudges(d.items, d.profile).catch(() => {});
-  }, []);
+  }, [db]);
 
-  const reload = useCallback(async () => apply(await loadAll(db)), [db, apply]);
+  const reloadBank = useCallback(async () => {
+    const n = ++reads.current.bankStarted;
+    const b = await listBankRecipes(db);
+    if (n < reads.current.bankShown) return;
+    reads.current.bankShown = n;
+    setBank(b);
+  }, [db]);
+
   const household = useHouseholdSync(db, loaded?.profile ?? null, reload);
   const { scheduleSync } = household;
   // After any local change: re-read, then upload to the household shortly after.
@@ -148,14 +171,9 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
   }, [reload, scheduleSync]);
 
   useEffect(() => {
-    let cancelled = false;
-    loadAll(db).then((d) => {
-      if (!cancelled) apply(d);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [db, apply]);
+    reload();
+    reloadBank();
+  }, [reload, reloadBank]);
 
   // Recipe bank: download new and changed recipes at start and when the app comes
   // back to the front, at most every few hours. Offline or not set up: try next time.
@@ -167,11 +185,11 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
       if (running) return;
       running = true;
       try {
-        let changed = false;
         // App settings first: tiny, and checked more often than the bank.
-        if (await appSettingsCheckDue(db)) changed = (await pullAppSettings(db, supabaseSettingsRemote(sb))) || changed;
-        if (await bankCheckDue(db)) changed = (await pullBank(db, supabaseBankRemote(sb))) > 0 || changed;
-        if (changed) await reload();
+        const settingsChanged = (await appSettingsCheckDue(db)) && (await pullAppSettings(db, supabaseSettingsRemote(sb)));
+        const bankChanged = (await bankCheckDue(db)) && (await pullBank(db, supabaseBankRemote(sb))) > 0;
+        if (bankChanged) await reloadBank();
+        if (settingsChanged) await reload();
       } catch {
         // Network trouble; the next check retries.
       } finally {
@@ -183,63 +201,77 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
       if (s === 'active') check();
     });
     return () => sub.remove();
-  }, [db, reload]);
+  }, [db, reload, reloadBank]);
 
-  const value = useMemo<AppData>(() => {
-    const d = loaded ?? {
-      items: [],
-      profile: repo.DEFAULT_PROFILE,
-      ratings: [],
-      marks: [],
-      savedRecipes: [],
-      bankRecipes: [],
-      bankVariants: new Map<string, Recipe>(),
-      appSettings: DEFAULT_APP_SETTINGS,
-      recentCooks: [],
-      stats: { used: 0, tossed: 0 },
-      shopping: [],
-      usedCounts: new Map<string, number>(),
-      today: { kcal: 0, protein: 0, carbs: 0, fat: 0, meals: 0 },
-      people: [],
+  // Each value below is worked out again only when what it's made from changes.
+  const d = loaded ?? NOTHING_LOADED;
+  const b = bank ?? NO_BANK;
+  const { profile, people, ratings, marks, savedRecipes } = d;
+
+  // The app language: your setting, else the device's (from the LanguageProvider above).
+  // Some values below hold text (a household member without a name is "Someone"), so
+  // they're built in this language and built again when it changes. ProfileLanguage
+  // (app/_layout.tsx) sets the same language for the screens, but renders after this.
+  const { deviceLang } = useT();
+  const lang = resolveLanguage(profile.language, [deviceLang]);
+  setLanguage(lang);
+
+  // Store meals from the stores you shop at; other profile changes keep the same list.
+  const storesKey = JSON.stringify(profile.myStores);
+  const storeMeals = useMemo(() => storeMealsFor(JSON.parse(storesKey)), [storesKey]);
+  const allRecipes = useMemo(
+    () => combineRecipes(savedRecipes, b.recipes, BUILTIN_RECIPES, storeMeals),
+    [savedRecipes, b.recipes, storeMeals],
+  );
+  const bankVersions = useMemo(() => versionsByMain(b.variants.values()), [b.variants]);
+
+  // Who you're cooking for: household members (if in one) and people without an account.
+  // Their allergies are absolute; their dislikes and spice preference only rank recipes lower.
+  const members = household.household ? household.members : NO_MEMBERS;
+  const { myUserId } = household;
+  const planningProfile = useMemo<Profile>(() => {
+    const table = planTable(profile, members, people, profile.cookingFor, myUserId);
+    return { ...profile, allergies: table.allergies, cookingForPrefs: table.prefs, cookingForServings: table.servings };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- lang: the names of people without one are text
+  }, [profile, members, people, myUserId, lang]);
+
+  const tasteRatings = useMemo(() => withLikes(ratings, marks), [ratings, marks]);
+  const markOf = useMemo(() => {
+    const marksById = new Map(marks.map((m) => [m.recipeId, m]));
+    return (id: string) => marksById.get(id);
+  }, [marks]);
+
+  const allergies = planningProfile.allergies;
+  const dislikes = planningProfile.dislikes;
+  const findRecipe = useMemo(() => {
+    const byId = new Map(allRecipes.map((r) => [r.id, r]));
+    // Store meals open from the Store meals page even for stores you haven't picked.
+    const lookup = (id: string) => byId.get(id) ?? b.variants.get(id) ?? pending.get(id) ?? STORE_MEALS.find((r) => r.id === id);
+    return (id: string): Recipe | undefined => {
+      const direct = lookup(id);
+      if (direct) return direct;
+      const { baseId, style } = parseVariantId(id);
+      const base = lookup(baseId);
+      return base ? makeVariant(base, style, allergies, undefined, dislikes).recipe : undefined;
     };
-    const allRecipes = combineRecipes(d.savedRecipes, d.bankRecipes, BUILTIN_RECIPES, storeMealsFor(d.profile.myStores));
-    const bankVersions = versionsByMain(d.bankVariants.values());
-    // Who you're cooking for: household members (if in one) and people without an account.
-    // Their allergies are absolute; their dislikes and spice preference only rank recipes lower.
-    const members = household.household ? household.members : [];
-    const table = planTable(d.profile, members, d.people, d.profile.cookingFor, household.myUserId);
-    const planningProfile: Profile = {
-      ...d.profile,
-      allergies: table.allergies,
-      cookingForPrefs: table.prefs,
-      cookingForServings: table.servings,
-    };
-    const marksById = new Map(d.marks.map((m) => [m.recipeId, m]));
-    return {
+  }, [allRecipes, b.variants, allergies, dislikes]);
+
+  const ready = loaded !== null && bank !== null;
+  const value = useMemo<AppData>(
+    () => ({
       ...d,
-      tasteRatings: withLikes(d.ratings, d.marks),
-      markOf: (id) => marksById.get(id),
+      tasteRatings,
+      markOf,
       planningProfile,
       household,
-      ready: loaded !== null,
+      ready,
       allRecipes,
       bankVersions,
       refresh,
-      findRecipe: (id) => {
-        // Store meals open from the Store meals page even for stores you haven't picked.
-        const direct =
-          allRecipes.find((r) => r.id === id) ?? d.bankVariants.get(id) ?? pending.get(id) ?? STORE_MEALS.find((r) => r.id === id);
-        if (direct) return direct;
-        const { baseId, style } = parseVariantId(id);
-        const base =
-          allRecipes.find((r) => r.id === baseId) ??
-          d.bankVariants.get(baseId) ??
-          pending.get(baseId) ??
-          STORE_MEALS.find((r) => r.id === baseId);
-        return base ? makeVariant(base, style, planningProfile.allergies, undefined, planningProfile.dislikes).recipe : undefined;
-      },
-    };
-  }, [loaded, refresh, household]);
+      findRecipe,
+    }),
+    [d, tasteRatings, markOf, planningProfile, household, ready, allRecipes, bankVersions, refresh, findRecipe],
+  );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
