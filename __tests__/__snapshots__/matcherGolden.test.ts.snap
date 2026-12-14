@@ -99,13 +99,11 @@ exports[`golden ranking (en) planWeek: 30-minute high protein 1`] = `
     {
       "date": "2026-12-11",
       "minutes": 25,
-      "missing": [
-        "tortilla",
-      ],
+      "missing": [],
       "offType": false,
       "reasons": [
         "Uses up ground beef before it expires",
-        "Just grab tortilla",
+        "You have everything",
         "Matches what you like",
       ],
       "recipeId": "copycat-crunchwrap",
@@ -131,22 +129,42 @@ exports[`golden ranking (en) planWeek: 30-minute high protein 1`] = `
     },
     {
       "date": "2026-12-13",
+      "minutes": 20,
+      "missing": [
+        "ground beef",
+      ],
+      "offType": false,
+      "reasons": [
+        "Just grab ground beef",
+        "Matches what you like",
+        "Sam doesn't like onion",
+      ],
+      "recipeId": "beef-tacos",
+      "title": "Weeknight beef tacos",
+      "usesExpiring": [],
+    },
+    {
+      "date": "2026-12-14",
       "minutes": 15,
       "missing": [
         "cooked steak",
       ],
       "offType": false,
       "reasons": [
+        "Uses up bell pepper before it expires",
+        "Finishes your leftover red onion",
         "Just grab cooked steak",
         "Ready in 15 min",
         "Sam doesn't like onion",
       ],
       "recipeId": "remix-steak-fajita-bowls",
       "title": "Steak fajita bowls",
-      "usesExpiring": [],
+      "usesExpiring": [
+        "bell pepper",
+      ],
     },
     {
-      "date": "2026-12-14",
+      "date": "2026-12-15",
       "minutes": 25,
       "missing": [
         "chicken",
@@ -154,7 +172,6 @@ exports[`golden ranking (en) planWeek: 30-minute high protein 1`] = `
       "offType": false,
       "reasons": [
         "Uses up bell pepper before it expires",
-        "Finishes your leftover red onion",
         "Just grab chicken",
         "Sam doesn't like onion",
       ],
@@ -165,49 +182,28 @@ exports[`golden ranking (en) planWeek: 30-minute high protein 1`] = `
       ],
     },
     {
-      "date": "2026-12-15",
-      "minutes": 20,
-      "missing": [
-        "garlic",
-      ],
-      "offType": true,
-      "reasons": [
-        "Uses up tomatoes before it expires",
-        "Finishes your leftover tomatoes",
-        "Just grab garlic",
-        "Matches what you like",
-      ],
-      "recipeId": "pasta-pomodoro",
-      "title": "Pasta pomodoro",
-      "usesExpiring": [
-        "tomatoes",
-      ],
-    },
-    {
       "date": "2026-12-16",
-      "minutes": 15,
+      "minutes": 12,
       "missing": [
-        "roasted vegetable",
+        "cooked chicken",
       ],
-      "offType": true,
+      "offType": false,
       "reasons": [
-        "Finishes your leftover penne pasta",
-        "Just grab roasted vegetable",
+        "Just grab cooked chicken",
         "Matches what you like",
-        "Ready in 15 min",
+        "Ready in 12 min",
       ],
-      "recipeId": "remix-roasted-veg-pasta",
-      "title": "Roasted vegetable pasta",
+      "recipeId": "remix-chicken-quesadillas",
+      "title": "Leftover chicken quesadillas",
       "usesExpiring": [],
     },
   ],
   "shopping": [
     "lime",
-    "tortilla",
+    "ground beef",
     "cooked steak",
     "chicken",
-    "garlic",
-    "roasted vegetable",
+    "cooked chicken",
   ],
   "stillWasted": [
     {
@@ -311,36 +307,37 @@ exports[`golden ranking (en) planWeek: air fryer 1`] = `
     },
     {
       "date": "2026-12-12",
-      "minutes": 20,
-      "missing": [
-        "garlic",
-      ],
-      "offType": true,
-      "reasons": [
-        "Finishes your leftover penne pasta",
-        "Just grab garlic",
-        "Matches what you like",
-      ],
-      "recipeId": "pasta-pomodoro",
-      "title": "Pasta pomodoro",
-      "usesExpiring": [],
-    },
-    {
-      "date": "2026-12-13",
       "minutes": 25,
-      "missing": [
-        "tortilla",
-      ],
+      "missing": [],
       "offType": true,
       "reasons": [
         "Uses up ground beef before it expires",
-        "Just grab tortilla",
+        "You have everything",
         "Matches what you like",
       ],
       "recipeId": "copycat-crunchwrap",
       "title": "Crunchwrap (Taco Bell-style)",
       "usesExpiring": [
         "ground beef",
+      ],
+    },
+    {
+      "date": "2026-12-13",
+      "minutes": 20,
+      "missing": [
+        "garlic",
+      ],
+      "offType": true,
+      "reasons": [
+        "Uses up tomatoes before it expires",
+        "Finishes your leftover penne pasta",
+        "Just grab garlic",
+        "Matches what you like",
+      ],
+      "recipeId": "pasta-pomodoro",
+      "title": "Pasta pomodoro",
+      "usesExpiring": [
+        "tomatoes",
       ],
     },
     {
@@ -405,7 +402,6 @@ exports[`golden ranking (en) planWeek: air fryer 1`] = `
     "lime",
     "roasted vegetable",
     "garlic",
-    "tortilla",
     "mozzarella",
     "cooked steak",
   ],
@@ -494,20 +490,19 @@ exports[`golden ranking (en) planWeek: budget, two weeks 1`] = `
     },
     {
       "date": "2026-12-11",
-      "minutes": 15,
-      "missing": [
-        "roasted vegetable",
-      ],
+      "minutes": 25,
+      "missing": [],
       "offType": false,
       "reasons": [
-        "Finishes your leftover parmesan",
-        "Just grab roasted vegetable",
+        "Uses up ground beef before it expires",
+        "You have everything",
         "Matches what you like",
-        "Ready in 15 min",
       ],
-      "recipeId": "remix-roasted-veg-pasta",
-      "title": "Roasted vegetable pasta",
-      "usesExpiring": [],
+      "recipeId": "copycat-crunchwrap",
+      "title": "Crunchwrap (Taco Bell-style)",
+      "usesExpiring": [
+        "ground beef",
+      ],
     },
     {
       "date": "2026-12-12",
@@ -517,7 +512,7 @@ exports[`golden ranking (en) planWeek: budget, two weeks 1`] = `
       ],
       "offType": false,
       "reasons": [
-        "Finishes your leftover penne pasta",
+        "Finishes your leftover tomatoes",
         "Just grab garlic",
         "Matches what you like",
       ],
@@ -527,21 +522,20 @@ exports[`golden ranking (en) planWeek: budget, two weeks 1`] = `
     },
     {
       "date": "2026-12-13",
-      "minutes": 25,
+      "minutes": 15,
       "missing": [
-        "tortilla",
+        "roasted vegetable",
       ],
       "offType": false,
       "reasons": [
-        "Uses up ground beef before it expires",
-        "Just grab tortilla",
+        "Finishes your leftover penne pasta",
+        "Just grab roasted vegetable",
         "Matches what you like",
+        "Ready in 15 min",
       ],
-      "recipeId": "copycat-crunchwrap",
-      "title": "Crunchwrap (Taco Bell-style)",
-      "usesExpiring": [
-        "ground beef",
-      ],
+      "recipeId": "remix-roasted-veg-pasta",
+      "title": "Roasted vegetable pasta",
+      "usesExpiring": [],
     },
     {
       "date": "2026-12-14",
@@ -614,6 +608,45 @@ exports[`golden ranking (en) planWeek: budget, two weeks 1`] = `
     },
     {
       "date": "2026-12-18",
+      "minutes": 15,
+      "missing": [
+        "chicken",
+        "lettuce",
+      ],
+      "offType": false,
+      "reasons": [
+        "Uses up flour tortillas before it expires",
+        "Just grab chicken and lettuce",
+        "Matches what you like",
+        "Ready in 15 min",
+      ],
+      "recipeId": "chicken-caesar-wrap",
+      "title": "Chicken Caesar wrap",
+      "usesExpiring": [
+        "flour tortillas",
+      ],
+    },
+    {
+      "date": "2026-12-19",
+      "minutes": 20,
+      "missing": [
+        "ground beef",
+      ],
+      "offType": false,
+      "reasons": [
+        "Uses up flour tortillas before it expires",
+        "Just grab ground beef",
+        "Matches what you like",
+        "Sam doesn't like onion",
+      ],
+      "recipeId": "beef-tacos",
+      "title": "Weeknight beef tacos",
+      "usesExpiring": [
+        "flour tortillas",
+      ],
+    },
+    {
+      "date": "2026-12-20",
       "minutes": 10,
       "missing": [
         "arugula",
@@ -634,13 +667,14 @@ exports[`golden ranking (en) planWeek: budget, two weeks 1`] = `
       ],
     },
     {
-      "date": "2026-12-19",
+      "date": "2026-12-21",
       "minutes": 35,
       "missing": [
         "pasta",
       ],
       "offType": false,
       "reasons": [
+        "Finishes your leftover red onion",
         "Just grab pasta",
         "Sam doesn't like onion",
       ],
@@ -649,7 +683,7 @@ exports[`golden ranking (en) planWeek: budget, two weeks 1`] = `
       "usesExpiring": [],
     },
     {
-      "date": "2026-12-20",
+      "date": "2026-12-22",
       "minutes": 20,
       "missing": [
         "parmesan",
@@ -665,13 +699,14 @@ exports[`golden ranking (en) planWeek: budget, two weeks 1`] = `
       "usesExpiring": [],
     },
     {
-      "date": "2026-12-21",
+      "date": "2026-12-23",
       "minutes": 25,
       "missing": [
         "tomato",
       ],
       "offType": false,
       "reasons": [
+        "Finishes your leftover red onion",
         "Just grab tomato",
         "Sam doesn't like onion",
       ],
@@ -679,57 +714,20 @@ exports[`golden ranking (en) planWeek: budget, two weeks 1`] = `
       "title": "Quick tomato soup",
       "usesExpiring": [],
     },
-    {
-      "date": "2026-12-22",
-      "minutes": 40,
-      "missing": [
-        "sausage",
-      ],
-      "offType": false,
-      "reasons": [
-        "Finishes your leftover red onion",
-        "Just grab sausage",
-        "Sam doesn't like onion",
-      ],
-      "recipeId": "sheet-pan-sausage",
-      "title": "Sheet-pan sausage & potatoes",
-      "usesExpiring": [],
-    },
-    {
-      "date": "2026-12-23",
-      "minutes": 15,
-      "missing": [
-        "cooked pork",
-        "bbq sauce",
-      ],
-      "offType": false,
-      "reasons": [
-        "Uses up sweet potato before it expires",
-        "Just grab cooked pork and bbq sauce",
-        "Ready in 15 min",
-      ],
-      "recipeId": "remix-bbq-pork-sweet-potatoes",
-      "title": "BBQ pork stuffed sweet potatoes",
-      "usesExpiring": [
-        "sweet potato",
-      ],
-    },
   ],
   "shopping": [
     "lime",
-    "roasted vegetable",
     "garlic",
-    "tortilla",
+    "roasted vegetable",
     "mozzarella",
     "chicken",
+    "lettuce",
+    "ground beef",
     "arugula",
     "shallot",
     "pasta",
     "parmesan",
     "tomato",
-    "sausage",
-    "cooked pork",
-    "bbq sauce",
   ],
   "stillWasted": [
     {
@@ -829,13 +827,11 @@ exports[`golden ranking (en) planWeek: nights off, fixed and avoided 1`] = `
     {
       "date": "2026-12-12",
       "minutes": 20,
-      "missing": [
-        "tortilla",
-      ],
+      "missing": [],
       "offType": false,
       "reasons": [
         "Uses up ground beef before it expires",
-        "Just grab tortilla",
+        "You have everything",
         "Matches what you like",
         "Sam doesn't like onion",
       ],
@@ -885,7 +881,6 @@ exports[`golden ranking (en) planWeek: nights off, fixed and avoided 1`] = `
   ],
   "shopping": [
     "lime",
-    "tortilla",
     "cod fillet",
     "panko breadcrumb",
     "paprika",
@@ -1169,36 +1164,37 @@ exports[`golden ranking (en) planWeek: week 1`] = `
     },
     {
       "date": "2026-12-12",
-      "minutes": 20,
-      "missing": [
-        "garlic",
-      ],
-      "offType": false,
-      "reasons": [
-        "Finishes your leftover penne pasta",
-        "Just grab garlic",
-        "Matches what you like",
-      ],
-      "recipeId": "pasta-pomodoro",
-      "title": "Pasta pomodoro",
-      "usesExpiring": [],
-    },
-    {
-      "date": "2026-12-13",
       "minutes": 25,
-      "missing": [
-        "tortilla",
-      ],
+      "missing": [],
       "offType": false,
       "reasons": [
         "Uses up ground beef before it expires",
-        "Just grab tortilla",
+        "You have everything",
         "Matches what you like",
       ],
       "recipeId": "copycat-crunchwrap",
       "title": "Crunchwrap (Taco Bell-style)",
       "usesExpiring": [
         "ground beef",
+      ],
+    },
+    {
+      "date": "2026-12-13",
+      "minutes": 20,
+      "missing": [
+        "garlic",
+      ],
+      "offType": false,
+      "reasons": [
+        "Uses up tomatoes before it expires",
+        "Finishes your leftover penne pasta",
+        "Just grab garlic",
+        "Matches what you like",
+      ],
+      "recipeId": "pasta-pomodoro",
+      "title": "Pasta pomodoro",
+      "usesExpiring": [
+        "tomatoes",
       ],
     },
     {
@@ -1263,7 +1259,6 @@ exports[`golden ranking (en) planWeek: week 1`] = `
     "lime",
     "roasted vegetable",
     "garlic",
-    "tortilla",
     "mozzarella",
     "cooked steak",
   ],
@@ -1337,6 +1332,19 @@ exports[`golden ranking (en) planWeek: week, buy nothing 1`] = `
       "missing": [],
       "offType": false,
       "reasons": [
+        "You have everything",
+        "Matches what you like",
+      ],
+      "recipeId": "copycat-crunchwrap",
+      "title": "Crunchwrap (Taco Bell-style)",
+      "usesExpiring": [],
+    },
+    {
+      "date": "2026-12-11",
+      "minutes": 25,
+      "missing": [],
+      "offType": false,
+      "reasons": [
         "Uses up chicken breast before it expires",
         "You have everything",
         "Sam doesn't like onion",
@@ -1348,7 +1356,7 @@ exports[`golden ranking (en) planWeek: week, buy nothing 1`] = `
       ],
     },
     {
-      "date": "2026-12-11",
+      "date": "2026-12-12",
       "minutes": 20,
       "missing": [],
       "offType": false,
@@ -1360,21 +1368,6 @@ exports[`golden ranking (en) planWeek: week, buy nothing 1`] = `
       "title": "Salmon rice bowl",
       "usesExpiring": [
         "salmon",
-      ],
-    },
-    {
-      "date": "2026-12-12",
-      "minutes": 45,
-      "missing": [],
-      "offType": false,
-      "reasons": [
-        "Uses up ground beef before it expires",
-        "You have everything",
-      ],
-      "recipeId": "stuffed-peppers-light",
-      "title": "Stuffed peppers",
-      "usesExpiring": [
-        "ground beef",
       ],
     },
     {
@@ -1397,16 +1390,20 @@ exports[`golden ranking (en) planWeek: week, buy nothing 1`] = `
     },
     {
       "date": "2026-12-14",
-      "minutes": 35,
+      "minutes": 25,
       "missing": [],
       "offType": false,
       "reasons": [
+        "Uses up tomatoes before it expires",
+        "Finishes your leftover tomatoes",
         "You have everything",
         "Sam doesn't like onion",
       ],
-      "recipeId": "caramelized-onion-pasta",
-      "title": "Caramelized onion pasta",
-      "usesExpiring": [],
+      "recipeId": "tomato-soup",
+      "title": "Quick tomato soup",
+      "usesExpiring": [
+        "tomatoes",
+      ],
     },
     {
       "date": "2026-12-15",
@@ -1415,6 +1412,7 @@ exports[`golden ranking (en) planWeek: week, buy nothing 1`] = `
       "offType": false,
       "reasons": [
         "Uses up sausage before it expires",
+        "Finishes your leftover red onion",
         "You have everything",
         "Sam doesn't like onion",
       ],
@@ -1426,15 +1424,15 @@ exports[`golden ranking (en) planWeek: week, buy nothing 1`] = `
     },
     {
       "date": "2026-12-16",
-      "minutes": 15,
+      "minutes": 35,
       "missing": [],
       "offType": false,
       "reasons": [
         "You have everything",
-        "Ready in 15 min",
+        "Sam doesn't like onion",
       ],
-      "recipeId": "fried-rice",
-      "title": "Leftover fried rice",
+      "recipeId": "caramelized-onion-pasta",
+      "title": "Caramelized onion pasta",
       "usesExpiring": [],
     },
   ],
@@ -1443,6 +1441,10 @@ exports[`golden ranking (en) planWeek: week, buy nothing 1`] = `
     {
       "expiresAt": "2026-12-11",
       "name": "chicken breast",
+    },
+    {
+      "expiresAt": "2026-12-11",
+      "name": "avocado",
     },
     {
       "expiresAt": "2026-12-12",
@@ -1484,12 +1486,31 @@ exports[`golden ranking (en) planWeek: week, buy nothing 1`] = `
       "expiresAt": "2026-12-16",
       "name": "greek yogurt",
     },
+    {
+      "expiresAt": "2026-12-16",
+      "name": "bell pepper",
+    },
   ],
 }
 `;
 
 exports[`golden ranking (en) suggest: 3 ingredients 1`] = `
 [
+  {
+    "have": [
+      "tortilla",
+      "cheese",
+    ],
+    "id": "quesadilla",
+    "missing": [],
+    "reasons": [
+      "You have everything",
+      "Matches what you like",
+      "Ready in 10 min",
+    ],
+    "score": 37.333333333333336,
+    "usesExpiring": [],
+  },
   {
     "have": [
       "pasta",
@@ -1510,6 +1531,21 @@ exports[`golden ranking (en) suggest: 3 ingredients 1`] = `
   },
   {
     "have": [
+      "tortilla",
+      "ground beef",
+      "cheese",
+    ],
+    "id": "copycat-crunchwrap",
+    "missing": [],
+    "reasons": [
+      "You have everything",
+      "Matches what you like",
+    ],
+    "score": 32.833333333333336,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "pasta",
       "tomato",
     ],
@@ -1526,19 +1562,23 @@ exports[`golden ranking (en) suggest: 3 ingredients 1`] = `
   },
   {
     "have": [
-      "cheese",
-    ],
-    "id": "quesadilla",
-    "missing": [
+      "chicken",
       "tortilla",
     ],
-    "reasons": [
-      "Just grab tortilla",
-      "Matches what you like",
-      "Ready in 10 min",
+    "id": "chicken-caesar-wrap",
+    "missing": [
+      "lettuce",
     ],
-    "score": 29.833333333333332,
-    "usesExpiring": [],
+    "reasons": [
+      "Uses up chicken breast before it expires",
+      "Just grab lettuce",
+      "Matches what you like",
+      "Ready in 15 min",
+    ],
+    "score": 31,
+    "usesExpiring": [
+      "chicken breast",
+    ],
   },
   {
     "have": [
@@ -1569,6 +1609,22 @@ exports[`golden ranking (en) suggest: 3 ingredients 1`] = `
       "You have everything",
     ],
     "score": 27.333333333333332,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "ground beef",
+      "tortilla",
+      "onion",
+    ],
+    "id": "beef-tacos",
+    "missing": [],
+    "reasons": [
+      "You have everything",
+      "Matches what you like",
+      "Sam doesn't like onion",
+    ],
+    "score": 27.166666666666668,
     "usesExpiring": [],
   },
   {
@@ -1609,18 +1665,19 @@ exports[`golden ranking (en) suggest: 3 ingredients 1`] = `
   },
   {
     "have": [
-      "ground beef",
+      "tortilla",
       "cheese",
     ],
-    "id": "copycat-crunchwrap",
+    "id": "remix-chicken-quesadillas",
     "missing": [
-      "tortilla",
+      "cooked chicken",
     ],
     "reasons": [
-      "Just grab tortilla",
+      "Just grab cooked chicken",
       "Matches what you like",
+      "Ready in 12 min",
     ],
-    "score": 25.333333333333332,
+    "score": 25.2,
     "usesExpiring": [],
   },
   {
@@ -1680,23 +1737,6 @@ exports[`golden ranking (en) suggest: 3 ingredients 1`] = `
       "Ready in 15 min",
     ],
     "score": 22,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "ground beef",
-      "onion",
-    ],
-    "id": "beef-tacos",
-    "missing": [
-      "tortilla",
-    ],
-    "reasons": [
-      "Just grab tortilla",
-      "Matches what you like",
-      "Sam doesn't like onion",
-    ],
-    "score": 19.666666666666668,
     "usesExpiring": [],
   },
   {
@@ -1985,6 +2025,21 @@ exports[`golden ranking (en) suggest: 30 minutes, buy 2 1`] = `
   },
   {
     "have": [
+      "tortilla",
+      "cheese",
+    ],
+    "id": "quesadilla",
+    "missing": [],
+    "reasons": [
+      "You have everything",
+      "Matches what you like",
+      "Ready in 10 min",
+    ],
+    "score": 37.333333333333336,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "pasta",
       "parmesan",
     ],
@@ -1999,6 +2054,21 @@ exports[`golden ranking (en) suggest: 30 minutes, buy 2 1`] = `
       "Ready in 15 min",
     ],
     "score": 36,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "tortilla",
+      "ground beef",
+      "cheese",
+    ],
+    "id": "copycat-crunchwrap",
+    "missing": [],
+    "reasons": [
+      "You have everything",
+      "Matches what you like",
+    ],
+    "score": 32.833333333333336,
     "usesExpiring": [],
   },
   {
@@ -2019,19 +2089,23 @@ exports[`golden ranking (en) suggest: 30 minutes, buy 2 1`] = `
   },
   {
     "have": [
-      "cheese",
-    ],
-    "id": "quesadilla",
-    "missing": [
+      "chicken",
       "tortilla",
     ],
-    "reasons": [
-      "Just grab tortilla",
-      "Matches what you like",
-      "Ready in 10 min",
+    "id": "chicken-caesar-wrap",
+    "missing": [
+      "lettuce",
     ],
-    "score": 29.833333333333332,
-    "usesExpiring": [],
+    "reasons": [
+      "Uses up chicken breast before it expires",
+      "Just grab lettuce",
+      "Matches what you like",
+      "Ready in 15 min",
+    ],
+    "score": 31,
+    "usesExpiring": [
+      "chicken breast",
+    ],
   },
   {
     "have": [
@@ -2081,6 +2155,22 @@ exports[`golden ranking (en) suggest: 30 minutes, buy 2 1`] = `
       "You have everything",
     ],
     "score": 27.333333333333332,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "ground beef",
+      "tortilla",
+      "onion",
+    ],
+    "id": "beef-tacos",
+    "missing": [],
+    "reasons": [
+      "You have everything",
+      "Matches what you like",
+      "Sam doesn't like onion",
+    ],
+    "score": 27.166666666666668,
     "usesExpiring": [],
   },
   {
@@ -2155,18 +2245,19 @@ exports[`golden ranking (en) suggest: 30 minutes, buy 2 1`] = `
   },
   {
     "have": [
-      "ground beef",
+      "tortilla",
       "cheese",
     ],
-    "id": "copycat-crunchwrap",
+    "id": "remix-chicken-quesadillas",
     "missing": [
-      "tortilla",
+      "cooked chicken",
     ],
     "reasons": [
-      "Just grab tortilla",
+      "Just grab cooked chicken",
       "Matches what you like",
+      "Ready in 12 min",
     ],
-    "score": 25.333333333333332,
+    "score": 25.2,
     "usesExpiring": [],
   },
   {
@@ -2188,26 +2279,6 @@ exports[`golden ranking (en) suggest: 30 minutes, buy 2 1`] = `
   },
   {
     "have": [
-      "chicken",
-    ],
-    "id": "chicken-caesar-wrap",
-    "missing": [
-      "tortilla",
-      "lettuce",
-    ],
-    "reasons": [
-      "Uses up chicken breast before it expires",
-      "Just grab tortilla and lettuce",
-      "Matches what you like",
-      "Ready in 15 min",
-    ],
-    "score": 23.5,
-    "usesExpiring": [
-      "chicken breast",
-    ],
-  },
-  {
-    "have": [
       "rice",
       "egg",
     ],
@@ -2218,23 +2289,6 @@ exports[`golden ranking (en) suggest: 30 minutes, buy 2 1`] = `
       "Ready in 15 min",
     ],
     "score": 22,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "ground beef",
-      "onion",
-    ],
-    "id": "beef-tacos",
-    "missing": [
-      "tortilla",
-    ],
-    "reasons": [
-      "Just grab tortilla",
-      "Matches what you like",
-      "Sam doesn't like onion",
-    ],
-    "score": 19.666666666666668,
     "usesExpiring": [],
   },
   {
@@ -2270,23 +2324,6 @@ exports[`golden ranking (en) suggest: 30 minutes, buy 2 1`] = `
       "Ready in 5 min",
     ],
     "score": 19.166666666666668,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "cheese",
-    ],
-    "id": "remix-chicken-quesadillas",
-    "missing": [
-      "cooked chicken",
-      "tortilla",
-    ],
-    "reasons": [
-      "Just grab cooked chicken and tortilla",
-      "Matches what you like",
-      "Ready in 12 min",
-    ],
-    "score": 17.7,
     "usesExpiring": [],
   },
   {
@@ -2782,6 +2819,21 @@ exports[`golden ranking (en) suggest: budget mode 1`] = `
   },
   {
     "have": [
+      "tortilla",
+      "cheese",
+    ],
+    "id": "quesadilla",
+    "missing": [],
+    "reasons": [
+      "You have everything",
+      "Matches what you like",
+      "Ready in 10 min",
+    ],
+    "score": 37.333333333333336,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "pasta",
       "parmesan",
     ],
@@ -2796,6 +2848,21 @@ exports[`golden ranking (en) suggest: budget mode 1`] = `
       "Ready in 15 min",
     ],
     "score": 33,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "tortilla",
+      "ground beef",
+      "cheese",
+    ],
+    "id": "copycat-crunchwrap",
+    "missing": [],
+    "reasons": [
+      "You have everything",
+      "Matches what you like",
+    ],
+    "score": 32.833333333333336,
     "usesExpiring": [],
   },
   {
@@ -2816,19 +2883,23 @@ exports[`golden ranking (en) suggest: budget mode 1`] = `
   },
   {
     "have": [
-      "cheese",
-    ],
-    "id": "quesadilla",
-    "missing": [
+      "chicken",
       "tortilla",
     ],
-    "reasons": [
-      "Just grab tortilla",
-      "Matches what you like",
-      "Ready in 10 min",
+    "id": "chicken-caesar-wrap",
+    "missing": [
+      "lettuce",
     ],
-    "score": 28.933333333333334,
-    "usesExpiring": [],
+    "reasons": [
+      "Uses up chicken breast before it expires",
+      "Just grab lettuce",
+      "Matches what you like",
+      "Ready in 15 min",
+    ],
+    "score": 29.6875,
+    "usesExpiring": [
+      "chicken breast",
+    ],
   },
   {
     "have": [
@@ -2878,6 +2949,22 @@ exports[`golden ranking (en) suggest: budget mode 1`] = `
       "You have everything",
     ],
     "score": 27.333333333333332,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "ground beef",
+      "tortilla",
+      "onion",
+    ],
+    "id": "beef-tacos",
+    "missing": [],
+    "reasons": [
+      "You have everything",
+      "Matches what you like",
+      "Sam doesn't like onion",
+    ],
+    "score": 27.166666666666668,
     "usesExpiring": [],
   },
   {
@@ -2952,22 +3039,6 @@ exports[`golden ranking (en) suggest: budget mode 1`] = `
   },
   {
     "have": [
-      "ground beef",
-      "cheese",
-    ],
-    "id": "copycat-crunchwrap",
-    "missing": [
-      "tortilla",
-    ],
-    "reasons": [
-      "Just grab tortilla",
-      "Matches what you like",
-    ],
-    "score": 24.433333333333334,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "whole chicken",
       "lemon",
       "yellow onion",
@@ -3035,6 +3106,23 @@ exports[`golden ranking (en) suggest: budget mode 1`] = `
   },
   {
     "have": [
+      "tortilla",
+      "cheese",
+    ],
+    "id": "remix-chicken-quesadillas",
+    "missing": [
+      "cooked chicken",
+    ],
+    "reasons": [
+      "Just grab cooked chicken",
+      "Matches what you like",
+      "Ready in 12 min",
+    ],
+    "score": 22.05,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "rice",
       "egg",
     ],
@@ -3046,26 +3134,6 @@ exports[`golden ranking (en) suggest: budget mode 1`] = `
     ],
     "score": 22,
     "usesExpiring": [],
-  },
-  {
-    "have": [
-      "chicken",
-    ],
-    "id": "chicken-caesar-wrap",
-    "missing": [
-      "tortilla",
-      "lettuce",
-    ],
-    "reasons": [
-      "Uses up chicken breast before it expires",
-      "Just grab tortilla and lettuce",
-      "Matches what you like",
-      "Ready in 15 min",
-    ],
-    "score": 21.2875,
-    "usesExpiring": [
-      "chicken breast",
-    ],
   },
   {
     "have": [
@@ -3085,23 +3153,6 @@ exports[`golden ranking (en) suggest: budget mode 1`] = `
     "usesExpiring": [
       "chicken breast",
     ],
-  },
-  {
-    "have": [
-      "ground beef",
-      "onion",
-    ],
-    "id": "beef-tacos",
-    "missing": [
-      "tortilla",
-    ],
-    "reasons": [
-      "Just grab tortilla",
-      "Matches what you like",
-      "Sam doesn't like onion",
-    ],
-    "score": 16.96666666666667,
-    "usesExpiring": [],
   },
   {
     "have": [
@@ -3245,23 +3296,6 @@ exports[`golden ranking (en) suggest: budget mode 1`] = `
       "Sam doesn't like onion",
     ],
     "score": 13.833333333333334,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "cheese",
-    ],
-    "id": "remix-chicken-quesadillas",
-    "missing": [
-      "cooked chicken",
-      "tortilla",
-    ],
-    "reasons": [
-      "Just grab cooked chicken and tortilla",
-      "Matches what you like",
-      "Ready in 12 min",
-    ],
-    "score": 13.649999999999999,
     "usesExpiring": [],
   },
   {
@@ -3714,6 +3748,26 @@ exports[`golden ranking (en) suggest: exactly +1, dinner 1`] = `
   },
   {
     "have": [
+      "chicken",
+      "tortilla",
+    ],
+    "id": "chicken-caesar-wrap",
+    "missing": [
+      "lettuce",
+    ],
+    "reasons": [
+      "Uses up chicken breast before it expires",
+      "Just grab lettuce",
+      "Matches what you like",
+      "Ready in 15 min",
+    ],
+    "score": 31,
+    "usesExpiring": [
+      "chicken breast",
+    ],
+  },
+  {
+    "have": [
       "cooked rice",
       "egg",
       "parmesan",
@@ -3748,39 +3802,6 @@ exports[`golden ranking (en) suggest: exactly +1, dinner 1`] = `
     "usesExpiring": [
       "chicken breast",
     ],
-  },
-  {
-    "have": [
-      "ground beef",
-      "cheese",
-    ],
-    "id": "copycat-crunchwrap",
-    "missing": [
-      "tortilla",
-    ],
-    "reasons": [
-      "Just grab tortilla",
-      "Matches what you like",
-    ],
-    "score": 25.333333333333332,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "ground beef",
-      "onion",
-    ],
-    "id": "beef-tacos",
-    "missing": [
-      "tortilla",
-    ],
-    "reasons": [
-      "Just grab tortilla",
-      "Matches what you like",
-      "Sam doesn't like onion",
-    ],
-    "score": 19.666666666666668,
-    "usesExpiring": [],
   },
   {
     "have": [
@@ -3887,6 +3908,36 @@ exports[`golden ranking (en) suggest: have everything 1`] = `
 [
   {
     "have": [
+      "tortilla",
+      "cheese",
+    ],
+    "id": "quesadilla",
+    "missing": [],
+    "reasons": [
+      "You have everything",
+      "Matches what you like",
+      "Ready in 10 min",
+    ],
+    "score": 37.333333333333336,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "tortilla",
+      "ground beef",
+      "cheese",
+    ],
+    "id": "copycat-crunchwrap",
+    "missing": [],
+    "reasons": [
+      "You have everything",
+      "Matches what you like",
+    ],
+    "score": 32.833333333333336,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "egg",
       "spinach",
     ],
@@ -3933,6 +3984,22 @@ exports[`golden ranking (en) suggest: have everything 1`] = `
       "You have everything",
     ],
     "score": 27.333333333333332,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "ground beef",
+      "tortilla",
+      "onion",
+    ],
+    "id": "beef-tacos",
+    "missing": [],
+    "reasons": [
+      "You have everything",
+      "Matches what you like",
+      "Sam doesn't like onion",
+    ],
+    "score": 27.166666666666668,
     "usesExpiring": [],
   },
   {
@@ -4090,6 +4157,59 @@ exports[`golden ranking (en) suggest: high protein, 20 minutes 1`] = `
 [
   {
     "have": [
+      "chicken",
+      "tortilla",
+    ],
+    "id": "chicken-caesar-wrap",
+    "missing": [
+      "lettuce",
+    ],
+    "reasons": [
+      "Uses up chicken breast before it expires",
+      "Just grab lettuce",
+      "Matches what you like",
+      "Ready in 15 min",
+    ],
+    "score": 31,
+    "usesExpiring": [
+      "chicken breast",
+    ],
+  },
+  {
+    "have": [
+      "ground beef",
+      "tortilla",
+      "onion",
+    ],
+    "id": "beef-tacos",
+    "missing": [],
+    "reasons": [
+      "You have everything",
+      "Matches what you like",
+      "Sam doesn't like onion",
+    ],
+    "score": 27.166666666666668,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "tortilla",
+      "cheese",
+    ],
+    "id": "remix-chicken-quesadillas",
+    "missing": [
+      "cooked chicken",
+    ],
+    "reasons": [
+      "Just grab cooked chicken",
+      "Matches what you like",
+      "Ready in 12 min",
+    ],
+    "score": 25.2,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "salmon",
       "rice",
       "cucumber",
@@ -4107,43 +4227,6 @@ exports[`golden ranking (en) suggest: high protein, 20 minutes 1`] = `
   },
   {
     "have": [
-      "chicken",
-    ],
-    "id": "chicken-caesar-wrap",
-    "missing": [
-      "tortilla",
-      "lettuce",
-    ],
-    "reasons": [
-      "Uses up chicken breast before it expires",
-      "Just grab tortilla and lettuce",
-      "Matches what you like",
-      "Ready in 15 min",
-    ],
-    "score": 23.5,
-    "usesExpiring": [
-      "chicken breast",
-    ],
-  },
-  {
-    "have": [
-      "ground beef",
-      "onion",
-    ],
-    "id": "beef-tacos",
-    "missing": [
-      "tortilla",
-    ],
-    "reasons": [
-      "Just grab tortilla",
-      "Matches what you like",
-      "Sam doesn't like onion",
-    ],
-    "score": 19.666666666666668,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "breakfast sausage",
       "egg",
       "milk",
@@ -4157,23 +4240,6 @@ exports[`golden ranking (en) suggest: high protein, 20 minutes 1`] = `
       "Just grab frozen shredded hash brown",
     ],
     "score": 18.8,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "cheese",
-    ],
-    "id": "remix-chicken-quesadillas",
-    "missing": [
-      "cooked chicken",
-      "tortilla",
-    ],
-    "reasons": [
-      "Just grab cooked chicken and tortilla",
-      "Matches what you like",
-      "Ready in 12 min",
-    ],
-    "score": 17.7,
     "usesExpiring": [],
   },
   {
@@ -4367,6 +4433,24 @@ exports[`golden ranking (en) suggest: high protein, 20 minutes 1`] = `
   },
   {
     "have": [
+      "tortilla",
+    ],
+    "id": "remix-buffalo-chicken-wraps",
+    "missing": [
+      "cooked chicken",
+      "hot sauce",
+      "lettuce",
+    ],
+    "reasons": [
+      "Just grab cooked chicken, hot sauce, and lettuce",
+      "Ready in 10 min",
+      "Spicy: Mia prefers mild",
+    ],
+    "score": -4.166666666666667,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "yellow onion",
     ],
     "id": "philly-cheesesteak-quick",
@@ -4459,6 +4543,21 @@ exports[`golden ranking (en) suggest: no allergies or table 1`] = `
   },
   {
     "have": [
+      "ground beef",
+      "tortilla",
+      "onion",
+    ],
+    "id": "beef-tacos",
+    "missing": [],
+    "reasons": [
+      "You have everything",
+      "Matches what you like",
+    ],
+    "score": 29.166666666666668,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "large shrimp",
       "zucchini",
       "lemon",
@@ -4527,6 +4626,21 @@ exports[`golden ranking (en) suggest: no allergies or table 1`] = `
   },
   {
     "have": [
+      "tortilla",
+      "ground beef",
+      "cheese",
+    ],
+    "id": "copycat-crunchwrap",
+    "missing": [],
+    "reasons": [
+      "You have everything",
+      "Matches what you like",
+    ],
+    "score": 26.833333333333332,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "breakfast sausage",
       "russet potato",
       "egg",
@@ -4576,6 +4690,20 @@ exports[`golden ranking (en) suggest: no allergies or table 1`] = `
   },
   {
     "have": [
+      "tortilla",
+      "cheese",
+    ],
+    "id": "quesadilla",
+    "missing": [],
+    "reasons": [
+      "You have everything",
+      "Ready in 10 min",
+    ],
+    "score": 25.333333333333332,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "salmon",
       "rice",
       "cucumber",
@@ -4589,6 +4717,25 @@ exports[`golden ranking (en) suggest: no allergies or table 1`] = `
     "score": 25.166666666666668,
     "usesExpiring": [
       "salmon",
+    ],
+  },
+  {
+    "have": [
+      "chicken",
+      "tortilla",
+    ],
+    "id": "chicken-caesar-wrap",
+    "missing": [
+      "lettuce",
+    ],
+    "reasons": [
+      "Uses up chicken breast before it expires",
+      "Just grab lettuce",
+      "Ready in 15 min",
+    ],
+    "score": 25,
+    "usesExpiring": [
+      "chicken breast",
     ],
   },
   {
@@ -4668,22 +4815,6 @@ exports[`golden ranking (en) suggest: no allergies or table 1`] = `
       "You have everything",
     ],
     "score": 21.833333333333332,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "ground beef",
-      "onion",
-    ],
-    "id": "beef-tacos",
-    "missing": [
-      "tortilla",
-    ],
-    "reasons": [
-      "Just grab tortilla",
-      "Matches what you like",
-    ],
-    "score": 21.666666666666668,
     "usesExpiring": [],
   },
   {
@@ -4778,18 +4909,18 @@ exports[`golden ranking (en) suggest: no allergies or table 1`] = `
   },
   {
     "have": [
-      "ground beef",
+      "tortilla",
       "cheese",
     ],
-    "id": "copycat-crunchwrap",
+    "id": "remix-chicken-quesadillas",
     "missing": [
-      "tortilla",
+      "cooked chicken",
     ],
     "reasons": [
-      "Just grab tortilla",
-      "Matches what you like",
+      "Just grab cooked chicken",
+      "Ready in 12 min",
     ],
-    "score": 19.333333333333332,
+    "score": 19.2,
     "usesExpiring": [],
   },
   {
@@ -4806,21 +4937,6 @@ exports[`golden ranking (en) suggest: no allergies or table 1`] = `
       "Ready in 5 min",
     ],
     "score": 19.166666666666668,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "cheese",
-    ],
-    "id": "quesadilla",
-    "missing": [
-      "tortilla",
-    ],
-    "reasons": [
-      "Just grab tortilla",
-      "Ready in 10 min",
-    ],
-    "score": 17.833333333333332,
     "usesExpiring": [],
   },
   {
@@ -5028,6 +5144,58 @@ exports[`golden ranking (en) suggest: three days on 1`] = `
 [
   {
     "have": [
+      "tortilla",
+      "ground beef",
+      "cheese",
+    ],
+    "id": "copycat-crunchwrap",
+    "missing": [],
+    "reasons": [
+      "Uses up ground beef before it expires",
+      "You have everything",
+      "Matches what you like",
+    ],
+    "score": 41.833333333333336,
+    "usesExpiring": [
+      "ground beef",
+    ],
+  },
+  {
+    "have": [
+      "tortilla",
+      "cheese",
+    ],
+    "id": "quesadilla",
+    "missing": [],
+    "reasons": [
+      "You have everything",
+      "Matches what you like",
+      "Ready in 10 min",
+    ],
+    "score": 37.333333333333336,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "ground beef",
+      "tortilla",
+      "onion",
+    ],
+    "id": "beef-tacos",
+    "missing": [],
+    "reasons": [
+      "Uses up ground beef before it expires",
+      "You have everything",
+      "Matches what you like",
+      "Sam doesn't like onion",
+    ],
+    "score": 36.166666666666664,
+    "usesExpiring": [
+      "ground beef",
+    ],
+  },
+  {
+    "have": [
       "pasta",
       "parmesan",
     ],
@@ -5085,25 +5253,6 @@ exports[`golden ranking (en) suggest: three days on 1`] = `
   },
   {
     "have": [
-      "ground beef",
-      "cheese",
-    ],
-    "id": "copycat-crunchwrap",
-    "missing": [
-      "tortilla",
-    ],
-    "reasons": [
-      "Uses up ground beef before it expires",
-      "Just grab tortilla",
-      "Matches what you like",
-    ],
-    "score": 34.333333333333336,
-    "usesExpiring": [
-      "ground beef",
-    ],
-  },
-  {
-    "have": [
       "broccoli",
       "parmesan",
     ],
@@ -5132,42 +5281,6 @@ exports[`golden ranking (en) suggest: three days on 1`] = `
       "You have everything",
     ],
     "score": 31.5,
-    "usesExpiring": [
-      "ground beef",
-    ],
-  },
-  {
-    "have": [
-      "cheese",
-    ],
-    "id": "quesadilla",
-    "missing": [
-      "tortilla",
-    ],
-    "reasons": [
-      "Just grab tortilla",
-      "Matches what you like",
-      "Ready in 10 min",
-    ],
-    "score": 29.833333333333332,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "ground beef",
-      "onion",
-    ],
-    "id": "beef-tacos",
-    "missing": [
-      "tortilla",
-    ],
-    "reasons": [
-      "Uses up ground beef before it expires",
-      "Just grab tortilla",
-      "Matches what you like",
-      "Sam doesn't like onion",
-    ],
-    "score": 28.666666666666668,
     "usesExpiring": [
       "ground beef",
     ],
@@ -5225,6 +5338,23 @@ exports[`golden ranking (en) suggest: three days on 1`] = `
       "Matches what you like",
     ],
     "score": 25.666666666666668,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "tortilla",
+      "cheese",
+    ],
+    "id": "remix-chicken-quesadillas",
+    "missing": [
+      "cooked chicken",
+    ],
+    "reasons": [
+      "Just grab cooked chicken",
+      "Matches what you like",
+      "Ready in 12 min",
+    ],
+    "score": 25.2,
     "usesExpiring": [],
   },
   {
@@ -5640,6 +5770,21 @@ exports[`golden ranking (en) suggest: tonight 1`] = `
   },
   {
     "have": [
+      "tortilla",
+      "cheese",
+    ],
+    "id": "quesadilla",
+    "missing": [],
+    "reasons": [
+      "You have everything",
+      "Matches what you like",
+      "Ready in 10 min",
+    ],
+    "score": 37.333333333333336,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "pasta",
       "parmesan",
     ],
@@ -5654,6 +5799,21 @@ exports[`golden ranking (en) suggest: tonight 1`] = `
       "Ready in 15 min",
     ],
     "score": 36,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "tortilla",
+      "ground beef",
+      "cheese",
+    ],
+    "id": "copycat-crunchwrap",
+    "missing": [],
+    "reasons": [
+      "You have everything",
+      "Matches what you like",
+    ],
+    "score": 32.833333333333336,
     "usesExpiring": [],
   },
   {
@@ -5674,19 +5834,23 @@ exports[`golden ranking (en) suggest: tonight 1`] = `
   },
   {
     "have": [
-      "cheese",
-    ],
-    "id": "quesadilla",
-    "missing": [
+      "chicken",
       "tortilla",
     ],
-    "reasons": [
-      "Just grab tortilla",
-      "Matches what you like",
-      "Ready in 10 min",
+    "id": "chicken-caesar-wrap",
+    "missing": [
+      "lettuce",
     ],
-    "score": 29.833333333333332,
-    "usesExpiring": [],
+    "reasons": [
+      "Uses up chicken breast before it expires",
+      "Just grab lettuce",
+      "Matches what you like",
+      "Ready in 15 min",
+    ],
+    "score": 31,
+    "usesExpiring": [
+      "chicken breast",
+    ],
   },
   {
     "have": [
@@ -5736,6 +5900,22 @@ exports[`golden ranking (en) suggest: tonight 1`] = `
       "You have everything",
     ],
     "score": 27.333333333333332,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "ground beef",
+      "tortilla",
+      "onion",
+    ],
+    "id": "beef-tacos",
+    "missing": [],
+    "reasons": [
+      "You have everything",
+      "Matches what you like",
+      "Sam doesn't like onion",
+    ],
+    "score": 27.166666666666668,
     "usesExpiring": [],
   },
   {
@@ -5810,18 +5990,19 @@ exports[`golden ranking (en) suggest: tonight 1`] = `
   },
   {
     "have": [
-      "ground beef",
+      "tortilla",
       "cheese",
     ],
-    "id": "copycat-crunchwrap",
+    "id": "remix-chicken-quesadillas",
     "missing": [
-      "tortilla",
+      "cooked chicken",
     ],
     "reasons": [
-      "Just grab tortilla",
+      "Just grab cooked chicken",
       "Matches what you like",
+      "Ready in 12 min",
     ],
-    "score": 25.333333333333332,
+    "score": 25.2,
     "usesExpiring": [],
   },
   {
@@ -5881,23 +6062,6 @@ exports[`golden ranking (en) suggest: tonight 1`] = `
       "Ready in 15 min",
     ],
     "score": 22,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "ground beef",
-      "onion",
-    ],
-    "id": "beef-tacos",
-    "missing": [
-      "tortilla",
-    ],
-    "reasons": [
-      "Just grab tortilla",
-      "Matches what you like",
-      "Sam doesn't like onion",
-    ],
-    "score": 19.666666666666668,
     "usesExpiring": [],
   },
   {
@@ -6300,14 +6464,6 @@ exports[`golden ranking (en) suggest: vegetarian soup 1`] = `
 exports[`golden ranking (en) unlock suggestions 1`] = `
 [
   {
-    "ingredient": "tortilla",
-    "unlocks": [
-      "Cheese quesadilla",
-      "Weeknight beef tacos",
-      "Crunchwrap (Taco Bell-style)",
-    ],
-  },
-  {
     "ingredient": "bread",
     "unlocks": [
       "Grilled cheese",
@@ -6365,6 +6521,12 @@ exports[`golden ranking (en) unlock suggestions 1`] = `
     ],
   },
   {
+    "ingredient": "lettuce",
+    "unlocks": [
+      "Chicken Caesar wrap",
+    ],
+  },
+  {
     "ingredient": "garlic",
     "unlocks": [
       "Pasta pomodoro",
@@ -6386,6 +6548,12 @@ exports[`golden ranking (en) unlock suggestions 1`] = `
     "ingredient": "cottage cheese",
     "unlocks": [
       "Egg bites (Starbucks-style)",
+    ],
+  },
+  {
+    "ingredient": "cooked chicken",
+    "unlocks": [
+      "Leftover chicken quesadillas",
     ],
   },
   {
@@ -6520,13 +6688,11 @@ exports[`golden ranking (es) planWeek: 30-minute high protein 1`] = `
     {
       "date": "2026-12-11",
       "minutes": 25,
-      "missing": [
-        "tortilla",
-      ],
+      "missing": [],
       "offType": false,
       "reasons": [
         "Aprovecha ground beef antes de que venza",
-        "Solo te falta: tortilla",
+        "Tienes todo",
         "Va con tus gustos",
       ],
       "recipeId": "copycat-crunchwrap",
@@ -6552,22 +6718,42 @@ exports[`golden ranking (es) planWeek: 30-minute high protein 1`] = `
     },
     {
       "date": "2026-12-13",
+      "minutes": 20,
+      "missing": [
+        "ground beef",
+      ],
+      "offType": false,
+      "reasons": [
+        "Solo te falta: ground beef",
+        "Va con tus gustos",
+        "A Sam no le gusta: onion",
+      ],
+      "recipeId": "beef-tacos",
+      "title": "Weeknight beef tacos",
+      "usesExpiring": [],
+    },
+    {
+      "date": "2026-12-14",
       "minutes": 15,
       "missing": [
         "cooked steak",
       ],
       "offType": false,
       "reasons": [
+        "Aprovecha bell pepper antes de que venza",
+        "Acaba con lo que te queda de red onion",
         "Solo te falta: cooked steak",
         "Listo en 15 min",
         "A Sam no le gusta: onion",
       ],
       "recipeId": "remix-steak-fajita-bowls",
       "title": "Steak fajita bowls",
-      "usesExpiring": [],
+      "usesExpiring": [
+        "bell pepper",
+      ],
     },
     {
-      "date": "2026-12-14",
+      "date": "2026-12-15",
       "minutes": 25,
       "missing": [
         "chicken",
@@ -6575,7 +6761,6 @@ exports[`golden ranking (es) planWeek: 30-minute high protein 1`] = `
       "offType": false,
       "reasons": [
         "Aprovecha bell pepper antes de que venza",
-        "Acaba con lo que te queda de red onion",
         "Solo te falta: chicken",
         "A Sam no le gusta: onion",
       ],
@@ -6586,49 +6771,28 @@ exports[`golden ranking (es) planWeek: 30-minute high protein 1`] = `
       ],
     },
     {
-      "date": "2026-12-15",
-      "minutes": 20,
-      "missing": [
-        "garlic",
-      ],
-      "offType": true,
-      "reasons": [
-        "Aprovecha tomatoes antes de que venza",
-        "Acaba con lo que te queda de tomatoes",
-        "Solo te falta: garlic",
-        "Va con tus gustos",
-      ],
-      "recipeId": "pasta-pomodoro",
-      "title": "Pasta pomodoro",
-      "usesExpiring": [
-        "tomatoes",
-      ],
-    },
-    {
       "date": "2026-12-16",
-      "minutes": 15,
+      "minutes": 12,
       "missing": [
-        "roasted vegetable",
+        "cooked chicken",
       ],
-      "offType": true,
+      "offType": false,
       "reasons": [
-        "Acaba con lo que te queda de penne pasta",
-        "Solo te falta: roasted vegetable",
+        "Solo te falta: cooked chicken",
         "Va con tus gustos",
-        "Listo en 15 min",
+        "Listo en 12 min",
       ],
-      "recipeId": "remix-roasted-veg-pasta",
-      "title": "Roasted vegetable pasta",
+      "recipeId": "remix-chicken-quesadillas",
+      "title": "Leftover chicken quesadillas",
       "usesExpiring": [],
     },
   ],
   "shopping": [
     "lime",
-    "tortilla",
+    "ground beef",
     "cooked steak",
     "chicken",
-    "garlic",
-    "roasted vegetable",
+    "cooked chicken",
   ],
   "stillWasted": [
     {
@@ -6732,36 +6896,37 @@ exports[`golden ranking (es) planWeek: air fryer 1`] = `
     },
     {
       "date": "2026-12-12",
-      "minutes": 20,
-      "missing": [
-        "garlic",
-      ],
-      "offType": true,
-      "reasons": [
-        "Acaba con lo que te queda de penne pasta",
-        "Solo te falta: garlic",
-        "Va con tus gustos",
-      ],
-      "recipeId": "pasta-pomodoro",
-      "title": "Pasta pomodoro",
-      "usesExpiring": [],
-    },
-    {
-      "date": "2026-12-13",
       "minutes": 25,
-      "missing": [
-        "tortilla",
-      ],
+      "missing": [],
       "offType": true,
       "reasons": [
         "Aprovecha ground beef antes de que venza",
-        "Solo te falta: tortilla",
+        "Tienes todo",
         "Va con tus gustos",
       ],
       "recipeId": "copycat-crunchwrap",
       "title": "Crunchwrap (Taco Bell-style)",
       "usesExpiring": [
         "ground beef",
+      ],
+    },
+    {
+      "date": "2026-12-13",
+      "minutes": 20,
+      "missing": [
+        "garlic",
+      ],
+      "offType": true,
+      "reasons": [
+        "Aprovecha tomatoes antes de que venza",
+        "Acaba con lo que te queda de penne pasta",
+        "Solo te falta: garlic",
+        "Va con tus gustos",
+      ],
+      "recipeId": "pasta-pomodoro",
+      "title": "Pasta pomodoro",
+      "usesExpiring": [
+        "tomatoes",
       ],
     },
     {
@@ -6826,7 +6991,6 @@ exports[`golden ranking (es) planWeek: air fryer 1`] = `
     "lime",
     "roasted vegetable",
     "garlic",
-    "tortilla",
     "mozzarella",
     "cooked steak",
   ],
@@ -6915,20 +7079,19 @@ exports[`golden ranking (es) planWeek: budget, two weeks 1`] = `
     },
     {
       "date": "2026-12-11",
-      "minutes": 15,
-      "missing": [
-        "roasted vegetable",
-      ],
+      "minutes": 25,
+      "missing": [],
       "offType": false,
       "reasons": [
-        "Acaba con lo que te queda de parmesan",
-        "Solo te falta: roasted vegetable",
+        "Aprovecha ground beef antes de que venza",
+        "Tienes todo",
         "Va con tus gustos",
-        "Listo en 15 min",
       ],
-      "recipeId": "remix-roasted-veg-pasta",
-      "title": "Roasted vegetable pasta",
-      "usesExpiring": [],
+      "recipeId": "copycat-crunchwrap",
+      "title": "Crunchwrap (Taco Bell-style)",
+      "usesExpiring": [
+        "ground beef",
+      ],
     },
     {
       "date": "2026-12-12",
@@ -6938,7 +7101,7 @@ exports[`golden ranking (es) planWeek: budget, two weeks 1`] = `
       ],
       "offType": false,
       "reasons": [
-        "Acaba con lo que te queda de penne pasta",
+        "Acaba con lo que te queda de tomatoes",
         "Solo te falta: garlic",
         "Va con tus gustos",
       ],
@@ -6948,21 +7111,20 @@ exports[`golden ranking (es) planWeek: budget, two weeks 1`] = `
     },
     {
       "date": "2026-12-13",
-      "minutes": 25,
+      "minutes": 15,
       "missing": [
-        "tortilla",
+        "roasted vegetable",
       ],
       "offType": false,
       "reasons": [
-        "Aprovecha ground beef antes de que venza",
-        "Solo te falta: tortilla",
+        "Acaba con lo que te queda de penne pasta",
+        "Solo te falta: roasted vegetable",
         "Va con tus gustos",
+        "Listo en 15 min",
       ],
-      "recipeId": "copycat-crunchwrap",
-      "title": "Crunchwrap (Taco Bell-style)",
-      "usesExpiring": [
-        "ground beef",
-      ],
+      "recipeId": "remix-roasted-veg-pasta",
+      "title": "Roasted vegetable pasta",
+      "usesExpiring": [],
     },
     {
       "date": "2026-12-14",
@@ -7035,6 +7197,45 @@ exports[`golden ranking (es) planWeek: budget, two weeks 1`] = `
     },
     {
       "date": "2026-12-18",
+      "minutes": 15,
+      "missing": [
+        "chicken",
+        "lettuce",
+      ],
+      "offType": false,
+      "reasons": [
+        "Aprovecha flour tortillas antes de que venza",
+        "Solo te falta: chicken y lettuce",
+        "Va con tus gustos",
+        "Listo en 15 min",
+      ],
+      "recipeId": "chicken-caesar-wrap",
+      "title": "Chicken Caesar wrap",
+      "usesExpiring": [
+        "flour tortillas",
+      ],
+    },
+    {
+      "date": "2026-12-19",
+      "minutes": 20,
+      "missing": [
+        "ground beef",
+      ],
+      "offType": false,
+      "reasons": [
+        "Aprovecha flour tortillas antes de que venza",
+        "Solo te falta: ground beef",
+        "Va con tus gustos",
+        "A Sam no le gusta: onion",
+      ],
+      "recipeId": "beef-tacos",
+      "title": "Weeknight beef tacos",
+      "usesExpiring": [
+        "flour tortillas",
+      ],
+    },
+    {
+      "date": "2026-12-20",
       "minutes": 10,
       "missing": [
         "arugula",
@@ -7055,13 +7256,14 @@ exports[`golden ranking (es) planWeek: budget, two weeks 1`] = `
       ],
     },
     {
-      "date": "2026-12-19",
+      "date": "2026-12-21",
       "minutes": 35,
       "missing": [
         "pasta",
       ],
       "offType": false,
       "reasons": [
+        "Acaba con lo que te queda de red onion",
         "Solo te falta: pasta",
         "A Sam no le gusta: onion",
       ],
@@ -7070,7 +7272,7 @@ exports[`golden ranking (es) planWeek: budget, two weeks 1`] = `
       "usesExpiring": [],
     },
     {
-      "date": "2026-12-20",
+      "date": "2026-12-22",
       "minutes": 20,
       "missing": [
         "parmesan",
@@ -7086,13 +7288,14 @@ exports[`golden ranking (es) planWeek: budget, two weeks 1`] = `
       "usesExpiring": [],
     },
     {
-      "date": "2026-12-21",
+      "date": "2026-12-23",
       "minutes": 25,
       "missing": [
         "tomato",
       ],
       "offType": false,
       "reasons": [
+        "Acaba con lo que te queda de red onion",
         "Solo te falta: tomato",
         "A Sam no le gusta: onion",
       ],
@@ -7100,57 +7303,20 @@ exports[`golden ranking (es) planWeek: budget, two weeks 1`] = `
       "title": "Quick tomato soup",
       "usesExpiring": [],
     },
-    {
-      "date": "2026-12-22",
-      "minutes": 40,
-      "missing": [
-        "sausage",
-      ],
-      "offType": false,
-      "reasons": [
-        "Acaba con lo que te queda de red onion",
-        "Solo te falta: sausage",
-        "A Sam no le gusta: onion",
-      ],
-      "recipeId": "sheet-pan-sausage",
-      "title": "Sheet-pan sausage & potatoes",
-      "usesExpiring": [],
-    },
-    {
-      "date": "2026-12-23",
-      "minutes": 15,
-      "missing": [
-        "cooked pork",
-        "bbq sauce",
-      ],
-      "offType": false,
-      "reasons": [
-        "Aprovecha sweet potato antes de que venza",
-        "Solo te falta: cooked pork y bbq sauce",
-        "Listo en 15 min",
-      ],
-      "recipeId": "remix-bbq-pork-sweet-potatoes",
-      "title": "BBQ pork stuffed sweet potatoes",
-      "usesExpiring": [
-        "sweet potato",
-      ],
-    },
   ],
   "shopping": [
     "lime",
-    "roasted vegetable",
     "garlic",
-    "tortilla",
+    "roasted vegetable",
     "mozzarella",
     "chicken",
+    "lettuce",
+    "ground beef",
     "arugula",
     "shallot",
     "pasta",
     "parmesan",
     "tomato",
-    "sausage",
-    "cooked pork",
-    "bbq sauce",
   ],
   "stillWasted": [
     {
@@ -7250,13 +7416,11 @@ exports[`golden ranking (es) planWeek: nights off, fixed and avoided 1`] = `
     {
       "date": "2026-12-12",
       "minutes": 20,
-      "missing": [
-        "tortilla",
-      ],
+      "missing": [],
       "offType": false,
       "reasons": [
         "Aprovecha ground beef antes de que venza",
-        "Solo te falta: tortilla",
+        "Tienes todo",
         "Va con tus gustos",
         "A Sam no le gusta: onion",
       ],
@@ -7306,7 +7470,6 @@ exports[`golden ranking (es) planWeek: nights off, fixed and avoided 1`] = `
   ],
   "shopping": [
     "lime",
-    "tortilla",
     "cod fillet",
     "panko breadcrumb",
     "paprika",
@@ -7590,36 +7753,37 @@ exports[`golden ranking (es) planWeek: week 1`] = `
     },
     {
       "date": "2026-12-12",
-      "minutes": 20,
-      "missing": [
-        "garlic",
-      ],
-      "offType": false,
-      "reasons": [
-        "Acaba con lo que te queda de penne pasta",
-        "Solo te falta: garlic",
-        "Va con tus gustos",
-      ],
-      "recipeId": "pasta-pomodoro",
-      "title": "Pasta pomodoro",
-      "usesExpiring": [],
-    },
-    {
-      "date": "2026-12-13",
       "minutes": 25,
-      "missing": [
-        "tortilla",
-      ],
+      "missing": [],
       "offType": false,
       "reasons": [
         "Aprovecha ground beef antes de que venza",
-        "Solo te falta: tortilla",
+        "Tienes todo",
         "Va con tus gustos",
       ],
       "recipeId": "copycat-crunchwrap",
       "title": "Crunchwrap (Taco Bell-style)",
       "usesExpiring": [
         "ground beef",
+      ],
+    },
+    {
+      "date": "2026-12-13",
+      "minutes": 20,
+      "missing": [
+        "garlic",
+      ],
+      "offType": false,
+      "reasons": [
+        "Aprovecha tomatoes antes de que venza",
+        "Acaba con lo que te queda de penne pasta",
+        "Solo te falta: garlic",
+        "Va con tus gustos",
+      ],
+      "recipeId": "pasta-pomodoro",
+      "title": "Pasta pomodoro",
+      "usesExpiring": [
+        "tomatoes",
       ],
     },
     {
@@ -7684,7 +7848,6 @@ exports[`golden ranking (es) planWeek: week 1`] = `
     "lime",
     "roasted vegetable",
     "garlic",
-    "tortilla",
     "mozzarella",
     "cooked steak",
   ],
@@ -7758,6 +7921,19 @@ exports[`golden ranking (es) planWeek: week, buy nothing 1`] = `
       "missing": [],
       "offType": false,
       "reasons": [
+        "Tienes todo",
+        "Va con tus gustos",
+      ],
+      "recipeId": "copycat-crunchwrap",
+      "title": "Crunchwrap (Taco Bell-style)",
+      "usesExpiring": [],
+    },
+    {
+      "date": "2026-12-11",
+      "minutes": 25,
+      "missing": [],
+      "offType": false,
+      "reasons": [
         "Aprovecha chicken breast antes de que venza",
         "Tienes todo",
         "A Sam no le gusta: onion",
@@ -7769,7 +7945,7 @@ exports[`golden ranking (es) planWeek: week, buy nothing 1`] = `
       ],
     },
     {
-      "date": "2026-12-11",
+      "date": "2026-12-12",
       "minutes": 20,
       "missing": [],
       "offType": false,
@@ -7781,21 +7957,6 @@ exports[`golden ranking (es) planWeek: week, buy nothing 1`] = `
       "title": "Salmon rice bowl",
       "usesExpiring": [
         "salmon",
-      ],
-    },
-    {
-      "date": "2026-12-12",
-      "minutes": 45,
-      "missing": [],
-      "offType": false,
-      "reasons": [
-        "Aprovecha ground beef antes de que venza",
-        "Tienes todo",
-      ],
-      "recipeId": "stuffed-peppers-light",
-      "title": "Stuffed peppers",
-      "usesExpiring": [
-        "ground beef",
       ],
     },
     {
@@ -7818,16 +7979,20 @@ exports[`golden ranking (es) planWeek: week, buy nothing 1`] = `
     },
     {
       "date": "2026-12-14",
-      "minutes": 35,
+      "minutes": 25,
       "missing": [],
       "offType": false,
       "reasons": [
+        "Aprovecha tomatoes antes de que venza",
+        "Acaba con lo que te queda de tomatoes",
         "Tienes todo",
         "A Sam no le gusta: onion",
       ],
-      "recipeId": "caramelized-onion-pasta",
-      "title": "Caramelized onion pasta",
-      "usesExpiring": [],
+      "recipeId": "tomato-soup",
+      "title": "Quick tomato soup",
+      "usesExpiring": [
+        "tomatoes",
+      ],
     },
     {
       "date": "2026-12-15",
@@ -7836,6 +8001,7 @@ exports[`golden ranking (es) planWeek: week, buy nothing 1`] = `
       "offType": false,
       "reasons": [
         "Aprovecha sausage antes de que venza",
+        "Acaba con lo que te queda de red onion",
         "Tienes todo",
         "A Sam no le gusta: onion",
       ],
@@ -7847,15 +8013,15 @@ exports[`golden ranking (es) planWeek: week, buy nothing 1`] = `
     },
     {
       "date": "2026-12-16",
-      "minutes": 15,
+      "minutes": 35,
       "missing": [],
       "offType": false,
       "reasons": [
         "Tienes todo",
-        "Listo en 15 min",
+        "A Sam no le gusta: onion",
       ],
-      "recipeId": "fried-rice",
-      "title": "Leftover fried rice",
+      "recipeId": "caramelized-onion-pasta",
+      "title": "Caramelized onion pasta",
       "usesExpiring": [],
     },
   ],
@@ -7864,6 +8030,10 @@ exports[`golden ranking (es) planWeek: week, buy nothing 1`] = `
     {
       "expiresAt": "2026-12-11",
       "name": "chicken breast",
+    },
+    {
+      "expiresAt": "2026-12-11",
+      "name": "avocado",
     },
     {
       "expiresAt": "2026-12-12",
@@ -7905,12 +8075,31 @@ exports[`golden ranking (es) planWeek: week, buy nothing 1`] = `
       "expiresAt": "2026-12-16",
       "name": "greek yogurt",
     },
+    {
+      "expiresAt": "2026-12-16",
+      "name": "bell pepper",
+    },
   ],
 }
 `;
 
 exports[`golden ranking (es) suggest: 3 ingredients 1`] = `
 [
+  {
+    "have": [
+      "tortilla",
+      "cheese",
+    ],
+    "id": "quesadilla",
+    "missing": [],
+    "reasons": [
+      "Tienes todo",
+      "Va con tus gustos",
+      "Listo en 10 min",
+    ],
+    "score": 37.333333333333336,
+    "usesExpiring": [],
+  },
   {
     "have": [
       "pasta",
@@ -7931,6 +8120,21 @@ exports[`golden ranking (es) suggest: 3 ingredients 1`] = `
   },
   {
     "have": [
+      "tortilla",
+      "ground beef",
+      "cheese",
+    ],
+    "id": "copycat-crunchwrap",
+    "missing": [],
+    "reasons": [
+      "Tienes todo",
+      "Va con tus gustos",
+    ],
+    "score": 32.833333333333336,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "pasta",
       "tomato",
     ],
@@ -7947,19 +8151,23 @@ exports[`golden ranking (es) suggest: 3 ingredients 1`] = `
   },
   {
     "have": [
-      "cheese",
-    ],
-    "id": "quesadilla",
-    "missing": [
+      "chicken",
       "tortilla",
     ],
-    "reasons": [
-      "Solo te falta: tortilla",
-      "Va con tus gustos",
-      "Listo en 10 min",
+    "id": "chicken-caesar-wrap",
+    "missing": [
+      "lettuce",
     ],
-    "score": 29.833333333333332,
-    "usesExpiring": [],
+    "reasons": [
+      "Aprovecha chicken breast antes de que venza",
+      "Solo te falta: lettuce",
+      "Va con tus gustos",
+      "Listo en 15 min",
+    ],
+    "score": 31,
+    "usesExpiring": [
+      "chicken breast",
+    ],
   },
   {
     "have": [
@@ -7990,6 +8198,22 @@ exports[`golden ranking (es) suggest: 3 ingredients 1`] = `
       "Tienes todo",
     ],
     "score": 27.333333333333332,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "ground beef",
+      "tortilla",
+      "onion",
+    ],
+    "id": "beef-tacos",
+    "missing": [],
+    "reasons": [
+      "Tienes todo",
+      "Va con tus gustos",
+      "A Sam no le gusta: onion",
+    ],
+    "score": 27.166666666666668,
     "usesExpiring": [],
   },
   {
@@ -8030,18 +8254,19 @@ exports[`golden ranking (es) suggest: 3 ingredients 1`] = `
   },
   {
     "have": [
-      "ground beef",
+      "tortilla",
       "cheese",
     ],
-    "id": "copycat-crunchwrap",
+    "id": "remix-chicken-quesadillas",
     "missing": [
-      "tortilla",
+      "cooked chicken",
     ],
     "reasons": [
-      "Solo te falta: tortilla",
+      "Solo te falta: cooked chicken",
       "Va con tus gustos",
+      "Listo en 12 min",
     ],
-    "score": 25.333333333333332,
+    "score": 25.2,
     "usesExpiring": [],
   },
   {
@@ -8101,23 +8326,6 @@ exports[`golden ranking (es) suggest: 3 ingredients 1`] = `
       "Listo en 15 min",
     ],
     "score": 22,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "ground beef",
-      "onion",
-    ],
-    "id": "beef-tacos",
-    "missing": [
-      "tortilla",
-    ],
-    "reasons": [
-      "Solo te falta: tortilla",
-      "Va con tus gustos",
-      "A Sam no le gusta: onion",
-    ],
-    "score": 19.666666666666668,
     "usesExpiring": [],
   },
   {
@@ -8406,6 +8614,21 @@ exports[`golden ranking (es) suggest: 30 minutes, buy 2 1`] = `
   },
   {
     "have": [
+      "tortilla",
+      "cheese",
+    ],
+    "id": "quesadilla",
+    "missing": [],
+    "reasons": [
+      "Tienes todo",
+      "Va con tus gustos",
+      "Listo en 10 min",
+    ],
+    "score": 37.333333333333336,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "pasta",
       "parmesan",
     ],
@@ -8420,6 +8643,21 @@ exports[`golden ranking (es) suggest: 30 minutes, buy 2 1`] = `
       "Listo en 15 min",
     ],
     "score": 36,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "tortilla",
+      "ground beef",
+      "cheese",
+    ],
+    "id": "copycat-crunchwrap",
+    "missing": [],
+    "reasons": [
+      "Tienes todo",
+      "Va con tus gustos",
+    ],
+    "score": 32.833333333333336,
     "usesExpiring": [],
   },
   {
@@ -8440,19 +8678,23 @@ exports[`golden ranking (es) suggest: 30 minutes, buy 2 1`] = `
   },
   {
     "have": [
-      "cheese",
-    ],
-    "id": "quesadilla",
-    "missing": [
+      "chicken",
       "tortilla",
     ],
-    "reasons": [
-      "Solo te falta: tortilla",
-      "Va con tus gustos",
-      "Listo en 10 min",
+    "id": "chicken-caesar-wrap",
+    "missing": [
+      "lettuce",
     ],
-    "score": 29.833333333333332,
-    "usesExpiring": [],
+    "reasons": [
+      "Aprovecha chicken breast antes de que venza",
+      "Solo te falta: lettuce",
+      "Va con tus gustos",
+      "Listo en 15 min",
+    ],
+    "score": 31,
+    "usesExpiring": [
+      "chicken breast",
+    ],
   },
   {
     "have": [
@@ -8502,6 +8744,22 @@ exports[`golden ranking (es) suggest: 30 minutes, buy 2 1`] = `
       "Tienes todo",
     ],
     "score": 27.333333333333332,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "ground beef",
+      "tortilla",
+      "onion",
+    ],
+    "id": "beef-tacos",
+    "missing": [],
+    "reasons": [
+      "Tienes todo",
+      "Va con tus gustos",
+      "A Sam no le gusta: onion",
+    ],
+    "score": 27.166666666666668,
     "usesExpiring": [],
   },
   {
@@ -8576,18 +8834,19 @@ exports[`golden ranking (es) suggest: 30 minutes, buy 2 1`] = `
   },
   {
     "have": [
-      "ground beef",
+      "tortilla",
       "cheese",
     ],
-    "id": "copycat-crunchwrap",
+    "id": "remix-chicken-quesadillas",
     "missing": [
-      "tortilla",
+      "cooked chicken",
     ],
     "reasons": [
-      "Solo te falta: tortilla",
+      "Solo te falta: cooked chicken",
       "Va con tus gustos",
+      "Listo en 12 min",
     ],
-    "score": 25.333333333333332,
+    "score": 25.2,
     "usesExpiring": [],
   },
   {
@@ -8609,26 +8868,6 @@ exports[`golden ranking (es) suggest: 30 minutes, buy 2 1`] = `
   },
   {
     "have": [
-      "chicken",
-    ],
-    "id": "chicken-caesar-wrap",
-    "missing": [
-      "tortilla",
-      "lettuce",
-    ],
-    "reasons": [
-      "Aprovecha chicken breast antes de que venza",
-      "Solo te falta: tortilla y lettuce",
-      "Va con tus gustos",
-      "Listo en 15 min",
-    ],
-    "score": 23.5,
-    "usesExpiring": [
-      "chicken breast",
-    ],
-  },
-  {
-    "have": [
       "rice",
       "egg",
     ],
@@ -8639,23 +8878,6 @@ exports[`golden ranking (es) suggest: 30 minutes, buy 2 1`] = `
       "Listo en 15 min",
     ],
     "score": 22,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "ground beef",
-      "onion",
-    ],
-    "id": "beef-tacos",
-    "missing": [
-      "tortilla",
-    ],
-    "reasons": [
-      "Solo te falta: tortilla",
-      "Va con tus gustos",
-      "A Sam no le gusta: onion",
-    ],
-    "score": 19.666666666666668,
     "usesExpiring": [],
   },
   {
@@ -8691,23 +8913,6 @@ exports[`golden ranking (es) suggest: 30 minutes, buy 2 1`] = `
       "Listo en 5 min",
     ],
     "score": 19.166666666666668,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "cheese",
-    ],
-    "id": "remix-chicken-quesadillas",
-    "missing": [
-      "cooked chicken",
-      "tortilla",
-    ],
-    "reasons": [
-      "Solo te falta: cooked chicken y tortilla",
-      "Va con tus gustos",
-      "Listo en 12 min",
-    ],
-    "score": 17.7,
     "usesExpiring": [],
   },
   {
@@ -9203,6 +9408,21 @@ exports[`golden ranking (es) suggest: budget mode 1`] = `
   },
   {
     "have": [
+      "tortilla",
+      "cheese",
+    ],
+    "id": "quesadilla",
+    "missing": [],
+    "reasons": [
+      "Tienes todo",
+      "Va con tus gustos",
+      "Listo en 10 min",
+    ],
+    "score": 37.333333333333336,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "pasta",
       "parmesan",
     ],
@@ -9217,6 +9437,21 @@ exports[`golden ranking (es) suggest: budget mode 1`] = `
       "Listo en 15 min",
     ],
     "score": 33,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "tortilla",
+      "ground beef",
+      "cheese",
+    ],
+    "id": "copycat-crunchwrap",
+    "missing": [],
+    "reasons": [
+      "Tienes todo",
+      "Va con tus gustos",
+    ],
+    "score": 32.833333333333336,
     "usesExpiring": [],
   },
   {
@@ -9237,19 +9472,23 @@ exports[`golden ranking (es) suggest: budget mode 1`] = `
   },
   {
     "have": [
-      "cheese",
-    ],
-    "id": "quesadilla",
-    "missing": [
+      "chicken",
       "tortilla",
     ],
-    "reasons": [
-      "Solo te falta: tortilla",
-      "Va con tus gustos",
-      "Listo en 10 min",
+    "id": "chicken-caesar-wrap",
+    "missing": [
+      "lettuce",
     ],
-    "score": 28.933333333333334,
-    "usesExpiring": [],
+    "reasons": [
+      "Aprovecha chicken breast antes de que venza",
+      "Solo te falta: lettuce",
+      "Va con tus gustos",
+      "Listo en 15 min",
+    ],
+    "score": 29.6875,
+    "usesExpiring": [
+      "chicken breast",
+    ],
   },
   {
     "have": [
@@ -9299,6 +9538,22 @@ exports[`golden ranking (es) suggest: budget mode 1`] = `
       "Tienes todo",
     ],
     "score": 27.333333333333332,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "ground beef",
+      "tortilla",
+      "onion",
+    ],
+    "id": "beef-tacos",
+    "missing": [],
+    "reasons": [
+      "Tienes todo",
+      "Va con tus gustos",
+      "A Sam no le gusta: onion",
+    ],
+    "score": 27.166666666666668,
     "usesExpiring": [],
   },
   {
@@ -9373,22 +9628,6 @@ exports[`golden ranking (es) suggest: budget mode 1`] = `
   },
   {
     "have": [
-      "ground beef",
-      "cheese",
-    ],
-    "id": "copycat-crunchwrap",
-    "missing": [
-      "tortilla",
-    ],
-    "reasons": [
-      "Solo te falta: tortilla",
-      "Va con tus gustos",
-    ],
-    "score": 24.433333333333334,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "whole chicken",
       "lemon",
       "yellow onion",
@@ -9456,6 +9695,23 @@ exports[`golden ranking (es) suggest: budget mode 1`] = `
   },
   {
     "have": [
+      "tortilla",
+      "cheese",
+    ],
+    "id": "remix-chicken-quesadillas",
+    "missing": [
+      "cooked chicken",
+    ],
+    "reasons": [
+      "Solo te falta: cooked chicken",
+      "Va con tus gustos",
+      "Listo en 12 min",
+    ],
+    "score": 22.05,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "rice",
       "egg",
     ],
@@ -9467,26 +9723,6 @@ exports[`golden ranking (es) suggest: budget mode 1`] = `
     ],
     "score": 22,
     "usesExpiring": [],
-  },
-  {
-    "have": [
-      "chicken",
-    ],
-    "id": "chicken-caesar-wrap",
-    "missing": [
-      "tortilla",
-      "lettuce",
-    ],
-    "reasons": [
-      "Aprovecha chicken breast antes de que venza",
-      "Solo te falta: tortilla y lettuce",
-      "Va con tus gustos",
-      "Listo en 15 min",
-    ],
-    "score": 21.2875,
-    "usesExpiring": [
-      "chicken breast",
-    ],
   },
   {
     "have": [
@@ -9506,23 +9742,6 @@ exports[`golden ranking (es) suggest: budget mode 1`] = `
     "usesExpiring": [
       "chicken breast",
     ],
-  },
-  {
-    "have": [
-      "ground beef",
-      "onion",
-    ],
-    "id": "beef-tacos",
-    "missing": [
-      "tortilla",
-    ],
-    "reasons": [
-      "Solo te falta: tortilla",
-      "Va con tus gustos",
-      "A Sam no le gusta: onion",
-    ],
-    "score": 16.96666666666667,
-    "usesExpiring": [],
   },
   {
     "have": [
@@ -9666,23 +9885,6 @@ exports[`golden ranking (es) suggest: budget mode 1`] = `
       "A Sam no le gusta: onion",
     ],
     "score": 13.833333333333334,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "cheese",
-    ],
-    "id": "remix-chicken-quesadillas",
-    "missing": [
-      "cooked chicken",
-      "tortilla",
-    ],
-    "reasons": [
-      "Solo te falta: cooked chicken y tortilla",
-      "Va con tus gustos",
-      "Listo en 12 min",
-    ],
-    "score": 13.649999999999999,
     "usesExpiring": [],
   },
   {
@@ -10135,6 +10337,26 @@ exports[`golden ranking (es) suggest: exactly +1, dinner 1`] = `
   },
   {
     "have": [
+      "chicken",
+      "tortilla",
+    ],
+    "id": "chicken-caesar-wrap",
+    "missing": [
+      "lettuce",
+    ],
+    "reasons": [
+      "Aprovecha chicken breast antes de que venza",
+      "Solo te falta: lettuce",
+      "Va con tus gustos",
+      "Listo en 15 min",
+    ],
+    "score": 31,
+    "usesExpiring": [
+      "chicken breast",
+    ],
+  },
+  {
+    "have": [
       "cooked rice",
       "egg",
       "parmesan",
@@ -10169,39 +10391,6 @@ exports[`golden ranking (es) suggest: exactly +1, dinner 1`] = `
     "usesExpiring": [
       "chicken breast",
     ],
-  },
-  {
-    "have": [
-      "ground beef",
-      "cheese",
-    ],
-    "id": "copycat-crunchwrap",
-    "missing": [
-      "tortilla",
-    ],
-    "reasons": [
-      "Solo te falta: tortilla",
-      "Va con tus gustos",
-    ],
-    "score": 25.333333333333332,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "ground beef",
-      "onion",
-    ],
-    "id": "beef-tacos",
-    "missing": [
-      "tortilla",
-    ],
-    "reasons": [
-      "Solo te falta: tortilla",
-      "Va con tus gustos",
-      "A Sam no le gusta: onion",
-    ],
-    "score": 19.666666666666668,
-    "usesExpiring": [],
   },
   {
     "have": [
@@ -10308,6 +10497,36 @@ exports[`golden ranking (es) suggest: have everything 1`] = `
 [
   {
     "have": [
+      "tortilla",
+      "cheese",
+    ],
+    "id": "quesadilla",
+    "missing": [],
+    "reasons": [
+      "Tienes todo",
+      "Va con tus gustos",
+      "Listo en 10 min",
+    ],
+    "score": 37.333333333333336,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "tortilla",
+      "ground beef",
+      "cheese",
+    ],
+    "id": "copycat-crunchwrap",
+    "missing": [],
+    "reasons": [
+      "Tienes todo",
+      "Va con tus gustos",
+    ],
+    "score": 32.833333333333336,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "egg",
       "spinach",
     ],
@@ -10354,6 +10573,22 @@ exports[`golden ranking (es) suggest: have everything 1`] = `
       "Tienes todo",
     ],
     "score": 27.333333333333332,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "ground beef",
+      "tortilla",
+      "onion",
+    ],
+    "id": "beef-tacos",
+    "missing": [],
+    "reasons": [
+      "Tienes todo",
+      "Va con tus gustos",
+      "A Sam no le gusta: onion",
+    ],
+    "score": 27.166666666666668,
     "usesExpiring": [],
   },
   {
@@ -10511,6 +10746,59 @@ exports[`golden ranking (es) suggest: high protein, 20 minutes 1`] = `
 [
   {
     "have": [
+      "chicken",
+      "tortilla",
+    ],
+    "id": "chicken-caesar-wrap",
+    "missing": [
+      "lettuce",
+    ],
+    "reasons": [
+      "Aprovecha chicken breast antes de que venza",
+      "Solo te falta: lettuce",
+      "Va con tus gustos",
+      "Listo en 15 min",
+    ],
+    "score": 31,
+    "usesExpiring": [
+      "chicken breast",
+    ],
+  },
+  {
+    "have": [
+      "ground beef",
+      "tortilla",
+      "onion",
+    ],
+    "id": "beef-tacos",
+    "missing": [],
+    "reasons": [
+      "Tienes todo",
+      "Va con tus gustos",
+      "A Sam no le gusta: onion",
+    ],
+    "score": 27.166666666666668,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "tortilla",
+      "cheese",
+    ],
+    "id": "remix-chicken-quesadillas",
+    "missing": [
+      "cooked chicken",
+    ],
+    "reasons": [
+      "Solo te falta: cooked chicken",
+      "Va con tus gustos",
+      "Listo en 12 min",
+    ],
+    "score": 25.2,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "salmon",
       "rice",
       "cucumber",
@@ -10528,43 +10816,6 @@ exports[`golden ranking (es) suggest: high protein, 20 minutes 1`] = `
   },
   {
     "have": [
-      "chicken",
-    ],
-    "id": "chicken-caesar-wrap",
-    "missing": [
-      "tortilla",
-      "lettuce",
-    ],
-    "reasons": [
-      "Aprovecha chicken breast antes de que venza",
-      "Solo te falta: tortilla y lettuce",
-      "Va con tus gustos",
-      "Listo en 15 min",
-    ],
-    "score": 23.5,
-    "usesExpiring": [
-      "chicken breast",
-    ],
-  },
-  {
-    "have": [
-      "ground beef",
-      "onion",
-    ],
-    "id": "beef-tacos",
-    "missing": [
-      "tortilla",
-    ],
-    "reasons": [
-      "Solo te falta: tortilla",
-      "Va con tus gustos",
-      "A Sam no le gusta: onion",
-    ],
-    "score": 19.666666666666668,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "breakfast sausage",
       "egg",
       "milk",
@@ -10578,23 +10829,6 @@ exports[`golden ranking (es) suggest: high protein, 20 minutes 1`] = `
       "Solo te falta: frozen shredded hash brown",
     ],
     "score": 18.8,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "cheese",
-    ],
-    "id": "remix-chicken-quesadillas",
-    "missing": [
-      "cooked chicken",
-      "tortilla",
-    ],
-    "reasons": [
-      "Solo te falta: cooked chicken y tortilla",
-      "Va con tus gustos",
-      "Listo en 12 min",
-    ],
-    "score": 17.7,
     "usesExpiring": [],
   },
   {
@@ -10788,6 +11022,24 @@ exports[`golden ranking (es) suggest: high protein, 20 minutes 1`] = `
   },
   {
     "have": [
+      "tortilla",
+    ],
+    "id": "remix-buffalo-chicken-wraps",
+    "missing": [
+      "cooked chicken",
+      "hot sauce",
+      "lettuce",
+    ],
+    "reasons": [
+      "Solo te falta: cooked chicken, hot sauce y lettuce",
+      "Listo en 10 min",
+      "Picante: Mia lo prefiere suave",
+    ],
+    "score": -4.166666666666667,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "yellow onion",
     ],
     "id": "philly-cheesesteak-quick",
@@ -10880,6 +11132,21 @@ exports[`golden ranking (es) suggest: no allergies or table 1`] = `
   },
   {
     "have": [
+      "ground beef",
+      "tortilla",
+      "onion",
+    ],
+    "id": "beef-tacos",
+    "missing": [],
+    "reasons": [
+      "Tienes todo",
+      "Va con tus gustos",
+    ],
+    "score": 29.166666666666668,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "large shrimp",
       "zucchini",
       "lemon",
@@ -10948,6 +11215,21 @@ exports[`golden ranking (es) suggest: no allergies or table 1`] = `
   },
   {
     "have": [
+      "tortilla",
+      "ground beef",
+      "cheese",
+    ],
+    "id": "copycat-crunchwrap",
+    "missing": [],
+    "reasons": [
+      "Tienes todo",
+      "Va con tus gustos",
+    ],
+    "score": 26.833333333333332,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "breakfast sausage",
       "russet potato",
       "egg",
@@ -10997,6 +11279,20 @@ exports[`golden ranking (es) suggest: no allergies or table 1`] = `
   },
   {
     "have": [
+      "tortilla",
+      "cheese",
+    ],
+    "id": "quesadilla",
+    "missing": [],
+    "reasons": [
+      "Tienes todo",
+      "Listo en 10 min",
+    ],
+    "score": 25.333333333333332,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "salmon",
       "rice",
       "cucumber",
@@ -11010,6 +11306,25 @@ exports[`golden ranking (es) suggest: no allergies or table 1`] = `
     "score": 25.166666666666668,
     "usesExpiring": [
       "salmon",
+    ],
+  },
+  {
+    "have": [
+      "chicken",
+      "tortilla",
+    ],
+    "id": "chicken-caesar-wrap",
+    "missing": [
+      "lettuce",
+    ],
+    "reasons": [
+      "Aprovecha chicken breast antes de que venza",
+      "Solo te falta: lettuce",
+      "Listo en 15 min",
+    ],
+    "score": 25,
+    "usesExpiring": [
+      "chicken breast",
     ],
   },
   {
@@ -11089,22 +11404,6 @@ exports[`golden ranking (es) suggest: no allergies or table 1`] = `
       "Tienes todo",
     ],
     "score": 21.833333333333332,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "ground beef",
-      "onion",
-    ],
-    "id": "beef-tacos",
-    "missing": [
-      "tortilla",
-    ],
-    "reasons": [
-      "Solo te falta: tortilla",
-      "Va con tus gustos",
-    ],
-    "score": 21.666666666666668,
     "usesExpiring": [],
   },
   {
@@ -11199,18 +11498,18 @@ exports[`golden ranking (es) suggest: no allergies or table 1`] = `
   },
   {
     "have": [
-      "ground beef",
+      "tortilla",
       "cheese",
     ],
-    "id": "copycat-crunchwrap",
+    "id": "remix-chicken-quesadillas",
     "missing": [
-      "tortilla",
+      "cooked chicken",
     ],
     "reasons": [
-      "Solo te falta: tortilla",
-      "Va con tus gustos",
+      "Solo te falta: cooked chicken",
+      "Listo en 12 min",
     ],
-    "score": 19.333333333333332,
+    "score": 19.2,
     "usesExpiring": [],
   },
   {
@@ -11227,21 +11526,6 @@ exports[`golden ranking (es) suggest: no allergies or table 1`] = `
       "Listo en 5 min",
     ],
     "score": 19.166666666666668,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "cheese",
-    ],
-    "id": "quesadilla",
-    "missing": [
-      "tortilla",
-    ],
-    "reasons": [
-      "Solo te falta: tortilla",
-      "Listo en 10 min",
-    ],
-    "score": 17.833333333333332,
     "usesExpiring": [],
   },
   {
@@ -11449,6 +11733,58 @@ exports[`golden ranking (es) suggest: three days on 1`] = `
 [
   {
     "have": [
+      "tortilla",
+      "ground beef",
+      "cheese",
+    ],
+    "id": "copycat-crunchwrap",
+    "missing": [],
+    "reasons": [
+      "Aprovecha ground beef antes de que venza",
+      "Tienes todo",
+      "Va con tus gustos",
+    ],
+    "score": 41.833333333333336,
+    "usesExpiring": [
+      "ground beef",
+    ],
+  },
+  {
+    "have": [
+      "tortilla",
+      "cheese",
+    ],
+    "id": "quesadilla",
+    "missing": [],
+    "reasons": [
+      "Tienes todo",
+      "Va con tus gustos",
+      "Listo en 10 min",
+    ],
+    "score": 37.333333333333336,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "ground beef",
+      "tortilla",
+      "onion",
+    ],
+    "id": "beef-tacos",
+    "missing": [],
+    "reasons": [
+      "Aprovecha ground beef antes de que venza",
+      "Tienes todo",
+      "Va con tus gustos",
+      "A Sam no le gusta: onion",
+    ],
+    "score": 36.166666666666664,
+    "usesExpiring": [
+      "ground beef",
+    ],
+  },
+  {
+    "have": [
       "pasta",
       "parmesan",
     ],
@@ -11506,25 +11842,6 @@ exports[`golden ranking (es) suggest: three days on 1`] = `
   },
   {
     "have": [
-      "ground beef",
-      "cheese",
-    ],
-    "id": "copycat-crunchwrap",
-    "missing": [
-      "tortilla",
-    ],
-    "reasons": [
-      "Aprovecha ground beef antes de que venza",
-      "Solo te falta: tortilla",
-      "Va con tus gustos",
-    ],
-    "score": 34.333333333333336,
-    "usesExpiring": [
-      "ground beef",
-    ],
-  },
-  {
-    "have": [
       "broccoli",
       "parmesan",
     ],
@@ -11553,42 +11870,6 @@ exports[`golden ranking (es) suggest: three days on 1`] = `
       "Tienes todo",
     ],
     "score": 31.5,
-    "usesExpiring": [
-      "ground beef",
-    ],
-  },
-  {
-    "have": [
-      "cheese",
-    ],
-    "id": "quesadilla",
-    "missing": [
-      "tortilla",
-    ],
-    "reasons": [
-      "Solo te falta: tortilla",
-      "Va con tus gustos",
-      "Listo en 10 min",
-    ],
-    "score": 29.833333333333332,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "ground beef",
-      "onion",
-    ],
-    "id": "beef-tacos",
-    "missing": [
-      "tortilla",
-    ],
-    "reasons": [
-      "Aprovecha ground beef antes de que venza",
-      "Solo te falta: tortilla",
-      "Va con tus gustos",
-      "A Sam no le gusta: onion",
-    ],
-    "score": 28.666666666666668,
     "usesExpiring": [
       "ground beef",
     ],
@@ -11646,6 +11927,23 @@ exports[`golden ranking (es) suggest: three days on 1`] = `
       "Va con tus gustos",
     ],
     "score": 25.666666666666668,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "tortilla",
+      "cheese",
+    ],
+    "id": "remix-chicken-quesadillas",
+    "missing": [
+      "cooked chicken",
+    ],
+    "reasons": [
+      "Solo te falta: cooked chicken",
+      "Va con tus gustos",
+      "Listo en 12 min",
+    ],
+    "score": 25.2,
     "usesExpiring": [],
   },
   {
@@ -12061,6 +12359,21 @@ exports[`golden ranking (es) suggest: tonight 1`] = `
   },
   {
     "have": [
+      "tortilla",
+      "cheese",
+    ],
+    "id": "quesadilla",
+    "missing": [],
+    "reasons": [
+      "Tienes todo",
+      "Va con tus gustos",
+      "Listo en 10 min",
+    ],
+    "score": 37.333333333333336,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "pasta",
       "parmesan",
     ],
@@ -12075,6 +12388,21 @@ exports[`golden ranking (es) suggest: tonight 1`] = `
       "Listo en 15 min",
     ],
     "score": 36,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "tortilla",
+      "ground beef",
+      "cheese",
+    ],
+    "id": "copycat-crunchwrap",
+    "missing": [],
+    "reasons": [
+      "Tienes todo",
+      "Va con tus gustos",
+    ],
+    "score": 32.833333333333336,
     "usesExpiring": [],
   },
   {
@@ -12095,19 +12423,23 @@ exports[`golden ranking (es) suggest: tonight 1`] = `
   },
   {
     "have": [
-      "cheese",
-    ],
-    "id": "quesadilla",
-    "missing": [
+      "chicken",
       "tortilla",
     ],
-    "reasons": [
-      "Solo te falta: tortilla",
-      "Va con tus gustos",
-      "Listo en 10 min",
+    "id": "chicken-caesar-wrap",
+    "missing": [
+      "lettuce",
     ],
-    "score": 29.833333333333332,
-    "usesExpiring": [],
+    "reasons": [
+      "Aprovecha chicken breast antes de que venza",
+      "Solo te falta: lettuce",
+      "Va con tus gustos",
+      "Listo en 15 min",
+    ],
+    "score": 31,
+    "usesExpiring": [
+      "chicken breast",
+    ],
   },
   {
     "have": [
@@ -12157,6 +12489,22 @@ exports[`golden ranking (es) suggest: tonight 1`] = `
       "Tienes todo",
     ],
     "score": 27.333333333333332,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "ground beef",
+      "tortilla",
+      "onion",
+    ],
+    "id": "beef-tacos",
+    "missing": [],
+    "reasons": [
+      "Tienes todo",
+      "Va con tus gustos",
+      "A Sam no le gusta: onion",
+    ],
+    "score": 27.166666666666668,
     "usesExpiring": [],
   },
   {
@@ -12231,18 +12579,19 @@ exports[`golden ranking (es) suggest: tonight 1`] = `
   },
   {
     "have": [
-      "ground beef",
+      "tortilla",
       "cheese",
     ],
-    "id": "copycat-crunchwrap",
+    "id": "remix-chicken-quesadillas",
     "missing": [
-      "tortilla",
+      "cooked chicken",
     ],
     "reasons": [
-      "Solo te falta: tortilla",
+      "Solo te falta: cooked chicken",
       "Va con tus gustos",
+      "Listo en 12 min",
     ],
-    "score": 25.333333333333332,
+    "score": 25.2,
     "usesExpiring": [],
   },
   {
@@ -12302,23 +12651,6 @@ exports[`golden ranking (es) suggest: tonight 1`] = `
       "Listo en 15 min",
     ],
     "score": 22,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "ground beef",
-      "onion",
-    ],
-    "id": "beef-tacos",
-    "missing": [
-      "tortilla",
-    ],
-    "reasons": [
-      "Solo te falta: tortilla",
-      "Va con tus gustos",
-      "A Sam no le gusta: onion",
-    ],
-    "score": 19.666666666666668,
     "usesExpiring": [],
   },
   {
@@ -12721,14 +13053,6 @@ exports[`golden ranking (es) suggest: vegetarian soup 1`] = `
 exports[`golden ranking (es) unlock suggestions 1`] = `
 [
   {
-    "ingredient": "tortilla",
-    "unlocks": [
-      "Cheese quesadilla",
-      "Weeknight beef tacos",
-      "Crunchwrap (Taco Bell-style)",
-    ],
-  },
-  {
     "ingredient": "bread",
     "unlocks": [
       "Grilled cheese",
@@ -12786,6 +13110,12 @@ exports[`golden ranking (es) unlock suggestions 1`] = `
     ],
   },
   {
+    "ingredient": "lettuce",
+    "unlocks": [
+      "Chicken Caesar wrap",
+    ],
+  },
+  {
     "ingredient": "garlic",
     "unlocks": [
       "Pasta pomodoro",
@@ -12807,6 +13137,12 @@ exports[`golden ranking (es) unlock suggestions 1`] = `
     "ingredient": "cottage cheese",
     "unlocks": [
       "Egg bites (Starbucks-style)",
+    ],
+  },
+  {
+    "ingredient": "cooked chicken",
+    "unlocks": [
+      "Leftover chicken quesadillas",
     ],
   },
   {
