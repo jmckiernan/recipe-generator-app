@@ -353,7 +353,21 @@ interface FoundRecipe {
   why: string;
 }
 
-async function findRecipes(r: z.infer<typeof FindRequestSchema>): Promise<{ recipes: (FoundRecipe & { site: string })[] }> {
+/**
+ * Some sites block Anthropic's crawler. The API then rejects the whole request with
+ * "The following domains are not accessible to our user agent: ['a.com', 'b.com']".
+ * Returns those domains, or [] if the error is something else.
+ */
+function blockedDomains(err: unknown): string[] {
+  if (!(err instanceof Anthropic.BadRequestError)) return [];
+  const m = /not accessible to our user agent:\s*\[([^\]]*)\]/.exec(err.message);
+  if (!m) return [];
+  return Array.from(m[1].matchAll(/['"]([^'"]+)['"]/g), (x) => x[1].toLowerCase().replace(/^www\./, ''));
+}
+
+async function findRecipes(
+  r: z.infer<typeof FindRequestSchema>,
+): Promise<{ recipes: (FoundRecipe & { site: string })[]; blocked: string[] }> {
   const prompt = [
     `Find up to 5 recipe pages on these sites: ${r.sites.join(', ')}.`,
     `They have: ${r.ingredients.join(', ') || 'a mostly empty fridge'}. Prefer recipes that use several of these, especially the first few (they expire soonest).`,
@@ -363,22 +377,37 @@ async function findRecipes(r: z.infer<typeof FindRequestSchema>): Promise<{ reci
     'Only report individual recipe pages (not category or search pages) that you actually saw in search results. Then call report_recipes.',
   ].join('\n');
 
-  const tools: Anthropic.Beta.BetaToolUnion[] = [
-    { type: 'web_search_20260209', name: 'web_search', max_uses: 5, allowed_domains: r.sites },
-    REPORT_TOOL,
-  ];
+  let sites = r.sites;
+  const blocked: string[] = [];
   const messages: Anthropic.Beta.BetaMessageParam[] = [{ role: 'user', content: prompt }];
 
   for (let turn = 0; turn < 6; turn++) {
-    const response = await anthropic().beta.messages.create({
-      model: 'claude-opus-5-5',
-      max_tokens: 16000,
-      betas: ['server-side-fallback-2026-07-01'],
-      fallbacks: 'default',
-      output_config: { effort: 'low' },
-      tools,
-      messages,
-    });
+    let response: Anthropic.Beta.BetaMessage;
+    try {
+      response = await anthropic().beta.messages.create({
+        model: 'claude-opus-5-5',
+        max_tokens: 16000,
+        betas: ['server-side-fallback-2026-07-01'],
+        fallbacks: 'default',
+        output_config: { effort: 'low' },
+        tools: [{ type: 'web_search_20260209', name: 'web_search', max_uses: 5, allowed_domains: sites }, REPORT_TOOL],
+        messages,
+      });
+    } catch (err) {
+      const bad = blockedDomains(err);
+      const remaining = sites.filter((s) => !bad.some((d) => s === d || s.endsWith('.' + d)));
+      if (bad.length === 0 || remaining.length === sites.length) throw err;
+      blocked.push(...sites.filter((s) => !remaining.includes(s)));
+      if (remaining.length === 0) {
+        throw new HttpError(
+          422,
+          `${blocked.join(', ')} ${blocked.length === 1 ? "doesn't" : "don't"} allow AI search. Use the link below to search it yourself, or add another site.`,
+        );
+      }
+      sites = remaining;
+      turn--; // rejected before it started, so it doesn't count as a turn
+      continue;
+    }
     if (response.stop_reason === 'refusal') throw new HttpError(422, 'The search was declined. Try different wording.');
     const report = response.content.find(
       (b): b is Anthropic.Beta.BetaToolUseBlock => b.type === 'tool_use' && b.name === 'report_recipes',
@@ -394,11 +423,11 @@ async function findRecipes(r: z.infer<typeof FindRequestSchema>): Promise<{ reci
           } catch {
             return null;
           }
-          const site = r.sites.find((s) => host === s || host.endsWith('.' + s));
+          const site = sites.find((s) => host === s || host.endsWith('.' + s));
           return site && x.url.startsWith('https://') ? { ...x, site } : null;
         })
         .filter((x): x is FoundRecipe & { site: string } => x !== null);
-      return { recipes };
+      return { recipes, blocked };
     }
     if (response.stop_reason === 'pause_turn') {
       // Long server-side search: send the turn back and the server resumes it.
@@ -456,6 +485,13 @@ export async function fetchRecipePage(raw: unknown): Promise<{ url: string; html
     if (res.status >= 300 && res.status < 400 && res.headers.get('location')) {
       url = new URL(res.headers.get('location')!, url).toString();
       continue;
+    }
+    if (res.status === 401 || res.status === 403 || res.status === 429) {
+      const host = new URL(url).hostname.replace(/^www\./, '');
+      throw new HttpError(
+        502,
+        `${host} doesn't allow automatic imports from our server. Open the recipe on the site and add it under New recipe, or try importing it in the phone app.`,
+      );
     }
     if (!res.ok) throw new HttpError(502, `The site answered ${res.status}.`);
     const type = res.headers.get('content-type') ?? '';
@@ -640,7 +676,10 @@ async function dispatch(route: Route, body: unknown, ctx: ApiContext): Promise<{
     }
     if (err instanceof Anthropic.RateLimitError) return { status: 429, body: { error: 'Busy, try again shortly' } };
     if (err instanceof Anthropic.AuthenticationError) return { status: 500, body: { error: 'The server\'s Claude API key is invalid' } };
-    if (err instanceof Anthropic.APIError) return { status: 502, body: { error: `AI error ${err.status}` } };
+    if (err instanceof Anthropic.APIError) {
+      console.error('Claude API error', err.status, err.message);
+      return { status: 502, body: { error: `AI error ${err.status}` } };
+    }
     console.error(err);
     return { status: 500, body: { error: 'Internal error' } };
   }
