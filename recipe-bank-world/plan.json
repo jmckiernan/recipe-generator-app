@@ -1,0 +1,563 @@
+{
+  "total": 62,
+  "briefs": [
+    {
+      "title": "Korean fried chicken wings (yangnyeom)",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "korean",
+      "minutes": 45,
+      "idea": "Crisp double-fried wings tossed in a sticky gochujang, honey and garlic glaze, topped with sesame seeds.",
+      "slug": "korean-fried-chicken-wings-yangnyeom"
+    },
+    {
+      "title": "Kimchi pancakes (kimchijeon)",
+      "meal": "lunch",
+      "protein": "vegetable",
+      "cuisine": "korean",
+      "minutes": 25,
+      "idea": "Chopped kimchi and scallions in a crisp, chewy batter, pan-fried and served with a soy-vinegar dipping sauce.",
+      "slug": "kimchi-pancakes-kimchijeon"
+    },
+    {
+      "title": "Doenjang jjigae (soybean paste stew)",
+      "meal": "dinner",
+      "protein": "tofu",
+      "cuisine": "korean",
+      "minutes": 30,
+      "idea": "Tofu, zucchini, potato and mushrooms simmered in an anchovy-kelp broth with fermented soybean paste.",
+      "slug": "doenjang-jjigae-soybean-paste-stew"
+    },
+    {
+      "title": "Korean spicy cold noodles (bibim guksu)",
+      "meal": "lunch",
+      "protein": "egg",
+      "cuisine": "korean",
+      "minutes": 20,
+      "idea": "Thin wheat noodles tossed in a sweet-spicy gochujang sauce with cucumber, kimchi and a halved boiled egg.",
+      "slug": "korean-spicy-cold-noodles-bibim-guksu"
+    },
+    {
+      "title": "Dak galbi (spicy stir-fried chicken)",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "korean",
+      "minutes": 35,
+      "idea": "Chicken thigh, cabbage, sweet potato and rice cakes stir-fried in a gochujang-gochugaru marinade.",
+      "slug": "dak-galbi-spicy-stir-fried-chicken"
+    },
+    {
+      "title": "Vietnamese caramel pork (thit kho)",
+      "meal": "dinner",
+      "protein": "pork",
+      "cuisine": "vietnamese",
+      "minutes": 60,
+      "idea": "Pork belly braised in coconut water, fish sauce and dark caramel with hard-boiled eggs, served with rice.",
+      "slug": "vietnamese-caramel-pork-thit-kho"
+    },
+    {
+      "title": "Bun cha (grilled pork patties with noodles)",
+      "meal": "dinner",
+      "protein": "pork",
+      "cuisine": "vietnamese",
+      "minutes": 40,
+      "idea": "Lemongrass pork patties grilled and served with rice vermicelli, herbs and a sweet-sour nuoc cham.",
+      "slug": "bun-cha-grilled-pork-patties-with-noodles"
+    },
+    {
+      "title": "Vietnamese tomato egg drop soup",
+      "meal": "lunch",
+      "protein": "egg",
+      "cuisine": "vietnamese",
+      "minutes": 20,
+      "idea": "A light tomato and scallion broth seasoned with fish sauce, with silky ribbons of egg.",
+      "slug": "vietnamese-tomato-egg-drop-soup"
+    },
+    {
+      "title": "Ca kho to (caramelized clay-pot fish)",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "vietnamese",
+      "minutes": 35,
+      "idea": "Catfish or cod simmered in a peppery fish sauce caramel with shallots and chili until glossy.",
+      "slug": "ca-kho-to-caramelized-clay-pot-fish"
+    },
+    {
+      "title": "Vietnamese lemongrass tofu (dau hu xa ot)",
+      "meal": "dinner",
+      "protein": "tofu",
+      "cuisine": "vietnamese",
+      "minutes": 30,
+      "idea": "Crisp tofu cubes stir-fried with lemongrass, chili, garlic and a touch of sugar and soy.",
+      "slug": "vietnamese-lemongrass-tofu-dau-hu-xa-ot"
+    },
+    {
+      "title": "Banh xeo (crispy turmeric crepes)",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "vietnamese",
+      "minutes": 40,
+      "idea": "Rice-flour and coconut milk crepes tinted with turmeric, filled with shrimp, pork and bean sprouts, eaten wrapped in lettuce.",
+      "slug": "banh-xeo-crispy-turmeric-crepes"
+    },
+    {
+      "title": "Gambas al ajillo (garlic shrimp)",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "spanish",
+      "minutes": 15,
+      "idea": "Shrimp sizzled in olive oil with plenty of sliced garlic, chili and smoked paprika, served with crusty bread.",
+      "slug": "gambas-al-ajillo-garlic-shrimp"
+    },
+    {
+      "title": "Pollo al chilindron",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "spanish",
+      "minutes": 55,
+      "idea": "Chicken thighs braised with red peppers, tomato, onion, garlic and smoked paprika.",
+      "slug": "pollo-al-chilindron"
+    },
+    {
+      "title": "Patatas bravas with aioli",
+      "meal": "side",
+      "protein": "vegetable",
+      "cuisine": "spanish",
+      "minutes": 40,
+      "idea": "Crisp roasted potatoes with a smoky spiced tomato sauce and garlic aioli.",
+      "slug": "patatas-bravas-with-aioli"
+    },
+    {
+      "title": "Spanish lentil and chorizo stew",
+      "meal": "dinner",
+      "protein": "legume",
+      "cuisine": "spanish",
+      "minutes": 45,
+      "idea": "Brown lentils simmered with chorizo, carrot, potato, smoked paprika and bay.",
+      "slug": "spanish-lentil-and-chorizo-stew"
+    },
+    {
+      "title": "Pisto with fried eggs",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "spanish",
+      "minutes": 35,
+      "idea": "A slow-cooked Spanish ratatouille of zucchini, peppers, onion and tomato topped with fried eggs.",
+      "slug": "pisto-with-fried-eggs"
+    },
+    {
+      "title": "Pan con tomate with manchego",
+      "meal": "breakfast",
+      "protein": "dairy",
+      "cuisine": "spanish",
+      "minutes": 10,
+      "idea": "Toasted bread rubbed with garlic and grated ripe tomato, olive oil, salt and slices of manchego.",
+      "slug": "pan-con-tomate-with-manchego"
+    },
+    {
+      "title": "Albondigas in tomato sauce",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "spanish",
+      "minutes": 45,
+      "idea": "Spanish beef and pork meatballs simmered in a garlicky tomato and paprika sauce.",
+      "slug": "albondigas-in-tomato-sauce"
+    },
+    {
+      "title": "Salmorejo",
+      "meal": "lunch",
+      "protein": "egg",
+      "cuisine": "spanish",
+      "minutes": 15,
+      "idea": "A thick chilled Cordoba tomato and bread soup topped with chopped hard-boiled egg.",
+      "slug": "salmorejo"
+    },
+    {
+      "title": "Jamaican curry chicken",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "jamaican",
+      "minutes": 55,
+      "idea": "Chicken thighs browned with Jamaican curry powder, thyme, allspice and scotch bonnet, simmered with potatoes.",
+      "slug": "jamaican-curry-chicken"
+    },
+    {
+      "title": "Jamaican rice and peas",
+      "meal": "side",
+      "protein": "legume",
+      "cuisine": "jamaican",
+      "minutes": 40,
+      "idea": "Rice cooked with kidney beans, coconut milk, scallion, thyme and a whole scotch bonnet.",
+      "slug": "jamaican-rice-and-peas"
+    },
+    {
+      "title": "Puerto Rican pernil-style pork shoulder bowls",
+      "meal": "dinner",
+      "protein": "pork",
+      "cuisine": "puerto rican",
+      "minutes": 60,
+      "idea": "Garlic-oregano-citrus pork shoulder roasted until tender, served over rice with avocado.",
+      "slug": "puerto-rican-pernil-style-pork-shoulder-bowls"
+    },
+    {
+      "title": "Trinidad chickpea curry (channa)",
+      "meal": "dinner",
+      "protein": "legume",
+      "cuisine": "trinidadian",
+      "minutes": 35,
+      "idea": "Chickpeas and potato simmered with curry powder, cumin, garlic and culantro, for roti or rice.",
+      "slug": "trinidad-chickpea-curry-channa"
+    },
+    {
+      "title": "Dominican mangu with fried eggs",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "dominican",
+      "minutes": 30,
+      "idea": "Mashed green plantains with pickled red onions, fried eggs and sliced fried cheese.",
+      "slug": "dominican-mangu-with-fried-eggs"
+    },
+    {
+      "title": "Caribbean coconut fish stew",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "caribbean",
+      "minutes": 30,
+      "idea": "White fish poached in coconut milk with peppers, tomato, thyme, lime and a hint of scotch bonnet.",
+      "slug": "caribbean-coconut-fish-stew"
+    },
+    {
+      "title": "Irish beef and stout stew",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "irish",
+      "minutes": 150,
+      "idea": "Chuck beef braised in stout with carrots, onions, potatoes and thyme.",
+      "slug": "irish-beef-and-stout-stew"
+    },
+    {
+      "title": "Fish and chips (oven-baked)",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "british",
+      "minutes": 45,
+      "idea": "Crisp panko-crusted cod and oven-roasted chips with a quick tartar sauce and peas.",
+      "slug": "fish-and-chips-oven-baked"
+    },
+    {
+      "title": "Full English breakfast",
+      "meal": "breakfast",
+      "protein": "pork",
+      "cuisine": "british",
+      "minutes": 30,
+      "idea": "Sausages, bacon, fried eggs, beans, mushrooms and grilled tomato with toast.",
+      "slug": "full-english-breakfast"
+    },
+    {
+      "title": "Colcannon with sausages",
+      "meal": "dinner",
+      "protein": "pork",
+      "cuisine": "irish",
+      "minutes": 40,
+      "idea": "Buttery mashed potatoes folded with cabbage and scallions, served with browned pork sausages.",
+      "slug": "colcannon-with-sausages"
+    },
+    {
+      "title": "Chicken and leek pie",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "british",
+      "minutes": 60,
+      "idea": "Chicken thighs and leeks in a creamy thyme sauce under a puff pastry lid.",
+      "slug": "chicken-and-leek-pie"
+    },
+    {
+      "title": "Scottish smoked haddock chowder (cullen skink)",
+      "meal": "lunch",
+      "protein": "seafood",
+      "cuisine": "scottish",
+      "minutes": 35,
+      "idea": "Smoked haddock, potato and onion simmered in milk into a thick, comforting soup.",
+      "slug": "scottish-smoked-haddock-chowder-cullen-skink"
+    },
+    {
+      "title": "Brazilian black bean stew (feijoada-style)",
+      "meal": "dinner",
+      "protein": "pork",
+      "cuisine": "brazilian",
+      "minutes": 90,
+      "idea": "Black beans simmered with smoked sausage, bacon and pork shoulder, served with rice and orange slices.",
+      "slug": "brazilian-black-bean-stew-feijoada-style"
+    },
+    {
+      "title": "Colombian arepas con huevo",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "colombian",
+      "minutes": 30,
+      "idea": "Corn arepas split and filled with a fried egg and melted cheese.",
+      "slug": "colombian-arepas-con-huevo"
+    },
+    {
+      "title": "Peruvian ceviche with sweet potato",
+      "meal": "lunch",
+      "protein": "seafood",
+      "cuisine": "peruvian",
+      "minutes": 25,
+      "idea": "Firm white fish cured in lime juice with red onion, chili and cilantro, served with sweet potato and corn.",
+      "slug": "peruvian-ceviche-with-sweet-potato"
+    },
+    {
+      "title": "Argentinian chimichurri steak with potatoes",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "argentinian",
+      "minutes": 35,
+      "idea": "Seared skirt steak with a sharp parsley-oregano-garlic chimichurri and roasted potatoes.",
+      "slug": "argentinian-chimichurri-steak-with-potatoes"
+    },
+    {
+      "title": "Chilean pastel de choclo",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "chilean",
+      "minutes": 75,
+      "idea": "Seasoned ground beef, olives, raisins and egg baked under a sweet corn and basil topping.",
+      "slug": "chilean-pastel-de-choclo"
+    },
+    {
+      "title": "Brazilian moqueca (fish and coconut stew)",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "brazilian",
+      "minutes": 40,
+      "idea": "Fish and shrimp simmered with peppers, tomato, coconut milk, lime and cilantro.",
+      "slug": "brazilian-moqueca-fish-and-coconut-stew"
+    },
+    {
+      "title": "Polish pierogi with potato and cheese",
+      "meal": "dinner",
+      "protein": "dairy",
+      "cuisine": "polish",
+      "minutes": 75,
+      "idea": "Dumplings filled with mashed potato, farmer cheese and fried onion, pan-fried in butter and served with sour cream.",
+      "slug": "polish-pierogi-with-potato-and-cheese"
+    },
+    {
+      "title": "Hungarian beef goulash",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "hungarian",
+      "minutes": 120,
+      "idea": "Beef chuck, onions, peppers and potatoes simmered with plenty of sweet paprika and caraway.",
+      "slug": "hungarian-beef-goulash"
+    },
+    {
+      "title": "Ukrainian borscht",
+      "meal": "lunch",
+      "protein": "vegetable",
+      "cuisine": "ukrainian",
+      "minutes": 60,
+      "idea": "Beets, cabbage, carrot and potato in a tangy tomato broth, finished with dill and sour cream.",
+      "slug": "ukrainian-borscht"
+    },
+    {
+      "title": "Austrian chicken schnitzel with potato salad",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "austrian",
+      "minutes": 40,
+      "idea": "Thin breaded chicken cutlets with a vinegary warm potato salad and lemon.",
+      "slug": "austrian-chicken-schnitzel-with-potato-salad"
+    },
+    {
+      "title": "German potato pancakes (kartoffelpuffer)",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "german",
+      "minutes": 30,
+      "idea": "Grated potato and onion pancakes fried crisp, served with applesauce and sour cream.",
+      "slug": "german-potato-pancakes-kartoffelpuffer"
+    },
+    {
+      "title": "Czech mushroom and barley soup (kulajda-style)",
+      "meal": "lunch",
+      "protein": "vegetable",
+      "cuisine": "czech",
+      "minutes": 40,
+      "idea": "Creamy dill and mushroom soup with potato, a splash of vinegar and a soft-poached egg.",
+      "slug": "czech-mushroom-and-barley-soup-kulajda-style"
+    },
+    {
+      "title": "Indonesian nasi goreng",
+      "meal": "dinner",
+      "protein": "egg",
+      "cuisine": "indonesian",
+      "minutes": 25,
+      "idea": "Day-old rice fried with shallots, garlic, sambal and sweet soy sauce, topped with a fried egg.",
+      "slug": "indonesian-nasi-goreng"
+    },
+    {
+      "title": "Malaysian chicken rendang",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "malaysian",
+      "minutes": 90,
+      "idea": "Chicken slowly cooked in coconut milk with lemongrass, galangal and chili paste until thick and dark.",
+      "slug": "malaysian-chicken-rendang"
+    },
+    {
+      "title": "Filipino pancit bihon",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "filipino",
+      "minutes": 35,
+      "idea": "Thin rice noodles stir-fried with chicken, cabbage, carrot and soy, finished with calamansi or lemon.",
+      "slug": "filipino-pancit-bihon"
+    },
+    {
+      "title": "Singapore laksa",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "singaporean",
+      "minutes": 40,
+      "idea": "Rice noodles and shrimp in a spicy coconut curry broth with tofu puffs, bean sprouts and boiled egg.",
+      "slug": "singapore-laksa"
+    },
+    {
+      "title": "Indonesian gado-gado",
+      "meal": "lunch",
+      "protein": "tofu",
+      "cuisine": "indonesian",
+      "minutes": 35,
+      "idea": "Blanched vegetables, potatoes, tofu and eggs with a rich peanut sauce.",
+      "slug": "indonesian-gado-gado"
+    },
+    {
+      "title": "Filipino chicken tinola",
+      "meal": "lunch",
+      "protein": "chicken",
+      "cuisine": "filipino",
+      "minutes": 45,
+      "idea": "Chicken simmered in a ginger and garlic broth with green papaya or chayote and spinach.",
+      "slug": "filipino-chicken-tinola"
+    },
+    {
+      "title": "Malaysian mee goreng",
+      "meal": "dinner",
+      "protein": "tofu",
+      "cuisine": "malaysian",
+      "minutes": 25,
+      "idea": "Yellow noodles stir-fried with tofu, potato, bean sprouts, sweet soy and chili.",
+      "slug": "malaysian-mee-goreng"
+    },
+    {
+      "title": "Filipino tortang talong (eggplant omelet)",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "filipino",
+      "minutes": 25,
+      "idea": "Charred, flattened eggplants dipped in seasoned egg and pan-fried, served with rice and ketchup.",
+      "slug": "filipino-tortang-talong-eggplant-omelet"
+    },
+    {
+      "title": "Nigerian jollof rice with chicken",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "nigerian",
+      "minutes": 70,
+      "idea": "Rice cooked in a smoky tomato, pepper and scotch bonnet base, served with roasted chicken.",
+      "slug": "nigerian-jollof-rice-with-chicken"
+    },
+    {
+      "title": "Ethiopian red lentil stew (misir wot)",
+      "meal": "dinner",
+      "protein": "legume",
+      "cuisine": "ethiopian",
+      "minutes": 45,
+      "idea": "Red lentils simmered with onions and berbere spice into a rich, spicy stew.",
+      "slug": "ethiopian-red-lentil-stew-misir-wot"
+    },
+    {
+      "title": "Ghanaian red-red (black-eyed pea stew with plantains)",
+      "meal": "dinner",
+      "protein": "legume",
+      "cuisine": "ghanaian",
+      "minutes": 40,
+      "idea": "Black-eyed peas in a red palm oil and tomato stew served with sweet fried plantains.",
+      "slug": "ghanaian-red-red-black-eyed-pea-stew-with-plantains"
+    },
+    {
+      "title": "Senegalese chicken yassa",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "senegalese",
+      "minutes": 70,
+      "idea": "Chicken marinated in lemon, mustard and lots of onions, then braised until the onions are jammy.",
+      "slug": "senegalese-chicken-yassa"
+    },
+    {
+      "title": "South African bobotie",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "south african",
+      "minutes": 60,
+      "idea": "Curried ground beef with raisins and chutney, baked under an egg custard topping.",
+      "slug": "south-african-bobotie"
+    },
+    {
+      "title": "Ethiopian doro wat",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "ethiopian",
+      "minutes": 90,
+      "idea": "Chicken and hard-boiled eggs in a deeply cooked onion and berbere sauce.",
+      "slug": "ethiopian-doro-wat"
+    },
+    {
+      "title": "Kenyan sukuma wiki with eggs",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "kenyan",
+      "minutes": 20,
+      "idea": "Collard greens sauteed with onion and tomato, served with scrambled eggs.",
+      "slug": "kenyan-sukuma-wiki-with-eggs"
+    },
+    {
+      "title": "Tanzanian coconut bean curry (maharagwe)",
+      "meal": "dinner",
+      "protein": "legume",
+      "cuisine": "tanzanian",
+      "minutes": 35,
+      "idea": "Red kidney beans simmered in coconut milk with tomato, onion, turmeric and curry powder, served with rice.",
+      "slug": "tanzanian-coconut-bean-curry-maharagwe"
+    },
+    {
+      "title": "Nigerian egusi-style spinach stew",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "nigerian",
+      "minutes": 60,
+      "idea": "Beef and spinach in a rich stew thickened with ground pumpkin seeds, palm oil and peppers.",
+      "slug": "nigerian-egusi-style-spinach-stew"
+    },
+    {
+      "title": "South African chakalaka",
+      "meal": "side",
+      "protein": "legume",
+      "cuisine": "south african",
+      "minutes": 30,
+      "idea": "A spicy relish of baked beans, carrots, peppers, onion and curry powder.",
+      "slug": "south-african-chakalaka"
+    },
+    {
+      "title": "Ethiopian gomen (garlicky collard greens)",
+      "meal": "side",
+      "protein": "vegetable",
+      "cuisine": "ethiopian",
+      "minutes": 30,
+      "idea": "Collard greens braised with garlic, ginger, onion and spiced butter.",
+      "slug": "ethiopian-gomen-garlicky-collard-greens"
+    }
+  ]
+}
