@@ -13,6 +13,7 @@ import { addDays, toISODate } from './shelfLife';
 import { coreName } from './normalize';
 import { matchesTypes, type RecipeTypeId } from './recipeTypes';
 import { withVersions, type BankVersions } from './bankVersions';
+import { matchesGear } from './search';
 import { t } from '../i18n';
 
 export interface WeekPlanOptions {
@@ -29,6 +30,8 @@ export interface WeekPlanOptions {
   avoid?: string[];
   /** Kinds of dinner wanted (high protein, pasta...). */
   types?: RecipeTypeId[];
+  /** "Made with": dinners that use any of these tools (domain/search APPLIANCES). */
+  gear?: string[];
   /** Ready-made 20-minute / high-protein versions of bank dishes, used when the time limit or types call for them. */
   versions?: Map<string, BankVersions>;
 }
@@ -45,7 +48,7 @@ export interface PlannedDay {
   usesExpiring: string[];
   missing: string[];
   reasons: string[];
-  /** Not the kind of dinner asked for: none of that kind fit this night. */
+  /** Not the kind of dinner (or not made with the gear) asked for: none of that kind fit this night. */
   offType?: boolean;
 }
 
@@ -95,6 +98,10 @@ export function planWeek(
   const pool = withVersions(recipes, versions, { maxMinutes: opts.maxMinutes, types: opts.types });
   // Dinners are real recipes; quick assemblies are a fallback when nothing else fits.
   const dinners = pool.filter((r) => r.kind === 'recipe');
+  // "Made with": rank only dishes that use the gear (much smaller, so faster); the rest are the fallback.
+  const wantGear = !!opts.gear?.length;
+  const gearPool = wantGear ? pool.filter((r) => matchesGear(r, opts.gear)) : pool;
+  const gearDinners = wantGear ? dinners.filter((r) => matchesGear(r, opts.gear)) : dinners;
   const byId = new Map(recipes.map((r) => [r.id, r]));
   for (const v of versions.values()) for (const r of [v.quick, v.highProtein]) if (r) byId.set(r.id, r);
   let inv = inventory.filter((i) => i.category !== 'leftovers').map((i) => ({ ...i }));
@@ -139,9 +146,9 @@ export function planWeek(
             return { s, score: s.score - penalty };
           })
           .sort((a, b) => b.score - a.score);
-      pick = rank(dinners)[0]?.s ?? rank(pool)[0]?.s;
+      pick = rank(gearDinners)[0]?.s ?? rank(gearPool)[0]?.s;
       // Ran out of the kind asked for: plan another dinner rather than leave the night empty.
-      if (!pick && opts.types?.length) pick = rank(dinners, true)[0]?.s ?? rank(pool, true)[0]?.s;
+      if (!pick && (opts.types?.length || wantGear)) pick = rank(dinners, true)[0]?.s ?? rank(pool, true)[0]?.s;
     }
 
     if (!pick) {
@@ -152,7 +159,10 @@ export function planWeek(
     used.add(pick.recipe.id);
     used.add(dishId(pick.recipe));
     lastProtein = mainProtein(pick.recipe);
-    days.push({ ...toDay(pick, date), offType: !!opts.types?.length && !matchesTypes(pick.recipe, opts.types) });
+    days.push({
+      ...toDay(pick, date),
+      offType: (!!opts.types?.length && !matchesTypes(pick.recipe, opts.types)) || !matchesGear(pick.recipe, opts.gear),
+    });
     inv = applyChanges(inv, changesForCooking(inv, pick.recipe, profile.staples, day));
   }
 

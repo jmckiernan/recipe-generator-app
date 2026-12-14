@@ -208,6 +208,8 @@ export interface Profile {
   cookReminder?: import('./mealCooks').CookReminderSettings;
   /** "My kitchen gear": ids from domain/equipment. Kept on this device only. Missing = not set (no gear filter). */
   gear?: string[];
+  /** Gear wishlist ("Save for later"): tools you want, shown on the List tab. Kept on this device only (domain/gearWishlist). */
+  gearWishlist?: import('./gearWishlist').GearWish[];
   /** Budget mode and an optional weekly grocery budget. Kept on this device only. Missing = off (domain/budget). */
   budget?: import('./budget').BudgetSettings;
 }

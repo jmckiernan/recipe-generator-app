@@ -114,6 +114,13 @@ export const en = {
     optional: 'optional',
     sizePlaceholder: 'e.g. 8 oz',
   },
+  gearWishlist: {
+    title: 'Kitchen gear',
+    intro: 'Tools you saved for later. Kept on this device, separate from your groceries.',
+    wantedFor: 'Wanted for:',
+    gotIt: 'Got it ✓',
+    removeA11y: 'Remove {tool} from your gear wishlist',
+  },
   list: {
     title: 'Shopping list',
     toBuyCount: '{count} to buy',
@@ -422,6 +429,13 @@ export const es: typeof en = {
     notes: 'Notas',
     optional: 'opcional',
     sizePlaceholder: 'p. ej. 8 oz',
+  },
+  gearWishlist: {
+    title: 'Utensilios de cocina',
+    intro: 'Utensilios que guardaste para después. Se guardan en este dispositivo, aparte de tus compras.',
+    wantedFor: 'Para:',
+    gotIt: 'Ya lo tengo ✓',
+    removeA11y: 'Quitar {tool} de tu lista de utensilios deseados',
   },
   list: {
     title: 'Lista de compras',

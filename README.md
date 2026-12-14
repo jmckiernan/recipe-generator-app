@@ -440,6 +440,42 @@ Amazon Fresh isn't used: groceries still go through Send to… (Instacart, Walma
 A tool with an id links to that product; one without links to a store search for its
 `query` (e.g. "cast iron skillet 12 inch"). Ids that don't look right are ignored.
 
+## Recipe search, "Made with" and the gear wishlist (new)
+
+**Search.** Collections has one search box at the top; Tonight and Week plan have a small
+**Search recipes** box that uses the same search (`src/components/useRecipeSearch.ts` over
+`src/domain/search.ts`) and links to the full results on Collections. It finds collections
+and recipes by name, ingredient, cuisine, tag, kind of recipe and gear: "chicken",
+"italian", "no cook", "microwave", "air fryer", "food processor". Brand names and
+everyday words map to the tool: Vitamix / Blendtec / "high-speed" → high-speed blender,
+Creami → Ninja Creami, Instant Pot / pressure cooker → pressure cooker, Crock-Pot → slow
+cooker, Blackstone → flat-top griddle, KitchenAid → stand mixer (plus every tool's own name
+in English and Spanish). Each word has to start a word in the recipe, and every word has to
+match. It runs on the device over the recipes already downloaded: nothing goes to a server,
+it works offline, and each recipe is read once and cached (by object and by id, so a
+refreshed copy of the bank isn't re-read). A search over the ~2,200 bank recipes takes a few
+milliseconds; the first index takes a fraction of a second.
+
+**Made with.** A "Made with…" chip opens a sheet of the appliances that have recipes, each
+with its count ("Ninja Creami · 15"), most first; picks show as removable chips and mean
+"any of these". On Collections the top few are also chips in the row, and it combines with
+search and the No-cook / No-bake / Microwave chips. On Tonight and Week plan it sits next to
+"Kind of recipe". On Tonight, picking a tool you haven't marked as yours wins over "Only
+recipes I have the gear for" (a note says so). Week plan re-plans the nights ahead, and a
+night that can't use the tool says so. Collections also gets a set per appliance with 8+
+recipes (Air fryer, Instant Pot, Slow cooker, Vitamix & high-speed blender, Ninja Creami,
+Food processor, Sous vide, Flat-top griddle, Waffle iron, Stand mixer, Smoker, Pizza oven,
+Rice cooker, Toaster oven, Bread machine, Dehydrator). Never for pans and bakeware.
+
+**Gear wishlist.** Under a recipe's "Need a …?" links, **☆ Save for later** puts the tool on
+your gear wishlist; Taste & settings → My kitchen gear has a **Want this** mode too. The List
+tab shows them in a separate **Kitchen gear** section: the tool, the recipes that wanted
+it, View on Amazon / or Walmart (same rules as above: US only, `rel="sponsored noopener"`,
+the disclosure once), **Got it ✓** (moves it to My kitchen gear, so those recipes stop
+showing "needs") and remove. It's kept in the profile on this device only, like My kitchen
+gear: it isn't part of the household's shared shopping list, isn't in the grocery
+copy/share text or Send to…, and there's no server table. No badges or pop-ups.
+
 ## Recipe videos: YouTube and Instagram (new)
 
 A lot of cooks post recipes as videos and write the recipe underneath. **Recipe videos**
