@@ -4,6 +4,7 @@
 
 import type { Recipe } from '../src/domain/types';
 import { isAllergen, violatesAllergies } from '../src/domain/taste';
+import { makeVariant } from '../src/domain/variants';
 
 /** The foods in the list that don't count for the allergy. */
 const missed = (allergy: string, foods: string[]) => foods.filter((f) => !isAllergen(f, [allergy]));
@@ -17,7 +18,7 @@ describe('allergens under other names', () => {
         'butter', 'buttermilk', 'whole milk', 'heavy cream', 'sour cream', 'cream cheese', 'greek yogurt', 'cheddar cheese', 'parmesan',
         'ghee', 'whey protein powder', 'half-and-half', 'ricotta', 'mascarpone', 'paneer', 'halloumi', 'mexican crema', 'queso fresco',
         'pecorino romano', 'monterey jack', 'alfredo sauce', 'ranch dressing', 'pesto', 'brioche buns', 'chocolate chips',
-        'white chocolate', 'milk chocolate', 'nutella', 'custard', 'kefir',
+        'white chocolate', 'milk chocolate', 'nutella', 'custard', 'kefir', 'protein powder', 'vanilla protein powder',
       ]),
     ).toEqual([]);
   });
@@ -75,7 +76,7 @@ describe('food that only sounds like an allergen', () => {
         'butternut squash', 'coconut milk', 'canned light coconut milk', 'coconut cream', 'cream of coconut', 'almond milk', 'oat milk',
         'soy milk', 'cashew cream', 'almond milk yogurt', 'coconut yogurt', 'peanut butter', 'creamy peanut butter', 'almond butter',
         'cashew butter', 'sunflower seed butter', 'cocoa butter', 'apple butter', 'cream of tartar', 'butter beans', 'butter lettuce',
-        'butterflied chicken', 'romano beans', 'buttercup squash', 'cheesecloth',
+        'butterflied chicken', 'romano beans', 'buttercup squash', 'cheesecloth', 'pea protein powder', 'chocolate plant-based protein powder',
       ]),
     ).toEqual([]);
   });
@@ -187,4 +188,25 @@ test('what packaged food contains counts too', () => {
   expect(violatesAllergies(burger, ['gluten'])).toBe(true);
   expect(violatesAllergies(burger, ['soy'])).toBe(true);
   expect(violatesAllergies(burger, ['dairy'])).toBe(false);
+});
+
+test('a high-protein version adds nothing dairy for a dairy allergy', () => {
+  const oatmeal: Recipe = {
+    id: 'oatmeal',
+    title: 'Banana oatmeal',
+    minutes: 10,
+    kind: 'recipe',
+    tags: ['breakfast'],
+    servings: 1,
+    steps: ['Cook.'],
+    ingredients: [
+      { name: 'rolled oats', use: 'all', amount: '1/2 cup' },
+      { name: 'water', use: 'all', amount: '1 cup' },
+      { name: 'banana', use: 'all', amount: '1' },
+    ],
+  };
+  const added = (allergies: string[]) => makeVariant(oatmeal, 'high-protein', allergies).recipe.ingredients.map((i) => i.name).slice(3);
+  expect(added([])).toEqual(expect.arrayContaining(['greek yogurt', 'protein powder']));
+  // Most protein powder is whey.
+  expect(added(['dairy'])).toEqual([]);
 });

@@ -322,6 +322,8 @@ const DAIRY = [
   'manchego', 'monterey jack', 'pepper jack', 'colby', 'muenster',
   // Made with milk, cream, butter or cheese.
   'alfredo', 'bechamel', 'tzatziki', 'raita', 'ranch', 'pesto', 'caesar', 'brioche', 'croissant',
+  // Most protein powder is whey or casein; plant protein says so.
+  'protein powder',
 ];
 
 // Wheat, barley and rye, and what's made from them.
@@ -431,6 +433,7 @@ const NOT_ALLERGEN: Record<string, RegExp | undefined> = {
   yoghurt: safe(PLANT_MILK),
   butter: safe(NUT_BUTTER, /\bbutternut(?: squash(?:es)?)?$/, /\bbuttercup squash(?:es)?$/, /\bbutter ?beans?$/, /\bbutter(?:head)? lettuce$/, /\bbutterflied\b/),
   cheese: safe(/\bcheesecloth\b/),
+  'protein powder': safe(/\b(?:pea|soy|rice|brown rice|hemp|pumpkin seed|plant|plant[- ]based) protein powders?$/),
   romano: safe(/\bromano beans?\b/),
   ranch: safe(/\brancher[oa]s?\b/),
   // Gluten
