@@ -920,6 +920,26 @@ export const FEATURE_GUIDE: FeatureGroup[] = [
           'Phone: turn it on, allow notifications, and pick a time a few minutes ahead (or check the scheduled list in a dev build).',
         ],
       },
+      {
+        id: 'whos-cooking',
+        name: "Who's cooking tonight",
+        where: 'Plan → Cook chip on each dinner  ·  Tonight  ·  Taste & settings → Your turn to cook',
+        href: '/plan',
+        how: [
+          'Each planned dinner has a "Cook: Anyone" chip. Tap it to pick Anyone (default), Me, a household member, or one of the people you cook for. The cook shows as a small initial.',
+          '"Rotate cooks this week" shares the dinners without a cook between everyone (young children skipped), fewest first, leaving assigned dinners alone.',
+          'Tonight shows "Tonight: Sam is cooking …" or "You\'re cooking … tonight" when tonight\'s dinner has a cook.',
+          'Phones: a reminder the day before, 6 pm by default ("You\'re cooking … tomorrow. Ingredients missing: 2"). Only for dinners assigned to the person signed in on that phone ("Me" when nobody is). Uses its own cook-reminder- ids; other reminders are never touched.',
+          'Saved on the device, so it works without Supabase. In a household, cooks sync live through meal_plan_cooks. If that table doesn\'t exist yet, sync turns itself off quietly for the session and the cooks stay on the device.',
+        ],
+        check: [
+          'Plan a week, tap "Cook: Anyone" on tonight\'s dinner and pick Me. Tonight shows "You\'re cooking … tonight".',
+          'Pick Anyone again: the line goes away.',
+          'With someone under Household → People you cook for, tap "Rotate cooks this week": dinners are shared out.',
+          'Phone: assign tomorrow\'s dinner to Me, set the time to one a few minutes ahead, and wait for the reminder.',
+        ],
+        needs: 'To share cooks with the household: migration 0011_meal_plan_cooks.sql (run after 0010). Without it, cooks stay on each device.',
+      },
     ],
   },
   {

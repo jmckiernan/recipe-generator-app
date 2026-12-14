@@ -10,6 +10,7 @@ import { Sidebar } from '../components/Sidebar';
 import { useWide } from '../components/layout';
 import { TabGuard } from '../components/TabGuard';
 import { ReminderSync } from '../components/usePlanReminder';
+import { CookSync } from '../components/useMealCooks';
 import { InviteRedeemer } from '../components/InviteRedeemer';
 
 function Shell({ children }: { children: React.ReactNode }) {
@@ -168,6 +169,7 @@ export default function RootLayout() {
         <AppDataProvider>
           <StatusBar style="dark" />
           <ReminderSync />
+          <CookSync />
           <InviteRedeemer />
           <Shell>
             <AppStack />

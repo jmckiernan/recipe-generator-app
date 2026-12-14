@@ -17,6 +17,7 @@ import { AndroidImportance } from 'expo-notifications';
 import type { InventoryItem, Profile } from './domain/types';
 import { expiringItems } from './domain/matcher';
 import { GENERIC_REMINDER, nextReminderTimes, type PlanReminderSettings } from './domain/planReminder';
+import { COOK_REMINDER_PREFIX, diffCookReminders, type CookReminder } from './domain/mealCooks';
 
 /** Weekly plan reminders have ids starting with this; the nightly nudges never do. */
 const PLAN_ID = 'plan-reminder-';
@@ -63,8 +64,8 @@ export function nudgeText(
 
 export async function rescheduleNudges(inventory: InventoryItem[], profile: Profile): Promise<void> {
   if (Platform.OS === 'web') return;
-  // Only our own: the weekly plan reminder is scheduled separately.
-  await cancelWhere((id) => !id.startsWith(PLAN_ID));
+  // Only our own: the weekly plan reminder and cook reminders are scheduled separately.
+  await cancelWhere((id) => !id.startsWith(PLAN_ID) && !id.startsWith(COOK_REMINDER_PREFIX));
   const perm = await Notifications.getPermissionsAsync();
   if (!perm.granted) return;
 
@@ -122,6 +123,41 @@ export async function reschedulePlanReminder(
       identifier: `${PLAN_ID}${i}`,
       content: { ...text, data: { url: '/plan' } },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at, channelId: 'plan' },
+    });
+  }
+}
+
+/**
+ * "You're cooking … tomorrow" reminders (ids start with cook-reminder-). Only those
+ * ids are touched: unchanged ones stay, changed or no-longer-wanted ones are cancelled.
+ */
+export async function rescheduleCookReminders(desired: CookReminder[]): Promise<void> {
+  if (Platform.OS === 'web') return;
+  const all = await Notifications.getAllScheduledNotificationsAsync();
+  const perm = await Notifications.getPermissionsAsync();
+  const { cancel, schedule } = diffCookReminders(
+    all.map((n) => ({
+      id: n.identifier,
+      title: n.content.title,
+      body: n.content.body,
+      at: typeof n.content.data?.at === 'string' ? n.content.data.at : null,
+    })),
+    perm.granted ? desired : [],
+  );
+  await Promise.all(cancel.map((id) => Notifications.cancelScheduledNotificationAsync(id)));
+  if (!schedule.length) return;
+
+  if (Platform.OS === 'android') {
+    await Notifications.setNotificationChannelAsync('cook', {
+      name: 'Your turn to cook',
+      importance: AndroidImportance.DEFAULT,
+    });
+  }
+  for (const r of schedule) {
+    await Notifications.scheduleNotificationAsync({
+      identifier: r.id,
+      content: { title: r.title, body: r.body, data: { url: '/plan', at: r.at.toISOString(), date: r.date } },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: r.at, channelId: 'cook' },
     });
   }
 }

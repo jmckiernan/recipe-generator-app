@@ -200,6 +200,8 @@ export interface Profile {
   units?: import('./units').UnitSystem;
   /** Weekly "plan next week" reminder. Kept on this device only. Missing = off (domain/planReminder). */
   planReminder?: import('./planReminder').PlanReminderSettings;
+  /** "You're cooking … tomorrow" reminder time. Kept on this device only. Missing = on at 6 pm (domain/mealCooks). */
+  cookReminder?: import('./mealCooks').CookReminderSettings;
   /** "My kitchen gear": ids from domain/equipment. Kept on this device only. Missing = not set (no gear filter). */
   gear?: string[];
   /** Budget mode and an optional weekly grocery budget. Kept on this device only. Missing = off (domain/budget). */
