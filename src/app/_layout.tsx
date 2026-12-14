@@ -4,7 +4,7 @@ import { Stack, type ErrorBoundaryProps } from 'expo-router';
 import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
 import { DB_NAME, migrate } from '../db/schema';
-import { AppDataProvider } from '../state';
+import { AppDataProvider, useAppData } from '../state';
 import { Button, C } from '../components/ui';
 import { Sidebar } from '../components/Sidebar';
 import { useWide } from '../components/layout';
@@ -12,6 +12,7 @@ import { TabGuard } from '../components/TabGuard';
 import { ReminderSync } from '../components/usePlanReminder';
 import { CookSync } from '../components/useMealCooks';
 import { InviteRedeemer } from '../components/InviteRedeemer';
+import { LanguageProvider } from '../i18n/LanguageProvider';
 
 function Shell({ children }: { children: React.ReactNode }) {
   const wide = useWide();
@@ -162,11 +163,20 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
   );
 }
 
+/** Your Language setting (Taste & settings) once your profile has loaded. */
+function ProfileLanguage({ children }: { children: React.ReactNode }) {
+  const { profile } = useAppData();
+  return <LanguageProvider setting={profile.language}>{children}</LanguageProvider>;
+}
+
 export default function RootLayout() {
   return (
+    // The device's language until your profile (and its Language setting) loads.
+    <LanguageProvider setting={undefined}>
     <TabGuard>
       <Database>
         <AppDataProvider>
+          <ProfileLanguage>
           <StatusBar style="dark" />
           <ReminderSync />
           <CookSync />
@@ -174,8 +184,10 @@ export default function RootLayout() {
           <Shell>
             <AppStack />
           </Shell>
+          </ProfileLanguage>
         </AppDataProvider>
       </Database>
     </TabGuard>
+    </LanguageProvider>
   );
 }

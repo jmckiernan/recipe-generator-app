@@ -24,6 +24,8 @@ import { CookReminderSettings } from '../../components/CookReminderSettings';
 import { BudgetSettings } from '../../components/BudgetSettings';
 import { unitSystemFor, unitSystemForLocale, deviceLocale, type UnitSystem } from '../../domain/units';
 import { GearPicker } from '../../components/GearPicker';
+import { useT } from '../../i18n/LanguageProvider';
+import type { Lang } from '../../i18n';
 
 type ListKey = 'likes' | 'dislikes' | 'allergies' | 'staples' | 'favoriteRestaurants' | 'favoriteSites';
 
@@ -75,6 +77,7 @@ export default function ProfileScreen() {
   const db = useSQLiteContext();
   const { profile: p, refresh, ratings, household: hh } = useAppData();
   const admin = useIsAdmin();
+  const { t, lang, deviceLang } = useT();
   const cols = useGridColumns(1, 2);
   const [drafts, setDrafts] = useState<Record<ListKey, string>>({
     likes: '',
@@ -369,6 +372,28 @@ export default function ProfileScreen() {
                 {!p.units && (
                   <Muted>Picked from your device ({unitSystemForLocale(deviceLocale()) === 'metric' ? 'metric' : 'US'}) until you choose.</Muted>
                 )}
+              </Card>
+            ),
+          },
+          {
+            key: 'language',
+            weight: 2,
+            node: (
+              <Card>
+                <H2>{t('lang.setting')}</H2>
+                <Row>
+                  {(
+                    [
+                      [undefined, t('lang.automatic')],
+                      ['en', t('lang.english')],
+                      ['es', t('lang.spanish')],
+                    ] as [Lang | undefined, string][]
+                  ).map(([l, label]) => (
+                    <Chip key={l ?? 'auto'} label={label} active={p.language === l} onPress={() => persist({ language: l })} />
+                  ))}
+                </Row>
+                {!p.language && <Muted>{t('lang.fromDevice', { language: deviceLang === 'es' ? t('lang.spanish') : t('lang.english') })}</Muted>}
+                {lang === 'es' && <Muted>{t('lang.hint')}</Muted>}
               </Card>
             ),
           },
