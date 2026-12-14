@@ -11,7 +11,7 @@ import { RecipeTypePicker } from '../../components/RecipeTypePicker';
 import { BudgetBar } from '../../components/BudgetBar';
 import { addDays, daysUntil, toISODate } from '../../domain/shelfLife';
 import * as repo from '../../db/repo';
-import { Button, C, Card, Chip, H2, Muted, Row } from '../../components/ui';
+import { Button, useColors, Card, Chip, H2, Muted, Row } from '../../components/ui';
 import { Columns, Grid, Page, Segmented, useMainColumns, useWide } from '../../components/layout';
 import { CookPicker } from '../../components/CookPicker';
 import { useMealCooks } from '../../components/useMealCooks';
@@ -27,6 +27,7 @@ function dayLabel(date: string): string {
 }
 
 export default function PlanScreen() {
+  const C = useColors();
   const db = useSQLiteContext();
   const { items, allRecipes, bankVersions, planningProfile, tasteRatings: ratings, refresh, ready } = useAppData();
   const [state, setState] = useState<repo.WeekPlanState | null | undefined>(undefined);
@@ -206,7 +207,7 @@ export default function PlanScreen() {
         </Card>
       )}
       {view && view.stillWasted.length > 0 && (
-        <Card style={{ backgroundColor: C.warnSoft, borderColor: '#F5D88A' }}>
+        <Card style={{ backgroundColor: C.warnSoft, borderColor: C.warnBorder }}>
           <H2>Won&apos;t get used in time</H2>
           {view.stillWasted.map((w) => (
             <Text key={w.name + w.expiresAt} style={{ color: C.text }}>

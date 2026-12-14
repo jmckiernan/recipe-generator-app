@@ -10,9 +10,10 @@ import { getProfile, saveProfile } from '../db/repo';
 import { planReminderOf, showPlanCard, summaryLine } from '../domain/planReminder';
 import { toISODate } from '../domain/shelfLife';
 import { usePlanSummary } from './usePlanReminder';
-import { Button, C, Card, H2, Row } from './ui';
+import { Button, useColors, Card, H2, Row } from './ui';
 
 export function PlanReminderCard() {
+  const C = useColors();
   const db = useSQLiteContext();
   const { profile, refresh } = useAppData();
   const reminder = planReminderOf(profile);

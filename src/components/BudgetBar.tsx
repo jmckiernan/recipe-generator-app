@@ -4,9 +4,10 @@
 import { View } from 'react-native';
 import { useAppData } from '../state';
 import { budgetMeter, budgetOf, shoppingSpend } from '../domain/budget';
-import { C, Muted } from './ui';
+import { useColors, Muted } from './ui';
 
 export function BudgetBar({ names, note }: { names: string[]; note?: string }) {
+  const C = useColors();
   const { profile } = useAppData();
   const b = budgetOf(profile);
   if (!b.on) return null;

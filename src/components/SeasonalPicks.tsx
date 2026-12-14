@@ -3,13 +3,14 @@
 // you have first. Offline: no AI, no network.
 
 import { useMemo } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useAppData } from '../state';
 import { inSeasonProduce, seasonalPicks, type SeasonalPick } from '../domain/seasonal';
 import { minutesLabel } from '../domain/userRecipe';
-import { C, Card, H2, Muted } from './ui';
+import { Card, H2, Muted } from './ui';
 import type { PressState } from './layout';
+import { makeStyles } from './useTheme';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -21,6 +22,7 @@ function status(p: SeasonalPick): string {
 }
 
 export function SeasonalPicks({ today }: { today?: Date }) {
+  const st = useSeasonStyles();
   const { allRecipes, items, planningProfile } = useAppData();
   // The date only matters to the day; re-render on new data is enough.
   const date = useMemo(() => today ?? new Date(), [today]);
@@ -88,7 +90,7 @@ export function SeasonalPicks({ today }: { today?: Date }) {
   );
 }
 
-const st = StyleSheet.create({
+const useSeasonStyles = makeStyles((C) => ({
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
   link: { color: C.primary, fontWeight: '600' },
   list: { gap: 2 },
@@ -98,4 +100,4 @@ const st = StyleSheet.create({
   title: { fontSize: 15, fontWeight: '600', color: C.text, flexShrink: 1 },
   meta: { fontSize: 13, color: C.muted },
   ready: { color: C.primary, fontWeight: '600' },
-});
+}));

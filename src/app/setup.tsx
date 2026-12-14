@@ -30,12 +30,13 @@ import { ensurePermission } from '../notifications';
 import { useVoiceAdd } from '../components/VoiceAdd';
 import { HouseholdPeople } from '../components/HouseholdPeople';
 import { GearPicker } from '../components/GearPicker';
-import { Button, C, Card, Chip, H2, Input, Muted, Row } from '../components/ui';
+import { Button, useColors, Card, Chip, H2, Input, Muted, Row } from '../components/ui';
 import { Page, useWide } from '../components/layout';
 
 type Step = 0 | 1 | 2 | 3;
 
 export default function Setup() {
+  const C = useColors();
   const db = useSQLiteContext();
   const { profile, items, refresh } = useAppData();
   const wide = useWide();
@@ -126,6 +127,7 @@ export default function Setup() {
 }
 
 function Progress({ step, onPick }: { step: Step; onPick: (s: Step) => void }) {
+  const C = useColors();
   return (
     <View accessibilityRole="progressbar" accessibilityLabel={`Step ${step + 1} of ${SETUP_STEPS.length}: ${SETUP_STEPS[step]}`} style={{ gap: 6 }}>
       <Text style={{ color: C.muted, fontSize: 13 }}>
@@ -146,6 +148,7 @@ function Progress({ step, onPick }: { step: Step; onPick: (s: Step) => void }) {
 }
 
 function StepCard({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
+  const C = useColors();
   return (
     <Card>
       <Text style={{ fontSize: 22, fontWeight: '700', color: C.text }}>{title}</Text>
@@ -324,6 +327,7 @@ function AddFood({
 }
 
 function Done() {
+  const C = useColors();
   const { items, planningProfile, tasteRatings, allRecipes, bankVersions } = useAppData();
   const ready = useMemo(
     () => suggest(withVersions(allRecipes, bankVersions, {}), items, planningProfile, tasteRatings, { canBuy: 0 }).filter((s) => s.missing.length === 0),

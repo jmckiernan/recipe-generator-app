@@ -548,6 +548,23 @@ export const FEATURE_GUIDE: FeatureGroup[] = [
         ],
       },
       {
+        id: 'dark-mode',
+        name: 'Dark mode',
+        where: 'Taste & settings → Appearance',
+        href: '/profile',
+        how: [
+          'System (the default) follows the phone or browser setting, and changes with it, even while the app is open. Light and Dark always use that look.',
+          'Saved with your profile on this device only; it isn\'t shared with your household. On the web the choice is also remembered by the browser, so the page opens in the right colors before your data loads.',
+          'Every screen, the tab bar and headers, the desktop sidebar, pop-ups, cook mode and the invite page use the same colors (src/components/theme.ts). Text meets WCAG AA contrast in both looks (checked by __tests__/theme.test.ts).',
+          'The public recipe page you share (/r/…) follows the visitor\'s browser setting.',
+        ],
+        check: [
+          'Taste & settings → Appearance → Dark: the whole app turns dark at once, with no reload. Tonight, My Food, the List, Plan, a recipe and cook mode all read clearly.',
+          'Tap Light: back to the light look. Tap System, then switch your phone or computer to dark mode: the app follows.',
+          'With Dark picked, reload the web page: it opens dark, with no white flash.',
+        ],
+      },
+      {
         id: 'ingredient-swaps',
         name: 'Ingredient swaps',
         where: 'Recipe page → Ingredients (under anything you need)',

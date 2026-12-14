@@ -10,9 +10,10 @@ import { useAppData } from '../state';
 import { getProfile, saveProfile } from '../db/repo';
 import { COMMON_GEAR, EQUIPMENT } from '../domain/equipment';
 import { toggleIn } from '../domain/firstRun';
-import { C, Chip, H2, Muted, Row } from './ui';
+import { useColors, Chip, H2, Muted, Row } from './ui';
 
 export function GearPicker({ title = 'My kitchen gear' }: { title?: string }) {
+  const C = useColors();
   const db = useSQLiteContext();
   const { profile, refresh } = useAppData();
   const [busy, setBusy] = useState(false);

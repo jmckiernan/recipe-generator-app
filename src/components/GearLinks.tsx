@@ -10,15 +10,16 @@ import { COMMON_GEAR, equipmentById, missingGear, needLabel } from '../domain/eq
 import { AFFILIATE_NOTE, AMAZON_DISCLOSURE, gearLinks, storeRegionOk } from '../domain/affiliate';
 import { deviceLocale } from '../domain/units';
 import { AFFILIATE_IDS } from '../lib/affiliateConfig';
-import { C, Card, Muted } from './ui';
+import { useColors, Card, Muted } from './ui';
 
 const MAX_TOOLS = 3;
 
 /** An outside store link: a real <a rel="sponsored noopener"> on the web, the system browser on phones. */
 function StoreLink({ url, label, primary, a11y }: { url: string; label: string; primary?: boolean; a11y: string }) {
+  const C = useColors();
   const box = primary ? { backgroundColor: C.primary, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 7 } : undefined;
   const text = primary
-    ? { color: '#fff', fontWeight: '600' as const, fontSize: 14 }
+    ? { color: C.onPrimary, fontWeight: '600' as const, fontSize: 14 }
     : { color: C.primary, fontWeight: '600' as const, fontSize: 14, textDecorationLine: 'underline' as const };
   if (Platform.OS === 'web') {
     return (
@@ -43,6 +44,7 @@ function StoreLink({ url, label, primary, a11y }: { url: string; label: string; 
 }
 
 export function GearLinks({ recipe, owned }: { recipe: Pick<Recipe, 'title' | 'steps'> & { notes?: string }; owned: string[] | undefined }) {
+  const C = useColors();
   if (!storeRegionOk(deviceLocale())) return null;
   const missing = missingGear(recipe, owned ?? COMMON_GEAR).slice(0, MAX_TOOLS);
   if (!missing.length) return null;

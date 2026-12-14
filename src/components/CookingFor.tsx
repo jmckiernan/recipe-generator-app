@@ -9,9 +9,10 @@ import { useAppData } from '../state';
 import { getProfile, saveProfile } from '../db/repo';
 import { otherEaters, planTable } from '../domain/household';
 import type { Profile } from '../domain/types';
-import { C, Chip, Row } from './ui';
+import { useColors, Chip, Row } from './ui';
 
 export function CookingFor() {
+  const C = useColors();
   const db = useSQLiteContext();
   const { household: hh, profile, people, planningProfile, refresh } = useAppData();
   const members = hh.household ? hh.members : [];

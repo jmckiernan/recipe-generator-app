@@ -7,11 +7,12 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData } from '../state';
 import { planMealPrep } from '../domain/mealPrep';
 import * as repo from '../db/repo';
-import { Button, C, Card, Chip, H2, Muted, Row } from '../components/ui';
+import { Button, useColors, Card, Chip, H2, Muted, Row } from '../components/ui';
 import { Page } from '../components/layout';
 import { BatchStepper } from '../components/BatchStepper';
 
 export default function MealPrep() {
+  const C = useColors();
   const db = useSQLiteContext();
   const { items, allRecipes, planningProfile: profile, tasteRatings: ratings, refresh } = useAppData();
   const [dishes, setDishes] = useState(3);

@@ -2,9 +2,10 @@
 
 import { Pressable, Text } from 'react-native';
 import { Link } from 'expo-router';
-import { C, Card, H2, Muted, Row } from './ui';
+import { useColors, Card, H2, Muted, Row } from './ui';
 
 export function PlanLinkCard() {
+  const C = useColors();
   return (
     <Link href="/my-plan" asChild>
       <Pressable>

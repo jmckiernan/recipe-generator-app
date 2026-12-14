@@ -7,9 +7,10 @@ import { useAppData } from '../state';
 import { leftoverEstimate } from '../domain/household';
 import { tableNotes } from '../domain/taste';
 import type { Recipe } from '../domain/types';
-import { C } from './ui';
+import { useColors } from './ui';
 
 export function CookingForNote({ recipe, servings }: { recipe: Recipe; servings: number }) {
+  const C = useColors();
   const { planningProfile } = useAppData();
   const notes = tableNotes(recipe, planningProfile.cookingForPrefs);
   const needed = planningProfile.cookingForServings;

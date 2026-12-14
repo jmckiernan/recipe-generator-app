@@ -8,7 +8,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData } from '../state';
 import { getProfile, saveProfile } from '../db/repo';
 import { isValidInviteCode, portionLabel } from '../domain/household';
-import { Button, C, Card, Chip, H2, Input, Muted, Row } from '../components/ui';
+import { Button, useColors, Card, Chip, H2, Input, Muted, Row } from '../components/ui';
 import { Page } from '../components/layout';
 import { ShareChoices } from '../components/ShareChoices';
 import { HouseholdPeople } from '../components/HouseholdPeople';
@@ -65,6 +65,7 @@ function linkError(loc: Location): string | undefined {
 }
 
 function SignIn() {
+  const C = useColors();
   const { household: hh } = useAppData();
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
@@ -136,6 +137,7 @@ function SignIn() {
 }
 
 function CreateOrJoin() {
+  const C = useColors();
   const db = useSQLiteContext();
   const { household: hh, profile, refresh } = useAppData();
   const [name, setName] = useState(profile.displayName || (hh.email?.split('@')[0] ?? ''));
@@ -196,6 +198,7 @@ function CreateOrJoin() {
 }
 
 function InHousehold() {
+  const C = useColors();
   const { household: hh } = useAppData();
   const { busy, error, run } = useAction();
   const h = hh.household!;

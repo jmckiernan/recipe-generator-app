@@ -4,7 +4,7 @@
 import { useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { dateCandidates, findDate, suggestSplit, TWO_FOODS, type NoteItem } from '../domain/noteParser';
-import { Button, C, Chip, Input, Muted, Row } from './ui';
+import { Button, useColors, Chip, Input, Muted, Row } from './ui';
 
 export interface FixLine extends NoteItem {
   key: number;
@@ -37,6 +37,7 @@ export function FixIssues({
   actions: FixActions;
   onClose: () => void;
 }) {
+  const C = useColors();
   const [step, setStep] = useState(0);
   const key = queue[step];
   const line = lines.find((l) => l.key === key);
@@ -51,7 +52,7 @@ export function FixIssues({
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <View style={{ flex: 1, backgroundColor: 'rgba(20,24,22,0.45)', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+      <View style={{ flex: 1, backgroundColor: C.overlay, alignItems: 'center', justifyContent: 'center', padding: 16 }}>
         <View style={{ width: '100%', maxWidth: 560, maxHeight: '92%', backgroundColor: C.card, borderRadius: 18, overflow: 'hidden' }}>
           <Row style={{ justifyContent: 'space-between', padding: 16, paddingBottom: 8, flexWrap: 'nowrap' }}>
             <Text style={{ fontSize: 13, fontWeight: '700', color: C.muted, textTransform: 'uppercase', letterSpacing: 0.5 }}>
@@ -82,6 +83,7 @@ export function FixIssues({
 }
 
 function Step({ line, actions, onDone }: { line: FixLine; actions: FixActions; onDone: () => void }) {
+  const C = useColors();
   const dateIssue = line.issues.find((i) => /date/i.test(i));
   const twoFoods = line.issues.includes(TWO_FOODS);
   const split = twoFoods ? suggestSplit(line.name) : undefined;
@@ -226,5 +228,6 @@ function Step({ line, actions, onDone }: { line: FixLine; actions: FixActions; o
 }
 
 function Label({ children }: { children: string }) {
+  const C = useColors();
   return <Text style={{ fontSize: 12, fontWeight: '600', color: C.muted, textTransform: 'uppercase', letterSpacing: 0.5 }}>{children}</Text>;
 }

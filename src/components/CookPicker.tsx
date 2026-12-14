@@ -4,7 +4,7 @@
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import type { CookOption, CookRef } from '../domain/mealCooks';
-import { C, Chip, Row } from './ui';
+import { useColors, Chip, Row } from './ui';
 
 const COLORS = ['#2E7D5B', '#B5532A', '#3D63A8', '#8A4FA3', '#A07B12', '#1F7E8C'];
 
@@ -16,6 +16,7 @@ function colorFor(key: string): string {
 
 /** A small round initial for a cook. */
 export function CookAvatar({ cook, size = 22 }: { cook: CookOption; size?: number }) {
+  const C = useColors();
   const label = cook.key === 'me' ? 'Me' : cook.initial;
   return (
     <View
@@ -23,7 +24,7 @@ export function CookAvatar({ cook, size = 22 }: { cook: CookOption; size?: numbe
       importantForAccessibility="no"
       style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: colorFor(cook.key), alignItems: 'center', justifyContent: 'center' }}
     >
-      <Text style={{ color: '#fff', fontSize: label.length > 1 ? size * 0.4 : size * 0.5, fontWeight: '700' }}>{label}</Text>
+      <Text style={{ color: C.onAvatar, fontSize: label.length > 1 ? size * 0.4 : size * 0.5, fontWeight: '700' }}>{label}</Text>
     </View>
   );
 }
@@ -37,6 +38,7 @@ export function CookPicker({
   options: CookOption[];
   onPick: (ref: CookRef | null) => void;
 }) {
+  const C = useColors();
   const [open, setOpen] = useState(false);
   const label = cook ? `Cook: ${cook.name}` : 'Cook: Anyone';
   return (

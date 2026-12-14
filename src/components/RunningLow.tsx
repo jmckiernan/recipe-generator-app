@@ -22,12 +22,13 @@ import {
   type RestockPrefs,
   type RestockSuggestion,
 } from '../domain/restock';
-import { C, Card, Chip, H2, Muted, Row } from './ui';
+import { useColors, Card, Chip, H2, Muted, Row } from './ui';
 
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** `onShown` gets the names of the foods on show, so other suggestion lists can leave them out. */
 export function RunningLow({ onShown }: { onShown?: (names: string[]) => void } = {}) {
+  const C = useColors();
   const db = useSQLiteContext();
   const { items, shopping, planningProfile, refresh, ready } = useAppData();
   const [history, setHistory] = useState<FoodHistory[] | null>(null);
@@ -144,6 +145,7 @@ export function RunningLow({ onShown }: { onShown?: (names: string[]) => void } 
           onValueChange={(v) => save({ ...prefs, autoAdd: v })}
           accessibilityLabel="Add running-low foods to the list automatically"
           trackColor={{ true: C.primary, false: C.border }}
+          thumbColor={C.thumb}
         />
       </Row>
 
