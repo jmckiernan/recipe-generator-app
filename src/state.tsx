@@ -242,6 +242,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
   }, [marks]);
 
   const allergies = planningProfile.allergies;
+  const dislikes = planningProfile.dislikes;
   const findRecipe = useMemo(() => {
     const byId = new Map(allRecipes.map((r) => [r.id, r]));
     // Store meals open from the Store meals page even for stores you haven't picked.
@@ -251,9 +252,9 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
       if (direct) return direct;
       const { baseId, style } = parseVariantId(id);
       const base = lookup(baseId);
-      return base ? makeVariant(base, style, allergies).recipe : undefined;
+      return base ? makeVariant(base, style, allergies, undefined, dislikes).recipe : undefined;
     };
-  }, [allRecipes, b.variants, allergies]);
+  }, [allRecipes, b.variants, allergies, dislikes]);
 
   const ready = loaded !== null && bank !== null;
   const value = useMemo<AppData>(

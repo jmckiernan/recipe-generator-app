@@ -63,6 +63,8 @@ export interface CollectionInput {
   bankUpdatedAt?: Map<string, string>;
   /** Dislikes and spice preferences of whoever you're cooking for: those recipes go later, never away. */
   tablePrefs?: TablePrefs;
+  /** Protein first is on (domain/protein): the high-protein collection comes first of the fixed ones. */
+  proteinFirst?: boolean;
   today?: Date;
 }
 
@@ -388,7 +390,8 @@ export function buildCollections(input: CollectionInput): Collection[] {
     out.push(make('new', t('library.collections.newTitle'), t('library.collections.newBlurb'), '✨', newEntries));
   }
 
-  for (const rule of RULES) {
+  const rules = input.proteinFirst ? [...RULES.filter((r) => r.id === 'high-protein'), ...RULES.filter((r) => r.id !== 'high-protein')] : RULES;
+  for (const rule of rules) {
     const list = entries.filter((e) => rule.test(e.recipe));
     if (list.length >= MIN_COLLECTION) out.push(make(rule.id, rule.title, rule.blurb, rule.icon, list));
   }

@@ -5,7 +5,7 @@
 //   Optional: SUPABASE_URL and SUPABASE_SECRET_KEY save AI recipes to the
 //   recipe bank as drafts (server/bank.ts).
 //
-// Endpoints (all POST, JSON): /recipes, /receipt, /find-recipes, /fetch-recipe, /parse-items,
+// Endpoints (all POST, JSON): /recipes, /high-protein, /receipt, /find-recipes, /fetch-recipe, /parse-items,
 // /youtube-search, /youtube-channels, /youtube-video, /instagram-post, /read-recipe-text
 // YOUTUBE_API_KEY turns on the YouTube routes.
 

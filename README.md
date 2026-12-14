@@ -107,8 +107,9 @@ and Claude for fresh recipe ideas.
     search, limited to only those sites, to find recipes that use what's expiring.
     Results are checked so every link really points to one of your sites. There are also
     plain search links for each site, which work without AI.
-- **Nutrition:** rough calories, protein, carbs, and fat per serving for every recipe and
-  version.
+- **Nutrition:** calories, protein, carbs, and fat per serving for every recipe and
+  version: the recipe's own numbers when it has them, else an estimate (protein foods by
+  their amounts, see [High protein](#high-protein-new)).
   - A **goal** (cut / maintain / bulk) on the Taste tab sets the default recipe version.
   - An optional daily **protein target**, plus a "Today: ≈1,450 kcal · 98 g protein of
     130 g" line on Tonight based on the meals you log with "I made this".
@@ -228,6 +229,55 @@ When it's on:
 - Every figure is an estimate from the price table in `src/domain/cost.ts`; the budget logic
   is in `src/domain/budget.ts` (`__tests__/budget.test.ts`). Saved in the profile on this
   device only: no migration, no Supabase writes.
+
+## High protein (new)
+
+High protein means **30 g or more a serving (25 g at breakfast)**, from the recipe's own
+nutrition (bank recipes, sites that publish it, AI ideas) or else the estimate. Tags and
+titles don't count (`src/domain/recipeTypes.ts`).
+
+**Protein first** is off by default (Taste & settings, and step 1 of first-run setup). When
+it's on:
+
+- Tonight, the week plan and meal prep put high-protein dishes first. It ranks, it never
+  hides: the nudge is capped below one food that expires today, so that still comes first.
+  The strict filter is still the "High protein" kind on Tonight and Week plan
+  (`src/domain/protein.ts`).
+- Bank dishes under the bar use their high-protein version when the bank has one, and the
+  High-protein collection comes first.
+- Suggestion cards show the protein: "38 g protein", or "≈38 g protein" for the estimate.
+- Recipes open on their high-protein version when it adds 8 g a serving or more.
+- AI ideas aim for the bar and send back their nutrition (`server/core.ts`).
+
+**The estimate** reads the amounts of protein foods ("1 lb", "2 (6 oz) fillets", "1½ cups,
+shredded", "4 large", "1 can (15 oz)") against the servings. It counts the drained weight of
+cans and only the meat on bone-in cuts, and uses the rough table for everything else
+(`src/domain/nutrition.ts`). Against the bank's real nutrition, its median error is 3 g of
+protein, and it agrees on 30 g or more for 90% of dishes.
+
+**A high-protein version of any recipe**, with no AI (the "High protein · 38 g" chip under
+the recipe's versions, `src/domain/proteinVersion.ts`):
+
+1. Half again as much of the dish's own protein, with the new amount written out.
+2. Swaps that add protein: Greek yogurt for sour cream or mayo, chickpea pasta for pasta.
+3. Add-ins that suit the dish: egg whites or cottage cheese in eggs, Greek yogurt in oats,
+   edamame in a stir-fry, beans in soups and chili, an egg on a rice bowl.
+
+It never adds an allergen or a dislike, and a swap never sends you shopping: if you have the
+original and not the swap, it's a tip instead. Sides and desserts get none, and the chip only
+shows when the version adds 8 g a serving or more.
+
+**A high-protein version written by the AI** (paid plan by default; see "Free and paid
+features" under Admin). On a main dish under the bar, "High-protein version with AI" asks
+Claude to rewrite the recipe to reach 30 g a serving (25 g at breakfast). It keeps the same
+dish, puts allergies first, avoids dislikes, and uses foods you have for any extras. The new
+recipe is saved to your recipes, bookmarked, and opens. Its note says which recipe it came
+from and what changed (`POST /api/high-protein`, `src/components/AiHighProtein.tsx`). On the
+free plan the button is a lock with "See plans", and the server refuses it either way.
+
+Protein first and the rule-based version are saved in the profile on this device: no
+migration, no Supabase writes (`__tests__/highProtein.test.ts`,
+`__tests__/proteinServer.test.ts`, `__tests__/paidFeatures.test.ts`).
 
 ## Shared household (new)
 
@@ -525,8 +575,8 @@ hosted app gives each signed-in person a daily allowance, reset at midnight UTC:
 - A **YouTube search** is one search of all of YouTube, or one per creator when searching
   "My creators". Creators' latest videos, a video's description, and pasted links aren't
   counted. Recipe videos shows "N of M YouTube searches left today".
-- An **AI request** is any call to Claude: recipe ideas, receipt reading, food photos, web recipe search,
-  typed or spoken items, and reading a recipe from a video description.
+- An **AI request** is any call to Claude: recipe ideas, AI high-protein versions, receipt reading,
+  food photos, web recipe search, typed or spoken items, and reading a recipe from a video description.
 - A failed call is given back.
 - YouTube answers are saved in Supabase and shared, so a search anyone already made today
   is free: searches and video details for 24 hours, channels for 7 days, latest uploads for
@@ -777,8 +827,9 @@ the front, at most every 6 hours, signed in or not (`src/sync/bank.ts`).
   limit rules out a dish, its 20-minute version takes its place, and when "High protein" is
   picked, its high-protein version does (Tonight and Week plan, `src/domain/bankVersions.ts`).
   The recipe screen links a dish and its versions.
-- Bank recipes carry real nutrition, so their calories and protein aren't the rough estimate,
-  and "High protein" means 30 g or more per serving for them.
+- Bank recipes carry real nutrition, so their calories and protein aren't the estimate, and
+  "High protein" goes by those grams (30 g a serving, 25 g at breakfast; see
+  [High protein](#high-protein-new)).
 - Bank first, AI second: when fewer than 3 suggestions are good matches for your food,
   Tonight offers fresh AI ideas (`src/domain/bankFirst.ts`). With `SUPABASE_SECRET_KEY`
   set on the AI server (the same key as daily limits; Netlify environment variable, marked secret), what the AI writes is
@@ -796,9 +847,43 @@ the front, at most every 6 hours, signed in or not (`src/sync/bank.ts`).
 ## Admin
 
 Settings for everyone who uses the app live in Supabase `app_settings`
-(`0005_app_settings.sql`). Right now there is one: how few good matches make Tonight offer
-AI ideas (default 3). Admins change it under Taste → Admin; phones pick changes up within
-about 30 minutes.
+(`0005_app_settings.sql`). Admins change them under Taste → Admin; phones pick changes up
+within about 30 minutes.
+
+- **Free and paid features**: which features need the paid plan (below).
+- **When to offer AI ideas**: how few good matches make Tonight offer AI ideas (default 3).
+
+### Free and paid features
+
+Each costly feature is Free or Paid. Until you save a choice, everything is free except the
+AI high-protein version.
+
+| Feature | What it covers |
+|---|---|
+| AI high-protein version | "High-protein version with AI" on a recipe |
+| AI recipe ideas | Tonight's AI ideas and "Ask for something specific", Cook with these |
+| AI-written recipes | Add a recipe → "Write the full recipe with AI", and the same on an idea |
+| Receipt scanning | Scan a receipt |
+| Food photos | A photo of your fridge or shelf |
+| AI item reader | Import a list → "Let AI try" on lines it couldn't read |
+| Recipe site search | Import → "Find on your sites" |
+| Recipes from videos | The AI reading a recipe out of a video's caption or transcript |
+| YouTube search | Searching YouTube in the app (your creators' latest videos stay free) |
+
+- **On the free plan, a paid feature** shows a lock with "See plans" in the app, and the
+  server answers "This is part of the paid plan" (HTTP 402) without using an AI request.
+  Your plan lists the paid-only features under "Go paid".
+- **Who counts as paid**: the paid plan, a Stripe free trial, and a free week from an invite,
+  the same as the daily limits.
+- **Changes take effect** on the server within a minute and in the app within about 30
+  minutes. Until a phone catches up, the server's message explains the refusal.
+- It needs what the daily limits need (`0004`, and `SUPABASE_SECRET_KEY` on Netlify). The
+  choice is stored as the `paid_features` row of `app_settings`. No new migration is needed:
+  the first save adds the row. If the server can't read it, it uses the defaults; if it can't
+  read someone's plan, it lets the request through, like the limits. The local server has no
+  plans, so nothing is paid there.
+- The feature list is in `src/domain/features.ts` and `server/features.ts` (a test keeps the
+  two the same).
 
 Only accounts in `app_admins` see the Admin screen, and the database refuses changes from
 anyone else. To make yourself an admin, run this once in the SQL Editor with the email you

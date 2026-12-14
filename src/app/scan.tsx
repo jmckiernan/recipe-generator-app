@@ -20,6 +20,8 @@ import { compressPhoto } from '../lib/compressPhoto';
 import { photoRows, type ReviewRow } from '../domain/foodReview';
 import { aiRequestsLeft } from '../domain/quota';
 import { FoodReview } from '../components/FoodReview';
+import { PaidLock } from '../components/PaidLock';
+import { useFeatureLocked } from '../sync/usePlan';
 import * as repo from '../db/repo';
 import { Button, useColors, Card, Chip, H2, Input, Muted, Row } from '../components/ui';
 import { Page } from '../components/layout';
@@ -221,6 +223,7 @@ function ReceiptScan() {
   const C = useColors();
   const db = useSQLiteContext();
   const { refresh } = useAppData();
+  const locked = useFeatureLocked('receipt_scan');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const [store, setStore] = useState('');
@@ -269,6 +272,13 @@ function ReceiptScan() {
       <Card>
         <H2>{t('food.scan.receiptNeedsAi')}</H2>
         <Muted>{t('food.needsAiUrl')}</Muted>
+      </Card>
+    );
+  }
+  if (locked) {
+    return (
+      <Card>
+        <PaidLock feature="receipt_scan" />
       </Card>
     );
   }
@@ -326,6 +336,7 @@ function FoodPhotoScan() {
   // Opened from the first-run setup: go back there after adding.
   const C = useColors();
   const fromSetup = useLocalSearchParams<{ from?: string }>().from === 'setup';
+  const locked = useFeatureLocked('food_photo');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const [rows, setRows] = useState<ReviewRow[]>();
@@ -366,6 +377,13 @@ function FoodPhotoScan() {
       <Card>
         <H2>{t('food.scan.photoNeedsAi')}</H2>
         <Muted>{t('food.needsAiUrl')}</Muted>
+      </Card>
+    );
+  }
+  if (locked) {
+    return (
+      <Card>
+        <PaidLock feature="food_photo" />
       </Card>
     );
   }

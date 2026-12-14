@@ -14,6 +14,7 @@ import { readyMinutes, waitAhead, type WaitAhead } from './waitTime';
 import { violatesAllergies, recipeHasFood, isSpicy } from './taste';
 import { matchesTypesWith, RECIPE_TYPES, type RecipeTypeId } from './recipeTypes';
 import { ingredientMatches } from './normalize';
+import { recipeMacros, type Macros } from './nutrition';
 
 interface Facts {
   wait?: WaitAhead | null;
@@ -21,6 +22,7 @@ interface Facts {
   types?: Map<RecipeTypeId, boolean>;
   spicy?: boolean;
   protein?: string | null;
+  macros?: Macros;
   /** By allergy list. */
   allergy?: Map<string, boolean>;
   /** By staples list. */
@@ -102,6 +104,12 @@ export function recipeCounted(r: Recipe, staples: string[], key = listKey(staple
     m.set(key, v);
   }
   return v;
+}
+
+/** recipeMacros(): real nutrition or the estimate, once per recipe. */
+export function recipeMacrosCached(r: Recipe): Macros {
+  const f = of(r);
+  return (f.macros ??= recipeMacros(r));
 }
 
 /** isSpicy(), once per recipe. */
