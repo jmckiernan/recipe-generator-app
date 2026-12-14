@@ -35,6 +35,7 @@ import { gearLabel, missingGear, needsTag } from '../../domain/equipment';
 import { gearCounts, matchesGear } from '../../domain/search';
 import { MadeWithPicker } from '../../components/MadeWithPicker';
 import { RecipeSearch } from '../../components/RecipeSearch';
+import { MoreByCategory } from '../../components/MoreByCategory';
 import { Button, useColors, Card, Chip, ExpiryBadge, H2, Input, Muted, Row } from '../../components/ui';
 import { Columns, Grid, LinkCard, Page, Segmented, SectionTitle, useMainColumns, useWide, type PressState } from '../../components/layout';
 import { joinList, localeTag, t as tr } from '../../i18n';
@@ -145,7 +146,8 @@ export default function Tonight() {
     [suggestions, items, appSettings.aiOfferMinGoodMatches],
   );
   const unlocks = useMemo(
-    () => (filters.canBuy > 0 ? [] : unlockSuggestions(allRecipes, items, profile).slice(0, 3)),
+    // The best 3 show; "Show all by category" opens the rest.
+    () => (filters.canBuy > 0 ? [] : unlockSuggestions(allRecipes, items, profile).slice(0, 30)),
     [allRecipes, items, profile, filters.canBuy],
   );
   const adjacent = useMemo(
@@ -486,22 +488,27 @@ export default function Tonight() {
   const unlocksCard = unlocks.length > 0 && (
     <Card>
       <H2>{tr('tonight.unlocks.title')}</H2>
-      {unlocks.map((u) => (
-        <Row key={u.ingredient} style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
-          <Text style={{ fontSize: 14, color: C.text, flex: 1 }}>
-            <Text style={{ fontWeight: '600' }}>{u.ingredient}</Text> {tr('tonight.unlocks.unlocks', { count: u.unlocks.length })}:{' '}
-            {u.unlocks.slice(0, 3).join(', ')}
-          </Text>
-          <Chip
-            label={tr('tonight.unlocks.addToList')}
-            onPress={async () => {
-              const n = await addToShopping(db, [{ name: u.ingredient, reason: tr('tonight.unlocks.listReason', { count: u.unlocks.length }) }]);
-              setListNote(n ? tr('tonight.unlocks.added', { item: u.ingredient }) : tr('tonight.unlocks.alreadyOnList', { item: u.ingredient }));
-              await data.refresh();
-            }}
-          />
-        </Row>
-      ))}
+      <MoreByCategory
+        items={unlocks}
+        nameOf={(u) => u.ingredient}
+        initial={3}
+        renderRow={(u) => (
+          <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
+            <Text style={{ fontSize: 14, color: C.text, flex: 1 }}>
+              <Text style={{ fontWeight: '600' }}>{u.ingredient}</Text> {tr('tonight.unlocks.unlocks', { count: u.unlocks.length })}:{' '}
+              {u.unlocks.slice(0, 3).join(', ')}
+            </Text>
+            <Chip
+              label={tr('tonight.unlocks.addToList')}
+              onPress={async () => {
+                const n = await addToShopping(db, [{ name: u.ingredient, reason: tr('tonight.unlocks.listReason', { count: u.unlocks.length }) }]);
+                setListNote(n ? tr('tonight.unlocks.added', { item: u.ingredient }) : tr('tonight.unlocks.alreadyOnList', { item: u.ingredient }));
+                await data.refresh();
+              }}
+            />
+          </Row>
+        )}
+      />
       {listNote && <Text style={{ color: C.primary }}>{listNote}</Text>}
     </Card>
   );

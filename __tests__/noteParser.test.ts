@@ -1,5 +1,6 @@
 import { parseNote, parseNoteLine, findDate } from '../src/domain/noteParser';
-import { classify } from '../src/domain/taxonomy';
+import { classify, savedGroup } from '../src/domain/taxonomy';
+import { itemMatches } from '../src/domain/inventory';
 
 const today = new Date('2026-12-12T12:00:00');
 const line = (t: string, location: 'fridge' | 'freezer' | 'pantry' = 'fridge') => parseNoteLine(t, { location, today })!;
@@ -121,8 +122,46 @@ describe('food groups', () => {
     ['baby fruit and vegetable pouches', 'kids'],
     ['basmati rice', 'grains'],
     ['ground cloves', 'spices'],
+    // Flour tortillas are tortillas, not flour.
+    ['flour tortilla', 'tortillas'],
+    ['almond flour tortilla', 'tortillas'],
+    ['flour wraps', 'tortillas'],
+    ['tortillas de harina', 'tortillas'],
+    ['flour tortilla chips', 'chips'],
+    ['flour', 'baking'],
+    ['almond flour', 'baking'],
   ])('%s → %s', (name, group) => {
     expect(classify(name)).toBe(group);
+  });
+});
+
+describe('groups saved by an older version', () => {
+  it('moves flour tortillas saved as Baking to Tortillas', () => {
+    expect(savedGroup('baking', 'flour tortilla')).toBe('tortillas');
+  });
+  it('keeps every other saved group, including one you picked', () => {
+    expect(savedGroup('baking', 'flour')).toBe('baking');
+    expect(savedGroup('bread', 'flour tortilla')).toBe('bread');
+    expect(savedGroup('poultry', 'chicken')).toBe('poultry');
+  });
+  it('reads the name when nothing usable is saved', () => {
+    expect(savedGroup(null, 'flour tortilla')).toBe('tortillas');
+    expect(savedGroup('no-such-group', 'cheddar')).toBe('cheese');
+  });
+});
+
+describe('flour tortillas in recipes', () => {
+  test.each([
+    ['flour tortilla', 'tortilla', true],
+    ['almond flour tortilla', 'tortilla', true],
+    ['tortilla', 'flour tortilla', true],
+    ['flour tortilla', 'flour', false],
+    ['flour', 'flour', true],
+  ])('have %s, need %s → %s', (have, need, ok) => {
+    expect(itemMatches({ name: have }, need)).toBe(ok);
+  });
+  it('a saved Baking group no longer hides them from tortilla recipes', () => {
+    expect(itemMatches({ name: 'flour tortilla', group: savedGroup('baking', 'flour tortilla') }, 'tortilla')).toBe(true);
   });
 });
 

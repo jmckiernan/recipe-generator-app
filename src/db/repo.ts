@@ -20,7 +20,7 @@ import { isStoreId, storeName } from '../data/storeMeals';
 import { coreName, ingredientMatches } from '../domain/normalize';
 import type { Macros } from '../domain/nutrition';
 import { UUID_SQL } from './schema';
-import { classify, GROUPS, type GroupId } from '../domain/taxonomy';
+import { classify, GROUPS, savedGroup, type GroupId } from '../domain/taxonomy';
 import { computeExpiry, openedExpiry, type DateKind } from '../domain/noteParser';
 
 /** Local change time. Shared rows changed locally are flagged dirty until uploaded. */
@@ -55,7 +55,7 @@ const toItem = (r: ItemRow): InventoryItem => ({
   purchasedAt: r.purchased_at,
   expiresAt: r.expires_at,
   expiryEstimated: r.expiry_estimated === 1,
-  group: r.grp && r.grp in GROUPS ? r.grp : classify(r.name),
+  group: savedGroup(r.grp, r.name),
   brand: r.brand ?? undefined,
   size: r.size ?? undefined,
   opened: r.opened === null || r.opened === undefined ? undefined : r.opened === 1,
