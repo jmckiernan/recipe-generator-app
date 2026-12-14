@@ -6,8 +6,9 @@
 //   import-ai [--limit N]                        add dishes people asked the app's AI for (free)
 //   sample    [--count 3 | --slugs a,b] [--retry] --yes
 //                                                write a few dishes now, to check quality
-//   submit    [--limit N] [--retry] [--budget 25] --yes
+//   submit    [--limit N] [--slugs a,b] [--retry] [--budget 25] --yes
 //                                                send the rest as a batch (half price);
+//                                                --slugs only those (if not yet written);
 //                                                --budget refuses if it could go over
 //   collect   [--wait]                           fetch finished batches, rebuild the outputs
 //   build                                        rebuild bank.jsonl / report.md / review.md
@@ -22,7 +23,7 @@
 // SUPABASE_URL and SUPABASE_SECRET_KEY (import-ai, load and publish only).
 
 import { anthropicClient, BUDGET_MARGIN, DEFAULT_MODEL, estimateCost, estimateUsd, type Effort } from './claude';
-import { coverageReport, buildStep, DEFAULT_PLAN_ROUND, collectStep, dishesToSend, importAiStep, loadStep, planStep, publishStep, sampleStep, spending, submitStep } from './run';
+import { coverageReport, buildStep, DEFAULT_PLAN_ROUND, collectStep, dishesToSend, importAiStep, loadStep, planStep, publishStep, sampleStep, spending, submitList, submitStep } from './run';
 import { fileStore } from './store';
 import { supabaseBankTable } from './supabase';
 import { formatReport, readPublished, retagReport } from './retag';
@@ -112,7 +113,10 @@ async function main() {
       return;
     }
     case 'submit': {
-      const briefs = dishesToSend(store, { retry: flags.retry === true, limit: flags.limit ? num(flags.limit, 0) : undefined });
+      // --slugs narrows the batch to dishes added since the rest were written somewhere else
+      // (a fresh machine doesn't know those are done, and would send the whole plan).
+      const only = list(flags.slugs);
+      const briefs = submitList(dishesToSend(store, { retry: flags.retry === true }), only, flags.limit ? num(flags.limit, 0) : undefined);
       if (!briefs.length) return log('Nothing to send: every planned dish is written or waiting in a batch.');
       const s = spending(store, model ?? DEFAULT_MODEL);
       if (typeof flags.budget === 'string') {

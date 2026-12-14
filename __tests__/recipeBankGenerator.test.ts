@@ -5,7 +5,7 @@
 import { addRound, apportion, countPlan, slugify, targetsFor, timeBucket, titleKey } from '../scripts/recipe-bank/coverage';
 import { checkRecipe, deriveTags, methodTags, matchMainProtein, validateSet } from '../scripts/recipe-bank/validate';
 import { dollars, estimateCost, outcomeFromMessage, type BatchInfo, type ModelClient, type SetOutcome } from '../scripts/recipe-bank/claude';
-import { buildStep, collectStep, dishesToSend, importAiStep, loadStep, planStep, publishStep, readBank, sampleStep, spending, submitStep } from '../scripts/recipe-bank/run';
+import { buildStep, collectStep, dishesToSend, importAiStep, loadStep, planStep, publishStep, readBank, sampleStep, spending, submitList, submitStep } from '../scripts/recipe-bank/run';
 import { memoryStore } from '../scripts/recipe-bank/store';
 import { allPages, apikeyOnly, type BankStatus, type BankTable } from '../scripts/recipe-bank/supabase';
 import { MEALS, PROTEINS, type Brief, type GeneratedRecipe, type GeneratedSet, type PlannedDish } from '../scripts/recipe-bank/schema';
@@ -408,6 +408,12 @@ describe('generator flow', () => {
     await sampleStep(store, claude, dishesToSend(store, { limit: 2 }));
     expect(claude.calls.now).toBe(2);
     expect(readBank(store)).toHaveLength(6); // 2 dishes × (recipe + quick + high-protein)
+
+    // Naming dishes narrows the batch, but never re-sends one already written.
+    const named = [plan[0].slug, plan[7].slug, plan[8].slug, 'not-in-the-plan'];
+    expect(submitList(dishesToSend(store), named).map((b) => b.slug)).toEqual([plan[7].slug, plan[8].slug]);
+    expect(submitList(dishesToSend(store), named, 1)).toHaveLength(1);
+    expect(submitList(dishesToSend(store), undefined, 3)).toHaveLength(3);
 
     // Batch the rest; one is bad, the last one fails.
     const rest = dishesToSend(store);

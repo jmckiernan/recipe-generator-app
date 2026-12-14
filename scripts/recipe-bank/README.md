@@ -187,3 +187,16 @@ then `sample` and `cost` as above before `submit`:
 npm run bank -- plan --total 700 --yes
 npm run bank -- coverage
 ```
+
+On a machine that didn't write the earlier dishes (a fresh cloud session, say), `cost`
+and `submit` think the whole plan is still unwritten, since `generated.jsonl` isn't
+committed. Name the new dishes with `--slugs` so only those are written (the new slugs
+are the ones not in the plan's previous commit). Dishes already written on this machine
+are still skipped:
+
+```bash
+npm run bank -- submit --slugs new-dish-a,new-dish-b --budget 9 --yes
+```
+
+The 108 dishes added for desserts went this way: a 5-dish sample (about $0.49), then the
+other 103 as one batch (estimated $5.07).

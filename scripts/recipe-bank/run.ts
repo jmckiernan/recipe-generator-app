@@ -147,6 +147,13 @@ export function dishesToSend(store: Store, opts: { retry?: boolean; limit?: numb
   return opts.limit ? out.slice(0, opts.limit) : out;
 }
 
+/** What submit sends: the dishes still to write, only those named (if any), at most limit. */
+export function submitList(toWrite: Brief[], only?: string[], limit?: number): Brief[] {
+  const want = only?.length ? new Set(only) : undefined;
+  const out = want ? toWrite.filter((b) => want.has(b.slug)) : toWrite;
+  return limit ? out.slice(0, limit) : out;
+}
+
 /** Write a few dishes right now (not batched), to check quality before the full run. */
 export async function sampleStep(store: Store, model: ModelClient, briefs: Brief[], log: Log = () => {}): Promise<SetResult[]> {
   const results: SetResult[] = [];
