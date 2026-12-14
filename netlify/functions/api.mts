@@ -1,6 +1,7 @@
-// The hosted web app's AI routes: POST /api/recipes, /api/receipt,
+// The hosted web app's AI routes: POST /api/recipes, /api/high-protein, /api/receipt,
 // /api/find-recipes, /api/fetch-recipe, /api/youtube-*, /api/instagram-post,
 // /api/read-recipe-text. Same logic as the local server (server/core.ts).
+// Features the admin made paid (server/features.ts) answer 402 to the free plan.
 //
 // Only signed-in FridgeChef users can call these, so a stranger who finds the
 // site can't spend your Claude credit. The caller sends their Supabase login
@@ -14,8 +15,9 @@
 //   ALLOWED_EMAILS     optional: comma-separated emails allowed to use AI
 //   YOUTUBE_API_KEY    optional: YouTube Data API v3 key, for recipe-video search (mark it secret)
 //   SUPABASE_SECRET_KEY  optional: the project's secret key (sb_secret_…, or the legacy
-//                      service_role key). Turns on per-user daily limits and the shared
-//                      YouTube cache (run supabase/migrations/0004_usage_limits.sql first),
+//                      service_role key). Turns on per-user daily limits, paid-only
+//                      features, and the shared YouTube cache (run
+//                      supabase/migrations/0004_usage_limits.sql first),
 //                      and saves AI recipes to the recipe bank as drafts for review
 //                      (server/bank.ts, needs 0007_recipe_bank.sql).
 //                      Server only: mark it secret, never put it in an EXPO_PUBLIC_ variable.
@@ -51,7 +53,7 @@ function apiContext(userId: string): ApiContext {
   const key = Netlify.env.get('SUPABASE_SECRET_KEY') ?? Netlify.env.get('SUPABASE_SERVICE_ROLE_KEY');
   if (!url || !key) return {};
   const sb = supabaseServer(url, key);
-  return { cache: sb.cache, meter: sb.meterFor(userId) };
+  return { cache: sb.cache, meter: sb.meterFor(userId), featureAccess: sb.featureAccess };
 }
 
 export default async (req: Request, context: Context) => {

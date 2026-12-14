@@ -317,7 +317,7 @@ export default function ProfileScreen() {
           },
           {
             key: 'goal',
-            weight: 3.5,
+            weight: 5,
             node: (
               <Card>
                 <H2>{t('account.profile.goalTitle')}</H2>
@@ -344,6 +344,12 @@ export default function ProfileScreen() {
                     />
                   ))}
                 </Row>
+                <Muted>{t('account.profile.proteinFirst')}</Muted>
+                <Row>
+                  <Chip label={t('common.off')} active={!p.proteinFirst} onPress={() => persist({ proteinFirst: false })} />
+                  <Chip label={t('common.on')} active={!!p.proteinFirst} onPress={() => persist({ proteinFirst: true })} />
+                </Row>
+                <Muted>{t('account.profile.proteinFirstHint')}</Muted>
                 <Muted>{t('account.profile.takeoutCost')}</Muted>
                 <Row>
                   {[10, 15, 20, 25].map((d) => (

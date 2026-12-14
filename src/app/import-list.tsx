@@ -12,6 +12,7 @@ import { FixIssues } from '../components/FixIssues';
 import { classify, GROUPS, SECTIONS } from '../domain/taxonomy';
 import type { Location } from '../domain/types';
 import { aiConfigured, readUnclearLines } from '../ai/client';
+import { useFeatureLocked } from '../sync/usePlan';
 import { Button, useColors, Card, Chip, ExpiryBadge, H2, Input, Muted, Row } from '../components/ui';
 import { Masonry, Page, SectionTitle, Segmented, useMainColumns } from '../components/layout';
 import { placeLabel } from '../domain/inventory';
@@ -44,6 +45,7 @@ export default function ImportList() {
   const fromSetup = useLocalSearchParams<{ from?: string }>().from === 'setup';
   const db = useSQLiteContext();
   const { items, refresh } = useAppData();
+  const readerLocked = useFeatureLocked('item_reader');
   const [text, setText] = useState('');
   const [defaultLoc, setDefaultLoc] = useState<Location | 'auto'>('auto');
   const [fixQueue, setFixQueue] = useState<number[] | null>(null);
@@ -193,7 +195,7 @@ export default function ImportList() {
           {unclear.length > 0 && (
             <Button label={t('food.import.fixN', { count: unclear.length })} onPress={() => setFixQueue(unclear.map((l) => l.key))} disabled={!!busy} />
           )}
-          {unclear.length > 0 && aiConfigured() && (
+          {unclear.length > 0 && aiConfigured() && !readerLocked && (
             <Button
               label={busy === 'ai' ? t('food.import.reading') : t('food.import.letAi')}
               kind="secondary"

@@ -133,6 +133,10 @@ const COMPOUNDS = new Set([
   // Lighter swaps are different foods from the generic word, so "rice" never counts as cauliflower rice.
   'cauliflower rice',
   'whole-wheat pasta',
+  // High-protein swaps, so plain pasta in the fridge doesn't count as chickpea pasta.
+  'chickpea pasta',
+  'lentil pasta',
+  'protein pasta',
   'whole-grain bread',
   'low-carb tortilla',
   'turkey bacon',

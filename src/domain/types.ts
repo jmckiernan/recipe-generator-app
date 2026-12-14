@@ -178,7 +178,7 @@ export type BankVariant = 'quick' | 'high-protein';
 export type Goal = 'cut' | 'maintain' | 'bulk';
 
 /** Recipe "style": lighter (cut), classic, or hearty (bulk / full-flavor). */
-export type Style = 'lighter' | 'classic' | 'hearty';
+export type Style = 'lighter' | 'classic' | 'hearty' | 'high-protein';
 
 export interface ShoppingItem {
   id: number;
@@ -206,6 +206,8 @@ export interface Profile {
   goal: Goal;
   /** Optional daily protein target in grams. */
   proteinTarget?: number;
+  /** Protein first: high-protein dishes rank higher and recipes open on their high-protein version (domain/protein). Missing = off. */
+  proteinFirst?: boolean;
   /** What a takeout meal costs you, per serving, for "money saved". Missing = domain/cost DEFAULT_TAKEOUT. */
   takeoutPerServing?: number;
   /** Your name as other household members see it. */

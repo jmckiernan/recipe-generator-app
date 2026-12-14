@@ -15,6 +15,7 @@ import {
   type BillingOptions,
   type BillingPeriod,
   checkoutReturnMessage,
+  effectivePlan,
   formatPrice,
   paidPerks,
   priceLabel,
@@ -28,6 +29,8 @@ import { Page } from '../components/layout';
 import { bonusLine, type InviteInfo } from '../domain/referral';
 import { latestRedeemOutcome, loadInvite, onRedeemOutcome } from '../sync/referral';
 import { InviteFriendCard } from '../components/InviteFriendCard';
+import { featureName, paidFeatures } from '../domain/features';
+import { notePlan } from '../sync/usePlan';
 import { useT } from '../i18n/LanguageProvider';
 
 const PRICE = priceLabel(process.env.EXPO_PUBLIC_PAID_PLAN_PRICE);
@@ -63,6 +66,8 @@ export default function PlanScreen() {
     let live = true;
     loadPlanData(sb, userId)
       .then((d) => {
+        // Just upgraded: unlock paid features everywhere now, not in a few minutes.
+        if (effectivePlan(d.plan, new Date()) === 'paid') notePlan(userId, 'paid');
         if (!live) return;
         setData(d);
         setLoadError(undefined);
@@ -120,6 +125,12 @@ export default function PlanScreen() {
 function PlanDetails({ data, bonusUntil }: { data: PlanData; bonusUntil: string | null }) {
   const { t } = useT();
   const C = useColors();
+  const { appSettings } = useAppData();
+  // What paid adds: more room each day, and the features the admin made paid-only.
+  const perks = [
+    ...paidPerks(data.limits),
+    ...paidFeatures(appSettings.featureAccess).map((id) => t('account.features.perkOnly', { feature: featureName(id) })),
+  ];
   const now = new Date();
   const summary = summarizePlan({ ...data, now, bonusUntil });
   const paid = summary.plan === 'paid';
@@ -138,7 +149,7 @@ function PlanDetails({ data, bonusUntil }: { data: PlanData; bonusUntil: string 
           <UsageBar key={u.kind} line={u} />
         ))}
       </Card>
-      {paid && !(summary.onBonus && !summary.canManage) ? <ManageCard canManage={summary.canManage} /> : <UpgradeCard perks={paidPerks(data.limits)} />}
+      {paid && !(summary.onBonus && !summary.canManage) ? <ManageCard canManage={summary.canManage} /> : <UpgradeCard perks={perks} />}
     </>
   );
 }

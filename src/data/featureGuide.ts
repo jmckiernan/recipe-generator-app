@@ -50,6 +50,7 @@ const GUIDE: { id: GroupId; features: { id: FeatureId; href?: Href }[] }[] = [
     id: 'admin',
     features: [
       { id: 'ai-offer', href: '/admin' },
+      { id: 'paid-features', href: '/admin' },
       { id: 'who-is-admin', href: '/profile' },
       { id: 'owner-stats', href: '/admin' },
     ],
@@ -97,6 +98,7 @@ const GUIDE: { id: GroupId; features: { id: FeatureId; href?: Href }[] }[] = [
       { id: 'cook-mode' },
       { id: 'units-scaling', href: '/profile' },
       { id: 'dark-mode', href: '/profile' },
+      { id: 'high-protein', href: '/profile' },
       { id: 'ingredient-swaps' },
       { id: 'my-recipes', href: '/recipes' },
       { id: 'collections', href: '/collections' },

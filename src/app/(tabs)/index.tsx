@@ -14,6 +14,7 @@ import { minutesLabel } from '../../domain/userRecipe';
 import { shouldSuggestFreezing } from '../../domain/shelfLife';
 import type { Filters, Recipe, Style, Suggestion } from '../../domain/types';
 import { budgetModeOn, cheapestFirst, perServingLabel } from '../../domain/budget';
+import { proteinFirstOn, proteinLabel } from '../../domain/protein';
 import { aiConfigured, generateRecipes } from '../../ai/client';
 import { listStores, storeName } from '../../data/storeMeals';
 import { recipeSourceLabel } from '../../domain/social';
@@ -34,6 +35,8 @@ import { gearLabel, missingGear, needsTag } from '../../domain/equipment';
 import { gearCounts, matchesGear } from '../../domain/search';
 import { MadeWithPicker } from '../../components/MadeWithPicker';
 import { RecipeSearch } from '../../components/RecipeSearch';
+import { PaidLock } from '../../components/PaidLock';
+import { useFeatureLocked } from '../../sync/usePlan';
 import { MoreByCategory } from '../../components/MoreByCategory';
 import { Button, useColors, Card, Chip, ExpiryBadge, H2, Input, Muted, Row } from '../../components/ui';
 import { Columns, Grid, LinkCard, Page, Segmented, SectionTitle, useMainColumns, useWide, type PressState } from '../../components/layout';
@@ -101,6 +104,8 @@ export default function Tonight() {
   const [showAll, setShowAll] = useState<Record<number, boolean>>({});
   const [moreFor, setMoreFor] = useState<number>();
   const [moreError, setMoreError] = useState<string>();
+  // AI ideas can be made paid-only by the admin (src/domain/features.ts): then a lock instead.
+  const ideasLocked = useFeatureLocked('ai_ideas');
   // "Only recipes I have the gear for": on by default once you've set your kitchen gear.
   const [gearOnly, setGearOnly] = useState(true);
   const gear = profile.gear;
@@ -120,9 +125,17 @@ export default function Tonight() {
   const budgetOn = budgetModeOn(profile);
   const [cheapEats, setCheapEats] = useState(false);
   const cheapSort = budgetOn && cheapEats;
+  // Grams of protein on each card when you're eating for protein.
+  const showProtein = proteinFirstOn(profile) || !!filters.types?.includes('high-protein');
   const allSuggestions = useMemo(() => {
     // Bank dishes come in their 20-minute or high-protein version when the filters call for it.
-    const ranked = suggest([...aiRecipes, ...withVersions(allRecipes, bankVersions, filters)], items, profile, ratings, filters);
+    const ranked = suggest(
+      [...aiRecipes, ...withVersions(allRecipes, bankVersions, { ...filters, proteinFirst: profile.proteinFirst })],
+      items,
+      profile,
+      ratings,
+      filters,
+    );
     return cheapSort ? cheapestFirst(ranked) : ranked;
     // eslint-disable-next-line react-hooks/exhaustive-deps -- lang: the reasons are text in the app's language
   }, [aiRecipes, allRecipes, bankVersions, items, profile, ratings, filters, cheapSort, lang]);
@@ -167,7 +180,7 @@ export default function Tonight() {
   // Run a linked request once, when the app's data is ready.
   const askedFor = useRef<string | undefined>(undefined);
   useEffect(() => {
-    if (!ready || !params.ask || askedFor.current === params.ask || !aiConfigured()) return;
+    if (!ready || !params.ask || askedFor.current === params.ask || !aiConfigured() || ideasLocked) return;
     askedFor.current = params.ask;
     setAsk(params.ask);
     const next = params.buy ? { ...filters, canBuy: Math.min(3, Math.max(0, Number(params.buy) || 0)) } : filters;
@@ -356,6 +369,7 @@ export default function Tonight() {
           <Muted>{cheapEats ? tr('tonight.filters.cheapestFirst') : tr('tonight.filters.budgetMode')}</Muted>
         </Row>
       )}
+      {proteinFirstOn(profile) && <Muted>{tr('tonight.filters.proteinFirst')}</Muted>}
     </View>
   );
 
@@ -393,7 +407,11 @@ export default function Tonight() {
                 : tr('tonight.results.fewGreatMatches', { count: coverage.good })}{' '}
               {tr('tonight.results.wantFreshIdeas')}
             </Text>
-            <Button label={aiLoading ? tr('tonight.results.thinking') : `✨ ${tr('tonight.results.getFreshIdeas')}`} onPress={() => getAiIdeas()} disabled={aiLoading} />
+            {ideasLocked ? (
+              <PaidLock feature="ai_ideas" />
+            ) : (
+              <Button label={aiLoading ? tr('tonight.results.thinking') : `✨ ${tr('tonight.results.getFreshIdeas')}`} onPress={() => getAiIdeas()} disabled={aiLoading} />
+            )}
             {aiError && <Text style={{ color: C.danger }}>{aiError}</Text>}
           </Card>
         )}
@@ -404,7 +422,7 @@ export default function Tonight() {
               <View key={n} style={{ gap: 12 }}>
                 <Grid columns={cols}>
                   {shown.map((sg) => (
-                    <SuggestionCard key={sg.recipe.id} sg={sg} bookmarked={isBookmarked(sg.recipe)} gear={gear} showCost={budgetOn} />
+                    <SuggestionCard key={sg.recipe.id} sg={sg} bookmarked={isBookmarked(sg.recipe)} gear={gear} showCost={budgetOn} showProtein={showProtein} />
                   ))}
                 </Grid>
                 {list.length > shown.length && (
@@ -431,7 +449,7 @@ export default function Tonight() {
               {shown.length > 0 && (
                 <Grid columns={cols}>
                   {shown.map((sg) => (
-                    <SuggestionCard key={sg.recipe.id} sg={sg} bookmarked={isBookmarked(sg.recipe)} gear={gear} showCost={budgetOn} />
+                    <SuggestionCard key={sg.recipe.id} sg={sg} bookmarked={isBookmarked(sg.recipe)} gear={gear} showCost={budgetOn} showProtein={showProtein} />
                   ))}
                 </Grid>
               )}
@@ -439,7 +457,7 @@ export default function Tonight() {
                 {list.length > shown.length && (
                   <Chip label={tr('tonight.results.showAll', { count: list.length })} onPress={() => setShowAll({ ...showAll, [n]: true })} />
                 )}
-                {thin && aiConfigured() && (
+                {thin && aiConfigured() && !ideasLocked && (
                   <Chip
                     label={moreFor === n ? tr('tonight.results.thinking') : tr('tonight.results.findIdeasNeeding', { count: n })}
                     onPress={() => moreFor === undefined && getMoreFor(n)}
@@ -467,17 +485,23 @@ export default function Tonight() {
   const aiCard = aiConfigured() && (
     <Card>
       <H2>{tr('tonight.ask.title')}</H2>
-      <Segmented
-        options={[
-          { label: tr('tonight.ask.lighter'), value: 'lighter' as Style },
-          { label: tr('tonight.ask.classic'), value: 'classic' as Style },
-          { label: tr('tonight.ask.hearty'), value: 'hearty' as Style },
-        ]}
-        value={style}
-        onChange={setStyle}
-      />
-      <Input value={ask} onChangeText={setAsk} placeholder={tr('tonight.ask.placeholder')} returnKeyType="go" onSubmitEditing={() => getAiIdeas()} />
-      <Button label={aiLoading ? tr('tonight.results.thinking') : tr('tonight.results.getFreshIdeas')} onPress={() => getAiIdeas()} disabled={aiLoading} />
+      {ideasLocked ? (
+        <PaidLock feature="ai_ideas" />
+      ) : (
+        <>
+          <Segmented
+            options={[
+              { label: tr('tonight.ask.lighter'), value: 'lighter' as Style },
+              { label: tr('tonight.ask.classic'), value: 'classic' as Style },
+              { label: tr('tonight.ask.hearty'), value: 'hearty' as Style },
+            ]}
+            value={style}
+            onChange={setStyle}
+          />
+          <Input value={ask} onChangeText={setAsk} placeholder={tr('tonight.ask.placeholder')} returnKeyType="go" onSubmitEditing={() => getAiIdeas()} />
+          <Button label={aiLoading ? tr('tonight.results.thinking') : tr('tonight.results.getFreshIdeas')} onPress={() => getAiIdeas()} disabled={aiLoading} />
+        </>
+      )}
       {aiError && <Text style={{ color: C.danger }}>{aiError}</Text>}
     </Card>
   );
@@ -660,7 +684,20 @@ export default function Tonight() {
   );
 }
 
-function SuggestionCard({ sg, bookmarked, gear, showCost }: { sg: Suggestion; bookmarked?: boolean; gear?: string[]; showCost?: boolean }) {
+function SuggestionCard({
+  sg,
+  bookmarked,
+  gear,
+  showCost,
+  showProtein,
+}: {
+  sg: Suggestion;
+  bookmarked?: boolean;
+  gear?: string[];
+  showCost?: boolean;
+  /** Protein first is on, or "High protein" is picked: show the grams a serving. */
+  showProtein?: boolean;
+}) {
   useT(); // re-render when the language changes
   const t = useTonightStyles();
   const C = useColors();
@@ -685,6 +722,7 @@ function SuggestionCard({ sg, bookmarked, gear, showCost }: { sg: Suggestion; bo
           {r.copycat && <Tag label={tr('tonight.tags.copycat', { restaurant: r.copycat.restaurant })} />}
           {r.store && <Tag label={tr('tonight.tags.storeMeal', { store: storeName(r.store) })} />}
           {recipeSourceLabel(r) && <Tag label={recipeSourceLabel(r)!} />}
+          {showProtein && <Tag label={proteinLabel(r)} />}
           {needs && <Tag label={needs} warn />}
         </Row>
         {cost ? <Text style={{ color: C.primary, fontSize: 13 }}>{tr('tonight.tags.costEst', { cost })}</Text> : null}
