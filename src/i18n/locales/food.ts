@@ -114,6 +114,13 @@ export const en = {
     optional: 'optional',
     sizePlaceholder: 'e.g. 8 oz',
   },
+  gearWishlist: {
+    title: 'Kitchen gear',
+    intro: 'Tools you saved for later. Kept on this device, separate from your groceries.',
+    wantedFor: 'Wanted for:',
+    gotIt: 'Got it ✓',
+    removeA11y: 'Remove {tool} from your gear wishlist',
+  },
   list: {
     title: 'Shopping list',
     toBuyCount: '{count} to buy',
@@ -258,8 +265,8 @@ export const en = {
     autoHint: 'Auto puts each food where it usually lives (milk in the fridge, rice in the pantry).',
     readList: 'Read my list',
     checkTitle: 'Check your list',
-    foundCount: '{count} foods found',
-    needLook: '{count} need a look',
+    foundCount: { one: '{count} food found', other: '{count} foods found' },
+    needLook: { one: '{count} needs a look', other: '{count} need a look' },
     tapHint:
       'Tap a food to fix anything. Dates with ~ are estimates from the type of food and whether it’s opened. Foods already in My food are unticked.',
     unclear: { one: '{count} line weren’t clear (marked below).', other: '{count} lines weren’t clear (marked below).' },
@@ -423,6 +430,13 @@ export const es: typeof en = {
     optional: 'opcional',
     sizePlaceholder: 'p. ej. 8 oz',
   },
+  gearWishlist: {
+    title: 'Utensilios de cocina',
+    intro: 'Utensilios que guardaste para después. Se guardan en este dispositivo, aparte de tus compras.',
+    wantedFor: 'Para:',
+    gotIt: 'Ya lo tengo ✓',
+    removeA11y: 'Quitar {tool} de tu lista de utensilios deseados',
+  },
   list: {
     title: 'Lista de compras',
     toBuyCount: '{count} por comprar',
@@ -567,8 +581,8 @@ export const es: typeof en = {
     autoHint: 'Auto pone cada alimento donde suele ir (la leche en el refri, el arroz en la despensa).',
     readList: 'Leer mi lista',
     checkTitle: 'Revisa tu lista',
-    foundCount: '{count} alimentos encontrados',
-    needLook: '{count} por revisar',
+    foundCount: { one: '{count} alimento encontrado', other: '{count} alimentos encontrados' },
+    needLook: { one: '{count} por revisar', other: '{count} por revisar' },
     tapHint:
       'Toca un alimento para corregir lo que sea. Las fechas con ~ son estimaciones según el tipo de comida y si está abierto. Lo que ya está en Mi comida queda sin marcar.',
     unclear: { one: '{count} línea no quedó clara (marcada abajo).', other: '{count} líneas no quedaron claras (marcadas abajo).' },

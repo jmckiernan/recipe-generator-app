@@ -2,7 +2,7 @@
 // Phones: one column. Wide screens: suggestions in a grid, everything else in a side column.
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, AppState, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData, pendingRecipes } from '../../state';
@@ -25,17 +25,27 @@ import { PlanReminderCard } from '../../components/PlanReminderCard';
 import { TonightCook } from '../../components/TonightCook';
 import { LeftoverRemixCard } from '../../components/LeftoverRemix';
 import { RecipeTypePicker } from '../../components/RecipeTypePicker';
+import { mealAt, type MealId } from '../../domain/recipeTypes';
 import { SeasonalPicks } from '../../components/SeasonalPicks';
 import { useFirstRunRedirect } from '../../components/useFirstRun';
 import { amountAfterUse, describeAmount } from '../../domain/inventory';
 import { cookLaterList, missingLabel } from '../../domain/bookmarks';
-import { missingGear, needsTag } from '../../domain/equipment';
+import { gearLabel, missingGear, needsTag } from '../../domain/equipment';
+import { gearCounts, matchesGear } from '../../domain/search';
+import { MadeWithPicker } from '../../components/MadeWithPicker';
+import { RecipeSearch } from '../../components/RecipeSearch';
 import { Button, useColors, Card, Chip, ExpiryBadge, H2, Input, Muted, Row } from '../../components/ui';
 import { Columns, Grid, LinkCard, Page, Segmented, SectionTitle, useMainColumns, useWide, type PressState } from '../../components/layout';
-import { localeTag, t as tr } from '../../i18n';
+import { joinList, localeTag, t as tr } from '../../i18n';
 import { useT } from '../../i18n/LanguageProvider';
 import { makeStyles } from '../../components/useTheme';
 
+const MEAL_OPTS = (): { label: string; value: MealId | undefined }[] => [
+  { label: tr('common.breakfast'), value: 'breakfast' },
+  { label: tr('common.lunch'), value: 'lunch' },
+  { label: tr('common.dinner'), value: 'dinner' },
+  { label: tr('tonight.filters.any'), value: undefined },
+];
 const TIME_OPTS = () => [
   { label: '15 min', value: 15 as number | undefined },
   { label: '30 min', value: 30 },
@@ -68,7 +78,18 @@ export default function Tonight() {
   const { items, planningProfile: profile, tasteRatings: ratings, allRecipes, bankVersions, appSettings, ready } = data;
   // Links can ask for ideas, e.g. "Get copycat ideas" on a favorite restaurant.
   const params = useLocalSearchParams<{ ask?: string; buy?: string }>();
-  const [filters, setFilters] = useState<Filters>({ canBuy: Math.min(3, Math.max(0, Number(params.buy) || 0)) });
+  // Breakfast, lunch or dinner: starts on the time of day. Breakfast for dinner is one tap.
+  const [filters, setFilters] = useState<Filters>(() => ({ canBuy: Math.min(3, Math.max(0, Number(params.buy) || 0)), meal: mealAt() }));
+  // Until you pick a meal yourself, it follows the clock when you come back to the app.
+  const mealPicked = useRef(false);
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (s) => {
+      if (s !== 'active' || mealPicked.current) return;
+      const now = mealAt();
+      setFilters((f) => (f.meal === now ? f : { ...f, meal: now }));
+    });
+    return () => sub.remove();
+  }, []);
   const [ask, setAsk] = useState(params.ask ?? '');
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState<string>();
@@ -82,6 +103,9 @@ export default function Tonight() {
   // "Only recipes I have the gear for": on by default once you've set your kitchen gear.
   const [gearOnly, setGearOnly] = useState(true);
   const gear = profile.gear;
+  // "Made with": only recipes that use any of these appliances. Picking one you don't own
+  // wins over "Only recipes I have the gear for" (that tool counts as yours here).
+  const [madeWith, setMadeWith] = useState<string[]>([]);
 
   const leftovers = useMemo(
     () => items.filter((i) => i.category === 'leftovers').sort((a, b) => a.expiresAt.localeCompare(b.expiresAt)),
@@ -101,10 +125,17 @@ export default function Tonight() {
     return cheapSort ? cheapestFirst(ranked) : ranked;
     // eslint-disable-next-line react-hooks/exhaustive-deps -- lang: the reasons are text in the app's language
   }, [aiRecipes, allRecipes, bankVersions, items, profile, ratings, filters, cheapSort, lang]);
-  const suggestions = useMemo(
-    () => (gear && gearOnly ? allSuggestions.filter((sg) => missingGear(sg.recipe, gear).length === 0) : allSuggestions),
-    [allSuggestions, gear, gearOnly],
+  const gearChoices = useMemo(() => gearCounts(allSuggestions.map((sg) => sg.recipe)), [allSuggestions]);
+  const byMadeWith = useMemo(
+    () => (madeWith.length ? allSuggestions.filter((sg) => matchesGear(sg.recipe, madeWith)) : allSuggestions),
+    [allSuggestions, madeWith],
   );
+  const suggestions = useMemo(
+    () => (gear && gearOnly ? byMadeWith.filter((sg) => missingGear(sg.recipe, [...gear, ...madeWith]).length === 0) : byMadeWith),
+    [byMadeWith, gear, gearOnly, madeWith],
+  );
+  // Picked appliances you haven't marked as yours, while "Only recipes I have the gear for" is on.
+  const notOwned = gear && gearOnly ? madeWith.filter((id) => !gear.includes(id)) : [];
   // Few good matches in the recipe bank for what you have: offer AI ideas.
   // The cutoff is set on the admin screen (Taste → Admin).
   const coverage = useMemo(
@@ -279,6 +310,15 @@ export default function Tonight() {
 
   const filterBar = (
     <View style={wide ? t.filterBarWide : t.filterBar}>
+      <Segmented
+        label={tr('tonight.filters.meal')}
+        options={MEAL_OPTS()}
+        value={filters.meal}
+        onChange={(meal) => {
+          mealPicked.current = true;
+          setFilters({ ...filters, meal });
+        }}
+      />
       <Segmented label={tr('tonight.filters.time')} options={TIME_OPTS()} value={filters.maxMinutes} onChange={(v) => setFilters({ ...filters, maxMinutes: v })} />
       <Segmented
         label={tr('tonight.filters.ingredients')}
@@ -288,7 +328,20 @@ export default function Tonight() {
       />
       <Segmented label={tr('tonight.filters.shopping')} options={BUY_OPTS()} value={filters.canBuy} onChange={(v) => setFilters({ ...filters, canBuy: v })} />
       <View style={{ width: '100%' }}>
-        <RecipeTypePicker value={filters.types ?? []} onChange={(types) => setFilters({ ...filters, types })} />
+        <RecipeTypePicker value={filters.types ?? []} onChange={(types) => setFilters({ ...filters, types })} hideMeals />
+      </View>
+      <View style={{ width: '100%' }}>
+        <MadeWithPicker
+          value={madeWith}
+          onChange={setMadeWith}
+          counts={gearChoices}
+          emptyNote={tr('tonight.madeWith.noneTonight')}
+          note={
+            notOwned.length
+              ? tr('tonight.madeWith.overridesGear', { tools: joinList(notOwned.map(gearLabel)), filter: tr('tonight.filters.gearOnly') })
+              : undefined
+          }
+        />
       </View>
       {gear && (
         <Row>
@@ -320,14 +373,14 @@ export default function Tonight() {
         <SectionTitle right={suggestions.length ? <Muted>{tr('tonight.results.ideas', { count: suggestions.length })}</Muted> : undefined}>
           {suggestions.length ? tr('tonight.results.youCanMake') : tr('tonight.results.noMatches')}
         </SectionTitle>
-        {allSuggestions.length > suggestions.length && (
+        {byMadeWith.length > suggestions.length && (
           <Muted>
-            {tr('tonight.results.hiddenByGear', { count: allSuggestions.length - suggestions.length, filter: tr('tonight.filters.gearOnly') })}
+            {tr('tonight.results.hiddenByGear', { count: byMadeWith.length - suggestions.length, filter: tr('tonight.filters.gearOnly') })}
           </Muted>
         )}
         {suggestions.length === 0 && filters.canBuy === 0 && (
           <Muted>
-            {filters.types?.length ? tr('tonight.results.tryLoosenTypes') : tr('tonight.results.tryLoosen')}
+            {filters.types?.length || madeWith.length ? tr('tonight.results.tryLoosenTypes') : tr('tonight.results.tryLoosen')}
           </Muted>
         )}
         {coverage.offerAi && aiConfigured() && aiRecipes.length === 0 && (
@@ -519,6 +572,14 @@ export default function Tonight() {
     </>
   );
 
+  // "Search recipes": every recipe, not just what you can make tonight (components/RecipeSearch).
+  const searchCard = (
+    <Card>
+      <H2>{tr('library.search.title')}</H2>
+      <RecipeSearch testID="tonight-search" />
+    </Card>
+  );
+
   // ---------- Layout ----------
 
   if (!wide) {
@@ -531,6 +592,7 @@ export default function Tonight() {
         {expiringCard}
         {cookLaterCard}
         {emptyKitchen}
+        {searchCard}
         <CookingFor />
         {filterBar}
         {suggestionsBlock}
@@ -552,6 +614,7 @@ export default function Tonight() {
           <>
             <TonightCook />
             {emptyKitchen}
+            {searchCard}
             {items.length > 0 && (
               <Card style={{ gap: 12 }}>
                 <CookingFor />

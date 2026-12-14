@@ -8,6 +8,7 @@ import { useAppData, pendingRecipes } from '../state';
 import { aiConfigured, generateRecipes } from '../ai/client';
 import { itemMatches } from '../domain/inventory';
 import { violatesAllergies } from '../domain/taste';
+import { fitsMeal, mealAt, type MealId } from '../domain/recipeTypes';
 import { minutesLabel } from '../domain/userRecipe';
 import type { InventoryItem, Recipe } from '../domain/types';
 import { Button, useColors, Card, ExpiryBadge, H2, Input, Muted, Row } from '../components/ui';
@@ -15,24 +16,12 @@ import { Grid, Page, SectionTitle, Segmented, useGridColumns, type PressState } 
 import type { TKey } from '../i18n';
 import { useT } from '../i18n/LanguageProvider';
 
-type Meal = 'breakfast' | 'lunch' | 'dinner';
+type Meal = MealId;
 const MEALS: { label: TKey; value: Meal }[] = [
   { label: 'common.breakfast', value: 'breakfast' },
   { label: 'common.lunch', value: 'lunch' },
   { label: 'common.dinner', value: 'dinner' },
 ];
-
-function mealNow(): Meal {
-  const h = new Date().getHours();
-  return h < 11 ? 'breakfast' : h < 15 ? 'lunch' : 'dinner';
-}
-
-/** Built-in and saved recipes suit a meal if tagged for it; untagged ones count as lunch or dinner. */
-function suitsMeal(r: Recipe, meal: Meal): boolean {
-  const tagged = (['breakfast', 'lunch', 'dinner'] as Meal[]).filter((m) => r.tags.includes(m));
-  if (meal === 'breakfast') return tagged.includes('breakfast');
-  return tagged.length === 0 || tagged.includes(meal) || (!tagged.includes('breakfast') && meal === 'lunch');
-}
 
 const uses = (r: Recipe, food: InventoryItem) => r.ingredients.some((ing) => itemMatches(food, ing.name));
 
@@ -44,7 +33,7 @@ export default function CookWith() {
   const { items, planningProfile, tasteRatings: ratings, allRecipes } = data;
   const wanted = useMemo(() => new Set((ids ?? '').split(',').map(Number)), [ids]);
   const chosen = items.filter((i) => wanted.has(i.id));
-  const [meal, setMeal] = useState<Meal>(mealNow);
+  const [meal, setMeal] = useState<Meal>(() => mealAt());
   const [people, setPeople] = useState(2);
   const [ask, setAsk] = useState('');
   const [loading, setLoading] = useState(false);
@@ -55,7 +44,7 @@ export default function CookWith() {
   const matches = useMemo(
     () =>
       allRecipes
-        .filter((r) => suitsMeal(r, meal) && !violatesAllergies(r, planningProfile.allergies))
+        .filter((r) => fitsMeal(r, meal) && !violatesAllergies(r, planningProfile.allergies))
         .map((r) => ({ r, used: chosen.filter((c) => uses(r, c)) }))
         .filter((m) => m.used.length > 0)
         .sort((a, b) => b.used.length - a.used.length || a.r.minutes - b.r.minutes)

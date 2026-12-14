@@ -2,6 +2,8 @@
 // check items off at the store, then move them into My Food in one tap.
 // Items from store meals are grouped under their store. "Send to…" hands the list
 // to Instacart or Walmart, copies it, or shares it (feature 12).
+// Kitchen gear saved for later is its own section (components/GearWishlist), kept on
+// this device: it's never in the store groups, the grocery share text or the household list.
 
 import { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
@@ -20,6 +22,7 @@ import { withoutRestock } from '../../domain/restock';
 import { SendToDelivery } from '../../components/SendToDelivery';
 import { BudgetBar } from '../../components/BudgetBar';
 import { deliveryItems } from '../../domain/delivery';
+import { GearWishlist } from '../../components/GearWishlist';
 import { useT } from '../../i18n/LanguageProvider';
 
 export default function ShoppingList() {
@@ -136,6 +139,7 @@ export default function ShoppingList() {
               </Card>
             )}
             {toast && <Text style={{ color: C.primary, fontWeight: '600' }}>{toast}</Text>}
+            <GearWishlist />
           </>
         }
         side={

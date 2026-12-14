@@ -14,6 +14,7 @@ import { tablePenalty, violatesAllergies } from './taste';
 import type { TablePrefs } from './household';
 import { RECIPE_TYPES, type RecipeTypeId } from './recipeTypes';
 import { readyMinutes } from './waitTime';
+import { recipeGear } from './search';
 import { joinList, t } from '../i18n';
 
 /** Collections smaller than this are skipped. */
@@ -195,6 +196,32 @@ export const RULES: Rule[] = [
   },
 ];
 
+/**
+ * One collection per appliance with enough recipes ("Air fryer", "Ninja Creami"…), shown
+ * after the fixed ones, biggest first. Never for pans and bakeware (sheet pan, baking
+ * dishes, skillets): those are in nearly every kitchen. Ids are `gear-<tool id>`.
+ */
+export const GEAR_COLLECTIONS: { gear: string; key: GearCollectionKey; icon: string }[] = [
+  { gear: 'air-fryer', key: 'airFryer', icon: '🍟' },
+  { gear: 'pressure-cooker', key: 'pressureCooker', icon: '♨️' },
+  { gear: 'slow-cooker', key: 'slowCooker', icon: '🫕' },
+  { gear: 'high-speed-blender', key: 'highSpeedBlender', icon: '🌀' },
+  { gear: 'ninja-creami', key: 'ninjaCreami', icon: '🍨' },
+  { gear: 'food-processor', key: 'foodProcessor', icon: '🥕' },
+  { gear: 'sous-vide', key: 'sousVide', icon: '🌡️' },
+  { gear: 'flat-top-griddle', key: 'flatTopGriddle', icon: '🥓' },
+  { gear: 'waffle-iron', key: 'waffleIron', icon: '🧇' },
+  { gear: 'stand-mixer', key: 'standMixer', icon: '🎂' },
+  { gear: 'smoker', key: 'smoker', icon: '🔥' },
+  { gear: 'pizza-oven', key: 'pizzaOven', icon: '🍕' },
+  { gear: 'rice-cooker', key: 'riceCooker', icon: '🍙' },
+  { gear: 'toaster-oven', key: 'toasterOven', icon: '🍞' },
+  { gear: 'bread-machine', key: 'breadMachine', icon: '🥯' },
+  { gear: 'dehydrator', key: 'dehydrator', icon: '🍂' },
+];
+
+type GearCollectionKey = keyof typeof import('../i18n/locales/library').en.collections.gear;
+
 /** Cuisines that read better together ("tex-mex" with "mexican"). Others use their own name. */
 const CUISINE_FAMILY: Record<string, string> = {
   'italian-american': 'italian',
@@ -365,6 +392,21 @@ export function buildCollections(input: CollectionInput): Collection[] {
     const list = entries.filter((e) => rule.test(e.recipe));
     if (list.length >= MIN_COLLECTION) out.push(make(rule.id, rule.title, rule.blurb, rule.icon, list));
   }
+
+  GEAR_COLLECTIONS.map((g) => ({ g, list: entries.filter((e) => recipeGear(e.recipe).has(g.gear)) }))
+    .filter(({ list }) => list.length >= MIN_COLLECTION)
+    .sort((a, b) => b.list.length - a.list.length)
+    .forEach(({ g, list }) => {
+      out.push(
+        make(
+          `gear-${g.gear}`,
+          t(`library.collections.gear.${g.key}.title`),
+          t(`library.collections.gear.${g.key}.blurb`),
+          g.icon,
+          list,
+        ),
+      );
+    });
 
   const byCuisine = new Map<string, CollectionEntry[]>();
   for (const e of entries) {

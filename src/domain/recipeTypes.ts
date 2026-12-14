@@ -42,13 +42,47 @@ const text = (r: Recipe) => `${r.title} ${r.tags.join(' ')}`.toLowerCase();
 const ings = (r: Recipe) => r.ingredients.filter((i) => !i.optional).map((i) => i.name.toLowerCase());
 const has = (r: Recipe, ...tags: string[]) => r.tags.some((t) => tags.includes(t.toLowerCase()));
 
-function isBreakfast(r: Recipe): boolean {
-  return (
-    has(r, 'breakfast', 'brunch') ||
-    /\b(breakfast|pancake|waffle|oatmeal|overnight oats|granola|parfait|smoothie|omelet|omelette|frittata|scramble|french toast|egg on toast|egg sandwich|breakfast burrito)\b/.test(
-      text(r),
-    )
+/**
+ * Breakfast dishes: oatmeal, pancakes, omelets... A meal tag on the recipe settles it
+ * ("dinner frittata" stays dinner); recipes without one go by their title.
+ */
+export function isBreakfast(r: Recipe): boolean {
+  if (has(r, 'breakfast', 'brunch')) return true;
+  if (has(r, 'lunch', 'dinner')) return false;
+  return /\b(breakfast|pancake|waffle|oatmeal|overnight oats|granola|parfait|smoothie|omelet|omelette|frittata|scramble|french toast|egg on toast|egg sandwich|breakfast burrito)\b/.test(
+    text(r),
   );
+}
+
+/** Sides and desserts: part of a meal, not the meal itself. */
+export function isSide(r: Recipe): boolean {
+  return has(r, 'side', 'dessert');
+}
+
+const hasMealTag = (r: Recipe) => has(r, 'breakfast', 'brunch', 'lunch', 'dinner');
+
+const isLunch = (r: Recipe) =>
+  !isSide(r) &&
+  (has(r, 'lunch', 'sandwich', 'wrap', 'salad', 'bowl', 'soup') ||
+    (!isBreakfast(r) && (r.kind === 'assembly' || !hasMealTag(r))));
+
+const isDinner = (r: Recipe) =>
+  !isBreakfast(r) &&
+  !isSide(r) &&
+  (r.kind === 'recipe' || has(r, 'dinner', 'pasta', 'soup', 'stir-fry', 'sheet-pan', 'tacos', 'seafood', 'comfort', 'bowl'));
+
+export type MealId = 'breakfast' | 'lunch' | 'dinner';
+export const MEALS: MealId[] = ['breakfast', 'lunch', 'dinner'];
+
+/** The meal for this time of day: breakfast before 11 am, lunch before 3 pm, then dinner. */
+export function mealAt(when: Date = new Date()): MealId {
+  const h = when.getHours();
+  return h < 11 ? 'breakfast' : h < 15 ? 'lunch' : 'dinner';
+}
+
+/** Does the recipe suit this meal? Breakfasts are for breakfast; your own untagged recipes also count for lunch and dinner. */
+export function fitsMeal(r: Recipe, meal: MealId): boolean {
+  return meal === 'breakfast' ? isBreakfast(r) : meal === 'lunch' ? isLunch(r) : isDinner(r);
 }
 
 // No-cook, no-bake and microwave: the recipe's own tags first ('no-cook', 'no-bake',
@@ -81,20 +115,8 @@ export function isMicrowaveMeal(r: Recipe): boolean {
 
 export const RECIPE_TYPES: { id: RecipeTypeId; label: string; group: Group; test: (r: Recipe) => boolean }[] = [
   { id: 'breakfast', label: 'Breakfast', group: 'meal', test: isBreakfast },
-  {
-    id: 'lunch',
-    label: 'Lunch',
-    group: 'meal',
-    test: (r) => has(r, 'lunch', 'sandwich', 'wrap', 'salad', 'bowl') || (r.kind === 'assembly' && !isBreakfast(r)),
-  },
-  {
-    id: 'dinner',
-    label: 'Dinner',
-    group: 'meal',
-    test: (r) =>
-      !isBreakfast(r) &&
-      (r.kind === 'recipe' || has(r, 'dinner', 'pasta', 'soup', 'stir-fry', 'sheet-pan', 'tacos', 'seafood', 'comfort', 'bowl')),
-  },
+  { id: 'lunch', label: 'Lunch', group: 'meal', test: isLunch },
+  { id: 'dinner', label: 'Dinner', group: 'meal', test: isDinner },
   {
     id: 'high-protein',
     label: 'High protein',
@@ -149,15 +171,20 @@ export function recipeTypeLabel(id: RecipeTypeId): string {
 /** Does the recipe fit the picked types? (any meal, all diets, any dish form, any method) */
 export function matchesTypes(recipe: Recipe, ids: RecipeTypeId[] | undefined): boolean {
   if (!ids?.length) return true;
+  return matchesTypesWith(ids, (id) => BY_ID.get(id)!.test(recipe));
+}
+
+/** matchesTypes with the per-type test supplied (domain/recipeFacts caches it). */
+export function matchesTypesWith(ids: RecipeTypeId[], passes: (id: RecipeTypeId) => boolean): boolean {
   const picked = ids.map((id) => BY_ID.get(id)).filter((t): t is (typeof RECIPE_TYPES)[number] => !!t);
   const meal = picked.filter((t) => t.group === 'meal');
   const dish = picked.filter((t) => t.group === 'dish');
   const diet = picked.filter((t) => t.group === 'diet');
   const method = picked.filter((t) => t.group === 'method');
-  if (meal.length && !meal.some((t) => t.test(recipe))) return false;
-  if (dish.length && !dish.some((t) => t.test(recipe))) return false;
-  if (method.length && !method.some((t) => t.test(recipe))) return false;
-  return diet.every((t) => t.test(recipe));
+  if (meal.length && !meal.some((t) => passes(t.id))) return false;
+  if (dish.length && !dish.some((t) => passes(t.id))) return false;
+  if (method.length && !method.some((t) => passes(t.id))) return false;
+  return diet.every((t) => passes(t.id));
 }
 
 /** For the AI: what the picked types mean, in words. */
