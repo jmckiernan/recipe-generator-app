@@ -4,6 +4,7 @@
 
 import type { Recipe } from './types';
 import { parseIngredientLines } from './ingredientLine';
+import { saneNutrition } from './nutrition';
 
 type Json = string | number | boolean | null | Json[] | { [k: string]: Json };
 
@@ -156,7 +157,15 @@ export function recipeFromHtml(html: string, url: string): Recipe | null {
     ingredients,
     steps: instructions(node.recipeInstructions).slice(0, 30),
     servings: yieldServings(node.recipeYield),
+    nutrition: siteNutrition(node.nutrition),
     source: 'user',
     sourceUrl: url,
   };
+}
+
+/** The site's own nutrition a serving (schema.org NutritionInformation), when it gives all four numbers and they add up. */
+function siteNutrition(j: Json | undefined): Recipe['nutrition'] {
+  const n = Array.isArray(j) ? j.find(isObj) : j;
+  if (!isObj(n)) return undefined;
+  return saneNutrition({ kcal: n.calories, protein: n.proteinContent, carbs: n.carbohydrateContent, fat: n.fatContent });
 }

@@ -5,6 +5,7 @@
 // server uses only the in-memory cache and has no limits.
 
 import { createHash } from 'node:crypto';
+import { DEFAULT_FEATURE_ACCESS, FEATURE_SETTING_KEY, type FeatureAccess, parseFeatureAccess } from './features.js';
 
 export type QuotaKind = 'youtube_search' | 'ai';
 
@@ -36,6 +37,8 @@ export interface ApiContext {
   meter?: Meter;
   cache?: CacheStore;
   fetch?: typeof fetch;
+  /** Which features need the paid plan (the admin's choice, server/features.ts). */
+  featureAccess?: () => Promise<FeatureAccess>;
 }
 
 // ---------- In memory (per function instance; short-lived but free) ----------
@@ -82,7 +85,13 @@ const hashKey = (key: string) => createHash('sha256').update(key).digest('hex');
 export interface SupabaseServer {
   cache: CacheStore;
   meterFor(userId: string): Meter;
+  /** The admin's free / paid choice per feature, kept for a minute; the defaults if it can't be read. */
+  featureAccess(): Promise<FeatureAccess>;
 }
+
+/** How long the server keeps the admin's free / paid choice before reading it again. */
+export const FEATURE_ACCESS_TTL_MS = 60_000;
+let featureAccessCache: { url: string; until: number; value: FeatureAccess } | undefined;
 
 /**
  * Cache and meter on Supabase. If Supabase can't be reached (or the migration
@@ -144,8 +153,29 @@ export function supabaseServer(url: string, key: string, fetcher: typeof fetch =
     return (await res.json()) as Quota;
   };
 
+  async function featureAccess(): Promise<FeatureAccess> {
+    const now = Date.now();
+    if (featureAccessCache && featureAccessCache.url === url && featureAccessCache.until > now) return featureAccessCache.value;
+    let value: FeatureAccess;
+    let ttl = FEATURE_ACCESS_TTL_MS;
+    try {
+      const res = await call(`app_settings?select=value&key=eq.${FEATURE_SETTING_KEY}`);
+      if (!res.ok) throw new Error(`app_settings read ${res.status}`);
+      const rows = (await res.json()) as { value: unknown }[];
+      value = parseFeatureAccess(rows[0]?.value);
+    } catch (e) {
+      // Can't read the choice: the defaults, the same as before the admin saved one; try again soon.
+      console.error('feature access read failed; using the defaults', e);
+      value = { ...DEFAULT_FEATURE_ACCESS };
+      ttl = 10_000;
+    }
+    featureAccessCache = { url, until: now + ttl, value };
+    return value;
+  }
+
   return {
     cache,
+    featureAccess,
     meterFor(userId) {
       return {
         async take(kind, n = 1) {

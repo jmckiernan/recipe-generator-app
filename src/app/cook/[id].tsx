@@ -34,7 +34,7 @@ interface Timer {
   done: boolean;
 }
 
-const STYLES: Style[] = ['lighter', 'classic', 'hearty'];
+const STYLES: Style[] = ['lighter', 'classic', 'hearty', 'high-protein'];
 
 /** Wall-clock time, read only in effects and event handlers. */
 const clock = () => Date.now();
@@ -63,8 +63,8 @@ export default function CookScreen() {
   const recipe = useMemo(() => {
     if (!base) return undefined;
     const have = (n: string) => isStaple(n, data.profile.staples) || !!findItemFor(data.items, n);
-    return makeVariant(base, style, data.planningProfile.allergies, have).recipe;
-  }, [base, style, data.planningProfile.allergies, data.profile.staples, data.items]);
+    return makeVariant(base, style, data.planningProfile.allergies, have, data.profile.dislikes).recipe;
+  }, [base, style, data.planningProfile.allergies, data.profile.staples, data.profile.dislikes, data.items]);
 
   const chosen = useMemo(
     () =>

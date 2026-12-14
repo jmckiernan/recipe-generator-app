@@ -58,6 +58,8 @@ const EXACT: Record<string, string> = {
   'Could not read the recipe. Try again.': 'No se pudo leer la receta. Intenta de nuevo.',
   'Sign in (Taste → Household) to use AI features.': 'Inicia sesión (Gustos → Hogar) para usar las funciones de IA.',
   'AI features are not enabled for this account.': 'Las funciones de IA no están activadas para esta cuenta.',
+  'This is part of the paid plan. See Taste & settings → Your plan.': 'Esto es parte del plan de pago. Mira Gustos y ajustes → Tu plan.',
+  'The AI could not rewrite this recipe.': 'La IA no pudo reescribir esta receta.',
   'Request too large': 'La solicitud es demasiado grande',
   'Invalid JSON': 'JSON no válido',
   'Not found': 'No encontrado',
