@@ -124,7 +124,8 @@ export function methodTags(r: GeneratedRecipe): string[] {
   const asked = (tag: string, re: RegExp) => r.tags.includes(tag as never) || re.test(title);
   const out: string[] = [];
   if (asked('no-cook', /\bno-cook\b/) && !HEAT.test(steps)) out.push('no-cook');
-  if (asked('no-bake', /\bno-bake\b/) && !HEAT.test(steps) && CHILL.test(steps)) out.push('no-bake');
+  // Ice-cream machines freeze without heat, but a dessert that needs one isn't what "no-bake" promises.
+  if (asked('no-bake', /\bno-bake\b/) && !HEAT.test(steps) && CHILL.test(steps) && !/\b(ninja creami|ice cream maker)\b/.test(steps)) out.push('no-bake');
   if (asked('microwave', /(^|\b(high-protein|minute)\s+)(microwave|mug)\b|\bmug cake\b|\bin the microwave\b/) && /\bmicrowav/.test(steps) && !NOT_MICROWAVE.test(steps))
     out.push('microwave');
   return out;

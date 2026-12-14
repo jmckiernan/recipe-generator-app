@@ -542,6 +542,7 @@ describe('methodTags', () => {
   it('keeps no-bake only for chilled, unheated dishes; heat-treated flour is fine', () => {
     expect(methodTags(r('No-Bake cookie dough bars', ['Stir in the heat-treated flour.', 'Refrigerate 2 hours until firm.']))).toEqual(['no-bake']);
     expect(methodTags(r('No-Bake fudge', ['Melt the chocolate in the microwave.', 'Chill until set.']))).toEqual([]);
+    expect(methodTags(r('Ninja Creami mango sorbet', ['Freeze the pint 24 hours.', 'Spin in the Ninja Creami on Sorbet.'], ['no-bake']))).toEqual([]);
   });
 
   it('keeps microwave only when the microwave is the cooking method', () => {
