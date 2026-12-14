@@ -2,6 +2,8 @@
 // The recipe bank repeats the same few thousand names, and normalizing one runs
 // the Spanish lexicon and several regexes, so caching the answer is a big win.
 // Bounded: past `limit` entries the cache starts over, so it can't grow forever.
+// Only for pure functions: the same string must always give the same answer, so
+// nothing cached here may read the app language (t()) or other changing state.
 
 const LIMIT = 50_000;
 

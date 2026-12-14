@@ -20,7 +20,7 @@ import { isStoreId, storeName } from '../data/storeMeals';
 import { coreName, ingredientMatches } from '../domain/normalize';
 import type { Macros } from '../domain/nutrition';
 import { UUID_SQL } from './schema';
-import { classify, GROUPS, type GroupId } from '../domain/taxonomy';
+import { classify, GROUPS, REFILED_FROM, savedGroup, type GroupId } from '../domain/taxonomy';
 import { computeExpiry, openedExpiry, type DateKind } from '../domain/noteParser';
 
 /** Local change time. Shared rows changed locally are flagged dirty until uploaded. */
@@ -55,7 +55,7 @@ const toItem = (r: ItemRow): InventoryItem => ({
   purchasedAt: r.purchased_at,
   expiresAt: r.expires_at,
   expiryEstimated: r.expiry_estimated === 1,
-  group: r.grp && r.grp in GROUPS ? r.grp : classify(r.name),
+  group: savedGroup(r.grp, r.name),
   brand: r.brand ?? undefined,
   size: r.size ?? undefined,
   opened: r.opened === null || r.opened === undefined ? undefined : r.opened === 1,
@@ -174,6 +174,46 @@ export async function updateItem(
   }
   if (!cols.length) return;
   await db.runAsync(`UPDATE items SET ${cols.join(', ')}, updated_at = ?, dirty = 1 WHERE id = ?`, ...vals, now(), id);
+}
+
+/**
+ * Food an older version filed in the wrong group ("flour tortillas" as Baking: a
+ * pantry staple good for a year). Saves the right group and, where the expiry was
+ * our own estimate, estimates it again from the day the food was bought, as if
+ * it had been added today. A date read off the package is kept. The fix uploads
+ * to the household like any edit. Runs at start; once fixed, nothing matches.
+ * Returns how many foods it fixed.
+ */
+export async function repairRefiledItems(db: SQLiteDatabase): Promise<number> {
+  const rows = await db.getAllAsync<ItemRow>(
+    `SELECT * FROM items WHERE deleted = 0 AND grp IN (${REFILED_FROM.map(() => '?').join(', ')})`,
+    ...REFILED_FROM,
+  );
+  let fixed = 0;
+  for (const r of rows) {
+    const group = savedGroup(r.grp, r.name);
+    if (group === r.grp) continue;
+    let expiresAt = r.expires_at;
+    if (r.expiry_estimated === 1 && (r.date_kind === null || r.date_kind === 'estimated')) {
+      expiresAt = computeExpiry({
+        group,
+        location: r.location as Location,
+        opened: r.opened === null || r.opened === undefined ? undefined : r.opened === 1,
+        kind: 'estimated',
+        today: new Date(r.purchased_at + 'T12:00:00'),
+      }).expiresAt;
+    }
+    await db.runAsync(
+      'UPDATE items SET grp = ?, category = ?, expires_at = ?, updated_at = ?, dirty = 1 WHERE id = ?',
+      group,
+      GROUPS[group].category,
+      expiresAt,
+      now(),
+      r.id,
+    );
+    fixed++;
+  }
+  return fixed;
 }
 
 /** Move to the freezer and re-estimate the expiry from today. */
