@@ -272,6 +272,27 @@ export function groupOf(id: string | undefined, name: string): Group {
   return (id && GROUPS[id as GroupId]) || GROUPS[classify(name)];
 }
 
+/**
+ * Sort foods into My Food sections ("🥦 Vegetables", "🧀 Dairy & eggs"), keeping their order.
+ * A section comes in where its first food does, so a list ranked best first
+ * still opens with the best one. "Other" is always last, as on My Food.
+ */
+export function bySection<T>(items: T[], nameOf: (item: T) => string): { section: Section; items: T[] }[] {
+  const out = new Map<SectionId, T[]>();
+  for (const item of items) {
+    const id = GROUPS[classify(nameOf(item))].section;
+    const list = out.get(id);
+    if (list) list.push(item);
+    else out.set(id, [item]);
+  }
+  const other = out.get('other');
+  if (other) {
+    out.delete('other');
+    out.set('other', other);
+  }
+  return [...out].map(([id, list]) => ({ section: SECTIONS.find((s) => s.id === id)!, items: list }));
+}
+
 /** Typical days for a sub-group in a place (falls back to the fridge number). */
 export function groupDays(g: Group, loc: Location): number {
   const d = g.days[loc === 'fridge' ? 0 : loc === 'freezer' ? 1 : 2];

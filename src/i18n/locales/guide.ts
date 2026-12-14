@@ -368,10 +368,12 @@ export const en = {
       name: 'Worth picking up',
       where: 'Tonight → Worth picking up (only with Shopping: Only what I have)',
       how: {
-        h1: 'The one ingredient that would unlock the most recipes, up to three, with the recipes it unlocks. "+ List" adds it to the shopping list.',
+        h1: 'The one ingredient that would unlock the most recipes, with the recipes it unlocks. "+ List" adds it to the shopping list.',
+        h2: 'The best three show first. "Show all by category" lists the rest (up to 30) under My Food sections: Vegetables, Dairy & eggs, Meat & seafood, and so on.',
       },
       check: {
         c1: 'Tap "+ List" on one: it shows on the shopping list with "unlocks N recipes".',
+        c2: 'Tap "Show all by category": the ingredients appear under section headings, the best one first.',
       },
     },
     'you-might-like': {
@@ -674,7 +676,7 @@ export const en = {
       where: 'List tab (sidebar: Shopping list)',
       how: {
         h1: 'Add items by typing, or from recipes, Worth picking up, the week plan, meal prep, store meals, and the Food report.',
-        h2: 'Suggestions explain themselves: foods you regularly use and are out of, ingredients that unlock recipes, new foods you\'d likely enjoy. Allergens are never suggested.',
+        h2: 'Suggestions explain themselves: foods you regularly use and are out of, ingredients that unlock recipes, new foods you\'d likely enjoy. Allergens are never suggested. "Show all by category" opens the full list, grouped like My Food.',
         h3: 'Tick items off at the store, then "Home from the store: add to My Food" moves them into your food.',
         h4: 'Items from store meals are grouped under their store, then "Anywhere". "Send to… → Share…" sends it by text or email.',
       },
@@ -1405,10 +1407,12 @@ export const es: typeof en = {
       name: 'Vale la pena comprar',
       where: 'Esta noche → Vale la pena comprar (solo con Compras: Lo que tengo)',
       how: {
-        h1: 'El ingrediente que te abriría más recetas, hasta tres, con las recetas que te abre. "+ Lista" lo agrega a la lista de compras.',
+        h1: 'El ingrediente que te abriría más recetas, con las recetas que te abre. "+ Lista" lo agrega a la lista de compras.',
+        h2: 'Primero salen los tres mejores. "Ver todo por categoría" muestra el resto (hasta 30) bajo las secciones de Mi comida: Verduras, Lácteos y huevos, Carne y mariscos, etc.',
       },
       check: {
         c1: 'Toca "+ Lista" en uno: aparece en la lista de compras con "abre N recetas".',
+        c2: 'Toca "Ver todo por categoría": los ingredientes aparecen bajo encabezados de sección, el mejor primero.',
       },
     },
     'you-might-like': {
@@ -1711,7 +1715,7 @@ export const es: typeof en = {
       where: 'Pestaña Lista (barra lateral: Lista de compras)',
       how: {
         h1: 'Agrega artículos escribiéndolos, o desde recetas, Vale la pena comprar, el plan de la semana, la preparación de comidas, las comidas de la tienda y el Reporte de comida.',
-        h2: 'Las sugerencias dicen por qué: alimentos que usas seguido y se te acabaron, ingredientes que te abren recetas, alimentos nuevos que probablemente te gusten. Nunca se sugieren alérgenos.',
+        h2: 'Las sugerencias dicen por qué: alimentos que usas seguido y se te acabaron, ingredientes que te abren recetas, alimentos nuevos que probablemente te gusten. Nunca se sugieren alérgenos. "Ver todo por categoría" abre la lista completa, agrupada como Mi comida.',
         h3: 'Marca los artículos en la tienda y luego "De vuelta de la tienda: agregar a Mi comida" los pasa a tu comida.',
         h4: 'Los artículos de comidas de la tienda se agrupan bajo su tienda, y luego "En cualquier lugar". "Enviar a… → Compartir…" la manda por mensaje o correo.',
       },
