@@ -11,6 +11,7 @@ import { useWide } from '../components/layout';
 import { TabGuard } from '../components/TabGuard';
 import { ReminderSync } from '../components/usePlanReminder';
 import { CookSync } from '../components/useMealCooks';
+import { InviteRedeemer } from '../components/InviteRedeemer';
 
 function Shell({ children }: { children: React.ReactNode }) {
   const wide = useWide();
@@ -53,6 +54,7 @@ function AppStack() {
       <Stack.Screen name="collections" options={{ title: 'Collections' }} />
       <Stack.Screen name="my-plan" options={{ title: 'Your plan' }} />
       <Stack.Screen name="setup" options={{ title: 'Get started' }} />
+      <Stack.Screen name="i/[code]" options={{ title: 'Invite' }} />
     </Stack>
   );
 }
@@ -168,6 +170,7 @@ export default function RootLayout() {
           <StatusBar style="dark" />
           <ReminderSync />
           <CookSync />
+          <InviteRedeemer />
           <Shell>
             <AppStack />
           </Shell>

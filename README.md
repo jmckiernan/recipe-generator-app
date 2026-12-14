@@ -497,6 +497,47 @@ To turn it on (Stripe **test mode** first):
    (Products → add both prices) if you want people to change period themselves.
 6. Pay with test card `4242 4242 4242 4242`. When it works, repeat 2–5 in live mode.
 
+### Invite a friend
+
+Everyone signed in gets a personal invite link, `<site>/i/<code>`. When a friend signs up
+through it, **both people get a free week of the paid plan**.
+
+- **Where:** Taste & settings → Your plan → **Invite a friend**: the link, **Share** and
+  **Copy link**, and "2 friends joined · 2 free weeks earned". While a free week runs, Your
+  plan says "Paid plan ✓ Free week" and "Free week from inviting a friend: until <date>".
+- **The link:** the code is 10 random characters (letters and digits without look-alikes,
+  about 49 bits), made by the server the first time you open Your plan. The site is this
+  site on the web, `EXPO_PUBLIC_SITE_URL` on phones (same as recipe share links). Opening it
+  shows a small "A friend invited you" page and saves the code on that device; in the app,
+  `fridgechef://i/<code>` does the same. After the friend signs up (or signs in), the app
+  sends the code to `POST /api/referral/redeem` (`netlify/functions/referral.mts`).
+- **The rules** (checked on the server, `server/referral.ts`, and again inside the database
+  by `redeem_referral()` in one transaction, so racing requests can't get round them).
+  Who is redeeming comes from their Supabase login, never from the request:
+  - the code exists, and it isn't your own;
+  - your account is at most **7 days** old and has never used an invite (one per account);
+  - your email is confirmed;
+  - redeeming the same code again does nothing extra (idempotent); a second, different
+    code is refused;
+  - a referrer earns at most **10 free weeks a year**. Past that, the friend still gets
+    their week; the referrer doesn't.
+  Change the numbers in `REFERRAL_RULES` (`server/referral.ts`).
+- **Free weeks stack** (each starts when the current one ends) and live in
+  `referral_rewards.bonus_until`, **not** `user_plans.paid_until`: the Stripe webhook
+  rewrites `user_plans`, which would wipe them. "Paid" everywhere means `user_plans` says
+  paid **or** a free week is running: `use_quota()` (daily limits; redefined in 0012), Your
+  plan, and the owner dashboard's Paid / free tile (counted once).
+- **Subscribers:** someone already paying through Stripe still gets the week recorded, but
+  it overlaps their subscription. Real Stripe credit (a free week added to a subscription)
+  is **not** part of this feature.
+- **Before 0012 is run** nothing changes: the Invite card stays hidden, the redeem endpoint
+  answers 503, Your plan treats everyone as having no free week, and nothing is logged.
+
+To turn it on: run `supabase/migrations/0012_referrals.sql` in the **Supabase SQL Editor**
+(safe to run again; needs 0004, and it follows 0011 by number only). It uses the
+`SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SECRET_KEY` Netlify variables already set
+for `/api`; nothing new to add. Redeploy so the new function is live.
+
 ## Web app (new)
 
 The same app runs as a website, hosted on Netlify. Your data lives in your browser and,
@@ -708,6 +749,7 @@ And the recipe bank's rules and checks:
 ```bash
 cd supabase/tests && createdb fc_bank_test && psql -v ON_ERROR_STOP=1 -d fc_bank_test -f auth_stub.sql -f ../migrations/0007_recipe_bank.sql -f recipe_bank_test.sql
 cd supabase/tests && createdb fc_settings_test && psql -v ON_ERROR_STOP=1 -d fc_settings_test -f auth_stub.sql -f ../migrations/0005_app_settings.sql -f app_settings_test.sql
+cd supabase/tests && createdb fc_referral_test && psql -v ON_ERROR_STOP=1 -d fc_referral_test -f auth_stub.sql -f ../migrations/0004_usage_limits.sql -f ../migrations/0012_referrals.sql -f referral_test.sql
 ```
 
 ## Shipping to the App Store

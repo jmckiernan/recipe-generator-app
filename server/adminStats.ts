@@ -74,7 +74,8 @@ export interface AdminStats {
   /** Oldest first, one entry per UTC day for the last `windowDays` days (today last). */
   daily: Metric<DayStats[]>;
   ai30: Metric<{ requests: number; estCostUsd: number }>;
-  plans: Metric<{ paid: number; free: number }>;
+  /** Paid includes people on a free week from an invite (viaInvite of them; missing before 0012_referrals.sql). */
+  plans: Metric<{ paid: number; free: number; viaInvite?: number }>;
   subscriptions: Metric<{ customers: number; active: number }>;
   households: Metric<{ households: number; members: number }>;
   recipeBank: Metric<{ total: number; published: number; draft: number }>;
@@ -215,6 +216,21 @@ export function dailyFromUsage(rows: UsageRow[], days: string[], perRequest = ES
   });
 }
 
+/**
+ * People on an active free week from an invite who aren't also paid in
+ * user_plans (so they aren't counted twice). Before 0012_referrals.sql the
+ * table is missing and this throws a "missing" ReadError (no log noise).
+ */
+export async function inviteOnlyPaid(reader: Reader, nowIso: string, paidFilter: string): Promise<number> {
+  const rows = await reader.rows<{ user_id: string }>('referral_rewards', `select=user_id&bonus_until=gt.${encodeURIComponent(nowIso)}&limit=5000`);
+  const ids = [...new Set(rows.map((r) => r.user_id).filter((id) => /^[0-9a-f-]{36}$/i.test(id)))];
+  let alsoPaid = 0;
+  for (let i = 0; i < ids.length; i += 100) {
+    alsoPaid += await reader.count('user_plans', `${paidFilter}&user_id=in.(${ids.slice(i, i + 100).join(',')})`);
+  }
+  return ids.length - alsoPaid;
+}
+
 async function usageRows(reader: Reader, from: string): Promise<UsageRow[]> {
   const all: UsageRow[] = [];
   for (let page = 0; page < MAX_USAGE_PAGES; page++) {
@@ -232,7 +248,8 @@ export async function computeStats(reader: Reader, now = new Date()): Promise<Ad
   const days = lastDays(now);
   const nowIso = now.toISOString();
 
-  const [signups, daily, paid, subscriptions, households, recipeBank] = await Promise.all([
+  const paidFilter = `plan=eq.paid&or=(paid_until.is.null,paid_until.gt.${encodeURIComponent(nowIso)})`;
+  const [signups, daily, paid, subscriptions, households, recipeBank, viaInvite] = await Promise.all([
     metric('auth users', async () => {
       const { times, truncated } = await reader.signupTimes();
       const since = (d: number) => times.filter((t) => Date.parse(t) >= now.getTime() - d * DAY_MS).length;
@@ -240,7 +257,7 @@ export async function computeStats(reader: Reader, now = new Date()): Promise<Ad
       return { total: times.length, last7: since(7), last30: since(30) };
     }),
     metric('usage_daily', async () => dailyFromUsage(await usageRows(reader, days[0]), days)),
-    metric('user_plans', () => reader.count('user_plans', `plan=eq.paid&or=(paid_until.is.null,paid_until.gt.${encodeURIComponent(nowIso)})`)),
+    metric('user_plans', () => reader.count('user_plans', paidFilter)),
     metric('billing_customers', async () => {
       const [customers, active] = await Promise.all([
         reader.count('billing_customers'),
@@ -260,14 +277,24 @@ export async function computeStats(reader: Reader, now = new Date()): Promise<Ad
       ]);
       return { total, published, draft };
     }),
+    metric('referral_rewards', () => inviteOnlyPaid(reader, nowIso, paidFilter)),
   ]);
 
-  const plans: Metric<{ paid: number; free: number }> =
-    paid.value === null
+  // A free week from an invite counts as paid. Before 0012 there's no such table: just leave it out.
+  const invite = viaInvite.value ?? 0;
+  const paidTotal = paid.value === null ? null : paid.value + invite;
+  const plans: Metric<{ paid: number; free: number; viaInvite?: number }> =
+    paidTotal === null
       ? { value: null, note: paid.note }
       : signups.value === null
-        ? { value: null, note: `Paid: ${paid.value}. Free needs the sign-up count, which couldn't be read.` }
-        : { value: { paid: paid.value, free: Math.max(0, signups.value.total - paid.value) } };
+        ? { value: null, note: `Paid: ${paidTotal}. Free needs the sign-up count, which couldn't be read.` }
+        : {
+            value: {
+              paid: paidTotal,
+              free: Math.max(0, signups.value.total - paidTotal),
+              ...(viaInvite.value !== null ? { viaInvite: viaInvite.value } : {}),
+            },
+          };
 
   const ai30: Metric<{ requests: number; estCostUsd: number }> =
     daily.value === null
