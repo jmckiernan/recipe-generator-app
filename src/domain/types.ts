@@ -231,6 +231,8 @@ export interface Filters {
   exactBuy?: boolean;
   /** Kinds of recipe wanted (breakfast, high protein, soup...). Empty = anything. */
   types?: import('./recipeTypes').RecipeTypeId[];
+  /** Only recipes that suit this meal (Tonight's Breakfast / Lunch / Dinner). Undefined = any meal. */
+  meal?: import('./recipeTypes').MealId;
 }
 
 export interface Suggestion {

@@ -131,42 +131,22 @@ exports[`golden ranking (en) planWeek: 30-minute high protein 1`] = `
     },
     {
       "date": "2026-12-13",
-      "minutes": 27,
-      "missing": [
-        "cottage cheese",
-      ],
-      "offType": false,
-      "reasons": [
-        "Uses up sausage before it expires",
-        "Just grab cottage cheese",
-      ],
-      "recipeId": "sausage-breakfast-burritos-high-protein",
-      "title": "High-protein sausage breakfast burritos",
-      "usesExpiring": [
-        "sausage",
-      ],
-    },
-    {
-      "date": "2026-12-14",
       "minutes": 15,
       "missing": [
         "cooked steak",
       ],
       "offType": false,
       "reasons": [
-        "Uses up bell pepper before it expires",
         "Just grab cooked steak",
         "Ready in 15 min",
         "Sam doesn't like onion",
       ],
       "recipeId": "remix-steak-fajita-bowls",
       "title": "Steak fajita bowls",
-      "usesExpiring": [
-        "bell pepper",
-      ],
+      "usesExpiring": [],
     },
     {
-      "date": "2026-12-15",
+      "date": "2026-12-14",
       "minutes": 25,
       "missing": [
         "chicken",
@@ -185,28 +165,49 @@ exports[`golden ranking (en) planWeek: 30-minute high protein 1`] = `
       ],
     },
     {
-      "date": "2026-12-16",
-      "minutes": 25,
+      "date": "2026-12-15",
+      "minutes": 20,
       "missing": [
-        "deli ham",
+        "garlic",
       ],
-      "offType": false,
+      "offType": true,
       "reasons": [
-        "Finishes your leftover egg",
-        "Just grab deli ham",
+        "Uses up tomatoes before it expires",
+        "Finishes your leftover tomatoes",
+        "Just grab garlic",
+        "Matches what you like",
       ],
-      "recipeId": "ham-and-egg-cups-high-protein",
-      "title": "High-protein ham and egg cups",
+      "recipeId": "pasta-pomodoro",
+      "title": "Pasta pomodoro",
+      "usesExpiring": [
+        "tomatoes",
+      ],
+    },
+    {
+      "date": "2026-12-16",
+      "minutes": 15,
+      "missing": [
+        "roasted vegetable",
+      ],
+      "offType": true,
+      "reasons": [
+        "Finishes your leftover penne pasta",
+        "Just grab roasted vegetable",
+        "Matches what you like",
+        "Ready in 15 min",
+      ],
+      "recipeId": "remix-roasted-veg-pasta",
+      "title": "Roasted vegetable pasta",
       "usesExpiring": [],
     },
   ],
   "shopping": [
     "lime",
     "tortilla",
-    "cottage cheese",
     "cooked steak",
     "chicken",
-    "deli ham",
+    "garlic",
+    "roasted vegetable",
   ],
   "stillWasted": [
     {
@@ -236,6 +237,10 @@ exports[`golden ranking (en) planWeek: 30-minute high protein 1`] = `
     {
       "expiresAt": "2026-12-14",
       "name": "broccoli",
+    },
+    {
+      "expiresAt": "2026-12-15",
+      "name": "sausage",
     },
     {
       "expiresAt": "2026-12-15",
@@ -270,20 +275,6 @@ exports[`golden ranking (en) planWeek: air fryer 1`] = `
   "days": [
     {
       "date": "2026-12-10",
-      "minutes": 55,
-      "missing": [
-        "sour cream",
-      ],
-      "offType": false,
-      "reasons": [
-        "Just grab sour cream",
-      ],
-      "recipeId": "air-fryer-baked-potatoes",
-      "title": "Air fryer baked potatoes",
-      "usesExpiring": [],
-    },
-    {
-      "date": "2026-12-11",
       "minutes": 30,
       "missing": [
         "lime",
@@ -302,7 +293,7 @@ exports[`golden ranking (en) planWeek: air fryer 1`] = `
       ],
     },
     {
-      "date": "2026-12-12",
+      "date": "2026-12-11",
       "minutes": 15,
       "missing": [
         "roasted vegetable",
@@ -319,37 +310,53 @@ exports[`golden ranking (en) planWeek: air fryer 1`] = `
       "usesExpiring": [],
     },
     {
-      "date": "2026-12-13",
+      "date": "2026-12-12",
       "minutes": 20,
       "missing": [
         "garlic",
       ],
       "offType": true,
       "reasons": [
-        "Uses up tomatoes before it expires",
         "Finishes your leftover penne pasta",
         "Just grab garlic",
         "Matches what you like",
       ],
       "recipeId": "pasta-pomodoro",
       "title": "Pasta pomodoro",
+      "usesExpiring": [],
+    },
+    {
+      "date": "2026-12-13",
+      "minutes": 25,
+      "missing": [
+        "tortilla",
+      ],
+      "offType": true,
+      "reasons": [
+        "Uses up ground beef before it expires",
+        "Just grab tortilla",
+        "Matches what you like",
+      ],
+      "recipeId": "copycat-crunchwrap",
+      "title": "Crunchwrap (Taco Bell-style)",
       "usesExpiring": [
-        "tomatoes",
+        "ground beef",
       ],
     },
     {
       "date": "2026-12-14",
-      "minutes": 25,
+      "minutes": 35,
       "missing": [],
       "offType": true,
       "reasons": [
-        "Uses up sausage and milk before they expire",
+        "Uses up broccoli and milk before they expire",
         "You have everything",
+        "Sam doesn't like onion",
       ],
-      "recipeId": "sausage-breakfast-burritos",
-      "title": "Sausage breakfast burritos",
+      "recipeId": "copycat-broccoli-cheddar",
+      "title": "Broccoli cheddar soup (Panera-style)",
       "usesExpiring": [
-        "sausage",
+        "broccoli",
         "milk",
       ],
     },
@@ -362,6 +369,7 @@ exports[`golden ranking (en) planWeek: air fryer 1`] = `
       "offType": true,
       "reasons": [
         "Uses up tomatoes before it expires",
+        "Finishes your leftover tomatoes",
         "Just grab mozzarella",
         "Matches what you like",
         "Ready in 5 min",
@@ -381,6 +389,7 @@ exports[`golden ranking (en) planWeek: air fryer 1`] = `
       "offType": true,
       "reasons": [
         "Uses up bell pepper before it expires",
+        "Finishes your leftover red onion",
         "Just grab cooked steak",
         "Ready in 15 min",
         "Sam doesn't like onion",
@@ -393,10 +402,10 @@ exports[`golden ranking (en) planWeek: air fryer 1`] = `
     },
   ],
   "shopping": [
-    "sour cream",
     "lime",
     "roasted vegetable",
     "garlic",
+    "tortilla",
     "mozzarella",
     "cooked steak",
   ],
@@ -419,10 +428,6 @@ exports[`golden ranking (en) planWeek: air fryer 1`] = `
     },
     {
       "expiresAt": "2026-12-13",
-      "name": "ground beef",
-    },
-    {
-      "expiresAt": "2026-12-13",
       "name": "zucchini",
     },
     {
@@ -434,8 +439,8 @@ exports[`golden ranking (en) planWeek: air fryer 1`] = `
       "name": "milk",
     },
     {
-      "expiresAt": "2026-12-14",
-      "name": "broccoli",
+      "expiresAt": "2026-12-15",
+      "name": "sausage",
     },
     {
       "expiresAt": "2026-12-15",
@@ -523,17 +528,19 @@ exports[`golden ranking (en) planWeek: budget, two weeks 1`] = `
     {
       "date": "2026-12-13",
       "minutes": 25,
-      "missing": [],
+      "missing": [
+        "tortilla",
+      ],
       "offType": false,
       "reasons": [
-        "Uses up sausage and milk before they expire",
-        "You have everything",
+        "Uses up ground beef before it expires",
+        "Just grab tortilla",
+        "Matches what you like",
       ],
-      "recipeId": "sausage-breakfast-burritos",
-      "title": "Sausage breakfast burritos",
+      "recipeId": "copycat-crunchwrap",
+      "title": "Crunchwrap (Taco Bell-style)",
       "usesExpiring": [
-        "sausage",
-        "milk",
+        "ground beef",
       ],
     },
     {
@@ -555,23 +562,45 @@ exports[`golden ranking (en) planWeek: budget, two weeks 1`] = `
     },
     {
       "date": "2026-12-15",
-      "minutes": 25,
-      "missing": [],
+      "minutes": 5,
+      "missing": [
+        "mozzarella",
+      ],
       "offType": false,
       "reasons": [
         "Uses up tomatoes before it expires",
-        "Finishes your leftover red onion",
-        "You have everything",
-        "Sam doesn't like onion",
+        "Finishes your leftover tomatoes",
+        "Just grab mozzarella",
+        "Matches what you like",
+        "Ready in 5 min",
       ],
-      "recipeId": "tomato-soup",
-      "title": "Quick tomato soup",
+      "recipeId": "caprese",
+      "title": "Caprese salad",
       "usesExpiring": [
         "tomatoes",
       ],
     },
     {
       "date": "2026-12-16",
+      "minutes": 25,
+      "missing": [
+        "chicken",
+      ],
+      "offType": false,
+      "reasons": [
+        "Uses up bell pepper before it expires",
+        "Finishes your leftover red onion",
+        "Just grab chicken",
+        "Sam doesn't like onion",
+      ],
+      "recipeId": "chicken-stir-fry",
+      "title": "Chicken & veggie stir-fry",
+      "usesExpiring": [
+        "bell pepper",
+      ],
+    },
+    {
+      "date": "2026-12-17",
       "minutes": 15,
       "missing": [],
       "offType": false,
@@ -581,21 +610,6 @@ exports[`golden ranking (en) planWeek: budget, two weeks 1`] = `
       ],
       "recipeId": "fried-rice",
       "title": "Leftover fried rice",
-      "usesExpiring": [],
-    },
-    {
-      "date": "2026-12-17",
-      "minutes": 35,
-      "missing": [
-        "pasta",
-      ],
-      "offType": false,
-      "reasons": [
-        "Just grab pasta",
-        "Sam doesn't like onion",
-      ],
-      "recipeId": "caramelized-onion-pasta",
-      "title": "Caramelized onion pasta",
       "usesExpiring": [],
     },
     {
@@ -621,35 +635,21 @@ exports[`golden ranking (en) planWeek: budget, two weeks 1`] = `
     },
     {
       "date": "2026-12-19",
-      "minutes": 25,
-      "missing": [],
+      "minutes": 35,
+      "missing": [
+        "pasta",
+      ],
       "offType": false,
       "reasons": [
-        "You have everything",
+        "Just grab pasta",
         "Sam doesn't like onion",
       ],
-      "recipeId": "potato-hash",
-      "title": "Crispy potato & egg hash",
+      "recipeId": "caramelized-onion-pasta",
+      "title": "Caramelized onion pasta",
       "usesExpiring": [],
     },
     {
       "date": "2026-12-20",
-      "minutes": 20,
-      "missing": [
-        "cooking spray",
-      ],
-      "offType": false,
-      "reasons": [
-        "Finishes your leftover red onion",
-        "Just grab cooking spray",
-        "Sam doesn't like onion",
-      ],
-      "recipeId": "waffle-iron-hash-browns",
-      "title": "Waffle Iron Hash Browns",
-      "usesExpiring": [],
-    },
-    {
-      "date": "2026-12-21",
       "minutes": 20,
       "missing": [
         "parmesan",
@@ -662,6 +662,21 @@ exports[`golden ranking (en) planWeek: budget, two weeks 1`] = `
       ],
       "recipeId": "remix-rice-fritters",
       "title": "Cheesy rice fritters",
+      "usesExpiring": [],
+    },
+    {
+      "date": "2026-12-21",
+      "minutes": 25,
+      "missing": [
+        "tomato",
+      ],
+      "offType": false,
+      "reasons": [
+        "Just grab tomato",
+        "Sam doesn't like onion",
+      ],
+      "recipeId": "tomato-soup",
+      "title": "Quick tomato soup",
       "usesExpiring": [],
     },
     {
@@ -682,32 +697,39 @@ exports[`golden ranking (en) planWeek: budget, two weeks 1`] = `
     },
     {
       "date": "2026-12-23",
-      "minutes": 10,
+      "minutes": 15,
       "missing": [
-        "swiss cheese",
+        "cooked pork",
+        "bbq sauce",
       ],
       "offType": false,
       "reasons": [
-        "Just grab swiss cheese",
-        "Ready in 10 min",
+        "Uses up sweet potato before it expires",
+        "Just grab cooked pork and bbq sauce",
+        "Ready in 15 min",
       ],
-      "recipeId": "cheese-omelet",
-      "title": "Soft French-style cheese omelet",
-      "usesExpiring": [],
+      "recipeId": "remix-bbq-pork-sweet-potatoes",
+      "title": "BBQ pork stuffed sweet potatoes",
+      "usesExpiring": [
+        "sweet potato",
+      ],
     },
   ],
   "shopping": [
     "lime",
     "roasted vegetable",
     "garlic",
-    "pasta",
+    "tortilla",
+    "mozzarella",
+    "chicken",
     "arugula",
     "shallot",
-    "cooking spray",
+    "pasta",
     "parmesan",
-    "mozzarella",
+    "tomato",
     "sausage",
-    "swiss cheese",
+    "cooked pork",
+    "bbq sauce",
   ],
   "stillWasted": [
     {
@@ -728,10 +750,6 @@ exports[`golden ranking (en) planWeek: budget, two weeks 1`] = `
     },
     {
       "expiresAt": "2026-12-13",
-      "name": "ground beef",
-    },
-    {
-      "expiresAt": "2026-12-13",
       "name": "zucchini",
     },
     {
@@ -741,6 +759,10 @@ exports[`golden ranking (en) planWeek: budget, two weeks 1`] = `
     {
       "expiresAt": "2026-12-14",
       "name": "milk",
+    },
+    {
+      "expiresAt": "2026-12-15",
+      "name": "sausage",
     },
     {
       "expiresAt": "2026-12-15",
@@ -765,6 +787,10 @@ exports[`golden ranking (en) planWeek: budget, two weeks 1`] = `
     {
       "expiresAt": "2026-12-16",
       "name": "bell pepper",
+    },
+    {
+      "expiresAt": "2026-12-19",
+      "name": "flour tortillas",
     },
   ],
 }
@@ -840,18 +866,20 @@ exports[`golden ranking (en) planWeek: nights off, fixed and avoided 1`] = `
     },
     {
       "date": "2026-12-14",
-      "minutes": 25,
-      "missing": [],
+      "minutes": 20,
+      "missing": [
+        "garlic",
+      ],
       "offType": false,
       "reasons": [
-        "Uses up sausage and milk before they expire",
-        "You have everything",
+        "Uses up tomatoes before it expires",
+        "Just grab garlic",
+        "Matches what you like",
       ],
-      "recipeId": "sausage-breakfast-burritos",
-      "title": "Sausage breakfast burritos",
+      "recipeId": "pasta-pomodoro",
+      "title": "Pasta pomodoro",
       "usesExpiring": [
-        "sausage",
-        "milk",
+        "tomatoes",
       ],
     },
   ],
@@ -863,6 +891,7 @@ exports[`golden ranking (en) planWeek: nights off, fixed and avoided 1`] = `
     "paprika",
     "mayonnaise",
     "dill pickle",
+    "garlic",
   ],
   "stillWasted": [
     {
@@ -1157,17 +1186,19 @@ exports[`golden ranking (en) planWeek: week 1`] = `
     {
       "date": "2026-12-13",
       "minutes": 25,
-      "missing": [],
+      "missing": [
+        "tortilla",
+      ],
       "offType": false,
       "reasons": [
-        "Uses up sausage and milk before they expire",
-        "You have everything",
+        "Uses up ground beef before it expires",
+        "Just grab tortilla",
+        "Matches what you like",
       ],
-      "recipeId": "sausage-breakfast-burritos",
-      "title": "Sausage breakfast burritos",
+      "recipeId": "copycat-crunchwrap",
+      "title": "Crunchwrap (Taco Bell-style)",
       "usesExpiring": [
-        "sausage",
-        "milk",
+        "ground beef",
       ],
     },
     {
@@ -1196,6 +1227,7 @@ exports[`golden ranking (en) planWeek: week 1`] = `
       "offType": false,
       "reasons": [
         "Uses up tomatoes before it expires",
+        "Finishes your leftover tomatoes",
         "Just grab mozzarella",
         "Matches what you like",
         "Ready in 5 min",
@@ -1231,6 +1263,7 @@ exports[`golden ranking (en) planWeek: week 1`] = `
     "lime",
     "roasted vegetable",
     "garlic",
+    "tortilla",
     "mozzarella",
     "cooked steak",
   ],
@@ -1253,10 +1286,6 @@ exports[`golden ranking (en) planWeek: week 1`] = `
     },
     {
       "expiresAt": "2026-12-13",
-      "name": "ground beef",
-    },
-    {
-      "expiresAt": "2026-12-13",
       "name": "zucchini",
     },
     {
@@ -1266,6 +1295,10 @@ exports[`golden ranking (en) planWeek: week 1`] = `
     {
       "expiresAt": "2026-12-14",
       "name": "milk",
+    },
+    {
+      "expiresAt": "2026-12-15",
+      "name": "sausage",
     },
     {
       "expiresAt": "2026-12-15",
@@ -1300,22 +1333,6 @@ exports[`golden ranking (en) planWeek: week, buy nothing 1`] = `
   "days": [
     {
       "date": "2026-12-10",
-      "minutes": 10,
-      "missing": [],
-      "offType": false,
-      "reasons": [
-        "Uses up spinach before it expires",
-        "You have everything",
-        "Ready in 10 min",
-      ],
-      "recipeId": "scrambled-eggs-spinach",
-      "title": "Spinach scrambled eggs",
-      "usesExpiring": [
-        "spinach",
-      ],
-    },
-    {
-      "date": "2026-12-11",
       "minutes": 25,
       "missing": [],
       "offType": false,
@@ -1331,7 +1348,7 @@ exports[`golden ranking (en) planWeek: week, buy nothing 1`] = `
       ],
     },
     {
-      "date": "2026-12-12",
+      "date": "2026-12-11",
       "minutes": 20,
       "missing": [],
       "offType": false,
@@ -1346,23 +1363,22 @@ exports[`golden ranking (en) planWeek: week, buy nothing 1`] = `
       ],
     },
     {
-      "date": "2026-12-13",
-      "minutes": 25,
+      "date": "2026-12-12",
+      "minutes": 45,
       "missing": [],
       "offType": false,
       "reasons": [
-        "Uses up sausage and milk before they expire",
+        "Uses up ground beef before it expires",
         "You have everything",
       ],
-      "recipeId": "sausage-breakfast-burritos",
-      "title": "Sausage breakfast burritos",
+      "recipeId": "stuffed-peppers-light",
+      "title": "Stuffed peppers",
       "usesExpiring": [
-        "sausage",
-        "milk",
+        "ground beef",
       ],
     },
     {
-      "date": "2026-12-14",
+      "date": "2026-12-13",
       "minutes": 35,
       "missing": [],
       "offType": false,
@@ -1380,7 +1396,7 @@ exports[`golden ranking (en) planWeek: week, buy nothing 1`] = `
       ],
     },
     {
-      "date": "2026-12-15",
+      "date": "2026-12-14",
       "minutes": 35,
       "missing": [],
       "offType": false,
@@ -1391,6 +1407,22 @@ exports[`golden ranking (en) planWeek: week, buy nothing 1`] = `
       "recipeId": "caramelized-onion-pasta",
       "title": "Caramelized onion pasta",
       "usesExpiring": [],
+    },
+    {
+      "date": "2026-12-15",
+      "minutes": 40,
+      "missing": [],
+      "offType": false,
+      "reasons": [
+        "Uses up sausage before it expires",
+        "You have everything",
+        "Sam doesn't like onion",
+      ],
+      "recipeId": "sheet-pan-sausage",
+      "title": "Sheet-pan sausage & potatoes",
+      "usesExpiring": [
+        "sausage",
+      ],
     },
     {
       "date": "2026-12-16",
@@ -1413,20 +1445,12 @@ exports[`golden ranking (en) planWeek: week, buy nothing 1`] = `
       "name": "chicken breast",
     },
     {
-      "expiresAt": "2026-12-11",
-      "name": "avocado",
-    },
-    {
       "expiresAt": "2026-12-12",
       "name": "spinach",
     },
     {
       "expiresAt": "2026-12-12",
       "name": "mushrooms",
-    },
-    {
-      "expiresAt": "2026-12-13",
-      "name": "ground beef",
     },
     {
       "expiresAt": "2026-12-13",
@@ -1459,10 +1483,6 @@ exports[`golden ranking (en) planWeek: week, buy nothing 1`] = `
     {
       "expiresAt": "2026-12-16",
       "name": "greek yogurt",
-    },
-    {
-      "expiresAt": "2026-12-16",
-      "name": "bell pepper",
     },
   ],
 }
@@ -3814,21 +3834,6 @@ exports[`golden ranking (en) suggest: exactly +1, dinner 1`] = `
   },
   {
     "have": [
-      "cooked rice",
-      "milk",
-    ],
-    "id": "remix-rice-pudding",
-    "missing": [
-      "cinnamon",
-    ],
-    "reasons": [
-      "Just grab cinnamon",
-    ],
-    "score": 15.333333333333334,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "cheese",
     ],
     "id": "grilled-cheese",
@@ -3840,21 +3845,6 @@ exports[`golden ranking (en) suggest: exactly +1, dinner 1`] = `
       "Ready in 10 min",
     ],
     "score": 14.833333333333334,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "russet potato",
-      "shredded cheddar cheese",
-    ],
-    "id": "air-fryer-baked-potatoes",
-    "missing": [
-      "sour cream",
-    ],
-    "reasons": [
-      "Just grab sour cream",
-    ],
-    "score": 13.333333333333334,
     "usesExpiring": [],
   },
   {
@@ -6562,42 +6552,22 @@ exports[`golden ranking (es) planWeek: 30-minute high protein 1`] = `
     },
     {
       "date": "2026-12-13",
-      "minutes": 27,
-      "missing": [
-        "cottage cheese",
-      ],
-      "offType": false,
-      "reasons": [
-        "Aprovecha sausage antes de que venza",
-        "Solo te falta: cottage cheese",
-      ],
-      "recipeId": "sausage-breakfast-burritos-high-protein",
-      "title": "High-protein sausage breakfast burritos",
-      "usesExpiring": [
-        "sausage",
-      ],
-    },
-    {
-      "date": "2026-12-14",
       "minutes": 15,
       "missing": [
         "cooked steak",
       ],
       "offType": false,
       "reasons": [
-        "Aprovecha bell pepper antes de que venza",
         "Solo te falta: cooked steak",
         "Listo en 15 min",
         "A Sam no le gusta: onion",
       ],
       "recipeId": "remix-steak-fajita-bowls",
       "title": "Steak fajita bowls",
-      "usesExpiring": [
-        "bell pepper",
-      ],
+      "usesExpiring": [],
     },
     {
-      "date": "2026-12-15",
+      "date": "2026-12-14",
       "minutes": 25,
       "missing": [
         "chicken",
@@ -6616,28 +6586,49 @@ exports[`golden ranking (es) planWeek: 30-minute high protein 1`] = `
       ],
     },
     {
-      "date": "2026-12-16",
-      "minutes": 25,
+      "date": "2026-12-15",
+      "minutes": 20,
       "missing": [
-        "deli ham",
+        "garlic",
       ],
-      "offType": false,
+      "offType": true,
       "reasons": [
-        "Acaba con lo que te queda de egg",
-        "Solo te falta: deli ham",
+        "Aprovecha tomatoes antes de que venza",
+        "Acaba con lo que te queda de tomatoes",
+        "Solo te falta: garlic",
+        "Va con tus gustos",
       ],
-      "recipeId": "ham-and-egg-cups-high-protein",
-      "title": "High-protein ham and egg cups",
+      "recipeId": "pasta-pomodoro",
+      "title": "Pasta pomodoro",
+      "usesExpiring": [
+        "tomatoes",
+      ],
+    },
+    {
+      "date": "2026-12-16",
+      "minutes": 15,
+      "missing": [
+        "roasted vegetable",
+      ],
+      "offType": true,
+      "reasons": [
+        "Acaba con lo que te queda de penne pasta",
+        "Solo te falta: roasted vegetable",
+        "Va con tus gustos",
+        "Listo en 15 min",
+      ],
+      "recipeId": "remix-roasted-veg-pasta",
+      "title": "Roasted vegetable pasta",
       "usesExpiring": [],
     },
   ],
   "shopping": [
     "lime",
     "tortilla",
-    "cottage cheese",
     "cooked steak",
     "chicken",
-    "deli ham",
+    "garlic",
+    "roasted vegetable",
   ],
   "stillWasted": [
     {
@@ -6667,6 +6658,10 @@ exports[`golden ranking (es) planWeek: 30-minute high protein 1`] = `
     {
       "expiresAt": "2026-12-14",
       "name": "broccoli",
+    },
+    {
+      "expiresAt": "2026-12-15",
+      "name": "sausage",
     },
     {
       "expiresAt": "2026-12-15",
@@ -6701,20 +6696,6 @@ exports[`golden ranking (es) planWeek: air fryer 1`] = `
   "days": [
     {
       "date": "2026-12-10",
-      "minutes": 55,
-      "missing": [
-        "sour cream",
-      ],
-      "offType": false,
-      "reasons": [
-        "Solo te falta: sour cream",
-      ],
-      "recipeId": "air-fryer-baked-potatoes",
-      "title": "Air fryer baked potatoes",
-      "usesExpiring": [],
-    },
-    {
-      "date": "2026-12-11",
       "minutes": 30,
       "missing": [
         "lime",
@@ -6733,7 +6714,7 @@ exports[`golden ranking (es) planWeek: air fryer 1`] = `
       ],
     },
     {
-      "date": "2026-12-12",
+      "date": "2026-12-11",
       "minutes": 15,
       "missing": [
         "roasted vegetable",
@@ -6750,37 +6731,53 @@ exports[`golden ranking (es) planWeek: air fryer 1`] = `
       "usesExpiring": [],
     },
     {
-      "date": "2026-12-13",
+      "date": "2026-12-12",
       "minutes": 20,
       "missing": [
         "garlic",
       ],
       "offType": true,
       "reasons": [
-        "Aprovecha tomatoes antes de que venza",
         "Acaba con lo que te queda de penne pasta",
         "Solo te falta: garlic",
         "Va con tus gustos",
       ],
       "recipeId": "pasta-pomodoro",
       "title": "Pasta pomodoro",
+      "usesExpiring": [],
+    },
+    {
+      "date": "2026-12-13",
+      "minutes": 25,
+      "missing": [
+        "tortilla",
+      ],
+      "offType": true,
+      "reasons": [
+        "Aprovecha ground beef antes de que venza",
+        "Solo te falta: tortilla",
+        "Va con tus gustos",
+      ],
+      "recipeId": "copycat-crunchwrap",
+      "title": "Crunchwrap (Taco Bell-style)",
       "usesExpiring": [
-        "tomatoes",
+        "ground beef",
       ],
     },
     {
       "date": "2026-12-14",
-      "minutes": 25,
+      "minutes": 35,
       "missing": [],
       "offType": true,
       "reasons": [
-        "Aprovecha sausage y milk antes de que venzan",
+        "Aprovecha broccoli y milk antes de que venzan",
         "Tienes todo",
+        "A Sam no le gusta: onion",
       ],
-      "recipeId": "sausage-breakfast-burritos",
-      "title": "Sausage breakfast burritos",
+      "recipeId": "copycat-broccoli-cheddar",
+      "title": "Broccoli cheddar soup (Panera-style)",
       "usesExpiring": [
-        "sausage",
+        "broccoli",
         "milk",
       ],
     },
@@ -6793,6 +6790,7 @@ exports[`golden ranking (es) planWeek: air fryer 1`] = `
       "offType": true,
       "reasons": [
         "Aprovecha tomatoes antes de que venza",
+        "Acaba con lo que te queda de tomatoes",
         "Solo te falta: mozzarella",
         "Va con tus gustos",
         "Listo en 5 min",
@@ -6812,6 +6810,7 @@ exports[`golden ranking (es) planWeek: air fryer 1`] = `
       "offType": true,
       "reasons": [
         "Aprovecha bell pepper antes de que venza",
+        "Acaba con lo que te queda de red onion",
         "Solo te falta: cooked steak",
         "Listo en 15 min",
         "A Sam no le gusta: onion",
@@ -6824,10 +6823,10 @@ exports[`golden ranking (es) planWeek: air fryer 1`] = `
     },
   ],
   "shopping": [
-    "sour cream",
     "lime",
     "roasted vegetable",
     "garlic",
+    "tortilla",
     "mozzarella",
     "cooked steak",
   ],
@@ -6850,10 +6849,6 @@ exports[`golden ranking (es) planWeek: air fryer 1`] = `
     },
     {
       "expiresAt": "2026-12-13",
-      "name": "ground beef",
-    },
-    {
-      "expiresAt": "2026-12-13",
       "name": "zucchini",
     },
     {
@@ -6865,8 +6860,8 @@ exports[`golden ranking (es) planWeek: air fryer 1`] = `
       "name": "milk",
     },
     {
-      "expiresAt": "2026-12-14",
-      "name": "broccoli",
+      "expiresAt": "2026-12-15",
+      "name": "sausage",
     },
     {
       "expiresAt": "2026-12-15",
@@ -6954,17 +6949,19 @@ exports[`golden ranking (es) planWeek: budget, two weeks 1`] = `
     {
       "date": "2026-12-13",
       "minutes": 25,
-      "missing": [],
+      "missing": [
+        "tortilla",
+      ],
       "offType": false,
       "reasons": [
-        "Aprovecha sausage y milk antes de que venzan",
-        "Tienes todo",
+        "Aprovecha ground beef antes de que venza",
+        "Solo te falta: tortilla",
+        "Va con tus gustos",
       ],
-      "recipeId": "sausage-breakfast-burritos",
-      "title": "Sausage breakfast burritos",
+      "recipeId": "copycat-crunchwrap",
+      "title": "Crunchwrap (Taco Bell-style)",
       "usesExpiring": [
-        "sausage",
-        "milk",
+        "ground beef",
       ],
     },
     {
@@ -6986,23 +6983,45 @@ exports[`golden ranking (es) planWeek: budget, two weeks 1`] = `
     },
     {
       "date": "2026-12-15",
-      "minutes": 25,
-      "missing": [],
+      "minutes": 5,
+      "missing": [
+        "mozzarella",
+      ],
       "offType": false,
       "reasons": [
         "Aprovecha tomatoes antes de que venza",
-        "Acaba con lo que te queda de red onion",
-        "Tienes todo",
-        "A Sam no le gusta: onion",
+        "Acaba con lo que te queda de tomatoes",
+        "Solo te falta: mozzarella",
+        "Va con tus gustos",
+        "Listo en 5 min",
       ],
-      "recipeId": "tomato-soup",
-      "title": "Quick tomato soup",
+      "recipeId": "caprese",
+      "title": "Caprese salad",
       "usesExpiring": [
         "tomatoes",
       ],
     },
     {
       "date": "2026-12-16",
+      "minutes": 25,
+      "missing": [
+        "chicken",
+      ],
+      "offType": false,
+      "reasons": [
+        "Aprovecha bell pepper antes de que venza",
+        "Acaba con lo que te queda de red onion",
+        "Solo te falta: chicken",
+        "A Sam no le gusta: onion",
+      ],
+      "recipeId": "chicken-stir-fry",
+      "title": "Chicken & veggie stir-fry",
+      "usesExpiring": [
+        "bell pepper",
+      ],
+    },
+    {
+      "date": "2026-12-17",
       "minutes": 15,
       "missing": [],
       "offType": false,
@@ -7012,21 +7031,6 @@ exports[`golden ranking (es) planWeek: budget, two weeks 1`] = `
       ],
       "recipeId": "fried-rice",
       "title": "Leftover fried rice",
-      "usesExpiring": [],
-    },
-    {
-      "date": "2026-12-17",
-      "minutes": 35,
-      "missing": [
-        "pasta",
-      ],
-      "offType": false,
-      "reasons": [
-        "Solo te falta: pasta",
-        "A Sam no le gusta: onion",
-      ],
-      "recipeId": "caramelized-onion-pasta",
-      "title": "Caramelized onion pasta",
       "usesExpiring": [],
     },
     {
@@ -7052,35 +7056,21 @@ exports[`golden ranking (es) planWeek: budget, two weeks 1`] = `
     },
     {
       "date": "2026-12-19",
-      "minutes": 25,
-      "missing": [],
+      "minutes": 35,
+      "missing": [
+        "pasta",
+      ],
       "offType": false,
       "reasons": [
-        "Tienes todo",
+        "Solo te falta: pasta",
         "A Sam no le gusta: onion",
       ],
-      "recipeId": "potato-hash",
-      "title": "Crispy potato & egg hash",
+      "recipeId": "caramelized-onion-pasta",
+      "title": "Caramelized onion pasta",
       "usesExpiring": [],
     },
     {
       "date": "2026-12-20",
-      "minutes": 20,
-      "missing": [
-        "cooking spray",
-      ],
-      "offType": false,
-      "reasons": [
-        "Acaba con lo que te queda de red onion",
-        "Solo te falta: cooking spray",
-        "A Sam no le gusta: onion",
-      ],
-      "recipeId": "waffle-iron-hash-browns",
-      "title": "Waffle Iron Hash Browns",
-      "usesExpiring": [],
-    },
-    {
-      "date": "2026-12-21",
       "minutes": 20,
       "missing": [
         "parmesan",
@@ -7093,6 +7083,21 @@ exports[`golden ranking (es) planWeek: budget, two weeks 1`] = `
       ],
       "recipeId": "remix-rice-fritters",
       "title": "Cheesy rice fritters",
+      "usesExpiring": [],
+    },
+    {
+      "date": "2026-12-21",
+      "minutes": 25,
+      "missing": [
+        "tomato",
+      ],
+      "offType": false,
+      "reasons": [
+        "Solo te falta: tomato",
+        "A Sam no le gusta: onion",
+      ],
+      "recipeId": "tomato-soup",
+      "title": "Quick tomato soup",
       "usesExpiring": [],
     },
     {
@@ -7113,32 +7118,39 @@ exports[`golden ranking (es) planWeek: budget, two weeks 1`] = `
     },
     {
       "date": "2026-12-23",
-      "minutes": 10,
+      "minutes": 15,
       "missing": [
-        "swiss cheese",
+        "cooked pork",
+        "bbq sauce",
       ],
       "offType": false,
       "reasons": [
-        "Solo te falta: swiss cheese",
-        "Listo en 10 min",
+        "Aprovecha sweet potato antes de que venza",
+        "Solo te falta: cooked pork y bbq sauce",
+        "Listo en 15 min",
       ],
-      "recipeId": "cheese-omelet",
-      "title": "Soft French-style cheese omelet",
-      "usesExpiring": [],
+      "recipeId": "remix-bbq-pork-sweet-potatoes",
+      "title": "BBQ pork stuffed sweet potatoes",
+      "usesExpiring": [
+        "sweet potato",
+      ],
     },
   ],
   "shopping": [
     "lime",
     "roasted vegetable",
     "garlic",
-    "pasta",
+    "tortilla",
+    "mozzarella",
+    "chicken",
     "arugula",
     "shallot",
-    "cooking spray",
+    "pasta",
     "parmesan",
-    "mozzarella",
+    "tomato",
     "sausage",
-    "swiss cheese",
+    "cooked pork",
+    "bbq sauce",
   ],
   "stillWasted": [
     {
@@ -7159,10 +7171,6 @@ exports[`golden ranking (es) planWeek: budget, two weeks 1`] = `
     },
     {
       "expiresAt": "2026-12-13",
-      "name": "ground beef",
-    },
-    {
-      "expiresAt": "2026-12-13",
       "name": "zucchini",
     },
     {
@@ -7172,6 +7180,10 @@ exports[`golden ranking (es) planWeek: budget, two weeks 1`] = `
     {
       "expiresAt": "2026-12-14",
       "name": "milk",
+    },
+    {
+      "expiresAt": "2026-12-15",
+      "name": "sausage",
     },
     {
       "expiresAt": "2026-12-15",
@@ -7196,6 +7208,10 @@ exports[`golden ranking (es) planWeek: budget, two weeks 1`] = `
     {
       "expiresAt": "2026-12-16",
       "name": "bell pepper",
+    },
+    {
+      "expiresAt": "2026-12-19",
+      "name": "flour tortillas",
     },
   ],
 }
@@ -7271,18 +7287,20 @@ exports[`golden ranking (es) planWeek: nights off, fixed and avoided 1`] = `
     },
     {
       "date": "2026-12-14",
-      "minutes": 25,
-      "missing": [],
+      "minutes": 20,
+      "missing": [
+        "garlic",
+      ],
       "offType": false,
       "reasons": [
-        "Aprovecha sausage y milk antes de que venzan",
-        "Tienes todo",
+        "Aprovecha tomatoes antes de que venza",
+        "Solo te falta: garlic",
+        "Va con tus gustos",
       ],
-      "recipeId": "sausage-breakfast-burritos",
-      "title": "Sausage breakfast burritos",
+      "recipeId": "pasta-pomodoro",
+      "title": "Pasta pomodoro",
       "usesExpiring": [
-        "sausage",
-        "milk",
+        "tomatoes",
       ],
     },
   ],
@@ -7294,6 +7312,7 @@ exports[`golden ranking (es) planWeek: nights off, fixed and avoided 1`] = `
     "paprika",
     "mayonnaise",
     "dill pickle",
+    "garlic",
   ],
   "stillWasted": [
     {
@@ -7588,17 +7607,19 @@ exports[`golden ranking (es) planWeek: week 1`] = `
     {
       "date": "2026-12-13",
       "minutes": 25,
-      "missing": [],
+      "missing": [
+        "tortilla",
+      ],
       "offType": false,
       "reasons": [
-        "Aprovecha sausage y milk antes de que venzan",
-        "Tienes todo",
+        "Aprovecha ground beef antes de que venza",
+        "Solo te falta: tortilla",
+        "Va con tus gustos",
       ],
-      "recipeId": "sausage-breakfast-burritos",
-      "title": "Sausage breakfast burritos",
+      "recipeId": "copycat-crunchwrap",
+      "title": "Crunchwrap (Taco Bell-style)",
       "usesExpiring": [
-        "sausage",
-        "milk",
+        "ground beef",
       ],
     },
     {
@@ -7627,6 +7648,7 @@ exports[`golden ranking (es) planWeek: week 1`] = `
       "offType": false,
       "reasons": [
         "Aprovecha tomatoes antes de que venza",
+        "Acaba con lo que te queda de tomatoes",
         "Solo te falta: mozzarella",
         "Va con tus gustos",
         "Listo en 5 min",
@@ -7662,6 +7684,7 @@ exports[`golden ranking (es) planWeek: week 1`] = `
     "lime",
     "roasted vegetable",
     "garlic",
+    "tortilla",
     "mozzarella",
     "cooked steak",
   ],
@@ -7684,10 +7707,6 @@ exports[`golden ranking (es) planWeek: week 1`] = `
     },
     {
       "expiresAt": "2026-12-13",
-      "name": "ground beef",
-    },
-    {
-      "expiresAt": "2026-12-13",
       "name": "zucchini",
     },
     {
@@ -7697,6 +7716,10 @@ exports[`golden ranking (es) planWeek: week 1`] = `
     {
       "expiresAt": "2026-12-14",
       "name": "milk",
+    },
+    {
+      "expiresAt": "2026-12-15",
+      "name": "sausage",
     },
     {
       "expiresAt": "2026-12-15",
@@ -7731,22 +7754,6 @@ exports[`golden ranking (es) planWeek: week, buy nothing 1`] = `
   "days": [
     {
       "date": "2026-12-10",
-      "minutes": 10,
-      "missing": [],
-      "offType": false,
-      "reasons": [
-        "Aprovecha spinach antes de que venza",
-        "Tienes todo",
-        "Listo en 10 min",
-      ],
-      "recipeId": "scrambled-eggs-spinach",
-      "title": "Spinach scrambled eggs",
-      "usesExpiring": [
-        "spinach",
-      ],
-    },
-    {
-      "date": "2026-12-11",
       "minutes": 25,
       "missing": [],
       "offType": false,
@@ -7762,7 +7769,7 @@ exports[`golden ranking (es) planWeek: week, buy nothing 1`] = `
       ],
     },
     {
-      "date": "2026-12-12",
+      "date": "2026-12-11",
       "minutes": 20,
       "missing": [],
       "offType": false,
@@ -7777,23 +7784,22 @@ exports[`golden ranking (es) planWeek: week, buy nothing 1`] = `
       ],
     },
     {
-      "date": "2026-12-13",
-      "minutes": 25,
+      "date": "2026-12-12",
+      "minutes": 45,
       "missing": [],
       "offType": false,
       "reasons": [
-        "Aprovecha sausage y milk antes de que venzan",
+        "Aprovecha ground beef antes de que venza",
         "Tienes todo",
       ],
-      "recipeId": "sausage-breakfast-burritos",
-      "title": "Sausage breakfast burritos",
+      "recipeId": "stuffed-peppers-light",
+      "title": "Stuffed peppers",
       "usesExpiring": [
-        "sausage",
-        "milk",
+        "ground beef",
       ],
     },
     {
-      "date": "2026-12-14",
+      "date": "2026-12-13",
       "minutes": 35,
       "missing": [],
       "offType": false,
@@ -7811,7 +7817,7 @@ exports[`golden ranking (es) planWeek: week, buy nothing 1`] = `
       ],
     },
     {
-      "date": "2026-12-15",
+      "date": "2026-12-14",
       "minutes": 35,
       "missing": [],
       "offType": false,
@@ -7822,6 +7828,22 @@ exports[`golden ranking (es) planWeek: week, buy nothing 1`] = `
       "recipeId": "caramelized-onion-pasta",
       "title": "Caramelized onion pasta",
       "usesExpiring": [],
+    },
+    {
+      "date": "2026-12-15",
+      "minutes": 40,
+      "missing": [],
+      "offType": false,
+      "reasons": [
+        "Aprovecha sausage antes de que venza",
+        "Tienes todo",
+        "A Sam no le gusta: onion",
+      ],
+      "recipeId": "sheet-pan-sausage",
+      "title": "Sheet-pan sausage & potatoes",
+      "usesExpiring": [
+        "sausage",
+      ],
     },
     {
       "date": "2026-12-16",
@@ -7844,20 +7866,12 @@ exports[`golden ranking (es) planWeek: week, buy nothing 1`] = `
       "name": "chicken breast",
     },
     {
-      "expiresAt": "2026-12-11",
-      "name": "avocado",
-    },
-    {
       "expiresAt": "2026-12-12",
       "name": "spinach",
     },
     {
       "expiresAt": "2026-12-12",
       "name": "mushrooms",
-    },
-    {
-      "expiresAt": "2026-12-13",
-      "name": "ground beef",
     },
     {
       "expiresAt": "2026-12-13",
@@ -7890,10 +7904,6 @@ exports[`golden ranking (es) planWeek: week, buy nothing 1`] = `
     {
       "expiresAt": "2026-12-16",
       "name": "greek yogurt",
-    },
-    {
-      "expiresAt": "2026-12-16",
-      "name": "bell pepper",
     },
   ],
 }
@@ -10245,21 +10255,6 @@ exports[`golden ranking (es) suggest: exactly +1, dinner 1`] = `
   },
   {
     "have": [
-      "cooked rice",
-      "milk",
-    ],
-    "id": "remix-rice-pudding",
-    "missing": [
-      "cinnamon",
-    ],
-    "reasons": [
-      "Solo te falta: cinnamon",
-    ],
-    "score": 15.333333333333334,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "cheese",
     ],
     "id": "grilled-cheese",
@@ -10271,21 +10266,6 @@ exports[`golden ranking (es) suggest: exactly +1, dinner 1`] = `
       "Listo en 10 min",
     ],
     "score": 14.833333333333334,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "russet potato",
-      "shredded cheddar cheese",
-    ],
-    "id": "air-fryer-baked-potatoes",
-    "missing": [
-      "sour cream",
-    ],
-    "reasons": [
-      "Solo te falta: sour cream",
-    ],
-    "score": 13.333333333333334,
     "usesExpiring": [],
   },
   {

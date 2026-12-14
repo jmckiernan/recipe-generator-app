@@ -2,7 +2,7 @@
 // Phones: one column. Wide screens: suggestions in a grid, everything else in a side column.
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, AppState, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData, pendingRecipes } from '../../state';
@@ -25,6 +25,7 @@ import { PlanReminderCard } from '../../components/PlanReminderCard';
 import { TonightCook } from '../../components/TonightCook';
 import { LeftoverRemixCard } from '../../components/LeftoverRemix';
 import { RecipeTypePicker } from '../../components/RecipeTypePicker';
+import { mealAt, type MealId } from '../../domain/recipeTypes';
 import { SeasonalPicks } from '../../components/SeasonalPicks';
 import { useFirstRunRedirect } from '../../components/useFirstRun';
 import { amountAfterUse, describeAmount } from '../../domain/inventory';
@@ -39,6 +40,12 @@ import { joinList, localeTag, t as tr } from '../../i18n';
 import { useT } from '../../i18n/LanguageProvider';
 import { makeStyles } from '../../components/useTheme';
 
+const MEAL_OPTS = (): { label: string; value: MealId | undefined }[] => [
+  { label: tr('common.breakfast'), value: 'breakfast' },
+  { label: tr('common.lunch'), value: 'lunch' },
+  { label: tr('common.dinner'), value: 'dinner' },
+  { label: tr('tonight.filters.any'), value: undefined },
+];
 const TIME_OPTS = () => [
   { label: '15 min', value: 15 as number | undefined },
   { label: '30 min', value: 30 },
@@ -71,7 +78,18 @@ export default function Tonight() {
   const { items, planningProfile: profile, tasteRatings: ratings, allRecipes, bankVersions, appSettings, ready } = data;
   // Links can ask for ideas, e.g. "Get copycat ideas" on a favorite restaurant.
   const params = useLocalSearchParams<{ ask?: string; buy?: string }>();
-  const [filters, setFilters] = useState<Filters>({ canBuy: Math.min(3, Math.max(0, Number(params.buy) || 0)) });
+  // Breakfast, lunch or dinner: starts on the time of day. Breakfast for dinner is one tap.
+  const [filters, setFilters] = useState<Filters>(() => ({ canBuy: Math.min(3, Math.max(0, Number(params.buy) || 0)), meal: mealAt() }));
+  // Until you pick a meal yourself, it follows the clock when you come back to the app.
+  const mealPicked = useRef(false);
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (s) => {
+      if (s !== 'active' || mealPicked.current) return;
+      const now = mealAt();
+      setFilters((f) => (f.meal === now ? f : { ...f, meal: now }));
+    });
+    return () => sub.remove();
+  }, []);
   const [ask, setAsk] = useState(params.ask ?? '');
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState<string>();
@@ -292,6 +310,15 @@ export default function Tonight() {
 
   const filterBar = (
     <View style={wide ? t.filterBarWide : t.filterBar}>
+      <Segmented
+        label={tr('tonight.filters.meal')}
+        options={MEAL_OPTS()}
+        value={filters.meal}
+        onChange={(meal) => {
+          mealPicked.current = true;
+          setFilters({ ...filters, meal });
+        }}
+      />
       <Segmented label={tr('tonight.filters.time')} options={TIME_OPTS()} value={filters.maxMinutes} onChange={(v) => setFilters({ ...filters, maxMinutes: v })} />
       <Segmented
         label={tr('tonight.filters.ingredients')}
@@ -301,7 +328,7 @@ export default function Tonight() {
       />
       <Segmented label={tr('tonight.filters.shopping')} options={BUY_OPTS()} value={filters.canBuy} onChange={(v) => setFilters({ ...filters, canBuy: v })} />
       <View style={{ width: '100%' }}>
-        <RecipeTypePicker value={filters.types ?? []} onChange={(types) => setFilters({ ...filters, types })} />
+        <RecipeTypePicker value={filters.types ?? []} onChange={(types) => setFilters({ ...filters, types })} hideMeals />
       </View>
       <View style={{ width: '100%' }}>
         <MadeWithPicker

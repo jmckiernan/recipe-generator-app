@@ -4,6 +4,10 @@
 // to expiring *as of that day*, then "cooks" it against a running copy of your
 // food so later days don't count the same chicken twice. Food that would expire
 // before a later day is naturally used earlier.
+//
+// Dinners only: breakfast dishes, sides and desserts are left out, unless
+// "Breakfast for dinner" is on (then one night of the week is a breakfast).
+// A dinner you chose yourself is always kept, whatever it is.
 
 import type { InventoryItem, Profile, Rating, Recipe, Suggestion } from './types';
 import { changesForCooking, type InventoryChange } from './inventory';
@@ -11,7 +15,7 @@ import { suggest } from './matcher';
 import { recipeMatchesTypes, recipeProtein } from './recipeFacts';
 import { addDays, toISODate } from './shelfLife';
 import { coreName } from './normalize';
-import type { RecipeTypeId } from './recipeTypes';
+import { isSide, type RecipeTypeId } from './recipeTypes';
 import { withVersions, type BankVersions } from './bankVersions';
 import { matchesGear } from './search';
 import { t } from '../i18n';
@@ -32,9 +36,14 @@ export interface WeekPlanOptions {
   types?: RecipeTypeId[];
   /** "Made with": dinners that use any of these tools (domain/search APPLIANCES). */
   gear?: string[];
+  /** "Breakfast for dinner": plan one breakfast night in the week. */
+  breakfastNight?: boolean;
   /** Ready-made 20-minute / high-protein versions of bank dishes, used when the time limit or types call for them. */
   versions?: Map<string, BankVersions>;
 }
+
+/** A breakfast dish? (the cached Breakfast type test) */
+const isBreakfast = (r: Recipe) => recipeMatchesTypes(r, ['breakfast']);
 
 /** A version and its dish count as the same dinner. */
 const dishId = (r: Recipe) => r.variantOf ?? r.id;
@@ -50,6 +59,8 @@ export interface PlannedDay {
   reasons: string[];
   /** Not the kind of dinner (or not made with the gear) asked for: none of that kind fit this night. */
   offType?: boolean;
+  /** A breakfast dish, for a breakfast-for-dinner night. */
+  breakfast?: boolean;
 }
 
 export interface WeekPlan {
@@ -96,12 +107,18 @@ export function planWeek(
   const versions = opts.versions ?? new Map<string, BankVersions>();
   // Each dish in the version that suits the time limit and types asked for.
   const pool = withVersions(recipes, versions, { maxMinutes: opts.maxMinutes, types: opts.types });
+  // Main dishes only: no oatmeal, side salads or desserts as dinner.
+  const mains = pool.filter((r) => !isBreakfast(r) && !isSide(r));
   // Dinners are real recipes; quick assemblies are a fallback when nothing else fits.
-  const dinners = pool.filter((r) => r.kind === 'recipe');
+  const dinners = mains.filter((r) => r.kind === 'recipe');
   // "Made with": rank only dishes that use the gear (much smaller, so faster); the rest are the fallback.
   const wantGear = !!opts.gear?.length;
-  const gearPool = wantGear ? pool.filter((r) => matchesGear(r, opts.gear)) : pool;
-  const gearDinners = wantGear ? dinners.filter((r) => matchesGear(r, opts.gear)) : dinners;
+  const withGear = (list: Recipe[]) => (wantGear ? list.filter((r) => matchesGear(r, opts.gear)) : list);
+  const gearPool = withGear(mains);
+  const gearDinners = withGear(dinners);
+  // Breakfast for dinner: the breakfast dishes that could fill that night.
+  const breakfasts = opts.breakfastNight ? pool.filter((r) => isBreakfast(r) && !isSide(r)) : [];
+  const gearBreakfasts = withGear(breakfasts);
   const byId = new Map(recipes.map((r) => [r.id, r]));
   for (const v of versions.values()) for (const r of [v.quick, v.highProtein]) if (r) byId.set(r.id, r);
   let inv = inventory.filter((i) => i.category !== 'leftovers').map((i) => ({ ...i }));
@@ -113,6 +130,19 @@ export function planWeek(
     if (r) used.add(dishId(r));
   }
   let lastProtein: string | undefined;
+  // Nights the planner fills (not off, not already chosen). The last one is the
+  // breakfast night if no breakfast has won a night on its own by then.
+  const dates = Array.from({ length: opts.days }, (_, d) => addDays(toISODate(start), d));
+  const chosen = (date: string) => {
+    const id = opts.fixed?.[date];
+    return id ? byId.get(id) : undefined;
+  };
+  const openDates = dates.filter((date) => !opts.skip?.includes(date) && !chosen(date));
+  const lastOpen = openDates[openDates.length - 1];
+  // One breakfast night a week; one you already have counts.
+  let breakfastsLeft = opts.breakfastNight
+    ? Math.max(0, 1 - dates.filter((date) => !opts.skip?.includes(date) && chosen(date) && isBreakfast(chosen(date)!)).length)
+    : 0;
 
   for (let d = 0; d < opts.days; d++) {
     const date = addDays(toISODate(start), d);
@@ -146,9 +176,15 @@ export function planWeek(
             return { s, score: s.score - penalty };
           })
           .sort((a, b) => b.score - a.score);
-      pick = rank(gearDinners)[0]?.s ?? rank(gearPool)[0]?.s;
+      let best = rank(gearDinners)[0] ?? rank(gearPool)[0];
+      if (breakfastsLeft > 0) {
+        // A breakfast takes the night if it's the best fit, and the last open night at the latest.
+        const b = rank(gearBreakfasts)[0] ?? rank(breakfasts)[0];
+        if (b && (date === lastOpen || !best || b.score > best.score)) best = b;
+      }
+      pick = best?.s;
       // Ran out of the kind asked for: plan another dinner rather than leave the night empty.
-      if (!pick && (opts.types?.length || wantGear)) pick = rank(dinners, true)[0]?.s ?? rank(pool, true)[0]?.s;
+      if (!pick && (opts.types?.length || wantGear)) pick = rank(dinners, true)[0]?.s ?? rank(mains, true)[0]?.s;
     }
 
     if (!pick) {
@@ -156,12 +192,15 @@ export function planWeek(
       lastProtein = undefined;
       continue;
     }
+    const breakfast = isBreakfast(pick.recipe);
+    if (breakfast && !fixedRecipe) breakfastsLeft--;
     used.add(pick.recipe.id);
     used.add(dishId(pick.recipe));
     lastProtein = recipeProtein(pick.recipe);
     days.push({
       ...toDay(pick, date),
       offType: (!!opts.types?.length && !recipeMatchesTypes(pick.recipe, opts.types)) || !matchesGear(pick.recipe, opts.gear),
+      ...(breakfast ? { breakfast } : {}),
     });
     inv = applyChanges(inv, changesForCooking(inv, pick.recipe, profile.staples, day));
   }

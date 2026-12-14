@@ -14,7 +14,7 @@ export function RecipeTypePicker({
   value: RecipeTypeId[];
   onChange: (next: RecipeTypeId[]) => void;
   label?: string;
-  /** Week plan is all dinners, so breakfast/lunch/dinner don't apply. */
+  /** Leave out breakfast/lunch/dinner: Week plan is all dinners, and Tonight picks the meal on its own. */
   hideMeals?: boolean;
 }) {
   const { t: tr } = useT();

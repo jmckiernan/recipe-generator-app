@@ -71,6 +71,8 @@ export function suggest(
     if (recipeViolates(recipe, profile.allergies, allergyKey)) continue;
     // The time filter counts long waits (a 10-minute Creami pint still freezes 24 hours).
     if (filters.maxMinutes !== undefined && recipeReady(recipe) > filters.maxMinutes) continue;
+    // The meal (Breakfast / Lunch / Dinner) is a recipe type too, so its test is cached the same way.
+    if (filters.meal && !recipeMatchesTypes(recipe, [filters.meal])) continue;
     if (!recipeMatchesTypes(recipe, filters.types)) continue;
     const counted = recipeCounted(recipe, profile.staples, stapleKey);
     if (filters.maxIngredients !== undefined && counted.length > filters.maxIngredients) continue;
