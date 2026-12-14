@@ -37,6 +37,12 @@ export const en = {
     breakfastNight: 'Breakfast for dinner',
     breakfastNightHint: 'One breakfast night a week',
     breakfastNightTag: '🍳 Breakfast for dinner',
+    treat: '🧁 Weekly treat',
+    treatName: 'a weekly treat',
+    treatHint: 'One dessert or bake: on the weekend, or sooner if it saves food',
+    treatTitle: '🧁 Treat · {day}',
+    noTreat: 'No dessert fits what you have this week. Try allowing a purchase.',
+    noOtherTreat: 'No other dessert fits what you have.',
     planMyWeek: 'Plan my week',
     planning: 'Planning your week…',
     addFoodFirst: 'Add some food in My Food first.',
@@ -110,6 +116,7 @@ export const en = {
     },
     moreStore: 'More {store} meals ›',
     versionLabel: 'Version · calories per serving',
+    nutritionTitle: 'Per serving',
     perServing: 'Per serving ≈ {kcal} kcal · {protein} g protein · {carbs} g carbs · {fat} g fat',
     workedOut: 'Worked out from the recipe.',
     workedOutAdjusted: 'Worked out from the recipe, with a rough adjustment for this version.',
@@ -219,7 +226,7 @@ export const en = {
     explainer:
       'Each meal you log with “I made this” counts as one serving. Its home cost is estimated from typical US grocery prices ' +
       'for the ingredients (optional ones left out). We compare it with a takeout meal at {takeout} ' +
-      '({quick} for quick no-recipe meals), or with the restaurant\'s price ' +
+      '({quick} for quick no-recipe meals, {bakery} for desserts and baking, like a bakery treat), or with the restaurant\'s price ' +
       'for copycat recipes. These are rough estimates, not your receipts.',
   },
   notFound: {
@@ -449,6 +456,12 @@ export const es: typeof en = {
     breakfastNight: 'Desayuno para cenar',
     breakfastNightHint: 'Una noche de desayuno a la semana',
     breakfastNightTag: '🍳 Desayuno para cenar',
+    treat: '🧁 Postre de la semana',
+    treatName: 'un postre de la semana',
+    treatHint: 'Un postre u horneado: el fin de semana, o antes si salva comida',
+    treatTitle: '🧁 Postre · {day}',
+    noTreat: 'Ningún postre va con lo que tienes esta semana. Prueba a permitir una compra.',
+    noOtherTreat: 'No hay otro postre que vaya con lo que tienes.',
     planMyWeek: 'Planear mi semana',
     planning: 'Planeando tu semana…',
     addFoodFirst: 'Primero agrega algo de comida en Mi comida.',
@@ -522,6 +535,7 @@ export const es: typeof en = {
     },
     moreStore: 'Más comidas de {store} ›',
     versionLabel: 'Versión · calorías por porción',
+    nutritionTitle: 'Por porción',
     perServing: 'Por porción ≈ {kcal} kcal · {protein} g de proteína · {carbs} g de carbohidratos · {fat} g de grasa',
     workedOut: 'Calculado a partir de la receta.',
     workedOutAdjusted: 'Calculado a partir de la receta, con un ajuste aproximado para esta versión.',
@@ -634,7 +648,7 @@ export const es: typeof en = {
     explainer:
       'Cada comida que registras con “Lo cociné” cuenta como una porción. Su costo en casa se estima con precios típicos del súper en EE. UU. ' +
       'para los ingredientes (sin contar los opcionales). Lo comparamos con una comida para llevar de {takeout} ' +
-      '({quick} para comidas rápidas sin receta), o con el precio del restaurante ' +
+      '({quick} para comidas rápidas sin receta, {bakery} para postres y horneados, como en una panadería), o con el precio del restaurante ' +
       'en las recetas estilo restaurante. Son estimaciones aproximadas, no tus tickets.',
   },
   notFound: {

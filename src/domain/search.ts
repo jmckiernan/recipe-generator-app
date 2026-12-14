@@ -93,6 +93,11 @@ const TYPE_ALIASES: Partial<Record<RecipeTypeId, string[]>> = {
   microwave: ['microwave', 'microwaved', 'microondas', 'mug cake', 'mug'],
   'high-protein': ['high protein', 'protein', 'proteina'],
   vegetarian: ['vegetarian', 'veggie', 'meatless', 'vegetariano', 'vegetariana'],
+  dessert: ['dessert', 'sweet', 'sweets', 'treat', 'postre', 'dulce', 'dulces'],
+  cookies: ['cookie', 'bars', 'brownie', 'galleta', 'galletas'],
+  cakes: ['cake', 'cupcake', 'cheesecake', 'pastel', 'pasteles', 'bizcocho', 'torta'],
+  pies: ['pie', 'tart', 'crumble', 'cobbler', 'crisp', 'tarta', 'pay', 'pays'],
+  breads: ['bread', 'muffin', 'scone', 'biscuit', 'pan dulce', 'panecillo', 'panecillos'],
 };
 
 /** Words that say nothing about the recipe: "recipes with chicken", "made in the air fryer". */

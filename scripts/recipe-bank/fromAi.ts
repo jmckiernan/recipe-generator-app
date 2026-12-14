@@ -37,6 +37,7 @@ export function guessProtein(ingredients: { name: string; optional?: boolean }[]
 
 export function guessMeal(tags: string[]): Meal {
   const t = new Set(tags.map((x) => x.toLowerCase()));
+  if (t.has('dessert') || t.has('desserts') || t.has('baking')) return 'dessert';
   if (t.has('breakfast') || t.has('brunch')) return 'breakfast';
   if (t.has('side')) return 'side';
   if (t.has('lunch')) return 'lunch';
@@ -55,10 +56,11 @@ export function dishFromAiDraft(d: AiDraft): (PlannedDish & { fromDraft: string 
     : [];
   const cuisine = typeof r.cuisine === 'string' && r.cuisine.trim() ? r.cuisine.trim().toLowerCase() : 'american';
   const key = ingredients.filter((i) => !i.optional).slice(0, 5).map((i) => i.name.toLowerCase());
+  const meal = guessMeal(tags);
   return {
     title,
-    meal: guessMeal(tags),
-    protein: guessProtein(ingredients),
+    meal,
+    protein: meal === 'dessert' ? 'sweet' : guessProtein(ingredients),
     cuisine,
     minutes,
     idea: `A dish people asked the app's AI for. Key ingredients: ${key.join(', ') || 'see title'}.`,

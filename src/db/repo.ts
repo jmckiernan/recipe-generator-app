@@ -571,6 +571,11 @@ export interface WeekPlanState {
   gear?: string[];
   /** "Breakfast for dinner": one breakfast night in the week. */
   breakfastNight?: boolean;
+  /** "Weekly treat": one dessert or bake in the week. */
+  treat?: boolean;
+  /** The treat chosen (recipe id) and its day. Locked like the dinners. */
+  treatId?: string;
+  treatOn?: string;
 }
 
 export async function getWeekPlan(db: SQLiteDatabase): Promise<WeekPlanState | null> {

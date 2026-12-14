@@ -47,6 +47,16 @@ function BreakfastNightChip({ value, onChange }: { value: boolean; onChange: (ne
   );
 }
 
+/** "Weekly treat": a chip that adds one dessert or bake to the week. */
+function TreatChip({ value, onChange }: { value: boolean; onChange: (next: boolean) => void }) {
+  return (
+    <Row>
+      <Chip label={t('plan.week.treat')} active={value} onPress={() => onChange(!value)} />
+      <Muted>{t('plan.week.treatHint')}</Muted>
+    </Row>
+  );
+}
+
 export default function PlanScreen() {
   const { t } = useT();
   const C = useColors();
@@ -59,6 +69,7 @@ export default function PlanScreen() {
   // "Made with": dinners that use any of these appliances.
   const [gear, setGear] = useState<string[]>([]);
   const [breakfastNight, setBreakfastNight] = useState(false);
+  const [treat, setTreat] = useState(false);
   const [note, setNote] = useState<string>();
   // Planning runs after the screen has drawn, so taps stay responsive and
   // "Planning your week…" shows instead of a frozen screen.
@@ -93,7 +104,7 @@ export default function PlanScreen() {
       const plan = planWeek(allRecipes, items, planningProfile, ratings, { ...s, avoid, versions: bankVersions }, new Date(`${s.start}T12:00:00`));
       const fixed = { ...s.fixed };
       for (const d of plan.days) if (d.recipeId) fixed[d.date] = d.recipeId;
-      return { ...s, fixed };
+      return { ...s, fixed, treatId: plan.treat?.recipeId, treatOn: plan.treat?.date };
     },
     [allRecipes, bankVersions, items, planningProfile, ratings],
   );
@@ -134,7 +145,7 @@ export default function PlanScreen() {
 
   const makePlan = () =>
     run(async () => {
-      await save(fill({ start: today, days: 7, canBuy, maxMinutes, types, gear, skip: [], fixed: {}, breakfastNight }));
+      await save(fill({ start: today, days: 7, canBuy, maxMinutes, types, gear, skip: [], fixed: {}, breakfastNight, treat }));
       setNote(undefined);
     });
 
@@ -158,14 +169,32 @@ export default function PlanScreen() {
       await save(off ? fill(base) : base);
     });
 
-  /** New dinner kinds, gear or breakfast night: keep past nights, re-plan the nights ahead. */
-  const replanFor = (change: Pick<repo.WeekPlanState, 'types' | 'gear' | 'breakfastNight'>) =>
+  /** Another dessert for the weekly treat. With none to swap in, the one you have stays. */
+  const swapTreat = () =>
+    run(async () => {
+      if (!state) return;
+      const next = fill({ ...state, treatId: undefined, treatOn: undefined }, state.treatId ? [state.treatId] : []);
+      if (!next.treatId) {
+        setNote(t('plan.week.noOtherTreat'));
+        return;
+      }
+      await save(next);
+    });
+
+  /** New dinner kinds, gear, breakfast night or treat: keep past nights, re-plan the nights ahead. */
+  const replanFor = (change: Pick<repo.WeekPlanState, 'types' | 'gear' | 'breakfastNight' | 'treat'>) =>
     run(async () => {
       if (!state) return;
       const fixed = Object.fromEntries(Object.entries(state.fixed).filter(([date]) => date < today));
-      const next = { ...state, ...change, fixed };
+      // The treat stays put unless it's the treat being turned on or off.
+      const keepTreat = !('treat' in change);
+      const next = { ...state, ...change, fixed, treatId: keepTreat ? state.treatId : undefined, treatOn: keepTreat ? state.treatOn : undefined };
       await save(fill(next));
-      const kinds = [kindsText(next.types ?? [], next.gear ?? []), next.breakfastNight ? t('plan.week.breakfastNight').toLowerCase() : '']
+      const kinds = [
+        kindsText(next.types ?? [], next.gear ?? []),
+        next.breakfastNight ? t('plan.week.breakfastNight').toLowerCase() : '',
+        next.treat ? t('plan.week.treatName') : '',
+      ]
         .filter(Boolean)
         .join(', ');
       setNote(t('plan.week.replannedFor', { kinds: kinds || t('plan.week.anyKind') }));
@@ -173,6 +202,7 @@ export default function PlanScreen() {
   const changeTypes = (types: RecipeTypeId[]) => replanFor({ types });
   const changeGear = (gear: string[]) => replanFor({ gear });
   const changeBreakfastNight = (breakfastNight: boolean) => replanFor({ breakfastNight });
+  const changeTreat = (treat: boolean) => replanFor({ treat });
 
   async function rotateCooks() {
     if (!state) return;
@@ -208,8 +238,9 @@ export default function PlanScreen() {
             value={maxMinutes}
             onChange={setMaxMinutes}
           />
-          <RecipeTypePicker label={t('plan.week.kinds')} value={types} onChange={setTypes} hideMeals />
+          <RecipeTypePicker label={t('plan.week.kinds')} value={types} onChange={setTypes} meal="dinner" hideMeals />
           <BreakfastNightChip value={breakfastNight} onChange={setBreakfastNight} />
+          <TreatChip value={treat} onChange={setTreat} />
           <MadeWithPicker value={gear} onChange={setGear} counts={gearChoices} />
           <Button label={busy ? t('plan.week.planning') : t('plan.week.planMyWeek')} onPress={makePlan} disabled={items.length === 0 || busy} />
           {items.length === 0 && <Muted>{t('plan.week.addFoodFirst')}</Muted>}
@@ -222,9 +253,41 @@ export default function PlanScreen() {
     );
   }
 
-  const dayCards = upcoming.map((d) => {
+  // The week's treat: next to its day's dinner, until its day has passed.
+  const treatDay = view?.treat;
+  const noTreatCard =
+    state.treat && view && !treatDay ? (
+      <Card>
+        <H2>{t('plan.week.treat')}</H2>
+        <Muted>{t('plan.week.noTreat')}</Muted>
+      </Card>
+    ) : null;
+  const treatCard =
+    !state.treat || !treatDay || treatDay.date < today ? null : (
+      <Card key="treat" style={planCols > 1 ? { flex: 1 } : undefined}>
+        <Text style={{ fontSize: 13, fontWeight: '700', color: C.muted, textTransform: 'uppercase' }}>
+          {t('plan.week.treatTitle', { day: dayLabel(treatDay.date) })}
+        </Text>
+        {treatDay.recipeId && (
+          <Link href={{ pathname: '/recipe/[id]', params: { id: treatDay.recipeId } }} asChild>
+            <Pressable>
+              <Text style={{ fontSize: 17, fontWeight: '600', color: C.text }}>{treatDay.title}</Text>
+            </Pressable>
+          </Link>
+        )}
+        {treatDay.usesExpiring.length > 0 && (
+          <Text style={{ color: C.warn, fontSize: 14 }}>{t('plan.week.usesUp', { foods: treatDay.usesExpiring.join(', ') })}</Text>
+        )}
+        {treatDay.missing.length > 0 && <Muted>{t('plan.week.need', { foods: treatDay.missing.join(', ') })}</Muted>}
+        <Row>
+          <Chip label={t('plan.week.swap')} onPress={swapTreat} />
+        </Row>
+      </Card>
+    );
+
+  const dayCards = upcoming.flatMap((d) => {
         const off = state.skip.includes(d.date);
-        return (
+        const card = (
           <Card key={d.date} style={planCols > 1 ? { flex: 1 } : undefined}>
             <Row style={{ justifyContent: 'space-between' }}>
               <Text style={{ fontSize: 13, fontWeight: '700', color: d.date === today ? C.primary : C.muted, textTransform: 'uppercase' }}>
@@ -264,13 +327,15 @@ export default function PlanScreen() {
             </Row>
           </Card>
         );
+        return treatCard && treatDay?.date === d.date ? [card, treatCard] : [card];
   });
 
   const sideCol = (
     <>
       <Card>
-        <RecipeTypePicker label={t('plan.week.kinds')} value={state.types ?? []} onChange={changeTypes} hideMeals />
+        <RecipeTypePicker label={t('plan.week.kinds')} value={state.types ?? []} onChange={changeTypes} meal="dinner" hideMeals />
         <BreakfastNightChip value={!!state.breakfastNight} onChange={changeBreakfastNight} />
+        <TreatChip value={!!state.treat} onChange={changeTreat} />
         <MadeWithPicker value={state.gear ?? []} onChange={changeGear} counts={gearChoices} />
         <Muted>{t('plan.week.changingReplans')}</Muted>
       </Card>
@@ -321,8 +386,9 @@ export default function PlanScreen() {
   ) : (
     <View style={{ gap: 12 }}>
       {planning && planningNote}
-      <View style={planning ? { opacity: 0.5 } : undefined}>
+      <View style={planning ? { opacity: 0.5, gap: 12 } : { gap: 12 }}>
         <Grid columns={planCols}>{dayCards}</Grid>
+        {noTreatCard}
       </View>
     </View>
   );

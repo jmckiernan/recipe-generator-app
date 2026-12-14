@@ -4,6 +4,7 @@
 import type { Recipe, RecipeIngredient, UseAmount } from '../domain/types';
 import { RECIPE_AMOUNTS } from './amounts';
 import { REMIX_RECIPES } from './remixRecipes';
+import { BAKE_RECIPES } from './bakeRecipes';
 
 const i = (name: string, use: UseAmount = 'some', optional = false): RecipeIngredient => ({
   name,
@@ -19,6 +20,10 @@ export const DEFAULT_STAPLES = [
   'butter',
   'sugar',
   'flour',
+  // Baking basics: they last for months and nobody adds them to My Food.
+  'baking soda',
+  'baking powder',
+  'vanilla extract',
   'garlic powder',
   'red pepper flake',
   'soy sauce',
@@ -359,6 +364,8 @@ const RECIPES: Recipe[] = [
   },
   // Leftover remixes (chili mac, chicken fried rice...).
   ...REMIX_RECIPES,
+  // Desserts and bakes (banana bread, cookies, apple crisp...).
+  ...BAKE_RECIPES,
 ];
 
 /** Built-in recipes with how much of each ingredient they use. */

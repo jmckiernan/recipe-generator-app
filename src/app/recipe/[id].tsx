@@ -14,7 +14,7 @@ import { findItemFor } from '../../domain/inventory';
 import { cookingChanges } from '../../domain/remix';
 import { isStaple } from '../../domain/matcher';
 import { isInSeasonIngredient } from '../../domain/seasonal';
-import { makeVariant, parseVariantId } from '../../domain/variants';
+import { hasStyles, makeVariant, parseVariantId } from '../../domain/variants';
 import { defaultStyle } from '../../domain/nutrition';
 import { siteName } from '../../domain/recipeImport';
 import { versionLinks } from '../../domain/bankVersions';
@@ -299,12 +299,17 @@ export default function RecipeScreen() {
           <>
             {recipe.ingredients.length > 0 && !(mine && idea) && (
               <Card>
-                <Segmented
-                  label={t('plan.recipe.versionLabel')}
-                  options={STYLES.map((st) => ({ label: `${t(`plan.recipe.styles.${st}` as TKey)} ≈${variants[st].kcal}`, value: st }))}
-                  value={style}
-                  onChange={setStyle}
-                />
+                {/* Desserts and bakes come as they are: no lighter or hearty rules (domain/variants hasStyles). */}
+                {hasStyles(base) ? (
+                  <Segmented
+                    label={t('plan.recipe.versionLabel')}
+                    options={STYLES.map((st) => ({ label: `${t(`plan.recipe.styles.${st}` as TKey)} ≈${variants[st].kcal}`, value: st }))}
+                    value={style}
+                    onChange={setStyle}
+                  />
+                ) : (
+                  <H2>{t('plan.recipe.nutritionTitle')}</H2>
+                )}
                 <Text style={{ color: C.text, fontSize: 14 }}>
                   {t('plan.recipe.perServing', {
                     kcal: shown.macros.kcal,
@@ -315,7 +320,7 @@ export default function RecipeScreen() {
                 </Text>
                 <Muted>
                   {base.nutrition
-                    ? style === 'classic'
+                    ? style === 'classic' || !hasStyles(base)
                       ? t('plan.recipe.workedOut')
                       : t('plan.recipe.workedOutAdjusted')
                     : t('plan.recipe.roughEstimates')}

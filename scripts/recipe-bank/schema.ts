@@ -2,7 +2,7 @@
 
 import { z } from 'zod';
 
-export const MEALS = ['breakfast', 'lunch', 'dinner', 'side'] as const;
+export const MEALS = ['breakfast', 'lunch', 'dinner', 'side', 'dessert'] as const;
 export type Meal = (typeof MEALS)[number];
 
 /** Main protein families the coverage plan balances. */
@@ -17,6 +17,8 @@ export const PROTEINS = [
   'legume',
   'dairy',
   'vegetable',
+  // Desserts and sweet bakes: no main protein to balance.
+  'sweet',
 ] as const;
 export type Protein = (typeof PROTEINS)[number];
 
@@ -55,13 +57,17 @@ export const TAGS = [
   'no-cook',
   'no-bake',
   'microwave',
+  // Desserts and baking (src/domain/recipeTypes.ts: the Dessert meal and the baking chips).
+  // validate.ts drops "baking" when nothing goes in the oven.
+  'dessert',
+  'baking',
 ] as const;
 
 /** One planned dish, as Claude proposes it (the id is made from the title in code). */
 export const PlannedDishSchema = z.object({
   title: z.string().describe('the dish name as a home cook would say it'),
   meal: z.enum(MEALS),
-  protein: z.enum(PROTEINS).describe('the main protein family'),
+  protein: z.enum(PROTEINS).describe('the main protein family ("sweet" for desserts and sweet bakes)'),
   cuisine: z.string().describe('lowercase, e.g. "mexican", "american", "thai"'),
   minutes: z.number().int().describe('realistic total minutes for the main recipe'),
   idea: z.string().describe('one sentence: what makes this version good, key ingredients'),

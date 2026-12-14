@@ -12,20 +12,25 @@ export interface Targets {
   time: Record<TimeBucket, number>;
 }
 
-/** Shares of the bank. Weeknight dinners dominate because that's what people ask for most. */
+/**
+ * Shares of the bank. Weeknight dinners dominate because that's what people ask for most;
+ * desserts and baking get a real share (cookies, cakes, pies, breads, puddings, frozen treats),
+ * with their own "sweet" protein family so they don't crowd out egg, dairy or vegetable dishes.
+ */
 export const SHARES: Targets = {
-  meal: { dinner: 0.55, lunch: 0.25, breakfast: 0.15, side: 0.05 },
+  meal: { dinner: 0.5, lunch: 0.22, breakfast: 0.14, side: 0.04, dessert: 0.1 },
   protein: {
-    chicken: 0.2,
-    beef: 0.1,
+    chicken: 0.18,
+    beef: 0.09,
     pork: 0.07,
     turkey: 0.05,
-    seafood: 0.13,
+    seafood: 0.12,
     egg: 0.08,
     tofu: 0.05,
-    legume: 0.12,
+    legume: 0.11,
     dairy: 0.08,
-    vegetable: 0.12,
+    vegetable: 0.09,
+    sweet: 0.08,
   },
   // By total minutes: 15 or less, 16-30, 31-45, more than 45.
   time: { '15': 0.2, '30': 0.5, '45': 0.2, '60+': 0.1 },

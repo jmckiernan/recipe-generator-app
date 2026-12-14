@@ -1,0 +1,78 @@
+# Desserts and baking as a core feature
+
+December 14, 2026. Goal: desserts, baked goods and the like get the same treatment as cooking
+across the app: you can find them, plan them, use up food with them, and trust the recipes.
+
+## Where we started
+
+- Desserts were treated as **sides**. Every meal filter (breakfast, lunch, dinner) and the week
+  planner left them out, and there was no way to ask for one.
+- The recipe bank had **no dessert meal**: of 562 planned dishes, none were desserts. The few
+  sweets (no-bake treats, Ninja Creami pints) were tagged `side`.
+- **Lighter / Hearty** applied dinner rules to sweets: olive oil instead of butter, spinach added,
+  a fried egg on top.
+- **Money saved** compared every serving with a $15 takeout dinner, so a batch of 36 cookies
+  claimed 36 dinners of savings.
+- Baking staples (baking soda, baking powder, vanilla) weren't assumed, so most baking recipes
+  looked like a shopping trip.
+- Holiday baking matched "Chicken pot pie" and crab cakes.
+
+## Phase 1 (this change)
+
+| Surface | What changed |
+| --- | --- |
+| Recipe types (`src/domain/recipeTypes.ts`) | A **Dessert** meal, and four baking chips: Cookies & bars, Cakes & cupcakes, Pies, tarts & crisps, Breads & muffins. Chips know which meals they belong to, so Dinner hides baking and Dessert hides soup. The classifier reads tags first, then the title's *form* (not its flavor), and keeps savory look-alikes (crab cakes, pot pie, egg muffins, Yorkshire pudding, biscuits and gravy) as dinners. |
+| Tonight | **Dessert** in the meal switch; meal-aware "Kind of recipe"; **🧁 Sweet ways to use it up** card for expiring bananas, berries, dairy. |
+| Week plan | **🧁 Weekly treat**: one dessert or bake on the first Saturday or Sunday, or sooner when it saves food that won't last that long; picked after dinners from the food they leave; on the shopping list; swappable. |
+| Collections and search | Desserts, Baking day, and one per baking chip (8+ recipes). "dessert", "cookies", "pastel", "baking" find them. |
+| Seasonal | **Fall baking** theme (September to Nov 19); holiday baking uses the dessert/bake classifier. |
+| Recipes | 9 built-in bakes that use what goes soft first. Baking soda, baking powder and vanilla are default staples; Profile has "Add baking basics". |
+| Recipe page | No Lighter / Hearty for desserts and bakes. |
+| Money saved | Desserts and bakes count against a bakery treat (35% of takeout), not a dinner. |
+| AI ideas (`server/core.ts`) | Accepts the dessert meal; baking rules (exact amounts, oven temperature, pan, time range, doneness cue, cooling as a step, servings = what it makes). |
+| Recipe bank generator | `dessert` meal (10% of the bank) and `sweet` protein family; baking rules in both prompts; batch servings up to 48; `baking` tag only when something goes in the oven. |
+
+## Phase 2: next
+
+In rough priority order.
+
+1. **Fill the bank with desserts.** `npm run bank -- plan --total 640 --yes` adds about 64
+   desserts to the current plan (see `scripts/recipe-bank/README.md`). Sample 5, read
+   `review.md`, check `cost`, then submit. Until then, most dessert results come from the 9
+   built-ins, saved recipes and AI ideas, and the per-chip collections stay hidden (they need 8).
+2. **Retag the published bank.** Bank no-bake desserts and Creami pints are tagged `side`.
+   The classifier already treats them as desserts, but a one-time `retag` pass adding
+   `dessert` (and `baking` where it applies) makes the data say so too.
+3. **Bakery copycats.** The copycat feature works for restaurants; add coffee shops and bakeries
+   (lemon loaf, blueberry muffins, cinnamon rolls) with "savings per serving" against the
+   bakery price.
+4. **Dessert leftover remixes.** Stale bread → bread pudding or French toast; overripe bananas
+   → banana bread (Sweet ways to use it up covers fresh food, not leftovers); leftover rice →
+   rice pudding; cake scraps → trifle. Extend `src/domain/remix.ts` stand-ins.
+5. **Baking prices.** Add flour, sugar, butter, chocolate chips, cocoa, vanilla and heavy cream
+   to `src/domain/cost.ts` PRICES so budget mode and cost per serving are accurate for bakes.
+   Left out of Phase 1 because it shifts the golden budget snapshots; do it with a reviewed
+   snapshot update.
+6. **Baking-aware scaling.** Scaling a cake should suggest a pan (8x8 → 9x13 for 2x) and warn
+   that bake time changes, rather than scaling eggs to 1.5. `src/domain/scale.ts` plus a
+   pan-size table.
+7. **Weights.** Bakers want grams. A "weights" toggle next to US/metric, with per-ingredient
+   cup weights for flour, sugars, butter, cocoa and oats.
+8. **Shelf life for baked goods.** "Saved leftovers" of a bake should expire on the bake's
+   clock (cookies 5 days at room temperature, banana bread 4 days, cheesecake 5 days in the
+   fridge), and "Freeze it" should offer freezing cookie dough and muffins.
+9. **Dessert in meal prep and household.** Let the meal-prep planner add a make-ahead dessert,
+   and let "Who's cooking" assign the weekly treat.
+10. **Analytics.** Track the Dessert meal, the treat chip and the sweet card in the owner
+    dashboard, to see whether desserts pull their weight before growing their bank share past
+    10%.
+
+## Known gaps
+
+- The breakfast title test (`isBreakfast` in `src/domain/recipeTypes.ts`) matches "pancake" and
+  "waffle" but not their plurals, so an untagged "Fluffy pancakes" isn't breakfast. Bank recipes
+  carry a meal tag, so it mostly affects saved recipes. Worth fixing (with a golden snapshot
+  review) when breakfast and dessert overlap more (crêpes, waffles, sweet breads).
+- The weekly treat is one per plan. Households that bake twice a week will want a count.
+- Sweet ways to use it up only considers desserts that are in the app already; it doesn't ask
+  the AI. A "Bake something with my bananas" shortcut to AI ideas would close that.

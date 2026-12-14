@@ -10,9 +10,11 @@ The library should be the dishes real people in the US cook on ordinary days: fa
 
 Every dish must be distinct: not a renamed or lightly varied version of another dish in the library. Titles are plain and specific ("Sheet-pan chicken fajitas", not "Fiesta Chicken Delight").
 
-Main protein families: chicken, beef, pork, turkey, seafood (fish and shellfish), egg (eggs are the main protein), tofu (tofu or tempeh), legume (beans, lentils, chickpeas), dairy (cheese, yogurt or cottage cheese is the main protein), vegetable (no real protein source; a vegetable or grain dish).
-Meals: breakfast, lunch, dinner, side (a side dish or snack).
-Minutes is the realistic total time for a home cook, including oven and simmer time.`;
+Main protein families: chicken, beef, pork, turkey, seafood (fish and shellfish), egg (eggs are the main protein), tofu (tofu or tempeh), legume (beans, lentils, chickpeas), dairy (cheese, yogurt or cottage cheese is the main protein), vegetable (no real protein source; a vegetable or grain dish), sweet (a dessert or sweet bake; every dessert uses this one).
+Meals: breakfast, lunch, dinner, side (a side dish or snack), dessert (desserts and baking).
+Minutes is the realistic total time for a home cook, including oven and simmer time. For desserts it includes baking and cooling (but not an overnight chill, which the recipe states as a wait).
+
+Desserts and baking matter as much as dinners. Spread them across: cookies and bars (chocolate chip, oatmeal, brownies, blondies, lemon bars), cakes and cupcakes (snack cakes, loaf cakes, sheet cakes, cheesecake), pies, tarts and fruit desserts (crisps, cobblers, galettes, hand pies), quick breads and muffins (banana bread, zucchini bread, scones, biscuits), yeast breads (focaccia, dinner rolls, cinnamon rolls, sandwich bread), puddings and custards (rice pudding, bread pudding, panna cotta), frozen treats (ice cream, popsicles, frozen yogurt bark), and no-bake treats. Favor desserts that use what goes soft in a fridge or fruit bowl (ripe bananas, berries, apples, milk, cream, yogurt, lemons) and a standard pantry (flour, sugar, butter, eggs, baking soda, baking powder, vanilla, cocoa, chocolate chips, oats). Bakery and coffee-shop favorites home cooks want to make (a lemon loaf, a bakery-style muffin) are welcome. Use standard American pans (9x13, 8x8, 9-inch round, 9x5 loaf, 12-cup muffin tin, sheet pan).`;
 
 export function planPrompt(args: { count: number; needed: Targets; existingTitles: string[] }): string {
   return [
@@ -40,12 +42,23 @@ Rules for all three:
 - Steps: short and practical for a weeknight. Each step names the ingredients it uses, with times and heat levels ("medium-high, 5-6 minutes, until browned").
 - minutes is honest total time including preheating, oven and simmer time (active + cook time); activeMinutes is the hands-on part.
 - Any wait for freezing, chilling, setting, soaking, marinating, rising or overnight goes in a step with its duration ("freeze on a level surface for 24 hours", "refrigerate at least 4 hours or overnight"). A recipe with a wait of an hour or more is never quick: its quick version must not need one either, or set quick to null.
-- servings: 2 to 6, usually 4 for dinners.
+- servings: 2 to 6, usually 4 for dinners. Desserts and baking: what the recipe makes (24 cookies = 24 servings, a 9x13 pan of bars about 16, 12 muffins, a 9-inch pie 8), up to 48.
 - nutrition is per serving, worked out from the ingredient amounts and servings. Calories must match the macros (protein and carbs 4 kcal/g, fat 9 kcal/g).
 - mainProtein is the main protein's ingredient name exactly as listed, or "" if there isn't one.
 - tags: only from the allowed list, only the ones that clearly apply.
 - "no-cook": only when nothing is heated at all, not even a kettle, toaster or microwave. "no-bake": only for a dessert or sweet snack that sets by chilling or freezing, with no oven, stove or microwave. "microwave": only when the microwave is the main way it's cooked, not just for reheating or melting.
-- Never invent unsafe food handling: cook poultry to 165°F, ground meat to 160°F, and say so in the step.`;
+- Never invent unsafe food handling: cook poultry to 165°F, ground meat to 160°F, and say so in the step.
+
+Desserts and baking (meal "dessert", and any sweet bake):
+- Baking is chemistry: give exact amounts with ratios that work (flour in cups and tablespoons, leavening to the ¼ teaspoon, "1 large egg", "½ cup (1 stick) butter, softened"). Never "a pinch of baking soda".
+- Name the oven temperature, the pan and its size, the bake time as a range, and a doneness cue ("350°F, 9x5 loaf pan, 55-65 minutes, until a toothpick in the center comes out with a few moist crumbs").
+- Say how to prep the pan (greased, lined with parchment) and how to mix (creamed until fluffy, folded just until combined).
+- Cooling, chilling, setting, rising and freezing are steps of their own with their times ("cool in the pan 10 minutes, then on a rack at least 1 hour"). Rising and long chills are waits, as above.
+- Tag "dessert" for anything sweet served as a dessert or treat, and "baking" for anything that goes in the oven (cookies, cakes, pies, breads, muffins, even savory focaccia). A no-bake dessert is "dessert" and "no-bake", never "baking".
+- A stand or hand mixer is a nice-to-have unless the recipe truly needs one: say "with a mixer or by hand" where both work.
+- quick: set it to null for anything baked, chilled or risen, unless there's a real shortcut (a mug cake for a cake, a skillet cookie for cookies) that tastes like the same dessert.
+- highProtein: set it to null unless it is a well-known protein treat (protein cookie dough, Greek-yogurt cheesecake bars, protein pudding). Don't add eggs to a pie.
+- mainProtein is "" for desserts unless a protein truly leads (Greek yogurt in yogurt bark).`;
 
 export function recipePrompt(b: Brief): string {
   return [

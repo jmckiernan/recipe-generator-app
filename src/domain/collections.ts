@@ -12,7 +12,7 @@ import { countedIngredients, expiringItems } from './matcher';
 import { findItemFor } from './inventory';
 import { tablePenalty, violatesAllergies } from './taste';
 import type { TablePrefs } from './household';
-import { RECIPE_TYPES, type RecipeTypeId } from './recipeTypes';
+import { isBaking, isDessert, RECIPE_TYPES, type RecipeTypeId } from './recipeTypes';
 import { readyMinutes } from './waitTime';
 import { recipeGear } from './search';
 import { joinList, t } from '../i18n';
@@ -138,6 +138,74 @@ export const RULES: Rule[] = [
     test: typeTest('breakfast'),
   },
   {
+    id: 'dessert',
+    get title() {
+      return t('library.collections.rules.dessert.title');
+    },
+    get blurb() {
+      return t('library.collections.rules.dessert.blurb');
+    },
+    icon: '🍰',
+    // Ids match the recipe types, so searching "dessert" or "cookies" finds these.
+    test: typeTest('dessert'),
+  },
+  {
+    id: 'baking',
+    get title() {
+      return t('library.collections.rules.baking.title');
+    },
+    get blurb() {
+      return t('library.collections.rules.baking.blurb');
+    },
+    icon: '🧁',
+    // Cookies, cakes, pies and breads, sweet or savory (focaccia, dinner rolls).
+    test: isBaking,
+  },
+  {
+    id: 'cookies',
+    get title() {
+      return t('library.collections.rules.cookies.title');
+    },
+    get blurb() {
+      return t('library.collections.rules.cookies.blurb');
+    },
+    icon: '🍪',
+    test: typeTest('cookies'),
+  },
+  {
+    id: 'cakes',
+    get title() {
+      return t('library.collections.rules.cakes.title');
+    },
+    get blurb() {
+      return t('library.collections.rules.cakes.blurb');
+    },
+    icon: '🎂',
+    test: typeTest('cakes'),
+  },
+  {
+    id: 'pies',
+    get title() {
+      return t('library.collections.rules.pies.title');
+    },
+    get blurb() {
+      return t('library.collections.rules.pies.blurb');
+    },
+    icon: '🥧',
+    test: typeTest('pies'),
+  },
+  {
+    id: 'breads',
+    get title() {
+      return t('library.collections.rules.breads.title');
+    },
+    get blurb() {
+      return t('library.collections.rules.breads.blurb');
+    },
+    icon: '🍞',
+    test: typeTest('breads'),
+  },
+  {
     id: 'comfort',
     get title() {
       return t('library.collections.rules.comfort.title');
@@ -157,8 +225,8 @@ export const RULES: Rule[] = [
       return t('library.collections.rules.under500.blurb');
     },
     icon: '🥗',
-    // Needs real nutrition (bank recipes); sides aren't a meal.
-    test: (r) => !!r.nutrition && r.nutrition.kcal > 0 && r.nutrition.kcal < 500 && !hasTag(r, 'side'),
+    // Needs real nutrition (bank recipes); sides, desserts and bakes aren't a meal.
+    test: (r) => !!r.nutrition && r.nutrition.kcal > 0 && r.nutrition.kcal < 500 && !hasTag(r, 'side') && !isDessert(r) && !isBaking(r),
   },
   {
     id: 'no-cook',

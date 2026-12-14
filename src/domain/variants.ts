@@ -5,6 +5,7 @@ import type { Recipe, RecipeIngredient, Style, UseAmount } from './types';
 import { coreName, ingredientMatches } from './normalize';
 import { violatesAllergies } from './taste';
 import { addMacros, estimateMacros, ingredientMacros, recipeMacros, type Macros } from './nutrition';
+import { isBaking, isDessert } from './recipeTypes';
 import { t, type TKey } from '../i18n';
 
 /** Calories per serving: the recipe's own nutrition when it has it, else the rough estimate (see nutrition.ts). */
@@ -48,6 +49,17 @@ export interface Variant {
 }
 
 /**
+ * Lighter and hearty are rules for savory meals (lean protein, more vegetables, a fried
+ * egg on top). Baking is chemistry: butter can't become olive oil in a cookie, and
+ * brownies don't want spinach. Desserts and bakes only come as they are.
+ */
+export function hasStyles(recipe: Recipe): boolean {
+  return !isDessert(recipe) && !isBaking(recipe);
+}
+
+/**
+ * Desserts and bakes (see hasStyles) always come back as the classic recipe.
+ *
  * @param have Optional "is this in my kitchen?" check. When you have the original
  *   ingredient but not the lighter swap, the swap becomes a suggestion and the
  *   original stays (in a smaller amount), so a lighter version never sends you shopping.
@@ -58,7 +70,7 @@ export function makeVariant(
   allergies: string[] = [],
   have?: (name: string) => boolean,
 ): Variant {
-  if (style === 'classic') {
+  if (style === 'classic' || !hasStyles(recipe)) {
     const macros = recipeMacros(recipe);
     return { recipe, changes: [], kcal: macros.kcal, macros };
   }

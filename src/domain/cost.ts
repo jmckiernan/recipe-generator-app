@@ -5,6 +5,7 @@
 import type { Recipe, RecipeIngredient, UseAmount } from './types';
 import { coreName } from './normalize';
 import { classify, type GroupId } from './taxonomy';
+import { isBaking, isDessert } from './recipeTypes';
 import type { CookEvent, LogEvent } from './insights';
 import { t } from '../i18n';
 
@@ -158,6 +159,12 @@ export const DEFAULT_TAKEOUT = 15;
 
 /** Quick no-recipe meals (a sandwich, a yogurt bowl) compare against a cheaper takeout meal. */
 export const ASSEMBLY_TAKEOUT_SHARE = 0.6;
+
+/**
+ * A dessert or bake compares against buying it at a bakery or café (a cookie, a slice of
+ * cake, a muffin), not against a takeout dinner: about $5 a serving at the default $15.
+ */
+export const BAKERY_TAKEOUT_SHARE = 0.35;
 
 /** A logged meal whose recipe can't be found any more: a typical home-cooked serving. */
 export const UNKNOWN_HOME_COST = 4;
@@ -318,7 +325,8 @@ export function mealSaving(recipe: Recipe | undefined, takeoutPerServing = DEFAU
     const saved = recipe.copycat.savingsPerServing;
     return { home, takeout: home + saved, saved, restaurant: recipe.copycat.restaurant };
   }
-  const takeout = recipe.kind === 'assembly' ? takeoutPerServing * ASSEMBLY_TAKEOUT_SHARE : takeoutPerServing;
+  const share = isDessert(recipe) || isBaking(recipe) ? BAKERY_TAKEOUT_SHARE : recipe.kind === 'assembly' ? ASSEMBLY_TAKEOUT_SHARE : 1;
+  const takeout = takeoutPerServing * share;
   return { home, takeout, saved: Math.max(0, takeout - home) };
 }
 
@@ -389,5 +397,6 @@ export function savingsExplainer(takeoutPerServing = DEFAULT_TAKEOUT): string {
   return t('plan.cost.explainer', {
     takeout: formatEstimate(takeoutPerServing),
     quick: formatEstimate(takeoutPerServing * ASSEMBLY_TAKEOUT_SHARE),
+    bakery: formatEstimate(takeoutPerServing * BAKERY_TAKEOUT_SHARE),
   });
 }

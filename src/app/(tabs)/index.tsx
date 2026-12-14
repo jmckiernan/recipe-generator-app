@@ -24,8 +24,9 @@ import { MoneySavedCard } from '../../components/MoneySavedCard';
 import { PlanReminderCard } from '../../components/PlanReminderCard';
 import { TonightCook } from '../../components/TonightCook';
 import { LeftoverRemixCard } from '../../components/LeftoverRemix';
+import { SweetRescueCard } from '../../components/SweetRescue';
 import { RecipeTypePicker } from '../../components/RecipeTypePicker';
-import { mealAt, type MealId } from '../../domain/recipeTypes';
+import { mealAt, typesForMeal, type MealId } from '../../domain/recipeTypes';
 import { SeasonalPicks } from '../../components/SeasonalPicks';
 import { useFirstRunRedirect } from '../../components/useFirstRun';
 import { amountAfterUse, describeAmount } from '../../domain/inventory';
@@ -44,6 +45,7 @@ const MEAL_OPTS = (): { label: string; value: MealId | undefined }[] => [
   { label: tr('common.breakfast'), value: 'breakfast' },
   { label: tr('common.lunch'), value: 'lunch' },
   { label: tr('common.dinner'), value: 'dinner' },
+  { label: tr('common.dessert'), value: 'dessert' },
   { label: tr('tonight.filters.any'), value: undefined },
 ];
 const TIME_OPTS = () => [
@@ -316,7 +318,8 @@ export default function Tonight() {
         value={filters.meal}
         onChange={(meal) => {
           mealPicked.current = true;
-          setFilters({ ...filters, meal });
+          // Cookies don't belong at dinner, or soup at dessert: drop the chips the new meal hides.
+          setFilters({ ...filters, meal, types: filters.types && typesForMeal(filters.types, meal) });
         }}
       />
       <Segmented label={tr('tonight.filters.time')} options={TIME_OPTS()} value={filters.maxMinutes} onChange={(v) => setFilters({ ...filters, maxMinutes: v })} />
@@ -328,7 +331,7 @@ export default function Tonight() {
       />
       <Segmented label={tr('tonight.filters.shopping')} options={BUY_OPTS()} value={filters.canBuy} onChange={(v) => setFilters({ ...filters, canBuy: v })} />
       <View style={{ width: '100%' }}>
-        <RecipeTypePicker value={filters.types ?? []} onChange={(types) => setFilters({ ...filters, types })} hideMeals />
+        <RecipeTypePicker value={filters.types ?? []} onChange={(types) => setFilters({ ...filters, types })} meal={filters.meal} hideMeals />
       </View>
       <View style={{ width: '100%' }}>
         <MadeWithPicker
@@ -590,6 +593,7 @@ export default function Tonight() {
         {leftoversCard}
         <LeftoverRemixCard />
         {expiringCard}
+        <SweetRescueCard meal={filters.meal} />
         {cookLaterCard}
         {emptyKitchen}
         {searchCard}
@@ -630,6 +634,7 @@ export default function Tonight() {
             {leftoversCard}
             <LeftoverRemixCard />
             {expiringCard}
+            <SweetRescueCard meal={filters.meal} />
             {cookLaterCard}
             <SeasonalPicks />
             {aiCard}

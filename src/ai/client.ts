@@ -58,7 +58,7 @@ export async function generateRecipes(args: {
   /** Every recipe must use these foods. */
   mustUse?: string[];
   /** Defaults to the meal picked in filters. */
-  meal?: 'breakfast' | 'lunch' | 'dinner';
+  meal?: import('../domain/recipeTypes').MealId;
   servings?: number;
 }): Promise<AiResult> {
   if (!AI_URL) throw new Error(t('lang.ai.notConfigured'));

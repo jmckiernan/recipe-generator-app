@@ -28,6 +28,8 @@ export interface SetResult {
 
 /** The quick version's ceiling. */
 export const QUICK_MAX_MINUTES = 20;
+/** Desserts and bakes can serve up to this many (four dozen cookies). */
+export const MAX_BATCH_SERVINGS = 48;
 /** The high-protein version must beat the main recipe by this much per serving. */
 const HP_MIN_RATIO = 1.25;
 const HP_MIN_GRAMS = 8;
@@ -46,7 +48,9 @@ export function checkRecipe(r: GeneratedRecipe): string[] {
   if (!r.title.trim()) p.push('no title');
   if (!(r.minutes > 0 && r.minutes <= 600)) p.push(`minutes ${r.minutes} is not realistic`);
   if (!(r.activeMinutes >= 0 && r.activeMinutes <= r.minutes)) p.push(`hands-on minutes ${r.activeMinutes} is more than total ${r.minutes}`);
-  if (!(r.servings >= 1 && r.servings <= 16)) p.push(`servings ${r.servings} is not realistic`);
+  // A batch of cookies or muffins serves what it makes (24 cookies = 24 servings).
+  const maxServings = r.tags.some((t) => t === 'dessert' || t === 'baking') ? MAX_BATCH_SERVINGS : 16;
+  if (!(r.servings >= 1 && r.servings <= maxServings)) p.push(`servings ${r.servings} is not realistic`);
   if (r.ingredients.length < 2) p.push('fewer than 2 ingredients');
   if (r.steps.length < 1 || r.steps.some((s) => !s.trim())) p.push('missing or empty steps');
   const names = r.ingredients.map((i) => normalizeName(i.name));
@@ -118,6 +122,8 @@ const NOT_MICROWAVE = /\b(oven|bake[sd]?|baking|skillet|stove\w*|saucepan|pot ov
 const NOT_COOKING =
   /\b(baking (sheet|powder|soda|pan|dish|tray|paper)s?|(fire-)?roasted (peanut|almond|cashew|pistachio|hazelnut|nut|red pepper|pepper|seaweed|sunflower)\w*|toasted (sesame|coconut|nut|almond|seaweed)\w*|hard-boiled|oven mitts?|less heat|nothing is (baked|cooked|heated)|no (heat|heating|baking|cooking|kettle|oven|stove)( is)?( needed| required)?|(do not|don't|never|instead of|without) (heat|bak|microwav|toast|cook)\w*( it)?)\b/g;
 const CHILL = /\b(chill\w*|refrigerat\w*|fridge|freez\w*|set(s)? (up|firm)|firm up)\b/;
+// Into the oven (or a toaster oven, or a bread machine): what "baking" promises.
+const OVEN = /\b(oven|bake[sd]?|baking|bread machine)\b/;
 
 /**
  * "no-cook", "no-bake" and "microwave", only when the steps bear them out.
@@ -157,6 +163,8 @@ export function deriveTags(r: GeneratedRecipe, meal: Brief['meal'] | undefined):
   else tags.delete('quick');
   for (const t of methodTags(r)) tags.add(t);
   for (const t of ['no-cook', 'no-bake', 'microwave']) if (!methodTags(r).includes(t)) tags.delete(t);
+  // "baking" only when something goes in the oven: a no-bake dessert never is.
+  if (tags.has('no-bake') || !OVEN.test(r.steps.join(' ').toLowerCase().replace(NOT_COOKING, ' '))) tags.delete('baking');
   return [...tags].sort();
 }
 

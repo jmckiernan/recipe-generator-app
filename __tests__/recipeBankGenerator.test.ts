@@ -8,11 +8,11 @@ import { dollars, estimateCost, outcomeFromMessage, type BatchInfo, type ModelCl
 import { buildStep, collectStep, dishesToSend, importAiStep, loadStep, planStep, publishStep, readBank, sampleStep, spending, submitStep } from '../scripts/recipe-bank/run';
 import { memoryStore } from '../scripts/recipe-bank/store';
 import { allPages, apikeyOnly, type BankStatus, type BankTable } from '../scripts/recipe-bank/supabase';
-import type { Brief, GeneratedRecipe, GeneratedSet, PlannedDish } from '../scripts/recipe-bank/schema';
+import { MEALS, PROTEINS, type Brief, type GeneratedRecipe, type GeneratedSet, type PlannedDish } from '../scripts/recipe-bank/schema';
 import { parseBankRecipe } from '../src/sync/bank';
-import { guessMeal, guessProtein, type AiDraft } from '../scripts/recipe-bank/fromAi';
+import { dishFromAiDraft, guessMeal, guessProtein, type AiDraft } from '../scripts/recipe-bank/fromAi';
 import { BUILTIN_RECIPES } from '../src/data/recipes';
-import { RECIPE_SYSTEM } from '../scripts/recipe-bank/prompts';
+import { PLAN_SYSTEM, RECIPE_SYSTEM } from '../scripts/recipe-bank/prompts';
 import { formatReport, retagReport, type BankRow } from '../scripts/recipe-bank/retag';
 
 const recipe = (over: Partial<GeneratedRecipe> = {}): GeneratedRecipe => ({
@@ -212,8 +212,8 @@ describe('quality checks', () => {
 function fakeClaude(opts: { bad?: Set<string> } = {}) {
   // Every combination of meal, protein and time, so the fake can always find what's needed.
   const menu: PlannedDish[] = [];
-  for (const meal of ['dinner', 'lunch', 'breakfast', 'side'] as const) {
-    for (const protein of ['chicken', 'beef', 'seafood', 'legume', 'egg', 'vegetable', 'pork', 'turkey', 'tofu', 'dairy'] as const) {
+  for (const meal of MEALS) {
+    for (const protein of PROTEINS) {
       for (const minutes of [12, 25, 40, 60]) {
         menu.push({ title: `Dish number ${menu.length}`, meal, protein, cuisine: 'American', minutes, idea: '' });
       }
@@ -641,5 +641,69 @@ describe('retag dry run', () => {
     expect(rep.under20Before).toBe(4);
     expect(rep.under20After).toBe(1);
     expect(formatReport(rep)).toMatch(/Dry run: nothing was changed/);
+  });
+});
+
+describe('desserts and baking in the bank', () => {
+  const cookies = (over: Partial<GeneratedRecipe> = {}) =>
+    recipe({
+      title: 'Chewy chocolate chip cookies',
+      tags: ['dessert', 'baking'],
+      servings: 24,
+      mainProtein: '',
+      ingredients: [
+        { name: 'butter', use: 'all', optional: false, amount: '1 cup (2 sticks), softened' },
+        { name: 'flour', use: 'some', optional: false, amount: '2¼ cups' },
+        { name: 'chocolate chip', use: 'all', optional: false, amount: '2 cups' },
+      ],
+      steps: [
+        'Heat the oven to 375°F and line a baking sheet with parchment.',
+        'Cream the butter, then stir in the flour and chocolate chips.',
+        'Bake 9-11 minutes, until golden at the edges. Cool 5 minutes on the sheet.',
+      ],
+      nutrition: { kcal: 160, protein: 2, carbs: 20, fat: 8 },
+      ...over,
+    });
+
+  test('desserts get a real share of the plan, with their own protein family', () => {
+    const t = targetsFor(700);
+    expect(t.meal.dessert).toBe(70);
+    expect(t.protein.sweet).toBe(56);
+    expect(Object.values(t.meal).reduce((a, b) => a + b, 0)).toBe(700);
+    expect(Object.values(t.protein).reduce((a, b) => a + b, 0)).toBe(700);
+  });
+
+  test('a batch of cookies serves what it makes; a dinner for 24 is still a mistake', () => {
+    expect(checkRecipe(cookies())).toEqual([]);
+    expect(checkRecipe(recipe({ servings: 24 })).join()).toMatch(/servings 24/);
+    expect(checkRecipe(cookies({ servings: 60 })).join()).toMatch(/servings 60/);
+  });
+
+  test('"baking" only when it goes in the oven; the dessert meal is tagged', () => {
+    expect(deriveTags(cookies(), 'dessert')).toEqual(expect.arrayContaining(['dessert', 'baking']));
+    const bark = cookies({
+      title: 'No-bake frozen yogurt bark',
+      tags: ['dessert', 'baking', 'no-bake'],
+      steps: ['Spread the yogurt on a lined tray and top with berries.', 'Freeze until firm, at least 3 hours.'],
+    });
+    expect(deriveTags(bark, 'dessert')).toEqual(expect.arrayContaining(['dessert', 'no-bake']));
+    expect(deriveTags(bark, 'dessert')).not.toContain('baking');
+  });
+
+  test('desserts people asked the AI for come in as desserts', () => {
+    expect(guessMeal(['dessert'])).toBe('dessert');
+    expect(guessMeal(['baking', 'breakfast'])).toBe('dessert');
+    const d = dishFromAiDraft({
+      id: 'ai-brownies',
+      recipe: { title: 'Fudgy brownies', minutes: 45, tags: ['dessert'], ingredients: [{ name: 'egg' }, { name: 'butter' }] },
+    } as AiDraft);
+    expect(d).toEqual(expect.objectContaining({ meal: 'dessert', protein: 'sweet' }));
+  });
+
+  test('the prompts ask for baking that works', () => {
+    expect(PLAN_SYSTEM).toMatch(/dessert \(desserts and baking\)/);
+    expect(PLAN_SYSTEM).toMatch(/cookies and bars/);
+    expect(RECIPE_SYSTEM).toMatch(/oven temperature, the pan and its size/);
+    expect(RECIPE_SYSTEM).toMatch(/24 cookies = 24 servings/);
   });
 });

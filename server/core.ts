@@ -62,7 +62,7 @@ const RequestSchema = z.object({
   count: z.number().min(1).max(6).default(4),
   /** Foods the user picked: every recipe must use all of them. */
   mustUse: z.array(z.string().max(100)).max(12).optional(),
-  meal: z.enum(['breakfast', 'lunch', 'dinner']).optional(),
+  meal: z.enum(['breakfast', 'lunch', 'dinner', 'dessert']).optional(),
   /** Kinds of recipe wanted, in words, e.g. "a soup or salad; high protein". */
   types: z.string().max(300).optional(),
   /** How many people to cook for. */
@@ -130,7 +130,16 @@ Goals, in order:
 
 Staples (salt, oil, etc.) are assumed on hand; list them as ingredients if used, but they never count toward limits.
 If they list favorite restaurants, make at least one suggestion a cheaper home version of a real menu item from one of them when the filters allow, fill in "copycat", and say which dish in "why". If the extra request asks for a restaurant's dishes, every recipe should be a home version of that restaurant's menu items.
-Keep steps short and practical for a weeknight. Ingredient names must be singular and lowercase so the app can match them to the fridge.`;
+Keep steps short and practical for a weeknight. Ingredient names must be singular and lowercase so the app can match them to the fridge.
+
+Desserts and baking are as welcome as dinners. When the meal is dessert, or you write something baked or sweet:
+- Tag it "dessert" (and "baking" if it goes in the oven).
+- Baking is chemistry: give exact amounts for flour, sugar, butter, leavening and eggs, and keep the ratios of a recipe known to work. Never "a splash" of baking soda.
+- Say the oven temperature and the pan ("9x13 pan", "12-cup muffin tin", "lined baking sheet"), the bake time as a range, and how to tell it's done ("a toothpick comes out with a few moist crumbs", "edges set, centers soft").
+- Put cooling, chilling and rising in their own step with the time ("cool 1 hour before slicing", "chill the dough 30 minutes").
+- Prefer desserts that use up what's going soft: ripe bananas, berries, apples, milk, cream, yogurt.
+- servings is what it makes: "24 cookies" is 24 servings, a 9x13 pan of bars about 16.
+- "lighter" and "hearty" styles don't apply to desserts: write the classic version.`;
 
 function ideaPrompt(r: RecipeRequest, idea: NonNullable<RecipeRequest['idea']>): string {
   const inv = r.inventory.filter((i) => i.daysLeft >= 0).map((i) => i.name);
@@ -178,7 +187,9 @@ function userPrompt(r: RecipeRequest): string {
         ? 'Use only what they have (plus staples): no ingredients to buy.'
         : `Each recipe must need EXACTLY ${f.canBuy} non-staple, non-optional ingredient${f.canBuy === 1 ? '' : 's'} they don't have (not fewer): they asked for recipes worth a short shopping trip.`
       : '',
-    r.style === 'lighter'
+    r.meal === 'dessert'
+      ? ''
+      : r.style === 'lighter'
       ? '\nStyle: lighter. Lower-calorie versions: lean proteins, more vegetables, less oil, cheese, and refined carbs, while still satisfying.'
       : r.style === 'hearty'
         ? '\nStyle: hearty. Filling, full-flavored versions with generous protein, suitable for bulking.'

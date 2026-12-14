@@ -158,6 +158,27 @@ The database checks the shape again when rows are loaded.
 ## Coverage
 
 `coverage.ts` sets the balance as shares of the total, so the same plan shape works for
-300 or 3,000 dishes. Dinners 55%, lunches 25%, breakfasts 15%, sides 5%; chicken 20%,
-seafood 13%, legumes 12%, vegetable dishes 12%, beef 10%, and so on; 20% take 15 minutes
-or less and half take 16 to 30. Change `SHARES` to rebalance.
+300 or 3,000 dishes. Dinners 50%, lunches 22%, breakfasts 14%, desserts 10%, sides 4%;
+chicken 18%, seafood 12%, legumes 11%, beef 9%, vegetable dishes 9%, sweet 8%, and so on;
+20% take 15 minutes or less and half take 16 to 30. Change `SHARES` to rebalance.
+
+### Desserts and baking
+
+Desserts are a meal of their own (`dessert`) with their own protein family (`sweet`), so
+they don't crowd out egg, dairy or vegetable dishes. The plan prompt spreads them across
+cookies and bars, cakes, pies and crisps, quick breads and muffins, yeast breads,
+puddings, frozen treats and no-bake treats, and favors what goes soft in the fridge
+(bananas, berries, apples, milk, cream, yogurt). The recipe prompt asks for exact baking
+amounts, the oven temperature, pan size, a bake-time range with a doneness cue, and
+cooling or rising as steps of their own. Batches serve what they make (24 cookies = 24
+servings, up to 48). `validate.ts` drops a `baking` tag when nothing goes in the oven.
+
+The bank planned before desserts existed has none. To add them without redoing anything,
+grow the plan: with the current 562 dishes, `--total 640` adds 78, about 64 of them
+desserts (the rest top up meals that are a little short). Check `coverage`, then
+`sample` and `cost` as above before `submit`:
+
+```bash
+npm run bank -- plan --total 640 --yes
+npm run bank -- coverage
+```

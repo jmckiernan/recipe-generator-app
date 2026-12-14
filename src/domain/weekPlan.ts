@@ -8,6 +8,12 @@
 // Dinners only: breakfast dishes, sides and desserts are left out, unless
 // "Breakfast for dinner" is on (then one night of the week is a breakfast).
 // A dinner you chose yourself is always kept, whatever it is.
+//
+// "Weekly treat" adds one dessert or bake to the week: on its first Saturday or
+// Sunday, or sooner when a dessert can save food that won't last that long (soft
+// bananas on Tuesday make Tuesday's banana bread). It is picked after the dinners,
+// from the food they leave, so it never takes a dinner's chicken (or its last
+// eggs); its shopping joins the list.
 
 import type { InventoryItem, Profile, Rating, Recipe, Suggestion } from './types';
 import { changesForCooking, type InventoryChange } from './inventory';
@@ -38,6 +44,12 @@ export interface WeekPlanOptions {
   gear?: string[];
   /** "Breakfast for dinner": plan one breakfast night in the week. */
   breakfastNight?: boolean;
+  /** "Weekly treat": plan one dessert or bake for the week. */
+  treat?: boolean;
+  /** The treat already chosen (recipe id); kept like a chosen dinner. */
+  treatId?: string;
+  /** The chosen treat's day (YYYY-MM-DD); the weekend if not given. */
+  treatOn?: string;
   /** Ready-made 20-minute / high-protein versions of bank dishes, used when the time limit or types call for them. */
   versions?: Map<string, BankVersions>;
 }
@@ -65,6 +77,8 @@ export interface PlannedDay {
 
 export interface WeekPlan {
   days: PlannedDay[];
+  /** The week's treat, when asked for and one fits. */
+  treat?: PlannedDay;
   /** Everything to buy for the whole plan, deduplicated. */
   shopping: string[];
   /** Food that will still expire unused, with the date it expires. */
@@ -95,6 +109,11 @@ function toDay(s: Suggestion, date: string): PlannedDay {
 
 /** Local midnight for a YYYY-MM-DD date (so "days until expiry" counts from that day). */
 const at = (date: string) => new Date(`${date}T12:00:00`);
+
+/** The treat's usual day: the plan's first Saturday or Sunday, else its last day. */
+export function treatDate(dates: string[]): string {
+  return dates.find((d) => [0, 6].includes(at(d).getDay())) ?? dates[dates.length - 1];
+}
 
 export function planWeek(
   recipes: Recipe[],
@@ -205,8 +224,56 @@ export function planWeek(
     inv = applyChanges(inv, changesForCooking(inv, pick.recipe, profile.staples, day));
   }
 
+  // The week's treat, from what the dinners leave.
+  let treat: PlannedDay | undefined;
+  if (opts.treat && dates.length) {
+    const weekend = treatDate(dates);
+    const chosenTreat = opts.treatId ? byId.get(opts.treatId) : undefined;
+    let date = weekend;
+    let pick: Suggestion | undefined;
+    if (chosenTreat) {
+      date = opts.treatOn && dates.includes(opts.treatOn) ? opts.treatOn : weekend;
+      pick = suggest([chosenTreat], inv, profile, ratings, { canBuy: 99 }, at(date))[0] ?? {
+        recipe: chosenTreat,
+        have: [],
+        missing: chosenTreat.ingredients.filter((i) => !i.optional).map((i) => i.name),
+        usesExpiring: [],
+        score: 0,
+        reasons: [],
+      };
+    } else {
+      // No weeknight time limit for a treat. "Made with" is a preference, not a rule.
+      const sweets = recipes.filter((r) => recipeMatchesTypes(r, ['dessert']));
+      const gearSweets = wantGear ? withGear(sweets) : [];
+      const bestOn = (on: string) => {
+        const rank = (list: Recipe[]) =>
+          suggest(list, inv, profile, ratings, { canBuy: opts.canBuy, meal: 'dessert' }, at(on)).find(
+            (s) => !used.has(s.recipe.id) && !used.has(dishId(s.recipe)),
+          );
+        return (gearSweets.length ? rank(gearSweets) : undefined) ?? rank(sweets);
+      };
+      // Sooner, to save food: the first day whose best dessert uses something that won't last to the weekend.
+      const lastsTo = (name: string) => inv.some((i) => i.name === name && i.expiresAt >= weekend);
+      for (const on of dates) {
+        if (on >= weekend) break;
+        const s = bestOn(on);
+        if (s && s.usesExpiring.some((name) => !lastsTo(name))) {
+          date = on;
+          pick = s;
+          break;
+        }
+      }
+      pick ??= bestOn(weekend);
+    }
+    if (pick) {
+      treat = toDay(pick, date);
+      inv = applyChanges(inv, changesForCooking(inv, pick.recipe, profile.staples, at(date)));
+    }
+  }
+
   const shopping: string[] = [];
-  for (const d of days) for (const m of d.missing) if (!shopping.some((s) => coreName(s) === coreName(m))) shopping.push(m);
+  for (const d of treat ? [...days, treat] : days)
+    for (const m of d.missing) if (!shopping.some((s) => coreName(s) === coreName(m))) shopping.push(m);
 
   const end = addDays(toISODate(start), opts.days - 1);
   const stillWasted = inv
@@ -214,5 +281,5 @@ export function planWeek(
     .map((i) => ({ name: i.name, expiresAt: i.expiresAt }))
     .sort((a, b) => a.expiresAt.localeCompare(b.expiresAt));
 
-  return { days, shopping, stillWasted };
+  return { days, ...(treat ? { treat } : {}), shopping, stillWasted };
 }

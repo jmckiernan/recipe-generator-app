@@ -7,6 +7,7 @@ import {
   ingredientCost,
   itemCost,
   mealSaving,
+  BAKERY_TAKEOUT_SHARE,
   moneySaved,
   parseQuantities,
   priceFor,
@@ -120,6 +121,17 @@ describe('savings vs takeout', () => {
 
   it('uses a cheaper takeout meal for no-recipe meals', () => {
     expect(mealSaving(sandwich).takeout).toBeCloseTo(9);
+  });
+
+  it('compares desserts and bakes with a bakery treat, not a takeout dinner', () => {
+    const cookies = recipe({ id: 'cookies', title: 'Chocolate chip cookies', servings: 24, ingredients: [ing('flour', 'some', '2¼ cups'), ing('chocolate chip', 'all', '2 cups')] });
+    const s = mealSaving(cookies);
+    expect(s.takeout).toBeCloseTo(DEFAULT_TAKEOUT * BAKERY_TAKEOUT_SHARE);
+    expect(s.saved).toBeLessThan(DEFAULT_TAKEOUT * BAKERY_TAKEOUT_SHARE);
+    // A savory bake too: focaccia is from the bakery, not a takeout meal.
+    expect(mealSaving(recipe({ id: 'f', title: 'Focaccia', servings: 8, ingredients: [ing('flour', 'some', '4 cups')] })).takeout).toBeCloseTo(
+      DEFAULT_TAKEOUT * BAKERY_TAKEOUT_SHARE,
+    );
   });
 
   it("stays consistent with a copycat's own savings figure", () => {

@@ -1,6 +1,6 @@
 // Chips for "what kind of recipe?": breakfast, high protein, soup...
 import { Text, View } from 'react-native';
-import { RECIPE_TYPES, recipeTypeLabel, type RecipeTypeId } from '../domain/recipeTypes';
+import { RECIPE_TYPES, recipeTypeLabel, typeFitsMeal, type MealId, type RecipeTypeId } from '../domain/recipeTypes';
 import { useT } from '../i18n/LanguageProvider';
 import { Chip, Row } from './ui';
 import { useColors } from './useTheme';
@@ -10,16 +10,19 @@ export function RecipeTypePicker({
   onChange,
   label,
   hideMeals,
+  meal,
 }: {
   value: RecipeTypeId[];
   onChange: (next: RecipeTypeId[]) => void;
   label?: string;
   /** Leave out breakfast/lunch/dinner: Week plan is all dinners, and Tonight picks the meal on its own. */
   hideMeals?: boolean;
+  /** Only the chips that go with this meal: cakes and cookies for dessert, soups and pasta for dinner. */
+  meal?: MealId;
 }) {
   const { t: tr } = useT();
   const C = useColors();
-  const types = RECIPE_TYPES.filter((t) => !(hideMeals && t.group === 'meal'));
+  const types = RECIPE_TYPES.filter((t) => !(hideMeals && t.group === 'meal') && typeFitsMeal(t.id, meal));
   const toggle = (id: RecipeTypeId) => onChange(value.includes(id) ? value.filter((v) => v !== id) : [...value, id]);
   return (
     <View style={{ gap: 6 }}>
