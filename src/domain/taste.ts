@@ -103,17 +103,19 @@ const SPICY_WORDS = [
   'hot sauce', 'red pepper flake', 'chili flake', 'gochujang', 'gochugaru', 'harissa', 'sambal', 'scotch bonnet',
   'thai chili', 'bird eye', 'ghost pepper', 'buffalo sauce', 'wasabi', 'chili oil', 'chili crisp', 'cajun seasoning',
 ];
+const SPICY_RES = SPICY_WORDS.map((w) => new RegExp(`\\b${w}`));
+const SPICY_TITLE = /\b(spicy|fiery|hot wings?|diablo|vindaloo|nashville hot)\b/i;
 /** Labels that name a hot ingredient but say it's mild. */
 const NOT_SPICY = ['chile relleno mild', 'mild chili'];
 
 /** True for recipes that are likely spicy: a spicy tag, or a hot ingredient like chili or jalapeño. */
 export function isSpicy(recipe: Recipe): boolean {
   if (recipe.tags.some((t) => SPICY_TAGS.includes(t.toLowerCase()))) return true;
-  if (/\b(spicy|fiery|hot wings?|diablo|vindaloo|nashville hot)\b/i.test(recipe.title)) return true;
+  if (SPICY_TITLE.test(recipe.title)) return true;
   return recipe.ingredients.some((ing) => {
     const n = [ing.name, ...(ing.contains ?? [])].join(' ').toLowerCase();
     if (NOT_SPICY.some((w) => n.includes(w))) return false;
-    return SPICY_WORDS.some((w) => new RegExp(`\\b${w}`).test(n));
+    return SPICY_RES.some((re) => re.test(n));
   });
 }
 

@@ -59,6 +59,27 @@ export function findItemFor(
     .sort((a, b) => a.expiresAt.localeCompare(b.expiresAt))[0];
 }
 
+/**
+ * findItemFor for many names against the same food and day: the usable items are
+ * sorted once, and each name's answer is kept. Same answers as findItemFor.
+ */
+export function itemFinder(
+  inventory: InventoryItem[],
+  today: Date = new Date(),
+): (ingredientName: string) => InventoryItem | undefined {
+  // Stable sort, so equal dates keep inventory order, as in findItemFor.
+  const usable = inventory
+    .filter((i) => i.category !== 'leftovers' && daysUntil(i.expiresAt, today) >= 0)
+    .sort((a, b) => a.expiresAt.localeCompare(b.expiresAt));
+  const found = new Map<string, InventoryItem | undefined>();
+  return (name) => {
+    if (found.has(name)) return found.get(name);
+    const item = usable.find((i) => itemMatches(i, name));
+    found.set(name, item);
+    return item;
+  };
+}
+
 /** Compute inventory changes for cooking a recipe (feature #11). */
 export function changesForCooking(
   inventory: InventoryItem[],

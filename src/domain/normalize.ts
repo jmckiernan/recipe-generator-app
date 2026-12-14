@@ -3,6 +3,7 @@
 // match through their English meaning (spanishFood.ts).
 
 import { englishFood, spanishName } from './spanishFood';
+import { memoPair, memoString } from './memo';
 
 const IRREGULAR: Record<string, string> = {
   tomatoes: 'tomato',
@@ -35,7 +36,9 @@ const KEEP = new Set([
   'hibiscus',
 ]);
 
-export function singularize(word: string): string {
+export const singularize = memoString(singularizeWord);
+
+function singularizeWord(word: string): string {
   const w = word.toLowerCase();
   if (KEEP.has(w)) return w;
   if (IRREGULAR[w]) return IRREGULAR[w];
@@ -45,7 +48,10 @@ export function singularize(word: string): string {
   return w;
 }
 
-export function normalizeName(raw: string): string {
+/** Lowercase, singular, Spanish kept as Spanish. Cached: the bank repeats the same names. */
+export const normalizeName = memoString(normalizeNameNow);
+
+function normalizeNameNow(raw: string): string {
   // Spanish food: its Spanish name, singular, as the user would write it ("Limones" → "limón").
   const es = spanishName(raw);
   if (es) return es;
@@ -83,22 +89,10 @@ const DESCRIPTORS = new Set([
   'leftover',
 ]);
 
-// coreName runs for every ingredient of every recipe against every food you have, so the
-// Spanish lookup it does would freeze the page on a big recipe bank. Names repeat a lot:
-// remember the answers (bounded, so a long session can't grow it forever).
-const CORE_CACHE = new Map<string, string>();
-const CORE_CACHE_MAX = 20_000;
+/** The name matching works on (English, singular, descriptors stripped). Cached. */
+export const coreName = memoString(coreNameNow);
 
-export function coreName(name: string): string {
-  const hit = CORE_CACHE.get(name);
-  if (hit !== undefined) return hit;
-  const out = computeCoreName(name);
-  if (CORE_CACHE.size >= CORE_CACHE_MAX) CORE_CACHE.clear();
-  CORE_CACHE.set(name, out);
-  return out;
-}
-
-function computeCoreName(name: string): string {
+function coreNameNow(name: string): string {
   // Spanish names match as the English food they mean ("pimientos rojos" → "bell pepper").
   const english = englishFood(name);
   if (english) name = english;
@@ -163,7 +157,9 @@ const PREPARED_HEADS = new Set(['potsticker', 'dumpling', 'mandu', 'gyoza', 'bur
  * Matches on the core name, or when one name's last word is the other's head noun
  * ("cheddar cheese" covers "cheese", "chicken thigh" covers "chicken").
  */
-export function ingredientMatches(inventoryName: string, recipeName: string): boolean {
+export const ingredientMatches = memoPair(ingredientMatchesNow);
+
+function ingredientMatchesNow(inventoryName: string, recipeName: string): boolean {
   const a = coreName(inventoryName);
   const b = coreName(recipeName);
   if (a === b) return true;

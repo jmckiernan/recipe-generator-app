@@ -7,6 +7,7 @@
 import type { Category, Location } from './types';
 import { coreName } from './normalize';
 import { englishFood } from './spanishFood';
+import { memoString } from './memo';
 import { t } from '../i18n';
 
 export type SectionId =
@@ -244,17 +245,11 @@ const RULES: [RegExp, GroupId][] = [
 ];
 
 /** Pick a sub-group for a food name. */
-const CLASSIFY_CACHE = new Map<string, GroupId>();
+export const classify = memoString(classifyNow);
 
-export function classify(name: string): GroupId {
-  // Runs inside recipe matching, so answers are remembered (bounded).
-  const hit = CLASSIFY_CACHE.get(name);
-  if (hit) return hit;
+function classifyNow(name: string): GroupId {
   // Spanish names are sorted by the English food they mean ("queso crema" is cream cheese, not a dip).
-  const g = classifyEnglish(englishFood(name) ?? name);
-  if (CLASSIFY_CACHE.size >= 20_000) CLASSIFY_CACHE.clear();
-  CLASSIFY_CACHE.set(name, g);
-  return g;
+  return classifyEnglish(englishFood(name) ?? name);
 }
 
 function classifyEnglish(name: string): GroupId {
