@@ -10,7 +10,7 @@ import { itemMatches } from '../domain/inventory';
 import { violatesAllergies } from '../domain/taste';
 import { minutesLabel } from '../domain/userRecipe';
 import type { InventoryItem, Recipe } from '../domain/types';
-import { Button, C, Card, ExpiryBadge, H2, Input, Muted, Row } from '../components/ui';
+import { Button, useColors, Card, ExpiryBadge, H2, Input, Muted, Row } from '../components/ui';
 import { Grid, Page, SectionTitle, Segmented, useGridColumns, type PressState } from '../components/layout';
 import type { TKey } from '../i18n';
 import { useT } from '../i18n/LanguageProvider';
@@ -38,6 +38,7 @@ const uses = (r: Recipe, food: InventoryItem) => r.ingredients.some((ing) => ite
 
 export default function CookWith() {
   const { t } = useT();
+  const C = useColors();
   const { ids } = useLocalSearchParams<{ ids?: string }>();
   const data = useAppData();
   const { items, planningProfile, tasteRatings: ratings, allRecipes } = data;
@@ -161,6 +162,7 @@ export default function CookWith() {
 
 function Step({ label, onPress }: { label: string; onPress: () => void }) {
   const { t } = useT();
+  const C = useColors();
   return (
     <Pressable
       onPress={onPress}
@@ -175,6 +177,7 @@ function Step({ label, onPress }: { label: string; onPress: () => void }) {
 
 function RecipeCard({ r, used, total, note }: { r: Recipe; used: string[]; total: number; note?: string }) {
   const { t } = useT();
+  const C = useColors();
   return (
     <Pressable
       accessibilityRole="link"

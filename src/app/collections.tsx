@@ -9,13 +9,14 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useAppData } from '../state';
 import { sortEntries, entryStatus, sortOptions, type Collection, type CollectionEntry, type CollectionSort } from '../domain/collections';
 import { minutesLabel } from '../domain/userRecipe';
-import { C, Card, Chip, Muted, Row } from '../components/ui';
+import { Card, Chip, Muted, Row } from '../components/ui';
 import { seasonalCollections } from '../domain/seasonal';
 import { Grid, Page, Segmented, SectionTitle, useMainColumns, useWide, type PressState } from '../components/layout';
 import { CookingFor } from '../components/CookingFor';
 import { useCollections } from '../components/useCollections';
 import { t as tr } from '../i18n';
 import { useT } from '../i18n/LanguageProvider';
+import { makeStyles } from '../components/useTheme';
 
 /** Recipes shown in each row on the overview. */
 const ROW = 12;
@@ -30,6 +31,7 @@ function canMakeLabel(c: Collection): string {
 
 function RecipeTile({ e, bookmarked, width }: { e: CollectionEntry; bookmarked?: boolean; width?: number }) {
   const { t } = useT();
+  const st = useCollectionStyles();
   const r = e.recipe;
   const status = entryStatus(e);
   const origin = r.source === 'user' ? t('library.collectionsScreen.yourRecipe') : r.source === 'ai' ? t('library.collectionsScreen.savedIdea') : '';
@@ -57,6 +59,7 @@ function RecipeTile({ e, bookmarked, width }: { e: CollectionEntry; bookmarked?:
 
 function Overview({ collections }: { collections: Collection[] }) {
   const { t } = useT();
+  const st = useCollectionStyles();
   const { markOf } = useAppData();
   const [sort, setSort] = useState<CollectionSort>('default');
   const byCanMake = sort === 'can-make';
@@ -112,6 +115,7 @@ function Overview({ collections }: { collections: Collection[] }) {
 
 function FullList({ c, initialSort }: { c: Collection; initialSort: CollectionSort }) {
   const { t } = useT();
+  const st = useCollectionStyles();
   const { markOf } = useAppData();
   const [sort, setSort] = useState<CollectionSort>(initialSort);
   const [limit, setLimit] = useState(PAGE_SIZE);
@@ -139,6 +143,7 @@ function FullList({ c, initialSort }: { c: Collection; initialSort: CollectionSo
 
 export default function Collections() {
   const { t } = useT();
+  const st = useCollectionStyles();
   const params = useLocalSearchParams<{ c?: string; sort?: string; seasonal?: string }>();
   const wide = useWide();
   const { ready, collections: everything } = useCollections();
@@ -204,7 +209,7 @@ export default function Collections() {
   );
 }
 
-const st = StyleSheet.create({
+const useCollectionStyles = makeStyles((C) => ({
   tile: {
     backgroundColor: C.card,
     borderRadius: 12,
@@ -223,4 +228,4 @@ const st = StyleSheet.create({
   more: { width: 120, alignItems: 'center', justifyContent: 'center' },
   heading: { fontSize: 22, fontWeight: '700', color: C.text },
   showMore: { alignSelf: 'center', paddingVertical: 10 },
-});
+}));

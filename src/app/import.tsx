@@ -8,7 +8,7 @@ import { useAppData } from '../state';
 import { siteSearchUrl } from '../domain/sites';
 import { expiringItems, isStaple } from '../domain/matcher';
 import { aiConfigured, findOnSites, type FoundRecipe } from '../ai/client';
-import { Button, C, Card, Chip, H2, Muted, Row } from '../components/ui';
+import { Button, useColors, Card, Chip, H2, Muted, Row } from '../components/ui';
 import { Page } from '../components/layout';
 import { FavoriteSitesEditor } from '../components/FavoriteSitesEditor';
 import { ImportByLink, useRecipeImport } from '../components/ImportByLink';
@@ -16,6 +16,7 @@ import { useT } from '../i18n/LanguageProvider';
 
 export default function ImportScreen() {
   const { t } = useT();
+  const C = useColors();
   const params = useLocalSearchParams<{ url?: string }>();
   const { items, planningProfile: profile } = useAppData();
   const imp = useRecipeImport(params.url ?? '');

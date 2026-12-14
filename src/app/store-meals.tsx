@@ -10,7 +10,7 @@ import { STORE_MEALS, STORES, isStoreId, storeInfo } from '../data/storeMeals';
 import { rankStoreMeals, shoppingFor, type MealLine, type StoreMealView } from '../domain/storeMeals';
 import type { StoreId } from '../domain/types';
 import { addToShopping, getProfile, saveProfile } from '../db/repo';
-import { C, Card, Chip, H2, Muted, Row } from '../components/ui';
+import { useColors, Card, Chip, H2, Muted, Row } from '../components/ui';
 import { Grid, Page, useMainColumns } from '../components/layout';
 import { useT } from '../i18n/LanguageProvider';
 
@@ -85,6 +85,7 @@ export default function StoreMeals() {
 
 function MealCard({ v, storeLabel, note, onAdd }: { v: StoreMealView; storeLabel: string; note?: string; onAdd: () => void }) {
   const { t } = useT();
+  const C = useColors();
   const r = v.recipe;
   const need = v.total - v.have;
   const open = () => router.push({ pathname: '/recipe/[id]', params: { id: r.id } });
@@ -120,6 +121,7 @@ function MealCard({ v, storeLabel, note, onAdd }: { v: StoreMealView; storeLabel
 }
 
 function Lines({ label, lines, product }: { label: string; lines: MealLine[]; product?: boolean }) {
+  const C = useColors();
   return (
     <View style={{ gap: 2 }}>
       <Text style={{ fontSize: 12, fontWeight: '700', color: C.muted, textTransform: 'uppercase', letterSpacing: 0.5 }}>{label}</Text>

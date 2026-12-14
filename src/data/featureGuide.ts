@@ -96,6 +96,7 @@ const GUIDE: { id: GroupId; features: { id: FeatureId; href?: Href }[] }[] = [
       { id: 'i-made-this' },
       { id: 'cook-mode' },
       { id: 'units-scaling', href: '/profile' },
+      { id: 'dark-mode', href: '/profile' },
       { id: 'ingredient-swaps' },
       { id: 'my-recipes', href: '/recipes' },
       { id: 'collections', href: '/collections' },

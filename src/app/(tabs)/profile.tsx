@@ -9,7 +9,7 @@ import { useIsAdmin } from '../../sync/useIsAdmin';
 import type { Goal, Profile } from '../../domain/types';
 import { getProfile, saveProfile } from '../../db/repo';
 import { ensurePermission } from '../../notifications';
-import { Button, C, Card, Chip, H2, Input, Muted, Row } from '../../components/ui';
+import { Button, useColors, Card, Chip, H2, Input, Muted, Row } from '../../components/ui';
 import { Masonry, Page, useGridColumns } from '../../components/layout';
 import { PlanLinkCard } from '../../components/PlanLinkCard';
 import { FavoriteSitesEditor } from '../../components/FavoriteSitesEditor';
@@ -26,6 +26,8 @@ import { unitSystemFor, unitSystemForLocale, deviceLocale, type UnitSystem } fro
 import { GearPicker } from '../../components/GearPicker';
 import { useT } from '../../i18n/LanguageProvider';
 import type { Lang, TKey } from '../../i18n';
+import { useTheme } from '../../components/useTheme';
+import type { ThemePref } from '../../domain/theme';
 
 type ListKey = 'likes' | 'dislikes' | 'allergies' | 'staples' | 'favoriteRestaurants' | 'favoriteSites';
 
@@ -75,6 +77,8 @@ const SECTIONS: {
 ];
 
 export default function ProfileScreen() {
+  const C = useColors();
+  const theme = useTheme();
   const db = useSQLiteContext();
   const { profile: p, refresh, ratings, household: hh } = useAppData();
   const admin = useIsAdmin();
@@ -395,6 +399,36 @@ export default function ProfileScreen() {
                 </Row>
                 {!p.language && <Muted>{t('lang.fromDevice', { language: deviceLang === 'es' ? t('lang.spanish') : t('lang.english') })}</Muted>}
                 {lang === 'es' && <Muted>{t('lang.hint')}</Muted>}
+              </Card>
+            ),
+          },
+          {
+            key: 'appearance',
+            weight: 2,
+            node: (
+              <Card>
+                <H2>{t('account.appearance.title')}</H2>
+                <Muted>{t('account.appearance.hint')}</Muted>
+                <Row>
+                  {(
+                    [
+                      ['system', t('account.appearance.system')],
+                      ['light', t('account.appearance.light')],
+                      ['dark', t('account.appearance.dark')],
+                    ] as [ThemePref, string][]
+                  ).map(([t, label]) => (
+                    <Chip
+                      key={t}
+                      label={label}
+                      active={theme.pref === t}
+                      onPress={() => {
+                        // Switch now; saving to the profile follows.
+                        theme.setPref(t);
+                        persist({ theme: t === 'system' ? undefined : t });
+                      }}
+                    />
+                  ))}
+                </Row>
               </Card>
             ),
           },

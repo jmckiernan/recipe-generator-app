@@ -10,7 +10,7 @@ import { useAppData } from '../state';
 import { getProfile, saveProfile } from '../db/repo';
 import { removePerson, savePerson } from '../db/people';
 import { parseFoodList, PORTIONS, portionLabel, type Person, type PortionSize } from '../domain/household';
-import { Button, C, Card, Chip, H2, Input, Muted, Row } from './ui';
+import { Button, useColors, Card, Chip, H2, Input, Muted, Row } from './ui';
 import { useT } from '../i18n/LanguageProvider';
 
 interface Draft {
@@ -26,6 +26,7 @@ const EMPTY: Draft = { name: '', allergies: '', dislikes: '', portion: 'child', 
 const toDraft = (p: Person): Draft => ({ ...p, allergies: p.allergies.join(', '), dislikes: p.dislikes.join(', ') });
 
 export function HouseholdPeople() {
+  const C = useColors();
   const db = useSQLiteContext();
   const { profile, people, household: hh, refresh } = useAppData();
   const { t } = useT();
@@ -125,6 +126,7 @@ function PersonForm({
   onRemove?: () => void;
 }) {
   const { t } = useT();
+  const C = useColors();
   const set = (patch: Partial<Draft>) => onChange({ ...draft, ...patch });
   return (
     <View style={{ gap: 8, paddingVertical: 6, borderTopWidth: 1, borderTopColor: C.border }}>

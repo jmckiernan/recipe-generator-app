@@ -30,10 +30,11 @@ import { useFirstRunRedirect } from '../../components/useFirstRun';
 import { amountAfterUse, describeAmount } from '../../domain/inventory';
 import { cookLaterList, missingLabel } from '../../domain/bookmarks';
 import { missingGear, needsTag } from '../../domain/equipment';
-import { Button, C, Card, Chip, ExpiryBadge, H2, Input, Muted, Row } from '../../components/ui';
+import { Button, useColors, Card, Chip, ExpiryBadge, H2, Input, Muted, Row } from '../../components/ui';
 import { Columns, Grid, LinkCard, Page, Segmented, SectionTitle, useMainColumns, useWide, type PressState } from '../../components/layout';
 import { localeTag, t as tr } from '../../i18n';
 import { useT } from '../../i18n/LanguageProvider';
+import { makeStyles } from '../../components/useTheme';
 
 const TIME_OPTS = () => [
   { label: '15 min', value: 15 as number | undefined },
@@ -56,6 +57,8 @@ const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
 
 export default function Tonight() {
   const { lang } = useT();
+  const t = useTonightStyles();
+  const C = useColors();
   const db = useSQLiteContext();
   const data = useAppData();
   useFirstRunRedirect(); // a fresh start opens the setup once
@@ -251,7 +254,7 @@ export default function Tonight() {
   );
 
   const expiringCard = expiring.length > 0 && (
-    <Card style={{ backgroundColor: C.warnSoft, borderColor: '#F5D88A' }}>
+    <Card style={{ backgroundColor: C.warnSoft, borderColor: C.warnBorder }}>
       <H2>{tr('tonight.screen.expiringTitle')}</H2>
       {expiring.map((i) => (
         <Row key={i.id} style={{ justifyContent: 'space-between' }}>
@@ -581,6 +584,8 @@ export default function Tonight() {
 
 function SuggestionCard({ sg, bookmarked, gear, showCost }: { sg: Suggestion; bookmarked?: boolean; gear?: string[]; showCost?: boolean }) {
   useT(); // re-render when the language changes
+  const t = useTonightStyles();
+  const C = useColors();
   const r = sg.recipe;
   const needs = needsTag(missingGear(r, gear));
   const cost = showCost ? perServingLabel(r) : '';
@@ -616,6 +621,7 @@ function SuggestionCard({ sg, bookmarked, gear, showCost }: { sg: Suggestion; bo
 }
 
 function Tag({ label, warn }: { label: string; warn?: boolean }) {
+  const C = useColors();
   return (
     <View style={{ backgroundColor: warn ? C.warnSoft : C.primarySoft, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 }}>
       <Text style={{ color: warn ? C.warn : C.primary, fontSize: 12, fontWeight: '600' }}>{label}</Text>
@@ -623,7 +629,7 @@ function Tag({ label, warn }: { label: string; warn?: boolean }) {
   );
 }
 
-const t = StyleSheet.create({
+const useTonightStyles = makeStyles((C) => ({
   filterBar: { gap: 10 },
   filterBarWide: { flexDirection: 'row', flexWrap: 'wrap', gap: 20 },
   sCard: {
@@ -636,4 +642,4 @@ const t = StyleSheet.create({
     borderColor: C.border,
   },
   sCardHover: { borderColor: C.primary },
-});
+}));

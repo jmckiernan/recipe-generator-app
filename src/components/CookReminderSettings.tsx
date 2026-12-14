@@ -9,13 +9,14 @@ import { getProfile, saveProfile } from '../db/repo';
 import { ensurePermission } from '../notifications';
 import { cookReminderOf, type CookReminderSettings as Settings } from '../domain/mealCooks';
 import { timeLabel } from '../domain/planReminder';
-import { C, Card, Chip, H2, Muted, Row } from './ui';
+import { useColors, Card, Chip, H2, Muted, Row } from './ui';
 import { useT } from '../i18n/LanguageProvider';
 
 const HOURS = [9, 12, 17, 18, 20];
 
 export function CookReminderSettings() {
   const { t } = useT();
+  const C = useColors();
   const db = useSQLiteContext();
   const { profile, refresh } = useAppData();
   const r = cookReminderOf(profile);

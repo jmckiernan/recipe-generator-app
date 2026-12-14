@@ -2,10 +2,9 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, Text, View } from 'react-native';
 import { Stack, type ErrorBoundaryProps } from 'expo-router';
 import { SQLiteProvider } from 'expo-sqlite';
-import { StatusBar } from 'expo-status-bar';
 import { DB_NAME, migrate } from '../db/schema';
 import { AppDataProvider, useAppData } from '../state';
-import { Button, C } from '../components/ui';
+import { Button, useColors } from '../components/ui';
 import { Sidebar } from '../components/Sidebar';
 import { useWide } from '../components/layout';
 import { TabGuard } from '../components/TabGuard';
@@ -14,8 +13,11 @@ import { CookSync } from '../components/useMealCooks';
 import { InviteRedeemer } from '../components/InviteRedeemer';
 import { LanguageProvider, useT } from '../i18n/LanguageProvider';
 import { rescheduleNudges } from '../notifications';
+import { ThemeProvider } from '../components/useTheme';
+import { NavigationTheme, ThemedStatusBar, ThemePrefSync } from '../components/ThemeChrome';
 
 function Shell({ children }: { children: React.ReactNode }) {
+  const C = useColors();
   const wide = useWide();
   if (!wide) return <>{children}</>;
   return (
@@ -27,6 +29,7 @@ function Shell({ children }: { children: React.ReactNode }) {
 }
 
 function AppStack() {
+  const C = useColors();
   const wide = useWide();
   const { t } = useT();
   return (
@@ -74,6 +77,7 @@ const MAX_AUTO_RELOADS = 3;
  */
 function Database({ children }: { children: React.ReactNode }) {
   const { t } = useT();
+  const C = useColors();
   const [failure, setFailure] = useState<string>();
   const onError = useCallback((e: Error) => {
     const msg = e?.message ?? String(e);
@@ -134,9 +138,19 @@ const STALE_CODE = /Loading module|ChunkLoadError|dynamically imported module|Im
 const STALE_KEY = 'fridgechef-stale-reload';
 
 /** If anything crashes while the app loads or runs, say so (instead of a blank page). */
-export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+export function ErrorBoundary(props: ErrorBoundaryProps) {
+  // Shown outside the root layout, so it brings its own theme.
+  return (
+    <ThemeProvider>
+      <ErrorScreen {...props} />
+    </ThemeProvider>
+  );
+}
+
+function ErrorScreen({ error, retry }: ErrorBoundaryProps) {
   const { t } = useT();
   // Old code after an update: reload once to get the new version (at most once a minute).
+  const C = useColors();
   const stale = STALE_CODE.test(error.message) && typeof window !== 'undefined';
   useEffect(() => {
     if (!stale) return;
@@ -200,21 +214,26 @@ export default function RootLayout() {
   return (
     // The device's language until your profile (and its Language setting) loads.
     <LanguageProvider setting={undefined}>
-    <TabGuard>
-      <Database>
-        <AppDataProvider>
-          <ProfileLanguage>
-          <StatusBar style="dark" />
-          <ReminderSync />
-          <CookSync />
-          <InviteRedeemer />
-          <Shell>
-            <AppStack />
-          </Shell>
-          </ProfileLanguage>
-        </AppDataProvider>
-      </Database>
-    </TabGuard>
+      <ThemeProvider>
+        <NavigationTheme>
+          <TabGuard>
+            <Database>
+              <AppDataProvider>
+                <ProfileLanguage>
+                  <ThemePrefSync />
+                  <ThemedStatusBar />
+                  <ReminderSync />
+                  <CookSync />
+                  <InviteRedeemer />
+                  <Shell>
+                    <AppStack />
+                  </Shell>
+                </ProfileLanguage>
+              </AppDataProvider>
+            </Database>
+          </TabGuard>
+        </NavigationTheme>
+      </ThemeProvider>
     </LanguageProvider>
   );
 }

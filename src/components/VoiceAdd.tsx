@@ -10,7 +10,7 @@ import { browserSpeechSupported, listen } from '../lib/speech';
 import { voiceEntries } from '../domain/voiceAdd';
 import { entryRows, type ReviewRow } from '../domain/foodReview';
 import { FoodReview } from './FoodReview';
-import { Button, C, Card, H2, Input, Muted, Row } from './ui';
+import { Button, useColors, Card, H2, Input, Muted, Row } from './ui';
 import { useT } from '../i18n/LanguageProvider';
 
 type Phase = 'idle' | 'listening' | 'dictating' | 'review';
@@ -19,6 +19,7 @@ type Phase = 'idle' | 'listening' | 'dictating' | 'review';
 export function useVoiceAdd(): { button: React.ReactNode; panel: React.ReactNode } {
   const { t } = useT();
   // Web: only where the browser can listen. Phones: the keyboard mic is always there.
+  const C = useColors();
   const [available] = useState(() => Platform.OS !== 'web' || browserSpeechSupported());
   const [phase, setPhase] = useState<Phase>('idle');
   const [heard, setHeard] = useState('');

@@ -513,6 +513,21 @@ export const en = {
         c4: 'Tap Servings − down to 1: amounts shrink and round (¼ tsp, 1 egg), and "to taste" stays.',
       },
     },
+    'dark-mode': {
+      name: 'Dark mode',
+      where: 'Taste & settings → Appearance',
+      how: {
+        h1: 'System (the default) follows the phone or browser setting, and changes with it, even while the app is open. Light and Dark always use that look.',
+        h2: 'Saved with your profile on this device only; it isn\'t shared with your household. On the web the choice is also remembered by the browser, so the page opens in the right colors before your data loads.',
+        h3: 'Every screen, the tab bar and headers, the desktop sidebar, pop-ups, cook mode and the invite page use the same colors (src/components/theme.ts). Text meets WCAG AA contrast in both looks (checked by __tests__/theme.test.ts).',
+        h4: 'The public recipe page you share (/r/…) follows the visitor\'s browser setting.',
+      },
+      check: {
+        c1: 'Taste & settings → Appearance → Dark: the whole app turns dark at once, with no reload. Tonight, My Food, the List, Plan, a recipe and cook mode all read clearly.',
+        c2: 'Tap Light: back to the light look. Tap System, then switch your phone or computer to dark mode: the app follows.',
+        c3: 'With Dark picked, reload the web page: it opens dark, with no white flash.',
+      },
+    },
     'ingredient-swaps': {
       name: 'Ingredient swaps',
       where: 'Recipe page → Ingredients (under anything you need)',
@@ -1500,6 +1515,21 @@ export const es: typeof en = {
         c2: 'Vuelve a EE. UU.: la receta se lee exactamente como está escrita.',
         c3: 'En una receta de 4 porciones toca dos veces el + de Porciones (6 porciones): 2 huevos pasan a 3, ⅓ de taza pasa a ½ taza. Toca "Empezar a cocinar": la lista coincide.',
         c4: 'Toca el − de Porciones hasta 1: las cantidades se reducen y se redondean (¼ cdita, 1 huevo), y "al gusto" se queda igual.',
+      },
+    },
+    'dark-mode': {
+      name: 'Modo oscuro',
+      where: 'Gustos y ajustes → Apariencia',
+      how: {
+        h1: 'Sistema (la opción predeterminada) sigue la configuración del teléfono o del navegador y cambia con ella, incluso con la app abierta. Claro y Oscuro siempre usan ese aspecto.',
+        h2: 'Se guarda con tu perfil solo en este dispositivo; no se comparte con tu hogar. En la web el navegador también recuerda tu elección, así que la página abre con los colores correctos antes de que carguen tus datos.',
+        h3: 'Todas las pantallas, la barra de pestañas y los encabezados, la barra lateral de escritorio, las ventanas emergentes, el modo cocina y la página de invitación usan los mismos colores (src/components/theme.ts). El texto cumple el contraste WCAG AA en ambos aspectos (lo revisa __tests__/theme.test.ts).',
+        h4: 'La página pública de receta que compartes (/r/…) sigue la configuración del navegador de quien la visita.',
+      },
+      check: {
+        c1: 'Gustos y ajustes → Apariencia → Oscuro: toda la app se oscurece al instante, sin recargar. Esta noche, Mi comida, la Lista, el Plan, una receta y el modo cocina se leen bien.',
+        c2: 'Toca Claro: vuelve el aspecto claro. Toca Sistema y cambia tu teléfono o computadora a modo oscuro: la app lo sigue.',
+        c3: 'Con Oscuro elegido, recarga la página web: abre en oscuro, sin destello blanco.',
       },
     },
     'ingredient-swaps': {

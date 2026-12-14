@@ -14,7 +14,7 @@ import {
   weekdayShort,
   type PlanReminderSettings as Settings,
 } from '../domain/planReminder';
-import { C, Card, Chip, H2, Muted, Row } from './ui';
+import { useColors, Card, Chip, H2, Muted, Row } from './ui';
 import { useT } from '../i18n/LanguageProvider';
 
 const HOURS = [9, 12, 17, 19];
@@ -24,6 +24,7 @@ const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export function PlanReminderSettings() {
   const { t } = useT();
+  const C = useColors();
   const db = useSQLiteContext();
   const { profile, refresh } = useAppData();
   const r = planReminderOf(profile);

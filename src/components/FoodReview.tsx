@@ -10,7 +10,7 @@ import { rowsToNewFoods, type ReviewRow } from '../domain/foodReview';
 import type { Location } from '../domain/types';
 import * as repo from '../db/repo';
 import { ensurePermission } from '../notifications';
-import { Button, C, Card, Chip, H2, Input, Muted, Row } from './ui';
+import { Button, useColors, Card, Chip, H2, Input, Muted, Row } from './ui';
 import { placeWord } from '../domain/inventory';
 import { useT } from '../i18n/LanguageProvider';
 
@@ -30,6 +30,7 @@ export function FoodReview({
   onCancel?: () => void;
 }) {
   const { t } = useT();
+  const C = useColors();
   const db = useSQLiteContext();
   const { refresh } = useAppData();
   const [rows, setRows] = useState(initial);

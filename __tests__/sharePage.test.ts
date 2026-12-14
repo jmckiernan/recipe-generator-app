@@ -106,6 +106,11 @@ describe('recipe page', () => {
     expect(html).toContain('700 kcal');
   });
 
+  it('follows the browser into dark mode', () => {
+    expect(html).toContain('<meta name="color-scheme" content="light dark">');
+    expect(html).toMatch(/@media\(prefers-color-scheme:dark\)\{:root\{--bg:#121513;/);
+  });
+
   it('links to the in-app recipe page', () => {
     expect(html).toContain(`href="${ORIGIN}/recipe/spaghetti-bolognese"`);
     expect(html).toContain('Get FridgeChef');

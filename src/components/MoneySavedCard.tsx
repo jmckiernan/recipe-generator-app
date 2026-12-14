@@ -8,10 +8,11 @@ import { useAppData } from '../state';
 import * as repo from '../db/repo';
 import { DEFAULT_TAKEOUT, formatEstimate, moneySaved, savingsExplainer } from '../domain/cost';
 import { useT } from '../i18n/LanguageProvider';
-import { C, Card, H2, Muted } from './ui';
+import { useColors, Card, H2, Muted } from './ui';
 
 export function MoneySavedCard() {
   const { t } = useT();
+  const C = useColors();
   const db = useSQLiteContext();
   const { findRecipe, profile, today } = useAppData();
   const [cooks, setCooks] = useState<repo.CookEntry[]>([]);

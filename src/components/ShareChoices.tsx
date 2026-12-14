@@ -6,10 +6,11 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData } from '../state';
 import { getProfile, saveProfile } from '../db/repo';
 import { SHARE_OPTIONS, shareSettings, type ShareKey } from '../domain/sharing';
-import { C, Card, H2, Muted } from './ui';
+import { useColors, Card, H2, Muted } from './ui';
 import { useT } from '../i18n/LanguageProvider';
 
 export function ShareChoices() {
+  const C = useColors();
   const db = useSQLiteContext();
   const { t } = useT();
   const { profile, refresh, household: hh } = useAppData();
@@ -60,9 +61,9 @@ export function ShareChoices() {
               onValueChange={(v) => toggle(o.key, v)}
               accessibilityLabel={t('account.share.toggleA11y', { what: o.inline })}
               trackColor={{ true: C.primary, false: C.border }}
-              thumbColor="#fff"
+              thumbColor={C.thumb}
               // react-native-web colors the "on" knob separately (its default is teal).
-              {...({ activeThumbColor: '#fff' } as object)}
+              {...({ activeThumbColor: C.thumb } as object)}
             />
           </View>
         );

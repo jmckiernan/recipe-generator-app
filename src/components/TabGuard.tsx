@@ -6,7 +6,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, Text, View } from 'react-native';
-import { C } from './theme';
+import { useColors } from './useTheme';
 import { Button } from './ui';
 import { useT } from '../i18n/LanguageProvider';
 
@@ -27,6 +27,7 @@ export function TabGuard({ children }: { children: React.ReactNode }) {
 function WebTabGuard({ children }: { children: React.ReactNode }) {
   const { t } = useT();
   // A tab that just handed its data to another tab starts on the "moved" screen.
+  const C = useColors();
   const [initial] = useState<State>(() => (sessionStorage.getItem(MOVED_FLAG) ? 'moved' : 'checking'));
   const [state, setStateRaw] = useState<State>(initial);
   const stateRef = useRef<State>(initial);

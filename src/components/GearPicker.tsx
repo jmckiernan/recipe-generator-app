@@ -11,10 +11,11 @@ import { getProfile, saveProfile } from '../db/repo';
 import { COMMON_GEAR, EQUIPMENT, gearLabel } from '../domain/equipment';
 import { toggleIn } from '../domain/firstRun';
 import { useT } from '../i18n/LanguageProvider';
-import { C, Chip, H2, Muted, Row } from './ui';
+import { useColors, Chip, H2, Muted, Row } from './ui';
 
 export function GearPicker({ title }: { title?: string }) {
   const { t } = useT();
+  const C = useColors();
   const db = useSQLiteContext();
   const { profile, refresh } = useAppData();
   const [busy, setBusy] = useState(false);

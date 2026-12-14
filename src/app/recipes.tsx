@@ -16,7 +16,7 @@ import { costLabel } from '../domain/cost';
 import { missingGear, needsTag } from '../domain/equipment';
 import { budgetModeOn, perServingLabel, recipesCheapestFirst } from '../domain/budget';
 import type { Recipe } from '../domain/types';
-import { Button, C, Card, Chip, H2, Muted, Row } from '../components/ui';
+import { Button, useColors, Card, Chip, H2, Muted, Row } from '../components/ui';
 import { ImportByLink, useRecipeImport } from '../components/ImportByLink';
 import { LinkCard, Page, useWide } from '../components/layout';
 import { t as tr } from '../i18n';
@@ -33,6 +33,7 @@ function origin(r: Recipe): string {
 function RecipeRow({ r, stars, bookmarked, liked, budget }: { r: Recipe; stars?: number; bookmarked?: boolean; liked?: boolean; budget?: boolean }) {
   const { t } = useT();
   // Budget mode: "about $2.40/serving (est.)" instead of the plain cost.
+  const C = useColors();
   const cost = budget ? (perServingLabel(r) ? t('library.recipes.costEst', { cost: perServingLabel(r) }) : '') : costLabel(r);
   const gear = useAppData().profile.gear;
   const meta = [minutesLabel(r), cost, origin(r), needsTag(missingGear(r, gear))].filter(Boolean).join(' · ');
@@ -56,7 +57,7 @@ function RecipeRow({ r, stars, bookmarked, liked, budget }: { r: Recipe; stars?:
                 ♥
               </Text>
             ) : null}
-            {stars ? <Text style={{ color: '#E0A100', fontSize: 15 }}>{'★'.repeat(stars)}</Text> : null}
+            {stars ? <Text style={{ color: C.star, fontSize: 15 }}>{'★'.repeat(stars)}</Text> : null}
           </Row>
         </Row>
       </Pressable>
@@ -68,6 +69,7 @@ function RecipeRow({ r, stars, bookmarked, liked, budget }: { r: Recipe; stars?:
 // for whoever you're cooking for), and ✕ to take it off the list.
 function WantToCookRow({ e, stars, liked, onRemove }: { e: CookLaterEntry; stars?: number; liked?: boolean; onRemove: () => void }) {
   const { t } = useT();
+  const C = useColors();
   const r = e.recipe;
   const ready = !e.unsafe && e.missing.length === 0;
   const status = e.unsafe ? t('library.recipes.unsafe') : missingLabel(e.missing);
@@ -87,7 +89,7 @@ function WantToCookRow({ e, stars, liked, onRemove }: { e: CookLaterEntry; stars
             ♥
           </Text>
         ) : null}
-        {stars ? <Text style={{ color: '#E0A100', fontSize: 15 }}>{'★'.repeat(stars)}</Text> : null}
+        {stars ? <Text style={{ color: C.star, fontSize: 15 }}>{'★'.repeat(stars)}</Text> : null}
         <Pressable onPress={onRemove} accessibilityRole="button" accessibilityLabel={t('library.recipes.removeFromWant', { title: r.title })} hitSlop={8}>
           <Text style={{ color: C.muted, fontSize: 18, paddingHorizontal: 6 }}>✕</Text>
         </Pressable>

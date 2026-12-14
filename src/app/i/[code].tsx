@@ -8,11 +8,12 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useAppData } from '../../state';
 import { normalizeInviteCode, type RedeemOutcome } from '../../domain/referral';
 import { redeemPendingInvite, savePendingInvite } from '../../sync/referral';
-import { Button, C, Card, H2, Muted } from '../../components/ui';
+import { Button, useColors, Card, H2, Muted } from '../../components/ui';
 import { Page } from '../../components/layout';
 import { useT } from '../../i18n/LanguageProvider';
 
 export default function InviteScreen() {
+  const C = useColors();
   const { household: hh } = useAppData();
   const { t } = useT();
   const { code: raw } = useLocalSearchParams<{ code?: string }>();

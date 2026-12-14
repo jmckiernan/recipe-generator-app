@@ -464,6 +464,13 @@ export const en = {
     email_unconfirmed: 'Confirm your email address first, then reopen the invite link.',
     invalid_code: 'That invite link doesn’t look right.',
   },
+  appearance: {
+    title: 'Appearance',
+    hint: 'Light or dark colors. System follows your phone or browser.',
+    system: 'System',
+    light: 'Light',
+    dark: 'Dark',
+  },
 };
 
 export const es: typeof en = {
@@ -927,5 +934,12 @@ export const es: typeof en = {
     account_too_old: 'Las invitaciones son para cuentas nuevas, creadas en la última semana.',
     email_unconfirmed: 'Primero confirma tu correo electrónico y luego vuelve a abrir el enlace de invitación.',
     invalid_code: 'Ese enlace de invitación no parece correcto.',
+  },
+  appearance: {
+    title: 'Apariencia',
+    hint: 'Colores claros u oscuros. Sistema sigue a tu teléfono o navegador.',
+    system: 'Sistema',
+    light: 'Claro',
+    dark: 'Oscuro',
   },
 };

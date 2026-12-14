@@ -6,10 +6,11 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData } from '../state';
 import { getProfile, saveProfile } from '../db/repo';
 import { budgetOf, WEEKLY_BUDGET_CHOICES, type BudgetSettings as Settings } from '../domain/budget';
-import { C, Card, Chip, H2, Muted, Row } from './ui';
+import { useColors, Card, Chip, H2, Muted, Row } from './ui';
 import { useT } from '../i18n/LanguageProvider';
 
 export function BudgetSettings() {
+  const C = useColors();
   const db = useSQLiteContext();
   const { profile, refresh } = useAppData();
   const { t } = useT();

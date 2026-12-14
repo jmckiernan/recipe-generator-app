@@ -5,24 +5,28 @@ import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps, type
 import { daysUntil } from '../domain/shelfLife';
 import { useWide, type PressState } from './layout';
 
-import { C } from './theme';
+import { makeStyles, useColors, useTheme } from './useTheme';
 import { useT } from '../i18n/LanguageProvider';
 
-export { C };
+export { useColors };
 
 export function Card({ children, style }: { children: React.ReactNode; style?: ViewStyle }) {
+  const s = useUiStyles();
   return <View style={[s.card, style]}>{children}</View>;
 }
 
 export function H1({ children }: { children: React.ReactNode }) {
+  const s = useUiStyles();
   return <Text style={s.h1}>{children}</Text>;
 }
 
 export function H2({ children }: { children: React.ReactNode }) {
+  const s = useUiStyles();
   return <Text style={s.h2}>{children}</Text>;
 }
 
 export function Muted({ children }: { children: React.ReactNode }) {
+  const s = useUiStyles();
   return <Text style={s.muted}>{children}</Text>;
 }
 
@@ -35,6 +39,7 @@ export function Chip({
   active?: boolean;
   onPress?: () => void;
 }) {
+  const s = useUiStyles();
   return (
     <Pressable
       onPress={onPress}
@@ -61,9 +66,11 @@ export function Button({
   /** Center the label-sized desktop button instead of pinning it left (for centered layouts). */
   center?: boolean;
 }) {
+  const s = useUiStyles();
+  const C = useColors();
   const wide = useWide();
   const bg = kind === 'primary' ? C.primary : kind === 'danger' ? C.dangerSoft : C.primarySoft;
-  const fg = kind === 'primary' ? '#fff' : kind === 'danger' ? C.danger : C.primary;
+  const fg = kind === 'primary' ? C.onPrimary : kind === 'danger' ? C.danger : C.primary;
   return (
     <Pressable
       onPress={onPress}
@@ -82,7 +89,9 @@ export function Button({
 }
 
 export function Input(props: TextInputProps) {
-  return <TextInput placeholderTextColor={C.muted} {...props} style={[s.input, props.style]} />;
+  const s = useUiStyles();
+  const { colors: C, scheme } = useTheme();
+  return <TextInput placeholderTextColor={C.muted} keyboardAppearance={scheme} {...props} style={[s.input, props.style]} />;
 }
 
 export function ExpiryBadge({
@@ -96,6 +105,8 @@ export function ExpiryBadge({
   dateKind?: string;
 }) {
   const { t } = useT();
+  const s = useUiStyles();
+  const C = useColors();
   const d = daysUntil(expiresAt);
   const soft = d < 0 && (estimated || dateKind === 'best-by' || dateKind === 'sell-by' || dateKind === 'estimated');
   const label = soft
@@ -125,7 +136,7 @@ export function Row({ children, style }: { children: React.ReactNode; style?: Vi
   return <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }, style]}>{children}</View>;
 }
 
-export const s = StyleSheet.create({
+const useUiStyles = makeStyles((C) => ({
   card: {
     backgroundColor: C.card,
     borderRadius: 14,
@@ -147,11 +158,11 @@ export const s = StyleSheet.create({
   },
   chipActive: { backgroundColor: C.primary, borderColor: C.primary },
   chipText: { fontSize: 14, color: C.text },
-  chipTextActive: { color: '#fff', fontWeight: '600' },
+  chipTextActive: { color: C.onPrimary, fontWeight: '600' },
   btn: { paddingVertical: 12, paddingHorizontal: 16, borderRadius: 12, alignItems: 'center' },
   btnText: { fontSize: 16, fontWeight: '600' },
   input: {
-    backgroundColor: C.card,
+    backgroundColor: C.inputBg,
     borderWidth: 1,
     borderColor: C.border,
     borderRadius: 12,
@@ -162,4 +173,4 @@ export const s = StyleSheet.create({
   },
   badge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999 },
   badgeText: { fontSize: 12, fontWeight: '600' },
-});
+}));

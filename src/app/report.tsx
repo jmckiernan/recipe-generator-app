@@ -8,7 +8,7 @@ import { useAppData } from '../state';
 import * as repo from '../db/repo';
 import { buildReport, type Report, type Tip } from '../domain/insights';
 import { DEFAULT_TAKEOUT, formatEstimate, moneySaved, savingsExplainer, wasteCost } from '../domain/cost';
-import { Button, C, Card, H2, Muted, Row } from '../components/ui';
+import { Button, useColors, Card, H2, Muted, Row } from '../components/ui';
 import { Columns, Page, SectionTitle } from '../components/layout';
 import { localeTag } from '../i18n';
 import { useT } from '../i18n/LanguageProvider';
@@ -17,6 +17,7 @@ const TIP_ICON: Record<Tip['kind'], string> = { 'buy-less': '🛑', 'use-sooner'
 
 export default function ReportScreen() {
   const { t } = useT();
+  const C = useColors();
   const db = useSQLiteContext();
   const { ratings, allRecipes, items, findRecipe, profile } = useAppData();
   const [report, setReport] = useState<Report | null>(null);

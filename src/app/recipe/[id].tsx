@@ -23,7 +23,7 @@ import { storeName, storeProducts } from '../../data/storeMeals';
 import type { Recipe, Style } from '../../domain/types';
 import { PLATFORM_NAME } from '../../domain/social';
 import * as repo from '../../db/repo';
-import { Button, C, Card, Chip, H1, H2, Muted, Row } from '../../components/ui';
+import { Button, useColors, Card, Chip, H1, H2, Muted, Row } from '../../components/ui';
 import { Columns, Page, Segmented, useWide } from '../../components/layout';
 import { BatchStepper, ServingsStepper } from '../../components/BatchStepper';
 import { CookingForNote } from '../../components/CookingForNote';
@@ -48,6 +48,7 @@ const STYLES: Style[] = ['lighter', 'classic', 'hearty'];
 
 export default function RecipeScreen() {
   const { t } = useT();
+  const C = useColors();
   const { id, batch, servings: servingsParam, swaps, leftover } = useLocalSearchParams<{
     id: string;
     batch?: string;
@@ -498,7 +499,7 @@ export default function RecipeScreen() {
               <Row>
                 {[1, 2, 3, 4, 5].map((n) => (
                   <Pressable key={n} onPress={() => rate(n)} accessibilityLabel={t('plan.recipe.stars', { count: n })} hitSlop={6}>
-                    <Text style={{ fontSize: 32, color: n <= stars ? '#E0A100' : C.border }}>★</Text>
+                    <Text style={{ fontSize: 32, color: n <= stars ? C.star : C.border }}>★</Text>
                   </Pressable>
                 ))}
               </Row>
@@ -528,6 +529,7 @@ function SwapHint({
   onPick: (name: string, sw: Swap | undefined) => void;
 }) {
   const { t } = useT();
+  const C = useColors();
   if (chosen) {
     return (
       <View style={{ paddingLeft: 18, gap: 2 }}>
@@ -574,6 +576,7 @@ function amountLabel(count: number, level: 'full' | 'half' | 'little', aLittle: 
 /** The video the recipe came from: tap to watch it in YouTube or Instagram. */
 function VideoLink({ video }: { video: NonNullable<Recipe['video']> }) {
   const { t } = useT();
+  const C = useColors();
   const platform = PLATFORM_NAME[video.platform];
   return (
     <Pressable

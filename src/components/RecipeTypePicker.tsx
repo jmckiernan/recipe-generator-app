@@ -3,7 +3,7 @@ import { Text, View } from 'react-native';
 import { RECIPE_TYPES, recipeTypeLabel, type RecipeTypeId } from '../domain/recipeTypes';
 import { useT } from '../i18n/LanguageProvider';
 import { Chip, Row } from './ui';
-import { C } from './theme';
+import { useColors } from './useTheme';
 
 export function RecipeTypePicker({
   value,
@@ -18,6 +18,7 @@ export function RecipeTypePicker({
   hideMeals?: boolean;
 }) {
   const { t: tr } = useT();
+  const C = useColors();
   const types = RECIPE_TYPES.filter((t) => !(hideMeals && t.group === 'meal'));
   const toggle = (id: RecipeTypeId) => onChange(value.includes(id) ? value.filter((v) => v !== id) : [...value, id]);
   return (

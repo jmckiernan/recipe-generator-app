@@ -9,7 +9,7 @@ import { useAppData } from '../state';
 import { expiringItems, isStaple } from '../domain/matcher';
 import { instagramProfileUrl, instagramTagUrl, youtubeChannelUrl, youtubeSearchUrl, youtubeWatchUrl } from '../domain/social';
 import { aiConfigured, type Quota, searchYoutube, type VideoSummary } from '../ai/client';
-import { Button, C, Card, Chip, H2, Input, Muted, Row } from '../components/ui';
+import { Button, useColors, Card, Chip, H2, Input, Muted, Row } from '../components/ui';
 import { Grid, Page, Segmented, useMainColumns } from '../components/layout';
 import { ImportByLink, ImportPreview, useRecipeImport } from '../components/ImportByLink';
 import { CreatorsEditor, creatorLabel } from '../components/CreatorsEditor';
@@ -20,6 +20,7 @@ type Scope = 'all' | 'mine';
 
 export default function VideosScreen() {
   const { t } = useT();
+  const C = useColors();
   const params = useLocalSearchParams<{ url?: string }>();
   const { items, profile, planningProfile } = useAppData();
   const imp = useRecipeImport(params.url ?? '');
@@ -251,6 +252,7 @@ function VideoCard({
   onGetRecipe: () => void;
 }) {
   const { t } = useT();
+  const C = useColors();
   const watch = () => Linking.openURL(youtubeWatchUrl(v.id));
   return (
     <Card style={{ padding: 0, overflow: 'hidden', gap: 0 }}>

@@ -6,10 +6,11 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData } from '../state';
 import { normalizeSite, SUGGESTED_SITES } from '../domain/sites';
 import { getProfile, saveProfile } from '../db/repo';
-import { C, Chip, Input, Row } from './ui';
+import { useColors, Chip, Input, Row } from './ui';
 import { useT } from '../i18n/LanguageProvider';
 
 export function FavoriteSitesEditor() {
+  const C = useColors();
   const db = useSQLiteContext();
   const { profile, refresh } = useAppData();
   const { t } = useT();

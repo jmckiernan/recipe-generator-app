@@ -1,11 +1,11 @@
 // Desktop navigation: a fixed sidebar shown on wide screens instead of the bottom tabs.
 
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { router, usePathname, type Href } from 'expo-router';
 import { useAppData } from '../state';
 import { useIsAdmin } from '../sync/useIsAdmin';
 import { expiringItems } from '../domain/matcher';
-import { C } from './theme';
+import { makeStyles } from './useTheme';
 import { FridgeIcon } from './FridgeIcon';
 import type { PressState } from './layout';
 import type { TKey } from '../i18n';
@@ -34,6 +34,7 @@ const MORE: { href: Href; path: string; label: TKey }[] = [
 ];
 
 function NavItem({ label, icon, active, badge, onPress }: { label: string; icon?: string; active: boolean; badge?: number; onPress: () => void }) {
+  const n = useNavStyles();
   return (
     <Pressable
       onPress={onPress}
@@ -59,6 +60,7 @@ function NavItem({ label, icon, active, badge, onPress }: { label: string; icon?
 }
 
 export function Sidebar() {
+  const n = useNavStyles();
   const path = usePathname();
   const { t } = useT();
   const { items, profile, shopping, household: hh } = useAppData();
@@ -119,10 +121,10 @@ export function Sidebar() {
   );
 }
 
-const n = StyleSheet.create({
+const useNavStyles = makeStyles((C) => ({
   bar: {
     width: 232,
-    backgroundColor: '#FBFAF6',
+    backgroundColor: C.sidebar,
     borderRightWidth: 1,
     borderRightColor: C.border,
     paddingHorizontal: 12,
@@ -134,16 +136,16 @@ const n = StyleSheet.create({
   logo: { fontSize: 22 },
   brandText: { fontSize: 19, fontWeight: '800', color: C.text, letterSpacing: -0.3 },
   item: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 10, paddingVertical: 8, borderRadius: 8 },
-  itemHover: { backgroundColor: '#F0EEE7' },
+  itemHover: { backgroundColor: C.hover },
   itemActive: { backgroundColor: C.primarySoft },
   icon: { fontSize: 16, width: 22, textAlign: 'center' },
   label: { fontSize: 15, color: C.text, flex: 1 },
-  labelSmall: { fontSize: 14, color: '#3d433f' },
+  labelSmall: { fontSize: 14, color: C.textSoft },
   labelActive: { color: C.primary, fontWeight: '700' },
   section: { fontSize: 11, fontWeight: '700', color: C.muted, textTransform: 'uppercase', letterSpacing: 0.8, paddingHorizontal: 10, marginTop: 18, marginBottom: 2 },
   badge: { backgroundColor: C.warn, borderRadius: 999, minWidth: 20, paddingHorizontal: 6, paddingVertical: 1, alignItems: 'center' },
-  badgeText: { color: '#fff', fontSize: 12, fontWeight: '700' },
+  badgeText: { color: C.onWarn, fontSize: 12, fontWeight: '700' },
   footer: { borderTopWidth: 1, borderTopColor: C.border, paddingTop: 12, paddingHorizontal: 10, gap: 2 },
   footerTitle: { fontSize: 14, fontWeight: '600', color: C.text },
   footerText: { fontSize: 12, color: C.muted },
-});
+}));

@@ -13,7 +13,7 @@ import { violatesAllergies } from '../domain/taste';
 import type { Recipe } from '../domain/types';
 import { fetchPageHtml, importSocial, NeedCaptionError } from '../ai/socialImport';
 import * as repo from '../db/repo';
-import { Button, C, Card, Chip, H2, Input, Muted, Row } from './ui';
+import { Button, useColors, Card, Chip, H2, Input, Muted, Row } from './ui';
 import type { TKey } from '../i18n';
 import { useT } from '../i18n/LanguageProvider';
 
@@ -113,6 +113,7 @@ export function ImportByLink({
   showStatus?: boolean;
 }) {
   const { t } = useT();
+  const C = useColors();
   const { url, setUrl, busy, error, importUrl } = imp;
   return (
     <>
@@ -155,6 +156,7 @@ function WatchLink({ url, label }: { url: string; label?: string }) {
 /** The paste-the-caption box and the "here's what we found" card. */
 export function ImportPreview({ imp, inline = false }: { imp: RecipeImport; /** Shown under the video's own card: skip the thumbnail. */ inline?: boolean }) {
   const { t } = useT();
+  const C = useColors();
   const { items, planningProfile: profile } = useAppData();
   const { preview, save, needCaption, busy } = imp;
   const [caption, setCaption] = useState('');

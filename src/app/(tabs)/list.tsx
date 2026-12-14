@@ -13,7 +13,7 @@ import { storeName } from '../../data/storeMeals';
 import type { StoreId } from '../../domain/types';
 import { parseQuickAdd } from '../../domain/quickAdd';
 import * as repo from '../../db/repo';
-import { Button, C, Card, Chip, H2, Input, Muted, Row } from '../../components/ui';
+import { Button, useColors, Card, Chip, H2, Input, Muted, Row } from '../../components/ui';
 import { Columns, Page } from '../../components/layout';
 import { RunningLow } from '../../components/RunningLow';
 import { withoutRestock } from '../../domain/restock';
@@ -24,6 +24,7 @@ import { useT } from '../../i18n/LanguageProvider';
 
 export default function ShoppingList() {
   const { t } = useT();
+  const C = useColors();
   const db = useSQLiteContext();
   const { shopping, items, allRecipes, planningProfile: profile, tasteRatings: ratings, usedCounts, refresh } = useAppData();
   const [text, setText] = useState('');
@@ -183,6 +184,7 @@ export default function ShoppingList() {
 
 function ListRow({ id, name, reason, checked }: { id: number; name: string; reason: string; checked: boolean }) {
   const { t } = useT();
+  const C = useColors();
   const db = useSQLiteContext();
   const { refresh } = useAppData();
   return (

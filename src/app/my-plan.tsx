@@ -23,7 +23,7 @@ import {
   upgradeLabel,
   type UsageLine,
 } from '../domain/plan';
-import { Button, C, Card, Chip, H2, Muted, Row } from '../components/ui';
+import { Button, useColors, Card, Chip, H2, Muted, Row } from '../components/ui';
 import { Page } from '../components/layout';
 import { bonusLine, type InviteInfo } from '../domain/referral';
 import { latestRedeemOutcome, loadInvite, onRedeemOutcome } from '../sync/referral';
@@ -35,6 +35,7 @@ const PRICE_YEARLY = priceLabel(process.env.EXPO_PUBLIC_PAID_PLAN_PRICE_YEARLY);
 const WEB = Platform.OS === 'web';
 
 export default function PlanScreen() {
+  const C = useColors();
   const { household: hh } = useAppData();
   const { t } = useT();
   const params = useLocalSearchParams<{ checkout?: string }>();
@@ -118,6 +119,7 @@ export default function PlanScreen() {
 
 function PlanDetails({ data, bonusUntil }: { data: PlanData; bonusUntil: string | null }) {
   const { t } = useT();
+  const C = useColors();
   const now = new Date();
   const summary = summarizePlan({ ...data, now, bonusUntil });
   const paid = summary.plan === 'paid';
@@ -143,6 +145,7 @@ function PlanDetails({ data, bonusUntil }: { data: PlanData; bonusUntil: string 
 
 function UsageBar({ line }: { line: UsageLine }) {
   const { t } = useT();
+  const C = useColors();
   const pct = line.limit > 0 ? Math.min(1, line.used / line.limit) : 0;
   const full = line.limit > 0 && line.used >= line.limit;
   return (
@@ -180,6 +183,7 @@ function usePaymentLink() {
 
 function UpgradeCard({ perks }: { perks: string[] }) {
   const { t } = useT();
+  const C = useColors();
   const { busy, error, go } = usePaymentLink();
   // Which periods exist and whether a trial applies come from the server (its env
   // vars and your billing history). Until it answers, offer monthly with no trial.
@@ -237,6 +241,7 @@ function UpgradeCard({ perks }: { perks: string[] }) {
 
 function ManageCard({ canManage }: { canManage: boolean }) {
   const { t } = useT();
+  const C = useColors();
   const { busy, error, go } = usePaymentLink();
   if (!canManage) {
     return (

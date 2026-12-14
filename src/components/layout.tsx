@@ -5,7 +5,7 @@
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type PressableStateCallbackType, type ViewStyle } from 'react-native';
 import { router, type Href } from 'expo-router';
-import { C } from './theme';
+import { useColors, makeStyles } from './useTheme';
 
 /** Pressable state on the web also reports mouse hover. */
 export type PressState = PressableStateCallbackType & { hovered?: boolean };
@@ -62,6 +62,8 @@ export function Page({
   maxWidth?: number;
   children: React.ReactNode;
 }) {
+  const l = useLayoutStyles();
+  const C = useColors();
   const wide = useWide();
   return (
     <ScrollView
@@ -192,6 +194,7 @@ export function Segmented<T>({
   value: T;
   onChange: (v: T) => void;
 }) {
+  const l = useLayoutStyles();
   return (
     <View style={l.segWrap}>
       {label ? <Text style={l.segLabel}>{label}</Text> : null}
@@ -219,6 +222,8 @@ export function Segmented<T>({
 
 /** A tappable card that navigates somewhere. */
 export function LinkCard({ href, title, body, style }: { href: Href; title: string; body?: string; style?: ViewStyle }) {
+  const l = useLayoutStyles();
+  const C = useColors();
   return (
     <Pressable
       accessibilityRole="link"
@@ -236,6 +241,7 @@ export function LinkCard({ href, title, body, style }: { href: Href; title: stri
 
 /** Small section heading inside a page. */
 export function SectionTitle({ children, right }: { children: React.ReactNode; right?: React.ReactNode }) {
+  const C = useColors();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 }}>
       <Text style={{ fontSize: 18, fontWeight: '700', color: C.text }}>{children}</Text>
@@ -244,7 +250,7 @@ export function SectionTitle({ children, right }: { children: React.ReactNode; r
   );
 }
 
-const l = StyleSheet.create({
+const useLayoutStyles = makeStyles((C) => ({
   header: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 16, marginBottom: 4 },
   title: { fontSize: 30, fontWeight: '700', color: C.text, letterSpacing: -0.5 },
   subtitle: { fontSize: 15, color: C.muted },
@@ -264,7 +270,7 @@ const l = StyleSheet.create({
   segDivider: { borderLeftWidth: 1, borderLeftColor: C.border },
   segActive: { backgroundColor: C.primary },
   segText: { fontSize: 14, color: C.text },
-  segTextActive: { color: '#fff', fontWeight: '600' },
+  segTextActive: { color: C.onPrimary, fontWeight: '600' },
   linkCard: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -278,4 +284,4 @@ const l = StyleSheet.create({
     borderColor: C.border,
   },
   linkCardHover: { borderColor: C.primary },
-});
+}));

@@ -8,7 +8,7 @@ import { isFavoriteRestaurant } from '../domain/matcher';
 import { BUILTIN_RECIPES } from '../data/recipes';
 import { aiConfigured } from '../ai/client';
 import { useT } from '../i18n/LanguageProvider';
-import { C, Chip, Muted, Row } from './ui';
+import { useColors, Chip, Muted, Row } from './ui';
 
 /** Restaurants we have built-in copycat recipes for. */
 export const KNOWN_RESTAURANTS = Array.from(
@@ -17,6 +17,7 @@ export const KNOWN_RESTAURANTS = Array.from(
 
 export function RestaurantStatus({ onAdd, onRemove }: { onAdd: (name: string) => void; onRemove: (name: string) => void }) {
   const { t } = useT();
+  const C = useColors();
   const { profile, allRecipes } = useAppData();
   const favorites = profile.favoriteRestaurants;
   const ai = aiConfigured();

@@ -12,7 +12,7 @@ import { missingLabel } from '../domain/bookmarks';
 import { normalizeName } from '../domain/normalize';
 import type { InventoryItem, Recipe } from '../domain/types';
 import { useT } from '../i18n/LanguageProvider';
-import { C, Card, H2, Muted, Row } from './ui';
+import { useColors, Card, H2, Muted, Row } from './ui';
 
 const IDEAS_PER_LEFTOVER = 3;
 const MAX_LEFTOVERS = 3;
@@ -33,6 +33,7 @@ function useRemixes(leftovers: InventoryItem[]): { item: InventoryItem; ideas: R
 }
 
 function IdeaRow({ idea, leftover }: { idea: RemixIdea; leftover: InventoryItem }) {
+  const C = useColors();
   return (
     <Pressable
       accessibilityRole="link"

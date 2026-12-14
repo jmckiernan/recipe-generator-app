@@ -8,7 +8,7 @@ import { normalizeInstagramHandle, parseYoutubeChannelInput } from '../domain/so
 import type { Creator, VideoPlatform } from '../domain/types';
 import { aiConfigured, findYoutubeChannels, type ChannelSummary } from '../ai/client';
 import { getProfile, saveProfile } from '../db/repo';
-import { C, Chip, Input, Muted, Row } from './ui';
+import { useColors, Chip, Input, Muted, Row } from './ui';
 import { Segmented } from './layout';
 import { useT } from '../i18n/LanguageProvider';
 
@@ -19,6 +19,7 @@ export function creatorLabel(c: Creator): string {
 }
 
 export function CreatorsEditor() {
+  const C = useColors();
   const db = useSQLiteContext();
   const { profile, refresh } = useAppData();
   const { t } = useT();

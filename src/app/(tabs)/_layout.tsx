@@ -1,6 +1,6 @@
 import { Text, type ColorValue } from 'react-native';
 import { Tabs } from 'expo-router/js-tabs';
-import { C } from '../../components/ui';
+import { useColors } from '../../components/ui';
 import { useWide } from '../../components/layout';
 import { FridgeIcon } from '../../components/FridgeIcon';
 import { useT } from '../../i18n/LanguageProvider';
@@ -11,6 +11,7 @@ const icon = (glyph: string) =>
   };
 
 export default function TabsLayout() {
+  const C = useColors();
   const wide = useWide();
   const { t } = useT();
   return (
@@ -20,6 +21,7 @@ export default function TabsLayout() {
       screenOptions={{
         headerShown: !wide,
         tabBarActiveTintColor: C.primary,
+        tabBarInactiveTintColor: C.muted,
         headerStyle: { backgroundColor: C.bg },
         sceneStyle: { backgroundColor: C.bg },
       }}
