@@ -13,6 +13,8 @@ import { Button, useColors, Card, Chip, H2, Input, Muted, Row } from '../compone
 import { Grid, Page, Segmented, useMainColumns } from '../components/layout';
 import { ImportByLink, ImportPreview, useRecipeImport } from '../components/ImportByLink';
 import { CreatorsEditor, creatorLabel } from '../components/CreatorsEditor';
+import { KitchenPicker } from '../components/KitchenPicker';
+import { hasTerm, kitchenFoods, toggleTerm } from '../domain/searchTerms';
 import type { TFunction } from '../i18n';
 import { useT } from '../i18n/LanguageProvider';
 
@@ -50,6 +52,8 @@ export default function VideosScreen() {
   /** The result being imported, so its preview shows right under it. */
   const [importing, setImporting] = useState<string>();
   const [editCreators, setEditCreators] = useState(false);
+  const [picking, setPicking] = useState(false);
+  const kitchenCount = useMemo(() => kitchenFoods(items).reduce((n, g) => n + g.names.length, 0), [items]);
 
   const channelKey = youtubeCreators.map((c) => c.id).join(',');
   async function run(q: string, s: Scope) {
@@ -92,10 +96,8 @@ export default function VideosScreen() {
   }, [server, channelKey, t]);
   const loadingLatest = server && !!channelKey && videos === undefined && !error;
 
-  function toggleWord(t: string) {
-    const words = query.split(/\s+/).filter(Boolean);
-    setQuery((words.includes(t) ? words.filter((w) => w !== t) : [...words, t]).join(' '));
-  }
+  // Foods can be several words ("raw argentine red shrimp"), so match them as whole phrases.
+  const toggleFood = (name: string) => setQuery((q) => toggleTerm(q, name));
 
   function getRecipe(v: VideoSummary) {
     setImporting(v.id);
@@ -157,10 +159,21 @@ export default function VideosScreen() {
           <>
             <Muted>{t('library.videos.fromKitchen')}</Muted>
             <Row>
-              {terms.map((t) => (
-                <Chip key={t} label={t} active={query.split(/\s+/).includes(t)} onPress={() => toggleWord(t)} />
+              {terms.map((name) => (
+                <Chip key={name} label={name} active={hasTerm(query, name)} onPress={() => toggleFood(name)} />
               ))}
+              {kitchenCount > terms.length && (
+                <Chip label={t('library.videos.pickAll', { count: kitchenCount })} onPress={() => setPicking(true)} />
+              )}
             </Row>
+            <KitchenPicker
+              visible={picking}
+              items={items}
+              query={query}
+              onToggle={toggleFood}
+              onClear={() => setQuery((q) => kitchenFoods(items).flatMap((g) => g.names).reduce((acc, n) => (hasTerm(acc, n) ? toggleTerm(acc, n) : acc), q))}
+              onClose={() => setPicking(false)}
+            />
           </>
         )}
         {youtubeCreators.length > 0 && (
