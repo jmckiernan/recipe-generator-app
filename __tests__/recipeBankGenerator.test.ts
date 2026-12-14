@@ -58,7 +58,9 @@ describe('coverage', () => {
   test('apportion always adds up to the total', () => {
     for (const total of [1, 7, 300, 1234]) {
       const t = targetsFor(total);
-      for (const part of [t.meal, t.protein, t.time]) expect(Object.values(part).reduce((a, b) => a + b, 0)).toBe(total);
+      for (const part of [t.meal, t.protein]) expect(Object.values(part).reduce((a, b) => a + b, 0)).toBe(total);
+      // Desserts take as long as they take: the time balance covers everything else.
+      expect(Object.values(t.time).reduce((a, b) => a + b, 0)).toBe(total - t.meal.dessert);
     }
     expect(apportion({ a: 1, b: 1, c: 1 }, 10)).toEqual({ a: 4, b: 3, c: 3 });
   });
@@ -105,6 +107,25 @@ describe('coverage', () => {
     expect(more.added).toBe(2);
     expect(more.skipped).toEqual([{ title: 'Chicken salad', why: 'its category is already full' }]);
     expect(countPlan(more.plan).protein.chicken).toBe(3);
+  });
+
+  test('a cake that bakes for an hour still gets in when the long dinners are full', () => {
+    const targets = targetsFor(200);
+    const savory = PROTEINS.filter((p) => p !== 'sweet');
+    const cap = Math.ceil(targets.time['60+'] * 1.1);
+    const slow = Array.from({ length: cap }, (_, i): PlannedDish => ({
+      title: `Slow dinner number ${i}`, meal: 'dinner', protein: savory[i % savory.length], cuisine: 'American', minutes: 90, idea: '',
+    }));
+    const full = addRound([], slow, targets);
+    expect(full.added).toBe(cap);
+    const r = addRound(full.plan, [
+      { title: 'One more braise', meal: 'dinner', protein: 'legume', cuisine: 'French', minutes: 90, idea: '' },
+      { title: 'Lemon pound cake', meal: 'dessert', protein: 'sweet', cuisine: 'American', minutes: 75, idea: '' },
+    ], targets);
+    expect(r.skipped).toEqual([{ title: 'One more braise', why: 'its category is already full' }]);
+    expect(r.plan.map((b) => b.title)).toContain('Lemon pound cake');
+    // Desserts aren't counted against the time balance.
+    expect(countPlan(r.plan).time['60+']).toBe(cap);
   });
 });
 
@@ -235,10 +256,11 @@ function fakeClaude(opts: { bad?: Set<string> } = {}) {
       for (const d of menu) {
         if (fresh.length >= count) break;
         const t = timeBucket(d.minutes);
-        if (existingTitles.includes(d.title) || !left.meal[d.meal] || !left.protein[d.protein] || !left.time[t]) continue;
+        const timed = d.meal !== 'dessert';
+        if (existingTitles.includes(d.title) || !left.meal[d.meal] || !left.protein[d.protein] || (timed && !left.time[t])) continue;
         left.meal[d.meal] -= 1;
         left.protein[d.protein] -= 1;
-        left.time[t] -= 1;
+        if (timed) left.time[t] -= 1;
         fresh.push(d);
       }
       return [...fresh, { ...menu[0] }];
@@ -668,7 +690,8 @@ describe('desserts and baking in the bank', () => {
   test('desserts get a real share of the plan, with their own protein family', () => {
     const t = targetsFor(700);
     expect(t.meal.dessert).toBe(70);
-    expect(t.protein.sweet).toBe(56);
+    // Every dessert is "sweet": the two caps have to agree.
+    expect(t.protein.sweet).toBe(t.meal.dessert);
     expect(Object.values(t.meal).reduce((a, b) => a + b, 0)).toBe(700);
     expect(Object.values(t.protein).reduce((a, b) => a + b, 0)).toBe(700);
   });

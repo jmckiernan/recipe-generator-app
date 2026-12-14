@@ -74,7 +74,9 @@ export function anthropicClient(opts: { model?: string; effort?: Effort } = {}):
 
   return {
     async planRound(args) {
-      const response = await client.beta.messages.parse({
+      // Streaming: the SDK refuses a non-streaming request with this much room
+      // ("may take longer than 10 minutes"). The final message is parsed the same way.
+      const stream = client.beta.messages.stream({
         model,
         // Room for the thinking plus a round of dishes; a round that still runs
         // out is retried smaller by planStep.
@@ -85,6 +87,11 @@ export function anthropicClient(opts: { model?: string; effort?: Effort } = {}):
         output_config: { effort: 'medium', format: betaZodOutputFormat(PlanRoundSchema) },
         messages: [{ role: 'user', content: planPrompt(args) }],
       });
+      const response = await stream.finalMessage();
+      // What the round cost, so a planning run's spend is visible (recipe calls are logged in generated.jsonl).
+      const { input_tokens: input, output_tokens: output } = response.usage;
+      const usd = dollars({ input, output }, response.model ?? model, false);
+      console.log(`  (round used ${input} input / ${output} output tokens${usd === undefined ? '' : `, about $${usd.toFixed(2)}`})`);
       if (response.stop_reason === 'refusal') throw new Error('Planning request was declined by a safety check.');
       if (!response.parsed_output) throw new Error(`Couldn't read the plan (stop_reason: ${response.stop_reason}).`);
       return response.parsed_output.dishes;

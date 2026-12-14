@@ -16,6 +16,7 @@ export interface Targets {
  * Shares of the bank. Weeknight dinners dominate because that's what people ask for most;
  * desserts and baking get a real share (cookies, cakes, pies, breads, puddings, frozen treats),
  * with their own "sweet" protein family so they don't crowd out egg, dairy or vegetable dishes.
+ * Every dessert is "sweet", so the two shares must match or the protein cap stops desserts short.
  */
 export const SHARES: Targets = {
   meal: { dinner: 0.5, lunch: 0.22, breakfast: 0.14, side: 0.04, dessert: 0.1 },
@@ -28,9 +29,9 @@ export const SHARES: Targets = {
     egg: 0.08,
     tofu: 0.05,
     legume: 0.11,
-    dairy: 0.08,
-    vegetable: 0.09,
-    sweet: 0.08,
+    dairy: 0.07,
+    vegetable: 0.08,
+    sweet: 0.1,
   },
   // By total minutes: 15 or less, 16-30, 31-45, more than 45.
   time: { '15': 0.2, '30': 0.5, '45': 0.2, '60+': 0.1 },
@@ -51,11 +52,19 @@ export function apportion<K extends string>(shares: Record<K, number>, total: nu
   return out;
 }
 
+/**
+ * Desserts don't count toward the time balance: it's about weeknight cooking speed, and
+ * a cake that bakes for an hour shouldn't take a slot from a quick dinner (or be turned
+ * away because the long slots are full).
+ */
+const timed = (b: Pick<Brief, 'meal'>) => b.meal !== 'dessert';
+
 export function targetsFor(total: number, shares: Targets = SHARES): Targets {
+  const meal = apportion(shares.meal, total);
   return {
-    meal: apportion(shares.meal, total),
+    meal,
     protein: apportion(shares.protein, total),
-    time: apportion(shares.time, total),
+    time: apportion(shares.time, total - meal.dessert),
   };
 }
 
@@ -72,7 +81,7 @@ export function countPlan(briefs: Pick<Brief, 'meal' | 'protein' | 'minutes'>[])
   for (const b of briefs) {
     c.meal[b.meal] += 1;
     c.protein[b.protein] += 1;
-    c.time[timeBucket(b.minutes)] += 1;
+    if (timed(b)) c.time[timeBucket(b.minutes)] += 1;
   }
   return c;
 }
@@ -92,7 +101,11 @@ export function describeCounts(c: Targets): string {
       .map((k) => `${label(k)} ${r[k]}`)
       .join(', ') || 'none';
   const timeLabel = (k: TimeBucket) => (k === '60+' ? 'over 45 min' : k === '15' ? '15 min or less' : `${Number(k) - 14}-${k} min`);
-  return [`Meals: ${line(c.meal, (k) => k)}`, `Main protein: ${line(c.protein, (k) => k)}`, `Total time: ${line(c.time, timeLabel)}`].join('\n');
+  return [
+    `Meals: ${line(c.meal, (k) => k)}`,
+    `Main protein: ${line(c.protein, (k) => k)}`,
+    `Total time (not counting desserts, which take as long as they take): ${line(c.time, timeLabel)}`,
+  ].join('\n');
 }
 
 /** "Sheet-Pan Chicken Fajitas!" → "sheet-pan-chicken-fajitas" (fits the bank's id rule with room for "-high-protein"). */
@@ -155,7 +168,11 @@ export function addRound(
     const have = countPlan(out);
     // A little slack (10%) per category so the last rounds can still fill the plan.
     const room = <K extends string>(t: Record<K, number>, h: Record<K, number>, k: K) => h[k] < Math.ceil(t[k] * 1.1);
-    if (!room(targets.meal, have.meal, d.meal) || !room(targets.protein, have.protein, d.protein) || !room(targets.time, have.time, timeBucket(d.minutes))) {
+    if (
+      !room(targets.meal, have.meal, d.meal) ||
+      !room(targets.protein, have.protein, d.protein) ||
+      (timed(d) && !room(targets.time, have.time, timeBucket(d.minutes)))
+    ) {
       skipped.push({ title: d.title, why: 'its category is already full' });
       continue;
     }
