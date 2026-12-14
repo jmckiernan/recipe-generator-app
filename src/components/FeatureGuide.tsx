@@ -1,17 +1,20 @@
 // The feature guide on the Admin screen: every feature, how it works, and how to
-// check it yourself. The words live in src/data/featureGuide.ts.
+// check it yourself. The words live in src/i18n/locales/guide.ts (see src/data/featureGuide.ts).
 
 import { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { FEATURE_GUIDE, searchFeatures, type Feature } from '../data/featureGuide';
+import { featureGuide, searchFeatures, type Feature } from '../data/featureGuide';
+import { useT } from '../i18n/LanguageProvider';
 import { C, Card, Chip, H2, Input, Muted, Row } from './ui';
 
 export function FeatureGuide() {
+  const { t, lang } = useT();
+  const guide = useMemo(() => featureGuide(lang), [lang]);
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState<Record<string, boolean>>({});
-  const groups = useMemo(() => searchFeatures(FEATURE_GUIDE, query), [query]);
-  const total = FEATURE_GUIDE.reduce((n, g) => n + g.features.length, 0);
+  const groups = useMemo(() => searchFeatures(guide, query), [guide, query]);
+  const total = guide.reduce((n, g) => n + g.features.length, 0);
   const shownIds = groups.flatMap((g) => g.features.map((f) => f.id));
   const allOpen = shownIds.length > 0 && shownIds.every((id) => open[id]);
   // While searching, show every match opened up.
@@ -20,20 +23,18 @@ export function FeatureGuide() {
   return (
     <View style={{ gap: 12 }}>
       <Card>
-        <H2>Feature guide</H2>
-        <Muted>
-          All {total} features in the app: where to find each one, how it works, and how to check it yourself. Tap a feature to open it.
-        </Muted>
+        <H2>{t('guide.ui.title')}</H2>
+        <Muted>{t('guide.ui.intro', { total })}</Muted>
         <Row>
-          <Input value={query} onChangeText={setQuery} placeholder="🔍  Search features" style={{ flex: 1, minWidth: 180 }} />
+          <Input value={query} onChangeText={setQuery} placeholder={t('guide.ui.search')} style={{ flex: 1, minWidth: 180 }} />
           {!query.trim() && (
             <Chip
-              label={allOpen ? 'Close all' : 'Open all'}
+              label={allOpen ? t('guide.ui.closeAll') : t('guide.ui.openAll')}
               onPress={() => setOpen(allOpen ? {} : Object.fromEntries(shownIds.map((id) => [id, true])))}
             />
           )}
         </Row>
-        {groups.length === 0 && <Muted>Nothing matches “{query.trim()}”.</Muted>}
+        {groups.length === 0 && <Muted>{t('guide.ui.noMatch', { query: query.trim() })}</Muted>}
       </Card>
 
       {groups.map((g) => (
@@ -50,6 +51,7 @@ export function FeatureGuide() {
 }
 
 function FeatureRow({ feature: f, open, onToggle }: { feature: Feature; open: boolean; onToggle: () => void }) {
+  const { t } = useT();
   return (
     <View style={{ borderTopWidth: 1, borderTopColor: C.border, paddingTop: 8, gap: 6 }}>
       <Pressable onPress={onToggle} accessibilityRole="button" accessibilityState={{ expanded: open }}>
@@ -60,18 +62,18 @@ function FeatureRow({ feature: f, open, onToggle }: { feature: Feature; open: bo
       </Pressable>
       {open && (
         <View style={{ gap: 6, paddingBottom: 4 }}>
-          <Text style={{ fontSize: 13, color: C.muted }}>Where: {f.where}</Text>
-          <Section title="How it works" lines={f.how} />
-          <Section title="Check it yourself" lines={f.check} numbered />
+          <Text style={{ fontSize: 13, color: C.muted }}>{t('guide.ui.where', { where: f.where })}</Text>
+          <Section title={t('guide.ui.how')} lines={f.how} />
+          <Section title={t('guide.ui.check')} lines={f.check} numbered />
           {f.needs && (
             <Text style={{ fontSize: 13, color: C.warn }}>
-              <Text style={{ fontWeight: '700' }}>Needs: </Text>
+              <Text style={{ fontWeight: '700' }}>{t('guide.ui.needs')}</Text>
               {f.needs}
             </Text>
           )}
           {f.href && (
             <Pressable onPress={() => router.push(f.href!)} accessibilityRole="link">
-              <Text style={{ color: C.primary, fontWeight: '600' }}>Go there ›</Text>
+              <Text style={{ color: C.primary, fontWeight: '600' }}>{t('guide.ui.goThere')}</Text>
             </Pressable>
           )}
         </View>

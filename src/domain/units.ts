@@ -13,6 +13,7 @@
 // tablespoons are the same spoons everywhere, so they stay as spoons.
 
 import { ES, UNITS, formatQty, parseNum, plural, scaleStepText, singular } from './scale';
+import { getLanguage } from '../i18n';
 
 export type UnitSystem = 'us' | 'metric';
 
@@ -398,9 +399,82 @@ function scaleArticleCount(text: string, factor: number): string {
  * "to taste", "a handful" and other amounts without a number come back as is.
  */
 export function displayAmount(amount: string, food: string, factor: number, system: UnitSystem): string {
-  if (!amount || !/\d|[½⅓⅔¼¾⅛⅜⅝⅞]/.test(amount)) return amount;
+  if (!amount || !/\d|[½⅓⅔¼¾⅛⅜⅝⅞]/.test(amount)) return localizeAmount(amount);
   const out = scaleArticleCount(rewrite(amount, { factor, system, food, counts: true }), factor);
-  return out === amount ? amount : fixPlurals(out);
+  return localizeAmount(out === amount ? amount : fixPlurals(out));
+}
+
+// ---- Unit words in Spanish ----
+// Recipes are stored (and parsed) in English. For a Spanish reader only the
+// measure words after a number are shown in Spanish ("2 cups" → "2 tazas",
+// "1 tbsp" → "1 cda"); the rest of the amount text stays as written.
+
+/** Singular and plural Spanish words, by the English unit (singular, lower case). */
+const ES_UNIT_WORDS: Record<string, [string, string]> = {
+  cup: ['taza', 'tazas'],
+  c: ['taza', 'tazas'],
+  tbsp: ['cda', 'cdas'],
+  tbs: ['cda', 'cdas'],
+  tablespoon: ['cda', 'cdas'],
+  tsp: ['cdita', 'cditas'],
+  teaspoon: ['cdita', 'cditas'],
+  clove: ['diente', 'dientes'],
+  can: ['lata', 'latas'],
+  package: ['paquete', 'paquetes'],
+  packet: ['sobre', 'sobres'],
+  pinch: ['pizca', 'pizcas'],
+  dash: ['chorrito', 'chorritos'],
+  slice: ['rebanada', 'rebanadas'],
+  pint: ['pinta', 'pintas'],
+  quart: ['cuarto de galón', 'cuartos de galón'],
+  gallon: ['galón', 'galones'],
+  handful: ['puñado', 'puñados'],
+  bunch: ['manojo', 'manojos'],
+  stick: ['barra', 'barras'],
+  jar: ['frasco', 'frascos'],
+  bag: ['bolsa', 'bolsas'],
+  box: ['caja', 'cajas'],
+  bottle: ['botella', 'botellas'],
+  container: ['envase', 'envases'],
+  piece: ['pieza', 'piezas'],
+  sprig: ['ramita', 'ramitas'],
+  leaf: ['hoja', 'hojas'],
+  fillet: ['filete', 'filetes'],
+  strip: ['tira', 'tiras'],
+  stalk: ['tallo', 'tallos'],
+  ounce: ['oz', 'oz'],
+  pound: ['lb', 'lb'],
+  lbs: ['lb', 'lb'],
+  gram: ['g', 'g'],
+  kilogram: ['kg', 'kg'],
+  liter: ['L', 'L'],
+  litre: ['L', 'L'],
+  milliliter: ['ml', 'ml'],
+  millilitre: ['ml', 'ml'],
+  'fl oz': ['oz líq.', 'oz líq.'],
+};
+
+const ES_AMOUNT_RE = new RegExp(
+  String.raw`(^|[^\w/.½⅓⅔¼¾⅛⅜⅝⅞])(${Q})(?:(\s*(?:-|–|to)\s*)(${Q}))?(\s+)(fl\.?\s?oz\b\.?|[A-Za-z]+\b\.?)`,
+  'g',
+);
+
+/** "2 cups flour" → "2 tazas flour" for a Spanish reader; English text is returned as is. */
+export function localizeAmount(text: string): string {
+  if (!text || getLanguage() !== 'es') return text;
+  return text
+    .replace(ES_AMOUNT_RE, (m, pre: string, a: string, dash: string | undefined, b: string | undefined, sp: string, word: string) => {
+      const bare = word.replace(/\.$/, '').toLowerCase();
+      const key = /^fl\.?\s?oz$/.test(bare) ? 'fl oz' : ES_UNIT_WORDS[bare] ? bare : singular(bare);
+      const words = ES_UNIT_WORDS[key];
+      if (!words) return m;
+      const n = num(b ?? a);
+      const range = b ? `${a}${dash && /to/.test(dash) ? ' a ' : dash}${b}` : a;
+      return `${pre}${range}${sp}${n > 1 ? words[1] : words[0]}`;
+    })
+    .replace(/\bto taste\b/gi, 'al gusto')
+    .replace(/\ba handful\b/gi, 'un puñado')
+    .replace(/\ba pinch\b/gi, 'una pizca');
 }
 
 // ---- Temperatures ----

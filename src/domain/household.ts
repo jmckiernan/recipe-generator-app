@@ -2,14 +2,25 @@
 // you're cooking for (members and people without an account, like kids), how
 // many servings that is, and invite codes.
 
+import { t, type TKey } from '../i18n';
+
 /** How much someone eats, as a share of an adult serving. */
 export type PortionSize = 'adult' | 'teen' | 'child' | 'small';
 
-export const PORTIONS: { value: PortionSize; label: string; multiplier: number }[] = [
-  { value: 'adult', label: 'Adult', multiplier: 1 },
-  { value: 'teen', label: 'Teen', multiplier: 1.25 },
-  { value: 'child', label: 'Child', multiplier: 0.6 },
-  { value: 'small', label: 'Small child', multiplier: 0.4 },
+/** `label` is read in the current language each time (a getter). */
+const portion = (value: PortionSize, multiplier: number): { value: PortionSize; readonly label: string; multiplier: number } => ({
+  value,
+  multiplier,
+  get label() {
+    return t(`account.household.portions.${value}` as TKey);
+  },
+});
+
+export const PORTIONS: { value: PortionSize; readonly label: string; multiplier: number }[] = [
+  portion('adult', 1),
+  portion('teen', 1.25),
+  portion('child', 0.6),
+  portion('small', 0.4),
 ];
 
 export function portionMultiplier(p: PortionSize | undefined): number {
@@ -17,7 +28,7 @@ export function portionMultiplier(p: PortionSize | undefined): number {
 }
 
 export function portionLabel(p: PortionSize | undefined): string {
-  return PORTIONS.find((x) => x.value === p)?.label ?? 'Adult';
+  return PORTIONS.find((x) => x.value === p)?.label ?? t('account.household.portions.adult');
 }
 
 export function isPortionSize(v: unknown): v is PortionSize {
@@ -66,14 +77,14 @@ export function otherEaters(members: Member[], people: Person[], myUserId: strin
       .filter((m) => m.userId !== myUserId)
       .map((m) => ({
         id: m.userId,
-        name: m.displayName || 'Someone',
+        name: m.displayName || t('account.household.someone'),
         allergies: m.allergies,
         dislikes: m.dislikes ?? [],
         portion: m.portion ?? 'adult',
         mild: !!m.mild,
         hasAccount: true,
       })),
-    ...people.map((p) => ({ ...p, name: p.name || 'Someone', hasAccount: false })),
+    ...people.map((p) => ({ ...p, name: p.name || t('account.household.someone'), hasAccount: false })),
   ];
 }
 
@@ -151,15 +162,9 @@ export function servingsFor(portions: (PortionSize | undefined)[]): number {
 
 /** "2 adults, 1 teen, 2 small children". */
 export function portionSummary(portions: (PortionSize | undefined)[]): string {
-  const plural: Record<PortionSize, [string, string]> = {
-    adult: ['adult', 'adults'],
-    teen: ['teen', 'teens'],
-    child: ['child', 'children'],
-    small: ['small child', 'small children'],
-  };
   return PORTIONS.map((p) => {
     const n = portions.filter((x) => (x ?? 'adult') === p.value).length;
-    return n ? `${n} ${plural[p.value][n === 1 ? 0 : 1]}` : '';
+    return n ? t(`account.household.portionCounts.${p.value}` as TKey, { count: n }) : '';
   })
     .filter(Boolean)
     .join(', ');
@@ -197,8 +202,12 @@ export function parseFoodList(input: string): string[] {
 
 /** Friendly label for the "Cooking for" row. Pass people to include those without an account. */
 export function cookingForLabel(cookingFor: CookingFor | undefined, members: Member[], myUserId?: string, people: Person[] = []): string {
-  if (cookingFor === 'me') return 'Just me';
-  if (cookingFor === 'everyone' || cookingFor === undefined) return 'Everyone';
-  const names = chosenEaters(cookingFor, otherEaters(members, people, myUserId)).map((e) => e.name.replace(/^Someone$/, 'someone'));
-  return names.length ? `Me + ${names.join(', ')}` : 'Just me';
+  if (cookingFor === 'me') return t('account.household.justMe');
+  if (cookingFor === 'everyone' || cookingFor === undefined) return t('account.household.everyone');
+  const someone = t('account.household.someone');
+  const names = chosenEaters(cookingFor, otherEaters(members, people, myUserId)).map((e) =>
+    e.name === someone ? t('account.household.someoneLower') : e.name,
+  );
+  return names.length ? t('account.household.meAnd', { names: names.join(', ') }) : t('account.household.justMe');
+
 }

@@ -1,0 +1,150 @@
+// The AI server writes in the app's language, keeps Spanish answers out of the
+// English recipe bank, keys the shared YouTube cache by language, and answers
+// its own errors in Spanish.
+
+import { langOf, localizeBody, localizeMessage } from '../server/language';
+import { quotaMessage } from '../server/limits';
+
+describe('server language', () => {
+  test('lang comes from the request body', () => {
+    expect(langOf({ lang: 'es' })).toBe('es');
+    expect(langOf({ lang: 'en' })).toBe('en');
+    expect(langOf({ lang: 'fr' })).toBe('en');
+    expect(langOf(null)).toBe('en');
+  });
+  test('errors in Spanish', () => {
+    expect(localizeMessage('Could not read this image.', 'es')).toBe('No se pudo leer esta imagen.');
+    expect(localizeMessage('Could not read this image.', 'en')).toBe('Could not read this image.');
+    expect(localizeMessage('AI error 529', 'es')).toBe('Error de la IA 529');
+    expect(localizeMessage('something new', 'es')).toBe('something new');
+    expect(localizeBody({ error: 'Internal error', status: 500 }, 'es')).toEqual({ error: 'Error interno', status: 500 });
+    expect(localizeBody({ recipes: [] }, 'es')).toEqual({ recipes: [] });
+  });
+  test('quota messages in Spanish', () => {
+    const q = { kind: 'ai', plan: 'free', limit: 10, used: 10, allowed: false } as unknown as Parameters<typeof quotaMessage>[0];
+    expect(localizeMessage(quotaMessage(q), 'es')).toBe('Ya usaste tus 10 solicitudes de IA gratis de hoy. Se renuevan a la medianoche (UTC).');
+    const yt = { ...q, kind: 'youtube_search' } as typeof q;
+    expect(localizeMessage(quotaMessage(yt), 'es')).toMatch(/^Ya usaste tus 10 búsquedas de YouTube gratis/);
+    expect(localizeMessage(quotaMessage({ ...yt, used: 8 } as typeof q, 4), 'es')).toMatch(/^Esta búsqueda necesita 4 búsquedas/);
+  });
+});
+
+// ---------- With the AI and YouTube faked ----------
+
+const mockParse = jest.fn();
+jest.mock('@anthropic-ai/sdk', () => {
+  const actual = jest.requireActual('@anthropic-ai/sdk');
+  class FakeAnthropic {
+    static APIError = actual.APIError;
+    static APIConnectionTimeoutError = actual.APIConnectionTimeoutError;
+    static RateLimitError = actual.RateLimitError;
+    static AuthenticationError = actual.AuthenticationError;
+    static BadRequestError = actual.BadRequestError;
+    beta = { messages: { parse: (...args: unknown[]) => mockParse(...args) } };
+  }
+  return { __esModule: true, ...actual, default: FakeAnthropic };
+});
+
+import { handleApi } from '../server/core';
+import { youtubeSearch } from '../server/social';
+import { memoryCache } from '../server/limits';
+
+const REQUEST = {
+  inventory: [{ name: 'onion', amount: '2', daysLeft: 3 }],
+  staples: [],
+  likes: [],
+  dislikes: [],
+  allergies: [],
+  favoriteRestaurants: [],
+  topRated: [],
+  lowRated: [],
+  recentCooks: [],
+  filters: { canBuy: 1 },
+};
+const REPLY = {
+  recipes: [
+    {
+      title: 'Cebollas caramelizadas',
+      minutes: 30,
+      kind: 'recipe',
+      cuisine: 'french',
+      tags: [],
+      ingredients: [{ name: 'onion', use: 'all', optional: false, amount: '2 medium' }],
+      steps: ['Rebana la cebolla.'],
+      why: 'Usa tus cebollas.',
+      servings: 2,
+      copycat: null,
+    },
+  ],
+  tryNext: [],
+};
+
+describe('AI answers in the app language', () => {
+  const ENV = { ...process.env };
+  const bankWrites: string[] = [];
+  beforeAll(() => {
+    process.env.ANTHROPIC_API_KEY = 'test';
+    process.env.SUPABASE_URL = 'https://bank.test';
+    process.env.SUPABASE_SECRET_KEY = 'secret';
+    global.fetch = (async (url: string) => {
+      bankWrites.push(String(url));
+      return new Response('[]', { status: 201 });
+    }) as unknown as typeof fetch;
+  });
+  afterAll(() => {
+    process.env = ENV;
+  });
+  beforeEach(() => {
+    mockParse.mockReset();
+    bankWrites.length = 0;
+  });
+
+  test('Spanish: the prompt asks for Spanish, and the answer stays out of the English recipe bank', async () => {
+    mockParse.mockResolvedValue({ stop_reason: 'end_turn', parsed_output: REPLY });
+    const out = await handleApi('recipes', { ...REQUEST, lang: 'es' });
+    expect(out.status).toBe(200);
+    const system = mockParse.mock.calls[0][0].system as string;
+    expect(system).toMatch(/LANGUAGE: The user reads the app in Spanish/);
+    expect(system).toMatch(/Keep these in English/);
+    expect(bankWrites).toEqual([]);
+  });
+
+  test('English: no language rule, and the answer goes to the bank as before', async () => {
+    mockParse.mockResolvedValue({ stop_reason: 'end_turn', parsed_output: REPLY });
+    await handleApi('recipes', REQUEST);
+    expect(mockParse.mock.calls[0][0].system).not.toMatch(/LANGUAGE:/);
+    expect(bankWrites.some((u) => u.includes('recipe_bank'))).toBe(true);
+  });
+
+  test('errors come back in Spanish', async () => {
+    mockParse.mockResolvedValue({ stop_reason: 'refusal', parsed_output: null });
+    const out = await handleApi('food-photo', { imageBase64: 'x'.repeat(200), mediaType: 'image/jpeg', lang: 'es' });
+    expect(out).toEqual({ status: 422, body: { error: 'No se pudo leer esta imagen.' } });
+  });
+});
+
+describe('YouTube cache is kept per language', () => {
+  const OLD = process.env.YOUTUBE_API_KEY;
+  beforeAll(() => {
+    process.env.YOUTUBE_API_KEY = 'test-key';
+  });
+  afterAll(() => {
+    process.env.YOUTUBE_API_KEY = OLD;
+  });
+  test('the same words in Spanish are a separate search', async () => {
+    const urls: string[] = [];
+    const hit = { items: [{ id: { videoId: 'aaaaaaaaaaa' }, snippet: { title: 'Sopa', channelId: 'UCaaaaaaaaaaaaaaaaaaaaaa', channelTitle: 'A' } }] };
+    const f = (async (u: string) => {
+      urls.push(String(u));
+      return new Response(JSON.stringify(hit), { status: 200 });
+    }) as unknown as typeof fetch;
+    const cache = memoryCache();
+    await youtubeSearch({ query: 'sopa de lentejas' }, { fetch: f, cache });
+    await youtubeSearch({ query: 'sopa de lentejas', lang: 'es' }, { fetch: f, cache });
+    await youtubeSearch({ query: 'sopa de lentejas', lang: 'es' }, { fetch: f, cache });
+    expect(urls).toHaveLength(2);
+    expect(urls[1]).toMatch(/relevanceLanguage=es/);
+    expect(urls[1]).toMatch(/q=sopa\+de\+lentejas\+receta/);
+    expect(urls[0]).not.toMatch(/relevanceLanguage/);
+  });
+});

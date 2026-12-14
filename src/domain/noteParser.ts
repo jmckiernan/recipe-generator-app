@@ -4,6 +4,8 @@
 
 import type { Location, QtyLevel } from './types';
 import { normalizeName } from './normalize';
+import { spanishName } from './spanishFood';
+import { getLanguage, t as tr } from '../i18n';
 import { addDays, toISODate } from './shelfLife';
 import { classify, GROUPS, groupDays, type GroupId } from './taxonomy';
 
@@ -48,9 +50,15 @@ function num(s: string): number {
 
 const MONTHS: Record<string, number> = {
   jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, sept: 9, oct: 10, nov: 11, dec: 12,
+  // Spanish: enero, febrero, marzo, abril, mayo, junio, julio, agosto, septiembre/setiembre, octubre, noviembre, diciembre
+  ene: 1, abr: 4, ago: 8, set: 9, dic: 12,
 };
-const MONTH = '(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
+const MONTH =
+  '(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?' +
+  '|ene(?:ro)?|febrero|marzo|abr(?:il)?|mayo|junio|julio|ago(?:sto)?|sept?(?:iembre)?|set(?:iembre)?|octubre|noviembre|dic(?:iembre)?)';
 const monthNum = (m: string) => MONTHS[m.slice(0, m.toLowerCase().startsWith('sept') ? 4 : 3).toLowerCase()] ?? MONTHS[m.slice(0, 3).toLowerCase()];
+/** Numeric dates: month first in English (12/20), day first in Spanish (20/12). */
+const dayFirst = () => getLanguage() === 'es';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const lastDay = (y: number, m: number) => new Date(y, m, 0).getDate();
@@ -117,7 +125,11 @@ interface DateHit {
 }
 
 const KIND_RULES: [RegExp, DateKind | 'expired'][] = [
-  [/\bexpired\b/i, 'expired'],
+  [/\bexpired\b|\b(vencid[oa]s?|caducad[oa]s?)(?=\s|$|[,.])/i, 'expired'],
+  // Spanish: "consumir (preferentemente) antes de", "vence", "caduca", "fecha de caducidad", "envasado".
+  [/\bconsumir\s+(?:preferentemente\s+)?antes\s+(?:del?)?/i, 'best-by'],
+  [/\b(?:vence|vencimiento|caduca|caducidad|fecha\s+de\s+caducidad|cad\.)(?:\s+(?:el|en|del?))?(?=\s|$|[,.:])/i, 'use-by'],
+  [/\benvasad[oa](?:\s+el)?\b/i, 'packed'],
   [/\bbest\s*(?:by|before|if\s+used\s+by)\b|\bbb\b/i, 'best-by'],
   [/\bsell\s*by\b/i, 'sell-by'],
   [/\bpacked(?:\s+on)?\b/i, 'packed'],
@@ -170,23 +182,26 @@ export function findDate(text: string, today: Date): DateHit | undefined {
     },
     // 20 December 2026
     {
-      re: new RegExp(`^${sep}(\\d{1,2})(?:st|nd|rd|th)?\\s+${MONTH}\\b(?:${sep}(\\d{4}))?`, 'i'),
+      re: new RegExp(`^${sep}(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:de\\s+)?${MONTH}\\b(?:${sep}(?:de\\s+)?(\\d{4}))?`, 'i'),
       build: (m) => makeDate(m[3] ? Number(m[3]) : undefined, monthNum(m[2]), Number(m[1]), today, expired),
     },
     // May 2027 · June, 2027
     {
-      re: new RegExp(`^${sep}${MONTH}\\.?,?\\s+(\\d{4})\\b`, 'i'),
+      re: new RegExp(`^${sep}${MONTH}\\.?,?\\s+(?:de\\s+)?(\\d{4})\\b`, 'i'),
       build: (m) => makeDate(Number(m[2]), monthNum(m[1]), undefined, today, expired),
     },
     // 12/20/26 · 5-9-2027 · 12/20
     {
       re: /^[\s,.:]*(\d{1,2})[/-](\d{1,2})(?:[/-](\d{2,4}))?\b/,
-      build: (m) => makeDate(m[3] ? Number(m[3]) : undefined, Number(m[1]), Number(m[2]), today, expired),
+      build: (m) =>
+        dayFirst()
+          ? makeDate(m[3] ? Number(m[3]) : undefined, Number(m[2]), Number(m[1]), today, expired)
+          : makeDate(m[3] ? Number(m[3]) : undefined, Number(m[1]), Number(m[2]), today, expired),
     },
     // 12 14 2026 (dictated, spaces) — only right after a keyword
     {
       re: /^[\s,.:]*(\d{1,2})\s+(\d{1,2})\s+(\d{4})\b/,
-      build: (m) => makeDate(Number(m[3]), Number(m[1]), Number(m[2]), today, expired),
+      build: (m) => (dayFirst() ? makeDate(Number(m[3]), Number(m[2]), Number(m[1]), today, expired) : makeDate(Number(m[3]), Number(m[1]), Number(m[2]), today, expired)),
       needsKeyword: true,
     },
   ];
@@ -195,16 +210,24 @@ export function findDate(text: string, today: Date): DateHit | undefined {
     const m = p.re.exec(tail);
     if (!m) continue;
     const date = p.build(m);
-    if (!date) return { kind, issue: `Couldn't read the date "${m[0].trim()}"`, start: kwStart >= 0 ? kwStart : from + m.index, end: from + m.index + m[0].length };
+    if (!date) return { kind, issue: tr('food.notes.badDate', { date: m[0].trim() }), start: kwStart >= 0 ? kwStart : from + m.index, end: from + m.index + m[0].length };
     return { date, kind: kind ?? 'best-by', start: kwStart >= 0 ? kwStart : from + m.index, end: from + m.index + m[0].length };
   }
   if (kwEnd < 0) {
     // No keyword: look anywhere for an unambiguous written-out date ("…, May 2027").
     const any = new RegExp(`\\b${MONTH}\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b(?:[\\s,./]*(\\d{4}))?|\\b(\\d{1,2})/(\\d{1,2})/(\\d{2,4})\\b`, 'i').exec(text);
+    // Spanish "4 de enero de 2027" / "4 ene 2027".
+    const dm = any ? null : new RegExp(`\\b(\\d{1,2})\\s+(?:de\\s+)?${MONTH}\\b(?:[\\s,./]*(?:de\\s+)?(\\d{4}))?`, 'i').exec(text);
+    if (dm) {
+      const date = makeDate(dm[3] ? Number(dm[3]) : undefined, monthNum(dm[2]), Number(dm[1]), today, false);
+      if (date) return { date, kind: 'best-by', start: dm.index, end: dm.index + dm[0].length };
+    }
     if (any) {
       const date = any[1]
         ? makeDate(any[3] ? Number(any[3]) : undefined, monthNum(any[1]), Number(any[2]), today, false)
-        : makeDate(Number(any[6]), Number(any[4]), Number(any[5]), today, false);
+        : dayFirst()
+          ? makeDate(Number(any[6]), Number(any[5]), Number(any[4]), today, false)
+          : makeDate(Number(any[6]), Number(any[4]), Number(any[5]), today, false);
       if (date) return { date, kind: 'best-by', start: any.index, end: any.index + any[0].length };
     }
     return undefined;
@@ -212,7 +235,7 @@ export function findDate(text: string, today: Date): DateHit | undefined {
   // A keyword with something odd after it ("expires 15 2027").
   const odd = /^[\s,.:]*([\d\s/.-]{1,12}\d)/.exec(tail);
   if (odd) {
-    return { kind, issue: `Unclear date "${odd[1].trim()}". Please check it`, start: kwStart, end: kwEnd + odd[0].length };
+    return { kind, issue: tr('food.notes.unclearDate', { date: odd[1].trim() }), start: kwStart, end: kwEnd + odd[0].length };
   }
   if (kind === 'expired') return { kind, start: kwStart, end: kwEnd };
   return undefined;
@@ -260,7 +283,18 @@ export function computeExpiry(args: {
 
 // ---------- One line ----------
 
-const LOCATION_HEADER = /^[\s—–\-_=*#:.]*(refrigerator|fridge|freezer|pantry|cupboard|cabinet|spices?|spice rack)[\s—–\-_=*#:.]*$/i;
+const LOCATION_HEADER =
+  /^[\s—–\-_=*#:.]*(refrigerator|fridge|freezer|pantry|cupboard|cabinet|spices?|spice rack|refri|refrigerador|nevera|heladera|congelador|despensa|alacena|especias)[\s—–\-_=*#:.]*$/i;
+const SPANISH_PLACE: Record<string, Location> = {
+  refri: 'fridge',
+  refrigerador: 'fridge',
+  nevera: 'fridge',
+  heladera: 'fridge',
+  congelador: 'freezer',
+  despensa: 'pantry',
+  alacena: 'pantry',
+  especias: 'pantry',
+};
 
 /**
  * The new date when an item gets opened today, or undefined if opening doesn't
@@ -319,6 +353,7 @@ export function locationHeader(line: string): Location | undefined {
   const m = LOCATION_HEADER.exec(line);
   if (!m) return undefined;
   const w = m[1].toLowerCase();
+  if (SPANISH_PLACE[w]) return SPANISH_PLACE[w];
   return w.startsWith('fr') || w === 'refrigerator' ? (w === 'freezer' ? 'freezer' : 'fridge') : 'pantry';
 }
 
@@ -335,10 +370,11 @@ export function parseNoteLine(rawLine: string, opts: { location?: Location; toda
   // Notes to self ("already showing some frostbite so should probably be used soon").
   let notes: string | undefined;
   let useSoon = false;
-  const note = /\b(already showing|showing some|should probably|should be used|needs? to be used|use (?:it )?soon|getting old|going bad|freezer[- ]burn(?:ed)?|frost ?bite)\b.*$/i.exec(t);
+  const note =
+    /\b(already showing|showing some|should probably|should be used|needs? to be used|use (?:it )?soon|getting old|going bad|freezer[- ]burn(?:ed)?|frost ?bite)\b.*$|(?:^|\s)(úsal[oa]s? pronto|usar pronto|por vencer|se (?:está|esta) echando a perder|quemad[oa] por (?:el )?congelador).*$/i.exec(t);
   if (note) {
     notes = note[0].trim().replace(/[.,;]+$/, '');
-    useSoon = /soon|frost|freezer[- ]burn|going bad|getting old|needs? to be used/i.test(notes);
+    useSoon = /soon|frost|freezer[- ]burn|going bad|getting old|needs? to be used|pronto|por vencer|echando a perder|congelador/i.test(notes);
     t = t.slice(0, note.index);
   }
   const from = /,?\s*\bfrom\s+([A-Z][a-z]+)\b\s*$/.exec(t.trimEnd() + ' ');
@@ -367,20 +403,21 @@ export function parseNoteLine(rawLine: string, opts: { location?: Location; toda
 
   // Opened / sealed.
   let opened: boolean | undefined;
-  if (/\b(un-?opened|unopen|still sealed|sealed|never opened)\b/i.test(t)) {
+  if (/\b(un-?opened|unopen|still sealed|sealed|never opened|sin abrir|cerrad[oa]s?|sellad[oa]s?)\b/i.test(t)) {
     opened = false;
-    t = t.replace(/\b(un-?opened|unopen|still sealed|sealed|never opened)\b/gi, ' ');
+    t = t.replace(/\b(un-?opened|unopen|still sealed|sealed|never opened|sin abrir|cerrad[oa]s?|sellad[oa]s?)\b/gi, ' ');
   }
-  if (/\b(already\s+)?(opened|open)\b/i.test(t)) {
+  if (/\b(already\s+)?(opened|open)\b|\b(ya\s+)?abiert[oa]s?\b/i.test(t)) {
     opened = true;
-    t = t.replace(/\b(already\s+)?(opened|open)\b/gi, ' ');
+    t = t.replace(/\b(already\s+)?(opened|open)\b|\b(ya\s+)?abiert[oa]s?\b/gi, ' ');
   }
 
   // Inline location ("in the freezer").
   let location = opts.location;
-  const loc = /\b(?:in\s+(?:the\s+)?)?(freezer|fridge|refrigerator|pantry)\b/i.exec(t);
+  const loc = /\b(?:(?:in|en)\s+(?:the\s+|el\s+|la\s+)?)?(freezer|fridge|refrigerator|pantry|refri|refrigerador|nevera|heladera|congelador|despensa|alacena)\b/i.exec(t);
   if (loc) {
-    location = loc[1].toLowerCase() === 'freezer' ? 'freezer' : loc[1].toLowerCase() === 'pantry' ? 'pantry' : 'fridge';
+    const w = loc[1].toLowerCase();
+    location = SPANISH_PLACE[w] ?? (w === 'freezer' ? 'freezer' : w === 'pantry' ? 'pantry' : 'fridge');
     t = t.replace(loc[0], ' ');
   }
 
@@ -393,8 +430,10 @@ export function parseNoteLine(rawLine: string, opts: { location?: Location; toda
   };
   const frac = /\b(\d)\/(\d)\s*(?:of\s+(?:a\s+|the\s+)?)?(?:bottle|bag|jar|box|container|block|tub|carton)?\s*(full|left|gone|remaining)?/i.exec(t);
   const words = /\b(?:about\s+)?(two|one)[- ]thirds?\s*(full|left|gone|remaining)?/i.exec(t);
-  const half = /\b(?:about\s+)?half(?:\s+a)?(?:\s+(?:bag|box|bottle|jar|block|tub|carton|container))?\s*(left|gone|full|remaining)?\b/i.exec(t);
-  const little = /\b(almost\s+(?:gone|empty|out)|nearly\s+(?:gone|empty)|a\s+little\s+left|(?:one|a)\s+(?:slice|piece|serving|bit)\s+left)\b/i.exec(t);
+  const half =
+    /\b(?:about\s+)?half(?:\s+a)?(?:\s+(?:bag|box|bottle|jar|block|tub|carton|container))?\s*(left|gone|full|remaining)?\b|\b(?:queda\s+)?(?:la\s+)?mitad\b|\ba\s+la\s+mitad\b/i.exec(t);
+  const little =
+    /\b(almost\s+(?:gone|empty|out)|nearly\s+(?:gone|empty)|a\s+little\s+left|(?:one|a)\s+(?:slice|piece|serving|bit)\s+left|queda\s+poco|casi\s+(?:vac[ií]o|vac[ií]a|se\s+acaba|no\s+queda))(?=\s|$|[,.])/i.exec(t);
   if (frac && Number(frac[2]) > 0 && Number(frac[1]) < Number(frac[2])) {
     const f = Number(frac[1]) / Number(frac[2]);
     setLevel(frac[3]?.toLowerCase() === 'gone' ? 1 - f : f);
@@ -515,20 +554,25 @@ export function parseNoteLine(rawLine: string, opts: { location?: Location; toda
   let name = t
     .replace(/\b100%\s*/g, '')
     .replace(FILLER, ' ')
-    .replace(/[^a-zA-Z0-9'&\-\s]/g, ' ')
+    .replace(/[^a-zA-Z0-9áéíóúüñÁÉÍÓÚÜÑ'&\-\s]/g, ' ')
     .replace(/\s+-\s+|^\s*-\s*|\s*-\s*$/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
     .toLowerCase();
   name = name.replace(/^(and|with|&|from)\s+|\s+(and|with|&|from)$/g, '').trim();
   if (!name) {
-    issues.push('No food name found');
+    issues.push(tr('food.notes.noName'));
     name = raw.toLowerCase();
   }
   // Singular last word for matching ("chicken thighs" → "chicken thigh"), keeping digits ("21 seasoning salute").
-  const nameWords = name.split(' ');
-  nameWords[nameWords.length - 1] = normalizeName(nameWords[nameWords.length - 1]) || nameWords[nameWords.length - 1];
-  name = nameWords.join(' ');
+  // Spanish names singularize as a whole ("pechugas de pollo" → "pechuga de pollo").
+  const es = spanishName(name);
+  if (es) name = es;
+  else {
+    const nameWords = name.split(' ');
+    nameWords[nameWords.length - 1] = normalizeName(nameWords[nameWords.length - 1]) || nameWords[nameWords.length - 1];
+    name = nameWords.join(' ');
+  }
 
   // Two foods on one line? ("…jalapeno dip Olive oil mayonnaise")
   if (suggestSplit(name)) issues.push(TWO_FOODS);

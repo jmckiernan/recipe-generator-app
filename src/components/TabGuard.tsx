@@ -8,6 +8,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, Text, View } from 'react-native';
 import { C } from './theme';
 import { Button } from './ui';
+import { useT } from '../i18n/LanguageProvider';
 
 const LOCK = 'fridgechef-database';
 const CHANNEL = 'fridgechef-tabs';
@@ -24,6 +25,7 @@ export function TabGuard({ children }: { children: React.ReactNode }) {
 }
 
 function WebTabGuard({ children }: { children: React.ReactNode }) {
+  const { t } = useT();
   // A tab that just handed its data to another tab starts on the "moved" screen.
   const [initial] = useState<State>(() => (sessionStorage.getItem(MOVED_FLAG) ? 'moved' : 'checking'));
   const [state, setStateRaw] = useState<State>(initial);
@@ -94,13 +96,14 @@ function WebTabGuard({ children }: { children: React.ReactNode }) {
       <View style={{ maxWidth: 440, gap: 12, alignItems: 'center' }}>
         <Text style={{ fontSize: 40 }}>🥕</Text>
         <Text style={{ fontSize: 22, fontWeight: '700', color: C.text, textAlign: 'center' }}>
-          {state === 'moved' ? 'FridgeChef moved to another tab' : 'FridgeChef is open in another tab'}
+          {state === 'moved' ? t('account.tabs.movedTitle') : t('account.tabs.elsewhereTitle')}
         </Text>
         <Text style={{ fontSize: 15, color: C.muted, textAlign: 'center' }}>
-          Your kitchen data can only be open in one tab at a time. Use it here instead (the other tab will pause), or close this tab.
+          {t('account.tabs.body')}
         </Text>
         <Button
-          label="Use FridgeChef here"
+          label={t('account.tabs.useHere')}
+
           center
           onPress={() => {
             setState('taking-over');

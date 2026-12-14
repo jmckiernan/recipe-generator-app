@@ -1,4 +1,5 @@
-// Parse fast free-text entry like "2 onions, milk, half a bag of spinach and a dozen eggs".
+// Parse fast free-text entry like "2 onions, milk, half a bag of spinach and a dozen eggs",
+// in English or Spanish ("dos pimientos, leche, media bolsa de espinacas y una docena de huevos").
 // Runs fully offline; the AI parser is only a fallback for messy input.
 
 import type { QtyLevel } from './types';
@@ -26,14 +27,32 @@ const NUMBER_WORDS: Record<string, number> = {
   dozen: 12,
   couple: 2,
   few: 3,
+  // Spanish
+  un: 1,
+  uno: 1,
+  una: 1,
+  dos: 2,
+  tres: 3,
+  cuatro: 4,
+  cinco: 5,
+  seis: 6,
+  siete: 7,
+  ocho: 8,
+  nueve: 9,
+  diez: 10,
+  docena: 12,
+  par: 2,
 };
 
 const CONTAINERS =
   /^(bags?|boxes?|cartons?|cans?|jars?|bottles?|packs?|packages?|bunch(es)?|heads?|loaf|loaves|lbs?|pounds?|oz|ounces?|gallons?|containers?|tubs?|blocks?|sticks?|cloves?|pieces?|slices?)\s+(of\s+)?/;
+// Spanish packages and units: "bolsa de espinacas", "1 kilo de arroz", "2 latas de frijoles".
+const CONTAINERS_ES =
+  /^(bolsas?|cajas?|cart[oó]n(es)?|latas?|frascos?|botellas?|paquetes?|manojos?|cabezas?|kilos?|kg|gramos?|gr|g|litros?|l|libras?|onzas?|galones?|gal[oó]n|envases?|botes?|barras?|dientes?|piezas?|pzas?|rebanadas?|tazas?)\s+(de\s+)?/;
 
 export function parseQuickAdd(text: string): ParsedEntry[] {
   return text
-    .split(/,|\n|;|\band\b|\+/i)
+    .split(/,|\n|;|\band\b|\by\b|\+/i)
     .map((s) => s.trim())
     .filter(Boolean)
     .map(parseOne)
@@ -45,36 +64,45 @@ function parseOne(raw: string): ParsedEntry | null {
   let count = 1;
   let qtyLevel: QtyLevel = 'full';
 
-  // "half a", "half an", "half of a", "1/2"
-  const half = s.match(/^(half(\s+of)?(\s+an?)?|1\/2(\s+an?)?)\s+/);
+  // Spanish articles: "el helado", "las fresas".
+  s = s.replace(/^(el|la|los|las)\s+/, '');
+  // "half a", "half an", "half of a", "1/2"; "medio", "media", "la mitad de" (but "media docena" is 6)
+  const half = s.match(/^(half(\s+of)?(\s+an?)?|1\/2(\s+an?)?|medio|media(?!\s+docena)|(la\s+)?mitad\s+de(\s+una?)?)\s+/);
   if (half) {
     qtyLevel = 'half';
     s = s.slice(half[0].length);
   }
   // "a little", "some", "a bit of"
-  const little = s.match(/^(a\s+little(\s+bit)?(\s+of)?|a\s+bit\s+of|some\s+leftover|bit\s+of)\s+/);
+  const little = s.match(/^(a\s+little(\s+bit)?(\s+of)?|a\s+bit\s+of|some\s+leftover|bit\s+of|un\s+poco\s+de|un\s+poquito\s+de|poquito\s+de)\s+/);
   if (little) {
     qtyLevel = 'little';
     s = s.slice(little[0].length);
   }
   if (/^some\s+/.test(s)) s = s.replace(/^some\s+/, '');
+  // Spanish "unos/unas" (some), and "de" left over after a number.
+  s = s.replace(/^(unos|unas|algunos|algunas)\s+/, '');
 
   // "a dozen" / "2 dozen"
-  const dozen = s.match(/^(\d+|a|one|two|half)?\s*dozen\s+/);
+  const dozen = s.match(/^(\d+|a|one|two|half|una|dos|media)?\s*(dozen|docenas?(\s+de)?)\s+/);
   if (dozen) {
     const n = dozen[1];
-    count = n === 'half' ? 6 : n && /\d/.test(n) ? parseInt(n, 10) * 12 : n && NUMBER_WORDS[n] ? NUMBER_WORDS[n] * 12 : 12;
+    count = n === 'half' || n === 'media' ? 6 : n && /\d/.test(n) ? parseInt(n, 10) * 12 : n && NUMBER_WORDS[n] ? NUMBER_WORDS[n] * 12 : 12;
     s = s.slice(dozen[0].length);
   } else {
     const num = s.match(/^(\d+)\s*x?\s+/);
     const word = s.match(/^([a-z]+)\s+/);
-    if (num) {
+    // "un par de aguacates"
+    const pair = s.match(/^un\s+par\s+de\s+/);
+    if (pair) {
+      count = 2;
+      s = s.slice(pair[0].length);
+    } else if (num) {
       count = parseInt(num[1], 10);
       s = s.slice(num[0].length);
     } else if (word && NUMBER_WORDS[word[1]] !== undefined) {
       count = NUMBER_WORDS[word[1]];
       s = s.slice(word[0].length);
-      s = s.replace(/^of\s+/, '');
+      s = s.replace(/^(of|de)\s+/, '');
     }
   }
 
@@ -82,6 +110,8 @@ function parseOne(raw: string): ParsedEntry | null {
   if (CONTAINERS.test(s)) {
     s = s.replace(CONTAINERS, '');
     // "2 bags of spinach" means two units of spinach; keep count.
+  } else if (CONTAINERS_ES.test(s)) {
+    s = s.replace(CONTAINERS_ES, '');
   }
 
   const name = normalizeName(s);

@@ -5,6 +5,7 @@ import { ingredientMatches } from './normalize';
 import { unlockSuggestions } from './matcher';
 import { adjacentSuggestions, buildTaste, isAllergen } from './taste';
 import { findItemFor } from './inventory';
+import { t } from '../i18n';
 
 export interface ListSuggestion {
   name: string;
@@ -45,18 +46,18 @@ export function listSuggestions(args: {
   const regulars = [...usedCounts.entries()]
     .filter(([name, n]) => n >= 2 && !name.startsWith('leftover') && !findItemFor(inventory, name, today))
     .sort((a, b) => b[1] - a[1]);
-  for (const [name, n] of regulars.slice(0, 5)) add({ name, reason: `You've used this up ${n} times` });
+  for (const [name, n] of regulars.slice(0, 5)) add({ name, reason: t('food.suggest.usedUp', { count: n }) });
 
   for (const u of unlockSuggestions(recipes, inventory, profile, today).slice(0, 4)) {
     add({
       name: u.ingredient,
-      reason: `Unlocks ${u.unlocks.length} ${u.unlocks.length === 1 ? 'recipe' : 'recipes'}: ${u.unlocks.slice(0, 2).join(', ')}`,
+      reason: t('food.suggest.unlocks', { count: u.unlocks.length, names: u.unlocks.slice(0, 2).join(', ') }),
     });
   }
 
   const taste = buildTaste(profile, ratings);
   for (const a of adjacentSuggestions(taste, inventory.map((i) => i.name)).slice(0, 2)) {
-    add({ name: a.name, reason: `Try it: you like ${a.because}, and it's ${a.why}` });
+    add({ name: a.name, reason: t('food.suggest.tryIt', { because: a.because, why: a.why }) });
   }
   return out;
 }

@@ -9,9 +9,11 @@ import { useAppData } from '../state';
 import { getProfile, saveProfile } from '../db/repo';
 import { otherEaters, planTable } from '../domain/household';
 import type { Profile } from '../domain/types';
+import { useT } from '../i18n/LanguageProvider';
 import { C, Chip, Row } from './ui';
 
 export function CookingFor() {
+  const { t } = useT();
   const db = useSQLiteContext();
   const { household: hh, profile, people, planningProfile, refresh } = useAppData();
   const members = hh.household ? hh.members : [];
@@ -38,35 +40,38 @@ export function CookingFor() {
   const { dislikes, mild } = planningProfile.cookingForPrefs ?? table.prefs;
   const byPerson = new Map<string, string[]>();
   for (const d of dislikes) byPerson.set(d.who, [...(byPerson.get(d.who) ?? []), d.food]);
+  const mildKey =
+    mild.length > 1 ? 'tonight.cookingFor.spicyMany' : mild[0] === 'you' ? 'tonight.cookingFor.spicyYou' : 'tonight.cookingFor.spicyOne';
 
   return (
     <>
       <Row>
-        <Text style={{ color: C.muted, fontSize: 14 }}>Cooking for:</Text>
-        <Chip label="Everyone" active={cf === 'everyone'} onPress={() => set('everyone')} />
-        <Chip label="Just me" active={cf === 'me'} onPress={() => set('me')} />
+        <Text style={{ color: C.muted, fontSize: 14 }}>{t('tonight.cookingFor.label')}</Text>
+        <Chip label={t('tonight.cookingFor.everyone')} active={cf === 'everyone'} onPress={() => set('everyone')} />
+        <Chip label={t('tonight.cookingFor.justMe')} active={cf === 'me'} onPress={() => set('me')} />
         {others.length > 1 &&
           others.map((e) => <Chip key={e.id} label={e.name} active={cf !== 'everyone' && picked(e.id)} onPress={() => toggle(e.id)} />)}
       </Row>
       {cf !== 'me' && table.summary && (
         <Text style={{ color: C.muted, fontSize: 13 }}>
-          {table.summary} · about {table.servings} serving{table.servings === 1 ? '' : 's'}
+          {t('tonight.cookingFor.summaryServings', { summary: table.summary, count: table.servings })}
         </Text>
       )}
       {planningProfile.allergies.length > 0 && (
-        <Text style={{ color: C.muted, fontSize: 13 }}>Avoiding: {planningProfile.allergies.join(', ')}</Text>
+        <Text style={{ color: C.muted, fontSize: 13 }}>{t('tonight.cookingFor.avoiding', { list: planningProfile.allergies.join(', ') })}</Text>
       )}
       {(byPerson.size > 0 || mild.length > 0) && (
         <Text style={{ color: C.muted, fontSize: 13 }}>
-          Ranked lower:{' '}
-          {[
-            ...[...byPerson].map(([who, foods]) => `${who} doesn't like ${foods.join(', ')}`),
-            ...(mild.length ? [`spicy food (${mild.join(', ')} prefer${mild.length === 1 && mild[0] !== 'you' ? 's' : ''} mild)`] : []),
-          ].join('; ')}
+          {t('tonight.cookingFor.rankedLower', {
+            list: [
+              ...[...byPerson].map(([who, foods]) => t('tonight.table.doesntLike', { who, foods: foods.join(', ') })),
+              ...(mild.length ? [t(mildKey, { names: mild.map((m) => (m === 'you' ? t('tonight.cookingFor.you') : m)).join(', ') })] : []),
+            ].join('; '),
+          })}
         </Text>
       )}
       <Link href="/household" style={{ color: C.primary, fontSize: 13 }}>
-        Edit people
+        {t('tonight.cookingFor.editPeople')}
       </Link>
     </>
   );

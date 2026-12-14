@@ -3,6 +3,7 @@ import { Tabs } from 'expo-router/js-tabs';
 import { C } from '../../components/ui';
 import { useWide } from '../../components/layout';
 import { FridgeIcon } from '../../components/FridgeIcon';
+import { useT } from '../../i18n/LanguageProvider';
 
 const icon = (glyph: string) =>
   function TabIcon({ color }: { color: ColorValue }) {
@@ -11,6 +12,7 @@ const icon = (glyph: string) =>
 
 export default function TabsLayout() {
   const wide = useWide();
+  const { t } = useT();
   return (
     <Tabs
       // Wide screens use the sidebar (see components/Sidebar) instead of a tab bar.
@@ -22,11 +24,12 @@ export default function TabsLayout() {
         sceneStyle: { backgroundColor: C.bg },
       }}
     >
-      <Tabs.Screen name="index" options={{ title: 'Tonight', tabBarIcon: icon('🍳') }} />
-      <Tabs.Screen name="plan" options={{ title: 'Plan', tabBarIcon: icon('📅') }} />
-      <Tabs.Screen name="fridge" options={{ title: 'My Food', tabBarIcon: () => <FridgeIcon size={22} /> }} />
-      <Tabs.Screen name="list" options={{ title: 'List', tabBarIcon: icon('🛒') }} />
-      <Tabs.Screen name="profile" options={{ title: 'Taste', tabBarIcon: icon('⭐') }} />
+      <Tabs.Screen name="index" options={{ title: t('nav.tabs.tonight'), tabBarIcon: icon('🍳') }} />
+      <Tabs.Screen name="plan" options={{ title: t('nav.tabs.plan'), tabBarIcon: icon('📅') }} />
+      <Tabs.Screen name="fridge" options={{ title: t('nav.tabs.myFood'), tabBarIcon: () => <FridgeIcon size={22} /> }} />
+      <Tabs.Screen name="list" options={{ title: t('nav.tabs.list'), tabBarIcon: icon('🛒') }} />
+      <Tabs.Screen name="profile" options={{ title: t('nav.tabs.taste'),
+ tabBarIcon: icon('⭐') }} />
     </Tabs>
   );
 }

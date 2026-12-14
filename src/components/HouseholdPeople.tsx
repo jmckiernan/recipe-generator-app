@@ -11,6 +11,7 @@ import { getProfile, saveProfile } from '../db/repo';
 import { removePerson, savePerson } from '../db/people';
 import { parseFoodList, PORTIONS, portionLabel, type Person, type PortionSize } from '../domain/household';
 import { Button, C, Card, Chip, H2, Input, Muted, Row } from './ui';
+import { useT } from '../i18n/LanguageProvider';
 
 interface Draft {
   id?: string;
@@ -27,6 +28,7 @@ const toDraft = (p: Person): Draft => ({ ...p, allergies: p.allergies.join(', ')
 export function HouseholdPeople() {
   const db = useSQLiteContext();
   const { profile, people, household: hh, refresh } = useAppData();
+  const { t } = useT();
   const [draft, setDraft] = useState<Draft | null>(null);
   const tableMissing = hh.sync.missing?.includes('household_people');
 
@@ -57,26 +59,23 @@ export function HouseholdPeople() {
       await refresh();
     };
     if (Platform.OS === 'web') return doIt();
-    Alert.alert(`Remove ${p.name}?`, 'Suggestions will stop avoiding their allergies.', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Remove', style: 'destructive', onPress: doIt },
+    Alert.alert(t('account.people.removeTitle', { name: p.name }), t('account.people.removeBody'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('common.remove'), style: 'destructive', onPress: doIt },
     ]);
   };
 
   return (
     <Card>
-      <H2>People you cook for</H2>
-      <Muted>
-        Add kids and anyone else without an account. Their allergies are always avoided. Dislikes and &quot;prefers mild&quot; only rank recipes
-        lower, so you can still pick them. Portion sizes set how many servings to make.
-      </Muted>
+      <H2>{t('account.people.title')}</H2>
+      <Muted>{t('account.people.intro')}</Muted>
 
-      <Text style={{ fontSize: 15, fontWeight: '600', color: C.text }}>You</Text>
+      <Text style={{ fontSize: 15, fontWeight: '600', color: C.text }}>{t('account.people.you')}</Text>
       <Row>
         {PORTIONS.map((p) => (
           <Chip key={p.value} label={p.label} active={(profile.portion ?? 'adult') === p.value} onPress={() => setMine({ portion: p.value })} />
         ))}
-        <Chip label="Prefers mild" active={!!profile.mild} onPress={() => setMine({ mild: !profile.mild })} />
+        <Chip label={t('account.people.prefersMild')} active={!!profile.mild} onPress={() => setMine({ mild: !profile.mild })} />
       </Row>
 
       {people.map((p) =>
@@ -87,13 +86,13 @@ export function HouseholdPeople() {
             <Row style={{ justifyContent: 'space-between' }}>
               <Text style={{ fontSize: 16, color: C.text }}>
                 {p.name} · {portionLabel(p.portion)}
-                {p.mild ? ' · prefers mild' : ''}
+                {p.mild ? ` · ${t('account.people.prefersMildLower')}` : ''}
               </Text>
-              <Chip label="Edit" onPress={() => setDraft(toDraft(p))} />
+              <Chip label={t('common.edit')} onPress={() => setDraft(toDraft(p))} />
             </Row>
             <Muted>
-              {p.allergies.length ? `Allergies: ${p.allergies.join(', ')}` : 'No allergies listed'}
-              {p.dislikes.length ? ` · Doesn't like: ${p.dislikes.join(', ')}` : ''}
+              {p.allergies.length ? t('account.people.allergiesList', { list: p.allergies.join(', ') }) : t('account.people.noAllergies')}
+              {p.dislikes.length ? ` · ${t('account.people.dislikesList', { list: p.dislikes.join(', ') })}` : ''}
             </Muted>
           </View>
         ),
@@ -102,13 +101,11 @@ export function HouseholdPeople() {
       {draft && !draft.id ? (
         <PersonForm draft={draft} onChange={setDraft} onSave={save} onCancel={() => setDraft(null)} />
       ) : (
-        !draft && <Button label="Add a person without an account" kind="secondary" onPress={() => setDraft(EMPTY)} />
+        !draft && <Button label={t('account.people.addPerson')} kind="secondary" onPress={() => setDraft(EMPTY)} />
       )}
 
       {hh.household && tableMissing && people.length > 0 && (
-        <Muted>
-          Saved on this device. They&apos;ll be shared with your household once its database is updated (household_people).
-        </Muted>
+        <Muted>{t('account.people.savedLocally')}</Muted>
       )}
     </Card>
   );
@@ -127,32 +124,34 @@ function PersonForm({
   onCancel: () => void;
   onRemove?: () => void;
 }) {
+  const { t } = useT();
   const set = (patch: Partial<Draft>) => onChange({ ...draft, ...patch });
   return (
     <View style={{ gap: 8, paddingVertical: 6, borderTopWidth: 1, borderTopColor: C.border }}>
-      <Input value={draft.name} onChangeText={(name) => set({ name })} placeholder="Name, e.g. Sam" maxLength={40} accessibilityLabel="Name" />
+      <Input value={draft.name} onChangeText={(name) => set({ name })} placeholder={t('account.people.namePlaceholder')} maxLength={40} accessibilityLabel={t('account.people.name')} />
       <Input
         value={draft.allergies}
         onChangeText={(allergies) => set({ allergies })}
-        placeholder="Allergies, e.g. peanuts, dairy"
-        accessibilityLabel="Allergies"
+        placeholder={t('account.people.allergiesPlaceholder')}
+        accessibilityLabel={t('account.people.allergies')}
       />
       <Input
         value={draft.dislikes}
         onChangeText={(dislikes) => set({ dislikes })}
-        placeholder="Doesn't like, e.g. mushrooms, olives"
-        accessibilityLabel="Dislikes"
+        placeholder={t('account.people.dislikesPlaceholder')}
+        accessibilityLabel={t('account.people.dislikes')}
       />
       <Row>
         {PORTIONS.map((p) => (
           <Chip key={p.value} label={p.label} active={draft.portion === p.value} onPress={() => set({ portion: p.value })} />
         ))}
-        <Chip label="Prefers mild" active={draft.mild} onPress={() => set({ mild: !draft.mild })} />
+        <Chip label={t('account.people.prefersMild')} active={draft.mild} onPress={() => set({ mild: !draft.mild })} />
       </Row>
       <Row>
-        <Button label={draft.id ? 'Save' : 'Add'} disabled={!draft.name.trim()} onPress={onSave} />
-        <Chip label="Cancel" onPress={onCancel} />
-        {onRemove && <Chip label="Remove" onPress={onRemove} />}
+        <Button label={draft.id ? t('common.save') : t('common.add')} disabled={!draft.name.trim()} onPress={onSave} />
+        <Chip label={t('common.cancel')} onPress={onCancel} />
+        {onRemove && <Chip label={t('common.remove')} onPress={onRemove} />}
+
       </Row>
     </View>
   );

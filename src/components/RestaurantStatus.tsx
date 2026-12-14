@@ -7,6 +7,7 @@ import { useAppData } from '../state';
 import { isFavoriteRestaurant } from '../domain/matcher';
 import { BUILTIN_RECIPES } from '../data/recipes';
 import { aiConfigured } from '../ai/client';
+import { useT } from '../i18n/LanguageProvider';
 import { C, Chip, Muted, Row } from './ui';
 
 /** Restaurants we have built-in copycat recipes for. */
@@ -15,6 +16,7 @@ export const KNOWN_RESTAURANTS = Array.from(
 ).sort();
 
 export function RestaurantStatus({ onAdd, onRemove }: { onAdd: (name: string) => void; onRemove: (name: string) => void }) {
+  const { t } = useT();
   const { profile, allRecipes } = useAppData();
   const favorites = profile.favoriteRestaurants;
   const ai = aiConfigured();
@@ -28,22 +30,21 @@ export function RestaurantStatus({ onAdd, onRemove }: { onAdd: (name: string) =>
           <View key={name} style={{ gap: 4, paddingTop: 6, borderTopWidth: 1, borderTopColor: C.border }}>
             <Row style={{ justifyContent: 'space-between' }}>
               <Text style={{ fontSize: 15, fontWeight: '600', color: C.text, flexShrink: 1 }}>{name}</Text>
-              <Chip label="Remove" onPress={() => onRemove(name)} />
+              <Chip label={t('common.remove')} onPress={() => onRemove(name)} />
             </Row>
             {copies.length > 0 ? (
               <Text style={{ fontSize: 14, color: C.primary }}>
-                ✓ {copies.length} copycat recipe{copies.length === 1 ? '' : 's'}: {copies.map((r) => r.title).join(', ')}. These rank higher
-                on Tonight.
+                {t('tonight.restaurants.copycats', { count: copies.length, titles: copies.map((r) => r.title).join(', ') })}
               </Text>
             ) : (
               <Muted>
-                No copycat recipes saved yet. {ai ? 'AI ideas on Tonight include home versions of its dishes, tagged with its name.' : ''}
+                {t('tonight.restaurants.noneYet')} {ai ? t('tonight.restaurants.aiNote') : ''}
               </Muted>
             )}
             {ai && (
               <Row>
                 <Chip
-                  label="✨ Get copycat ideas"
+                  label={t('tonight.restaurants.getIdeas')}
                   onPress={() =>
                     router.navigate({
                       pathname: '/',
@@ -58,7 +59,7 @@ export function RestaurantStatus({ onAdd, onRemove }: { onAdd: (name: string) =>
       })}
       {suggestions.length > 0 && (
         <>
-          <Muted>Copycat recipes built in for:</Muted>
+          <Muted>{t('tonight.restaurants.builtIn')}</Muted>
           <Row>
             {suggestions.map((k) => (
               <Chip key={k} label={`+ ${k}`} onPress={() => onAdd(k)} />

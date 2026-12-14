@@ -4,6 +4,7 @@
 import type { Profile, Rating, Recipe, RecipeMark } from './types';
 import { coreName, ingredientMatches } from './normalize';
 import type { TablePrefs } from './household';
+import { joinList, t as tr, type TKey } from '../i18n';
 
 /**
  * "If you like X, you'll probably like Y." Used to suggest adjacent ingredients
@@ -142,17 +143,39 @@ export function tableNotes(recipe: Recipe, prefs: TablePrefs | undefined): strin
     if (!recipeHasFood(recipe, d.food)) continue;
     byPerson.set(d.who, [...(byPerson.get(d.who) ?? []), d.food]);
   }
-  const notes = [...byPerson].map(([who, foods]) => `${who} doesn't like ${listFoods(foods)}`);
+  const notes = [...byPerson].map(([who, foods]) => tr('tonight.table.doesntLike', { who, foods: listFoods(foods) }));
   if (prefs.mild.length && isSpicy(recipe)) {
-    const names = prefs.mild.map((n) => (n === 'you' ? 'You' : n));
-    notes.push(`Spicy: ${listFoods(names)} ${names.length === 1 && names[0] !== 'You' ? 'prefers' : 'prefer'} mild`);
+    const names = prefs.mild.map((n) => (n === 'you' ? tr('tonight.table.you') : n));
+    const key = names.length > 1 ? 'tonight.table.mildMany' : prefs.mild[0] === 'you' ? 'tonight.table.mildYou' : 'tonight.table.mildOne';
+    notes.push(tr(key, { names: listFoods(names) }));
   }
   return notes;
 }
 
 function listFoods(xs: string[]): string {
-  return xs.length <= 1 ? (xs[0] ?? '') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`;
+  return joinList(xs);
 }
+
+/** "If you like onion, try shallot": the why, in the app's language. */
+const ADJACENT_WHY: Record<string, TKey> = {
+  'onion>shallot': 'tonight.adjacent.onionShallot',
+  'onion>leek': 'tonight.adjacent.onionLeek',
+  'garlic>shallot': 'tonight.adjacent.garlicShallot',
+  'spinach>swiss chard': 'tonight.adjacent.spinachSwissChard',
+  'spinach>arugula': 'tonight.adjacent.spinachArugula',
+  'lettuce>arugula': 'tonight.adjacent.lettuceArugula',
+  'cheddar>gruyere': 'tonight.adjacent.cheddarGruyere',
+  'cheddar>gouda': 'tonight.adjacent.cheddarGouda',
+  'potato>sweet potato': 'tonight.adjacent.potatoSweetPotato',
+  'chicken>turkey': 'tonight.adjacent.chickenTurkey',
+  'beef>lamb': 'tonight.adjacent.beefLamb',
+  'basil>mint': 'tonight.adjacent.basilMint',
+  'lemon>lime': 'tonight.adjacent.lemonLime',
+  'pasta>gnocchi': 'tonight.adjacent.pastaGnocchi',
+  'rice>quinoa': 'tonight.adjacent.riceQuinoa',
+  'bacon>pancetta': 'tonight.adjacent.baconPancetta',
+  'salsa>pico de gallo': 'tonight.adjacent.salsaPicoDeGallo',
+};
 
 /** Ingredients the user likes, mapped to adjacent ones they haven't tried. */
 export function adjacentSuggestions(
@@ -168,7 +191,8 @@ export function adjacentSuggestions(
     for (const adj of ADJACENT[l] ?? []) {
       if (alreadyKnown.some((k) => ingredientMatches(k, adj.name))) continue;
       if (out.some((o) => o.name === adj.name)) continue;
-      out.push({ name: adj.name, because: l, why: adj.why });
+      const whyKey = ADJACENT_WHY[`${l}>${adj.name}`];
+      out.push({ name: adj.name, because: l, why: whyKey ? tr(whyKey) : adj.why });
     }
   }
   return out;
@@ -186,7 +210,8 @@ export function isAllergen(ingredient: string, allergies: string[]): boolean {
 export function violatesAllergies(recipe: Recipe, allergies: string[]): boolean {
   if (allergies.length === 0) return false;
   const terms = allergies.map((a) => a.toLowerCase().trim()).filter(Boolean);
-  const expand = (a: string): string[] => ALLERGEN_GROUPS[a] ?? [a];
+  // Spanish group names ("lácteos", "mariscos", "nueces") expand like the English ones.
+  const expand = (a: string): string[] => ALLERGEN_GROUPS[a] ?? ALLERGEN_GROUPS[SPANISH_ALLERGEN_GROUPS[fold(a)] ?? ''] ?? [a];
   const all = terms.flatMap(expand);
   return recipe.ingredients.some((ing) => {
     // Packaged products also list what they contain ("pesto" → pine nut, parmesan).
@@ -196,6 +221,38 @@ export function violatesAllergies(recipe: Recipe, allergies: string[]): boolean 
 }
 
 const GLUTEN = ['bread', 'pasta', 'flour', 'tortilla', 'bun', 'bagel', 'pita', 'naan', 'noodle', 'couscous', 'soy sauce', 'gnocchi', 'english muffin', 'crouton', 'wheat', 'pizza dough', 'penne', 'spaghetti'];
+
+const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+/** Allergy groups typed in Spanish (accents ignored) → the English group. Safety: keep these broad. */
+const SPANISH_ALLERGEN_GROUPS: Record<string, string> = {
+  lacteo: 'dairy',
+  lacteos: 'dairy',
+  'productos lacteos': 'dairy',
+  gluten: 'gluten',
+  trigo: 'wheat',
+  marisco: 'shellfish',
+  mariscos: 'shellfish',
+  crustaceos: 'shellfish',
+  nuez: 'nuts',
+  nueces: 'nuts',
+  'frutos secos': 'nuts',
+  'nueces de arbol': 'tree nuts',
+  cacahuate: 'peanut',
+  cacahuates: 'peanut',
+  cacahuete: 'peanut',
+  cacahuetes: 'peanut',
+  mani: 'peanut',
+  manies: 'peanut',
+  huevo: 'egg',
+  huevos: 'egg',
+  pescado: 'fish',
+  pescados: 'fish',
+  soya: 'soy',
+  soja: 'soy',
+  ajonjoli: 'sesame',
+  sesamo: 'sesame',
+};
 
 /** Common allergen groups → ingredient words that contain them. */
 const ALLERGEN_GROUPS: Record<string, string[]> = {

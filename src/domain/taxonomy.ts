@@ -6,6 +6,8 @@
 
 import type { Category, Location } from './types';
 import { coreName } from './normalize';
+import { englishFood } from './spanishFood';
+import { t } from '../i18n';
 
 export type SectionId =
   | 'meat'
@@ -32,25 +34,34 @@ export interface Section {
   icon: string;
 }
 
+/** A section with its label in the app's language (read when shown). */
+const S = (id: SectionId, icon: string): Section => ({
+  id,
+  get label() {
+    return t(`groups.sections.${id}`);
+  },
+  icon,
+});
+
 /** Display order on My food. */
 export const SECTIONS: Section[] = [
-  { id: 'meat', label: 'Meat & seafood', icon: '🥩' },
-  { id: 'dairy', label: 'Dairy & eggs', icon: '🧀' },
-  { id: 'vegetables', label: 'Vegetables', icon: '🥦' },
-  { id: 'fruit', label: 'Fruit', icon: '🍎' },
-  { id: 'bakery', label: 'Bread & bakery', icon: '🍞' },
-  { id: 'leftovers', label: 'Leftovers', icon: '🍱' },
-  { id: 'frozen', label: 'Frozen meals & sides', icon: '🥟' },
-  { id: 'spreads', label: 'Spreads & dips', icon: '🥣' },
-  { id: 'condiments', label: 'Condiments & sauces', icon: '🫙' },
-  { id: 'pantry', label: 'Pantry', icon: '🥫' },
-  { id: 'nuts', label: 'Nuts, seeds & dried fruit', icon: '🥜' },
-  { id: 'spices', label: 'Spices & seasonings', icon: '🧂' },
-  { id: 'snacks', label: 'Snacks', icon: '🍟' },
-  { id: 'desserts', label: 'Desserts & sweets', icon: '🍨' },
-  { id: 'drinks', label: 'Drinks', icon: '🥤' },
-  { id: 'kids', label: 'Kids & baby', icon: '👶' },
-  { id: 'other', label: 'Other', icon: '📦' },
+  S('meat', '🥩'),
+  S('dairy', '🧀'),
+  S('vegetables', '🥦'),
+  S('fruit', '🍎'),
+  S('bakery', '🍞'),
+  S('leftovers', '🍱'),
+  S('frozen', '🥟'),
+  S('spreads', '🥣'),
+  S('condiments', '🫙'),
+  S('pantry', '🥫'),
+  S('nuts', '🥜'),
+  S('spices', '🧂'),
+  S('snacks', '🍟'),
+  S('desserts', '🍨'),
+  S('drinks', '🥤'),
+  S('kids', '👶'),
+  S('other', '📦'),
 ];
 
 export type GroupId =
@@ -96,7 +107,18 @@ const G = (
   days: [number, number, number],
   home: Location,
   extra: { openedDays?: number; openByNature?: boolean } = {},
-): Group => ({ id, section, label, category, days, home, ...extra });
+): Group => ({
+  id,
+  section,
+  // In the app's language when shown; `label` is the English name, kept for reading the code.
+  get label() {
+    return label && t(`groups.groups.${id}`);
+  },
+  category,
+  days,
+  home,
+  ...extra,
+});
 
 export const GROUPS: Record<GroupId, Group> = {
   poultry: G('poultry', 'meat', 'Poultry', 'poultry', [2, 270, 0], 'fridge', { openedDays: 2 }),
@@ -223,11 +245,16 @@ const RULES: [RegExp, GroupId][] = [
 
 /** Pick a sub-group for a food name. */
 export function classify(name: string): GroupId {
+  // Spanish names are sorted by the English food they mean ("queso crema" is cream cheese, not a dip).
+  return classifyEnglish(englishFood(name) ?? name);
+}
+
+function classifyEnglish(name: string): GroupId {
   // "Chicken sausage with carrots, celery and spices" is a sausage: what follows
   // "with" describes the food, so classify on the part before it first.
   const head = name.toLowerCase().split(/\s+with\s+/)[0];
   if (head !== name.toLowerCase()) {
-    const g = classify(head);
+    const g = classifyEnglish(head);
     if (g !== 'other') return g;
   }
   const n = name.toLowerCase();

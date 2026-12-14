@@ -21,6 +21,7 @@
 // `query`. Never invent ids here.
 
 import type { Recipe } from './types';
+import { t, type TKey } from '../i18n';
 
 export interface Equipment {
   /** Stable id, stored in the profile. Never rename one. */
@@ -689,16 +690,26 @@ export function lowerLabel(label: string): string {
   return /^(Instant Pot|Ninja)/.test(label) ? label : label.replace(/^[A-Z](?=[a-z ])/, (c) => c.toLowerCase());
 }
 
+/**
+ * A tool's name as shown, in the app's language ("Air fryer" / "Freidora de aire").
+ * `label` and the id stay English: they're what recipes are matched and stored by.
+ */
+export function gearLabel(id: string): string {
+  const key = `tonight.equipment.${id.replace(/-(\w)/g, (_, c: string) => c.toUpperCase())}` as TKey;
+  const label = t(key);
+  return label === key ? (equipmentById(id)?.label ?? id) : label;
+}
+
 /** "air fryer", "hand mixer or stand mixer". */
 export function needLabel(n: GearNeed): string {
-  return n.ids.map((id) => lowerLabel(equipmentById(id)?.label ?? id)).join(' or ');
+  return n.ids.map((id) => lowerLabel(gearLabel(id))).join(t('tonight.gear.or'));
 }
 
 /** The small tag on a recipe card: "needs: air fryer", "needs: wok, mandoline". */
 export function needsTag(missing: GearNeed[]): string | undefined {
   if (!missing.length) return undefined;
   const names = missing.slice(0, 2).map(needLabel);
-  return `needs: ${names.join(', ')}${missing.length > 2 ? ` +${missing.length - 2}` : ''}`;
+  return `${t('tonight.gear.needsTag', { names: names.join(', ') })}${missing.length > 2 ? ` +${missing.length - 2}` : ''}`;
 }
 
 /** The gear you've marked, cleaned: known ids only, each once. */

@@ -8,6 +8,7 @@ import * as account from './locales/account';
 import * as library from './locales/library';
 import * as guide from './locales/guide';
 import * as lang from './locales/lang';
+import * as groups from './locales/groups';
 
 export const en = {
   common: common.en,
@@ -19,6 +20,7 @@ export const en = {
   library: library.en,
   guide: guide.en,
   lang: lang.en,
+  groups: groups.en,
 };
 
 export type Dictionary = typeof en;
@@ -33,4 +35,5 @@ export const es: Dictionary = {
   library: library.es,
   guide: guide.es,
   lang: lang.es,
+  groups: groups.es,
 };

@@ -6,6 +6,7 @@ import { daysUntil } from '../domain/shelfLife';
 import { useWide, type PressState } from './layout';
 
 import { C } from './theme';
+import { useT } from '../i18n/LanguageProvider';
 
 export { C };
 
@@ -94,19 +95,21 @@ export function ExpiryBadge({
   /** Past a best-by date or an estimate: "check it" (often still fine). Past a use-by: "expired". */
   dateKind?: string;
 }) {
+  const { t } = useT();
   const d = daysUntil(expiresAt);
   const soft = d < 0 && (estimated || dateKind === 'best-by' || dateKind === 'sell-by' || dateKind === 'estimated');
   const label = soft
-    ? 'check it'
+    ? t('account.badge.checkIt')
     : d < 0
-      ? 'expired'
+      ? t('account.badge.expired')
       : d === 0
-        ? 'today'
+        ? t('account.badge.today')
         : d === 1
-          ? 'tomorrow'
+          ? t('account.badge.tomorrow')
           : d > 60
-            ? `${Math.round(d / 30)} mo`
-            : `${d} days`;
+            ? t('account.badge.months', { count: Math.round(d / 30) })
+            : t('account.badge.days', { count: d });
+
   const [bg, fg] = soft ? [C.warnSoft, C.warn] : d <= 1 ? [C.dangerSoft, C.danger] : d <= 3 ? [C.warnSoft, C.warn] : [C.primarySoft, C.primary];
   return (
     <View style={[s.badge, { backgroundColor: bg }]}>

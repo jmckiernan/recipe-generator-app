@@ -11,6 +11,7 @@ import {
   renderSitemap,
   type PublicRecipe,
 } from '../server/share';
+import { shareLangFrom } from '../server/shareText';
 
 const ORIGIN = 'https://fridgechef.example';
 const env = { SUPABASE_URL: 'https://proj.supabase.co/', SUPABASE_ANON_KEY: 'anon-key' };
@@ -226,5 +227,81 @@ describe('sitemap', () => {
     expect(res.status).toBe(200);
     expect(res.headers['content-type']).toMatch(/application\/xml/);
     expect(res.body).toContain(`${ORIGIN}/r/spaghetti-bolognese`);
+  });
+});
+
+describe('language', () => {
+  it('picks Spanish when the first preferred language is Spanish', () => {
+    expect(shareLangFrom('es-MX,es;q=0.9,en;q=0.8')).toBe('es');
+    expect(shareLangFrom('es')).toBe('es');
+    expect(shareLangFrom('es-419')).toBe('es');
+    expect(shareLangFrom('en;q=0.5, es')).toBe('es');
+    expect(shareLangFrom('en-US,en;q=0.9,es;q=0.8')).toBe('en');
+    expect(shareLangFrom('fr-FR, es;q=0.9')).toBe('en');
+    expect(shareLangFrom('est')).toBe('en');
+    expect(shareLangFrom('')).toBe('en');
+    expect(shareLangFrom(null)).toBe('en');
+    expect(shareLangFrom(undefined)).toBe('en');
+  });
+
+  it('renders the page in Spanish, keeping the recipe itself in English', () => {
+    const es = renderRecipePage(recipe(), ORIGIN, 'es');
+    expect(es).toContain('<html lang="es">');
+    expect(es).toContain('<h1>Spaghetti bolognese</h1>');
+    expect(es).toContain('1 h · 4 porciones · Italian');
+    expect(es).toContain('<span class="amt">1 lb</span> ground beef');
+    expect(es).toContain('basil <span class="opt">opcional</span>');
+    expect(es).toContain('<li>Simmer the sauce.</li>');
+    expect(es).toContain('<h2>Ingredientes</h2>');
+    expect(es).toContain('<h2>Pasos</h2>');
+    expect(es).toContain('Por porción ≈ 700 kcal · 38 g de proteína');
+    expect(es).toContain('Descarga FridgeChef · Abre esta receta');
+    expect(es).toContain('Abrir en la app');
+    expect(es).toMatch(/<meta name="description" content="Receta \(Italian\) lista en 1 h, rinde 4 porciones\. Con ground beef, spaghetti\.">/);
+    expect(es).not.toMatch(/Get FridgeChef|Ingredients|Per serving/);
+    // Search engines get the English structured data either way.
+    const ld = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(es)![1]);
+    expect(ld.recipeYield).toBe('4 servings');
+    expect(ld.description).toMatch(/^Italian recipe ready in 1 hr/);
+  });
+
+  it('keeps English pages in English', () => {
+    const en = renderRecipePage(recipe(), ORIGIN);
+    expect(en).toContain('<html lang="en">');
+    expect(en).toContain('<h2>Ingredients</h2>');
+    expect(en).toContain('Per serving ≈ 700 kcal · 38 g protein · 86 g carbs · 22 g fat');
+    expect(en).not.toMatch(/Ingredientes|porciones/);
+  });
+
+  it('answers in the language of the Accept-Language header, varying caches on it', async () => {
+    const { f } = fakeSupabase([row()]);
+    const es = await handleSharePath('/r/spaghetti-bolognese', ORIGIN, env, f, 'es-MX,es;q=0.9');
+    expect(es.status).toBe(200);
+    expect(es.body).toContain('<html lang="es">');
+    expect(es.headers.vary).toBe('Accept-Language');
+    expect(es.headers['netlify-cdn-cache-control']).toMatch(/s-maxage=\d+/);
+    const en = await handleSharePath('/r/spaghetti-bolognese', ORIGIN, env, f, 'en-US');
+    expect(en.body).toContain('<html lang="en">');
+    expect(en.headers.vary).toBe('Accept-Language');
+    const none = await handleSharePath('/r/spaghetti-bolognese', ORIGIN, env, f);
+    expect(none.body).toContain('<html lang="en">');
+
+    const missing = await handleSharePath('/r/no-such-dish', ORIGIN, env, f, 'es');
+    expect(missing.status).toBe(404);
+    expect(missing.body).toContain('<html lang="es">');
+    expect(missing.body).toContain('Receta no encontrada');
+    expect(missing.headers.vary).toBe('Accept-Language');
+
+    const down = await handleSharePath('/r/spaghetti-bolognese', ORIGIN, env, fakeSupabase([], { status: 500 }).f, 'es');
+    expect(down.status).toBe(503);
+    expect(down.body).toContain('Algo salió mal');
+    expect(down.headers['cache-control']).toBe('no-store');
+  });
+
+  it('does not vary robots.txt or the sitemap, which have no words to translate', async () => {
+    const robots = await handleSharePath('/robots.txt', ORIGIN, env, fakeSupabase([]).f, 'es');
+    expect(robots.headers.vary).toBeUndefined();
+    const sitemap = await handleSharePath('/sitemap.xml', ORIGIN, env, fakeSupabase([row()]).f, 'es');
+    expect(sitemap.headers.vary).toBeUndefined();
   });
 });

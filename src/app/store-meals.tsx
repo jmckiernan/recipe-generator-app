@@ -12,8 +12,10 @@ import type { StoreId } from '../domain/types';
 import { addToShopping, getProfile, saveProfile } from '../db/repo';
 import { C, Card, Chip, H2, Muted, Row } from '../components/ui';
 import { Grid, Page, useMainColumns } from '../components/layout';
+import { useT } from '../i18n/LanguageProvider';
 
 export default function StoreMeals() {
+  const { t } = useT();
   const db = useSQLiteContext();
   const { items, profile, planningProfile, refresh } = useAppData();
   const params = useLocalSearchParams<{ store?: string }>();
@@ -41,12 +43,12 @@ export default function StoreMeals() {
   async function addMissing(v: StoreMealView) {
     const missing = [...v.fromStore, ...v.plus].filter((l) => !l.have).map((l) => l.ing);
     const n = await addToShopping(db, shoppingFor(v.recipe, missing));
-    setNote({ id: v.recipe.id, text: n ? `Added ${n} to your list under ${info.name}` : 'Already on your list' });
+    setNote({ id: v.recipe.id, text: n ? t('library.storeMealsScreen.added', { count: n, store: info.name }) : t('library.storeMealsScreen.alreadyOnList') });
     await refresh();
   }
 
   return (
-    <Page title="Store meals" subtitle="Dinner from two or three things at one store">
+    <Page title={t('library.storeMealsScreen.title')} subtitle={t('library.storeMealsScreen.subtitle')}>
       <Row>
         {STORES.map((s) => (
           <Chip key={s.id} label={profile.myStores.includes(s.id) ? `${s.name} ✓` : s.name} active={store === s.id} onPress={() => setStore(s.id)} />
@@ -58,20 +60,18 @@ export default function StoreMeals() {
             <H2>{info.name}</H2>
             <Muted>{info.blurb}</Muted>
           </View>
-          <Chip label={shopsHere ? '✓ I shop here' : '+ I shop here'} active={shopsHere} onPress={toggleStore} />
+          <Chip label={shopsHere ? t('library.storeMealsScreen.shopHereOn') : t('library.storeMealsScreen.shopHereOff')} active={shopsHere} onPress={toggleStore} />
         </Row>
         <Muted>
           {shopsHere
-            ? `${info.name} meals also show up on Tonight when you have part of one.`
-            : `Tap "I shop here" to see ${info.name} meals on Tonight too.`}{' '}
-          Stores change what they carry, so a product may have moved or gone. Check the label for allergens.
+            ? t('library.storeMealsScreen.onTonight', { store: info.name })
+            : t('library.storeMealsScreen.tapShopHere', { store: info.name })}{' '}
+          {t('library.storeMealsScreen.disclaimer')}
         </Muted>
       </Card>
 
       {hiddenForAllergies > 0 && (
-        <Muted>
-          {hiddenForAllergies} meal{hiddenForAllergies === 1 ? '' : 's'} hidden because of allergies.
-        </Muted>
+        <Muted>{t('library.storeMealsScreen.hidden', { count: hiddenForAllergies })}</Muted>
       )}
 
       <Grid columns={cols}>
@@ -84,6 +84,7 @@ export default function StoreMeals() {
 }
 
 function MealCard({ v, storeLabel, note, onAdd }: { v: StoreMealView; storeLabel: string; note?: string; onAdd: () => void }) {
+  const { t } = useT();
   const r = v.recipe;
   const need = v.total - v.have;
   const open = () => router.push({ pathname: '/recipe/[id]', params: { id: r.id } });
@@ -92,22 +93,26 @@ function MealCard({ v, storeLabel, note, onAdd }: { v: StoreMealView; storeLabel
       <Pressable accessibilityRole="link" onPress={open}>
         <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap', alignItems: 'flex-start' }}>
           <Text style={{ fontSize: 16, fontWeight: '600', color: C.text, flexShrink: 1 }}>{r.title}</Text>
-          <Text style={{ fontSize: 13, color: C.muted }}>{r.minutes} min</Text>
+          <Text style={{ fontSize: 13, color: C.muted }}>{t('common.minutes', { count: r.minutes })}</Text>
         </Row>
       </Pressable>
-      <Lines label={`From ${storeLabel}`} lines={v.fromStore} product />
-      {v.plus.length > 0 && <Lines label="Plus" lines={v.plus} />}
+      <Lines label={t('library.storeMealsScreen.fromStore', { store: storeLabel })} lines={v.fromStore} product />
+      {v.plus.length > 0 && <Lines label={t('library.storeMealsScreen.plus')} lines={v.plus} />}
       {r.addOns?.map((a) => (
         <Text key={a.name} style={{ fontSize: 13, color: C.muted }}>
           + {a.product ?? a.name}: {a.note.charAt(0).toLowerCase() + a.note.slice(1)}
         </Text>
       ))}
       <Text style={{ fontSize: 13, color: need === 0 ? C.primary : C.muted }}>
-        {need === 0 ? 'You have everything' : v.have > 0 ? `You have ${v.have} of ${v.total}` : `${v.total} things to buy`}
+        {need === 0
+          ? t('library.storeMealsScreen.haveAll')
+          : v.have > 0
+            ? t('library.storeMealsScreen.haveSome', { have: v.have, total: v.total })
+            : t('library.storeMealsScreen.toBuy', { count: v.total })}
       </Text>
       <Row>
-        <Chip label="See recipe" onPress={open} />
-        {need > 0 && <Chip label={`+ List (${need})`} onPress={onAdd} />}
+        <Chip label={t('library.storeMealsScreen.seeRecipe')} onPress={open} />
+        {need > 0 && <Chip label={t('library.storeMealsScreen.addToList', { count: need })} onPress={onAdd} />}
       </Row>
       {note && <Text style={{ color: C.primary, fontSize: 13 }}>{note}</Text>}
     </Card>

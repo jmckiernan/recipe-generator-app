@@ -13,6 +13,7 @@ import { addDays, toISODate } from './shelfLife';
 import { coreName } from './normalize';
 import { matchesTypes, type RecipeTypeId } from './recipeTypes';
 import { withVersions, type BankVersions } from './bankVersions';
+import { t } from '../i18n';
 
 export interface WeekPlanOptions {
   days: number;
@@ -110,7 +111,7 @@ export function planWeek(
     const date = addDays(toISODate(start), d);
     const day = at(date);
     if (opts.skip?.includes(date)) {
-      days.push({ date, usesExpiring: [], missing: [], reasons: ['Night off'] });
+      days.push({ date, usesExpiring: [], missing: [], reasons: [t('plan.week.nightOff')] });
       continue;
     }
 
@@ -144,7 +145,7 @@ export function planWeek(
     }
 
     if (!pick) {
-      days.push({ date, usesExpiring: [], missing: [], reasons: ['Nothing fits. Try allowing a purchase.'] });
+      days.push({ date, usesExpiring: [], missing: [], reasons: [t('plan.week.nothingFits')] });
       lastProtein = undefined;
       continue;
     }

@@ -2,6 +2,7 @@
 // Pure functions over the used/tossed log, the cook log, and ratings.
 
 import { coreName } from './normalize';
+import { t as tr } from '../i18n';
 
 export interface LogEvent {
   name: string;
@@ -63,7 +64,8 @@ export function tallyFoods(log: LogEvent[]): FoodTally[] {
   return [...map.values()].sort((a, b) => b.tossed - a.tossed || b.used - a.used || a.name.localeCompare(b.name));
 }
 
-const times = (n: number) => (n === 1 ? 'once' : n === 2 ? 'twice' : `${n} times`);
+const times = (n: number) =>
+  n === 1 ? tr('tonight.insights.once') : n === 2 ? tr('tonight.insights.twice') : tr('tonight.insights.times', { count: n });
 
 export function buildReport(args: {
   log: LogEvent[];
@@ -86,22 +88,24 @@ export function buildReport(args: {
       tips.push({
         kind: 'buy-less',
         subject: f.name,
-        title: `Buy less ${f.name}`,
-        detail: `Tossed ${times(f.tossed)}${f.used ? `, used ${times(f.used)}` : ' and never finished'}. Try a smaller size, or skip it unless a recipe needs it.`,
+        title: tr('tonight.insights.buyLessTitle', { name: f.name }),
+        detail: f.used
+          ? tr('tonight.insights.buyLessUsed', { tossed: times(f.tossed), used: times(f.used) })
+          : tr('tonight.insights.buyLessNever', { tossed: times(f.tossed) }),
       });
     } else if (f.tossed >= 2) {
       tips.push({
         kind: 'use-sooner',
         subject: f.name,
-        title: `Use ${f.name} sooner`,
-        detail: `You use it (${times(f.used)}) but still tossed it ${times(f.tossed)}. Plan it early in the week, or freeze some when you get home.`,
+        title: tr('tonight.insights.useSoonerTitle', { name: f.name }),
+        detail: tr('tonight.insights.useSoonerDetail', { used: times(f.used), tossed: times(f.tossed) }),
       });
     } else if (f.used >= 3 && f.tossed === 0) {
       tips.push({
         kind: 'keep-stocked',
         subject: f.name,
-        title: `Keep ${f.name} stocked`,
-        detail: `Used ${times(f.used)} and never tossed. It's a safe thing to buy.`,
+        title: tr('tonight.insights.keepStockedTitle', { name: f.name }),
+        detail: tr('tonight.insights.keepStockedDetail', { used: times(f.used) }),
       });
     }
   }
@@ -125,8 +129,10 @@ export function buildReport(args: {
       kind: 'cook-again',
       subject: title,
       recipeId: r.recipeId,
-      title: `Make ${title} again`,
-      detail: `You gave it ${r.stars} stars${last ? ` and last made it ${Math.round((today.getTime() - Date.parse(last)) / DAY)} days ago` : ''}.`,
+      title: tr('tonight.insights.cookAgainTitle', { title }),
+      detail: last
+        ? tr('tonight.insights.cookAgainDetail', { stars: r.stars, days: Math.round((today.getTime() - Date.parse(last)) / DAY) })
+        : tr('tonight.insights.cookAgainDetailNoLast', { stars: r.stars }),
     });
   }
 

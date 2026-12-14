@@ -4,6 +4,8 @@
 import { useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { dateCandidates, findDate, suggestSplit, TWO_FOODS, type NoteItem } from '../domain/noteParser';
+import { localeTag } from '../i18n';
+import { useT } from '../i18n/LanguageProvider';
 import { Button, C, Chip, Input, Muted, Row } from './ui';
 
 export interface FixLine extends NoteItem {
@@ -21,7 +23,7 @@ export interface FixActions {
 }
 
 const fmt = (iso: string) =>
-  new Date(`${iso}T12:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+  new Date(`${iso}T12:00:00`).toLocaleDateString(localeTag(), { month: 'short', day: 'numeric', year: 'numeric' });
 
 export function FixIssues({
   visible,
@@ -37,6 +39,7 @@ export function FixIssues({
   actions: FixActions;
   onClose: () => void;
 }) {
+  const { t } = useT();
   const [step, setStep] = useState(0);
   const key = queue[step];
   const line = lines.find((l) => l.key === key);
@@ -55,9 +58,9 @@ export function FixIssues({
         <View style={{ width: '100%', maxWidth: 560, maxHeight: '92%', backgroundColor: C.card, borderRadius: 18, overflow: 'hidden' }}>
           <Row style={{ justifyContent: 'space-between', padding: 16, paddingBottom: 8, flexWrap: 'nowrap' }}>
             <Text style={{ fontSize: 13, fontWeight: '700', color: C.muted, textTransform: 'uppercase', letterSpacing: 0.5 }}>
-              Fix issues · {Math.min(step + 1, queue.length)} of {queue.length}
+              {t('tonight.fix.header', { step: Math.min(step + 1, queue.length), total: queue.length })}
             </Text>
-            <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Close" hitSlop={10}>
+            <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={t('common.close')} hitSlop={10}>
               <Text style={{ fontSize: 22, color: C.muted }}>×</Text>
             </Pressable>
           </Row>
@@ -66,14 +69,14 @@ export function FixIssues({
               <Step key={`${line.key}-${line.issues.join('|')}`} line={line} actions={actions} onDone={next} />
             ) : (
               <>
-                <Muted>This line was already sorted out.</Muted>
-                <Button label={last ? 'Done' : 'Next'} onPress={next} />
+                <Muted>{t('tonight.fix.alreadySorted')}</Muted>
+                <Button label={last ? t('common.done') : t('common.next')} onPress={next} />
               </>
             )}
           </ScrollView>
           <Row style={{ justifyContent: 'space-between', padding: 16, borderTopWidth: 1, borderTopColor: C.border }}>
-            <Chip label="‹ Back" onPress={() => setStep(Math.max(0, step - 1))} />
-            <Chip label={last ? 'Done' : 'Skip for now ›'} onPress={next} />
+            <Chip label={t('tonight.fix.back')} onPress={() => setStep(Math.max(0, step - 1))} />
+            <Chip label={last ? t('common.done') : t('tonight.fix.skipForNow')} onPress={next} />
           </Row>
         </View>
       </View>
@@ -82,7 +85,8 @@ export function FixIssues({
 }
 
 function Step({ line, actions, onDone }: { line: FixLine; actions: FixActions; onDone: () => void }) {
-  const dateIssue = line.issues.find((i) => /date/i.test(i));
+  const { t } = useT();
+  const dateIssue = line.issues.find((i) => /date|fecha/i.test(i));
   const twoFoods = line.issues.includes(TWO_FOODS);
   const split = twoFoods ? suggestSplit(line.name) : undefined;
   const [name, setName] = useState(line.name);
@@ -109,19 +113,19 @@ function Step({ line, actions, onDone }: { line: FixLine; actions: FixActions; o
   return (
     <>
       <View style={{ backgroundColor: C.bg, borderRadius: 12, padding: 12, gap: 4 }}>
-        <Muted>From your list</Muted>
+        <Muted>{t('tonight.fix.fromYourList')}</Muted>
         <Text style={{ fontSize: 16, color: C.text }}>“{line.raw}”</Text>
       </View>
 
       <View style={{ gap: 6 }}>
-        <Label>Food</Label>
+        <Label>{t('tonight.fix.food')}</Label>
         <Input value={name} onChangeText={setName} onBlur={saveName} onSubmitEditing={saveName} />
       </View>
 
       {dateIssue && (
         <View style={{ gap: 8 }}>
           <Text style={{ color: C.warn, fontWeight: '600' }}>{dateIssue}</Text>
-          {candidates.length > 0 && <Label>Did you mean</Label>}
+          {candidates.length > 0 && <Label>{t('tonight.fix.didYouMean')}</Label>}
           <Row>
             {candidates.map((c) => (
               <Chip key={c} label={fmt(c)} onPress={() => setDate(c)} />
@@ -131,7 +135,7 @@ function Step({ line, actions, onDone }: { line: FixLine; actions: FixActions; o
             <Input
               value={typed}
               onChangeText={setTyped}
-              placeholder="Or type it: Jan 5 2027, 1/5/27"
+              placeholder={t('tonight.fix.typeDate')}
               style={{ flex: 1, minWidth: 180 }}
               onSubmitEditing={() => {
                 const d = /^\d{4}-\d{2}-\d{2}$/.test(typed.trim()) ? typed.trim() : findDate(typed, new Date())?.date;
@@ -139,30 +143,30 @@ function Step({ line, actions, onDone }: { line: FixLine; actions: FixActions; o
               }}
             />
             <Chip
-              label="Use this date"
+              label={t('tonight.fix.useThisDate')}
               onPress={() => {
                 const d = /^\d{4}-\d{2}-\d{2}$/.test(typed.trim()) ? typed.trim() : findDate(typed, new Date())?.date;
                 if (d) setDate(d);
               }}
             />
           </Row>
-          <Chip label="No date: estimate it" onPress={() => setDate(undefined)} />
+          <Chip label={t('tonight.fix.noDate')} onPress={() => setDate(undefined)} />
         </View>
       )}
 
       {twoFoods && (
         <View style={{ gap: 8 }}>
-          <Text style={{ color: C.warn, fontWeight: '600' }}>{TWO_FOODS}</Text>
-          <Label>Split into</Label>
+          <Text style={{ color: C.warn, fontWeight: '600' }}>{t('food.notes.twoFoods')}</Text>
+          <Label>{t('tonight.fix.splitInto')}</Label>
           {parts.map((p, i) => (
             <Input key={i} value={p} onChangeText={(v) => setParts(parts.map((x, j) => (j === i ? v : x)))} />
           ))}
           <Row>
-            <Chip label="+ Another" onPress={() => setParts([...parts, ''])} />
+            <Chip label={t('tonight.fix.another')} onPress={() => setParts([...parts, ''])} />
           </Row>
           <Row>
             <Button
-              label={`Split into ${parts.filter((p) => p.trim()).length} foods`}
+              label={t('tonight.fix.splitIntoCount', { count: parts.filter((p) => p.trim()).length })}
               onPress={() => {
                 actions.split(line.key, parts.filter((p) => p.trim()));
                 onDone();
@@ -170,7 +174,7 @@ function Step({ line, actions, onDone }: { line: FixLine; actions: FixActions; o
               disabled={parts.filter((p) => p.trim()).length < 2}
             />
             <Button
-              label="It's one food"
+              label={t('tonight.fix.oneFood')}
               kind="secondary"
               onPress={() => {
                 saveName();
@@ -189,11 +193,11 @@ function Step({ line, actions, onDone }: { line: FixLine; actions: FixActions; o
       ))}
 
       <View style={{ gap: 6 }}>
-        <Label>Another food on this line?</Label>
+        <Label>{t('tonight.fix.anotherFood')}</Label>
         <Row>
-          <Input value={extra} onChangeText={setExtra} placeholder="e.g. olive oil mayonnaise" style={{ flex: 1, minWidth: 180 }} />
+          <Input value={extra} onChangeText={setExtra} placeholder={t('tonight.fix.anotherPlaceholder')} style={{ flex: 1, minWidth: 180 }} />
           <Chip
-            label="Add"
+            label={t('common.add')}
             onPress={() => {
               if (!extra.trim()) return;
               actions.addAfter(line.key, extra.trim());
@@ -205,7 +209,7 @@ function Step({ line, actions, onDone }: { line: FixLine; actions: FixActions; o
 
       <Row>
         <Button
-          label="Looks right"
+          label={t('tonight.fix.looksRight')}
           onPress={() => {
             saveName();
             actions.update(line.key, { issues: [] });
@@ -213,7 +217,7 @@ function Step({ line, actions, onDone }: { line: FixLine; actions: FixActions; o
           }}
         />
         <Button
-          label="Don't import this line"
+          label={t('tonight.fix.dontImport')}
           kind="secondary"
           onPress={() => {
             actions.update(line.key, { include: false, issues: [] });

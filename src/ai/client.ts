@@ -13,6 +13,7 @@ import { violatesAllergies } from '../domain/taste';
 import { getSupabase } from '../sync/supabase';
 import { describeTypes } from '../domain/recipeTypes';
 import { cleanPhotoItems, type PhotoFoodItem } from '../domain/foodReview';
+import { getLanguage, t } from '../i18n';
 
 const AI_URL = process.env.EXPO_PUBLIC_AI_URL;
 const AI_TOKEN = process.env.EXPO_PUBLIC_AI_TOKEN;
@@ -59,7 +60,7 @@ export async function generateRecipes(args: {
   meal?: 'breakfast' | 'lunch' | 'dinner';
   servings?: number;
 }): Promise<AiResult> {
-  if (!AI_URL) throw new Error('AI server not configured. Set EXPO_PUBLIC_AI_URL.');
+  if (!AI_URL) throw new Error(t('lang.ai.notConfigured'));
   const { inventory, profile, ratings, ratedTitles, filters } = args;
   const titleOf = (id: string) => ratedTitles.get(id) ?? id;
 
@@ -144,7 +145,7 @@ export async function recipeFromIdea(args: {
     request: `Write the full recipe for "${args.dish}" exactly as named${args.ingredients?.length ? `, with ${args.ingredients.join(', ')}` : ''}. Buying ingredients is fine.`.slice(0, 500),
   });
   const r = json.recipes?.[0];
-  if (!r) throw new Error('The AI didn’t send back a recipe. Try again.');
+  if (!r) throw new Error(t('lang.ai.noRecipe'));
   const recipe: Recipe = {
     id: '',
     title: r.title,
@@ -160,22 +161,25 @@ export async function recipeFromIdea(args: {
     source: 'user',
   };
   if (violatesAllergies(recipe, profile.allergies)) {
-    throw new Error('The recipe the AI wrote has something you’re allergic to, so it wasn’t used. Try again, or list the ingredients you want.');
+    throw new Error(t('lang.ai.allergen'));
   }
   return recipe;
 }
 
 async function post<T>(path: string, body: unknown): Promise<T> {
-  if (!AI_URL) throw new Error('AI server not configured. Set EXPO_PUBLIC_AI_URL.');
+  if (!AI_URL) throw new Error(t('lang.ai.notConfigured'));
+  // The app's language: the server writes recipe text, and its own messages, in it.
+  const lang = getLanguage();
+  const withLang = body && typeof body === 'object' && !Array.isArray(body) ? { ...body, lang } : body;
   let res: Response;
   try {
     res = await fetch(`${AI_URL.replace(/\/$/, '')}${path}`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json', ...(await authHeader()) },
-      body: JSON.stringify(body),
+      headers: { 'content-type': 'application/json', 'x-app-language': lang, ...(await authHeader()) },
+      body: JSON.stringify(withLang),
     });
   } catch {
-    throw new Error('Couldn’t reach the AI. Check your connection and try again.');
+    throw new Error(t('lang.ai.unreachable'));
   }
   const text = await res.text();
   let json: (T & { error?: string }) | undefined;
@@ -185,12 +189,12 @@ async function post<T>(path: string, body: unknown): Promise<T> {
     // An HTML page instead of JSON: the host gave up waiting (timeout) or had an outage.
     throw new Error(
       res.status === 502 || res.status === 504 || !res.ok || /timeout/i.test(text)
-        ? 'The AI took too long to answer. Try again, or ask for something simpler.'
-        : 'The AI sent back something unexpected. Try again.',
+        ? t('lang.ai.timeout')
+        : t('lang.ai.unexpected'),
     );
   }
   // The server streams its answer, so errors can arrive with a 200 status.
-  if (!res.ok || json.error) throw new Error(json.error ?? `AI server error ${res.status}`);
+  if (!res.ok || json.error) throw new Error(json.error ?? t('lang.ai.serverError', { status: res.status }));
   return json;
 }
 

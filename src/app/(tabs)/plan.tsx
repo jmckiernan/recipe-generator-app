@@ -15,18 +15,20 @@ import { Button, C, Card, Chip, H2, Muted, Row } from '../../components/ui';
 import { Columns, Grid, Page, Segmented, useMainColumns, useWide } from '../../components/layout';
 import { CookPicker } from '../../components/CookPicker';
 import { useMealCooks } from '../../components/useMealCooks';
-
-const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+import { weekdayShort } from '../../domain/planReminder';
+import { t } from '../../i18n';
+import { useT } from '../../i18n/LanguageProvider';
 
 function dayLabel(date: string): string {
   const today = toISODate(new Date());
-  if (date === today) return 'Tonight';
-  if (date === addDays(today, 1)) return 'Tomorrow';
+  if (date === today) return t('common.tonight');
+  if (date === addDays(today, 1)) return t('common.tomorrow');
   const d = new Date(`${date}T12:00:00`);
-  return `${DAY_NAMES[d.getDay()]} ${d.getMonth() + 1}/${d.getDate()}`;
+  return t('plan.week.dayDate', { day: weekdayShort(d.getDay()), month: d.getMonth() + 1, date: d.getDate() });
 }
 
 export default function PlanScreen() {
+  const { t } = useT();
   const db = useSQLiteContext();
   const { items, allRecipes, bankVersions, planningProfile, tasteRatings: ratings, refresh, ready } = useAppData();
   const [state, setState] = useState<repo.WeekPlanState | null | undefined>(undefined);
@@ -81,7 +83,7 @@ export default function PlanScreen() {
     const fixed = { ...state.fixed };
     delete fixed[day.date];
     const next = fill({ ...state, fixed }, day.recipeId ? [day.recipeId] : []);
-    if (!next.fixed[day.date]) setNote('No other dinner fits that night. Try allowing a purchase.');
+    if (!next.fixed[day.date]) setNote(t('plan.week.noOtherDinner'));
     await save(next);
   }
 
@@ -100,20 +102,20 @@ export default function PlanScreen() {
     const fixed = Object.fromEntries(Object.entries(state.fixed).filter(([date]) => date < today));
     const planned = fill({ ...state, types: next, fixed });
     await save(planned);
-    setNote(`Re-planned for ${next.length ? next.map(recipeTypeLabel).join(', ').toLowerCase() : 'any kind of dinner'}.`);
+    setNote(t('plan.week.replannedFor', { kinds: next.length ? next.map(recipeTypeLabel).join(', ').toLowerCase() : t('plan.week.anyKind') }));
   }
 
   async function rotateCooks() {
     if (!state) return;
     const nights = upcoming.map((d) => ({ date: d.date, recipeId: d.recipeId, title: d.title, off: state.skip.includes(d.date) }));
     const n = await cooks.rotate(nights);
-    setNote(n ? `Shared ${n} dinner${n === 1 ? '' : 's'} out between the cooks.` : 'Every dinner already has a cook.');
+    setNote(n ? t('plan.week.sharedOut', { count: n }) : t('plan.week.allHaveCook'));
   }
 
   async function addShopping() {
     if (!view) return;
-    const n = await repo.addToShopping(db, view.shopping.map((name) => ({ name, reason: 'for this week’s dinners' })));
-    setNote(n ? `Added ${n} to your shopping list` : 'Already on your list');
+    const n = await repo.addToShopping(db, view.shopping.map((name) => ({ name, reason: t('plan.week.shoppingReason') })));
+    setNote(n ? t('plan.shopping.added', { count: n }) : t('plan.shopping.already'));
     await refresh();
   }
 
@@ -121,28 +123,25 @@ export default function PlanScreen() {
 
   if (!state || outdated) {
     return (
-      <Page title="Week plan" subtitle="A dinner for each night, using what expires first" maxWidth={820}>
+      <Page title={t('plan.week.title')} subtitle={t('plan.week.startSubtitle')} maxWidth={820}>
         <Card style={wide ? { padding: 24, gap: 12 } : undefined}>
-          <H2>Plan this week&apos;s dinners</H2>
-          <Muted>
-            Picks a dinner for each of the next 7 nights from what you have, using whatever expires first. You can swap any night or take
-            a night off.
-          </Muted>
+          <H2>{t('plan.week.startHeading')}</H2>
+          <Muted>{t('plan.week.startBody')}</Muted>
           <Segmented
-            label="Willing to buy per dinner"
-            options={[0, 1, 2, 3].map((n) => ({ label: n === 0 ? 'Nothing' : `Up to ${n}`, value: n }))}
+            label={t('plan.week.willingToBuy')}
+            options={[0, 1, 2, 3].map((n) => ({ label: n === 0 ? t('plan.shopping.nothing') : t('plan.shopping.upTo', { count: n }), value: n }))}
             value={canBuy}
             onChange={setCanBuy}
           />
           <Segmented
-            label="Weeknight time limit"
-            options={([30, 45, 60, undefined] as (number | undefined)[]).map((m) => ({ label: m ? `${m} min` : 'Any', value: m }))}
+            label={t('plan.week.timeLimit')}
+            options={([30, 45, 60, undefined] as (number | undefined)[]).map((m) => ({ label: m ? t('common.minutes', { count: m }) : t('plan.week.anyTime'), value: m }))}
             value={maxMinutes}
             onChange={setMaxMinutes}
           />
-          <RecipeTypePicker label="Kind of dinners" value={types} onChange={setTypes} hideMeals />
-          <Button label="Plan my week" onPress={makePlan} disabled={items.length === 0} />
-          {items.length === 0 && <Muted>Add some food in My Food first.</Muted>}
+          <RecipeTypePicker label={t('plan.week.kinds')} value={types} onChange={setTypes} hideMeals />
+          <Button label={t('plan.week.planMyWeek')} onPress={makePlan} disabled={items.length === 0} />
+          {items.length === 0 && <Muted>{t('plan.week.addFoodFirst')}</Muted>}
         </Card>
       </Page>
     );
@@ -156,10 +155,10 @@ export default function PlanScreen() {
               <Text style={{ fontSize: 13, fontWeight: '700', color: d.date === today ? C.primary : C.muted, textTransform: 'uppercase' }}>
                 {dayLabel(d.date)}
               </Text>
-              {d.minutes !== undefined && <Muted>{d.minutes} min</Muted>}
+              {d.minutes !== undefined && <Muted>{t('common.minutes', { count: d.minutes })}</Muted>}
             </Row>
             {off ? (
-              <Text style={{ fontSize: 16, color: C.muted }}>Night off</Text>
+              <Text style={{ fontSize: 16, color: C.muted }}>{t('plan.week.nightOff')}</Text>
             ) : d.recipeId ? (
               <Link href={{ pathname: '/recipe/[id]', params: { id: d.recipeId } }} asChild>
                 <Pressable>
@@ -167,15 +166,15 @@ export default function PlanScreen() {
                 </Pressable>
               </Link>
             ) : (
-              <Text style={{ fontSize: 16, color: C.muted }}>{d.reasons[0] ?? 'Nothing planned'}</Text>
+              <Text style={{ fontSize: 16, color: C.muted }}>{d.reasons[0] ?? t('plan.week.nothingPlanned')}</Text>
             )}
             {!off && d.offType && state.types?.length ? (
-              <Muted>Not {state.types.map(recipeTypeLabel).join(' / ').toLowerCase()}: no more of those fit with your food.</Muted>
+              <Muted>{t('plan.week.notKinds', { kinds: state.types.map(recipeTypeLabel).join(' / ').toLowerCase() })}</Muted>
             ) : null}
             {!off && d.usesExpiring.length > 0 && (
-              <Text style={{ color: C.warn, fontSize: 14 }}>Uses up {d.usesExpiring.join(', ')}</Text>
+              <Text style={{ color: C.warn, fontSize: 14 }}>{t('plan.week.usesUp', { foods: d.usesExpiring.join(', ') })}</Text>
             )}
-            {!off && d.missing.length > 0 && <Muted>Need: {d.missing.join(', ')}</Muted>}
+            {!off && d.missing.length > 0 && <Muted>{t('plan.week.need', { foods: d.missing.join(', ') })}</Muted>}
             {!off && d.recipeId && (
               <CookPicker
                 cook={cooks.cookOf(d.date)}
@@ -184,8 +183,8 @@ export default function PlanScreen() {
               />
             )}
             <Row>
-              {!off && <Chip label="Swap" onPress={() => swap(d)} />}
-              <Chip label={off ? 'Plan this night' : 'Night off'} onPress={() => toggleNightOff(d)} />
+              {!off && <Chip label={t('plan.week.swap')} onPress={() => swap(d)} />}
+              <Chip label={off ? t('plan.week.planThisNight') : t('plan.week.nightOff')} onPress={() => toggleNightOff(d)} />
             </Row>
           </Card>
         );
@@ -194,42 +193,42 @@ export default function PlanScreen() {
   const sideCol = (
     <>
       <Card>
-        <RecipeTypePicker label="Kind of dinners" value={state.types ?? []} onChange={changeTypes} hideMeals />
-        <Muted>Changing this re-plans the nights ahead.</Muted>
+        <RecipeTypePicker label={t('plan.week.kinds')} value={state.types ?? []} onChange={changeTypes} hideMeals />
+        <Muted>{t('plan.week.changingReplans')}</Muted>
       </Card>
       {view && view.shopping.length > 0 && (
         <Card>
-          <H2>To buy this week</H2>
+          <H2>{t('plan.week.toBuy')}</H2>
           <Text style={{ color: C.text }}>{view.shopping.join(', ')}</Text>
           <BudgetBar names={view.shopping} />
-          <Button label="Add to shopping list" kind="secondary" onPress={addShopping} />
+          <Button label={t('plan.shopping.addToList')} kind="secondary" onPress={addShopping} />
         </Card>
       )}
       {view && view.stillWasted.length > 0 && (
         <Card style={{ backgroundColor: C.warnSoft, borderColor: '#F5D88A' }}>
-          <H2>Won&apos;t get used in time</H2>
+          <H2>{t('plan.week.wontBeUsed')}</H2>
           {view.stillWasted.map((w) => (
             <Text key={w.name + w.expiresAt} style={{ color: C.text }}>
-              {w.name}: expires {daysUntil(w.expiresAt) <= 0 ? 'today' : dayLabel(w.expiresAt).toLowerCase()}
+              {t('plan.week.expires', { name: w.name, when: daysUntil(w.expiresAt) <= 0 ? t('plan.week.today') : dayLabel(w.expiresAt).toLowerCase() })}
             </Text>
           ))}
-          <Muted>Freeze it, swap a night to use it, or check Tonight for a quick idea.</Muted>
+          <Muted>{t('plan.week.freezeTip')}</Muted>
         </Card>
       )}
       {cooks.options.length > 1 && upcoming.some((d) => d.recipeId && !state.skip.includes(d.date)) && (
         <Card>
-          <H2>Who&apos;s cooking</H2>
-          <Muted>Tap “Cook” on a dinner to pick who makes it. Whoever it is gets a reminder the day before on their phone.</Muted>
-          <Button label="Rotate cooks this week" kind="secondary" onPress={rotateCooks} />
+          <H2>{t('plan.week.whosCooking')}</H2>
+          <Muted>{t('plan.week.whosCookingBody')}</Muted>
+          <Button label={t('plan.week.rotateCooks')} kind="secondary" onPress={rotateCooks} />
         </Card>
       )}
       {note && <Text style={{ color: C.primary }}>{note}</Text>}
-      <Button label="Re-plan the week" kind="secondary" onPress={() => save(null)} />
+      <Button label={t('plan.week.replan')} kind="secondary" onPress={() => save(null)} />
     </>
   );
 
   return (
-    <Page title="Week plan" subtitle="Dinners stay put; what you need and what's expiring update as your food changes.">
+    <Page title={t('plan.week.title')} subtitle={t('plan.week.viewSubtitle')}>
       <Columns main={<Grid columns={planCols}>{dayCards}</Grid>} side={sideCol} sideWidth={320} />
     </Page>
   );

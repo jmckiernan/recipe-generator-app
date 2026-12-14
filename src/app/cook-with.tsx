@@ -12,12 +12,14 @@ import { minutesLabel } from '../domain/userRecipe';
 import type { InventoryItem, Recipe } from '../domain/types';
 import { Button, C, Card, ExpiryBadge, H2, Input, Muted, Row } from '../components/ui';
 import { Grid, Page, SectionTitle, Segmented, useGridColumns, type PressState } from '../components/layout';
+import type { TKey } from '../i18n';
+import { useT } from '../i18n/LanguageProvider';
 
 type Meal = 'breakfast' | 'lunch' | 'dinner';
-const MEALS: { label: string; value: Meal }[] = [
-  { label: 'Breakfast', value: 'breakfast' },
-  { label: 'Lunch', value: 'lunch' },
-  { label: 'Dinner', value: 'dinner' },
+const MEALS: { label: TKey; value: Meal }[] = [
+  { label: 'common.breakfast', value: 'breakfast' },
+  { label: 'common.lunch', value: 'lunch' },
+  { label: 'common.dinner', value: 'dinner' },
 ];
 
 function mealNow(): Meal {
@@ -35,6 +37,7 @@ function suitsMeal(r: Recipe, meal: Meal): boolean {
 const uses = (r: Recipe, food: InventoryItem) => r.ingredients.some((ing) => itemMatches(food, ing.name));
 
 export default function CookWith() {
+  const { t } = useT();
   const { ids } = useLocalSearchParams<{ ids?: string }>();
   const data = useAppData();
   const { items, planningProfile, tasteRatings: ratings, allRecipes } = data;
@@ -77,7 +80,7 @@ export default function CookWith() {
       });
       res.recipes.forEach((r) => pendingRecipes.put(r));
       setIdeas(res.recipes);
-      if (!res.recipes.length) setError('No safe recipes came back. Try fewer foods or a different meal.');
+      if (!res.recipes.length) setError(t('library.cookWith.noSafe'));
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -87,19 +90,19 @@ export default function CookWith() {
 
   if (!chosen.length) {
     return (
-      <Page title="Cook with these">
+      <Page title={t('library.cookWith.title')}>
         <Card>
-          <Muted>Pick some foods first: on My food, tap Select, choose foods, then “Cook with these”.</Muted>
-          <Button label="Go to My food" onPress={() => router.replace('/fridge')} />
+          <Muted>{t('library.cookWith.pickFirst')}</Muted>
+          <Button label={t('library.cookWith.goToFood')} onPress={() => router.replace('/fridge')} />
         </Card>
       </Page>
     );
   }
 
   return (
-    <Page title="Cook with these" subtitle={chosen.map((c) => c.name).join(', ')} maxWidth={1000}>
+    <Page title={t('library.cookWith.title')} subtitle={chosen.map((c) => c.name).join(', ')} maxWidth={1000}>
       <Card>
-        <H2>Using</H2>
+        <H2>{t('library.cookWith.using')}</H2>
         <Row>
           {chosen.map((c) => (
             <View key={c.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: C.bg, borderRadius: 999, paddingLeft: 12, paddingRight: 4, paddingVertical: 4 }}>
@@ -108,9 +111,9 @@ export default function CookWith() {
             </View>
           ))}
         </Row>
-        <Segmented label="Meal" options={MEALS} value={meal} onChange={(m) => { setMeal(m); setIdeas(null); }} />
+        <Segmented label={t('library.cookWith.meal')} options={MEALS.map((m) => ({ ...m, label: t(m.label) }))} value={meal} onChange={(m) => { setMeal(m); setIdeas(null); }} />
         <View style={{ gap: 6 }}>
-          <Text style={{ fontSize: 12, fontWeight: '600', color: C.muted, textTransform: 'uppercase', letterSpacing: 0.5 }}>People</Text>
+          <Text style={{ fontSize: 12, fontWeight: '600', color: C.muted, textTransform: 'uppercase', letterSpacing: 0.5 }}>{t('library.cookWith.people')}</Text>
           <Row>
             <Step label="−" onPress={() => setPeople((p) => Math.max(1, p - 1))} />
             <Text style={{ fontSize: 18, fontWeight: '700', color: C.text, minWidth: 28, textAlign: 'center' }}>{people}</Text>
@@ -119,11 +122,11 @@ export default function CookWith() {
         </View>
         {aiConfigured() ? (
           <>
-            <Input value={ask} onChangeText={setAsk} placeholder="Anything else? (e.g. kid-friendly, spicy, one pan)" />
-            <Button label={loading ? 'Thinking…' : ideas ? 'Get different ideas' : 'Get recipe ideas'} onPress={getIdeas} disabled={loading} />
+            <Input value={ask} onChangeText={setAsk} placeholder={t('library.cookWith.askPlaceholder')} />
+            <Button label={loading ? t('library.cookWith.thinking') : ideas ? t('library.cookWith.differentIdeas') : t('library.cookWith.getIdeas')} onPress={getIdeas} disabled={loading} />
           </>
         ) : (
-          <Muted>AI ideas aren&apos;t set up, so these are from your recipes only.</Muted>
+          <Muted>{t('library.cookWith.noAi')}</Muted>
         )}
         {error ? <Text style={{ color: C.danger }}>{error}</Text> : null}
       </Card>
@@ -131,7 +134,7 @@ export default function CookWith() {
       {loading && <ActivityIndicator color={C.primary} />}
       {ideas && ideas.length > 0 && (
         <View style={{ gap: 10 }}>
-          <SectionTitle>New ideas for {meal}</SectionTitle>
+          <SectionTitle>{t(`library.cookWith.newIdeas.${meal}`)}</SectionTitle>
           <Grid columns={cols}>
             {ideas.map((r) => (
               <RecipeCard key={r.id} r={r} note={r.why} used={chosen.filter((c) => uses(r, c)).map((c) => c.name)} total={chosen.length} />
@@ -141,9 +144,9 @@ export default function CookWith() {
       )}
 
       <View style={{ gap: 10 }}>
-        <SectionTitle>From your recipes</SectionTitle>
+        <SectionTitle>{t('library.cookWith.fromYours')}</SectionTitle>
         {matches.length === 0 ? (
-          <Muted>None of your saved or built-in {meal} recipes use these. Try AI ideas, or another meal.</Muted>
+          <Muted>{t(`library.cookWith.noneMatch.${meal}`)}</Muted>
         ) : (
           <Grid columns={cols}>
             {matches.map(({ r, used }) => (
@@ -157,11 +160,12 @@ export default function CookWith() {
 }
 
 function Step({ label, onPress }: { label: string; onPress: () => void }) {
+  const { t } = useT();
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={label === '+' ? 'More people' : 'Fewer people'}
+      accessibilityLabel={label === '+' ? t('library.cookWith.morePeople') : t('library.cookWith.fewerPeople')}
       style={{ width: 36, height: 36, borderRadius: 18, borderWidth: 1, borderColor: C.border, alignItems: 'center', justifyContent: 'center', backgroundColor: C.card }}
     >
       <Text style={{ fontSize: 20, color: C.primary, fontWeight: '700' }}>{label}</Text>
@@ -170,6 +174,7 @@ function Step({ label, onPress }: { label: string; onPress: () => void }) {
 }
 
 function RecipeCard({ r, used, total, note }: { r: Recipe; used: string[]; total: number; note?: string }) {
+  const { t } = useT();
   return (
     <Pressable
       accessibilityRole="link"
@@ -189,8 +194,10 @@ function RecipeCard({ r, used, total, note }: { r: Recipe; used: string[]; total
         <Text style={{ fontSize: 13, color: C.muted }}>{minutesLabel(r)}</Text>
       </Row>
       <Text style={{ fontSize: 13, color: used.length === total ? C.primary : C.muted, fontWeight: '600' }}>
-        {used.length === total ? `Uses all ${total}` : `Uses ${used.length} of ${total}: ${used.join(', ')}`}
-        {r.servings ? ` · serves ${r.servings}` : ''}
+        {used.length === total
+          ? t('library.cookWith.usesAll', { count: total })
+          : t('library.cookWith.usesSome', { used: used.length, total, foods: used.join(', ') })}
+        {r.servings ? t('library.cookWith.serves', { count: r.servings }) : ''}
       </Text>
       {note ? <Text style={{ color: C.text, fontStyle: 'italic', fontSize: 14 }}>{note}</Text> : null}
     </Pressable>

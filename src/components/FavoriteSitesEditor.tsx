@@ -7,10 +7,12 @@ import { useAppData } from '../state';
 import { normalizeSite, SUGGESTED_SITES } from '../domain/sites';
 import { getProfile, saveProfile } from '../db/repo';
 import { C, Chip, Input, Row } from './ui';
+import { useT } from '../i18n/LanguageProvider';
 
 export function FavoriteSitesEditor() {
   const db = useSQLiteContext();
   const { profile, refresh } = useAppData();
+  const { t } = useT();
   const [draft, setDraft] = useState('');
   const [error, setError] = useState<string>();
 
@@ -26,7 +28,7 @@ export function FavoriteSitesEditor() {
       .map((v) => v.trim().toLowerCase())
       .filter(Boolean);
     const ok = vals.map(normalizeSite).filter((v): v is string => v !== null);
-    setError(ok.length < vals.length ? 'Use a site address like seriouseats.com' : undefined);
+    setError(ok.length < vals.length ? t('account.sites.badAddress') : undefined);
     if (!ok.length) return;
     setDraft('');
     setSites(Array.from(new Set([...profile.favoriteSites, ...ok])));
@@ -52,7 +54,8 @@ export function FavoriteSitesEditor() {
           onSubmitEditing={add}
           style={{ flex: 1 }}
         />
-        <Chip label="Add" onPress={add} />
+        <Chip label={t('common.add')} onPress={add} />
+
       </Row>
       {error && <Text style={{ color: C.danger }}>{error}</Text>}
       {suggestions.length > 0 && (

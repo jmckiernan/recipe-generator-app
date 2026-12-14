@@ -6,6 +6,7 @@ import type { InventoryItem, Recipe } from './types';
 import { isStaple } from './matcher';
 import { findItemFor } from './inventory';
 import { violatesAllergies } from './taste';
+import { t } from '../i18n';
 
 export interface CookLaterEntry {
   recipe: Recipe;
@@ -44,8 +45,8 @@ export function cookLaterList(
 
 /** "Ready now", "Need eggs", "Need 3: eggs, milk, flour". */
 export function missingLabel(missing: string[]): string {
-  if (missing.length === 0) return 'Ready now';
-  if (missing.length === 1) return `Need ${missing[0]}`;
+  if (missing.length === 0) return t('library.bookmarks.readyNow');
+  if (missing.length === 1) return t('library.bookmarks.needOne', { item: missing[0] });
   const list = missing.slice(0, 3).join(', ') + (missing.length > 3 ? ', …' : '');
-  return `Need ${missing.length}: ${list}`;
+  return t('library.bookmarks.needMany', { count: missing.length, items: list });
 }

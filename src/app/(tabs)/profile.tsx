@@ -25,51 +25,52 @@ import { BudgetSettings } from '../../components/BudgetSettings';
 import { unitSystemFor, unitSystemForLocale, deviceLocale, type UnitSystem } from '../../domain/units';
 import { GearPicker } from '../../components/GearPicker';
 import { useT } from '../../i18n/LanguageProvider';
-import type { Lang } from '../../i18n';
+import type { Lang, TKey } from '../../i18n';
 
 type ListKey = 'likes' | 'dislikes' | 'allergies' | 'staples' | 'favoriteRestaurants' | 'favoriteSites';
 
+// Text is dictionary keys, looked up when rendering (the language can change).
 const SECTIONS: {
   key: ListKey;
-  title: string;
-  hint: string;
-  placeholder: string;
+  title: TKey;
+  hint: TKey;
+  placeholder: TKey;
 }[] = [
   {
     key: 'likes',
-    title: 'Foods & cuisines you like',
-    hint: 'Used to rank suggestions and find similar foods.',
-    placeholder: 'onion, mexican, spicy',
+    title: 'account.profile.likesTitle',
+    hint: 'account.profile.likesHint',
+    placeholder: 'account.profile.likesPlaceholder',
   },
   {
     key: 'dislikes',
-    title: "Don't suggest",
-    hint: 'Strongly avoided.',
-    placeholder: 'mushroom, olives',
+    title: 'account.profile.dislikesTitle',
+    hint: 'account.profile.dislikesHint',
+    placeholder: 'account.profile.dislikesPlaceholder',
   },
   {
     key: 'allergies',
-    title: 'Allergies & restrictions',
-    hint: 'Hard rule. Never suggested. Groups like dairy, gluten, nuts are expanded.',
-    placeholder: 'peanuts, shellfish, dairy',
+    title: 'account.profile.allergiesTitle',
+    hint: 'account.profile.allergiesHint',
+    placeholder: 'account.profile.allergiesPlaceholder',
   },
   {
     key: 'staples',
-    title: 'Always on hand',
-    hint: "Assumed you have these. They don't count toward 2- or 3-ingredient recipes.",
-    placeholder: 'salt, olive oil',
+    title: 'account.profile.staplesTitle',
+    hint: 'account.profile.staplesHint',
+    placeholder: 'account.profile.staplesPlaceholder',
   },
   {
     key: 'favoriteRestaurants',
-    title: 'Favorite restaurants',
-    hint: 'Copycat recipes from these rank higher and show what you save.',
-    placeholder: 'Chipotle, Panera',
+    title: 'account.profile.restaurantsTitle',
+    hint: 'account.profile.restaurantsHint',
+    placeholder: 'account.profile.restaurantsPlaceholder',
   },
   {
     key: 'favoriteSites',
-    title: 'Favorite recipe sites',
-    hint: 'Find recipes on these that use what you have.',
-    placeholder: 'seriouseats.com',
+    title: 'account.profile.sitesTitle',
+    hint: 'account.profile.sitesHint',
+    placeholder: 'account.profile.sitesPlaceholder',
   },
 ];
 
@@ -109,7 +110,7 @@ export default function ProfileScreen() {
   }
 
   return (
-    <Page title="Taste & settings" subtitle="What you like, what to avoid, and how FridgeChef reminds you">
+    <Page title={t('account.profile.title')} subtitle={t('account.profile.subtitle')}>
       <Masonry
         columns={cols}
         blocks={[
@@ -121,13 +122,13 @@ export default function ProfileScreen() {
                 <Pressable>
                   <Card>
                     <Row style={{ justifyContent: 'space-between' }}>
-                      <H2>Household</H2>
+                      <H2>{t('account.profile.household')}</H2>
                       <Text style={{ color: C.primary, fontSize: 22 }}>›</Text>
                     </Row>
                     <Muted>
                       {hh.household
-                        ? `${hh.household.name} · ${hh.members.length} member${hh.members.length === 1 ? '' : 's'} · ${sharingSummary(p.share)}`
-                        : 'Share your fridge, shopping list, recipes, and more with the people you live with'}
+                        ? `${hh.household.name} · ${t('account.profile.members', { count: hh.members.length })} · ${sharingSummary(p.share)}`
+                        : t('account.profile.householdHint')}
                     </Muted>
                   </Card>
                 </Pressable>
@@ -144,10 +145,10 @@ export default function ProfileScreen() {
                 <Pressable>
                   <Card>
                     <Row style={{ justifyContent: 'space-between' }}>
-                      <H2>My recipes</H2>
+                      <H2>{t('account.profile.myRecipes')}</H2>
                       <Text style={{ color: C.primary, fontSize: 22 }}>›</Text>
                     </Row>
-                    <Muted>Favorites, recipes saved from the web, and everything you&apos;ve rated</Muted>
+                    <Muted>{t('account.profile.myRecipesHint')}</Muted>
                   </Card>
                 </Pressable>
               </Link>
@@ -161,10 +162,10 @@ export default function ProfileScreen() {
                 <Pressable>
                   <Card>
                     <Row style={{ justifyContent: 'space-between' }}>
-                      <H2>Collections</H2>
+                      <H2>{t('account.profile.collections')}</H2>
                       <Text style={{ color: C.primary, fontSize: 22 }}>›</Text>
                     </Row>
-                    <Muted>Weeknight in 20, high-protein, cuisines, and more, with what you can make now</Muted>
+                    <Muted>{t('account.profile.collectionsHint')}</Muted>
                   </Card>
                 </Pressable>
               </Link>
@@ -178,10 +179,10 @@ export default function ProfileScreen() {
                 <Pressable accessibilityRole="link">
                   <Card>
                     <Row style={{ justifyContent: 'space-between' }}>
-                      <H2>Run setup again</H2>
+                      <H2>{t('account.profile.setupAgain')}</H2>
                       <Text style={{ color: C.primary, fontSize: 22 }}>›</Text>
                     </Row>
-                    <Muted>Staples, allergies, and adding food, one step at a time</Muted>
+                    <Muted>{t('account.profile.setupAgainHint')}</Muted>
                   </Card>
                 </Pressable>
               </Link>
@@ -192,8 +193,8 @@ export default function ProfileScreen() {
             weight: 3 + STORES.length,
             node: (
               <Card>
-                <H2>Stores you shop at</H2>
-                <Muted>Easy dinners from a few things at these stores show up on Tonight.</Muted>
+                <H2>{t('account.profile.storesTitle')}</H2>
+                <Muted>{t('account.profile.storesHint')}</Muted>
                 <Row>
                   {STORES.map((st) => {
                     const on = p.myStores.includes(st.id);
@@ -209,7 +210,7 @@ export default function ProfileScreen() {
                 </Row>
                 <Link href="/store-meals" asChild>
                   <Pressable accessibilityRole="link">
-                    <Text style={{ color: C.primary, fontWeight: '600' }}>See store meals ›</Text>
+                    <Text style={{ color: C.primary, fontWeight: '600' }}>{t('account.profile.seeStoreMeals')}</Text>
                   </Pressable>
                 </Link>
               </Card>
@@ -235,10 +236,10 @@ export default function ProfileScreen() {
                       <Pressable>
                         <Card>
                           <Row style={{ justifyContent: 'space-between' }}>
-                            <H2>Admin</H2>
+                            <H2>{t('account.profile.admin')}</H2>
                             <Text style={{ color: C.primary, fontSize: 22 }}>›</Text>
                           </Row>
-                          <Muted>Settings for everyone who uses the app</Muted>
+                          <Muted>{t('account.profile.adminHint')}</Muted>
                         </Card>
                       </Pressable>
                     </Link>
@@ -257,14 +258,14 @@ export default function ProfileScreen() {
             node:
               sec.key === 'favoriteSites' ? (
                 <Card key={sec.key}>
-                  <H2>{sec.title}</H2>
-                  <Muted>{sec.hint}</Muted>
+                  <H2>{t(sec.title)}</H2>
+                  <Muted>{t(sec.hint)}</Muted>
                   <FavoriteSitesEditor />
                 </Card>
               ) : (
                 <Card key={sec.key}>
-                  <H2>{sec.title}</H2>
-                  <Muted>{sec.hint}</Muted>
+                  <H2>{t(sec.title)}</H2>
+                  <Muted>{t(sec.hint)}</Muted>
                   <Row>
                     {sec.key !== 'favoriteRestaurants' &&
                       p[sec.key].map((v) => (
@@ -283,11 +284,11 @@ export default function ProfileScreen() {
                     <Input
                       value={drafts[sec.key]}
                       onChangeText={(t) => setDrafts({ ...drafts, [sec.key]: t })}
-                      placeholder={sec.placeholder}
+                      placeholder={t(sec.placeholder)}
                       onSubmitEditing={() => addTo(sec.key)}
                       style={{ flex: 1 }}
                     />
-                    <Chip label="Add" onPress={() => addTo(sec.key)} />
+                    <Chip label={t('common.add')} onPress={() => addTo(sec.key)} />
                   </Row>
                   {sec.key === 'favoriteRestaurants' && (
                     <RestaurantStatus
@@ -303,8 +304,8 @@ export default function ProfileScreen() {
             weight: 4 + Math.ceil(p.favoriteCreators.length / 3),
             node: (
               <Card>
-                <H2>Favorite recipe creators</H2>
-                <Muted>YouTube channels and Instagram cooks you follow. See their latest recipes in Recipe videos.</Muted>
+                <H2>{t('account.profile.creatorsTitle')}</H2>
+                <Muted>{t('account.profile.creatorsHint')}</Muted>
                 <CreatorsEditor />
               </Card>
             ),
@@ -314,31 +315,31 @@ export default function ProfileScreen() {
             weight: 3.5,
             node: (
               <Card>
-                <H2>Your goal</H2>
-                <Muted>Sets the default version of every recipe: lighter for cutting, hearty for bulking.</Muted>
+                <H2>{t('account.profile.goalTitle')}</H2>
+                <Muted>{t('account.profile.goalHint')}</Muted>
                 <Row>
                   {(
                     [
-                      ['cut', 'Cut (lighter)'],
-                      ['maintain', 'Maintain'],
-                      ['bulk', 'Bulk (hearty)'],
+                      ['cut', t('account.profile.goalCut')],
+                      ['maintain', t('account.profile.goalMaintain')],
+                      ['bulk', t('account.profile.goalBulk')],
                     ] as [Goal, string][]
                   ).map(([g, label]) => (
                     <Chip key={g} label={label} active={p.goal === g} onPress={() => persist({ goal: g })} />
                   ))}
                 </Row>
-                <Muted>Daily protein target:</Muted>
+                <Muted>{t('account.profile.proteinTarget')}</Muted>
                 <Row>
-                  {[undefined, 100, 130, 160, 200].map((t) => (
+                  {[undefined, 100, 130, 160, 200].map((g) => (
                     <Chip
-                      key={t ?? 'none'}
-                      label={t ? `${t} g` : 'None'}
-                      active={p.proteinTarget === t}
-                      onPress={() => persist({ proteinTarget: t })}
+                      key={g ?? 'none'}
+                      label={g ? `${g} g` : t('common.none')}
+                      active={p.proteinTarget === g}
+                      onPress={() => persist({ proteinTarget: g })}
                     />
                   ))}
                 </Row>
-                <Muted>A takeout meal costs me about (for “money saved”):</Muted>
+                <Muted>{t('account.profile.takeoutCost')}</Muted>
                 <Row>
                   {[10, 15, 20, 25].map((d) => (
                     <Chip
@@ -357,20 +358,20 @@ export default function ProfileScreen() {
             weight: 2.5,
             node: (
               <Card>
-                <H2>Units</H2>
-                <Muted>For recipe amounts and oven temperatures. Recipes are never changed, only shown this way.</Muted>
+                <H2>{t('account.profile.unitsTitle')}</H2>
+                <Muted>{t('account.profile.unitsHint')}</Muted>
                 <Row>
                   {(
                     [
-                      ['us', 'US (cups, oz, °F)'],
-                      ['metric', 'Metric (g, ml, °C)'],
+                      ['us', t('account.profile.unitsUs')],
+                      ['metric', t('account.profile.unitsMetric')],
                     ] as [UnitSystem, string][]
                   ).map(([u, label]) => (
                     <Chip key={u} label={label} active={unitSystemFor(p.units) === u} onPress={() => persist({ units: u })} />
                   ))}
                 </Row>
                 {!p.units && (
-                  <Muted>Picked from your device ({unitSystemForLocale(deviceLocale()) === 'metric' ? 'metric' : 'US'}) until you choose.</Muted>
+                  <Muted>{t('account.profile.unitsFromDevice', { system: unitSystemForLocale(deviceLocale()) === 'metric' ? t('account.profile.metric') : t('account.profile.us') })}</Muted>
                 )}
               </Card>
             ),
@@ -402,30 +403,30 @@ export default function ProfileScreen() {
             weight: 4.5,
             node: (
               <Card>
-                <H2>Expiring-soon reminder</H2>
-                <Muted>Warn me when food is this many days from expiring:</Muted>
+                <H2>{t('account.profile.expiringTitle')}</H2>
+                <Muted>{t('account.profile.expiringHint')}</Muted>
                 <Row>
                   {[1, 2, 3, 4, 5].map((d) => (
                     <Chip
                       key={d}
-                      label={`${d} day${d > 1 ? 's' : ''}`}
+                      label={t('common.days', { count: d })}
                       active={p.expiryWarnDays === d}
                       onPress={() => persist({ expiryWarnDays: d })}
                     />
                   ))}
                 </Row>
-                <Muted>Daily reminder time:</Muted>
+                <Muted>{t('account.profile.reminderTime')}</Muted>
                 <Row>
                   {[15, 16, 17, 18].map((h) => (
                     <Chip
                       key={h}
-                      label={`${h - 12} pm`}
+                      label={t('account.profile.pm', { hour: h - 12 })}
                       active={p.notifyHour === h && p.notifyMinute === 0}
                       onPress={() => persist({ notifyHour: h, notifyMinute: 0 })}
                     />
                   ))}
                 </Row>
-                <Button label="Turn on reminders" kind="secondary" onPress={() => ensurePermission().then(() => refresh())} />
+                <Button label={t('account.profile.turnOnReminders')} kind="secondary" onPress={() => ensurePermission().then(() => refresh())} />
               </Card>
             ),
           },
@@ -435,7 +436,7 @@ export default function ProfileScreen() {
         ]}
       />
       <Text style={{ color: C.muted, textAlign: 'center' }}>
-        {ratings.length} recipe{ratings.length === 1 ? '' : 's'} rated. Ratings teach the app what you like.
+        {t('account.profile.rated', { count: ratings.length })}
       </Text>
     </Page>
   );

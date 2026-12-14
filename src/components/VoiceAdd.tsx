@@ -11,11 +11,13 @@ import { voiceEntries } from '../domain/voiceAdd';
 import { entryRows, type ReviewRow } from '../domain/foodReview';
 import { FoodReview } from './FoodReview';
 import { Button, C, Card, H2, Input, Muted, Row } from './ui';
+import { useT } from '../i18n/LanguageProvider';
 
 type Phase = 'idle' | 'listening' | 'dictating' | 'review';
 
 /** The 🎤 button and its panel, placed separately: button beside the quick-add box, panel under it. */
 export function useVoiceAdd(): { button: React.ReactNode; panel: React.ReactNode } {
+  const { t } = useT();
   // Web: only where the browser can listen. Phones: the keyboard mic is always there.
   const [available] = useState(() => Platform.OS !== 'web' || browserSpeechSupported());
   const [phase, setPhase] = useState<Phase>('idle');
@@ -31,7 +33,7 @@ export function useVoiceAdd(): { button: React.ReactNode; panel: React.ReactNode
   function review(text: string) {
     const r = entryRows(voiceEntries(text));
     if (!r.length) {
-      setError(text.trim() ? 'Couldn’t pick out any food in that. Try “chicken, two peppers and rice”.' : undefined);
+      setError(text.trim() ? t('food.voice.noFood') : undefined);
       setPhase(Platform.OS === 'web' ? 'idle' : 'dictating');
       return;
     }
@@ -47,9 +49,9 @@ export function useVoiceAdd(): { button: React.ReactNode; panel: React.ReactNode
     if (Platform.OS !== 'web') return setPhase('dictating');
     setPhase('listening');
     session.current = listen({
-      onText: (t) => {
-        heardRef.current = t;
-        setHeard(t);
+      onText: (words) => {
+        heardRef.current = words;
+        setHeard(words);
       },
       onError: setError,
       onEnd: () => {
@@ -68,7 +70,7 @@ export function useVoiceAdd(): { button: React.ReactNode; panel: React.ReactNode
     <Pressable
       onPress={phase === 'listening' ? stop : start}
       accessibilityRole="button"
-      accessibilityLabel={phase === 'listening' ? 'Stop listening' : 'Add food by voice'}
+      accessibilityLabel={phase === 'listening' ? t('food.voice.stop') : t('food.voice.start')}
       hitSlop={6}
       style={{
         width: 46,
@@ -89,31 +91,31 @@ export function useVoiceAdd(): { button: React.ReactNode; panel: React.ReactNode
       <Card>
         <Row>
           <ActivityIndicator color={C.primary} />
-          <H2>Listening…</H2>
+          <H2>{t('food.voice.listening')}</H2>
         </Row>
-        <Text style={{ fontSize: 17, color: heard ? C.text : C.muted }}>{heard || 'Say what you bought, like “chicken, two peppers and rice”.'}</Text>
-        <Button label="Done" onPress={stop} />
+        <Text style={{ fontSize: 17, color: heard ? C.text : C.muted }}>{heard || t('food.voice.sayPrompt')}</Text>
+        <Button label={t('common.done')} onPress={stop} />
       </Card>
     );
   } else if (phase === 'dictating') {
     panel = (
       <Card>
-        <H2>Say what you bought</H2>
-        <Muted>Tap the 🎙 microphone on your keyboard and talk, e.g. “I just bought chicken, two peppers and rice”. Then tap Review.</Muted>
-        <Input value={heard} onChangeText={setHeard} autoFocus multiline placeholder="Your words appear here" style={{ minHeight: 70 }} />
+        <H2>{t('food.voice.sayTitle')}</H2>
+        <Muted>{t('food.voice.dictateHint')}</Muted>
+        <Input value={heard} onChangeText={setHeard} autoFocus multiline placeholder={t('food.voice.wordsHere')} style={{ minHeight: 70 }} />
         {error && <Text style={{ color: C.danger }}>{error}</Text>}
         <Row>
-          <Button label="Review" onPress={() => review(heard)} disabled={!heard.trim()} />
-          <Button label="Cancel" kind="secondary" onPress={() => setPhase('idle')} />
+          <Button label={t('food.voice.review')} onPress={() => review(heard)} disabled={!heard.trim()} />
+          <Button label={t('common.cancel')} kind="secondary" onPress={() => setPhase('idle')} />
         </Row>
       </Card>
     );
   } else if (phase === 'review') {
     panel = (
       <>
-        {heard ? <Muted>Heard: “{heard}”</Muted> : null}
+        {heard ? <Muted>{t('food.voice.heard', { text: heard })}</Muted> : null}
         <FoodReview
-          title="Add what you said"
+          title={t('food.voice.addTitle')}
           rows={rows}
           onAdded={(names) => {
             setAdded(names);
@@ -124,7 +126,7 @@ export function useVoiceAdd(): { button: React.ReactNode; panel: React.ReactNode
       </>
     );
   } else if (error || added.length) {
-    panel = error ? <Text style={{ color: C.danger }}>{error}</Text> : <Text style={{ color: C.primary }}>Added: {added.join(', ')}</Text>;
+    panel = error ? <Text style={{ color: C.danger }}>{error}</Text> : <Text style={{ color: C.primary }}>{t('food.added', { names: added.join(', ') })}</Text>;
   }
 
   return { button, panel };

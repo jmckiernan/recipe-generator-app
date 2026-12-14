@@ -18,6 +18,7 @@ import type { InventoryItem, Profile } from './domain/types';
 import { expiringItems } from './domain/matcher';
 import { GENERIC_REMINDER, nextReminderTimes, type PlanReminderSettings } from './domain/planReminder';
 import { COOK_REMINDER_PREFIX, diffCookReminders, type CookReminder } from './domain/mealCooks';
+import { t } from './i18n';
 
 /** Weekly plan reminders have ids starting with this; the nightly nudges never do. */
 const PLAN_ID = 'plan-reminder-';
@@ -54,11 +55,11 @@ export function nudgeText(
 ): { title: string; body: string } | null {
   const items = expiringItems(inventory, warnDays, on);
   if (!items.length) return null;
-  const names = items.slice(0, 4).map((i) => i.name);
-  const more = items.length > 4 ? ` and ${items.length - 4} more` : '';
+  const names = items.slice(0, 4).map((i) => i.name).join(', ');
+  const all = items.length > 4 ? t('plan.nudge.andMore', { names, count: items.length - 4 }) : names;
   return {
-    title: items.length === 1 ? 'Cook this soon' : `${items.length} things to use up`,
-    body: `${names.join(', ')}${more} ${items.length === 1 ? 'is' : 'are'} expiring. Tap for dinner ideas.`,
+    title: items.length === 1 ? t('plan.nudge.titleOne') : t('plan.nudge.titleMany', { count: items.length }),
+    body: t('plan.nudge.body', { names: all, count: items.length }),
   };
 }
 
@@ -71,7 +72,7 @@ export async function rescheduleNudges(inventory: InventoryItem[], profile: Prof
 
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync('nudges', {
-      name: 'Use-it-up reminders',
+      name: t('plan.nudge.channel'),
       importance: AndroidImportance.DEFAULT,
     });
   }
@@ -111,7 +112,7 @@ export async function reschedulePlanReminder(
 
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync('plan', {
-      name: 'Weekly plan reminder',
+      name: t('plan.reminder.settingsTitle'),
       importance: AndroidImportance.DEFAULT,
     });
   }
@@ -149,7 +150,7 @@ export async function rescheduleCookReminders(desired: CookReminder[]): Promise<
 
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync('cook', {
-      name: 'Your turn to cook',
+      name: t('plan.cookReminder.title'),
       importance: AndroidImportance.DEFAULT,
     });
   }

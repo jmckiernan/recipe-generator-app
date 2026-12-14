@@ -8,6 +8,7 @@ import { useAppData } from '../state';
 import * as repo from '../db/repo';
 import { planReminderOf, planSummary, reminderText, type PlanSummary } from '../domain/planReminder';
 import { reschedulePlanReminder, useNotificationTaps } from '../notifications';
+import { useT } from '../i18n/LanguageProvider';
 
 /** The saved week plan, re-read whenever it's saved. */
 export function useSavedPlan(): repo.WeekPlanState | null | undefined {
@@ -30,6 +31,8 @@ function usePlanReminderSync(): void {
   const saved = useSavedPlan();
   const settings = planReminderOf(profile);
   const [wake, setWake] = useState(0);
+  // Reminder text is in the app language: reschedule when it changes.
+  const { lang } = useT();
 
   useEffect(() => {
     if (Platform.OS === 'web') return;
@@ -49,7 +52,7 @@ function usePlanReminderSync(): void {
       ).catch(() => {});
     }, 1500);
     return () => clearTimeout(t);
-  }, [ready, saved, on, weekday, hour, minute, allRecipes, items, planningProfile, tasteRatings, bankVersions, wake]);
+  }, [ready, saved, on, weekday, hour, minute, allRecipes, items, planningProfile, tasteRatings, bankVersions, wake, lang]);
 }
 
 /** Mounted once inside the app's data provider (src/app/_layout.tsx). */

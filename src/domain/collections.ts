@@ -14,6 +14,7 @@ import { tablePenalty, violatesAllergies } from './taste';
 import type { TablePrefs } from './household';
 import { RECIPE_TYPES, type RecipeTypeId } from './recipeTypes';
 import { readyMinutes } from './waitTime';
+import { joinList, t } from '../i18n';
 
 /** Collections smaller than this are skipped. */
 export const MIN_COLLECTION = 8;
@@ -80,15 +81,23 @@ interface Rule {
 export const RULES: Rule[] = [
   {
     id: 'weeknight-20',
-    title: 'Weeknight in 20',
-    blurb: 'On the table in 20 minutes or less',
+    get title() {
+      return t('library.collections.rules.weeknight20.title');
+    },
+    get blurb() {
+      return t('library.collections.rules.weeknight20.blurb');
+    },
     icon: '⚡',
     test: (r) => r.minutes > 0 && readyMinutes(r) <= 20,
   },
   {
     id: 'one-pan',
-    title: 'One-pot & sheet-pan',
-    blurb: 'One pan, pot, or tray, so less washing up',
+    get title() {
+      return t('library.collections.rules.onePan.title');
+    },
+    get blurb() {
+      return t('library.collections.rules.onePan.blurb');
+    },
     icon: '🍳',
     test: (r) =>
       hasTag(r, 'one-pot', 'one-pan', 'sheet-pan', 'skillet') ||
@@ -96,58 +105,90 @@ export const RULES: Rule[] = [
   },
   {
     id: 'high-protein',
-    title: 'High-protein',
-    blurb: '30 g of protein or more a serving',
+    get title() {
+      return t('library.collections.rules.highProtein.title');
+    },
+    get blurb() {
+      return t('library.collections.rules.highProtein.blurb');
+    },
     icon: '💪',
     test: typeTest('high-protein'),
   },
   {
     id: 'vegetarian',
-    title: 'Vegetarian',
-    blurb: 'No meat or fish',
+    get title() {
+      return t('library.collections.rules.vegetarian.title');
+    },
+    get blurb() {
+      return t('library.collections.rules.vegetarian.blurb');
+    },
     icon: '🥦',
     test: typeTest('vegetarian'),
   },
   {
     id: 'breakfast',
-    title: 'Breakfast & brunch',
-    blurb: 'Eggs, pancakes, oats, and more',
+    get title() {
+      return t('library.collections.rules.breakfast.title');
+    },
+    get blurb() {
+      return t('library.collections.rules.breakfast.blurb');
+    },
     icon: '🥞',
     test: typeTest('breakfast'),
   },
   {
     id: 'comfort',
-    title: 'Comfort food',
-    blurb: 'Warm, filling classics',
+    get title() {
+      return t('library.collections.rules.comfort.title');
+    },
+    get blurb() {
+      return t('library.collections.rules.comfort.blurb');
+    },
     icon: '🍲',
     test: typeTest('comfort'),
   },
   {
     id: 'under-500',
-    title: 'Under 500 calories',
-    blurb: 'Full meals under 500 kcal a serving',
+    get title() {
+      return t('library.collections.rules.under500.title');
+    },
+    get blurb() {
+      return t('library.collections.rules.under500.blurb');
+    },
     icon: '🥗',
     // Needs real nutrition (bank recipes); sides aren't a meal.
     test: (r) => !!r.nutrition && r.nutrition.kcal > 0 && r.nutrition.kcal < 500 && !hasTag(r, 'side'),
   },
   {
     id: 'no-cook',
-    title: 'No-cook',
-    blurb: 'No stove, no oven: just chop, mix and serve',
+    get title() {
+      return t('library.collections.rules.noCook.title');
+    },
+    get blurb() {
+      return t('library.collections.rules.noCook.blurb');
+    },
     icon: '🥙',
     test: typeTest('no-cook'),
   },
   {
     id: 'no-bake',
-    title: 'No-bake desserts',
-    blurb: 'Sweet things that set in the fridge, not the oven',
+    get title() {
+      return t('library.collections.rules.noBake.title');
+    },
+    get blurb() {
+      return t('library.collections.rules.noBake.blurb');
+    },
     icon: '🍫',
     test: typeTest('no-bake'),
   },
   {
     id: 'microwave',
-    title: 'Microwave meals',
-    blurb: 'Made start to finish in the microwave',
+    get title() {
+      return t('library.collections.rules.microwave.title');
+    },
+    get blurb() {
+      return t('library.collections.rules.microwave.blurb');
+    },
     icon: '⏲️',
     // Built for the microwave (tag or title). "Microwave to reheat" in a step doesn't count.
     test: typeTest('microwave'),
@@ -207,26 +248,26 @@ const CUISINE_FAMILY: Record<string, string> = {
   'south african': 'african',
 };
 
-const CUISINE_TITLE: Record<string, { title: string; icon: string }> = {
-  american: { title: 'American classics', icon: '🍔' },
-  italian: { title: 'Italian', icon: '🍝' },
-  mexican: { title: 'Mexican & Tex-Mex', icon: '🌮' },
-  chinese: { title: 'Chinese', icon: '🥡' },
-  japanese: { title: 'Japanese', icon: '🍣' },
-  indian: { title: 'Indian', icon: '🍛' },
-  french: { title: 'French', icon: '🥖' },
-  mediterranean: { title: 'Mediterranean & Middle Eastern', icon: '🫒' },
-  thai: { title: 'Thai', icon: '🌶️' },
-  korean: { title: 'Korean', icon: '🍚' },
-  southern: { title: 'Southern & Cajun', icon: '🍗' },
-  vietnamese: { title: 'Vietnamese', icon: '🍜' },
-  spanish: { title: 'Spanish', icon: '🥘' },
-  caribbean: { title: 'Caribbean', icon: '🌴' },
-  british: { title: 'British & Irish', icon: '🫖' },
-  'latin american': { title: 'Latin American', icon: '🫓' },
-  'central & eastern european': { title: 'Central & Eastern European', icon: '🥟' },
-  'southeast asian': { title: 'Southeast Asian', icon: '🥥' },
-  african: { title: 'African', icon: '🍲' },
+const CUISINE_TITLE: Record<string, { title: () => string; icon: string }> = {
+  american: { title: () => t('library.collections.cuisines.american'), icon: '🍔' },
+  italian: { title: () => t('library.collections.cuisines.italian'), icon: '🍝' },
+  mexican: { title: () => t('library.collections.cuisines.mexican'), icon: '🌮' },
+  chinese: { title: () => t('library.collections.cuisines.chinese'), icon: '🥡' },
+  japanese: { title: () => t('library.collections.cuisines.japanese'), icon: '🍣' },
+  indian: { title: () => t('library.collections.cuisines.indian'), icon: '🍛' },
+  french: { title: () => t('library.collections.cuisines.french'), icon: '🥖' },
+  mediterranean: { title: () => t('library.collections.cuisines.mediterranean'), icon: '🫒' },
+  thai: { title: () => t('library.collections.cuisines.thai'), icon: '🌶️' },
+  korean: { title: () => t('library.collections.cuisines.korean'), icon: '🍚' },
+  southern: { title: () => t('library.collections.cuisines.southern'), icon: '🍗' },
+  vietnamese: { title: () => t('library.collections.cuisines.vietnamese'), icon: '🍜' },
+  spanish: { title: () => t('library.collections.cuisines.spanish'), icon: '🥘' },
+  caribbean: { title: () => t('library.collections.cuisines.caribbean'), icon: '🌴' },
+  british: { title: () => t('library.collections.cuisines.british'), icon: '🫖' },
+  'latin american': { title: () => t('library.collections.cuisines.latinAmerican'), icon: '🫓' },
+  'central & eastern european': { title: () => t('library.collections.cuisines.centralEasternEuropean'), icon: '🥟' },
+  'southeast asian': { title: () => t('library.collections.cuisines.southeastAsian'), icon: '🥥' },
+  african: { title: () => t('library.collections.cuisines.african'), icon: '🍲' },
 };
 
 /** The cuisine family a recipe belongs to, or undefined. */
@@ -237,7 +278,9 @@ export function cuisineFamily(r: Recipe): string | undefined {
 }
 
 function cuisineTitle(family: string): { title: string; icon: string } {
-  return CUISINE_TITLE[family] ?? { title: family.replace(/(^|[\s-])\w/g, (m) => m.toUpperCase()), icon: '🌍' };
+  const known = CUISINE_TITLE[family];
+  if (known) return { title: known.title(), icon: known.icon };
+  return { title: family.replace(/(^|[\s-])\w/g, (m) => m.toUpperCase()), icon: '🌍' };
 }
 
 /** Bank recipes changed within NEW_DAYS of today, unless that's most of the bank. */
@@ -302,8 +345,10 @@ export function buildCollections(input: CollectionInput): Collection[] {
     out.push(
       make(
         'expiring',
-        "Uses what's expiring",
-        `Recipes with your ${names.slice(0, 3).join(', ')}${names.length > 3 ? ', and more' : ''}`,
+        t('library.collections.expiringTitle'),
+        t(names.length > 3 ? 'library.collections.expiringBlurbMore' : 'library.collections.expiringBlurb', {
+          foods: names.slice(0, 3).join(', '),
+        }),
         '⏰',
         expiringEntries,
       ),
@@ -313,7 +358,7 @@ export function buildCollections(input: CollectionInput): Collection[] {
   const fresh = newBankIds(input.bankUpdatedAt, today);
   const newEntries = entries.filter((e) => e.recipe.source === 'bank' && fresh.has(e.recipe.id));
   if (newEntries.length >= MIN_COLLECTION) {
-    out.push(make('new', 'New this week', 'Just added to the recipe bank', '✨', newEntries));
+    out.push(make('new', t('library.collections.newTitle'), t('library.collections.newBlurb'), '✨', newEntries));
   }
 
   for (const rule of RULES) {
@@ -331,8 +376,8 @@ export function buildCollections(input: CollectionInput): Collection[] {
     .filter(([, list]) => list.length >= MIN_CUISINE)
     .sort((a, b) => b[1].length - a[1].length)
     .forEach(([fam, list]) => {
-      const { title: t, icon } = cuisineTitle(fam);
-      out.push(make(`cuisine-${fam.replace(/[^a-z0-9]+/g, '-')}`, t, `${list.length} dishes`, icon, list));
+      const { title: name, icon } = cuisineTitle(fam);
+      out.push(make(`cuisine-${fam.replace(/[^a-z0-9]+/g, '-')}`, name, t('library.collections.dishes', { count: list.length }), icon, list));
     });
 
   return out;
@@ -346,11 +391,11 @@ export function sortByTable(recipes: Recipe[], prefs: TablePrefs): Recipe[] {
 
 export type CollectionSort = 'default' | 'can-make' | 'quickest' | 'az';
 
-export const SORT_OPTIONS: { label: string; value: CollectionSort }[] = [
-  { label: 'Suggested', value: 'default' },
-  { label: 'Can make now', value: 'can-make' },
-  { label: 'Quickest', value: 'quickest' },
-  { label: 'A–Z', value: 'az' },
+export const sortOptions = (): { label: string; value: CollectionSort }[] => [
+  { label: t('library.collections.sort.default'), value: 'default' },
+  { label: t('library.collections.sort.canMake'), value: 'can-make' },
+  { label: t('library.collections.sort.quickest'), value: 'quickest' },
+  { label: t('library.collections.sort.az'), value: 'az' },
 ];
 
 /** Sort a collection's recipes. "Can make now": ready first, then fewest to buy, then quickest. */
@@ -372,8 +417,8 @@ export function sortEntries(entries: CollectionEntry[], by: CollectionSort): Col
 
 /** "You can make 3 now" / "Need 1: lime" / "Need 4 things". */
 export function entryStatus(e: CollectionEntry): string {
-  if (e.canMake) return 'You can make this now';
+  if (e.canMake) return t('library.collections.canMakeThis');
   if (e.missing.length === 0) return '';
-  if (e.missing.length <= 2) return `Need ${e.missing.join(' and ')}`;
-  return `Need ${e.missing.length} things`;
+  if (e.missing.length <= 2) return t('library.collections.need', { items: joinList(e.missing) });
+  return t('library.collections.needThings', { count: e.missing.length });
 }

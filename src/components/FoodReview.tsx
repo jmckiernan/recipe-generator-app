@@ -11,6 +11,8 @@ import type { Location } from '../domain/types';
 import * as repo from '../db/repo';
 import { ensurePermission } from '../notifications';
 import { Button, C, Card, Chip, H2, Input, Muted, Row } from './ui';
+import { placeWord } from '../domain/inventory';
+import { useT } from '../i18n/LanguageProvider';
 
 const PLACES: Location[] = ['fridge', 'freezer', 'pantry'];
 
@@ -27,6 +29,7 @@ export function FoodReview({
   onAdded: (names: string[]) => void;
   onCancel?: () => void;
 }) {
+  const { t } = useT();
   const db = useSQLiteContext();
   const { refresh } = useAppData();
   const [rows, setRows] = useState(initial);
@@ -50,7 +53,7 @@ export function FoodReview({
   return (
     <Card>
       <H2>{title}</H2>
-      <Muted>{hint ?? 'Untick anything you don’t want, fix names and amounts, and choose where each one goes.'}</Muted>
+      <Muted>{hint ?? t('food.review.hint')}</Muted>
       {rows.map((r) => (
         <View
           key={r.key}
@@ -59,7 +62,7 @@ export function FoodReview({
           <Row style={{ flexWrap: 'nowrap' }}>
             <Pressable
               accessibilityRole="checkbox"
-              accessibilityLabel={`Keep ${r.name}`}
+              accessibilityLabel={t('food.review.keep', { name: r.name })}
               accessibilityState={{ checked: r.keep }}
               onPress={() => set(r.key, { keep: !r.keep })}
               hitSlop={8}
@@ -69,34 +72,34 @@ export function FoodReview({
             <Input
               value={r.name}
               onChangeText={(name) => set(r.key, { name })}
-              accessibilityLabel="Food name"
+              accessibilityLabel={t('food.review.foodName')}
               style={{ flex: 2, minWidth: 0 }}
             />
             <Input
               value={r.amount}
               onChangeText={(amount) => set(r.key, { amount })}
-              placeholder="amt"
-              accessibilityLabel={`Amount of ${r.name}`}
+              placeholder={t('food.review.amt')}
+              accessibilityLabel={t('food.review.amountOf', { name: r.name })}
               style={{ flex: 1, minWidth: 0 }}
             />
             <Input
               value={String(r.count)}
-              onChangeText={(t) => set(r.key, { count: parseInt(t.replace(/\D/g, ''), 10) || 1 })}
+              onChangeText={(v) => set(r.key, { count: parseInt(v.replace(/\D/g, ''), 10) || 1 })}
               keyboardType="number-pad"
-              accessibilityLabel={`How many ${r.name}`}
+              accessibilityLabel={t('food.review.howMany', { name: r.name })}
               style={{ width: 52 }}
             />
           </Row>
           <Row>
             {PLACES.map((l) => (
-              <Chip key={l} label={l} active={r.location === l} onPress={() => set(r.key, { location: l })} />
+              <Chip key={l} label={placeWord(l)} active={r.location === l} onPress={() => set(r.key, { location: l })} />
             ))}
           </Row>
         </View>
       ))}
-      <Button label={busy ? 'Adding…' : `Add ${foods.length} to My Food`} onPress={add} disabled={!foods.length || busy} />
-      {onCancel && <Button label="Start over" kind="secondary" onPress={onCancel} />}
-      <Muted>Expiry dates are estimated (~) from the type of food and where it&apos;s kept. Fix them on My Food.</Muted>
+      <Button label={busy ? t('food.adding') : t('food.addCount', { count: foods.length })} onPress={add} disabled={!foods.length || busy} />
+      {onCancel && <Button label={t('food.review.startOver')} kind="secondary" onPress={onCancel} />}
+      <Muted>{t('food.review.expiryNote')}</Muted>
     </Card>
   );
 }

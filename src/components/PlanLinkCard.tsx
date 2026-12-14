@@ -3,17 +3,19 @@
 import { Pressable, Text } from 'react-native';
 import { Link } from 'expo-router';
 import { C, Card, H2, Muted, Row } from './ui';
+import { useT } from '../i18n/LanguageProvider';
 
 export function PlanLinkCard() {
+  const { t } = useT();
   return (
     <Link href="/my-plan" asChild>
       <Pressable>
         <Card>
           <Row style={{ justifyContent: 'space-between' }}>
-            <H2>Your plan</H2>
+            <H2>{t('plan.planLink.title')}</H2>
             <Text style={{ color: C.primary, fontSize: 22 }}>›</Text>
           </Row>
-          <Muted>Today&apos;s AI and YouTube use, and what the paid plan adds</Muted>
+          <Muted>{t('plan.planLink.body')}</Muted>
         </Card>
       </Pressable>
     </Link>

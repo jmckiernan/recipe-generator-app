@@ -40,14 +40,14 @@ import { takeMade } from '../../lib/cookSession';
 import { shareRecipe } from '../../lib/shareRecipe';
 import { RecipeNotFound } from '../../components/RecipeNotFound';
 import { GearLinks } from '../../components/GearLinks';
+import { useT } from '../../i18n/LanguageProvider';
+import type { TKey } from '../../i18n';
 
-const STYLES: { key: Style; label: string }[] = [
-  { key: 'lighter', label: 'Lighter' },
-  { key: 'classic', label: 'Classic' },
-  { key: 'hearty', label: 'Hearty' },
-];
+/** Versions, in order; labels are under plan.recipe.styles. */
+const STYLES: Style[] = ['lighter', 'classic', 'hearty'];
 
 export default function RecipeScreen() {
+  const { t } = useT();
   const { id, batch, servings: servingsParam, swaps, leftover } = useLocalSearchParams<{
     id: string;
     batch?: string;
@@ -149,7 +149,7 @@ export default function RecipeScreen() {
     await repo.addLeftovers(db, recipe, n);
     await data.refresh();
     setStep('done');
-    if (n > 0) setNote(`Saved ${n} serving${n === 1 ? '' : 's'} of leftovers. They'll show up on Tonight.`);
+    if (n > 0) setNote(t('plan.recipe.leftoversSaved', { count: n }));
   }
 
   async function rate(n: number) {
@@ -176,7 +176,7 @@ export default function RecipeScreen() {
 
   async function remove() {
     if (!base) return;
-    if (!(await confirm('Delete this recipe?', `“${base.title}” will be removed from My recipes.`, 'Delete'))) return;
+    if (!(await confirm(t('plan.recipe.deleteTitle'), t('plan.recipe.deleteBody', { title: base.title }), t('common.delete')))) return;
     await repo.deleteRecipe(db, base.id);
     await data.refresh();
     router.replace('/recipes');
@@ -186,14 +186,20 @@ export default function RecipeScreen() {
     if (!recipe || !base) return;
     // Store meals list products by their shelf name, under the store.
     const n = await repo.addToShopping(db, shoppingFor({ ...recipe, title: base.title, store: base.store }, missing));
-    setNote(n ? `Added ${n} to your shopping list${base.store ? ` under ${storeName(base.store)}` : ''}` : 'Already on your list');
+    setNote(
+      n
+        ? base.store
+          ? t('plan.shopping.addedUnder', { count: n, store: storeName(base.store) })
+          : t('plan.shopping.added', { count: n })
+        : t('plan.shopping.already'),
+    );
     await data.refresh();
   }
 
   async function addAddOn(a: { name: string; product?: string }) {
     if (!base) return;
-    const n = await repo.addToShopping(db, [{ name: (a.product ?? a.name).toLowerCase(), reason: `for ${base.title}`, store: base.store }]);
-    setNote(n ? `Added ${a.product ?? a.name} to your shopping list` : 'Already on your list');
+    const n = await repo.addToShopping(db, [{ name: (a.product ?? a.name).toLowerCase(), reason: t('plan.recipe.forDish', { title: base.title }), store: base.store }]);
+    setNote(n ? t('plan.shopping.addedOne', { name: a.product ?? a.name }) : t('plan.shopping.already'));
     await data.refresh();
   }
 
@@ -205,17 +211,17 @@ export default function RecipeScreen() {
     <Page maxWidth={1100}>
       {wide && (
         <Pressable onPress={() => (router.canGoBack() ? router.back() : router.navigate('/'))} accessibilityRole="link">
-          <Text style={{ color: C.primary, fontWeight: '600' }}>← Back</Text>
+          <Text style={{ color: C.primary, fontWeight: '600' }}>{t('plan.recipe.back')}</Text>
         </Pressable>
       )}
-      <Stack.Screen options={{ title: mine && idea ? 'Your idea' : recipe.kind === 'assembly' ? 'Quick idea' : 'Recipe' }} />
+      <Stack.Screen options={{ title: mine && idea ? t('plan.recipe.titleIdea') : recipe.kind === 'assembly' ? t('plan.recipe.titleQuick') : t('plan.recipe.titleRecipe') }} />
       <H1>{base.title}</H1>
       <Muted>
         {[
           minutesLabel(recipe),
-          `${servings} serving${servings === 1 ? '' : 's'}`,
+          t('common.servings', { count: servings }),
           recipe.cuisine,
-          mine ? (idea ? 'your idea, no recipe yet' : 'your recipe') : recipe.kind === 'assembly' ? 'no recipe needed' : '',
+          mine ? (idea ? t('plan.recipe.yourIdea') : t('plan.recipe.yourRecipe')) : recipe.kind === 'assembly' ? t('plan.recipe.noRecipeNeeded') : '',
         ]
           .filter(Boolean)
           .join(' · ')}
@@ -236,15 +242,15 @@ export default function RecipeScreen() {
       )}
       <Row>
         <Chip
-          label={mark?.bookmarked ? '🔖 Bookmarked' : '🔖 Bookmark'}
+          label={mark?.bookmarked ? t('plan.recipe.bookmarked') : t('plan.recipe.bookmark')}
           active={!!mark?.bookmarked}
           onPress={() => setMark({ bookmarked: !mark?.bookmarked })}
         />
-        <Chip label={mark?.liked ? '♥ Liked' : '♡ Like'} active={!!mark?.liked} onPress={() => setMark({ liked: !mark?.liked })} />
-        {mine && <Chip label="Edit" onPress={() => router.push({ pathname: '/new-recipe', params: { id: base.id } })} />}
-        {mine && <Chip label="Delete" onPress={remove} />}
+        <Chip label={mark?.liked ? t('plan.recipe.liked') : t('plan.recipe.like')} active={!!mark?.liked} onPress={() => setMark({ liked: !mark?.liked })} />
+        {mine && <Chip label={t('common.edit')} onPress={() => router.push({ pathname: '/new-recipe', params: { id: base.id } })} />}
+        {mine && <Chip label={t('common.delete')} onPress={remove} />}
         <Chip
-          label="↗ Share"
+          label={t('plan.recipe.share')}
           onPress={async () => setShareNote(await shareRecipe(base, (n) => amountFor(base.id, n, baseServings)))}
         />
       </Row>
@@ -252,10 +258,10 @@ export default function RecipeScreen() {
       {(mark?.bookmarked || mark?.liked) && (
         <Muted>
           {mark.bookmarked && mark.liked
-            ? 'In Want to cook and Liked. Liked recipes help build your taste profile.'
+            ? t('plan.recipe.markBoth')
             : mark.bookmarked
-              ? 'Saved to Want to cook in My recipes.'
-              : 'Liked. This helps build your taste profile.'}
+              ? t('plan.recipe.markSaved')
+              : t('plan.recipe.markLiked')}
         </Muted>
       )}
       {base.notes && <Text style={{ color: C.text }}>📝 {base.notes}</Text>}
@@ -263,14 +269,13 @@ export default function RecipeScreen() {
       {base.video && <VideoLink video={base.video} />}
       {base.sourceUrl && base.sourceUrl !== base.video?.url && (
         <Pressable onPress={() => Linking.openURL(base.sourceUrl!)}>
-          <Text style={{ color: C.primary, fontWeight: '600' }}>Full recipe on {siteName(base.sourceUrl)} ↗</Text>
+          <Text style={{ color: C.primary, fontWeight: '600' }}>{t('plan.recipe.fullRecipeOn', { site: siteName(base.sourceUrl) })}</Text>
         </Pressable>
       )}
       {base.copycat && (
         <Card style={{ backgroundColor: C.primarySoft, borderColor: C.primarySoft }}>
           <Text style={{ color: C.text }}>
-            Homemade take on {base.copycat.restaurant}&apos;s {base.copycat.dish}. About ${base.copycat.savingsPerServing} cheaper per
-            serving.
+            {t('plan.recipe.copycat', { restaurant: base.copycat.restaurant, dish: base.copycat.dish, savings: base.copycat.savingsPerServing })}
           </Text>
         </Card>
       )}
@@ -278,11 +283,10 @@ export default function RecipeScreen() {
       {base.store && (
         <Card style={{ backgroundColor: C.primarySoft, borderColor: C.primarySoft }}>
           <Text style={{ color: C.text }}>
-            A {storeName(base.store)} meal: {storeProducts(base).length} thing{storeProducts(base).length === 1 ? '' : 's'} from the
-            store plus what you add. Stores change what they carry, so check the shelf, and check the label for allergens.
+            {t('plan.recipe.storeMeal', { store: storeName(base.store), count: storeProducts(base).length })}
           </Text>
           <Pressable onPress={() => router.push({ pathname: '/store-meals', params: { store: base.store } })} accessibilityRole="link">
-            <Text style={{ color: C.primary, fontWeight: '600' }}>More {storeName(base.store)} meals ›</Text>
+            <Text style={{ color: C.primary, fontWeight: '600' }}>{t('plan.recipe.moreStore', { store: storeName(base.store) })}</Text>
           </Pressable>
         </Card>
       )}
@@ -295,21 +299,25 @@ export default function RecipeScreen() {
             {recipe.ingredients.length > 0 && !(mine && idea) && (
               <Card>
                 <Segmented
-                  label="Version · calories per serving"
-                  options={STYLES.map((st) => ({ label: `${st.label} ≈${variants[st.key].kcal}`, value: st.key }))}
+                  label={t('plan.recipe.versionLabel')}
+                  options={STYLES.map((st) => ({ label: `${t(`plan.recipe.styles.${st}` as TKey)} ≈${variants[st].kcal}`, value: st }))}
                   value={style}
                   onChange={setStyle}
                 />
                 <Text style={{ color: C.text, fontSize: 14 }}>
-                  Per serving ≈ {shown.macros.kcal} kcal · {shown.macros.protein} g protein · {shown.macros.carbs} g carbs ·{' '}
-                  {shown.macros.fat} g fat
+                  {t('plan.recipe.perServing', {
+                    kcal: shown.macros.kcal,
+                    protein: shown.macros.protein,
+                    carbs: shown.macros.carbs,
+                    fat: shown.macros.fat,
+                  })}
                 </Text>
                 <Muted>
                   {base.nutrition
                     ? style === 'classic'
-                      ? 'Worked out from the recipe.'
-                      : 'Worked out from the recipe, with a rough adjustment for this version.'
-                    : 'Rough estimates, to compare versions.'}
+                      ? t('plan.recipe.workedOut')
+                      : t('plan.recipe.workedOutAdjusted')
+                    : t('plan.recipe.roughEstimates')}
                 </Muted>
                 {shown.changes.map((c) => (
                   <Text key={c} style={{ color: C.text, fontSize: 14 }}>
@@ -320,9 +328,9 @@ export default function RecipeScreen() {
             )}
 
             <Card>
-              <H2>Ingredients</H2>
+              <H2>{t('plan.recipe.ingredients')}</H2>
               {recipe.ingredients.length === 0 && (
-                <Muted>{mine ? 'No ingredients yet. Edit to add the ones you know.' : 'No ingredients listed.'}</Muted>
+                <Muted>{mine ? t('plan.recipe.noIngredientsMine') : t('plan.recipe.noIngredients')}</Muted>
               )}
               {recipe.ingredients.length > 0 && (
                 <Row style={{ gap: 16 }}>
@@ -331,9 +339,9 @@ export default function RecipeScreen() {
                 </Row>
               )}
               {recipe.ingredients.length > 0 && (
-                <Pressable onPress={() => router.push('/profile')} accessibilityRole="link" accessibilityLabel="Change units in Taste and settings">
+                <Pressable onPress={() => router.push('/profile')} accessibilityRole="link" accessibilityLabel={t('plan.recipe.changeUnits')}>
                   <Muted>
-                    {units === 'metric' ? 'Metric (g, ml, °C)' : 'US (cups, oz, °F)'} · <Text style={{ color: C.primary }}>change</Text>
+                    {units === 'metric' ? t('plan.recipe.metric') : t('plan.recipe.us')} · <Text style={{ color: C.primary }}>{t('common.change')}</Text>
                   </Muted>
                 </Pressable>
               )}
@@ -351,11 +359,11 @@ export default function RecipeScreen() {
                         {amt ? <Text style={{ fontWeight: '600' }}>{amt} </Text> : null}
                         {nameForAmount(amt, ing.name)}
                         {!staple && isInSeasonIngredient(ing.name, today) ? (
-                          <Text accessibilityLabel="In season" style={{ fontSize: 12 }}>
+                          <Text accessibilityLabel={t('plan.recipe.inSeason')} style={{ fontSize: 12 }}>
                             {' '}🍃
                           </Text>
                         ) : null}
-                        {ing.optional ? <Text style={{ color: C.muted }}> optional</Text> : null}
+                        {ing.optional ? <Text style={{ color: C.muted }}>{` ${t('plan.recipe.optional')}`}</Text> : null}
                         {ing.product && base.store ? (
                           <Text style={{ color: C.muted, fontSize: 13 }}>
                             {'\n'}   {storeName(base.store)}: {ing.product}
@@ -364,7 +372,15 @@ export default function RecipeScreen() {
                         ) : null}
                       </Text>
                       <Text style={{ fontSize: 13, color: have || swapped ? C.primary : C.warn }}>
-                        {staple ? 'staple' : have ? 'have it' : swapped ? 'swapped' : ing.optional ? '' : 'need'}
+                        {staple
+                          ? t('plan.recipe.staple')
+                          : have
+                            ? t('plan.recipe.haveIt')
+                            : swapped
+                              ? t('plan.recipe.swapped')
+                              : ing.optional
+                                ? ''
+                                : t('plan.recipe.need')}
                       </Text>
                     </Row>
                     {!have && !ing.optional && <SwapHint name={ing.name} chosen={swapped} options={swapOptions(ing.name, swapCtx)} onPick={pickSwap} />}
@@ -372,19 +388,19 @@ export default function RecipeScreen() {
                 );
               })}
               {missing.length > 0 && (
-                <Button label={`Add ${missing.length} missing to shopping list`} kind="secondary" onPress={addMissing} />
+                <Button label={t('plan.recipe.addMissing', { count: missing.length })} kind="secondary" onPress={addMissing} />
               )}
             </Card>
 
             {base.addOns && base.addOns.length > 0 && (
               <Card>
-                <H2>Add more</H2>
+                <H2>{t('plan.recipe.addMore')}</H2>
                 {base.addOns.map((a) => (
                   <Row key={a.name} style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
                     <Text style={{ fontSize: 14, color: C.text, flex: 1 }}>
                       <Text style={{ fontWeight: '600' }}>{a.product ?? a.name}</Text>: {a.note}
                     </Text>
-                    <Chip label="+ List" onPress={() => addAddOn(a)} />
+                    <Chip label={t('plan.recipe.addToList')} onPress={() => addAddOn(a)} />
                   </Row>
                 ))}
               </Card>
@@ -394,36 +410,36 @@ export default function RecipeScreen() {
         main={
           <>
             {(recipe.steps.length > 0 || recipe.ingredients.length > 0) && (
-              <Button label="👩‍🍳 Start cooking" onPress={startCooking} />
+              <Button label={t('plan.recipe.startCooking')} onPress={startCooking} />
             )}
             <Card>
-              <H2>{recipe.kind === 'assembly' ? 'How' : 'Steps'}</H2>
+              <H2>{recipe.kind === 'assembly' ? t('plan.recipe.how') : t('plan.recipe.steps')}</H2>
               {batches > 1 && Number.isInteger(batches) && (
-                <Muted>Amounts below are for your {batches}x batch. A bigger batch may need a larger pan or a few extra minutes.</Muted>
+                <Muted>{`${t('plan.recipe.batchAmounts', { n: batches })} ${t('plan.recipe.biggerBatch')}`}</Muted>
               )}
               {!Number.isInteger(batches) && (
                 <Muted>
-                  Amounts below are for {wanted} serving{wanted === 1 ? '' : 's'}, rounded to easy measures.
-                  {batches > 1 ? ' A bigger batch may need a larger pan or a few extra minutes.' : ''}
+                  {t('plan.recipe.servingsAmounts', { count: wanted })}
+                  {batches > 1 ? ` ${t('plan.recipe.biggerBatch')}` : ''}
                 </Muted>
               )}
               {recipe.steps.length === 0 && (
                 <>
                   <Muted>
                     {mine
-                      ? 'No steps yet. This is saved as an idea. Add steps yourself, or let FridgeChef write the recipe.'
-                      : 'No steps listed.'}
+                      ? t('plan.recipe.noStepsMine')
+                      : t('plan.recipe.noSteps')}
                   </Muted>
                   {mine && (
                     <Row>
                       {aiConfigured() && (
                         <Button
-                          label="Write the full recipe with AI"
+                          label={t('plan.recipe.writeWithAi')}
                           onPress={() => router.push({ pathname: '/new-recipe', params: { id: base.id, fill: '1' } })}
                         />
                       )}
                       <Button
-                        label="Add steps"
+                        label={t('plan.recipe.addSteps')}
                         kind="secondary"
                         onPress={() => router.push({ pathname: '/new-recipe', params: { id: base.id } })}
                       />
@@ -439,55 +455,57 @@ export default function RecipeScreen() {
               ))}
             </Card>
 
-            {step === 'idle' && <Button label="I made this" onPress={() => setStep('confirm')} />}
+            {step === 'idle' && <Button label={t('plan.recipe.madeThis')} onPress={() => setStep('confirm')} />}
             {step === 'confirm' && (
               <Card>
-                <H2>Update your food?</H2>
-                {changes.length === 0 && <Muted>Nothing to update.</Muted>}
+                <H2>{t('plan.recipe.updateFood')}</H2>
+                {changes.length === 0 && <Muted>{t('plan.recipe.nothingToUpdate')}</Muted>}
                 {changes.map((c) => (
                   <Text key={c.id} style={{ color: C.text }}>
-                    {c.kind === 'remove' ? `• ${c.name}: used up` : `• ${c.name}: ${amountLabel(c.count, c.qtyLevel)} left`}
+                    {c.kind === 'remove'
+                      ? t('plan.recipe.usedUp', { name: c.name })
+                      : t('plan.recipe.left', { name: c.name, amount: amountLabel(c.count, c.qtyLevel, t('plan.recipe.aLittle')) })}
                   </Text>
                 ))}
                 <Row>
                   <View style={{ flex: 1 }}>
-                    <Button label="Confirm" onPress={cooked} />
+                    <Button label={t('plan.recipe.confirm')} onPress={cooked} />
                   </View>
                   <View style={{ flex: 1 }}>
-                    <Button label="Cancel" kind="secondary" onPress={() => setStep('idle')} />
+                    <Button label={t('common.cancel')} kind="secondary" onPress={() => setStep('idle')} />
                   </View>
                 </Row>
               </Card>
             )}
             {step === 'leftovers' && (
               <Card>
-                <H2>Any leftovers?</H2>
-                <Muted>We&apos;ll remind you to eat them before they go bad (about 4 days).</Muted>
+                <H2>{t('plan.recipe.anyLeftovers')}</H2>
+                <Muted>{t('plan.recipe.leftoversBody')}</Muted>
                 <Row>
-                  <Chip label="None" onPress={() => saveLeftovers(0)} />
+                  <Chip label={t('plan.recipe.noLeftovers')} onPress={() => saveLeftovers(0)} />
                   {Array.from({ length: Math.min(12, Math.max(4, servings - 1)) }, (_, i) => i + 1).map((n) => (
-                    <Chip key={n} label={`${n} serving${n === 1 ? '' : 's'}`} onPress={() => saveLeftovers(n)} />
+                    <Chip key={n} label={t('common.servings', { count: n })} onPress={() => saveLeftovers(n)} />
                   ))}
                 </Row>
               </Card>
             )}
-            {step === 'done' && <Text style={{ color: C.primary, fontWeight: '600' }}>Nice! Your food list is updated. How was it?</Text>}
+            {step === 'done' && <Text style={{ color: C.primary, fontWeight: '600' }}>{t('plan.recipe.doneMessage')}</Text>}
             {note && <Text style={{ color: C.primary }}>{note}</Text>}
             {step === 'done' && note && <LeftoverIdeas dish={recipe} />}
 
             <Card>
-              <H2>Rate it</H2>
+              <H2>{t('plan.recipe.rateIt')}</H2>
               <Row>
                 {[1, 2, 3, 4, 5].map((n) => (
-                  <Pressable key={n} onPress={() => rate(n)} accessibilityLabel={`${n} stars`} hitSlop={6}>
+                  <Pressable key={n} onPress={() => rate(n)} accessibilityLabel={t('plan.recipe.stars', { count: n })} hitSlop={6}>
                     <Text style={{ fontSize: 32, color: n <= stars ? '#E0A100' : C.border }}>★</Text>
                   </Pressable>
                 ))}
               </Row>
-              <Muted>Ratings shape what gets suggested next.</Muted>
+              <Muted>{t('plan.recipe.ratingsShape')}</Muted>
             </Card>
 
-            {step === 'done' && <Button label="Back" kind="secondary" onPress={() => router.back()} />}
+            {step === 'done' && <Button label={t('common.back')} kind="secondary" onPress={() => router.back()} />}
           </>
         }
       />
@@ -509,14 +527,15 @@ function SwapHint({
   options: { ready: Swap[]; buy: Swap[] };
   onPick: (name: string, sw: Swap | undefined) => void;
 }) {
+  const { t } = useT();
   if (chosen) {
     return (
       <View style={{ paddingLeft: 18, gap: 2 }}>
         <Text style={{ fontSize: 13, color: C.primary }}>
-          ↻ Using {swapFoods(chosen)} instead: {chosen.ratio}. {chosen.note}
+          {t('plan.recipe.using', { foods: swapFoods(chosen), ratio: chosen.ratio, note: chosen.note })}
         </Text>
-        <Pressable onPress={() => onPick(name, undefined)} accessibilityRole="button" accessibilityLabel={`Undo the swap for ${name}`}>
-          <Text style={{ fontSize: 13, color: C.muted, textDecorationLine: 'underline' }}>Undo swap</Text>
+        <Pressable onPress={() => onPick(name, undefined)} accessibilityRole="button" accessibilityLabel={t('plan.recipe.undoSwapFor', { name })}>
+          <Text style={{ fontSize: 13, color: C.muted, textDecorationLine: 'underline' }}>{t('plan.recipe.undoSwap')}</Text>
         </Pressable>
       </View>
     );
@@ -529,35 +548,38 @@ function SwapHint({
           key={sw.id}
           onPress={() => onPick(name, sw)}
           accessibilityRole="button"
-          accessibilityLabel={`Use ${swapFoods(sw)} instead of ${name}`}
+          accessibilityLabel={t('plan.recipe.useInsteadOf', { foods: swapFoods(sw), name })}
           style={{ backgroundColor: C.primarySoft, borderRadius: 8, paddingVertical: 6, paddingHorizontal: 10, alignSelf: 'flex-start' }}
         >
           <Text style={{ fontSize: 13, color: C.text }}>
-            Out of {name}? Use <Text style={{ fontWeight: '700' }}>{swapFoods(sw)}</Text> ({haveLabel(sw)}) · {sw.ratio}
+            {t('plan.recipe.outOf', { name })} <Text style={{ fontWeight: '700' }}>{swapFoods(sw)}</Text> ({haveLabel(sw)}) · {sw.ratio}
           </Text>
         </Pressable>
       ))}
       {!options.ready.length && (
-        <Text style={{ fontSize: 12, color: C.muted }}>Or buy {options.buy.slice(0, 2).map(swapFoods).join(', or ')} to swap in.</Text>
+        <Text style={{ fontSize: 12, color: C.muted }}>
+          {t('plan.recipe.orBuy', { foods: options.buy.slice(0, 2).map(swapFoods).join(`, ${t('common.or')} `) })}
+        </Text>
       )}
     </View>
   );
 }
 
-function amountLabel(count: number, level: 'full' | 'half' | 'little'): string {
-  const frac = level === 'half' ? '½' : 'a little';
+function amountLabel(count: number, level: 'full' | 'half' | 'little', aLittle: string): string {
+  const frac = level === 'half' ? '½' : aLittle;
   if (level === 'full') return String(count);
   return count > 1 ? `${count - 1} + ${frac}` : frac;
 }
 
 /** The video the recipe came from: tap to watch it in YouTube or Instagram. */
 function VideoLink({ video }: { video: NonNullable<Recipe['video']> }) {
+  const { t } = useT();
   const platform = PLATFORM_NAME[video.platform];
   return (
     <Pressable
       onPress={() => Linking.openURL(video.url)}
       accessibilityRole="link"
-      accessibilityLabel={`Watch on ${platform}`}
+      accessibilityLabel={t('plan.recipe.watchOn', { platform })}
       style={{ flexDirection: 'row', alignItems: 'center', gap: 12, maxWidth: 520 }}
     >
       {video.thumbnail ? (
@@ -565,12 +587,14 @@ function VideoLink({ video }: { video: NonNullable<Recipe['video']> }) {
       ) : null}
       <View style={{ flexShrink: 1, gap: 2 }}>
         <Text style={{ color: C.primary, fontWeight: '600' }}>
-          ▶ Watch{video.creator ? ` ${video.creator}` : ''} on {platform} ↗
+          {video.creator ? t('plan.recipe.watchCreator', { creator: video.creator, platform }) : t('plan.recipe.watchLink', { platform })}
         </Text>
         {video.recipeFrom === 'ai' ? (
-          <Text style={{ color: C.muted, fontSize: 13 }}>AI copied this recipe from the {video.platform === 'youtube' ? 'description' : 'caption'}. Check amounts against the video.</Text>
+          <Text style={{ color: C.muted, fontSize: 13 }}>
+            {video.platform === 'youtube' ? t('plan.recipe.aiFromDescription') : t('plan.recipe.aiFromCaption')}
+          </Text>
         ) : video.recipeFrom === 'site' ? (
-          <Text style={{ color: C.muted, fontSize: 13 }}>Written recipe from the creator&apos;s website.</Text>
+          <Text style={{ color: C.muted, fontSize: 13 }}>{t('plan.recipe.fromSite')}</Text>
         ) : null}
       </View>
     </Pressable>

@@ -9,7 +9,7 @@ import { useAppData } from '../../state';
 import { findDate } from '../../domain/noteParser';
 import { addFoodText } from '../../lib/addFoodText';
 import { classify, GROUPS, SECTIONS, type GroupId } from '../../domain/taxonomy';
-import { describeAmount, amountAfterUse } from '../../domain/inventory';
+import { describeAmount, amountAfterUse, placeLabel, placeWord } from '../../domain/inventory';
 import type { InventoryItem, Location, QtyLevel } from '../../domain/types';
 import * as repo from '../../db/repo';
 import { ensurePermission } from '../../notifications';
@@ -19,9 +19,9 @@ import { Columns, Masonry, Page, SectionTitle, Segmented, useMainColumns, useWid
 import { confirm } from '../../components/confirm';
 import { useVoiceAdd } from '../../components/VoiceAdd';
 import { daysUntil } from '../../domain/shelfLife';
+import { useT } from '../../i18n/LanguageProvider';
 
 const LOCATIONS: Location[] = ['fridge', 'freezer', 'pantry'];
-const LOC_LABEL: Record<Location, string> = { fridge: 'Fridge', freezer: 'Freezer', pantry: 'Pantry' };
 const LOC_ICON: Record<Location, React.ReactNode> = {
   fridge: (
     <View style={{ transform: [{ translateY: 2 }] }}>
@@ -33,8 +33,8 @@ const LOC_ICON: Record<Location, React.ReactNode> = {
 };
 const SOON_DAYS = 3;
 
-/** What the date means, in words for the list. */
-const KIND_WORD: Record<string, string> = { 'best-by': 'best by', 'use-by': 'expires', 'sell-by': 'sell by', packed: 'packed' };
+/** What the date means, in words for the list: dateKind → key in food.printed / food.fromDate. */
+const KIND_KEY: Record<string, 'bestBy' | 'useBy' | 'sellBy' | 'packed'> = { 'best-by': 'bestBy', 'use-by': 'useBy', 'sell-by': 'sellBy', packed: 'packed' };
 
 /** Accepts 2027-01-04, 1/4/27, "Jan 4 2027". */
 function readDate(t: string): string | undefined {
@@ -43,12 +43,13 @@ function readDate(t: string): string | undefined {
 }
 
 const matchesSearch = (i: InventoryItem, q: string) =>
-  [i.name, i.brand ?? '', i.notes ?? '', GROUPS[groupId(i)].label, LOC_LABEL[i.location]].some((t) => t.toLowerCase().includes(q));
+  [i.name, i.brand ?? '', i.notes ?? '', GROUPS[groupId(i)].label, placeLabel(i.location)].some((s) => s.toLowerCase().includes(q));
 
 const isSoon = (i: InventoryItem) => i.useSoon || daysUntil(i.expiresAt) <= SOON_DAYS;
 const groupId = (i: InventoryItem) => ((i.group && i.group in GROUPS ? i.group : 'other') as GroupId);
 
 export default function Fridge() {
+  const { t } = useT();
   const db = useSQLiteContext();
   const { items, refresh } = useAppData();
   const [text, setText] = useState('');
@@ -84,12 +85,12 @@ export default function Fridge() {
     setPicked(new Set());
   }
   const chosen = items.filter((i) => picked.has(i.id));
-  const plural = (n: number) => `${n} item${n === 1 ? '' : 's'}`;
+  const plural = (n: number) => t('common.items', { count: n });
 
   async function bulk(action: 'used' | 'tossed' | 'soon' | 'opened' | 'delete') {
     if (!chosen.length) return;
-    if (action === 'tossed' && !(await confirm(`Toss ${plural(chosen.length)}?`, 'They count as wasted food in your report.', 'Toss'))) return;
-    if (action === 'delete' && !(await confirm(`Delete ${plural(chosen.length)}?`, 'Removes them without counting them as used or tossed.', 'Delete')))
+    if (action === 'tossed' && !(await confirm(t('food.fridge.tossTitle', { items: plural(chosen.length) }), t('food.fridge.tossBody'), t('food.fridge.toss')))) return;
+    if (action === 'delete' && !(await confirm(t('food.fridge.deleteTitle', { items: plural(chosen.length) }), t('food.fridge.deleteBody'), t('common.delete'))))
       return;
     if (action === 'used' || action === 'tossed') {
       for (const i of chosen) await repo.removeItem(db, i, action);
@@ -116,12 +117,12 @@ export default function Fridge() {
 
   const addCard = (
     <Card>
-      <H2>Add food</H2>
+      <H2>{t('food.fridge.addFood')}</H2>
       <Row style={{ flexWrap: 'nowrap' }}>
         <Input
           value={text}
           onChangeText={setText}
-          placeholder="2 onions, milk, cream cheese best by Jan 4"
+          placeholder={t('food.fridge.addPlaceholder')}
           returnKeyType="done"
           onSubmitEditing={add}
           multiline={false}
@@ -131,21 +132,18 @@ export default function Fridge() {
       </Row>
       {voice.panel}
       <Segmented
-        label="Where"
+        label={t('food.fridge.where')}
         options={[
-          { label: 'Auto', value: 'auto' as Location | 'auto' },
-          ...LOCATIONS.map((l) => ({ label: LOC_LABEL[l], value: l as Location | 'auto' })),
+          { label: t('food.fridge.auto'), value: 'auto' as Location | 'auto' },
+          ...LOCATIONS.map((l) => ({ label: placeLabel(l), value: l as Location | 'auto' })),
         ]}
         value={loc}
         onChange={setLoc}
       />
-      <Button label="Add" onPress={add} disabled={!text.trim()} />
-      <Muted>
-        Add details if you know them (“unopened”, “best by 1/4”, “use soon”). Otherwise dates are estimated (~) from the type of food
-        and where it&apos;s kept.
-      </Muted>
-      <Button label="Import a list" kind="secondary" onPress={() => router.push('/import-list')} />
-      <Button label="Scan barcode, receipt or photo of food" kind="secondary" onPress={() => router.push('/scan')} />
+      <Button label={t('common.add')} onPress={add} disabled={!text.trim()} />
+      <Muted>{t('food.fridge.addHint')}</Muted>
+      <Button label={t('food.fridge.importList')} kind="secondary" onPress={() => router.push('/import-list')} />
+      <Button label={t('food.fridge.scan')} kind="secondary" onPress={() => router.push('/scan')} />
     </Card>
   );
 
@@ -166,7 +164,7 @@ export default function Fridge() {
         selecting ? (
           <Pressable onPress={() => pickAll(list)} accessibilityRole="button" hitSlop={8}>
             <Text style={{ color: C.primary, fontWeight: '600', fontSize: 14 }}>
-              {list.every((i) => picked.has(i.id)) ? 'Clear' : `Select ${list.length}`}
+              {list.every((i) => picked.has(i.id)) ? t('common.clear') : t('food.fridge.selectN', { count: list.length })}
             </Text>
           </Pressable>
         ) : (
@@ -188,7 +186,7 @@ export default function Fridge() {
           const list = rest.filter((i) => i.location === l);
           return { key: l, title: (
               <>
-                {LOC_ICON[l]} {LOC_LABEL[l]}
+                {LOC_ICON[l]} {placeLabel(l)}
               </>
             ), count: list.length, list, subs: 0, content: list.map((i) => row(i, false)) };
         }).filter((b) => b.count > 0)
@@ -209,14 +207,14 @@ export default function Fridge() {
 
   const lists = (
     <>
-      {items.length === 0 && <Muted>Nothing here yet. Add what&apos;s in your fridge, or import a list.</Muted>}
+      {items.length === 0 && <Muted>{t('food.fridge.empty')}</Muted>}
       {items.length > 0 && (
         <View style={{ justifyContent: 'center' }}>
           <Input
             value={query}
             onChangeText={setQuery}
-            placeholder="🔍  Search your food"
-            accessibilityLabel="Search your food"
+            placeholder={t('food.fridge.searchPlaceholder')}
+            accessibilityLabel={t('food.fridge.searchLabel')}
             autoCorrect={false}
             style={{ paddingRight: 40 }}
           />
@@ -224,7 +222,7 @@ export default function Fridge() {
             <Pressable
               onPress={() => setQuery('')}
               accessibilityRole="button"
-              accessibilityLabel="Clear search"
+              accessibilityLabel={t('food.fridge.clearSearch')}
               hitSlop={10}
               style={{ position: 'absolute', right: 12 }}
             >
@@ -233,23 +231,23 @@ export default function Fridge() {
           ) : null}
         </View>
       )}
-      {q && shown.length === 0 && <Muted>Nothing matches “{query.trim()}”.</Muted>}
+      {q && shown.length === 0 && <Muted>{t('food.fridge.noMatch', { query: query.trim() })}</Muted>}
       {items.length > 0 && (
         <Row style={{ justifyContent: 'space-between' }}>
           <Segmented
             options={[
-              { label: 'By category', value: 'section' as const },
-              { label: 'Fridge / freezer / pantry', value: 'place' as const },
+              { label: t('food.fridge.byCategory'), value: 'section' as const },
+              { label: t('food.fridge.byPlace'), value: 'place' as const },
             ]}
             value={view}
             onChange={setView}
           />
-          <Chip label={selecting ? 'Cancel' : 'Select'} active={selecting} onPress={() => (selecting ? stopSelecting() : setSelecting(true))} />
+          <Chip label={selecting ? t('common.cancel') : t('food.fridge.select')} active={selecting} onPress={() => (selecting ? stopSelecting() : setSelecting(true))} />
         </Row>
       )}
       {soonItems.length > 0 && (
         <View style={{ gap: 8 }}>
-          {header('⏰ Expiring soon', soonItems)}
+          {header(t('food.fridge.expiringSoon'), soonItems)}
           <Masonry
             columns={Math.max(1, Math.min(2, foodCols))}
             gap={12}
@@ -272,16 +270,18 @@ export default function Fridge() {
         }))}
       />
       {selecting && <View style={{ height: wide ? 90 : 150 }} />}
-      {!wide && !selecting && <Button label="Food report" kind="secondary" onPress={() => router.push('/report')} />}
+      {!wide && !selecting && <Button label={t('food.fridge.report')} kind="secondary" onPress={() => router.push('/report')} />}
       {items.length > 0 && !selecting && (
         <Button
-          label="Share what's in my kitchen"
+          label={t('food.fridge.share')}
           kind="secondary"
           onPress={() =>
             Share.share({
               message:
-                'In our kitchen:\n' +
-                items.map((i) => `• ${i.name} (${describeAmount(i)}, ${LOC_LABEL[i.location].toLowerCase()}, use by ${i.expiresAt})`).join('\n'),
+                `${t('food.fridge.shareHeader')}\n` +
+                items
+                  .map((i) => t('food.fridge.shareLine', { name: i.name, amount: describeAmount(i), place: placeWord(i.location), date: i.expiresAt }))
+                  .join('\n'),
             })
           }
         />
@@ -294,26 +294,26 @@ export default function Fridge() {
   return (
     <View style={{ flex: 1 }}>
       <Page
-        title="My food"
-        subtitle={items.length ? `${plural(items.length)}${soon ? ` · ${soon} to use soon` : ''}` : undefined}
-        actions={<Button label="Food report" kind="secondary" onPress={() => router.push('/report')} />}
+        title={t('food.fridge.title')}
+        subtitle={items.length ? `${plural(items.length)}${soon ? ` · ${t('food.fridge.toUseSoon', { count: soon })}` : ''}` : undefined}
+        actions={<Button label={t('food.fridge.report')} kind="secondary" onPress={() => router.push('/report')} />}
       >
         <Columns sideFirst sideWidth={340} side={addCard} main={lists} />
       </Page>
       {selecting && (
         <View style={[f.bar, wide && f.barWide]}>
-          <Text style={{ color: C.text, fontWeight: '700', fontSize: 15 }}>{n ? `${plural(n)} selected` : 'Tap foods to select them'}</Text>
+          <Text style={{ color: C.text, fontWeight: '700', fontSize: 15 }}>{n ? t('food.fridge.selected', { count: n }) : t('food.fridge.tapToSelect')}</Text>
           <Row>
             <Chip
-              label="🍳 Cook with these"
+              label={t('food.fridge.cookWithThese')}
               active={n > 0}
               onPress={() => n && router.push({ pathname: '/cook-with', params: { ids: chosen.map((i) => i.id).join(',') } })}
             />
-            <Chip label="Used" onPress={() => bulk('used')} />
-            <Chip label="Tossed" onPress={() => bulk('tossed')} />
-            <Chip label={n && chosen.every((i) => i.useSoon) ? 'Not soon' : 'Use soon'} onPress={() => bulk('soon')} />
-            <Chip label="Opened" onPress={() => bulk('opened')} />
-            <Chip label="Delete" onPress={() => bulk('delete')} />
+            <Chip label={t('food.fridge.bulkUsed')} onPress={() => bulk('used')} />
+            <Chip label={t('food.fridge.bulkTossed')} onPress={() => bulk('tossed')} />
+            <Chip label={n && chosen.every((i) => i.useSoon) ? t('food.fridge.notSoon') : t('food.fridge.useSoon')} onPress={() => bulk('soon')} />
+            <Chip label={t('food.fridge.bulkOpened')} onPress={() => bulk('opened')} />
+            <Chip label={t('common.delete')} onPress={() => bulk('delete')} />
           </Row>
         </View>
       )}
@@ -357,6 +357,7 @@ function ItemRow({
   selecting: boolean;
   picked: boolean;
 }) {
+  const { t } = useT();
   const db = useSQLiteContext();
   const { refresh } = useAppData();
   const [date, setDate] = useState(item.expiresAt);
@@ -373,7 +374,7 @@ function ItemRow({
     await refresh();
   }
   async function del() {
-    if (!(await confirm(`Delete ${item.name}?`, 'Removes it without counting it as used or tossed.', 'Delete'))) return;
+    if (!(await confirm(t('food.fridge.deleteOneTitle', { name: item.name }), t('food.fridge.deleteOneBody'), t('common.delete')))) return;
     await repo.deleteItems(db, [item.id]);
     await refresh();
   }
@@ -399,15 +400,15 @@ function ItemRow({
     await refresh();
   }
 
-  const kind = item.dateKind && item.dateKind !== 'estimated' ? KIND_WORD[item.dateKind] ?? '' : '';
+  const kind = item.dateKind && item.dateKind !== 'estimated' ? KIND_KEY[item.dateKind] : undefined;
   const extra = [
-    showPlace ? LOC_LABEL[item.location] : '',
+    showPlace ? placeLabel(item.location) : '',
     item.size ?? '',
     item.brand ?? '',
-    item.opened === true ? 'opened' : item.opened === false ? 'sealed' : '',
+    item.opened === true ? t('food.state.opened') : item.opened === false ? t('food.state.sealed') : '',
     // An adjusted date (opened, or worked out from a packed-on date) isn't the printed one.
-    kind ? (item.expiryEstimated ? `from ${kind === 'expires' ? 'expiration' : kind} date` : `${kind} ${item.expiresAt}`) : '',
-    item.useSoon ? 'use soon' : '',
+    kind ? (item.expiryEstimated ? t(`food.fromDate.${kind}` as const) : t(`food.printed.${kind}` as const, { date: item.expiresAt })) : '',
+    item.useSoon ? t('food.state.useSoon') : '',
     item.notes ?? '',
   ]
     .filter(Boolean)
@@ -439,33 +440,33 @@ function ItemRow({
       {open && !editing && (
         <View style={{ gap: 8, marginTop: 6 }}>
           <Row>
-            <Chip label="✏️ Edit" onPress={() => setEditing(true)} />
-            <Chip label="Used half" onPress={() => use('half')} />
-            <Chip label="Used it" onPress={() => use('all')} />
-            <Chip label="Tossed" onPress={toss} />
-            <Chip label="Delete" onPress={del} />
+            <Chip label={t('food.fridge.edit')} onPress={() => setEditing(true)} />
+            <Chip label={t('food.fridge.usedHalf')} onPress={() => use('half')} />
+            <Chip label={t('food.fridge.usedIt')} onPress={() => use('all')} />
+            <Chip label={t('food.fridge.tossed')} onPress={toss} />
+            <Chip label={t('common.delete')} onPress={del} />
           </Row>
           <Row>
-            {item.opened !== true && <Chip label="Opened it" onPress={() => setOpened(true)} />}
-            {item.opened === true && <Chip label="Still sealed" onPress={() => setOpened(false)} />}
-            <Chip label={item.useSoon ? 'Use soon ✓' : 'Use soon'} active={item.useSoon} onPress={toggleSoon} />
+            {item.opened !== true && <Chip label={t('food.fridge.openedIt')} onPress={() => setOpened(true)} />}
+            {item.opened === true && <Chip label={t('food.fridge.stillSealed')} onPress={() => setOpened(false)} />}
+            <Chip label={item.useSoon ? t('food.fridge.useSoonOn') : t('food.fridge.useSoon')} active={item.useSoon} onPress={toggleSoon} />
           </Row>
           <Row>
             {LOCATIONS.filter((l) => l !== item.location).map((l) => (
-              <Chip key={l} label={`Move to ${LOC_LABEL[l].toLowerCase()}`} onPress={() => move(l)} />
+              <Chip key={l} label={t(`food.moveTo.${l}` as const)} onPress={() => move(l)} />
             ))}
           </Row>
           <Row>
             <Segmented
               options={[
-                { label: 'Best by', value: 'best-by' as const },
-                { label: 'Expires', value: 'use-by' as const },
+                { label: t('food.dateKind.bestBy'), value: 'best-by' as const },
+                { label: t('food.dateKind.expires'), value: 'use-by' as const },
               ]}
               value={kindPick}
               onChange={setKindPick}
             />
-            <Input value={date} onChangeText={setDate} onSubmitEditing={saveDate} placeholder="Jan 4 2027" style={{ flex: 1, minWidth: 120 }} />
-            <Chip label="Set date" onPress={saveDate} />
+            <Input value={date} onChangeText={setDate} onSubmitEditing={saveDate} placeholder={t('food.fridge.datePlaceholder')} style={{ flex: 1, minWidth: 120 }} />
+            <Chip label={t('food.fridge.setDate')} onPress={saveDate} />
           </Row>
         </View>
       )}
@@ -480,6 +481,7 @@ const f2 = StyleSheet.create({
 
 /** Change anything about an item. */
 function EditItem({ item, onDone }: { item: InventoryItem; onDone: () => void }) {
+  const { t } = useT();
   const db = useSQLiteContext();
   const { refresh } = useAppData();
   const [name, setName] = useState(item.name);
@@ -499,9 +501,9 @@ function EditItem({ item, onDone }: { item: InventoryItem; onDone: () => void })
 
   async function save() {
     const n = name.trim().toLowerCase();
-    if (!n) return setError('Give it a name.');
+    if (!n) return setError(t('food.fridge.needName'));
     const d = readDate(date);
-    if (!d) return setError('That date didn\'t make sense. Try “Jan 4 2027”.');
+    if (!d) return setError(t('food.fridge.badDate'));
     const g = groupTouched ? group : n !== item.name ? classify(n) : group;
     const dateChanged = d !== item.expiresAt || (item.dateKind ?? 'estimated') !== kind;
     await repo.updateItem(db, item.id, {
@@ -522,25 +524,25 @@ function EditItem({ item, onDone }: { item: InventoryItem; onDone: () => void })
 
   return (
     <View style={{ gap: 10, marginTop: 8 }}>
-      <Field label="Name">
+      <Field label={t('food.fridge.name')}>
         <Input value={name} onChangeText={setName} />
       </Field>
       <Row style={{ alignItems: 'flex-end' }}>
-        <Field label="How many">
+        <Field label={t('food.fridge.howMany')}>
           <Input value={count} onChangeText={setCount} keyboardType="number-pad" style={{ width: 70 }} />
         </Field>
         <Segmented
-          label="Last one"
+          label={t('food.fridge.lastOne')}
           options={[
-            { label: 'Full', value: 'full' as QtyLevel },
-            { label: 'Half', value: 'half' as QtyLevel },
-            { label: 'A little', value: 'little' as QtyLevel },
+            { label: t('food.fridge.full'), value: 'full' as QtyLevel },
+            { label: t('food.fridge.half'), value: 'half' as QtyLevel },
+            { label: t('food.fridge.aLittle'), value: 'little' as QtyLevel },
           ]}
           value={level}
           onChange={setLevel}
         />
       </Row>
-      <Field label="Category">
+      <Field label={t('food.fridge.category')}>
         <Pressable
           onPress={() => setPickGroup(!pickGroup)}
           accessibilityRole="button"
@@ -580,44 +582,44 @@ function EditItem({ item, onDone }: { item: InventoryItem; onDone: () => void })
           </View>
         )}
       </Field>
-      <Segmented label="Where" options={LOCATIONS.map((l) => ({ label: LOC_LABEL[l], value: l }))} value={place} onChange={setPlace} />
+      <Segmented label={t('food.fridge.where')} options={LOCATIONS.map((l) => ({ label: placeLabel(l), value: l }))} value={place} onChange={setPlace} />
       <Segmented
-        label="Opened?"
+        label={t('food.fridge.opened')}
         options={[
-          { label: 'Sealed', value: 'sealed' as const },
-          { label: 'Opened', value: 'opened' as const },
-          { label: 'Not sure', value: 'unknown' as const },
+          { label: t('food.fridge.sealedOpt'), value: 'sealed' as const },
+          { label: t('food.fridge.openedOpt'), value: 'opened' as const },
+          { label: t('food.fridge.notSure'), value: 'unknown' as const },
         ]}
         value={opened}
         onChange={setOpened}
       />
       <Row style={{ alignItems: 'flex-end' }}>
         <Segmented
-          label="Date"
+          label={t('food.fridge.date')}
           options={[
-            { label: 'Best by', value: 'best-by' as const },
-            { label: 'Expires', value: 'use-by' as const },
+            { label: t('food.dateKind.bestBy'), value: 'best-by' as const },
+            { label: t('food.dateKind.expires'), value: 'use-by' as const },
           ]}
           value={kind}
           onChange={setKind}
         />
-        <Input value={date} onChangeText={setDate} placeholder="Jan 4 2027" style={{ flex: 1, minWidth: 120 }} />
+        <Input value={date} onChangeText={setDate} placeholder={t('food.fridge.datePlaceholder')} style={{ flex: 1, minWidth: 120 }} />
       </Row>
       <Row>
-        <Field label="Brand" flex>
-          <Input value={brand} onChangeText={setBrand} placeholder="optional" />
+        <Field label={t('food.fridge.brand')} flex>
+          <Input value={brand} onChangeText={setBrand} placeholder={t('food.fridge.optional')} />
         </Field>
-        <Field label="Size" flex>
-          <Input value={size} onChangeText={setSize} placeholder="e.g. 8 oz" />
+        <Field label={t('food.fridge.size')} flex>
+          <Input value={size} onChangeText={setSize} placeholder={t('food.fridge.sizePlaceholder')} />
         </Field>
       </Row>
-      <Field label="Notes">
-        <Input value={notes} onChangeText={setNotes} placeholder="optional" />
+      <Field label={t('food.fridge.notes')}>
+        <Input value={notes} onChangeText={setNotes} placeholder={t('food.fridge.optional')} />
       </Field>
       {error ? <Text style={{ color: C.danger }}>{error}</Text> : null}
       <Row>
-        <Button label="Save" onPress={save} />
-        <Button label="Cancel" kind="secondary" onPress={onDone} />
+        <Button label={t('common.save')} onPress={save} />
+        <Button label={t('common.cancel')} kind="secondary" onPress={onDone} />
       </Row>
     </View>
   );
