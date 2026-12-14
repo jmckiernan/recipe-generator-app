@@ -201,6 +201,21 @@ npm run bank -- submit --slugs new-dish-a,new-dish-b --budget 9 --yes
 The 108 dishes added for desserts went this way: a 5-dish sample ($0.49), then the other
 103 as one batch ($4.34). All 108 passed the checks.
 
+The next 200 grew the plan from 670 to 870. Planning cost about $7 this time: every round
+checks new ideas against the whole list of titles, so rounds cost more as the bank grows,
+and a round that runs out of room is retried at half the size. Then a 6-dish sample
+($0.56) and the other 194 as one batch ($10.55, about 5½¢ a dish, as these recipes ran
+longer than the estimate). All 200 passed the checks. Before loading, they were read
+through, a recipe at a time, for amounts, missing ingredients, timing and technique.
+
+To load and publish only new dishes, name them; `publish --ids` takes row ids, which are
+the dish slugs plus their versions (`<slug>-quick`, `<slug>-high-protein`):
+
+```bash
+npm run bank -- load --slugs new-dish-a,new-dish-b
+npm run bank -- publish --ids new-dish-a,new-dish-a-quick,new-dish-b
+```
+
 Desserts and baking share the `dessert` meal in the plan, but only sweets get the
 `dessert` tag: a focaccia or dinner rolls planned there come out as `baking` and `side`,
 so the app doesn't offer them as dessert.
