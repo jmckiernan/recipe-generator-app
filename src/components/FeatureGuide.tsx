@@ -5,7 +5,7 @@ import { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { FEATURE_GUIDE, searchFeatures, type Feature } from '../data/featureGuide';
-import { C, Card, Chip, H2, Input, Muted, Row } from './ui';
+import { useColors, Card, Chip, H2, Input, Muted, Row } from './ui';
 
 export function FeatureGuide() {
   const [query, setQuery] = useState('');
@@ -50,6 +50,7 @@ export function FeatureGuide() {
 }
 
 function FeatureRow({ feature: f, open, onToggle }: { feature: Feature; open: boolean; onToggle: () => void }) {
+  const C = useColors();
   return (
     <View style={{ borderTopWidth: 1, borderTopColor: C.border, paddingTop: 8, gap: 6 }}>
       <Pressable onPress={onToggle} accessibilityRole="button" accessibilityState={{ expanded: open }}>
@@ -81,6 +82,7 @@ function FeatureRow({ feature: f, open, onToggle }: { feature: Feature; open: bo
 }
 
 function Section({ title, lines, numbered }: { title: string; lines: string[]; numbered?: boolean }) {
+  const C = useColors();
   return (
     <View style={{ gap: 3 }}>
       <Text style={{ fontSize: 13, fontWeight: '700', color: C.text }}>{title}</Text>

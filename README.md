@@ -129,6 +129,23 @@ and Claude for fresh recipe ideas.
 - Display only: stored recipes never change, and matching against My Food uses the
   original ingredients (`__tests__/units.test.ts` checks this).
 
+## Dark mode (new)
+
+- **Appearance** (Taste & settings → Appearance): System, Light or Dark. System (the default)
+  follows the phone or browser, and changes with it while the app is open. Switching is instant.
+- Saved with your profile on this device only (no household sync, no Supabase change). On the
+  web the choice is also kept in the browser, so the page opens in the right colors with no
+  white flash (`public/index.html`).
+- Colors live in `src/components/theme.ts` (a light and a dark palette with the same names).
+  Components read the active one with `const C = useColors();`, and style sheets use
+  `makeStyles((C) => ({ ... }))` from `src/components/useTheme.tsx`, built once per scheme.
+  Don't hard-code colors in screens; add a token to both palettes instead.
+- Headers, the tab bar, the status bar, native pop-ups and the window background follow the
+  theme (`src/components/ThemeChrome.tsx`, `expo-system-ui`, `userInterfaceStyle: "automatic"`).
+  The public recipe page (`/r/…`) follows the visitor's browser setting.
+- `__tests__/theme.test.ts` checks the System/Light/Dark logic, the saved setting, and WCAG AA
+  contrast for every dark text color.
+
 ## Seasonal picks (new)
 
 - **Tonight → 🍃 In season now:** 4–8 recipes from the local recipe bank (bank, built-in, and

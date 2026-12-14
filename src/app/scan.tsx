@@ -21,7 +21,7 @@ import { photoRows, type ReviewRow } from '../domain/foodReview';
 import { aiRequestsLeft } from '../domain/quota';
 import { FoodReview } from '../components/FoodReview';
 import * as repo from '../db/repo';
-import { Button, C, Card, Chip, H2, Input, Muted, Row } from '../components/ui';
+import { Button, useColors, Card, Chip, H2, Input, Muted, Row } from '../components/ui';
 import { Page } from '../components/layout';
 
 type Mode = 'barcode' | 'receipt' | 'photo';
@@ -44,6 +44,7 @@ export default function Scan() {
 // ---------- Barcode ----------
 
 function BarcodeScan() {
+  const C = useColors();
   const db = useSQLiteContext();
   const { refresh } = useAppData();
   const [permission, requestPermission] = useCameraPermissions();
@@ -99,7 +100,7 @@ function BarcodeScan() {
         </Card>
       )}
       {canUseCamera && permission?.granted && product === undefined && (
-        <View style={{ height: 260, borderRadius: 14, overflow: 'hidden', backgroundColor: '#000' }}>
+        <View style={{ height: 260, borderRadius: 14, overflow: 'hidden', backgroundColor: C.media }}>
           <CameraView
             style={{ flex: 1 }}
             facing="back"
@@ -177,6 +178,7 @@ function BarcodeScan() {
 
 /** Store meals that use the scanned product, its own store's first: Trader Joe's pesto → Pesto pasta. */
 function MealsWithProduct({ product }: { product: Product }) {
+  const C = useColors();
   const { planningProfile } = useAppData();
   const store = storeForBrand(product.brand ?? product.displayName);
   const meals = mealsUsing([product.name, product.displayName], STORE_MEALS, { store, allergies: planningProfile.allergies, limit: 4 });
@@ -208,6 +210,7 @@ function MealsWithProduct({ product }: { product: Product }) {
 // ---------- Receipt ----------
 
 function ReceiptScan() {
+  const C = useColors();
   const db = useSQLiteContext();
   const { refresh } = useAppData();
   const [busy, setBusy] = useState(false);
@@ -312,6 +315,7 @@ function ReceiptScan() {
 
 function FoodPhotoScan() {
   // Opened from the first-run setup: go back there after adding.
+  const C = useColors();
   const fromSetup = useLocalSearchParams<{ from?: string }>().from === 'setup';
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();

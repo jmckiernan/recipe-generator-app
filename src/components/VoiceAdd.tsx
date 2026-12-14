@@ -10,13 +10,14 @@ import { browserSpeechSupported, listen } from '../lib/speech';
 import { voiceEntries } from '../domain/voiceAdd';
 import { entryRows, type ReviewRow } from '../domain/foodReview';
 import { FoodReview } from './FoodReview';
-import { Button, C, Card, H2, Input, Muted, Row } from './ui';
+import { Button, useColors, Card, H2, Input, Muted, Row } from './ui';
 
 type Phase = 'idle' | 'listening' | 'dictating' | 'review';
 
 /** The 🎤 button and its panel, placed separately: button beside the quick-add box, panel under it. */
 export function useVoiceAdd(): { button: React.ReactNode; panel: React.ReactNode } {
   // Web: only where the browser can listen. Phones: the keyboard mic is always there.
+  const C = useColors();
   const [available] = useState(() => Platform.OS !== 'web' || browserSpeechSupported());
   const [phase, setPhase] = useState<Phase>('idle');
   const [heard, setHeard] = useState('');

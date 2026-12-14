@@ -6,9 +6,10 @@ import { Platform, Share, Text } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { type InviteInfo, inviteCountsLine, inviteMessage, inviteUrl } from '../domain/referral';
 import { shareOrigin } from '../lib/shareRecipe';
-import { Button, C, Card, H2, Muted, Row } from './ui';
+import { Button, useColors, Card, H2, Muted, Row } from './ui';
 
 export function InviteFriendCard({ info }: { info: InviteInfo }) {
+  const C = useColors();
   const url = inviteUrl(shareOrigin(), info.code);
   const message = inviteMessage(url, info.bonusDays);
   const [note, setNote] = useState<string>();

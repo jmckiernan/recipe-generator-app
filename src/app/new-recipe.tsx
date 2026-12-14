@@ -12,10 +12,11 @@ import { aiConfigured, recipeFromIdea } from '../ai/client';
 import { buildUserRecipe, draftFrom, EMPTY_DRAFT, parseUserIngredients, type RecipeDraft } from '../domain/userRecipe';
 import type { Recipe } from '../domain/types';
 import * as repo from '../db/repo';
-import { Button, C, Card, Chip, H2, Input, Muted, Row } from '../components/ui';
+import { Button, useColors, Card, Chip, H2, Input, Muted, Row } from '../components/ui';
 import { Page, useWide } from '../components/layout';
 
 function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
+  const C = useColors();
   return (
     <View style={{ gap: 4 }}>
       <Text style={{ fontSize: 14, fontWeight: '600', color: C.text }}>{label}</Text>
@@ -41,6 +42,7 @@ export default function NewRecipe() {
 }
 
 function RecipeForm({ editing, autoFill }: { editing?: Recipe; autoFill: boolean }) {
+  const C = useColors();
   const db = useSQLiteContext();
   const data = useAppData();
   const wide = useWide();

@@ -2,7 +2,7 @@
 // ServingsStepper: − 5 servings + : any number of servings, for the recipe page.
 // The two share one value there: servings ÷ the recipe's servings is the batch.
 import { Pressable, Text, View } from 'react-native';
-import { C } from './theme';
+import { useColors } from './useTheme';
 
 const WORDS: Record<number, string> = { 1: 'Single batch', 2: 'Double (2x)', 3: 'Triple (3x)', 4: 'Quadruple (4x)' };
 /** 2 → "Double (2x)", 1.5 → "1.5x batch". */
@@ -10,6 +10,7 @@ export const batchLabel = (n: number) => WORDS[n] ?? `${Math.round(n * 100) / 10
 const MAX = 12;
 
 function StepButton({ text, onPress, disabled, a11y }: { text: string; onPress: () => void; disabled: boolean; a11y: string }) {
+  const C = useColors();
   return (
     <Pressable
       onPress={() => !disabled && onPress()}
@@ -43,6 +44,7 @@ function Stepper(props: {
   minusA11y: string;
   plusA11y: string;
 }) {
+  const C = useColors();
   return (
     <View style={{ gap: 6 }}>
       <Text style={{ fontSize: 12, fontWeight: '600', color: C.muted, textTransform: 'uppercase', letterSpacing: 0.5 }}>{props.label}</Text>

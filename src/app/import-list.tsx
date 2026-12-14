@@ -12,7 +12,7 @@ import { FixIssues } from '../components/FixIssues';
 import { classify, GROUPS, SECTIONS } from '../domain/taxonomy';
 import type { Location } from '../domain/types';
 import { aiConfigured, readUnclearLines } from '../ai/client';
-import { Button, C, Card, Chip, ExpiryBadge, H2, Input, Muted, Row } from '../components/ui';
+import { Button, useColors, Card, Chip, ExpiryBadge, H2, Input, Muted, Row } from '../components/ui';
 import { Masonry, Page, SectionTitle, Segmented, useMainColumns } from '../components/layout';
 
 const LOCATIONS: Location[] = ['fridge', 'freezer', 'pantry'];
@@ -36,6 +36,7 @@ let nextKey = 1;
 
 export default function ImportList() {
   // Opened from the first-run setup: go back there after importing.
+  const C = useColors();
   const fromSetup = useLocalSearchParams<{ from?: string }>().from === 'setup';
   const db = useSQLiteContext();
   const { items, refresh } = useAppData();
@@ -269,6 +270,7 @@ function LineCard({
   onToggle: () => void;
   onChange: (p: Partial<Line>) => void;
 }) {
+  const C = useColors();
   const [name, setName] = useState(l.name);
   const [date, setDate] = useState(l.printedDate ?? '');
   const [count, setCount] = useState(String(l.count));
@@ -316,7 +318,7 @@ function LineCard({
             marginTop: 2,
           }}
         >
-          {l.include ? <Text style={{ color: '#fff', fontSize: 13, fontWeight: '700' }}>✓</Text> : null}
+          {l.include ? <Text style={{ color: C.onPrimary, fontSize: 13, fontWeight: '700' }}>✓</Text> : null}
         </Pressable>
         <Pressable onPress={onToggle} accessibilityRole="button" style={{ flex: 1, minWidth: 0, gap: 2 }}>
           <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>

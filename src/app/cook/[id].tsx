@@ -19,7 +19,7 @@ import { formatClock, parseStepTimes } from '../../domain/cookTimes';
 import { decodeSwaps } from '../../domain/swaps';
 import { servingsFactor, unitSystemFor } from '../../domain/units';
 import type { Style } from '../../domain/types';
-import { C } from '../../components/theme';
+import { useColors } from '../../components/useTheme';
 import { Button } from '../../components/ui';
 import { useWide } from '../../components/layout';
 import { requestMade, timerAlert } from '../../lib/cookSession';
@@ -39,6 +39,7 @@ const STYLES: Style[] = ['lighter', 'classic', 'hearty'];
 const clock = () => Date.now();
 
 export default function CookScreen() {
+  const C = useColors();
   const params = useLocalSearchParams<{ id: string; style?: string; batch?: string; servings?: string; swaps?: string }>();
   const id = params.id;
   // Keep the screen on while cooking. Browsers without a wake lock just skip it.
@@ -303,11 +304,11 @@ export default function CookScreen() {
                           backgroundColor: t && !t.done ? C.primary : C.card,
                         }}
                       >
-                        <Text style={{ fontSize: 18, fontWeight: '700', color: t && !t.done ? '#fff' : C.primary }}>
+                        <Text style={{ fontSize: 18, fontWeight: '700', color: t && !t.done ? C.onPrimary : C.primary }}>
                           {t && !t.done ? `⏱ ${formatClock((t.endsAt - now) / 1000)} · Stop` : `⏱ Start ${st.label} timer`}
                         </Text>
                         {st.label.includes('–') ? (
-                          <Text style={{ fontSize: 13, color: t && !t.done ? '#fff' : C.muted }}>Counts the shorter time; check then.</Text>
+                          <Text style={{ fontSize: 13, color: t && !t.done ? C.onPrimary : C.muted }}>Counts the shorter time; check then.</Text>
                         ) : null}
                       </Pressable>
                     );
@@ -338,6 +339,7 @@ export default function CookScreen() {
 
 /** Cook mode's Back / Next: full width and easy to hit with messy hands, on every screen size. */
 function BigButton({ label, onPress, secondary }: { label: string; onPress: () => void; secondary?: boolean }) {
+  const C = useColors();
   return (
     <Pressable
       onPress={onPress}
@@ -350,7 +352,7 @@ function BigButton({ label, onPress, secondary }: { label: string; onPress: () =
         opacity: pressed ? 0.8 : 1,
       })}
     >
-      <Text style={{ fontSize: 18, fontWeight: '700', color: secondary ? C.primary : '#fff' }}>{label}</Text>
+      <Text style={{ fontSize: 18, fontWeight: '700', color: secondary ? C.primary : C.onPrimary }}>{label}</Text>
     </Pressable>
   );
 }

@@ -2,7 +2,7 @@
 import { Text, View } from 'react-native';
 import { RECIPE_TYPES, type RecipeTypeId } from '../domain/recipeTypes';
 import { Chip, Row } from './ui';
-import { C } from './theme';
+import { useColors } from './useTheme';
 
 export function RecipeTypePicker({
   value,
@@ -16,6 +16,7 @@ export function RecipeTypePicker({
   /** Week plan is all dinners, so breakfast/lunch/dinner don't apply. */
   hideMeals?: boolean;
 }) {
+  const C = useColors();
   const types = RECIPE_TYPES.filter((t) => !(hideMeals && t.group === 'meal'));
   const toggle = (id: RecipeTypeId) => onChange(value.includes(id) ? value.filter((v) => v !== id) : [...value, id]);
   return (

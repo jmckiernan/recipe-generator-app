@@ -13,11 +13,12 @@ import {
   WEEKDAY_NAMES,
   type PlanReminderSettings as Settings,
 } from '../domain/planReminder';
-import { C, Card, Chip, H2, Muted, Row } from './ui';
+import { useColors, Card, Chip, H2, Muted, Row } from './ui';
 
 const HOURS = [9, 12, 17, 19];
 
 export function PlanReminderSettings() {
+  const C = useColors();
   const db = useSQLiteContext();
   const { profile, refresh } = useAppData();
   const r = planReminderOf(profile);

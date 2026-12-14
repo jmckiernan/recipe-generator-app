@@ -2,7 +2,7 @@
 // with anything expiring soon pinned to the top.
 
 import { useState } from 'react';
-import { Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Share, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData } from '../../state';
@@ -14,11 +14,12 @@ import type { InventoryItem, Location, QtyLevel } from '../../domain/types';
 import * as repo from '../../db/repo';
 import { ensurePermission } from '../../notifications';
 import { FridgeIcon } from '../../components/FridgeIcon';
-import { Button, C, Card, Chip, ExpiryBadge, H2, Input, Muted, Row } from '../../components/ui';
+import { Button, useColors, Card, Chip, ExpiryBadge, H2, Input, Muted, Row } from '../../components/ui';
 import { Columns, Masonry, Page, SectionTitle, Segmented, useMainColumns, useWide } from '../../components/layout';
 import { confirm } from '../../components/confirm';
 import { useVoiceAdd } from '../../components/VoiceAdd';
 import { daysUntil } from '../../domain/shelfLife';
+import { makeStyles } from '../../components/useTheme';
 
 const LOCATIONS: Location[] = ['fridge', 'freezer', 'pantry'];
 const LOC_LABEL: Record<Location, string> = { fridge: 'Fridge', freezer: 'Freezer', pantry: 'Pantry' };
@@ -49,6 +50,8 @@ const isSoon = (i: InventoryItem) => i.useSoon || daysUntil(i.expiresAt) <= SOON
 const groupId = (i: InventoryItem) => ((i.group && i.group in GROUPS ? i.group : 'other') as GroupId);
 
 export default function Fridge() {
+  const f = useFridgeStyles();
+  const C = useColors();
   const db = useSQLiteContext();
   const { items, refresh } = useAppData();
   const [text, setText] = useState('');
@@ -321,7 +324,7 @@ export default function Fridge() {
   );
 }
 
-const f = StyleSheet.create({
+const useFridgeStyles = makeStyles((C) => ({
   bar: {
     position: 'absolute',
     left: 12,
@@ -333,14 +336,14 @@ const f = StyleSheet.create({
     gap: 8,
     borderWidth: 1,
     borderColor: C.border,
-    shadowColor: '#000',
+    shadowColor: C.shadow,
     shadowOpacity: 0.15,
     shadowRadius: 16,
     shadowOffset: { width: 0, height: 4 },
     elevation: 8,
   },
   barWide: { left: 40, right: 40, bottom: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' },
-});
+}));
 
 function ItemRow({
   item,
@@ -357,6 +360,8 @@ function ItemRow({
   selecting: boolean;
   picked: boolean;
 }) {
+  const f2 = useEditStyles();
+  const C = useColors();
   const db = useSQLiteContext();
   const { refresh } = useAppData();
   const [date, setDate] = useState(item.expiresAt);
@@ -422,7 +427,7 @@ function ItemRow({
       >
         <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
           {selecting && (
-            <View style={[f2.box, picked && f2.boxOn]}>{picked ? <Text style={{ color: '#fff', fontSize: 13, fontWeight: '700' }}>✓</Text> : null}</View>
+            <View style={[f2.box, picked && f2.boxOn]}>{picked ? <Text style={{ color: C.onPrimary, fontSize: 13, fontWeight: '700' }}>✓</Text> : null}</View>
           )}
           <Text style={{ fontSize: 16, color: C.text, flexShrink: 1, flex: 1 }}>
             {item.name} <Text style={{ color: C.muted }}>· {describeAmount(item)}</Text>
@@ -473,13 +478,14 @@ function ItemRow({
   );
 }
 
-const f2 = StyleSheet.create({
+const useEditStyles = makeStyles((C) => ({
   box: { width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: C.border, alignItems: 'center', justifyContent: 'center' },
   boxOn: { backgroundColor: C.primary, borderColor: C.primary },
-});
+}));
 
 /** Change anything about an item. */
 function EditItem({ item, onDone }: { item: InventoryItem; onDone: () => void }) {
+  const C = useColors();
   const db = useSQLiteContext();
   const { refresh } = useAppData();
   const [name, setName] = useState(item.name);
@@ -624,6 +630,7 @@ function EditItem({ item, onDone }: { item: InventoryItem; onDone: () => void })
 }
 
 function Field({ label, children, flex }: { label: string; children: React.ReactNode; flex?: boolean }) {
+  const C = useColors();
   return (
     <View style={{ gap: 6, ...(flex ? { flex: 1, minWidth: 140 } : null) }}>
       <Text style={{ fontSize: 12, fontWeight: '600', color: C.muted, textTransform: 'uppercase', letterSpacing: 0.5 }}>{label}</Text>

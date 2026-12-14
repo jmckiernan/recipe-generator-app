@@ -7,9 +7,10 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData } from '../state';
 import * as repo from '../db/repo';
 import { DEFAULT_TAKEOUT, formatEstimate, moneySaved, savingsExplainer } from '../domain/cost';
-import { C, Card, H2, Muted } from './ui';
+import { useColors, Card, H2, Muted } from './ui';
 
 export function MoneySavedCard() {
+  const C = useColors();
   const db = useSQLiteContext();
   const { findRecipe, profile, today } = useAppData();
   const [cooks, setCooks] = useState<repo.CookEntry[]>([]);

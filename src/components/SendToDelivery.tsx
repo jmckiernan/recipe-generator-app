@@ -9,16 +9,17 @@ import * as Clipboard from 'expo-clipboard';
 import { type DeliveryItem, deliveryText, INSTACART_HOME, walmartLinks } from '../domain/delivery';
 import { instacartListUrl, instacartReady } from '../sync/delivery';
 import { AFFILIATE_IDS } from '../lib/affiliateConfig';
-import { Button, C, H2, Muted, Row } from './ui';
+import { Button, useColors, H2, Muted, Row } from './ui';
 
 // Optional Walmart affiliate ids (Impact), shared with the gear links (lib/affiliateConfig). Unset = plain links.
 const WALMART_AFFILIATE = AFFILIATE_IDS.walmart;
 
-// Instacart's own button colors (dark theme) and approved wording, for when the API is on.
+// Instacart's own button colors (their brand, the same in light and dark mode) and approved wording, for when the API is on.
 const IC_BG = '#003D29';
 const IC_FG = '#FAF1E5';
 
 export function SendToDelivery({ items, shareText, skipped }: { items: DeliveryItem[]; shareText: string; skipped: number }) {
+  const C = useColors();
   const [open, setOpen] = useState(false);
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);

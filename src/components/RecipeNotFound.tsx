@@ -5,7 +5,7 @@
 import { useEffect, useState } from 'react';
 import { Linking, Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { C, Muted } from './ui';
+import { useColors, Muted } from './ui';
 import { publicRecipeUrl } from '../domain/shareLink';
 import { shareOrigin } from '../lib/shareRecipe';
 
@@ -13,6 +13,7 @@ const WAIT_MS = 10_000;
 const BANK_ID = /^[a-z0-9][a-z0-9-]{1,79}$/;
 
 export function RecipeNotFound({ id }: { id: string }) {
+  const C = useColors();
   const [waiting, setWaiting] = useState(true);
   useEffect(() => {
     const t = setTimeout(() => setWaiting(false), WAIT_MS);

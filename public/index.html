@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="%LANG_ISO_CODE%">
+  <head>
+    <meta charset="utf-8" />
+    <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <!-- FridgeChef has light and dark colors; tell the browser before anything paints. -->
+    <meta name="color-scheme" content="light dark" />
+    <title>%WEB_TITLE%</title>
+    <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
+    <style id="expo-reset">
+      /* These styles make the body full-height */
+      html,
+      body {
+        height: 100%;
+      }
+      /* These styles disable body scrolling if you are using <ScrollView> */
+      body {
+        overflow: hidden;
+      }
+      /* These styles make the root element full-height */
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+    </style>
+    <!-- Page background before the app loads, so dark mode never flashes white.
+         Keep in step with bg in src/components/theme.ts. -->
+    <style id="fridgechef-theme">
+      html,
+      body {
+        background-color: #f7f5f0;
+        color-scheme: light;
+      }
+      @media (prefers-color-scheme: dark) {
+        html,
+        body {
+          background-color: #121513;
+          color-scheme: dark;
+        }
+      }
+      html[data-theme='light'],
+      html[data-theme='light'] body {
+        background-color: #f7f5f0;
+        color-scheme: light;
+      }
+      html[data-theme='dark'],
+      html[data-theme='dark'] body {
+        background-color: #121513;
+        color-scheme: dark;
+      }
+    </style>
+    <script>
+      // A Light or Dark choice made in Taste & settings (see src/components/useTheme.tsx).
+      try {
+        var t = localStorage.getItem('fridgechef-theme');
+        if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    </script>
+  </head>
+
+  <body>
+    <!-- Use static rendering with Expo Router to support running without JavaScript. -->
+    <noscript> You need to enable JavaScript to run this app. </noscript>
+    <!-- The root element for your Expo app. -->
+    <div id="root"></div>
+  </body>
+</html>

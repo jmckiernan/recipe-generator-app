@@ -174,7 +174,8 @@ export function recipeJsonLd(r: PublicRecipe, origin: string): Record<string, un
 }
 
 const STYLE = `
-:root{--bg:#F7F5F0;--card:#fff;--text:#1F2421;--muted:#5E6661;--primary:#2F7D5B;--soft:#E3F1EA;--border:#E2DED5}
+:root{color-scheme:light dark;--bg:#F7F5F0;--card:#fff;--text:#1F2421;--muted:#5E6661;--primary:#2F7D5B;--on-primary:#fff;--soft:#E3F1EA;--border:#E2DED5}
+@media(prefers-color-scheme:dark){:root{--bg:#121513;--card:#1C201E;--text:#E9ECEA;--muted:#A2AAA5;--primary:#62C295;--on-primary:#0B1A12;--soft:#1E3A2D;--border:#343B37}}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
@@ -187,7 +188,7 @@ h1{font-size:clamp(28px,6vw,40px);line-height:1.15;margin:8px 0 6px}
 .hero{width:100%;max-height:420px;object-fit:cover;border-radius:14px;background:var(--border);display:block;margin:8px 0 16px}
 .cta{background:var(--soft);border-radius:14px;padding:16px;margin:0 0 20px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
 .cta p{margin:0;flex:1 1 260px}
-.btn{display:inline-block;background:var(--primary);color:#fff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:999px;text-align:center}
+.btn{display:inline-block;background:var(--primary);color:var(--on-primary);text-decoration:none;font-weight:700;padding:12px 20px;border-radius:999px;text-align:center}
 .btn.small{padding:8px 14px;font-size:14px}
 .cols{display:grid;gap:20px}
 @media(min-width:760px){.cols{grid-template-columns:minmax(260px,340px) 1fr;align-items:start}}
@@ -211,6 +212,7 @@ function shell(o: { title: string; head: string; body: string }): string {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>${escapeHtml(o.title)}</title>
 <meta name="theme-color" content="#2F7D5B">
 <link rel="icon" href="/favicon.ico">

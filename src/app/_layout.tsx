@@ -2,18 +2,20 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Platform, Text, View } from 'react-native';
 import { Stack, type ErrorBoundaryProps } from 'expo-router';
 import { SQLiteProvider } from 'expo-sqlite';
-import { StatusBar } from 'expo-status-bar';
 import { DB_NAME, migrate } from '../db/schema';
 import { AppDataProvider } from '../state';
-import { Button, C } from '../components/ui';
+import { Button, useColors } from '../components/ui';
 import { Sidebar } from '../components/Sidebar';
 import { useWide } from '../components/layout';
 import { TabGuard } from '../components/TabGuard';
 import { ReminderSync } from '../components/usePlanReminder';
 import { CookSync } from '../components/useMealCooks';
 import { InviteRedeemer } from '../components/InviteRedeemer';
+import { ThemeProvider } from '../components/useTheme';
+import { NavigationTheme, ThemedStatusBar, ThemePrefSync } from '../components/ThemeChrome';
 
 function Shell({ children }: { children: React.ReactNode }) {
+  const C = useColors();
   const wide = useWide();
   if (!wide) return <>{children}</>;
   return (
@@ -25,6 +27,7 @@ function Shell({ children }: { children: React.ReactNode }) {
 }
 
 function AppStack() {
+  const C = useColors();
   const wide = useWide();
   return (
     <Stack
@@ -69,6 +72,7 @@ const MAX_AUTO_RELOADS = 3;
  * times with growing pauses, then explain what to close instead of a blank page.
  */
 function Database({ children }: { children: React.ReactNode }) {
+  const C = useColors();
   const [failure, setFailure] = useState<string>();
   const onError = useCallback((e: Error) => {
     const msg = e?.message ?? String(e);
@@ -130,8 +134,18 @@ const STALE_CODE = /Loading module|ChunkLoadError|dynamically imported module|Im
 const STALE_KEY = 'fridgechef-stale-reload';
 
 /** If anything crashes while the app loads or runs, say so (instead of a blank page). */
-export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+export function ErrorBoundary(props: ErrorBoundaryProps) {
+  // Shown outside the root layout, so it brings its own theme.
+  return (
+    <ThemeProvider>
+      <ErrorScreen {...props} />
+    </ThemeProvider>
+  );
+}
+
+function ErrorScreen({ error, retry }: ErrorBoundaryProps) {
   // Old code after an update: reload once to get the new version (at most once a minute).
+  const C = useColors();
   const stale = STALE_CODE.test(error.message) && typeof window !== 'undefined';
   useEffect(() => {
     if (!stale) return;
@@ -164,18 +178,23 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
 
 export default function RootLayout() {
   return (
-    <TabGuard>
-      <Database>
-        <AppDataProvider>
-          <StatusBar style="dark" />
-          <ReminderSync />
-          <CookSync />
-          <InviteRedeemer />
-          <Shell>
-            <AppStack />
-          </Shell>
-        </AppDataProvider>
-      </Database>
-    </TabGuard>
+    <ThemeProvider>
+      <NavigationTheme>
+        <TabGuard>
+          <Database>
+            <AppDataProvider>
+              <ThemePrefSync />
+              <ThemedStatusBar />
+              <ReminderSync />
+              <CookSync />
+              <InviteRedeemer />
+              <Shell>
+                <AppStack />
+              </Shell>
+            </AppDataProvider>
+          </Database>
+        </TabGuard>
+      </NavigationTheme>
+    </ThemeProvider>
   );
 }
