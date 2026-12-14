@@ -234,9 +234,9 @@ export async function findOnSites(args: {
   likes: string[];
   allergies: string[];
   request?: string;
-}): Promise<FoundRecipe[]> {
-  const r = await post<{ recipes: FoundRecipe[] }>('/find-recipes', args);
-  return r.recipes;
+}): Promise<{ recipes: FoundRecipe[]; blocked: string[] }> {
+  const r = await post<{ recipes: FoundRecipe[]; blocked?: string[] }>('/find-recipes', args);
+  return { recipes: r.recipes, blocked: r.blocked ?? [] };
 }
 
 /**

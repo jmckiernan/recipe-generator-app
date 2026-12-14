@@ -19,6 +19,7 @@ export default function ImportScreen() {
   const imp = useRecipeImport(params.url ?? '');
   const [error, setError] = useState<string>();
   const [found, setFound] = useState<FoundRecipe[]>();
+  const [blocked, setBlocked] = useState<string[]>([]);
   const [searching, setSearching] = useState(false);
   const [editSites, setEditSites] = useState(false);
 
@@ -34,15 +35,16 @@ export default function ImportScreen() {
   async function searchSites() {
     setSearching(true);
     setError(undefined);
+    setBlocked([]);
     try {
-      setFound(
-        await findOnSites({
-          sites: profile.favoriteSites,
-          ingredients: query,
-          likes: profile.likes,
-          allergies: profile.allergies,
-        }),
-      );
+      const r = await findOnSites({
+        sites: profile.favoriteSites,
+        ingredients: query,
+        likes: profile.likes,
+        allergies: profile.allergies,
+      });
+      setFound(r.recipes);
+      setBlocked(r.blocked);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -84,6 +86,12 @@ export default function ImportScreen() {
             )}
             {searching && <ActivityIndicator color={C.primary} />}
             {error && <Text style={{ color: C.danger }}>{error}</Text>}
+            {blocked.length > 0 && (
+              <Muted>
+                Skipped {blocked.join(', ')}: {blocked.length === 1 ? "it doesn't" : "they don't"} allow AI search. Use the link below to search{' '}
+                {blocked.length === 1 ? 'it' : 'them'} yourself.
+              </Muted>
+            )}
             {found?.length === 0 && <Muted>Nothing found. Try fewer ingredients.</Muted>}
             {found?.map((f) => (
               <View key={f.url} style={{ gap: 4, paddingVertical: 6, borderTopWidth: 1, borderTopColor: C.border }}>
