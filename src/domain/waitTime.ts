@@ -7,7 +7,6 @@
 // (the 'quick' tag), so both agree. Pure and offline.
 
 import { parseStepTimes } from './cookTimes';
-import { memoByString } from './memo';
 import type { Recipe } from './types';
 import { t, type TKey } from '../i18n';
 
@@ -92,10 +91,6 @@ function stepWait(step: string): WaitAhead | undefined {
   return best;
 }
 
-// Each step's wait, remembered by its text: time filters and sorting ask about every
-// recipe in the bank again and again. Room for every step of a big bank.
-const stepWaitOf = memoByString((step: string): WaitAhead | undefined => stepWait(step), 60_000);
-
 /**
  * The longest wait of an hour or more the steps need that isn't already counted
  * in `minutes` (a no-bake pie listed at 250 min with "refrigerate 4 hours" has
@@ -104,7 +99,7 @@ const stepWaitOf = memoByString((step: string): WaitAhead | undefined => stepWai
 export function waitAhead(recipe: Pick<Recipe, 'steps' | 'minutes'>): WaitAhead | null {
   let best: WaitAhead | undefined;
   for (const step of recipe.steps ?? []) {
-    const w = stepWaitOf(step);
+    const w = stepWait(step);
     if (w && (!best || w.hours > best.hours)) best = w;
   }
   if (!best) return null;

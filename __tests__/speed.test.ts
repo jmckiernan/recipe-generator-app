@@ -2,7 +2,7 @@
 // uncached code, follow changing inputs, and not grow without end.
 
 import type { InventoryItem, Recipe } from '../src/domain/types';
-import { memoByString } from '../src/domain/memo';
+import { memoPair, memoString } from '../src/domain/memo';
 import { isSpicy, violatesAllergies } from '../src/domain/taste';
 import { findItemFor } from '../src/domain/inventory';
 import { isStaple } from '../src/domain/matcher';
@@ -37,10 +37,10 @@ function item(name: string, expiresAt: string): InventoryItem {
   };
 }
 
-describe('memoByString', () => {
+describe('memoString', () => {
   it('works each key out once', () => {
     const fn = jest.fn((k: string) => ({ k }));
-    const m = memoByString(fn);
+    const m = memoString(fn);
     expect(m('a')).toBe(m('a'));
     expect(m('b')).toEqual({ k: 'b' });
     expect(fn).toHaveBeenCalledTimes(2);
@@ -48,7 +48,7 @@ describe('memoByString', () => {
 
   it('remembers "no answer" too', () => {
     const fn = jest.fn((): string | undefined => undefined);
-    const m = memoByString(fn);
+    const m = memoString(fn);
     m('x');
     m('x');
     expect(fn).toHaveBeenCalledTimes(1);
@@ -56,11 +56,35 @@ describe('memoByString', () => {
 
   it('starts over when full instead of growing', () => {
     const fn = jest.fn((k: string) => k.length);
-    const m = memoByString(fn, 2);
+    const m = memoString(fn, 2);
     m('a');
     m('bb');
     m('ccc'); // full: forgets a and bb
     m('a');
+    expect(fn).toHaveBeenCalledTimes(4);
+  });
+});
+
+describe('memoPair', () => {
+  it('keeps each pair apart, in order', () => {
+    const fn = jest.fn((a: string, b: string) => `${a}>${b}`);
+    const m = memoPair(fn);
+    expect(m('a', 'b')).toBe('a>b');
+    expect(m('b', 'a')).toBe('b>a');
+    expect(m('a', 'b')).toBe('a>b');
+    expect(fn).toHaveBeenCalledTimes(2);
+  });
+
+  it('remembers false and starts over when full', () => {
+    const fn = jest.fn((a: string, b: string) => a === b);
+    const m = memoPair(fn, 2);
+    expect(m('a', 'b')).toBe(false);
+    expect(m('a', 'b')).toBe(false);
+    expect(fn).toHaveBeenCalledTimes(1);
+    m('a', 'c');
+    m('c', 'c'); // full: forgets the first two
+    expect(m('c', 'c')).toBe(true);
+    m('a', 'b');
     expect(fn).toHaveBeenCalledTimes(4);
   });
 });
@@ -135,12 +159,22 @@ describe('what is remembered by name', () => {
       /* eslint-disable @typescript-eslint/no-require-imports */
       require('../src/i18n/core').setLanguage(lang);
       const n = require('../src/domain/normalize');
+      const es = require('../src/domain/spanishFood');
       const { classify } = require('../src/domain/taxonomy');
       const taste = require('../src/domain/taste');
       const { isStaple: staple } = require('../src/domain/matcher');
       /* eslint-enable @typescript-eslint/no-require-imports */
       out = {
-        names: names.map((x) => [n.normalizeName(x), n.coreName(x), classify(x), n.ingredientMatches(x, 'bell pepper'), staple(x, ['onion'])]),
+        names: names.map((x) => [
+          n.normalizeName(x),
+          n.coreName(x),
+          n.singularize(x),
+          es.spanishName(x),
+          es.englishFood(x),
+          classify(x),
+          n.ingredientMatches(x, 'bell pepper'),
+          staple(x, ['onion']),
+        ]),
         allergies: [['lácteos'], ['dairy'], ['nueces']].map((a) => taste.violatesAllergies(butter, a)),
       };
     });

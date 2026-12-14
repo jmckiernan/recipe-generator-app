@@ -6,8 +6,8 @@
 
 import type { Category, Location } from './types';
 import { coreName } from './normalize';
-import { memoByString } from './memo';
 import { englishFood } from './spanishFood';
+import { memoString } from './memo';
 import { t } from '../i18n';
 
 export type SectionId =
@@ -245,13 +245,12 @@ const RULES: [RegExp, GroupId][] = [
 ];
 
 /** Pick a sub-group for a food name. */
-export function classify(name: string): GroupId {
-  return classified(name);
-}
+export const classify = memoString(classifyNow);
 
-// Remembered per name: the matcher classifies the same foods for every recipe it checks.
-// Spanish names are sorted by the English food they mean ("queso crema" is cream cheese, not a dip).
-const classified = memoByString((name: string): GroupId => classifyEnglish(englishFood(name) ?? name));
+function classifyNow(name: string): GroupId {
+  // Spanish names are sorted by the English food they mean ("queso crema" is cream cheese, not a dip).
+  return classifyEnglish(englishFood(name) ?? name);
+}
 
 function classifyEnglish(name: string): GroupId {
   // "Chicken sausage with carrots, celery and spices" is a sausage: what follows

@@ -3,7 +3,7 @@
 
 import type { Profile, Rating, Recipe, RecipeMark } from './types';
 import { coreName, ingredientMatches } from './normalize';
-import { memoByString } from './memo';
+import { memoString } from './memo';
 import type { TablePrefs } from './household';
 import { joinList, t as tr, type TKey } from '../i18n';
 
@@ -104,22 +104,20 @@ const SPICY_WORDS = [
   'hot sauce', 'red pepper flake', 'chili flake', 'gochujang', 'gochugaru', 'harissa', 'sambal', 'scotch bonnet',
   'thai chili', 'bird eye', 'ghost pepper', 'buffalo sauce', 'wasabi', 'chili oil', 'chili crisp', 'cajun seasoning',
 ];
+const SPICY_RES = SPICY_WORDS.map((w) => new RegExp(`\\b${w}`));
+const SPICY_TITLE = /\b(spicy|fiery|hot wings?|diablo|vindaloo|nashville hot)\b/i;
 /** Labels that name a hot ingredient but say it's mild. */
 const NOT_SPICY = ['chile relleno mild', 'mild chili'];
-
-const SPICY_RES = SPICY_WORDS.map((w) => new RegExp(`\\b${w}`));
-
-/** One ingredient's text (name plus what it contains), remembered: recipes share ingredients. */
-const spicyText = memoByString((n: string): boolean => {
-  if (NOT_SPICY.some((w) => n.includes(w))) return false;
-  return SPICY_RES.some((re) => re.test(n));
-});
 
 /** True for recipes that are likely spicy: a spicy tag, or a hot ingredient like chili or jalapeño. */
 export function isSpicy(recipe: Recipe): boolean {
   if (recipe.tags.some((t) => SPICY_TAGS.includes(t.toLowerCase()))) return true;
-  if (/\b(spicy|fiery|hot wings?|diablo|vindaloo|nashville hot)\b/i.test(recipe.title)) return true;
-  return recipe.ingredients.some((ing) => spicyText([ing.name, ...(ing.contains ?? [])].join(' ').toLowerCase()));
+  if (SPICY_TITLE.test(recipe.title)) return true;
+  return recipe.ingredients.some((ing) => {
+    const n = [ing.name, ...(ing.contains ?? [])].join(' ').toLowerCase();
+    if (NOT_SPICY.some((w) => n.includes(w))) return false;
+    return SPICY_RES.some((re) => re.test(n));
+  });
 }
 
 /** True if the recipe has this food (ingredient, what a product contains, or a tag). */
@@ -231,7 +229,7 @@ function allergenCheck(allergies: string[]): (name: string) => boolean {
     // Spanish group names ("lácteos", "mariscos", "nueces") expand like the English ones.
     const expand = (a: string): string[] => ALLERGEN_GROUPS[a] ?? ALLERGEN_GROUPS[SPANISH_ALLERGEN_GROUPS[fold(a)] ?? ''] ?? [a];
     const all = terms.flatMap(expand);
-    check = memoByString((name: string) => {
+    check = memoString((name: string) => {
       const n = name.toLowerCase();
       return terms.includes(n) || all.some((a) => n.includes(a) || ingredientMatches(n, a));
     });

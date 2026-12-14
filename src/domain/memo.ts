@@ -1,24 +1,44 @@
-// Caches for pure functions the matcher calls many thousands of times per screen.
-// Tonight, the week plan, collections and the shopping list compare every ingredient of
-// every recipe in the bank with your food, and the same few thousand names ("onion",
-// "garlic", a recipe's step text) come up over and over. Working each one out once
-// made those screens many times faster on a big bank.
+// Small caches for pure functions of strings (ingredient names and the like).
+// The recipe bank repeats the same few thousand names, and normalizing one runs
+// the Spanish lexicon and several regexes, so caching the answer is a big win.
+// Bounded: past `limit` entries the cache starts over, so it can't grow forever.
+// Only for pure functions: the same string must always give the same answer, so
+// nothing cached here may read the app language (t()) or other changing state.
 
-/** Past this many entries a cache starts over, so memory stays bounded. */
-const MAX_ENTRIES = 20_000;
+const LIMIT = 50_000;
 
-/**
- * Remembers `fn(key)` for each key. Only for pure functions of a string: the same key
- * must always give the same answer. Answers are shared, so callers must not change them.
- */
-export function memoByString<T>(fn: (key: string) => T, maxEntries = MAX_ENTRIES): (key: string) => T {
+/** Cache a pure string → value function. */
+export function memoString<T>(fn: (s: string) => T, limit = LIMIT): (s: string) => T {
   const cache = new Map<string, T>();
-  return (key: string): T => {
-    const hit = cache.get(key);
-    if (hit !== undefined || cache.has(key)) return hit as T;
-    const value = fn(key);
-    if (cache.size >= maxEntries) cache.clear();
-    cache.set(key, value);
-    return value;
+  return (s: string) => {
+    const hit = cache.get(s);
+    if (hit !== undefined || cache.has(s)) return hit as T;
+    const v = fn(s);
+    if (cache.size >= limit) cache.clear();
+    cache.set(s, v);
+    return v;
+  };
+}
+
+/** Cache a pure (string, string) → value function. */
+export function memoPair<T>(fn: (a: string, b: string) => T, limit = LIMIT): (a: string, b: string) => T {
+  const cache = new Map<string, Map<string, T>>();
+  let size = 0;
+  return (a: string, b: string) => {
+    let inner = cache.get(a);
+    if (inner) {
+      const hit = inner.get(b);
+      if (hit !== undefined || inner.has(b)) return hit as T;
+    }
+    const v = fn(a, b);
+    if (size >= limit) {
+      cache.clear();
+      size = 0;
+      inner = undefined;
+    }
+    if (!inner) cache.set(a, (inner = new Map()));
+    inner.set(b, v);
+    size++;
+    return v;
   };
 }

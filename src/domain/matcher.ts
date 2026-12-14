@@ -2,41 +2,29 @@
 // what's about to expire, and what you like. Fully deterministic and offline.
 
 import type { Filters, InventoryItem, Profile, Rating, Recipe, Suggestion } from './types';
-import { ingredientMatches } from './normalize';
 import { daysUntil } from './shelfLife';
-import { buildTaste, tableNotes, tasteScore, violatesAllergies } from './taste';
-import { findItemFor } from './inventory';
-import { matchesTypes } from './recipeTypes';
+import { buildTaste, tableNotes, tasteScore } from './taste';
+import { itemFinder } from './inventory';
 import { budgetModeOn, budgetPenalty } from './budget';
-import { readyMinutes, startDayBefore, waitAhead, waitPhrase } from './waitTime';
+import { startDayBefore, waitPhrase } from './waitTime';
+import {
+  isStapleCached,
+  listKey,
+  recipeCounted,
+  recipeMatchesTypes,
+  recipeReady,
+  recipeViolates,
+  recipeWait,
+} from './recipeFacts';
 import { getLanguage, joinList, t as tr } from '../i18n';
 
 export function isStaple(name: string, staples: string[]): boolean {
-  let answers = stapleAnswers.get(staples);
-  if (!answers) {
-    answers = new Map();
-    stapleAnswers.set(staples, answers);
-  }
-  let staple = answers.get(name);
-  if (staple === undefined) {
-    staple = staples.some((s) => ingredientMatches(s, name) || ingredientMatches(name, s));
-    answers.set(name, staple);
-  }
-  return staple;
+  return isStapleCached(name, staples);
 }
-
-/**
- * Answers per staples list: every recipe asks about its ingredients, so the same names
- * come up again and again. Staples lists are replaced, never changed in place, so a
- * list's answers hold for as long as it exists.
- */
-const stapleAnswers = new WeakMap<readonly string[], Map<string, boolean>>();
 
 /** Ingredients that "count" toward the 2- or 3-ingredient limit: non-staple, non-optional. */
 export function countedIngredients(recipe: Recipe, staples: string[]): string[] {
-  return recipe.ingredients
-    .filter((i) => !i.optional && !isStaple(i.name, staples))
-    .map((i) => i.name);
+  return [...recipeCounted(recipe, staples)];
 }
 
 export function expiringItems(
@@ -64,15 +52,27 @@ export function suggest(
   const taste = buildTaste(profile, ratings);
   const warn = profile.expiryWarnDays;
   const out: Suggestion[] = [];
+  // Work done once per call, not once per recipe: the fridge sorted and searched by
+  // name (each name once), the cache keys for allergies and staples, budget mode.
+  // Per-recipe answers (waits, types, allergens, counted ingredients) are cached in recipeFacts.
+  const findItem = itemFinder(inventory, today);
+  const daysLeft = new Map<InventoryItem, number>();
+  const daysOf = (item: InventoryItem) => {
+    let d = daysLeft.get(item);
+    if (d === undefined) daysLeft.set(item, (d = daysUntil(item.expiresAt, today)));
+    return d;
+  };
+  const allergyKey = listKey(profile.allergies);
+  const stapleKey = listKey(profile.staples);
+  const budget = budgetModeOn(profile);
 
   for (const recipe of recipes) {
     // Hard filters first.
-    if (violatesAllergies(recipe, profile.allergies)) continue;
+    if (recipeViolates(recipe, profile.allergies, allergyKey)) continue;
     // The time filter counts long waits (a 10-minute Creami pint still freezes 24 hours).
-    const wait = waitAhead(recipe);
-    if (filters.maxMinutes !== undefined && readyMinutes(recipe) > filters.maxMinutes) continue;
-    if (!matchesTypes(recipe, filters.types)) continue;
-    const counted = countedIngredients(recipe, profile.staples);
+    if (filters.maxMinutes !== undefined && recipeReady(recipe) > filters.maxMinutes) continue;
+    if (!recipeMatchesTypes(recipe, filters.types)) continue;
+    const counted = recipeCounted(recipe, profile.staples, stapleKey);
     if (filters.maxIngredients !== undefined && counted.length > filters.maxIngredients) continue;
 
     const have: string[] = [];
@@ -82,13 +82,13 @@ export function suggest(
     let usesPartial: string | undefined;
 
     for (const name of counted) {
-      const item = findItemFor(inventory, name, today);
+      const item = findItem(name);
       if (!item) {
         missing.push(name);
         continue;
       }
       have.push(name);
-      const d = item.useSoon ? Math.min(daysUntil(item.expiresAt, today), 1) : daysUntil(item.expiresAt, today);
+      const d = item.useSoon ? Math.min(daysOf(item), 1) : daysOf(item);
       if (d <= warn) {
         usesExpiring.push(item.name);
         // Expires today = biggest boost.
@@ -101,6 +101,8 @@ export function suggest(
     if (filters.exactBuy && missing.length !== filters.canBuy) continue;
     // Need at least one thing from the fridge, or it's just a shopping trip.
     if (have.length === 0) continue;
+
+    const wait = recipeWait(recipe);
 
     const t = tasteScore(recipe, taste);
     const copycatFav = !!recipe.copycat && isFavoriteRestaurant(recipe.copycat.restaurant, profile.favoriteRestaurants);
@@ -137,7 +139,7 @@ export function suggest(
       // Not ready tonight: a wait of hours, or one you'd have to start yesterday, goes lower.
       (wait ? (startDayBefore(wait) ? 12 : 3 + wait.hours * 2) : 0) -
       // Budget mode: what you'd still have to buy lowers the score (food you have is free).
-      (budgetModeOn(profile) ? budgetPenalty(recipe, missing) : 0);
+      (budget ? budgetPenalty(recipe, missing) : 0);
 
     out.push({ recipe, have, missing, usesExpiring, score, reasons });
   }
@@ -156,10 +158,13 @@ export function unlockSuggestions(
   today: Date = new Date(),
 ): { ingredient: string; unlocks: string[] }[] {
   const counts = new Map<string, Set<string>>();
+  const findItem = itemFinder(inventory, today);
+  const allergyKey = listKey(profile.allergies);
+  const stapleKey = listKey(profile.staples);
   for (const r of recipes) {
-    if (violatesAllergies(r, profile.allergies)) continue;
-    const counted = countedIngredients(r, profile.staples);
-    const missing = counted.filter((n) => !findItemFor(inventory, n, today));
+    if (recipeViolates(r, profile.allergies, allergyKey)) continue;
+    const counted = recipeCounted(r, profile.staples, stapleKey);
+    const missing = counted.filter((n) => !findItem(n));
     if (missing.length !== 1 || counted.length === 1) continue;
     const key = missing[0];
     if (!counts.has(key)) counts.set(key, new Set());
