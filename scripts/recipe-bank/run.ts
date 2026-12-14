@@ -203,6 +203,9 @@ export async function collectStep(store: Store, model: ModelClient, log: Log = (
     for await (const o of model.batchResults(b.id)) lines.push({ ...o, at: now(), via: 'batch' } as SetOutcome & GeneratedLine);
     store.appendGenerated(lines);
     b.collected = true;
+    // A batch recorded without its dishes would look missing every time and be
+    // downloaded again on every pass; note them now that we know.
+    if (!b.slugs.length) b.slugs = [...new Set(lines.map((l) => l.slug))];
     store.writeBatches(batches);
     collected += lines.length;
     log(`Batch ${b.id}: ${lines.filter((l) => l.ok).length} written, ${lines.filter((l) => !l.ok).length} failed.`);

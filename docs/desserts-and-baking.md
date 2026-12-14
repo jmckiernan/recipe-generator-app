@@ -36,11 +36,12 @@ across the app: you can find them, plan them, use up food with them, and trust t
 
 In rough priority order.
 
-1. **Fill the bank with desserts.** Planned: `recipe-bank/plan.json` now has 65 dessert
-   briefs (670 dishes in all; see `scripts/recipe-bank/README.md`). Next: sample 5, read
-   `review.md`, check `cost`, then submit, collect, build, load and publish. Until the
-   recipes are written and published, most dessert results come from the 9 built-ins, saved
-   recipes and AI ideas, and the per-chip collections stay hidden (they need 8).
+1. **Fill the bank with desserts.** Written: 108 new dishes (63 desserts, 2 savory bakes,
+   43 others) passed the checks and are in `recipe-bank/bank.jsonl` on the machine that
+   collected them (`collect` downloads them again anywhere, from `batches.json`). Next:
+   `load` and `publish`, which write to the production bank, so they wait for the owner's
+   go-ahead. Until then, most dessert results come from the 9 built-ins, saved recipes and
+   AI ideas, and the per-chip collections stay hidden (they need 8).
 2. **Retag the published bank.** Bank no-bake desserts and Creami pints are tagged `side`.
    The classifier already treats them as desserts, but a one-time `retag` pass adding
    `dessert` (and `baking` where it applies) makes the data say so too.

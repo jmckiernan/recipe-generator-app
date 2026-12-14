@@ -145,7 +145,10 @@ export function methodTags(r: GeneratedRecipe): string[] {
 /** Tags the app relies on, worked out from the recipe itself (so they're never wrong). */
 export function deriveTags(r: GeneratedRecipe, meal: Brief['meal'] | undefined): string[] {
   const tags = new Set<string>(r.tags);
-  if (meal) tags.add(meal);
+  // The plan's meal is a tag too, except "dessert": that meal is desserts and baking,
+  // and a focaccia or dinner rolls planned there aren't desserts. The recipe's own
+  // "dessert" tag decides (the prompt asks for it on anything sweet).
+  if (meal && meal !== 'dessert') tags.add(meal);
   const names = r.ingredients.filter((i) => !i.optional).map((i) => normalizeName(i.name));
   const meaty = names.some((n) => MEAT.test(n) || FISH.test(n));
   tags.delete('vegetarian');

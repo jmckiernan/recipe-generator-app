@@ -386,6 +386,24 @@ describe('generator flow', () => {
     expect(fresh.readGenerated()).toHaveLength(before);
   });
 
+  test('a batch recorded without its dishes is downloaded once, not on every pass', async () => {
+    const store = memoryStore();
+    const claude = fakeClaude();
+    await planStep(store, claude, { total: 6, round: 6 });
+    await submitStep(store, claude, dishesToSend(store));
+    await collectStep(store, claude);
+
+    const fresh = memoryStore();
+    fresh.writePlan(store.readPlan()!);
+    fresh.writeBatches(store.readBatches().map((b) => ({ ...b, slugs: [] })));
+    await collectStep(fresh, claude);
+    const once = fresh.readGenerated().length;
+    expect(once).toBe(6);
+    expect(fresh.readBatches()[0].slugs).toHaveLength(6);
+    await collectStep(fresh, claude);
+    expect(fresh.readGenerated()).toHaveLength(once);
+  });
+
   test('plan → sample → batch → collect → retry → load → publish', async () => {
     const store = memoryStore();
     const bad = new Set<string>();
@@ -708,8 +726,17 @@ describe('desserts and baking in the bank', () => {
     expect(checkRecipe(cookies({ servings: 60 })).join()).toMatch(/servings 60/);
   });
 
-  test('"baking" only when it goes in the oven; the dessert meal is tagged', () => {
+  test('"baking" only when it goes in the oven; a savory bread from the dessert meal is no dessert', () => {
     expect(deriveTags(cookies(), 'dessert')).toEqual(expect.arrayContaining(['dessert', 'baking']));
+    const focaccia = cookies({
+      title: 'Rosemary garlic focaccia',
+      tags: ['baking', 'side'],
+      steps: ['Let the dough rise 1 hour.', 'Bake at 425°F for 20-25 minutes, until golden.'],
+    });
+    expect(deriveTags(focaccia, 'dessert')).toEqual(expect.arrayContaining(['baking', 'side']));
+    expect(deriveTags(focaccia, 'dessert')).not.toContain('dessert');
+    // Other meals still tag themselves.
+    expect(deriveTags(recipe({ tags: [] }), 'dinner')).toContain('dinner');
     const bark = cookies({
       title: 'No-bake frozen yogurt bark',
       tags: ['dessert', 'baking', 'no-bake'],

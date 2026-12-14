@@ -198,5 +198,9 @@ are still skipped:
 npm run bank -- submit --slugs new-dish-a,new-dish-b --budget 9 --yes
 ```
 
-The 108 dishes added for desserts went this way: a 5-dish sample (about $0.49), then the
-other 103 as one batch (estimated $5.07).
+The 108 dishes added for desserts went this way: a 5-dish sample ($0.49), then the other
+103 as one batch ($4.34). All 108 passed the checks.
+
+Desserts and baking share the `dessert` meal in the plan, but only sweets get the
+`dessert` tag: a focaccia or dinner rolls planned there come out as `baking` and `side`,
+so the app doesn't offer them as dessert.
