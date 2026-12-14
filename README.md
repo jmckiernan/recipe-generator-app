@@ -490,6 +490,17 @@ Amazon Fresh isn't used: groceries still go through Send to… (Instacart, Walma
 A tool with an id links to that product; one without links to a store search for its
 `query` (e.g. "cast iron skillet 12 inch"). Ids that don't look right are ignored.
 
+**Protein powder options.** Every recipe with protein powder links to it under the
+ingredient: **Protein powder options on Amazon**, an Amazon search for that powder
+("vanilla protein powder"), with the disclosure right below. Same rules as the gear links:
+US only, the tracking id above, `rel="sponsored noopener"`, every plan. It never links to
+something you're allergic to. Most protein powder is whey or casein, so with a dairy
+allergy it's **Plant protein powder options on Amazon** instead (a recipe's own pea or
+plant protein stays as it is); with no safe choice, there's no link. That covers the 49
+bank recipes with protein powder, the high-protein versions that add it, and AI or your
+own recipes. The public recipe page (`/r/<id>`) doesn't have it: it's cached and served
+the same to everyone, so it can't keep to US only.
+
 ## Recipe search, "Made with" and the gear wishlist (new)
 
 **Search.** Collections has one search box at the top; Tonight and Week plan have a small
