@@ -47,6 +47,10 @@ export interface PlanSummary {
   billingNote?: string;
   /** In a Stripe free trial (still counts as paid). */
   trialing: boolean;
+  /** A free week from an invite is running until then (referral_rewards, 0012); null if not. */
+  bonusUntil: Date | null;
+  /** Paid only because of that free week (user_plans alone says free). */
+  onBonus: boolean;
 }
 
 /** The kinds the server meters, in display order. Same numbers as the README table. */
@@ -80,8 +84,14 @@ export function summarizePlan(args: {
   usage: UsageRow[];
   billing: BillingRow | null;
   now: Date;
+  /** referral_rewards.bonus_until; missing before migration 0012 (= no free week). */
+  bonusUntil?: string | null;
 }): PlanSummary {
-  const plan = effectivePlan(args.plan, args.now);
+  // Paid = user_plans says paid OR a free week from an invite is running (same rule as use_quota in 0012).
+  const planned = effectivePlan(args.plan, args.now);
+  const bonusMs = args.bonusUntil ? Date.parse(args.bonusUntil) : NaN;
+  const bonusUntil = Number.isFinite(bonusMs) && bonusMs > args.now.getTime() ? new Date(bonusMs) : null;
+  const plan: PlanName = planned === 'paid' || bonusUntil ? 'paid' : 'free';
   const limits = args.limits.length ? args.limits : DEFAULT_LIMITS;
   const limitOf = (p: PlanName, kind: string) => limits.find((l) => l.plan === p && l.kind === kind)?.daily_limit ?? 0;
   const usage = KINDS.map(({ kind, label }) => ({
@@ -103,7 +113,7 @@ export function summarizePlan(args: {
   else if (plan === 'paid' && end && b?.cancel_at_period_end) billingNote = `Cancelled. Paid until ${shortDate(end)}.`;
   else if (plan === 'paid' && end && (b?.subscription_status === 'active' || b?.subscription_status === 'trialing')) billingNote = `Renews ${shortDate(end)}.`;
 
-  return { plan, paidUntil, usage, canManage: Boolean(b), billingNote, trialing };
+  return { plan, paidUntil, usage, canManage: Boolean(b), billingNote, trialing, bonusUntil, onBonus: planned === 'free' && Boolean(bonusUntil) };
 }
 
 /** What paid adds, from the limits, e.g. "200 AI requests a day (free: 20)". */

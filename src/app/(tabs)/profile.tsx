@@ -20,6 +20,7 @@ import { ShareChoices } from '../../components/ShareChoices';
 import { sharingSummary } from '../../domain/sharing';
 import { DEFAULT_TAKEOUT } from '../../domain/cost';
 import { PlanReminderSettings } from '../../components/PlanReminderSettings';
+import { CookReminderSettings } from '../../components/CookReminderSettings';
 import { BudgetSettings } from '../../components/BudgetSettings';
 import { unitSystemFor, unitSystemForLocale, deviceLocale, type UnitSystem } from '../../domain/units';
 import { GearPicker } from '../../components/GearPicker';
@@ -404,6 +405,7 @@ export default function ProfileScreen() {
             ),
           },
           { key: 'plan-reminder', weight: 4, node: <PlanReminderSettings /> },
+          { key: 'cook-reminder', weight: 3, node: <CookReminderSettings /> },
           { key: 'budget', weight: 3, node: <BudgetSettings /> },
         ]}
       />

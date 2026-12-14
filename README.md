@@ -210,7 +210,8 @@ Likes, ratings, nutrition, and the week plan stay personal.
    `supabase/migrations/0001_household.sql`, and click **Run**. Do the same, in order, for
    each later file in `supabase/migrations/`, by number (`0002_…`, `0003_…`, `0004_usage_limits.sql`,
    `0005_app_settings.sql`, `0006_shopping_store.sql`, `0007_recipe_bank.sql`,
-   `0008_bookmarks.sql` for the shared Want to cook list). Each is safe to run again.
+   `0008_bookmarks.sql` for the shared Want to cook list, … `0010_household_people.sql`,
+   `0011_meal_plan_cooks.sql` for shared cooks). Each is safe to run again.
    Until a file is run, the app keeps that kind of data on the phone and shares it once
    the table exists.
 2. Go to **Authentication → Emails → Templates**. In both **Magic Link** and
@@ -228,6 +229,31 @@ Likes, ratings, nutrition, and the week plan stay personal.
 
 Supabase's built-in email sender only allows a few emails per hour. That's fine for
 testing; set up your own email provider (Authentication → SMTP) before launch.
+
+## Who's cooking tonight (new)
+
+Give each dinner on the week plan a cook, and the cook gets a reminder the day before.
+
+- **Assign a cook** (Plan): every planned dinner has a **Cook: Anyone** chip. Tap it to pick
+  **Anyone** (the default), **Me**, another household member, or one of the people you cook
+  for. The chosen cook shows as a small initial on the plan.
+- **Rotate cooks this week** (Plan, side card): shares the dinners nobody has yet between
+  everyone (young children are skipped), fewest dinners first, so nobody cooks two nights
+  running if it can be helped. Dinners that already have a cook stay put.
+- **Tonight** shows "Tonight: Sam is cooking Chicken tikka" or "You're cooking … tonight"
+  when tonight's planned dinner has a cook.
+- **Reminder the day before** (phones): "You're cooking Chicken tikka tomorrow. Ingredients
+  missing: 2", at 6 pm by default. Change the time or turn it off in Taste & settings → **Your
+  turn to cook**, next to the weekly plan reminder. A phone only reminds the person signed in
+  on it ("Me" when nobody is signed in). Cook reminders use their own ids (`cook-reminder-…`)
+  and changing a cook only touches those. Nothing is pushed to other people's phones.
+- **Works on one device without Supabase**: assignments are saved on the device.
+- **In a household** the cooks are shared live once the household database has the table:
+  run **`supabase/migrations/0011_meal_plan_cooks.sql` after `0010_household_people.sql` in
+  the Supabase SQL Editor** (paste the whole file, Run; safe to run again). Until then the app
+  notices the table is missing, quietly stops trying for that session, and keeps the cooks on
+  each device; they upload once the table exists. Each person's week plan stays their own;
+  what's shared is who cooks each night (and the dinner's name).
 
 ## Store meals (new)
 
@@ -471,6 +497,47 @@ To turn it on (Stripe **test mode** first):
    (Products → add both prices) if you want people to change period themselves.
 6. Pay with test card `4242 4242 4242 4242`. When it works, repeat 2–5 in live mode.
 
+### Invite a friend
+
+Everyone signed in gets a personal invite link, `<site>/i/<code>`. When a friend signs up
+through it, **both people get a free week of the paid plan**.
+
+- **Where:** Taste & settings → Your plan → **Invite a friend**: the link, **Share** and
+  **Copy link**, and "2 friends joined · 2 free weeks earned". While a free week runs, Your
+  plan says "Paid plan ✓ Free week" and "Free week from inviting a friend: until <date>".
+- **The link:** the code is 10 random characters (letters and digits without look-alikes,
+  about 49 bits), made by the server the first time you open Your plan. The site is this
+  site on the web, `EXPO_PUBLIC_SITE_URL` on phones (same as recipe share links). Opening it
+  shows a small "A friend invited you" page and saves the code on that device; in the app,
+  `fridgechef://i/<code>` does the same. After the friend signs up (or signs in), the app
+  sends the code to `POST /api/referral/redeem` (`netlify/functions/referral.mts`).
+- **The rules** (checked on the server, `server/referral.ts`, and again inside the database
+  by `redeem_referral()` in one transaction, so racing requests can't get round them).
+  Who is redeeming comes from their Supabase login, never from the request:
+  - the code exists, and it isn't your own;
+  - your account is at most **7 days** old and has never used an invite (one per account);
+  - your email is confirmed;
+  - redeeming the same code again does nothing extra (idempotent); a second, different
+    code is refused;
+  - a referrer earns at most **10 free weeks a year**. Past that, the friend still gets
+    their week; the referrer doesn't.
+  Change the numbers in `REFERRAL_RULES` (`server/referral.ts`).
+- **Free weeks stack** (each starts when the current one ends) and live in
+  `referral_rewards.bonus_until`, **not** `user_plans.paid_until`: the Stripe webhook
+  rewrites `user_plans`, which would wipe them. "Paid" everywhere means `user_plans` says
+  paid **or** a free week is running: `use_quota()` (daily limits; redefined in 0012), Your
+  plan, and the owner dashboard's Paid / free tile (counted once).
+- **Subscribers:** someone already paying through Stripe still gets the week recorded, but
+  it overlaps their subscription. Real Stripe credit (a free week added to a subscription)
+  is **not** part of this feature.
+- **Before 0012 is run** nothing changes: the Invite card stays hidden, the redeem endpoint
+  answers 503, Your plan treats everyone as having no free week, and nothing is logged.
+
+To turn it on: run `supabase/migrations/0012_referrals.sql` in the **Supabase SQL Editor**
+(safe to run again; needs 0004, and it follows 0011 by number only). It uses the
+`SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SECRET_KEY` Netlify variables already set
+for `/api`; nothing new to add. Redeploy so the new function is live.
+
 ## Web app (new)
 
 The same app runs as a website, hosted on Netlify. Your data lives in your browser and,
@@ -682,6 +749,7 @@ And the recipe bank's rules and checks:
 ```bash
 cd supabase/tests && createdb fc_bank_test && psql -v ON_ERROR_STOP=1 -d fc_bank_test -f auth_stub.sql -f ../migrations/0007_recipe_bank.sql -f recipe_bank_test.sql
 cd supabase/tests && createdb fc_settings_test && psql -v ON_ERROR_STOP=1 -d fc_settings_test -f auth_stub.sql -f ../migrations/0005_app_settings.sql -f app_settings_test.sql
+cd supabase/tests && createdb fc_referral_test && psql -v ON_ERROR_STOP=1 -d fc_referral_test -f auth_stub.sql -f ../migrations/0004_usage_limits.sql -f ../migrations/0012_referrals.sql -f referral_test.sql
 ```
 
 ## Shipping to the App Store
