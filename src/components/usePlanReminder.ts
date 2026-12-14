@@ -10,7 +10,7 @@ import { planReminderOf, planSummary, reminderText, type PlanSummary } from '../
 import { reschedulePlanReminder, useNotificationTaps } from '../notifications';
 
 /** The saved week plan, re-read whenever it's saved. */
-function useSavedPlan(): repo.WeekPlanState | null | undefined {
+export function useSavedPlan(): repo.WeekPlanState | null | undefined {
   const db = useSQLiteContext();
   const [saved, setSaved] = useState<repo.WeekPlanState | null | undefined>(undefined);
   useEffect(() => {

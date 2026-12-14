@@ -22,6 +22,7 @@ import { defaultStyle } from '../../domain/nutrition';
 import { CookingFor } from '../../components/CookingFor';
 import { MoneySavedCard } from '../../components/MoneySavedCard';
 import { PlanReminderCard } from '../../components/PlanReminderCard';
+import { TonightCook } from '../../components/TonightCook';
 import { LeftoverRemixCard } from '../../components/LeftoverRemix';
 import { RecipeTypePicker } from '../../components/RecipeTypePicker';
 import { SeasonalPicks } from '../../components/SeasonalPicks';
@@ -512,6 +513,7 @@ export default function Tonight() {
   if (!wide) {
     return (
       <Page>
+        <TonightCook />
         <PlanReminderCard />
         {leftoversCard}
         <LeftoverRemixCard />
@@ -537,6 +539,7 @@ export default function Tonight() {
       <Columns
         main={
           <>
+            <TonightCook />
             {emptyKitchen}
             {items.length > 0 && (
               <Card style={{ gap: 12 }}>

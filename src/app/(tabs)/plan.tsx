@@ -13,6 +13,8 @@ import { addDays, daysUntil, toISODate } from '../../domain/shelfLife';
 import * as repo from '../../db/repo';
 import { Button, C, Card, Chip, H2, Muted, Row } from '../../components/ui';
 import { Columns, Grid, Page, Segmented, useMainColumns, useWide } from '../../components/layout';
+import { CookPicker } from '../../components/CookPicker';
+import { useMealCooks } from '../../components/useMealCooks';
 
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -35,6 +37,7 @@ export default function PlanScreen() {
   const today = toISODate(new Date());
   const wide = useWide();
   const planCols = useMainColumns(320, 260);
+  const cooks = useMealCooks();
 
   useEffect(() => {
     repo.getWeekPlan(db).then(setState);
@@ -100,6 +103,13 @@ export default function PlanScreen() {
     setNote(`Re-planned for ${next.length ? next.map(recipeTypeLabel).join(', ').toLowerCase() : 'any kind of dinner'}.`);
   }
 
+  async function rotateCooks() {
+    if (!state) return;
+    const nights = upcoming.map((d) => ({ date: d.date, recipeId: d.recipeId, title: d.title, off: state.skip.includes(d.date) }));
+    const n = await cooks.rotate(nights);
+    setNote(n ? `Shared ${n} dinner${n === 1 ? '' : 's'} out between the cooks.` : 'Every dinner already has a cook.');
+  }
+
   async function addShopping() {
     if (!view) return;
     const n = await repo.addToShopping(db, view.shopping.map((name) => ({ name, reason: 'for this week’s dinners' })));
@@ -141,7 +151,7 @@ export default function PlanScreen() {
   const dayCards = upcoming.map((d) => {
         const off = state.skip.includes(d.date);
         return (
-          <Card key={d.date} style={{ flex: 1 }}>
+          <Card key={d.date} style={planCols > 1 ? { flex: 1 } : undefined}>
             <Row style={{ justifyContent: 'space-between' }}>
               <Text style={{ fontSize: 13, fontWeight: '700', color: d.date === today ? C.primary : C.muted, textTransform: 'uppercase' }}>
                 {dayLabel(d.date)}
@@ -166,6 +176,13 @@ export default function PlanScreen() {
               <Text style={{ color: C.warn, fontSize: 14 }}>Uses up {d.usesExpiring.join(', ')}</Text>
             )}
             {!off && d.missing.length > 0 && <Muted>Need: {d.missing.join(', ')}</Muted>}
+            {!off && d.recipeId && (
+              <CookPicker
+                cook={cooks.cookOf(d.date)}
+                options={cooks.options}
+                onPick={(ref) => cooks.setCook({ date: d.date, recipeId: d.recipeId, title: d.title }, ref)}
+              />
+            )}
             <Row>
               {!off && <Chip label="Swap" onPress={() => swap(d)} />}
               <Chip label={off ? 'Plan this night' : 'Night off'} onPress={() => toggleNightOff(d)} />
@@ -197,6 +214,13 @@ export default function PlanScreen() {
             </Text>
           ))}
           <Muted>Freeze it, swap a night to use it, or check Tonight for a quick idea.</Muted>
+        </Card>
+      )}
+      {cooks.options.length > 1 && upcoming.some((d) => d.recipeId && !state.skip.includes(d.date)) && (
+        <Card>
+          <H2>Who&apos;s cooking</H2>
+          <Muted>Tap “Cook” on a dinner to pick who makes it. Whoever it is gets a reminder the day before on their phone.</Muted>
+          <Button label="Rotate cooks this week" kind="secondary" onPress={rotateCooks} />
         </Card>
       )}
       {note && <Text style={{ color: C.primary }}>{note}</Text>}
