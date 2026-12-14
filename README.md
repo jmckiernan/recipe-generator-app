@@ -26,7 +26,12 @@ and Claude for fresh recipe ideas.
 - **Ingredient swaps:** a missing ingredient suggests a swap from food you have ("Out of
   buttermilk? Use milk + lemon"), never one with an allergen or something you dislike.
 - **Star ratings, likes, dislikes:** these shape the ranking. **Allergies** are a hard filter,
-  and groups like dairy, gluten, and nuts are expanded to the foods that contain them.
+  and groups like dairy, gluten, and nuts are expanded to the foods that contain them, under
+  their other names too (ghee, orzo, prawns, miso, hummus). Food that only sounds like an
+  allergen doesn't count: butternut squash and coconut milk aren't dairy, eggplant isn't egg,
+  and buckwheat isn't wheat. "Gluten-free" clears a food for a gluten allergy but not a wheat
+  allergy (it can be made with wheat starch); "vegan" clears it for dairy and egg. The lists
+  are in `src/domain/taste.ts`.
 - **Staples** (salt, oil, ...) are assumed on hand and don't count toward ingredient limits.
 - **Nightly reminder** at a time you choose, listing food within your X-day window.
 - **Weekly plan reminder** (off by default; Taste & settings): "Plan next week: 5 dinners ready
