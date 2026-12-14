@@ -1,0 +1,230 @@
+{
+  "total": 25,
+  "briefs": [
+    {
+      "title": "Air fryer buffalo chicken wings",
+      "meal": "side",
+      "protein": "chicken",
+      "cuisine": "american",
+      "minutes": 35,
+      "idea": "Chicken wings tossed with baking powder, salt and garlic powder air-fry until crackly, then get tossed in butter and hot sauce; served with celery and ranch or blue cheese dressing. Cook it in an air fryer and name the air fryer plainly in the steps (preheat the air fryer, cook in the air fryer basket at a stated temperature). The high-protein version keeps the air fryer; the 20-minute version keeps the air fryer too if it fits, and says so in its steps.",
+      "slug": "air-fryer-buffalo-chicken-wings"
+    },
+    {
+      "title": "Air fryer salmon with honey mustard glaze",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "american",
+      "minutes": 20,
+      "idea": "Salmon fillets brushed with honey, Dijon, garlic and lemon air-fry until just flaky, with green beans cooked alongside in the basket. Cook it in an air fryer and name the air fryer plainly in the steps (preheat the air fryer, cook in the air fryer basket at a stated temperature). The high-protein version keeps the air fryer; the 20-minute version keeps the air fryer too if it fits, and says so in its steps.",
+      "slug": "air-fryer-salmon-with-honey-mustard-glaze"
+    },
+    {
+      "title": "Air fryer parmesan-crusted pork chops",
+      "meal": "dinner",
+      "protein": "pork",
+      "cuisine": "american",
+      "minutes": 25,
+      "idea": "Boneless pork chops coated in parmesan, breadcrumbs and Italian seasoning air-fry golden and juicy to 145\u00b0F, with broccoli cooked in the basket. Cook it in an air fryer and name the air fryer plainly in the steps (preheat the air fryer, cook in the air fryer basket at a stated temperature). The high-protein version keeps the air fryer; the 20-minute version keeps the air fryer too if it fits, and says so in its steps.",
+      "slug": "air-fryer-parmesan-crusted-pork-chops"
+    },
+    {
+      "title": "Air fryer shrimp tacos with chipotle slaw",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "mexican",
+      "minutes": 25,
+      "idea": "Chili-lime seasoned shrimp air-fry in minutes and go into warm tortillas with a creamy chipotle-lime cabbage slaw and avocado. Cook it in an air fryer and name the air fryer plainly in the steps (preheat the air fryer, cook in the air fryer basket at a stated temperature). The high-protein version keeps the air fryer; the 20-minute version keeps the air fryer too if it fits, and says so in its steps.",
+      "slug": "air-fryer-shrimp-tacos-with-chipotle-slaw"
+    },
+    {
+      "title": "Air fryer Italian meatballs with marinara",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "italian",
+      "minutes": 30,
+      "idea": "Ground beef meatballs with parmesan, breadcrumbs, egg and garlic air-fry browned and cooked to 160\u00b0F, then simmer briefly in jarred marinara; served over spaghetti or in rolls. Cook it in an air fryer and name the air fryer plainly in the steps (preheat the air fryer, cook in the air fryer basket at a stated temperature). The high-protein version keeps the air fryer; the 20-minute version keeps the air fryer too if it fits, and says so in its steps.",
+      "slug": "air-fryer-italian-meatballs-with-marinara"
+    },
+    {
+      "title": "Air fryer buffalo cauliflower bites",
+      "meal": "side",
+      "protein": "vegetable",
+      "cuisine": "american",
+      "minutes": 25,
+      "idea": "Cauliflower florets in a light flour-and-garlic batter air-fry crisp, then get tossed in buttery hot sauce; served with ranch and celery as a snack or game-day side. Cook it in an air fryer and name the air fryer plainly in the steps (preheat the air fryer, cook in the air fryer basket at a stated temperature). The high-protein version keeps the air fryer; the 20-minute version keeps the air fryer too if it fits, and says so in its steps.",
+      "slug": "air-fryer-buffalo-cauliflower-bites"
+    },
+    {
+      "title": "Air fryer black bean and cheese taquitos",
+      "meal": "lunch",
+      "protein": "legume",
+      "cuisine": "mexican",
+      "minutes": 25,
+      "idea": "Mashed seasoned black beans and shredded cheese roll up in small flour tortillas and air-fry until crunchy; served with salsa, sour cream and guacamole. Cook it in an air fryer and name the air fryer plainly in the steps (preheat the air fryer, cook in the air fryer basket at a stated temperature). The high-protein version keeps the air fryer; the 20-minute version keeps the air fryer too if it fits, and says so in its steps.",
+      "slug": "air-fryer-black-bean-and-cheese-taquitos"
+    },
+    {
+      "title": "Air fryer zucchini fries with marinara",
+      "meal": "side",
+      "protein": "vegetable",
+      "cuisine": "italian",
+      "minutes": 25,
+      "idea": "Zucchini sticks coated in egg, panko and parmesan air-fry golden and crisp, served with warm marinara for dipping. Cook it in an air fryer and name the air fryer plainly in the steps (preheat the air fryer, cook in the air fryer basket at a stated temperature). The high-protein version keeps the air fryer; the 20-minute version keeps the air fryer too if it fits, and says so in its steps.",
+      "slug": "air-fryer-zucchini-fries-with-marinara"
+    },
+    {
+      "title": "Air fryer crispy potato wedges",
+      "meal": "side",
+      "protein": "vegetable",
+      "cuisine": "american",
+      "minutes": 30,
+      "idea": "Russet potato wedges tossed with oil, garlic powder, smoked paprika and parmesan air-fry fluffy inside and crisp outside; served with ketchup or a garlic dip. Cook it in an air fryer and name the air fryer plainly in the steps (preheat the air fryer, cook in the air fryer basket at a stated temperature). The high-protein version keeps the air fryer; the 20-minute version keeps the air fryer too if it fits, and says so in its steps.",
+      "slug": "air-fryer-crispy-potato-wedges"
+    },
+    {
+      "title": "Instant Pot butter chicken",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "indian",
+      "minutes": 40,
+      "idea": "Chicken thighs pressure cook in a tomato, garlic, ginger and garam masala sauce, finished with butter and cream; served over basmati rice with naan. Cook it in an Instant Pot (electric pressure cooker): name the Instant Pot plainly in the steps (Saut\u00e9 setting, lock the lid, pressure cook on high for a stated time, natural or quick release). The high-protein version keeps the Instant Pot. The 20-minute version may switch cleanly to the stovetop, and then its title and steps don't mention the Instant Pot.",
+      "slug": "instant-pot-butter-chicken"
+    },
+    {
+      "title": "Instant Pot chicken burrito bowls",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "mexican",
+      "minutes": 35,
+      "idea": "Chicken, rice, black beans, salsa, corn and taco seasoning pressure cook together in one pot; topped with cheese, avocado, sour cream and cilantro. Cook it in an Instant Pot (electric pressure cooker): name the Instant Pot plainly in the steps (Saut\u00e9 setting, lock the lid, pressure cook on high for a stated time, natural or quick release). The high-protein version keeps the Instant Pot. The 20-minute version may switch cleanly to the stovetop, and then its title and steps don't mention the Instant Pot.",
+      "slug": "instant-pot-chicken-burrito-bowls"
+    },
+    {
+      "title": "Instant Pot mac and cheese",
+      "meal": "side",
+      "protein": "dairy",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "Elbow macaroni pressure cooks in water with a little mustard powder, then gets stirred with milk and lots of sharp cheddar into a creamy stovetop-style mac with no draining. Cook it in an Instant Pot (electric pressure cooker): name the Instant Pot plainly in the steps (Saut\u00e9 setting, lock the lid, pressure cook on high for a stated time, natural or quick release). The high-protein version keeps the Instant Pot. The 20-minute version may switch cleanly to the stovetop, and then its title and steps don't mention the Instant Pot.",
+      "slug": "instant-pot-mac-and-cheese"
+    },
+    {
+      "title": "Instant Pot BBQ baby back ribs",
+      "meal": "dinner",
+      "protein": "pork",
+      "cuisine": "american",
+      "minutes": 60,
+      "idea": "Baby back ribs rubbed with brown sugar, paprika and garlic pressure cook until tender, then get brushed with barbecue sauce and broiled until sticky. Cook it in an Instant Pot (electric pressure cooker): name the Instant Pot plainly in the steps (Saut\u00e9 setting, lock the lid, pressure cook on high for a stated time, natural or quick release). The high-protein version keeps the Instant Pot. The 20-minute version may switch cleanly to the stovetop, and then its title and steps don't mention the Instant Pot.",
+      "slug": "instant-pot-bbq-baby-back-ribs"
+    },
+    {
+      "title": "Instant Pot beef tips and gravy",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "american",
+      "minutes": 50,
+      "idea": "Cubed beef chuck browns on Saut\u00e9, then pressure cooks with onion, beef broth and Worcestershire until tender, thickened into a rich gravy; served over mashed potatoes or egg noodles. Cook it in an Instant Pot (electric pressure cooker): name the Instant Pot plainly in the steps (Saut\u00e9 setting, lock the lid, pressure cook on high for a stated time, natural or quick release). The high-protein version keeps the Instant Pot. The 20-minute version may switch cleanly to the stovetop, and then its title and steps don't mention the Instant Pot.",
+      "slug": "instant-pot-beef-tips-and-gravy"
+    },
+    {
+      "title": "Instant Pot vegetarian chili mac",
+      "meal": "dinner",
+      "protein": "legume",
+      "cuisine": "american",
+      "minutes": 30,
+      "idea": "Elbow pasta, kidney and black beans, crushed tomatoes, corn and chili spices pressure cook together, finished with melted cheddar: chili and mac and cheese in one pot. Cook it in an Instant Pot (electric pressure cooker): name the Instant Pot plainly in the steps (Saut\u00e9 setting, lock the lid, pressure cook on high for a stated time, natural or quick release). The high-protein version keeps the Instant Pot. The 20-minute version may switch cleanly to the stovetop, and then its title and steps don't mention the Instant Pot.",
+      "slug": "instant-pot-vegetarian-chili-mac"
+    },
+    {
+      "title": "Instant Pot egg bites",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "american",
+      "minutes": 30,
+      "idea": "Eggs blended with cottage cheese and shredded cheese, with bacon or spinach and peppers, steam in a silicone egg-bite mold in the Instant Pot until silky and set; good for meal prep. Cook it in an Instant Pot (electric pressure cooker): name the Instant Pot plainly in the steps (Saut\u00e9 setting, lock the lid, pressure cook on high for a stated time, natural or quick release). The high-protein version keeps the Instant Pot. The 20-minute version may switch cleanly to the stovetop, and then its title and steps don't mention the Instant Pot.",
+      "slug": "instant-pot-egg-bites"
+    },
+    {
+      "title": "Instant Pot spaghetti with meat sauce",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "italian",
+      "minutes": 30,
+      "idea": "Ground beef browns on Saut\u00e9, then broken spaghetti pressure cooks right in jarred marinara, crushed tomatoes and water, so the pasta and sauce are done together in one pot. Cook it in an Instant Pot (electric pressure cooker): name the Instant Pot plainly in the steps (Saut\u00e9 setting, lock the lid, pressure cook on high for a stated time, natural or quick release). The high-protein version keeps the Instant Pot. The 20-minute version may switch cleanly to the stovetop, and then its title and steps don't mention the Instant Pot.",
+      "slug": "instant-pot-spaghetti-with-meat-sauce"
+    },
+    {
+      "title": "Slow cooker honey garlic chicken",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "american",
+      "minutes": 260,
+      "idea": "Boneless chicken thighs cook low and slow in honey, soy sauce, garlic and ginger, then the sauce is thickened with cornstarch; served over rice with steamed broccoli. Cook it in a slow cooker: name the slow cooker plainly in the steps (add to the slow cooker, cover and cook on low for stated hours or on high for stated hours). The high-protein version keeps the slow cooker. The 20-minute version switches cleanly to the stovetop, and then its title and steps don't mention the slow cooker.",
+      "slug": "slow-cooker-honey-garlic-chicken"
+    },
+    {
+      "title": "Slow cooker Mississippi pot roast",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "american",
+      "minutes": 490,
+      "idea": "Beef chuck roast cooks all day with butter, a ranch seasoning packet, au jus or onion soup mix and pepperoncini until it shreds; served over mashed potatoes or on rolls. Cook it in a slow cooker: name the slow cooker plainly in the steps (add to the slow cooker, cover and cook on low for stated hours or on high for stated hours). The high-protein version keeps the slow cooker. The 20-minute version switches cleanly to the stovetop, and then its title and steps don't mention the slow cooker.",
+      "slug": "slow-cooker-mississippi-pot-roast"
+    },
+    {
+      "title": "Slow cooker kalua pork with cabbage",
+      "meal": "dinner",
+      "protein": "pork",
+      "cuisine": "hawaiian",
+      "minutes": 490,
+      "idea": "Pork shoulder rubbed with coarse salt and a little liquid smoke cooks low until it shreds, then cabbage wilts in the juices at the end; served with rice. Cook it in a slow cooker: name the slow cooker plainly in the steps (add to the slow cooker, cover and cook on low for stated hours or on high for stated hours). The high-protein version keeps the slow cooker. The 20-minute version switches cleanly to the stovetop, and then its title and steps don't mention the slow cooker.",
+      "slug": "slow-cooker-kalua-pork-with-cabbage"
+    },
+    {
+      "title": "Slow cooker sweet potato and chickpea coconut curry",
+      "meal": "dinner",
+      "protein": "legume",
+      "cuisine": "indian",
+      "minutes": 260,
+      "idea": "Sweet potatoes, chickpeas, onion and curry powder cook in coconut milk and crushed tomatoes until tender, with spinach stirred in at the end; served over rice. Cook it in a slow cooker: name the slow cooker plainly in the steps (add to the slow cooker, cover and cook on low for stated hours or on high for stated hours). The high-protein version keeps the slow cooker. The 20-minute version switches cleanly to the stovetop, and then its title and steps don't mention the slow cooker.",
+      "slug": "slow-cooker-sweet-potato-and-chickpea-coconut-curry"
+    },
+    {
+      "title": "Slow cooker beef barbacoa",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "mexican",
+      "minutes": 490,
+      "idea": "Beef chuck cooks low with chipotles in adobo, lime, garlic, cumin and oregano until it shreds; served in tortillas or over rice with onion and cilantro. Cook it in a slow cooker: name the slow cooker plainly in the steps (add to the slow cooker, cover and cook on low for stated hours or on high for stated hours). The high-protein version keeps the slow cooker. The 20-minute version switches cleanly to the stovetop, and then its title and steps don't mention the slow cooker.",
+      "slug": "slow-cooker-beef-barbacoa"
+    },
+    {
+      "title": "Slow cooker tomato basil soup",
+      "meal": "lunch",
+      "protein": "vegetable",
+      "cuisine": "american",
+      "minutes": 250,
+      "idea": "Crushed tomatoes, onion, carrot, garlic and broth cook low, then get blended and finished with cream, parmesan and fresh basil; great with grilled cheese. Cook it in a slow cooker: name the slow cooker plainly in the steps (add to the slow cooker, cover and cook on low for stated hours or on high for stated hours). The high-protein version keeps the slow cooker. The 20-minute version switches cleanly to the stovetop, and then its title and steps don't mention the slow cooker.",
+      "slug": "slow-cooker-tomato-basil-soup"
+    },
+    {
+      "title": "Air fryer Cajun chicken drumsticks",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "cajun",
+      "minutes": 35,
+      "idea": "Drumsticks rubbed with Cajun seasoning, paprika and a little brown sugar air-fry until crisp-skinned and cooked to 165\u00b0F; served with corn and a quick slaw. Cook it in an air fryer and name the air fryer plainly in the steps (preheat the air fryer, cook in the air fryer basket at a stated temperature). The high-protein version keeps the air fryer; the 20-minute version keeps the air fryer too if it fits, and says so in its steps.",
+      "slug": "air-fryer-cajun-chicken-drumsticks"
+    },
+    {
+      "title": "Slow cooker chicken enchilada soup",
+      "meal": "lunch",
+      "protein": "chicken",
+      "cuisine": "mexican",
+      "minutes": 260,
+      "idea": "Chicken breasts cook in enchilada sauce, broth, black beans, corn and diced tomatoes with green chiles, then get shredded and finished with cream cheese; topped with tortilla strips and cheese. Cook it in a slow cooker: name the slow cooker plainly in the steps (add to the slow cooker, cover and cook on low for stated hours or on high for stated hours). The high-protein version keeps the slow cooker. The 20-minute version switches cleanly to the stovetop, and then its title and steps don't mention the slow cooker.",
+      "slug": "slow-cooker-chicken-enchilada-soup"
+    }
+  ]
+}
