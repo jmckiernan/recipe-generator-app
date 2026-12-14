@@ -188,10 +188,15 @@ async function post<T>(path: string, body: unknown): Promise<T> {
     json = JSON.parse(text) as T & { error?: string };
   } catch {
     // An HTML page instead of JSON: the host gave up waiting (timeout) or had an outage.
+    // A 401/403 page (not our JSON) means the host itself turned the request away,
+    // e.g. the site is behind a login, so the server never ran. Say so, not "too long".
+    if (res.status === 401 || res.status === 403) throw new Error(t('lang.ai.blocked', { status: res.status }));
     throw new Error(
-      res.status === 502 || res.status === 504 || !res.ok || /timeout/i.test(text)
+      res.status === 502 || res.status === 504 || /timeout/i.test(text)
         ? t('lang.ai.timeout')
-        : t('lang.ai.unexpected'),
+        : !res.ok
+          ? t('lang.ai.serverError', { status: res.status })
+          : t('lang.ai.unexpected'),
     );
   }
   // The server streams its answer, so errors can arrive with a 200 status.

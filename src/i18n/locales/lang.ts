@@ -15,6 +15,7 @@ export const en = {
     timeout: 'The AI took too long to answer. Try again, or ask for something simpler.',
     unexpected: 'The AI sent back something unexpected. Try again.',
     serverError: 'AI server error {status}',
+    blocked: 'The server turned this request away ({status}). The site may be behind a login. Try again later.',
   },
   speech: {
     blocked: 'Microphone access was blocked. Allow it in your browser’s site settings to talk to FridgeChef.',
@@ -41,6 +42,7 @@ export const es: typeof en = {
     timeout: 'La IA tardó demasiado en responder. Intenta de nuevo o pide algo más sencillo.',
     unexpected: 'La IA respondió algo inesperado. Intenta de nuevo.',
     serverError: 'Error del servidor de IA {status}',
+    blocked: 'El servidor rechazó la solicitud ({status}). Puede que el sitio esté detrás de un inicio de sesión. Intenta más tarde.',
   },
   speech: {
     blocked: 'Se bloqueó el acceso al micrófono. Permítelo en la configuración del sitio de tu navegador para hablarle a FridgeChef.',

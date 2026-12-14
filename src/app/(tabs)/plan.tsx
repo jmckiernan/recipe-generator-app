@@ -1,11 +1,12 @@
 // "Plan": dinners for the coming week from what you have, using what expires first.
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, Text } from 'react-native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { Link } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData } from '../../state';
-import { planWeek, type PlannedDay } from '../../domain/weekPlan';
+import { planWeek, type PlannedDay, type WeekPlan } from '../../domain/weekPlan';
+import { afterPaint } from '../../lib/afterPaint';
 import { recipeTypeLabel, type RecipeTypeId } from '../../domain/recipeTypes';
 import { RecipeTypePicker } from '../../components/RecipeTypePicker';
 import { MadeWithPicker } from '../../components/MadeWithPicker';
@@ -59,6 +60,12 @@ export default function PlanScreen() {
   const [gear, setGear] = useState<string[]>([]);
   const [breakfastNight, setBreakfastNight] = useState(false);
   const [note, setNote] = useState<string>();
+  // Planning runs after the screen has drawn, so taps stay responsive and
+  // "Planning your week…" shows instead of a frozen screen.
+  const [busy, setBusy] = useState(false);
+  const busyRef = useRef(false);
+  // The plan worked out for `state` (see below).
+  const [planned, setPlanned] = useState<{ for: repo.WeekPlanState; plan: WeekPlan } | null>(null);
   const today = toISODate(new Date());
   const wide = useWide();
   const planCols = useMainColumns(320, 260);
@@ -72,6 +79,8 @@ export default function PlanScreen() {
 
   const save = useCallback(
     async (next: repo.WeekPlanState | null) => {
+      // Starting over: don't show the old plan while the new one is made.
+      if (!next) setPlanned(null);
       setState(next);
       await repo.saveWeekPlan(db, next);
     },
@@ -90,48 +99,77 @@ export default function PlanScreen() {
   );
 
   // The plan as it stands with today's food: dinners are locked, needs and expiry are live.
-  const view = useMemo(() => {
-    if (!state) return null;
-    return planWeek(allRecipes, items, planningProfile, ratings, { ...state, versions: bankVersions }, new Date(`${state.start}T12:00:00`));
+  // Worked out after the screen draws; until then the last one shows (or "Planning your week…").
+  useEffect(() => {
+    if (!state) return;
+    let cancelled = false;
+    afterPaint().then(() => {
+      if (cancelled) return;
+      const plan = planWeek(allRecipes, items, planningProfile, ratings, { ...state, versions: bankVersions }, new Date(`${state.start}T12:00:00`));
+      setPlanned({ for: state, plan });
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [state, allRecipes, bankVersions, items, planningProfile, ratings]);
+  const view = state ? (planned?.plan ?? null) : null;
+  const planning = busy || (!!state && planned?.for !== state);
+
+  /** Run a planning action after "Planning your week…" has drawn. One at a time. */
+  const run = useCallback(async (work: () => Promise<void>) => {
+    if (busyRef.current) return;
+    busyRef.current = true;
+    setBusy(true);
+    try {
+      await afterPaint();
+      await work();
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
+  }, []);
 
   const upcoming = view?.days.filter((d) => d.date >= today) ?? [];
   const outdated = !!state && addDays(state.start, state.days - 1) < today;
 
-  async function makePlan() {
-    await save(fill({ start: today, days: 7, canBuy, maxMinutes, types, gear, skip: [], fixed: {}, breakfastNight }));
-    setNote(undefined);
-  }
+  const makePlan = () =>
+    run(async () => {
+      await save(fill({ start: today, days: 7, canBuy, maxMinutes, types, gear, skip: [], fixed: {}, breakfastNight }));
+      setNote(undefined);
+    });
 
-  async function swap(day: PlannedDay) {
-    if (!state) return;
-    const fixed = { ...state.fixed };
-    delete fixed[day.date];
-    const next = fill({ ...state, fixed }, day.recipeId ? [day.recipeId] : []);
-    if (!next.fixed[day.date]) setNote(t('plan.week.noOtherDinner'));
-    await save(next);
-  }
+  const swap = (day: PlannedDay) =>
+    run(async () => {
+      if (!state) return;
+      const fixed = { ...state.fixed };
+      delete fixed[day.date];
+      const next = fill({ ...state, fixed }, day.recipeId ? [day.recipeId] : []);
+      if (!next.fixed[day.date]) setNote(t('plan.week.noOtherDinner'));
+      await save(next);
+    });
 
-  async function toggleNightOff(day: PlannedDay) {
-    if (!state) return;
-    const off = state.skip.includes(day.date);
-    const fixed = { ...state.fixed };
-    delete fixed[day.date];
-    const base = { ...state, fixed, skip: off ? state.skip.filter((d) => d !== day.date) : [...state.skip, day.date] };
-    await save(off ? fill(base) : base);
-  }
+  const toggleNightOff = (day: PlannedDay) =>
+    run(async () => {
+      if (!state) return;
+      const off = state.skip.includes(day.date);
+      const fixed = { ...state.fixed };
+      delete fixed[day.date];
+      const base = { ...state, fixed, skip: off ? state.skip.filter((d) => d !== day.date) : [...state.skip, day.date] };
+      await save(off ? fill(base) : base);
+    });
 
   /** New dinner kinds, gear or breakfast night: keep past nights, re-plan the nights ahead. */
-  async function replanFor(change: Pick<repo.WeekPlanState, 'types' | 'gear' | 'breakfastNight'>) {
-    if (!state) return;
-    const fixed = Object.fromEntries(Object.entries(state.fixed).filter(([date]) => date < today));
-    const next = { ...state, ...change, fixed };
-    await save(fill(next));
-    const kinds = [kindsText(next.types ?? [], next.gear ?? []), next.breakfastNight ? t('plan.week.breakfastNight').toLowerCase() : '']
-      .filter(Boolean)
-      .join(', ');
-    setNote(t('plan.week.replannedFor', { kinds: kinds || t('plan.week.anyKind') }));
-  }
+  const replanFor = (change: Pick<repo.WeekPlanState, 'types' | 'gear' | 'breakfastNight'>) =>
+    run(async () => {
+      if (!state) return;
+      const fixed = Object.fromEntries(Object.entries(state.fixed).filter(([date]) => date < today));
+      const next = { ...state, ...change, fixed };
+      await save(fill(next));
+      const kinds = [kindsText(next.types ?? [], next.gear ?? []), next.breakfastNight ? t('plan.week.breakfastNight').toLowerCase() : '']
+        .filter(Boolean)
+        .join(', ');
+      setNote(t('plan.week.replannedFor', { kinds: kinds || t('plan.week.anyKind') }));
+    });
   const changeTypes = (types: RecipeTypeId[]) => replanFor({ types });
   const changeGear = (gear: string[]) => replanFor({ gear });
   const changeBreakfastNight = (breakfastNight: boolean) => replanFor({ breakfastNight });
@@ -173,7 +211,7 @@ export default function PlanScreen() {
           <RecipeTypePicker label={t('plan.week.kinds')} value={types} onChange={setTypes} hideMeals />
           <BreakfastNightChip value={breakfastNight} onChange={setBreakfastNight} />
           <MadeWithPicker value={gear} onChange={setGear} counts={gearChoices} />
-          <Button label={t('plan.week.planMyWeek')} onPress={makePlan} disabled={items.length === 0} />
+          <Button label={busy ? t('plan.week.planning') : t('plan.week.planMyWeek')} onPress={makePlan} disabled={items.length === 0 || busy} />
           {items.length === 0 && <Muted>{t('plan.week.addFoodFirst')}</Muted>}
         </Card>
         <Card>
@@ -271,9 +309,27 @@ export default function PlanScreen() {
     </>
   );
 
+  const planningNote = (
+    <Row>
+      <ActivityIndicator color={C.primary} />
+      <Muted>{t('plan.week.planning')}</Muted>
+    </Row>
+  );
+  // No plan to show yet: a light placeholder. Re-planning: the last plan stays, dimmed, under a note.
+  const main = !view ? (
+    <Card>{planningNote}</Card>
+  ) : (
+    <View style={{ gap: 12 }}>
+      {planning && planningNote}
+      <View style={planning ? { opacity: 0.5 } : undefined}>
+        <Grid columns={planCols}>{dayCards}</Grid>
+      </View>
+    </View>
+  );
+
   return (
     <Page title={t('plan.week.title')} subtitle={t('plan.week.viewSubtitle')}>
-      <Columns main={<Grid columns={planCols}>{dayCards}</Grid>} side={sideCol} sideWidth={320} />
+      <Columns main={main} side={sideCol} sideWidth={320} />
     </Page>
   );
 }

@@ -7,6 +7,7 @@
 import type { Category, Location } from './types';
 import { coreName } from './normalize';
 import { englishFood } from './spanishFood';
+import { memoString } from './memo';
 import { t } from '../i18n';
 
 export type SectionId =
@@ -244,7 +245,9 @@ const RULES: [RegExp, GroupId][] = [
 ];
 
 /** Pick a sub-group for a food name. */
-export function classify(name: string): GroupId {
+export const classify = memoString(classifyNow);
+
+function classifyNow(name: string): GroupId {
   // Spanish names are sorted by the English food they mean ("queso crema" is cream cheese, not a dip).
   return classifyEnglish(englishFood(name) ?? name);
 }

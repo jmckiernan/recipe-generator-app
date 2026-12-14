@@ -171,15 +171,20 @@ export function recipeTypeLabel(id: RecipeTypeId): string {
 /** Does the recipe fit the picked types? (any meal, all diets, any dish form, any method) */
 export function matchesTypes(recipe: Recipe, ids: RecipeTypeId[] | undefined): boolean {
   if (!ids?.length) return true;
+  return matchesTypesWith(ids, (id) => BY_ID.get(id)!.test(recipe));
+}
+
+/** matchesTypes with the per-type test supplied (domain/recipeFacts caches it). */
+export function matchesTypesWith(ids: RecipeTypeId[], passes: (id: RecipeTypeId) => boolean): boolean {
   const picked = ids.map((id) => BY_ID.get(id)).filter((t): t is (typeof RECIPE_TYPES)[number] => !!t);
   const meal = picked.filter((t) => t.group === 'meal');
   const dish = picked.filter((t) => t.group === 'dish');
   const diet = picked.filter((t) => t.group === 'diet');
   const method = picked.filter((t) => t.group === 'method');
-  if (meal.length && !meal.some((t) => t.test(recipe))) return false;
-  if (dish.length && !dish.some((t) => t.test(recipe))) return false;
-  if (method.length && !method.some((t) => t.test(recipe))) return false;
-  return diet.every((t) => t.test(recipe));
+  if (meal.length && !meal.some((t) => passes(t.id))) return false;
+  if (dish.length && !dish.some((t) => passes(t.id))) return false;
+  if (method.length && !method.some((t) => passes(t.id))) return false;
+  return diet.every((t) => passes(t.id));
 }
 
 /** For the AI: what the picked types mean, in words. */

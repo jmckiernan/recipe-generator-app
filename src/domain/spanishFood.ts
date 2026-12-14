@@ -10,6 +10,8 @@
 //
 // Latin American names first, with common Spain / regional variants. Pure and offline.
 
+import { memoString } from './memo';
+
 /** Spanish (singular, lowercase, with accents) → English (singular, lowercase). */
 export const SPANISH_FOODS: Record<string, string> = {
   // Vegetables
@@ -464,7 +466,9 @@ function clean(raw: string): string {
  * The Spanish name a phrase stands for, singular and with its accents
  * ('Pimientos' → 'pimiento', 'limones' → 'limón'). Undefined when it isn't in the lexicon.
  */
-export function spanishKey(raw: string): string | undefined {
+export const spanishKey = memoString(spanishKeyNow);
+
+function spanishKeyNow(raw: string): string | undefined {
   const c = fold(clean(raw));
   if (!c) return undefined;
   return lookup(c.split(' '));
@@ -475,7 +479,9 @@ export function spanishKey(raw: string): string | undefined {
  * Known phrase → its English; otherwise "X de Y" / "X adjective" with a known head
  * noun becomes English word order ("queso manchego" → "manchego cheese").
  */
-export function englishFood(raw: string): string | undefined {
+export const englishFood = memoString(englishFoodNow);
+
+function englishFoodNow(raw: string): string | undefined {
   const typed = clean(raw);
   const c = fold(typed);
   if (!c) return undefined;
@@ -515,7 +521,9 @@ function singularWord(w: string): string {
  * How to show a Spanish food name: singular, as the user would write it
  * ("Limones" → "limón", "tomates frescos" → "tomate fresco"). Undefined if it isn't Spanish.
  */
-export function spanishName(raw: string): string | undefined {
+export const spanishName = memoString(spanishNameNow);
+
+function spanishNameNow(raw: string): string | undefined {
   const key = spanishKey(raw);
   // Same word in both languages ("salmon", "banana", "jalapeno"): English unless typed with accents.
   if (key && fold(key) === fold(SPANISH_FOODS[key]) && !/[áéíóúüñ]/.test(clean(raw))) return undefined;

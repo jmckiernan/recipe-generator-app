@@ -5,7 +5,8 @@
 import type { InventoryItem, Profile, Rating, Recipe, Suggestion } from './types';
 import { changesForCooking } from './inventory';
 import { suggest } from './matcher';
-import { coreName, ingredientMatches } from './normalize';
+import { coreName } from './normalize';
+import { mainProtein, recipeProtein } from './recipeFacts';
 
 export interface MealPrepOptions {
   /** How many different dishes to prep. */
@@ -25,15 +26,7 @@ export interface MealPrepPlan {
   order: string[];
 }
 
-const MAIN_PROTEINS = ['chicken', 'beef', 'turkey', 'pork', 'sausage', 'shrimp', 'salmon', 'tofu', 'egg', 'bean'];
-
-export function mainProtein(r: Recipe): string | undefined {
-  for (const ing of r.ingredients) {
-    const p = MAIN_PROTEINS.find((m) => ingredientMatches(ing.name, m));
-    if (p && !ing.optional) return p;
-  }
-  return undefined;
-}
+export { mainProtein };
 
 export function planMealPrep(
   recipes: Recipe[],
@@ -56,7 +49,7 @@ export function planMealPrep(
       .map((s) => {
         let bonus = 0;
         if (s.recipe.tags.includes('meal-prep')) bonus += 8;
-        const p = mainProtein(s.recipe);
+        const p = recipeProtein(s.recipe);
         if (p && usedProteins.has(p)) bonus -= 10; // variety: not chicken three ways
         if (s.recipe.cuisine && usedCuisines.has(s.recipe.cuisine)) bonus -= 4;
         return { s, score: s.score + bonus };
@@ -65,7 +58,7 @@ export function planMealPrep(
     const best = ranked[0]?.s;
     if (!best) break;
     picks.push(best);
-    const p = mainProtein(best.recipe);
+    const p = recipeProtein(best.recipe);
     if (p) usedProteins.add(p);
     if (best.recipe.cuisine) usedCuisines.add(best.recipe.cuisine);
 
