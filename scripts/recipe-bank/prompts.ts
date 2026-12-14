@@ -38,7 +38,8 @@ Rules for all three:
 - Mark garnishes and nice-to-haves as optional.
 - "use" says how much of one typical package or unit the recipe uses: all, half, or some.
 - Steps: short and practical for a weeknight. Each step names the ingredients it uses, with times and heat levels ("medium-high, 5-6 minutes, until browned").
-- minutes is honest total time including preheating, oven and simmer time; activeMinutes is the hands-on part.
+- minutes is honest total time including preheating, oven and simmer time (active + cook time); activeMinutes is the hands-on part.
+- Any wait for freezing, chilling, setting, soaking, marinating, rising or overnight goes in a step with its duration ("freeze on a level surface for 24 hours", "refrigerate at least 4 hours or overnight"). A recipe with a wait of an hour or more is never quick: its quick version must not need one either, or set quick to null.
 - servings: 2 to 6, usually 4 for dinners.
 - nutrition is per serving, worked out from the ingredient amounts and servings. Calories must match the macros (protein and carbs 4 kcal/g, fat 9 kcal/g).
 - mainProtein is the main protein's ingredient name exactly as listed, or "" if there isn't one.

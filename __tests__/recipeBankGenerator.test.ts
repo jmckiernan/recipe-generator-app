@@ -12,6 +12,8 @@ import type { Brief, GeneratedRecipe, GeneratedSet, PlannedDish } from '../scrip
 import { parseBankRecipe } from '../src/sync/bank';
 import { guessMeal, guessProtein, type AiDraft } from '../scripts/recipe-bank/fromAi';
 import { BUILTIN_RECIPES } from '../src/data/recipes';
+import { RECIPE_SYSTEM } from '../scripts/recipe-bank/prompts';
+import { formatReport, retagReport, type BankRow } from '../scripts/recipe-bank/retag';
 
 const recipe = (over: Partial<GeneratedRecipe> = {}): GeneratedRecipe => ({
   title: 'Chicken stir-fry',
@@ -554,5 +556,90 @@ describe('methodTags', () => {
   it('keeps microwave only when the microwave is the cooking method', () => {
     expect(methodTags(r('Mug omelet with ham', ['Microwave on high for 1 minute, until fully set.']))).toEqual(['microwave']);
     expect(methodTags(r('Microwave salmon', ['Microwave 3 minutes.', 'Sear in a skillet.']))).toEqual([]);
+  });
+});
+
+describe('long waits are never quick', () => {
+  const creamiSteps = [
+    'Whisk the banana and milk and pour into the pint.',
+    'Freeze on a level surface for 24 hours.',
+    'Spin on Lite Ice Cream, add the banana, and serve.',
+  ];
+  const creami = recipe({
+    title: 'Banana ice cream',
+    minutes: 10,
+    activeMinutes: 10,
+    tags: ['dessert', 'quick'],
+    mainProtein: undefined,
+    ingredients: [
+      { name: 'banana', use: 'all', optional: false, amount: '2' },
+      { name: 'milk', use: 'some', optional: false, amount: '1 cup' },
+    ],
+    steps: creamiSteps,
+  });
+
+  test('deriveTags drops quick when the steps need a long wait', () => {
+    expect(deriveTags(creami, 'side')).not.toContain('quick');
+    expect(deriveTags(recipe({ ...creami, steps: ['Whisk the banana and milk.', 'Chill 10 minutes, then serve.'] }), 'side')).toContain('quick');
+    expect(deriveTags(recipe({ ...creami, steps: ['Whisk the banana and milk.', 'Refrigerate overnight.'] }), 'side')).not.toContain('quick');
+    expect(deriveTags(recipe({ ...creami, steps: ['Whisk the banana and milk.', 'Keeps frozen up to 1 month.'] }), 'side')).toContain('quick');
+  });
+
+  test('a quick version that still needs a long wait is dropped', () => {
+    const set: GeneratedSet = {
+      ...goodSet(),
+      quick: recipe({
+        title: '20-minute chicken stir-fry',
+        minutes: 15,
+        activeMinutes: 15,
+        steps: ['Marinate the chicken thigh in the soy sauce in the fridge for 4 hours.', 'Stir-fry the chicken over high heat until 165°F with the bell pepper.'],
+        nutrition: { kcal: 400, protein: 25, carbs: 30, fat: 20 },
+      }),
+    };
+    const r = validateSet(brief(), set);
+    expect(r.entries.map((e) => e.variant)).not.toContain('quick');
+    expect(r.notes.join(' | ')).toMatch(/quick version dropped: quick version still needs to marinate 4 h/);
+  });
+
+  test('no "missing quick version" note for a dish that needs a long wait anyway', () => {
+    const slow = recipe({ minutes: 30, steps: [...recipe().steps, 'Cover and refrigerate the chicken thigh overnight.'] });
+    const r = validateSet(brief(), { ...goodSetWith(slow), quick: null });
+    expect(r.notes.join(' | ')).not.toMatch(/no quick version/);
+  });
+
+  test('the prompt asks for waits in the steps and honest minutes', () => {
+    expect(RECIPE_SYSTEM).toMatch(/active \+ cook time/);
+    expect(RECIPE_SYSTEM).toMatch(/freeze on a level surface for 24 hours/);
+  });
+});
+
+describe('retag dry run', () => {
+  const row = (id: string, steps: string[], over: Partial<BankRow> = {}): BankRow => ({
+    id,
+    variant_of: null,
+    variant: null,
+    tags: ['quick'],
+    minutes: 10,
+    recipe: { id, title: id, minutes: 10, kind: 'recipe', tags: ['quick'], ingredients: [{ name: 'banana', use: 'all' }], steps },
+    ...over,
+  });
+
+  test('lists quick rows with a long wait and quick versions to unpublish, and counts', () => {
+    const rep = retagReport([
+      row('creami', ['Freeze 24 hours.']),
+      row('oats', ['Refrigerate at least 6 hours or overnight (up to 4 days).']),
+      row('toast', ['Toast and serve. Keeps 2 days.']),
+      row('dish-quick', ['Marinate 4 hours in the fridge.'], { variant: 'quick', variant_of: 'dish' }),
+      row('pie', ['Refrigerate 4 hours.'], { tags: ['dessert'], minutes: 250, recipe: { ...row('pie', ['Refrigerate 4 hours.']).recipe, minutes: 250, tags: ['dessert'] } }),
+    ]);
+    expect(rep.quickTagBefore).toBe(4);
+    expect(rep.quickTagAfter).toBe(1);
+    expect(rep.dropQuickTag.map((x) => x.id)).toEqual(['creami', 'oats', 'dish-quick']);
+    expect(rep.dropQuickTag[0].wait).toBe('freeze 24 h');
+    expect(rep.unpublishQuick.map((x) => x.id)).toEqual(['dish-quick']);
+    expect(rep.waitsByKind).toEqual({ freeze: 1, chill: 1, marinate: 1 });
+    expect(rep.under20Before).toBe(4);
+    expect(rep.under20After).toBe(1);
+    expect(formatReport(rep)).toMatch(/Dry run: nothing was changed/);
   });
 });

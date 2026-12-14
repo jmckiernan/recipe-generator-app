@@ -1,0 +1,113 @@
+// Read-only check of the published bank against the "long waits are never quick" rule.
+// Lists every row whose 'quick' tag would come off, and every 'quick' version
+// that still needs a long wait (so should be unpublished). It never writes:
+// changing published rows needs the owner's go-ahead and is done separately.
+//
+//   npm run bank -- retag --dry-run [--json out.json]
+//
+// Reads with SUPABASE_URL and SUPABASE_SECRET_KEY (or SUPABASE_SERVICE_ROLE_KEY).
+
+import { waitAhead, waitPhrase, readyMinutes, type WaitKind } from '../../src/domain/waitTime';
+import type { Recipe } from '../../src/domain/types';
+import { PAGE } from './supabase';
+
+export interface BankRow {
+  id: string;
+  variant_of: string | null;
+  variant: 'quick' | 'high-protein' | null;
+  tags: string[] | null;
+  minutes: number | null;
+  recipe: Recipe;
+}
+
+export interface RetagLine {
+  id: string;
+  title: string;
+  minutes: number;
+  wait: string;
+}
+
+export interface RetagReport {
+  rows: number;
+  /** Rows tagged 'quick' now, and after the new rule. */
+  quickTagBefore: number;
+  quickTagAfter: number;
+  /** Rows the app counts as quick ("Weeknight in 20": 20 minutes or less), by stated minutes and by ready time. */
+  under20Before: number;
+  under20After: number;
+  /** Rows with a long wait the minutes leave out, by kind. */
+  waitsByKind: Partial<Record<WaitKind, number>>;
+  /** 'quick' tag would be removed. */
+  dropQuickTag: RetagLine[];
+  /** 'quick' versions that still need a long wait: unpublish. */
+  unpublishQuick: RetagLine[];
+}
+
+const line = (r: BankRow, wait: string): RetagLine => ({ id: r.id, title: r.recipe.title, minutes: r.recipe.minutes, wait });
+
+export function retagReport(rows: BankRow[]): RetagReport {
+  const out: RetagReport = {
+    rows: rows.length,
+    quickTagBefore: 0,
+    quickTagAfter: 0,
+    under20Before: 0,
+    under20After: 0,
+    waitsByKind: {},
+    dropQuickTag: [],
+    unpublishQuick: [],
+  };
+  for (const row of rows) {
+    const r = row.recipe;
+    const tags = row.tags ?? r.tags ?? [];
+    const quick = tags.includes('quick') || r.tags?.includes('quick');
+    const w = waitAhead(r);
+    if (quick) out.quickTagBefore += 1;
+    if (quick && !w) out.quickTagAfter += 1;
+    if (r.minutes > 0 && r.minutes <= 20) out.under20Before += 1;
+    if (r.minutes > 0 && readyMinutes(r) <= 20) out.under20After += 1;
+    if (!w) continue;
+    out.waitsByKind[w.kind] = (out.waitsByKind[w.kind] ?? 0) + 1;
+    if (quick) out.dropQuickTag.push(line(row, waitPhrase(w)));
+    if (row.variant === 'quick') out.unpublishQuick.push(line(row, waitPhrase(w)));
+  }
+  return out;
+}
+
+export function formatReport(rep: RetagReport): string {
+  const list = (xs: RetagLine[]) => (xs.length ? xs.map((x) => `- ${x.id} | ${x.title} | ${x.minutes} min + ${x.wait}`).join('\n') : '- none');
+  const kinds = Object.entries(rep.waitsByKind)
+    .map(([k, n]) => `${k} ${n}`)
+    .join(', ');
+  return [
+    `Published rows: ${rep.rows}`,
+    `Tagged quick: ${rep.quickTagBefore} now, ${rep.quickTagAfter} under the new rule (${rep.dropQuickTag.length} lose the tag)`,
+    `20 minutes or less (Weeknight in 20): ${rep.under20Before} by stated minutes, ${rep.under20After} counting waits`,
+    `Long waits not counted in minutes: ${Object.values(rep.waitsByKind).reduce((a, b) => a + (b ?? 0), 0)} (${kinds || 'none'})`,
+    '',
+    `'quick' tag would be removed (${rep.dropQuickTag.length}):`,
+    list(rep.dropQuickTag),
+    '',
+    `'quick' versions that still need a long wait, to unpublish (${rep.unpublishQuick.length}):`,
+    list(rep.unpublishQuick),
+    '',
+    'Dry run: nothing was changed.',
+  ].join('\n');
+}
+
+/** Every published row, PAGE at a time, over the REST API. Reads only. */
+export async function readPublished(fetcher: typeof fetch = fetch): Promise<BankRow[]> {
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_SECRET_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) throw new Error('Set SUPABASE_URL and SUPABASE_SECRET_KEY (Supabase → Project Settings → API Keys).');
+  const out: BankRow[] = [];
+  for (let offset = 0; ; offset += PAGE) {
+    const q = `select=id,variant_of,variant,tags,minutes,recipe&status=eq.published&order=id&offset=${offset}&limit=${PAGE}`;
+    const res = await fetcher(`${url.replace(/\/$/, '')}/rest/v1/recipe_bank?${q}`, {
+      headers: { apikey: key, Authorization: `Bearer ${key}` },
+    });
+    if (!res.ok) throw new Error(`Reading recipe_bank failed: ${res.status} ${await res.text()}`);
+    const rows = (await res.json()) as BankRow[];
+    out.push(...rows);
+    if (rows.length < PAGE) return out;
+  }
+}
