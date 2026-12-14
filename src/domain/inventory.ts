@@ -48,14 +48,36 @@ export function findItemFor(
   ingredientName: string,
   today: Date = new Date(),
 ): InventoryItem | undefined {
-  return inventory
-    .filter(
-      (i) =>
-        i.category !== 'leftovers' &&
-        itemMatches(i, ingredientName) &&
-        daysUntil(i.expiresAt, today) >= 0,
-    )
-    .sort((a, b) => a.expiresAt.localeCompare(b.expiresAt))[0];
+  const day = today.getFullYear() * 10_000 + today.getMonth() * 100 + today.getDate();
+  let answers = lookups.get(inventory);
+  if (!answers || answers.day !== day) {
+    answers = { day, found: new Map() };
+    lookups.set(inventory, answers);
+  }
+  let item = answers.found.get(ingredientName);
+  if (item === undefined) {
+    item = soonestMatch(inventory, ingredientName, today) ?? null;
+    answers.found.set(ingredientName, item);
+  }
+  return item ?? undefined;
+}
+
+/**
+ * Answers per list of food and day. Screens look up the same ingredient names in the
+ * same food list thousands of times (every recipe in the bank, on several screens).
+ * Food lists are never changed in place: any change makes a new list, so a list's
+ * answers hold for as long as it exists, and go with it (weak keys).
+ */
+const lookups = new WeakMap<readonly InventoryItem[], { day: number; found: Map<string, InventoryItem | null> }>();
+
+/** The usable match expiring soonest; the first one listed when several expire the same day. */
+function soonestMatch(inventory: InventoryItem[], ingredientName: string, today: Date): InventoryItem | undefined {
+  let best: InventoryItem | undefined;
+  for (const i of inventory) {
+    if (i.category === 'leftovers' || !itemMatches(i, ingredientName) || daysUntil(i.expiresAt, today) < 0) continue;
+    if (!best || i.expiresAt.localeCompare(best.expiresAt) < 0) best = i;
+  }
+  return best;
 }
 
 /** Compute inventory changes for cooking a recipe (feature #11). */

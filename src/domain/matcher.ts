@@ -11,8 +11,25 @@ import { budgetModeOn, budgetPenalty } from './budget';
 import { readyMinutes, startDayBefore, waitAhead, waitPhrase } from './waitTime';
 
 export function isStaple(name: string, staples: string[]): boolean {
-  return staples.some((s) => ingredientMatches(s, name) || ingredientMatches(name, s));
+  let answers = stapleAnswers.get(staples);
+  if (!answers) {
+    answers = new Map();
+    stapleAnswers.set(staples, answers);
+  }
+  let staple = answers.get(name);
+  if (staple === undefined) {
+    staple = staples.some((s) => ingredientMatches(s, name) || ingredientMatches(name, s));
+    answers.set(name, staple);
+  }
+  return staple;
 }
+
+/**
+ * Answers per staples list: every recipe asks about its ingredients, so the same names
+ * come up again and again. Staples lists are replaced, never changed in place, so a
+ * list's answers hold for as long as it exists.
+ */
+const stapleAnswers = new WeakMap<readonly string[], Map<string, boolean>>();
 
 /** Ingredients that "count" toward the 2- or 3-ingredient limit: non-staple, non-optional. */
 export function countedIngredients(recipe: Recipe, staples: string[]): string[] {

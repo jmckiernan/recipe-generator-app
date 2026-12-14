@@ -1,4 +1,10 @@
 // Ingredient name normalization so "Onions", "onion", and "red onion" can match.
+//
+// The matcher compares every ingredient of every recipe with your food, so these run
+// many thousands of times per screen on the same few thousand names: each name is
+// worked out once and remembered (see memo.ts).
+
+import { memoByString } from './memo';
 
 const IRREGULAR: Record<string, string> = {
   tomatoes: 'tomato',
@@ -42,6 +48,10 @@ export function singularize(word: string): string {
 }
 
 export function normalizeName(raw: string): string {
+  return normalized(raw);
+}
+
+const normalized = memoByString((raw: string): string => {
   const cleaned = raw
     .toLowerCase()
     .replace(/[^a-z\s-]/g, ' ')
@@ -51,7 +61,7 @@ export function normalizeName(raw: string): string {
   const words = cleaned.split(' ');
   words[words.length - 1] = singularize(words[words.length - 1]);
   return words.join(' ');
-}
+});
 
 /** Descriptors stripped when matching, so "red onion" satisfies "onion". */
 const DESCRIPTORS = new Set([
@@ -77,10 +87,35 @@ const DESCRIPTORS = new Set([
 ]);
 
 export function coreName(name: string): string {
-  const words = normalizeName(name)
-    .split(' ')
-    .filter((w) => !DESCRIPTORS.has(w));
-  return words.join(' ') || normalizeName(name);
+  return coreOf(name).name;
+}
+
+/** A name's core, split into words once for ingredientMatches. Shared: never change one. */
+interface Core {
+  /** coreName(): normalized, descriptors dropped. */
+  name: string;
+  words: readonly string[];
+  last: string;
+  compound: boolean;
+  /** Ends in a prepared-food word ("chicken gyoza potsticker"). */
+  prepared: boolean;
+}
+
+const coreOf = memoByString((raw: string): Core => {
+  const full = normalizeName(raw);
+  const name =
+    full
+      .split(' ')
+      .filter((w) => !DESCRIPTORS.has(w))
+      .join(' ') || full;
+  const words = name.split(' ');
+  const last = words[words.length - 1];
+  return { name, words, last, compound: COMPOUNDS.has(name), prepared: PREPARED_HEADS.has(last) };
+});
+
+/** True when `a` ends with all of `b` as whole words: "green bell pepper" and "bell pepper". */
+function endsWithWords(a: string, b: string): boolean {
+  return a.length > b.length && a.charCodeAt(a.length - b.length - 1) === 32 && a.endsWith(b);
 }
 
 /**
@@ -139,21 +174,20 @@ const PREPARED_HEADS = new Set(['potsticker', 'dumpling', 'mandu', 'gyoza', 'bur
  * ("cheddar cheese" covers "cheese", "chicken thigh" covers "chicken").
  */
 export function ingredientMatches(inventoryName: string, recipeName: string): boolean {
-  const a = coreName(inventoryName);
-  const b = coreName(recipeName);
-  if (a === b) return true;
-  if (COMPOUNDS.has(a) || COMPOUNDS.has(b)) {
+  const a = coreOf(inventoryName);
+  const b = coreOf(recipeName);
+  if (a.name === b.name) return true;
+  if (a.compound || b.compound) {
     // Only "green bell pepper" → "bell pepper" style suffix matches are allowed.
-    return COMPOUNDS.has(b) && a.endsWith(' ' + b);
+    return b.compound && endsWithWords(a.name, b.name);
   }
-  const aw = a.split(' ');
-  const bw = b.split(' ');
-  const prepared = PREPARED_HEADS.has(aw[aw.length - 1]);
+  const aw = a.words;
+  const bw = b.words;
   // "chicken thigh" vs "chicken": the recipe asks for the broader thing.
-  if (bw.length === 1 && aw.includes(bw[0]) && (!prepared || aw[aw.length - 1] === bw[0])) return true;
+  if (bw.length === 1 && aw.includes(bw[0]) && (!a.prepared || a.last === bw[0])) return true;
   // "green bell pepper" vs "bell pepper"; "aged cheddar cheese" vs "cheddar cheese".
-  if (bw.length > 1 && a.endsWith(' ' + b)) return true;
+  if (bw.length > 1 && endsWithWords(a.name, b.name)) return true;
   // Generic covers specific: fridge "rice" works for "long-grain rice", "cheese" for "goat cheese".
-  if (aw.length === 1 && bw.length > 1 && bw[bw.length - 1] === aw[0]) return true;
+  if (aw.length === 1 && bw.length > 1 && b.last === aw[0]) return true;
   return false;
 }

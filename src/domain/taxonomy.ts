@@ -6,6 +6,7 @@
 
 import type { Category, Location } from './types';
 import { coreName } from './normalize';
+import { memoByString } from './memo';
 
 export type SectionId =
   | 'meat'
@@ -223,6 +224,11 @@ const RULES: [RegExp, GroupId][] = [
 
 /** Pick a sub-group for a food name. */
 export function classify(name: string): GroupId {
+  return classified(name);
+}
+
+// Remembered per name: the matcher classifies the same foods for every recipe it checks.
+const classified = memoByString((name: string): GroupId => {
   // "Chicken sausage with carrots, celery and spices" is a sausage: what follows
   // "with" describes the food, so classify on the part before it first.
   const head = name.toLowerCase().split(/\s+with\s+/)[0];
@@ -236,7 +242,7 @@ export function classify(name: string): GroupId {
   const c = coreName(name);
   if (c !== n) for (const [re, g] of RULES) if (re.test(c)) return g;
   return 'other';
-}
+});
 
 export function groupOf(id: string | undefined, name: string): Group {
   return (id && GROUPS[id as GroupId]) || GROUPS[classify(name)];

@@ -3,6 +3,7 @@
 
 import type { Profile, Rating, Recipe, RecipeMark } from './types';
 import { coreName, ingredientMatches } from './normalize';
+import { memoByString } from './memo';
 import type { TablePrefs } from './household';
 
 /**
@@ -105,15 +106,19 @@ const SPICY_WORDS = [
 /** Labels that name a hot ingredient but say it's mild. */
 const NOT_SPICY = ['chile relleno mild', 'mild chili'];
 
+const SPICY_RES = SPICY_WORDS.map((w) => new RegExp(`\\b${w}`));
+
+/** One ingredient's text (name plus what it contains), remembered: recipes share ingredients. */
+const spicyText = memoByString((n: string): boolean => {
+  if (NOT_SPICY.some((w) => n.includes(w))) return false;
+  return SPICY_RES.some((re) => re.test(n));
+});
+
 /** True for recipes that are likely spicy: a spicy tag, or a hot ingredient like chili or jalapeño. */
 export function isSpicy(recipe: Recipe): boolean {
   if (recipe.tags.some((t) => SPICY_TAGS.includes(t.toLowerCase()))) return true;
   if (/\b(spicy|fiery|hot wings?|diablo|vindaloo|nashville hot)\b/i.test(recipe.title)) return true;
-  return recipe.ingredients.some((ing) => {
-    const n = [ing.name, ...(ing.contains ?? [])].join(' ').toLowerCase();
-    if (NOT_SPICY.some((w) => n.includes(w))) return false;
-    return SPICY_WORDS.some((w) => new RegExp(`\\b${w}`).test(n));
-  });
+  return recipe.ingredients.some((ing) => spicyText([ing.name, ...(ing.contains ?? [])].join(' ').toLowerCase()));
 }
 
 /** True if the recipe has this food (ingredient, what a product contains, or a tag). */
@@ -185,15 +190,33 @@ export function isAllergen(ingredient: string, allergies: string[]): boolean {
 /** Hard allergy check. Never treat allergies as a preference. */
 export function violatesAllergies(recipe: Recipe, allergies: string[]): boolean {
   if (allergies.length === 0) return false;
-  const terms = allergies.map((a) => a.toLowerCase().trim()).filter(Boolean);
-  const expand = (a: string): string[] => ALLERGEN_GROUPS[a] ?? [a];
-  const all = terms.flatMap(expand);
-  return recipe.ingredients.some((ing) => {
-    // Packaged products also list what they contain ("pesto" → pine nut, parmesan).
-    const names = [ing.name, ...(ing.contains ?? [])].map((x) => x.toLowerCase());
-    return names.some((n) => terms.includes(n) || all.some((a) => n.includes(a) || ingredientMatches(n, a)));
-  });
+  const hasAllergen = allergenCheck(allergies);
+  // Packaged products also list what they contain ("pesto" → pine nut, parmesan).
+  return recipe.ingredients.some((ing) => hasAllergen(ing.name) || (ing.contains ?? []).some(hasAllergen));
 }
+
+/**
+ * "Does this food name conflict with these allergies?", remembered per set of allergies
+ * and per name: every screen checks every recipe in the bank, and recipes share ingredients.
+ */
+function allergenCheck(allergies: string[]): (name: string) => boolean {
+  const key = JSON.stringify(allergies);
+  let check = allergenChecks.get(key);
+  if (!check) {
+    const terms = allergies.map((a) => a.toLowerCase().trim()).filter(Boolean);
+    const expand = (a: string): string[] => ALLERGEN_GROUPS[a] ?? [a];
+    const all = terms.flatMap(expand);
+    check = memoByString((name: string) => {
+      const n = name.toLowerCase();
+      return terms.includes(n) || all.some((a) => n.includes(a) || ingredientMatches(n, a));
+    });
+    if (allergenChecks.size >= 50) allergenChecks.clear();
+    allergenChecks.set(key, check);
+  }
+  return check;
+}
+
+const allergenChecks = new Map<string, (name: string) => boolean>();
 
 const GLUTEN = ['bread', 'pasta', 'flour', 'tortilla', 'bun', 'bagel', 'pita', 'naan', 'noodle', 'couscous', 'soy sauce', 'gnocchi', 'english muffin', 'crouton', 'wheat', 'pizza dough', 'penne', 'spaghetti'];
 
