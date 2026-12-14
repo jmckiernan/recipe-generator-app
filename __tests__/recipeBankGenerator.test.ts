@@ -545,6 +545,12 @@ describe('methodTags', () => {
     expect(methodTags(r('Ninja Creami mango sorbet', ['Freeze the pint 24 hours.', 'Spin in the Ninja Creami on Sorbet.'], ['no-bake']))).toEqual([]);
   });
 
+  it('ignores words that only look like cooking', () => {
+    expect(methodTags(r('No-Bake oat cookies', ['Line a baking sheet; nothing is baked.', 'Top with roasted peanuts.', 'Chill 30 minutes.']))).toEqual(['no-bake']);
+    expect(methodTags(r('No-Cook cobb salad', ['Slice the hard-boiled eggs.', 'Toss; no heat needed.']))).toEqual(['no-cook']);
+    expect(methodTags(r('Mug banana bread', ['Stir in the flour and baking powder.', 'Microwave 90 seconds; use oven mitts.']))).toEqual(['microwave']);
+  });
+
   it('keeps microwave only when the microwave is the cooking method', () => {
     expect(methodTags(r('Mug omelet with ham', ['Microwave on high for 1 minute, until fully set.']))).toEqual(['microwave']);
     expect(methodTags(r('Microwave salmon', ['Microwave 3 minutes.', 'Sear in a skillet.']))).toEqual([]);

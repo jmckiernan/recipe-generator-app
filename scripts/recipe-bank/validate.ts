@@ -112,6 +112,10 @@ export function matchMainProtein(r: Pick<GeneratedRecipe, 'mainProtein' | 'ingre
 const HEAT = /\b(oven|bake[sd]?|baking|boil\w*|simmer\w*|saut[eé]\w*|fr(y|ies|ied|ying)|microwav\w*|grill\w*|broil\w*|toast(er|ed|ing)?|skillet|stove\w*|roast\w*|sear\w*|steam\w*|kettle|air fryer|slow cooker|instant pot|griddle|torch)\b|\bheat(?!-treated)\w*/;
 // Cooking other than the microwave, for telling "microwave" dishes from ones that only reheat or melt in it.
 const NOT_MICROWAVE = /\b(oven|bake[sd]?|baking|skillet|stove\w*|saucepan|pot over|air fryer|slow cooker|instant pot|griddle|grill\w*|broil\w*|toaster)\b/;
+// Words that look like cooking but aren't: equipment and store-bought ingredients ("baking powder",
+// "roasted peanuts", "hard-boiled eggs", "oven mitts"), and steps saying there's no heat ("no heat needed").
+const NOT_COOKING =
+  /\b(baking (sheet|powder|soda|pan|dish|tray|paper)s?|(fire-)?roasted (peanut|almond|cashew|pistachio|hazelnut|nut|red pepper|pepper|seaweed|sunflower)\w*|toasted (sesame|coconut|nut|almond|seaweed)\w*|hard-boiled|oven mitts?|less heat|nothing is (baked|cooked|heated)|no (heat|heating|baking|cooking|kettle|oven|stove)( is)?( needed| required)?|(do not|don't|never|instead of|without) (heat|bak|microwav|toast|cook)\w*( it)?)\b/g;
 const CHILL = /\b(chill\w*|refrigerat\w*|fridge|freez\w*|set(s)? (up|firm)|firm up)\b/;
 
 /**
@@ -119,7 +123,7 @@ const CHILL = /\b(chill\w*|refrigerat\w*|fridge|freez\w*|set(s)? (up|firm)|firm 
  * The title counts as asking for one ("No-Cook …", "No-Bake …", "Microwave …"/"Mug …"), like a model tag.
  */
 export function methodTags(r: GeneratedRecipe): string[] {
-  const steps = r.steps.join(' ').toLowerCase();
+  const steps = r.steps.join(' ').toLowerCase().replace(NOT_COOKING, ' ');
   const title = r.title.toLowerCase();
   const asked = (tag: string, re: RegExp) => r.tags.includes(tag as never) || re.test(title);
   const out: string[] = [];
