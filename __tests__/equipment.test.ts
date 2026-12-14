@@ -19,9 +19,9 @@ import sample from './support/bankGearSample.json';
 const recipe = (title: string, ...steps: string[]) => ({ title, steps });
 
 describe('equipment list', () => {
-  it('has 30-45 tools with unique ids, labels and search queries', () => {
+  it('has 30-60 tools with unique ids, labels and search queries', () => {
     expect(EQUIPMENT.length).toBeGreaterThanOrEqual(30);
-    expect(EQUIPMENT.length).toBeLessThanOrEqual(45);
+    expect(EQUIPMENT.length).toBeLessThanOrEqual(60);
     expect(new Set(EQUIPMENT.map((e) => e.id)).size).toBe(EQUIPMENT.length);
     for (const e of EQUIPMENT) {
       expect(e.id).toMatch(/^[a-z0-9-]+$/);
@@ -177,6 +177,134 @@ describe('gear inference rules', () => {
   });
 });
 
+describe('appliance tools', () => {
+  const ids = (title: string, ...steps: string[]) => gearNeeds(recipe(title, ...steps)).map((n) => n.ids);
+
+  it('adds each new tool with its label and store search', () => {
+    const want: Record<string, [string, string]> = {
+      'high-speed-blender': ['High-speed blender (Vitamix)', 'Vitamix blender'],
+      'ninja-creami': ['Ninja Creami', 'Ninja Creami'],
+      'flat-top-griddle': ['Flat-top griddle', 'outdoor flat top griddle'],
+      smoker: ['Smoker / pellet grill', 'pellet grill smoker'],
+      'pizza-oven': ['Pizza oven', 'outdoor pizza oven'],
+      dehydrator: ['Food dehydrator', 'food dehydrator'],
+      'bread-machine': ['Bread machine', 'bread machine'],
+      'toaster-oven': ['Toaster oven', 'toaster oven'],
+    };
+    for (const [id, [label, query]] of Object.entries(want)) {
+      const e = equipmentById(id)!;
+      expect(e).toBeDefined();
+      expect(e.label).toBe(label);
+      expect(e.query).toBe(query);
+      expect(e.common).toBeFalsy();
+    }
+  });
+
+  it('high-speed blender wins over the plain blender', () => {
+    expect(ids('Green smoothie', 'Blend everything in a high-speed blender (such as a Vitamix) until silky.')).toEqual([['high-speed-blender']]);
+    expect(ids('Cashew cream', 'Blend in a Vitamix until smooth.')).toEqual([['high-speed-blender']]);
+    expect(ids('Nut butter', 'Use a high-powered blender and the tamper.')).toEqual([['high-speed-blender']]);
+    expect(ids('Soup', 'Blend in a Vitamix blender on high.')).toEqual([['high-speed-blender']]);
+    expect(ids('Soup', 'Blend in a blender (such as a Vitamix) on high.')).toEqual([['high-speed-blender']]);
+    // A later plain "blender" in the same recipe is the same machine.
+    expect(ids('High-Speed Blender Tomato Soup', 'Add the tomatoes to the blender.', 'Blend 5 minutes until steaming.')).toEqual([['high-speed-blender']]);
+    // Plain blender stays the cheap blender.
+    expect(ids('Mango smoothie', 'Blend in a blender until smooth.')).toEqual([['blender']]);
+    expect(ids('Soup', 'Purée with an immersion blender.')).toEqual([['immersion-blender']]);
+    // "a high-speed blender or food processor": either works.
+    expect(ids('Pesto', 'Pulse in a high-speed blender or food processor.')).toEqual([['high-speed-blender', 'food-processor']]);
+  });
+
+  it('reads the Ninja Creami and keeps the ice cream maker', () => {
+    expect(ids('Ninja Creami Protein Ice Cream', 'Freeze the pint 24 hours, then spin on Lite Ice Cream.')).toEqual([['ninja-creami']]);
+    expect(ids('Ice cream', 'Process the pint in the Ninja Creami.')).toEqual([['ninja-creami']]);
+    expect(ids('Ice cream', 'Churn in an ice cream maker.')).toEqual([['ice-cream-maker']]);
+    // "creamier" isn't a Creami.
+    expect(ids('Split pea soup', 'For a creamier soup, mash some peas.')).toEqual([]);
+  });
+
+  it('tells the flat-top griddle from the stovetop griddle', () => {
+    expect(ids('Flat-Top Griddle Smash Burgers', 'Heat the flat-top griddle to high.', 'Smash the balls onto the griddle.')).toEqual([['flat-top-griddle']]);
+    expect(ids('Fried rice', 'Heat a Blackstone to medium-high.')).toEqual([['flat-top-griddle']]);
+    expect(ids('Pancakes', 'Heat a nonstick griddle over medium.')).toEqual([['griddle']]);
+    expect(ids('Pancakes', 'Heat a large skillet or griddle over medium.')).toEqual([]);
+  });
+
+  it('reads the smoker and pellet grill, never smoked or smoky food', () => {
+    expect(ids('Smoker Pulled Pork', 'Smoke at 225°F for 10 hours.')).toEqual([['smoker']]);
+    expect(ids('Brisket', 'Set the smoker to 250°F.')).toEqual([['smoker']]);
+    expect(ids('Wings', 'Preheat the pellet grill to 375°F.')).toEqual([['smoker']]);
+    expect(ids('Pellet-grilled salmon', 'Season the fish.')).toEqual([['smoker']]);
+    for (const step of [
+      'Toss with smoked paprika and salt.',
+      'Top with smoked salmon and capers.',
+      'Add the smoked sausage.',
+      'Stir in the smoky chipotle sauce.',
+      'Heat the oil until just smoking.',
+      'A little liquid smoke goes a long way.',
+    ]) {
+      expect(ids('Dinner', step)).toEqual([]);
+    }
+    expect(ids('Smoked salmon bagel', 'Spread the cream cheese.')).toEqual([]);
+  });
+
+  it('reads the pizza oven, dehydrator, bread machine and toaster oven', () => {
+    expect(ids('Pizza Oven Margherita', 'Launch into the pizza oven at 850°F.')).toEqual([['pizza-oven']]);
+    expect(ids('Pizza', 'Bake on a pizza stone at 500°F.')).toEqual([['pizza-stone']]);
+    expect(ids('Beef jerky', 'Dry in a food dehydrator at 160°F for 5 hours.')).toEqual([['dehydrator']]);
+    expect(ids('Apple chips', 'Arrange on the dehydrator trays.')).toEqual([['dehydrator']]);
+    expect(ids('Bread Machine Sandwich Loaf', 'Add the water, then the flour and yeast.')).toEqual([['bread-machine']]);
+    expect(ids('Loaf', 'Put everything in the bread machine on the basic setting.')).toEqual([['bread-machine']]);
+    expect(ids('Toaster Oven Salmon', 'Heat the toaster oven to 400°F.', 'Bake 12 minutes.')).toEqual([['toaster-oven']]);
+    expect(ids('Nachos', 'Bake in the toaster oven 5 minutes.')).toEqual([['toaster-oven']]);
+  });
+
+  it('a toaster oven next to the regular oven is a choice, and nothing else fires', () => {
+    expect(ids('Chicken caprese sandwich', 'Heat the oven or toaster oven to 400°F.')).toEqual([]);
+    expect(ids('Toast', 'Toast the bread in the toaster.', 'Bake in the oven at 350°F.')).toEqual([]);
+  });
+
+  it('still reads the existing appliances in W-style recipes', () => {
+    expect(ids('Air Fryer Salmon Bites', 'Air fry at 400°F for 8 minutes.')).toEqual([['air-fryer']]);
+    expect(ids('Instant Pot Chicken Curry', 'Lock the lid and cook at high pressure for 8 minutes.')).toEqual([['pressure-cooker']]);
+    expect(ids('Rice Cooker Jambalaya', 'Add everything to the rice cooker and press Cook.')).toEqual([['rice-cooker']]);
+    expect(ids('Sous Vide Steak', 'Seal the steak and cook in a 131°F water bath.')).toEqual([['sous-vide']]);
+    expect(ids('Bread', 'Knead with the dough hook of a stand mixer, then bake in a Dutch oven.')).toEqual([['stand-mixer'], ['dutch-oven']]);
+    expect(ids('Waffle Iron Hash Browns', 'Heat the waffle iron.')).toEqual([['waffle-iron']]);
+    expect(ids('Steak', 'Sear in a cast iron skillet.')).toEqual([['cast-iron-skillet']]);
+    expect(ids('Falafel', 'Pulse in a food processor.')).toEqual([['food-processor']]);
+  });
+});
+
+describe('pressure and slow cooker phrases with no appliance named', () => {
+  const ids = (...steps: string[]) => gearIds(recipe('Dinner', ...steps));
+
+  it('reads pressure-cooker settings', () => {
+    expect(ids('Close the lid and cook at high pressure for 25 minutes.')).toEqual(['pressure-cooker']);
+    expect(ids('Set to Manual/High Pressure for 8 minutes, then release naturally.')).toEqual(['pressure-cooker']);
+    expect(ids('Select Manual / High Pressure and set the time.')).toEqual(['pressure-cooker']);
+    expect(ids('High Pressure for 12 minutes, then quick release.')).toEqual(['pressure-cooker']);
+    expect(ids('Serve the pressure-cooked beans warm.')).toEqual(['pressure-cooker']);
+    expect(gearIds(recipe('Pressure-Cooked Black Beans', 'Rinse the beans.'))).toEqual(['pressure-cooker']);
+  });
+
+  it('reads slow cooking on low or high', () => {
+    expect(ids('Slow cook on low for 8 hours.')).toEqual(['slow-cooker']);
+    expect(ids('Cover and slow-cook on high 4 hours.')).toEqual(['slow-cooker']);
+    expect(ids('Slow cook the beef on low until tender.')).toEqual(['slow-cooker']);
+  });
+
+  it("doesn't over-match", () => {
+    expect(ids('Rinse the greens under high pressure water.')).toEqual([]);
+    expect(ids('Spray the grates clean with a high pressure hose before cooking.')).toEqual([]);
+    expect(ids('Cook the steak over high heat; pressure from the spatula helps it brown.')).toEqual([]);
+    expect(ids('Sear the steak over high heat.')).toEqual([]);
+    expect(ids('Slow cook the onions on low heat for 40 minutes.')).toEqual([]);
+    expect(ids('Cook slowly on low heat, stirring.')).toEqual([]);
+    expect(ids('Press the tofu under a heavy pan.')).toEqual([]);
+  });
+});
+
 describe('missing gear and labels', () => {
   const cake = recipe('Cake', 'Beat with a hand mixer or stand mixer.', 'Bake in a bundt pan.');
 
@@ -195,6 +323,8 @@ describe('missing gear and labels', () => {
     expect(needsTag([{ ids: ['air-fryer'] }])).toBe('needs: air fryer');
     expect(needsTag([{ ids: ['wok'] }, { ids: ['mandoline'] }, { ids: ['pressure-cooker'] }])).toBe('needs: wok, mandoline +1');
     expect(needLabel({ ids: ['pressure-cooker'] })).toBe('Instant Pot / pressure cooker');
+    expect(needLabel({ ids: ['ninja-creami'] })).toBe('Ninja Creami');
+    expect(needLabel({ ids: ['smoker'] })).toBe('smoker / pellet grill');
   });
 
   it('cleans stored gear', () => {

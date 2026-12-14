@@ -76,6 +76,37 @@ test('rules match on existing recipe fields', () => {
   expect(rule('under-500')(recipe('a'))).toBe(false);
 });
 
+test('no-cook, no-bake desserts and microwave meals collections', () => {
+  const rule = (id: string) => RULES.find((r) => r.id === id)!.test;
+  expect(RULES.find((r) => r.id === 'no-bake')!.title).toBe('No-bake desserts');
+  expect(RULES.find((r) => r.id === 'microwave')!.title).toBe('Microwave meals');
+  expect(rule('no-cook')(recipe('a', { tags: ['no-cook'] }))).toBe(true);
+  expect(rule('no-cook')(recipe('No-Cook Tuna Salad Wraps'))).toBe(true);
+  expect(rule('no-bake')(recipe('a', { tags: ['no-bake'] }))).toBe(true);
+  expect(rule('no-bake')(recipe('No-Bake Peanut Butter Bars'))).toBe(true);
+  expect(rule('microwave')(recipe('a', { tags: ['microwave'] }))).toBe(true);
+  expect(rule('microwave')(recipe('Microwave Shakshuka'))).toBe(true);
+  expect(rule('microwave')(recipe('Mug Cake'))).toBe(true);
+  // "Microwave to reheat" in a step doesn't make a microwave meal.
+  expect(rule('microwave')(recipe('Beef chili', { steps: ['Simmer 30 minutes.', 'Microwave to reheat.'] }))).toBe(false);
+  expect(rule('microwave')(recipe('Rajma with microwave rice'))).toBe(false);
+  expect(rule('no-cook')(recipe('Greek salad', { steps: ['Chop.', 'Toss.'] }))).toBe(false);
+
+  const cs = buildCollections({
+    ...base,
+    recipes: [
+      ...many(MIN_COLLECTION, 'nc', { tags: ['no-cook'] }),
+      ...many(MIN_COLLECTION, 'nb', { title: 'No-bake bars' }),
+      ...many(MIN_COLLECTION - 1, 'mw', { tags: ['microwave'] }),
+      ...many(20, 'reheat', { steps: ['Bake.', 'Microwave to reheat.'] }),
+    ],
+  });
+  expect(ids(cs)).toEqual(expect.arrayContaining(['no-cook', 'no-bake']));
+  expect(cs.find((c) => c.id === 'no-cook')!.entries).toHaveLength(MIN_COLLECTION);
+  // Too few microwave meals, and the reheat recipes don't count.
+  expect(ids(cs)).not.toContain('microwave');
+});
+
 test('collections with too few recipes are skipped', () => {
   const cs = buildCollections({ ...base, recipes: [...many(MIN_COLLECTION, 'q', { minutes: 15 }), ...many(MIN_COLLECTION - 1, 'c', { tags: ['comfort'] })] });
   expect(ids(cs)).toContain('weeknight-20');

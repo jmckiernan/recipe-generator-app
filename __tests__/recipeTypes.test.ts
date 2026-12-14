@@ -16,7 +16,50 @@ describe('recipe types', () => {
   });
 
   test('every type matches at least one built-in recipe', () => {
-    for (const t of RECIPE_TYPES) expect(BUILTIN_RECIPES.some((r) => t.test(r))).toBe(true);
+    // No-cook, no-bake and microwave come from recipe-bank tags and titles (tested below).
+    for (const t of RECIPE_TYPES.filter((x) => x.group !== 'method')) expect(BUILTIN_RECIPES.some((r) => t.test(r))).toBe(true);
+  });
+
+  test('no-cook, no-bake and microwave: tags first, then the title, never the steps', () => {
+    const r = (title: string, tags: string[] = [], steps = ['Mix.']): Recipe => ({
+      id: title,
+      title,
+      minutes: 10,
+      kind: 'recipe',
+      tags,
+      ingredients: [{ name: 'oats', use: 'all' }],
+      steps,
+      source: 'bank',
+    });
+    const has = (x: Recipe) => ids(x).filter((id) => ['no-cook', 'no-bake', 'microwave'].includes(id));
+    expect(has(r('Overnight oats', ['no-cook']))).toEqual(['no-cook']);
+    expect(has(r('Cheesecake bars', ['no-bake']))).toEqual(['no-bake']);
+    expect(has(r('Egg bites', ['microwave']))).toEqual(['microwave']);
+    expect(has(r('No-Cook Gazpacho'))).toEqual(['no-cook']);
+    expect(has(r('Easy no-bake chocolate oat bars'))).toEqual(['no-bake']);
+    expect(has(r('Peanut butter no-bake cookies'))).toEqual(['no-bake']);
+    expect(has(r('Microwave Mac and Cheese'))).toEqual(['microwave']);
+    expect(has(r('5-Minute Microwave Egg Scramble'))).toEqual(['microwave']);
+    expect(has(r('Mug Brownie'))).toEqual(['microwave']);
+    expect(has(r('Chocolate chip mug cookie'))).toEqual(['microwave']);
+    expect(has(r('Scrambled eggs in the microwave'))).toEqual(['microwave']);
+    // Ordinary recipes that use the microwave for a side job aren't microwave meals.
+    expect(has(r('Chicken burrito bowls', [], ['Cook the chicken.', 'Microwave to reheat leftovers.']))).toEqual([]);
+    expect(has(r('Taquitos', [], ['Wrap the tortillas in a damp towel and microwave 30 seconds.']))).toEqual([]);
+    expect(has(r('20-minute rajma with microwave rice'))).toEqual([]);
+    // A salad with no heat words isn't called no-cook on a guess.
+    expect(has(r('Greek salad', [], ['Chop the cucumber and tomato.', 'Toss with feta and dressing.']))).toEqual([]);
+    expect(has(r('Bake sale brownies'))).toEqual([]);
+  });
+
+  test('cooking methods are "any of"', () => {
+    const r = (title: string, tags: string[]): Recipe => ({
+      id: title, title, minutes: 10, kind: 'recipe', tags, ingredients: [{ name: 'oats', use: 'all' }], steps: ['Mix.'], source: 'bank',
+    });
+    expect(matchesTypes(r('Mug cake', []), ['no-cook', 'microwave'])).toBe(true);
+    expect(matchesTypes(r('Mug cake', []), ['no-bake'])).toBe(false);
+    expect(matchesTypes(r('No-cook oats', ['breakfast']), ['breakfast', 'no-cook'])).toBe(true);
+    expect(describeTypes(['breakfast', 'no-cook', 'microwave'])).toBe('a breakfast recipe; no-cook or microwave');
   });
 
   test('dish forms are "any of", diets are "all of"', () => {

@@ -55,7 +55,12 @@ export const EQUIPMENT: Equipment[] = [
   {
     id: 'slow-cooker',
     label: 'Slow cooker',
-    patterns: [/\bslow[ -]cooker\b/, /\bcrock[ -]?pot\b/],
+    patterns: [
+      /\bslow[ -]cooker\b/,
+      /\bcrock[ -]?pot\b/,
+      // "slow cook on low for 8 hours" with no appliance named. Not "on low heat" (that's the stove).
+      /\bslow[ -]cook(?:s|ed|ing)?\s+(?:[a-z]+\s+){0,3}?on (?:low|high)\b(?!\s+heat)/,
+    ],
     titlePatterns: [/\bslow[ -]cook(er|ed)?\b/, /\bcrock[ -]?pot\b/],
     query: 'slow cooker 6 quart',
     amazonAsin: null,
@@ -64,7 +69,17 @@ export const EQUIPMENT: Equipment[] = [
   {
     id: 'pressure-cooker',
     label: 'Instant Pot / pressure cooker',
-    patterns: [/\binstant pot\b/, /\bpressure[ -]cook(er|ing)?\b/, /\bmulti-?cooker\b/],
+    patterns: [
+      /\binstant pot\b/,
+      /\bpressure[ -]cook(er|ers|ing|ed|s)?\b/,
+      /\bmulti-?cooker\b/,
+      // Pressure-cooker settings with no appliance named: "Manual/High Pressure",
+      // "cook at high pressure for 25 minutes", "High Pressure for 8 minutes".
+      // Not "rinse under high pressure" or "the high pressure of a hot wok".
+      /\bmanual\s*(?:\/|or)\s*(?:high |low )?pressure\b/,
+      /\b(?:cook|cooks|cooking|select|set it|program it)\b[^,]{0,30}?\b(?:on|at|to) (?:high|low) pressure\b/,
+      /\b(?:high|low) pressure (?:for )?(?:about )?\d/,
+    ],
     titlePatterns: [/\binstant pot\b/, /\bpressure[ -]cook(er|ed)?\b/],
     query: 'electric pressure cooker 6 quart',
     amazonAsin: null,
@@ -85,6 +100,17 @@ export const EQUIPMENT: Equipment[] = [
     patterns: [/(?<!immersion |stick |hand )\bblender\b/],
     titlePatterns: [/(?<!immersion |stick |hand )\bblender\b/, /\bsmoothies?\b/],
     query: 'countertop blender',
+    amazonAsin: null,
+    walmartItemId: null,
+  },
+  {
+    id: 'high-speed-blender',
+    label: 'High-speed blender (Vitamix)',
+    // Wins over the plain blender: "high-speed blender" starts before "blender", and a
+    // recipe that needs one doesn't also list a plain blender (see SUBSUMES).
+    patterns: [/\bhigh[ -]?(?:speed|powered|power) blenders?\b/, /\bvitamix(?: blenders?)?\b/],
+    titlePatterns: [/\bhigh[ -]?(?:speed|powered|power) blender\b/, /\bvitamix\b/],
+    query: 'Vitamix blender',
     amazonAsin: null,
     walmartItemId: null,
   },
@@ -163,6 +189,44 @@ export const EQUIPMENT: Equipment[] = [
     walmartItemId: null,
   },
   {
+    id: 'ninja-creami',
+    label: 'Ninja Creami',
+    // \b keeps "creamier" and "creamy" out.
+    patterns: [/\b(?:ninja )?creami\b/],
+    titlePatterns: [/\b(?:ninja )?creami\b/],
+    query: 'Ninja Creami',
+    amazonAsin: null,
+    walmartItemId: null,
+  },
+  {
+    id: 'bread-machine',
+    label: 'Bread machine',
+    patterns: [/\bbread (?:machine|maker)s?\b/],
+    titlePatterns: [/\bbread (?:machine|maker)\b/],
+    query: 'bread machine',
+    amazonAsin: null,
+    walmartItemId: null,
+  },
+  {
+    id: 'dehydrator',
+    label: 'Food dehydrator',
+    patterns: [/\b(?:food )?dehydrators?\b/],
+    titlePatterns: [/\bdehydrator\b/],
+    query: 'food dehydrator',
+    amazonAsin: null,
+    walmartItemId: null,
+  },
+  {
+    id: 'toaster-oven',
+    label: 'Toaster oven',
+    // The regular oven is a basic, so "the oven or toaster oven" needs neither.
+    patterns: [/\btoaster[ -]ovens?\b/],
+    titlePatterns: [/\btoaster[ -]oven\b/],
+    query: 'toaster oven',
+    amazonAsin: null,
+    walmartItemId: null,
+  },
+  {
     id: 'outdoor-grill',
     label: 'Grill',
     patterns: [
@@ -172,6 +236,35 @@ export const EQUIPMENT: Equipment[] = [
       /\bgrill grates?\b/,
     ],
     query: 'gas grill',
+    amazonAsin: null,
+    walmartItemId: null,
+  },
+  {
+    id: 'smoker',
+    label: 'Smoker / pellet grill',
+    // Only the appliance: never "smoked paprika", "smoked salmon", "smoky", "until smoking".
+    patterns: [/\bsmokers?\b/, /\bpellet (?:grill|smoker)s?\b/, /\btraeger\b/],
+    titlePatterns: [/\bsmoker\b/, /\bpellet[ -]grill(?:ed)?\b/, /\btraeger\b/],
+    query: 'pellet grill smoker',
+    amazonAsin: null,
+    walmartItemId: null,
+  },
+  {
+    id: 'flat-top-griddle',
+    label: 'Flat-top griddle',
+    // The outdoor kind (Blackstone). The stovetop griddle pan is `griddle`.
+    patterns: [/\b(?:flat[ -]?top|outdoor) griddles?\b/, /\bblackstone(?: griddles?)?\b/],
+    titlePatterns: [/\bflat[ -]?top griddle\b/, /\bblackstone\b/],
+    query: 'outdoor flat top griddle',
+    amazonAsin: null,
+    walmartItemId: null,
+  },
+  {
+    id: 'pizza-oven',
+    label: 'Pizza oven',
+    patterns: [/\b(?:outdoor |wood[ -]fired )?pizza ovens?\b/, /\booni\b/],
+    titlePatterns: [/\bpizza oven\b/, /\booni\b/],
+    query: 'outdoor pizza oven',
     amazonAsin: null,
     walmartItemId: null,
   },
@@ -493,8 +586,9 @@ function needsInSentence(sentence: string): GearNeed[] {
     const before = sentence.slice(0, m.start);
     const after = sentence.slice(m.end);
     if (NEG_BEFORE.test(before) || NEG_AFTER.test(after) || SOFT_AFTER.test(after)) return false;
-    // "(cast iron is best)": an aside. "(or in a blender)" is still a choice.
-    if (insideParens(before) && !/\(\s*or\b[^)]*$/.test(before)) return false;
+    // "(cast iron is best)": an aside. "(or in a blender)" is still a choice, and
+    // "a blender (such as a Vitamix)" names the kind you need.
+    if (insideParens(before) && !/\(\s*(or|such as|like)\b[^)]*$/.test(before)) return false;
     return true;
   });
   // Group tools joined by "or" (each with the next one).
@@ -539,6 +633,27 @@ function tidy(needs: GearNeed[]): GearNeed[] {
   return out.filter((n) => n.ids.length === 1 || !n.ids.some((id) => singles.has(id)));
 }
 
+/**
+ * A tool that does another's job: a recipe that needs a high-speed blender doesn't also
+ * list a plain blender ("Smoothie" in the title, "blend until smooth" in a later step).
+ */
+const SUBSUMES: Record<string, string> = {
+  'high-speed-blender': 'blender',
+  'flat-top-griddle': 'griddle',
+};
+
+function applySubsumes(needs: GearNeed[]): GearNeed[] {
+  const singles = new Set(needs.filter((n) => n.ids.length === 1).map((n) => n.ids[0]));
+  let out = needs;
+  for (const [big, small] of Object.entries(SUBSUMES)) {
+    if (!singles.has(big)) continue;
+    out = out
+      .filter((n) => !(n.ids.length === 1 && n.ids[0] === small))
+      .map((n) => (n.ids.includes(small) ? { ids: [...new Set(n.ids.map((id) => (id === small ? big : id)))] } : n));
+  }
+  return out === needs ? needs : tidy(out);
+}
+
 const cache = new WeakMap<object, GearNeed[]>();
 
 /** The special gear a recipe needs, from its title, steps and notes. Basics are never listed. */
@@ -552,7 +667,7 @@ export function gearNeeds(recipe: Pick<Recipe, 'title' | 'steps'> & { notes?: st
   }
   const text = [...(recipe.steps ?? []), recipe.notes ?? ''].join('\n').toLowerCase().replace(/[‐‑–]/g, '-');
   for (const s of sentences(text)) needs.push(...needsInSentence(s));
-  const out = tidy(needs);
+  const out = applySubsumes(tidy(needs));
   cache.set(recipe, out);
   return out;
 }
@@ -569,9 +684,9 @@ export function missingGear(recipe: Pick<Recipe, 'title' | 'steps'> & { notes?: 
   return gearNeeds(recipe).filter((n) => !n.ids.some((id) => have.has(id)));
 }
 
-/** A tool's name inside a sentence: "air fryer", but "Instant Pot / pressure cooker". */
+/** A tool's name inside a sentence: "air fryer", but "Instant Pot / pressure cooker" and "Ninja Creami". */
 export function lowerLabel(label: string): string {
-  return /^Instant Pot/.test(label) ? label : label.replace(/^[A-Z](?=[a-z ])/, (c) => c.toLowerCase());
+  return /^(Instant Pot|Ninja)/.test(label) ? label : label.replace(/^[A-Z](?=[a-z ])/, (c) => c.toLowerCase());
 }
 
 /** "air fryer", "hand mixer or stand mixer". */

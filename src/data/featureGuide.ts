@@ -582,7 +582,8 @@ export const FEATURE_GUIDE: FeatureGroup[] = [
         where: 'Sidebar → Collections (phone: Taste & settings → Collections, or My recipes → Browse collections)',
         href: '/collections',
         how: [
-          'Recipe-bank dishes, built-in recipes, and your saved recipes grouped into sets: Weeknight in 20, One-pot & sheet-pan, High-protein, Vegetarian, Breakfast & brunch, Comfort food, Under 500 calories, and each cuisine with at least 12 dishes.',
+          'Recipe-bank dishes, built-in recipes, and your saved recipes grouped into sets: Weeknight in 20, One-pot & sheet-pan, High-protein, Vegetarian, Breakfast & brunch, Comfort food, Under 500 calories, No-cook, No-bake desserts, Microwave meals, and each cuisine with at least 12 dishes.',
+          'No-cook, No-bake desserts and Microwave meals go by the bank recipe\'s tags (no-cook, no-bake, microwave), then the title ("No-Cook …", "No-Bake …", "Microwave …", "Mug …"). A recipe that only says "microwave to reheat" isn\'t a microwave meal. The same three are chips under "Kind of recipe" on Tonight and Week plan.',
           'Every set is a rule over the recipe\'s own fields (minutes, tags, cuisine, nutrition, ingredients), not a hand-picked list, so new bank recipes land in the right sets by themselves (src/domain/collections.ts). Sets with fewer than 8 recipes are skipped.',
           '"Uses what\'s expiring" shows up when at least 3 recipes use food from My Food that expires soon. "New this week" lists bank recipes added or changed in the last 7 days, but is skipped when that\'s most of the bank (right after a first download).',
           'Each set says how many you can make now from My Food. Order by "Can make now" to put those first; "See all" opens the full list with more sorts.',
@@ -750,8 +751,8 @@ export const FEATURE_GUIDE: FeatureGroup[] = [
         where: 'Taste & settings → My kitchen gear (and the first step of the setup); Tonight → "Only recipes I have the gear for"; bottom of a recipe',
         href: '/profile',
         how: [
-          'Tick the special tools you have (air fryer, slow cooker, Dutch oven...). Saved on this device only. Pots, pans, knives, the oven and the stovetop always count.',
-          'Each recipe\'s gear is read from its title, steps and notes (src/domain/equipment.ts). "A skillet or wok" doesn\'t need a wok; "no skewers needed" and "(cast iron is best)" don\'t count.',
+          'Tick the special tools you have (air fryer, slow cooker, Dutch oven, Vitamix, Ninja Creami, smoker, flat-top griddle, pizza oven...). Saved on this device only. Pots, pans, knives, the oven and the stovetop always count.',
+          'Each recipe\'s gear is read from its title, steps and notes (src/domain/equipment.ts). "A skillet or wok" doesn\'t need a wok; "no skewers needed" and "(cast iron is best)" don\'t count. "High-speed blender" or "Vitamix" wins over a plain blender; "smoked paprika" is never a smoker.',
           'Once your gear is set, Tonight shows only recipes you have the gear for (a chip turns it off), and recipes that need something else get a "needs: …" tag.',
           'At the bottom of a recipe that needs gear you haven\'t marked: "Need a …?" with View on Amazon and "or Walmart", and the Amazon Associates disclosure. US only, every plan, no pop-ups. Hand-picked products when an ASIN or Walmart item id is filled in, a store search otherwise.',
         ],
