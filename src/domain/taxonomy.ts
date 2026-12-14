@@ -244,9 +244,17 @@ const RULES: [RegExp, GroupId][] = [
 ];
 
 /** Pick a sub-group for a food name. */
+const CLASSIFY_CACHE = new Map<string, GroupId>();
+
 export function classify(name: string): GroupId {
+  // Runs inside recipe matching, so answers are remembered (bounded).
+  const hit = CLASSIFY_CACHE.get(name);
+  if (hit) return hit;
   // Spanish names are sorted by the English food they mean ("queso crema" is cream cheese, not a dip).
-  return classifyEnglish(englishFood(name) ?? name);
+  const g = classifyEnglish(englishFood(name) ?? name);
+  if (CLASSIFY_CACHE.size >= 20_000) CLASSIFY_CACHE.clear();
+  CLASSIFY_CACHE.set(name, g);
+  return g;
 }
 
 function classifyEnglish(name: string): GroupId {

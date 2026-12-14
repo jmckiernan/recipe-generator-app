@@ -83,7 +83,22 @@ const DESCRIPTORS = new Set([
   'leftover',
 ]);
 
+// coreName runs for every ingredient of every recipe against every food you have, so the
+// Spanish lookup it does would freeze the page on a big recipe bank. Names repeat a lot:
+// remember the answers (bounded, so a long session can't grow it forever).
+const CORE_CACHE = new Map<string, string>();
+const CORE_CACHE_MAX = 20_000;
+
 export function coreName(name: string): string {
+  const hit = CORE_CACHE.get(name);
+  if (hit !== undefined) return hit;
+  const out = computeCoreName(name);
+  if (CORE_CACHE.size >= CORE_CACHE_MAX) CORE_CACHE.clear();
+  CORE_CACHE.set(name, out);
+  return out;
+}
+
+function computeCoreName(name: string): string {
   // Spanish names match as the English food they mean ("pimientos rojos" → "bell pepper").
   const english = englishFood(name);
   if (english) name = english;
