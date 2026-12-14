@@ -554,6 +554,22 @@ export const en = {
         c1: 'Tap Bookmark on a recipe. It shows under Want to cook, with what it needs.',
       },
     },
+    'recipe-search': {
+      name: 'Recipe search and "Made with" filter',
+      where: 'Collections → search box at the top; Tonight and Week plan → Search recipes; "Made with…" on Collections, Tonight and Week plan',
+      how: {
+        h1: 'One search box finds collections and recipes by name, ingredient, cuisine, tag and gear: "chicken", "italian", "no cook", "microwave", "air fryer", "food processor". Brand names work: Vitamix, Blendtec and "high-speed" mean the high-speed blender; Creami the Ninja Creami; Instant Pot the pressure cooker; Crock-Pot the slow cooker; Blackstone the flat-top griddle; KitchenAid the stand mixer (src/domain/search.ts).',
+        h2: 'It runs on this device over the recipes already downloaded: no server, works offline, with a short pause while you type, a clear (✕) button and a "Nothing matches" message.',
+        h3: '"Made with" filters by appliance, each with its count ("Ninja Creami · 15"), most first. Picking several means any of them. On Collections it combines with search and the No-cook / No-bake / Microwave chips; on Tonight and Week plan it sits next to "Kind of recipe".',
+        h4: 'Picking an appliance you haven\'t marked in My kitchen gear wins over "Only recipes I have the gear for": those recipes show, with a note saying so.',
+        h5: 'Collections also gets a set per appliance with 8+ recipes: Air fryer, Instant Pot, Slow cooker, Vitamix & high-speed blender, Ninja Creami, Food processor, Sous vide, Flat-top griddle, Waffle iron, Stand mixer, Smoker and more. Never for pans or bakeware.',
+      },
+      check: {
+        c1: 'Open Collections and type "vitamix", then "creami", then "no cook": each shows the matching collection and recipes. Type "zzz": "Nothing matches" with a button to clear.',
+        c2: 'On Collections pick Ninja Creami under Made with, then tap No-cook: the list narrows to both.',
+        c3: 'On Tonight, with "Only recipes I have the gear for" on, tap "Made with…" and pick a tool you don\'t own: its recipes show, with a note.',
+      },
+    },
     collections: {
       name: 'Collections',
       where: 'Sidebar → Collections (phone: Taste & settings → Collections, or My recipes → Browse collections)',
@@ -695,6 +711,21 @@ export const en = {
         c3: 'Without the key, tap "Instacart: copy list & open": Instacart opens and the list is on the clipboard.',
       },
       needs: 'Nothing for links, copy and share. The Instacart list page needs INSTACART_API_KEY in Netlify (see the README, "Send the list to a delivery service").',
+    },
+    'gear-wishlist': {
+      name: 'Gear wishlist (Kitchen gear on the List)',
+      where: 'Bottom of a recipe → ☆ Save for later; Taste & settings → My kitchen gear → Want this; List → Kitchen gear',
+      how: {
+        h1: 'Under "Need a …?" at the bottom of a recipe, ☆ Save for later puts that tool on your gear wishlist, remembering the recipe. In My kitchen gear, switch to "Want this" and tap tools you don\'t have.',
+        h2: 'The List tab shows them in their own Kitchen gear section, separate from groceries: never in the store groups, the copy/share text, or Send to…. Each shows the recipes that wanted it, View on Amazon / or Walmart (US only, rel="sponsored", the disclosure once), Got it ✓ and remove.',
+        h3: 'Got it ✓ takes it off the wishlist and adds it to My kitchen gear, so those recipes stop showing "needs: …".',
+        h4: 'Saved in the profile on this device only. It isn\'t part of the household\'s shared list and nothing goes to a server. No badges or pop-ups.',
+      },
+      check: {
+        c1: 'Open an air fryer recipe (gear not marked), tap ☆ Save for later: it turns to ★ Saved.',
+        c2: 'Open the List: Kitchen gear shows Air fryer, "Wanted for:" the recipe, and the store links.',
+        c3: 'Tap Got it ✓: it leaves the list, and Taste & settings → My kitchen gear shows ✓ Air fryer.',
+      },
     },
     'kitchen-gear': {
       name: 'Kitchen gear filter and "get the gear" links',
@@ -1558,6 +1589,22 @@ export const es: typeof en = {
         c1: 'Marca una receta con Quiero cocinarla. Aparece en Quiero cocinarla, con lo que le falta.',
       },
     },
+    'recipe-search': {
+      name: 'Búsqueda de recetas y filtro "Hecho con"',
+      where: 'Colecciones → buscador arriba; Esta noche y Plan de la semana → Buscar recetas; "Hecho con…" en Colecciones, Esta noche y Plan de la semana',
+      how: {
+        h1: 'Un solo buscador encuentra colecciones y recetas por nombre, ingrediente, cocina, etiqueta y utensilio: "pollo", "italiana", "sin cocinar", "microondas", "freidora de aire", "procesador de alimentos". Las marcas funcionan: Vitamix, Blendtec y "high-speed" son la licuadora de alta potencia; Creami la Ninja Creami; Instant Pot la olla de presión; Crock-Pot la olla de cocción lenta; Blackstone la plancha para exterior; KitchenAid la batidora de pedestal (src/domain/search.ts).',
+        h2: 'Funciona en este dispositivo con las recetas ya descargadas: sin servidor, sin conexión, con una pausa corta mientras escribes, un botón para borrar (✕) y un mensaje de "Nada coincide".',
+        h3: '"Hecho con" filtra por aparato, cada uno con su número ("Ninja Creami · 15"), de más a menos. Elegir varios significa cualquiera de ellos. En Colecciones se combina con la búsqueda y las opciones Sin cocinar / Sin horno / Microondas; en Esta noche y el Plan de la semana está junto a "Tipo de receta".',
+        h4: 'Elegir un aparato que no marcaste en Mis utensilios de cocina gana sobre "Solo recetas con mis utensilios": esas recetas se muestran, con una nota que lo explica.',
+        h5: 'Colecciones también tiene una colección por aparato con 8 o más recetas: Freidora de aire, Instant Pot, Olla de cocción lenta, Vitamix y licuadoras de alta velocidad, Ninja Creami, Procesador de alimentos, Sous vide, Plancha para exteriores, Wafflera, Batidora de pedestal, Ahumador y más. Nunca para sartenes ni moldes.',
+      },
+      check: {
+        c1: 'Abre Colecciones y escribe "vitamix", luego "creami", luego "sin cocinar": cada una muestra la colección y las recetas que coinciden. Escribe "zzz": "Nada coincide" con un botón para borrar.',
+        c2: 'En Colecciones elige Ninja Creami en Hecho con y luego toca Sin cocinar: la lista se reduce a ambas.',
+        c3: 'En Esta noche, con "Solo recetas con mis utensilios" activado, toca "Hecho con…" y elige un utensilio que no tienes: sus recetas aparecen, con una nota.',
+      },
+    },
     collections: {
       name: 'Colecciones',
       where: 'Barra lateral → Colecciones (teléfono: Gustos y ajustes → Colecciones, o Mis recetas → Ver colecciones)',
@@ -1699,6 +1746,21 @@ export const es: typeof en = {
         c3: 'Sin la clave, toca "Instacart: copiar lista y abrir": se abre Instacart y la lista queda en el portapapeles.',
       },
       needs: 'Nada para los enlaces, copiar y compartir. La página de la lista en Instacart necesita INSTACART_API_KEY en Netlify (ver el README, "Send the list to a delivery service").',
+    },
+    'gear-wishlist': {
+      name: 'Lista de utensilios deseados (Utensilios de cocina en la Lista)',
+      where: 'Final de una receta → ☆ Guardar para después; Gustos y ajustes → Mis utensilios de cocina → Lo quiero; Lista → Utensilios de cocina',
+      how: {
+        h1: 'Bajo "¿Necesitas un …?" al final de una receta, ☆ Guardar para después pone ese utensilio en tu lista de deseos y recuerda la receta. En Mis utensilios de cocina, cambia a "Lo quiero" y toca los que no tienes.',
+        h2: 'La pestaña Lista los muestra en su propia sección Utensilios de cocina, aparte de las compras: nunca en los grupos por tienda, el texto para copiar o compartir, ni en Enviar a…. Cada uno muestra las recetas que lo pedían, Ver en Amazon / o Walmart (solo EE. UU., rel="sponsored", el aviso una vez), Ya lo tengo ✓ y quitar.',
+        h3: 'Ya lo tengo ✓ lo quita de la lista de deseos y lo agrega a Mis utensilios de cocina, así esas recetas dejan de mostrar "necesita: …".',
+        h4: 'Se guarda en el perfil solo en este dispositivo. No es parte de la lista compartida del hogar y nada va a un servidor. Sin avisos ni ventanas emergentes.',
+      },
+      check: {
+        c1: 'Abre una receta con freidora de aire (sin marcarla como tuya) y toca ☆ Guardar para después: cambia a ★ Guardado.',
+        c2: 'Abre la Lista: Utensilios de cocina muestra la freidora de aire, "Para:" la receta y los enlaces a tiendas.',
+        c3: 'Toca Ya lo tengo ✓: sale de la lista, y Gustos y ajustes → Mis utensilios de cocina muestra ✓ Freidora de aire.',
+      },
     },
     'kitchen-gear': {
       name: 'Filtro de utensilios y enlaces para "conseguir el utensilio"',

@@ -3,6 +3,7 @@
 // One primary "View on Amazon" link and a secondary "or Walmart" per tool, with the
 // disclosure always next to them. No pop-ups; shown to every plan. US stores only.
 // Before you've set your gear, the common tools (sheet pan, baking dishes) count as owned.
+// "☆ Save for later" puts a tool on the gear wishlist (List tab → Kitchen gear).
 
 import { Linking, Platform, Pressable, Text, View } from 'react-native';
 import type { Recipe } from '../domain/types';
@@ -12,11 +13,12 @@ import { deviceLocale } from '../domain/units';
 import { AFFILIATE_IDS } from '../lib/affiliateConfig';
 import { useT } from '../i18n/LanguageProvider';
 import { useColors, Card, Muted } from './ui';
+import { useGearWishlist } from './useGearWishlist';
 
 const MAX_TOOLS = 3;
 
 /** An outside store link: a real <a rel="sponsored noopener"> on the web, the system browser on phones. */
-function StoreLink({ url, label, primary, a11y }: { url: string; label: string; primary?: boolean; a11y: string }) {
+export function StoreLink({ url, label, primary, a11y }: { url: string; label: string; primary?: boolean; a11y: string }) {
   const C = useColors();
   const box = primary ? { backgroundColor: C.primary, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 7 } : undefined;
   const text = primary
@@ -44,9 +46,19 @@ function StoreLink({ url, label, primary, a11y }: { url: string; label: string; 
   );
 }
 
-export function GearLinks({ recipe, owned }: { recipe: Pick<Recipe, 'title' | 'steps'> & { notes?: string }; owned: string[] | undefined }) {
+export function GearLinks({
+  recipe,
+  owned,
+  recipeId,
+}: {
+  recipe: Pick<Recipe, 'title' | 'steps'> & { notes?: string };
+  owned: string[] | undefined;
+  /** The recipe a saved tool is remembered for. */
+  recipeId?: string;
+}) {
   const { t, lang } = useT();
   const C = useColors();
+  const wish = useGearWishlist();
   if (!storeRegionOk(deviceLocale())) return null;
   const missing = missingGear(recipe, owned ?? COMMON_GEAR).slice(0, MAX_TOOLS);
   if (!missing.length) return null;
@@ -69,6 +81,7 @@ export function GearLinks({ recipe, owned }: { recipe: Pick<Recipe, 'title' | 's
             {!one && <Text style={{ color: C.text, fontSize: 15, minWidth: 140 }}>{name}</Text>}
             <StoreLink url={links.amazon} label={t('tonight.gear.viewOnAmazon')} primary a11y={t('tonight.gear.viewOnAmazonA11y', { tool: name.toLowerCase() })} />
             <StoreLink url={links.walmart} label={t('tonight.gear.orWalmart')} a11y={t('tonight.gear.viewOnWalmartA11y', { tool: name.toLowerCase() })} />
+            <SaveForLater saved={wish.wished(tool.id)} name={name} onPress={() => wish.toggle(tool.id, recipeId)} />
           </View>
         );
       })}
@@ -76,6 +89,25 @@ export function GearLinks({ recipe, owned }: { recipe: Pick<Recipe, 'title' | 's
         {amazonDisclosure()} {affiliateNote()}
       </Muted>
     </Card>
+  );
+}
+
+/** "☆ Save for later" / "★ Saved": the tool goes on the gear wishlist (List tab). */
+function SaveForLater({ saved, name, onPress }: { saved: boolean; name: string; onPress: () => void }) {
+  const { t } = useT();
+  const C = useColors();
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{ selected: saved }}
+      accessibilityLabel={saved ? t('tonight.gear.savedA11y', { tool: name.toLowerCase() }) : t('tonight.gear.saveForLaterA11y', { tool: name.toLowerCase() })}
+      hitSlop={6}
+    >
+      <Text style={{ color: saved ? C.primary : C.muted, fontWeight: '600', fontSize: 14 }}>
+        {saved ? `★ ${t('tonight.gear.saved')}` : `☆ ${t('tonight.gear.saveForLater')}`}
+      </Text>
+    </Pressable>
   );
 }
 

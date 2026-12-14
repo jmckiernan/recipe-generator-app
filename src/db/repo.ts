@@ -567,6 +567,8 @@ export interface WeekPlanState {
   fixed: Record<string, string>;
   /** Kinds of dinner wanted. */
   types?: import('../domain/recipeTypes').RecipeTypeId[];
+  /** "Made with": dinners that use any of these tools. */
+  gear?: string[];
 }
 
 export async function getWeekPlan(db: SQLiteDatabase): Promise<WeekPlanState | null> {

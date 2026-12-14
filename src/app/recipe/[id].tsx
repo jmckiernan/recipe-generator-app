@@ -511,7 +511,7 @@ export default function RecipeScreen() {
         }
       />
       {/* Affiliate gear links: only for gear this recipe needs that you haven't marked as owned. */}
-      <GearLinks recipe={{ ...recipe, notes: base.notes }} owned={data.profile.gear} />
+      <GearLinks recipe={{ ...recipe, notes: base.notes }} owned={data.profile.gear} recipeId={recipe.id} />
     </Page>
   );
 }

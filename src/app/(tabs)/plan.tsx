@@ -8,6 +8,10 @@ import { useAppData } from '../../state';
 import { planWeek, type PlannedDay } from '../../domain/weekPlan';
 import { recipeTypeLabel, type RecipeTypeId } from '../../domain/recipeTypes';
 import { RecipeTypePicker } from '../../components/RecipeTypePicker';
+import { MadeWithPicker } from '../../components/MadeWithPicker';
+import { RecipeSearch } from '../../components/RecipeSearch';
+import { gearCounts } from '../../domain/search';
+import { gearLabel } from '../../domain/equipment';
 import { BudgetBar } from '../../components/BudgetBar';
 import { addDays, daysUntil, toISODate } from '../../domain/shelfLife';
 import * as repo from '../../db/repo';
@@ -27,6 +31,11 @@ function dayLabel(date: string): string {
   return t('plan.week.dayDate', { day: weekdayShort(d.getDay()), month: d.getMonth() + 1, date: d.getDate() });
 }
 
+/** "high protein, made with an air fryer" / "pasta & noodles / made with a slow cooker". */
+function kindsText(types: RecipeTypeId[], gear: string[], sep = ', '): string {
+  return [...types.map((id) => recipeTypeLabel(id).toLowerCase()), ...gear.map((id) => t('plan.week.madeWith', { tool: gearLabel(id) }))].join(sep);
+}
+
 export default function PlanScreen() {
   const { t } = useT();
   const C = useColors();
@@ -36,11 +45,15 @@ export default function PlanScreen() {
   const [canBuy, setCanBuy] = useState(1);
   const [maxMinutes, setMaxMinutes] = useState<number | undefined>(45);
   const [types, setTypes] = useState<RecipeTypeId[]>([]);
+  // "Made with": dinners that use any of these appliances.
+  const [gear, setGear] = useState<string[]>([]);
   const [note, setNote] = useState<string>();
   const today = toISODate(new Date());
   const wide = useWide();
   const planCols = useMainColumns(320, 260);
   const cooks = useMealCooks();
+  // Appliances the dinners in your recipes use, most first.
+  const gearChoices = useMemo(() => gearCounts(allRecipes.filter((r) => r.kind === 'recipe')), [allRecipes]);
 
   useEffect(() => {
     repo.getWeekPlan(db).then(setState);
@@ -75,7 +88,7 @@ export default function PlanScreen() {
   const outdated = !!state && addDays(state.start, state.days - 1) < today;
 
   async function makePlan() {
-    await save(fill({ start: today, days: 7, canBuy, maxMinutes, types, skip: [], fixed: {} }));
+    await save(fill({ start: today, days: 7, canBuy, maxMinutes, types, gear, skip: [], fixed: {} }));
     setNote(undefined);
   }
 
@@ -97,14 +110,17 @@ export default function PlanScreen() {
     await save(off ? fill(base) : base);
   }
 
-  /** New dinner kinds: keep past nights, re-plan the nights ahead. */
-  async function changeTypes(next: RecipeTypeId[]) {
+  /** New dinner kinds or gear: keep past nights, re-plan the nights ahead. */
+  async function replanFor(nextTypes: RecipeTypeId[], nextGear: string[]) {
     if (!state) return;
     const fixed = Object.fromEntries(Object.entries(state.fixed).filter(([date]) => date < today));
-    const planned = fill({ ...state, types: next, fixed });
+    const planned = fill({ ...state, types: nextTypes, gear: nextGear, fixed });
     await save(planned);
-    setNote(t('plan.week.replannedFor', { kinds: next.length ? next.map(recipeTypeLabel).join(', ').toLowerCase() : t('plan.week.anyKind') }));
+    const kinds = kindsText(nextTypes, nextGear);
+    setNote(t('plan.week.replannedFor', { kinds: kinds || t('plan.week.anyKind') }));
   }
+  const changeTypes = (next: RecipeTypeId[]) => replanFor(next, state?.gear ?? []);
+  const changeGear = (next: string[]) => replanFor(state?.types ?? [], next);
 
   async function rotateCooks() {
     if (!state) return;
@@ -141,8 +157,13 @@ export default function PlanScreen() {
             onChange={setMaxMinutes}
           />
           <RecipeTypePicker label={t('plan.week.kinds')} value={types} onChange={setTypes} hideMeals />
+          <MadeWithPicker value={gear} onChange={setGear} counts={gearChoices} />
           <Button label={t('plan.week.planMyWeek')} onPress={makePlan} disabled={items.length === 0} />
           {items.length === 0 && <Muted>{t('plan.week.addFoodFirst')}</Muted>}
+        </Card>
+        <Card>
+          <H2>{t('library.search.title')}</H2>
+          <RecipeSearch testID="plan-search" />
         </Card>
       </Page>
     );
@@ -169,8 +190,8 @@ export default function PlanScreen() {
             ) : (
               <Text style={{ fontSize: 16, color: C.muted }}>{d.reasons[0] ?? t('plan.week.nothingPlanned')}</Text>
             )}
-            {!off && d.offType && state.types?.length ? (
-              <Muted>{t('plan.week.notKinds', { kinds: state.types.map(recipeTypeLabel).join(' / ').toLowerCase() })}</Muted>
+            {!off && d.offType && (state.types?.length || state.gear?.length) ? (
+              <Muted>{t('plan.week.notKinds', { kinds: kindsText(state.types ?? [], state.gear ?? [], ' / ') })}</Muted>
             ) : null}
             {!off && d.usesExpiring.length > 0 && (
               <Text style={{ color: C.warn, fontSize: 14 }}>{t('plan.week.usesUp', { foods: d.usesExpiring.join(', ') })}</Text>
@@ -195,7 +216,12 @@ export default function PlanScreen() {
     <>
       <Card>
         <RecipeTypePicker label={t('plan.week.kinds')} value={state.types ?? []} onChange={changeTypes} hideMeals />
+        <MadeWithPicker value={state.gear ?? []} onChange={changeGear} counts={gearChoices} />
         <Muted>{t('plan.week.changingReplans')}</Muted>
+      </Card>
+      <Card>
+        <H2>{t('library.search.title')}</H2>
+        <RecipeSearch testID="plan-search" />
       </Card>
       {view && view.shopping.length > 0 && (
         <Card>
