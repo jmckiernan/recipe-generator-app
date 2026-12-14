@@ -50,6 +50,11 @@ export const TAGS = [
   'make-ahead',
   'kid-friendly',
   'budget',
+  // How it's made (src/domain/recipeTypes.ts reads these for the No-cook, No-bake and Microwave collections).
+  // validate.ts checks them against the steps and drops any that aren't true.
+  'no-cook',
+  'no-bake',
+  'microwave',
 ] as const;
 
 /** One planned dish, as Claude proposes it (the id is made from the title in code). */

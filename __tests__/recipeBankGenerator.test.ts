@@ -3,7 +3,7 @@
 // fake Claude and a fake Supabase table.
 
 import { addRound, apportion, countPlan, slugify, targetsFor, timeBucket, titleKey } from '../scripts/recipe-bank/coverage';
-import { checkRecipe, deriveTags, matchMainProtein, validateSet } from '../scripts/recipe-bank/validate';
+import { checkRecipe, deriveTags, methodTags, matchMainProtein, validateSet } from '../scripts/recipe-bank/validate';
 import { dollars, estimateCost, outcomeFromMessage, type BatchInfo, type ModelClient, type SetOutcome } from '../scripts/recipe-bank/claude';
 import { buildStep, collectStep, dishesToSend, importAiStep, loadStep, planStep, publishStep, readBank, sampleStep, spending, submitStep } from '../scripts/recipe-bank/run';
 import { memoryStore } from '../scripts/recipe-bank/store';
@@ -527,5 +527,32 @@ describe('reading every draft from Supabase', () => {
     await expect(
       allPages(() => Promise.resolve({ data: null, error: { message: 'boom' } })),
     ).rejects.toThrow('boom');
+  });
+});
+
+describe('methodTags', () => {
+  const r = (title: string, steps: string[], tags: GeneratedRecipe['tags'] = []) => ({ title, steps, tags }) as GeneratedRecipe;
+
+  it('keeps no-cook only when nothing is heated', () => {
+    expect(methodTags(r('No-Cook tuna white bean salad', ['Toss the tuna and beans.', 'Chill in the fridge.']))).toEqual(['no-cook']);
+    expect(methodTags(r('No-Cook tuna melt', ['Toast the bread.']))).toEqual([]);
+    expect(methodTags(r('Chicken soup', ['Simmer 20 minutes.'], ['no-cook']))).toEqual([]);
+  });
+
+  it('keeps no-bake only for chilled, unheated dishes; heat-treated flour is fine', () => {
+    expect(methodTags(r('No-Bake cookie dough bars', ['Stir in the heat-treated flour.', 'Refrigerate 2 hours until firm.']))).toEqual(['no-bake']);
+    expect(methodTags(r('No-Bake fudge', ['Melt the chocolate in the microwave.', 'Chill until set.']))).toEqual([]);
+    expect(methodTags(r('Ninja Creami mango sorbet', ['Freeze the pint 24 hours.', 'Spin in the Ninja Creami on Sorbet.'], ['no-bake']))).toEqual([]);
+  });
+
+  it('ignores words that only look like cooking', () => {
+    expect(methodTags(r('No-Bake oat cookies', ['Line a baking sheet; nothing is baked.', 'Top with roasted peanuts.', 'Chill 30 minutes.']))).toEqual(['no-bake']);
+    expect(methodTags(r('No-Cook cobb salad', ['Slice the hard-boiled eggs.', 'Toss; no heat needed.']))).toEqual(['no-cook']);
+    expect(methodTags(r('Mug banana bread', ['Stir in the flour and baking powder.', 'Microwave 90 seconds; use oven mitts.']))).toEqual(['microwave']);
+  });
+
+  it('keeps microwave only when the microwave is the cooking method', () => {
+    expect(methodTags(r('Mug omelet with ham', ['Microwave on high for 1 minute, until fully set.']))).toEqual(['microwave']);
+    expect(methodTags(r('Microwave salmon', ['Microwave 3 minutes.', 'Sear in a skillet.']))).toEqual([]);
   });
 });
