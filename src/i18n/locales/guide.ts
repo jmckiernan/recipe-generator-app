@@ -314,13 +314,16 @@ export const en = {
       how: {
         h1: 'Time: 15, 30, 45 minutes, or Any. Ingredients: 2, 3, or Any.',
         h2: 'Shopping: Only what I have, or Buy up to 1, 2, or 3. With buying on, suggestions are grouped by how many things you\'d buy, most first, so you see what the extra item unlocks.',
-        h3: 'Meal: Breakfast, Lunch, Dinner or Any. It starts on the time of day (breakfast before 11 am, lunch before 3 pm, then dinner); tap Breakfast in the evening for breakfast for dinner. Kinds of recipe: high protein, vegetarian, light & healthy, comfort food, soup, salad, pasta, bowl, sandwich/taco, seafood.',
+        h3: 'Meal: Breakfast, Lunch, Dinner or Any. It starts on the time of day (breakfast before 11 am, lunch before 3 pm, then dinner); tap Breakfast in the evening for breakfast for dinner. Kind of recipe: high protein, vegetarian, light & healthy, comfort food, soup & stew, salad, pasta & noodles, bowl, sandwich/wrap/taco, seafood, and how it\'s made: No-cook, No-bake, Microwave (the same rules as those Collections). "Made with…" next to it picks recipes by appliance (see Recipe search).',
         h4: 'With a time limit, a recipe-bank dish is swapped for its 20-minute version if it has one. With High protein, for its high-protein version.',
+        h5: 'Once your kitchen gear is set, an "Only recipes I have the gear for" chip hides recipes that need gear you don\'t have (see Kitchen gear filter).',
+        h6: 'Time includes long waits a recipe needs before you can eat, of an hour or more, when its minutes leave them out: freeze, chill, soak, rise, marinate. A 10-minute ice cream that freezes for 24 hours shows "10 min + freeze 24 h", isn\'t quick, and drops out of a 15-minute filter. When the wait is overnight or 6 hours or more, its Tonight card says "Start the day before: freeze 24 h" in place of "Ready in 10 min" (src/domain/waitTime.ts).',
       },
       check: {
-        c1: 'Pick 15 min: every card says 15 min or less.',
+        c1: 'Pick 15 min: every card says 15 min or less, with no "+ freeze" or "+ chill" wait.',
         c2: 'Pick "Buy up to 2": groups "Buy 2 things", "Buy 1 thing", "Ready now" appear.',
         c3: 'Open Tonight in the evening: Meal is on Dinner and no oatmeal or pancakes show. Tap Breakfast: they do.',
+        c4: 'Open a Ninja Creami recipe (Collections, or /recipe/ninja-creami-mango-sorbet on the web): it says "10 min + freeze 24 h".',
       },
     },
     'ai-ideas': {
@@ -630,7 +633,7 @@ export const en = {
         c3: 'Open /sitemap.xml and /robots.txt.',
         c4: 'Share one of your own recipes: the share menu (or clipboard) gets the recipe as text.',
       },
-      needs: 'Public pages need SUPABASE_URL and SUPABASE_ANON_KEY on Netlify (Functions scope), and published recipes. Phones link to EXPO_PUBLIC_SITE_URL (default https://fridgechef-0791.netlify.app).',
+      needs: 'Public pages need SUPABASE_URL and SUPABASE_ANON_KEY on Netlify (Functions scope), and published recipes. Phones link to EXPO_PUBLIC_SITE_URL (default https://fridgechef-0791.netlify.app). The live site must be public: while Netlify Visitor access (team login) covers production, anyone outside your Netlify team, and search engines, get a login page instead of the recipe.',
     },
     copycats: {
       name: 'Restaurant copycats',
@@ -788,7 +791,7 @@ export const en = {
       where: 'Tonight → Recipe videos (sidebar: Recipe videos)',
       how: {
         h1: 'Add favorite creators (YouTube channels by name, @handle, or link). Recipe videos opens on their latest uploads.',
-        h2: 'Search all of YouTube or just your creators; your expiring food is offered as search words.',
+        h2: 'Search all of YouTube or just your creators; your expiring food is offered as search words. Tap a food chip to add it to the search and tap again to remove it. "All N foods…" opens Pick from your kitchen: every food you have, by place, with a filter box, to add any of them.',
         h3: '"Get recipe" finds the written recipe: from the description first, then a recipe page the creator links to, then AI reading the description (marked "AI copied this"; it never invents amounts).',
       },
       check: {
@@ -965,7 +968,7 @@ export const en = {
         c1: 'With Stripe in test mode, sign in on the web, open Your plan, tap Upgrade, and pay with card 4242 4242 4242 4242. Back on Your plan it says "Paid plan" within a minute.',
         c2: 'Tap Manage subscription and cancel. Your plan says "Cancelled. Paid until …".',
       },
-      needs: '{signIn} Migration 0009_billing.sql, and STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, STRIPE_PRICE_ID in Netlify (see the README, "Paid plan with Stripe").',
+      needs: '{signIn} Migration 0009_billing.sql, and STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, STRIPE_PRICE_ID in Netlify (see the README, "Paid plan with Stripe"). The live site must be public: while Netlify Visitor access (team login) covers production, Stripe\'s webhook gets a 401, so paying never switches anyone to Paid, and only your Netlify team can reach Checkout.',
     },
     'invite-friend': {
       name: 'Invite a friend',
@@ -982,7 +985,7 @@ export const en = {
         c2: 'In a private window, open the link, sign up with a new email, then open Your plan: "Paid plan ✓ Free week" and "Free week from inviting a friend: until …". Back in the first account, the card says "1 friend joined · 1 free week earned".',
         c3: 'Open your own link while signed in: it says it’s your own link, and nothing changes.',
       },
-      needs: '{signIn} Migration 0012_referrals.sql, and SUPABASE_SECRET_KEY in Netlify (see the README, "Invite a friend").',
+      needs: '{signIn} Migration 0012_referrals.sql, and SUPABASE_SECRET_KEY in Netlify (see the README, "Invite a friend"). The live site must be public: while Netlify Visitor access (team login) covers production, a friend who opens your link gets a login page.',
     },
     'food-report': {
       name: 'Food report',
@@ -1351,13 +1354,16 @@ export const es: typeof en = {
       how: {
         h1: 'Tiempo: 15, 30, 45 minutos, o Cualquiera. Ingredientes: 2, 3, o Cualquiera.',
         h2: 'Compras: Lo que tengo, o Hasta 1, 2 o 3. Si permites comprar, las sugerencias se agrupan según cuántas cosas comprarías, de más a menos, para que veas qué te abre ese artículo extra.',
-        h3: 'Comida: Desayuno, Comida, Cena o Cualquiera. Empieza según la hora (desayuno antes de las 11, comida antes de las 3 de la tarde, luego cena); toca Desayuno en la noche para desayunar de cena. Tipos de receta: alta en proteína, vegetariana, ligera y saludable, comida reconfortante, sopa, ensalada, pasta, bowl, sándwich/taco, mariscos.',
+        h3: 'Comida: Desayuno, Comida, Cena o Cualquiera. Empieza según la hora (desayuno antes de las 11, comida antes de las 3 de la tarde, luego cena); toca Desayuno en la noche para desayunar de cena. Tipo de receta: alto en proteína, vegetariano, ligero y saludable, reconfortante, sopa y guisado, ensalada, pasta y fideos, bowl, sándwich, wrap y taco, mariscos, y cómo se prepara: Sin cocinar, Sin horno, Microondas (las mismas reglas que esas Colecciones). "Hecho con…", al lado, elige recetas por aparato (ver Búsqueda de recetas).',
         h4: 'Con un límite de tiempo, un platillo del banco de recetas se cambia por su versión de 20 minutos si la tiene. Con Alta en proteína, por su versión alta en proteína.',
+        h5: 'Cuando ya marcaste tus utensilios de cocina, el chip "Solo recetas con mis utensilios" oculta las recetas que piden utensilios que no tienes (ver Filtro de utensilios).',
+        h6: 'El tiempo incluye las esperas largas que necesita una receta antes de poder comer, de una hora o más, cuando sus minutos no las cuentan: congelar, refrigerar, remojar, leudar, marinar. Un helado de 10 minutos que se congela 24 horas muestra "10 min + congelar 24 h", no cuenta como rápido y sale del filtro de 15 minutos. Si la espera es de toda la noche o de 6 horas o más, su tarjeta en Esta noche dice "Empieza un día antes: congelar 24 h" en lugar de "Listo en 10 min" (src/domain/waitTime.ts).',
       },
       check: {
-        c1: 'Elige 15 min: cada tarjeta dice 15 min o menos.',
+        c1: 'Elige 15 min: cada tarjeta dice 15 min o menos, sin espera de "+ congelar" ni "+ refrigerar".',
         c2: 'Elige "Hasta 2" en Compras: aparecen los grupos "Compra 2 cosas", "Compra 1 cosa" y "Listo ya".',
         c3: 'Abre Esta noche en la noche: Comida está en Cena y no aparecen avena ni hot cakes. Toca Desayuno: aparecen.',
+        c4: 'Abre una receta de Ninja Creami (Colecciones, o /recipe/ninja-creami-mango-sorbet en la web): dice "10 min + congelar 24 h".',
       },
     },
     'ai-ideas': {
@@ -1667,7 +1673,7 @@ export const es: typeof en = {
         c3: 'Abre /sitemap.xml y /robots.txt.',
         c4: 'Comparte una de tus propias recetas: el menú para compartir (o el portapapeles) recibe la receta como texto.',
       },
-      needs: 'Las páginas públicas necesitan SUPABASE_URL y SUPABASE_ANON_KEY en Netlify (alcance Functions) y recetas publicadas. Los teléfonos enlazan a EXPO_PUBLIC_SITE_URL (por defecto https://fridgechef-0791.netlify.app).',
+      needs: 'Las páginas públicas necesitan SUPABASE_URL y SUPABASE_ANON_KEY en Netlify (alcance Functions) y recetas publicadas. Los teléfonos enlazan a EXPO_PUBLIC_SITE_URL (por defecto https://fridgechef-0791.netlify.app). El sitio en vivo debe ser público: mientras Netlify Visitor access (team login) proteja producción, quien no esté en tu equipo de Netlify, y los buscadores, ven una página de inicio de sesión en lugar de la receta.',
     },
     copycats: {
       name: 'Imitaciones de restaurantes',
@@ -1825,7 +1831,7 @@ export const es: typeof en = {
       where: 'Esta noche → Videos de recetas (barra lateral: Videos de recetas)',
       how: {
         h1: 'Agrega a tus creadores favoritos (canales de YouTube por nombre, @usuario o enlace). Videos de recetas abre con lo último que subieron.',
-        h2: 'Busca en todo YouTube o solo en tus creadores; tu comida por vencer se ofrece como palabras de búsqueda.',
+        h2: 'Busca en todo YouTube o solo en tus creadores; tu comida por vencer se ofrece como palabras de búsqueda. Toca un alimento para agregarlo a la búsqueda y tócalo otra vez para quitarlo. "Los N alimentos…" abre Elige de tu cocina: toda la comida que tienes, por lugar, con un cuadro para filtrar, para agregar la que quieras.',
         h3: '"Obtener receta" busca la receta escrita: primero en la descripción, luego en una página de receta a la que enlaza el creador, y si no, la IA lee la descripción (marcada como "La IA copió esto"; nunca inventa cantidades).',
       },
       check: {
@@ -2002,7 +2008,7 @@ export const es: typeof en = {
         c1: 'Con Stripe en modo de prueba, inicia sesión en la web, abre Tu plan, toca Mejorar plan y paga con la tarjeta 4242 4242 4242 4242. De vuelta en Tu plan, en menos de un minuto dice "Plan de pago".',
         c2: 'Toca Administrar suscripción y cancela. Tu plan dice "Cancelada. Pagado hasta el …".',
       },
-      needs: '{signIn} La migración 0009_billing.sql, y STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET y STRIPE_PRICE_ID en Netlify (ver el README, "Paid plan with Stripe").',
+      needs: '{signIn} La migración 0009_billing.sql, y STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET y STRIPE_PRICE_ID en Netlify (ver el README, "Paid plan with Stripe"). El sitio en vivo debe ser público: mientras Netlify Visitor access (team login) proteja producción, el webhook de Stripe recibe un 401, así que pagar nunca cambia a nadie al plan de pago, y solo tu equipo de Netlify puede llegar al pago.',
     },
     'invite-friend': {
       name: 'Invitar a un amigo',
@@ -2019,7 +2025,7 @@ export const es: typeof en = {
         c2: 'En una ventana privada, abre el enlace, regístrate con un correo nuevo y abre Tu plan: "Plan de pago ✓ Semana gratis" y "Semana gratis por invitar a un amigo: hasta el …". De vuelta en la primera cuenta, la tarjeta dice "Se unió 1 amigo · 1 semana gratis ganada".',
         c3: 'Abre tu propio enlace con la sesión iniciada: dice que es tu propio enlace, y nada cambia.',
       },
-      needs: '{signIn} La migración 0012_referrals.sql, y SUPABASE_SECRET_KEY en Netlify (ver el README, "Invite a friend").',
+      needs: '{signIn} La migración 0012_referrals.sql, y SUPABASE_SECRET_KEY en Netlify (ver el README, "Invite a friend"). El sitio en vivo debe ser público: mientras Netlify Visitor access (team login) proteja producción, un amigo que abra tu enlace ve una página de inicio de sesión.',
     },
     'food-report': {
       name: 'Reporte de comida',
