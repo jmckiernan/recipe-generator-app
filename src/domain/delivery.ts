@@ -12,6 +12,7 @@
 import type { ShoppingItem } from './types';
 import { coreName } from './normalize';
 import { isStaple } from './matcher';
+import { t } from '../i18n';
 
 export interface DeliveryItem {
   /** The food, without the amount: what to search for. */
@@ -123,7 +124,7 @@ export function deliveryItems(list: ShoppingItem[], staples: string[] = []): Del
 /** The list as plain text, for "Copy list" and the share sheet. */
 export function deliveryText(items: DeliveryItem[]): string {
   if (!items.length) return '';
-  return ['Shopping list:', ...items.map((i) => `☐ ${i.label}`)].join('\n');
+  return [t('food.delivery.listHeader'), ...items.map((i) => `☐ ${i.label}`)].join('\n');
 }
 
 // ---- Links (layer 1) ----

@@ -3,6 +3,7 @@
 import type { Category } from './types';
 import { normalizeName } from './normalize';
 import { categorize } from './shelfLife';
+import { t } from '../i18n';
 
 export interface Product {
   barcode: string;
@@ -91,6 +92,6 @@ export async function lookupBarcode(barcode: string, fetchImpl: typeof fetch = f
     { headers: { 'User-Agent': 'FridgeChef/1.0 (mobile app)' } },
   );
   if (res.status === 404) return null;
-  if (!res.ok) throw new Error(`Product lookup failed (${res.status})`);
+  if (!res.ok) throw new Error(t('food.scan.lookupFailed', { status: res.status }));
   return parseOpenFoodFacts(barcode, (await res.json()) as OffResponse);
 }

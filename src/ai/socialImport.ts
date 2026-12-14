@@ -21,23 +21,24 @@ import {
   type SocialLink,
   type VideoMeta,
 } from '../domain/social';
+import { t } from '../i18n';
 import { aiConfigured, fetchRecipeHtml, getInstagramPost, getYoutubeVideo, readRecipeText, type ReadRecipe } from './client';
 
 /** Instagram didn't show us the caption: ask the person to paste it. */
 export class NeedCaptionError extends Error {
   constructor(public author?: string) {
-    super("Instagram didn't share this post's caption with us. Copy the caption from the post and paste it below.");
+    super(t('library.socialImport.needCaption'));
   }
 }
 
 /** A web page's HTML: straight from the phone, or through the server on the web (browsers block reading other sites). */
 export async function fetchPageHtml(url: string): Promise<string> {
   if (Platform.OS === 'web') {
-    if (!aiConfigured()) throw new Error('Importing on the web needs the FridgeChef server.');
+    if (!aiConfigured()) throw new Error(t('library.socialImport.webNeedsServer'));
     return (await fetchRecipeHtml(url)).html;
   }
   const res = await fetch(url, { headers: { Accept: 'text/html' } });
-  if (!res.ok) throw new Error(`The site answered ${res.status}.`);
+  if (!res.ok) throw new Error(t('library.socialImport.siteAnswered', { status: res.status }));
   return res.text();
 }
 
@@ -53,7 +54,7 @@ export async function importSocial(link: SocialLink, opts: { caption?: string } 
       creator: v.channelTitle || undefined,
       thumbnail: v.thumbnail,
     };
-    return recipeFromText(opts.caption?.trim() || v.description, meta, 'This video');
+    return recipeFromText(opts.caption?.trim() || v.description, meta);
   }
 
   let caption = opts.caption?.trim() ?? '';
@@ -71,10 +72,10 @@ export async function importSocial(link: SocialLink, opts: { caption?: string } 
     title: titleFromCaption(caption, author ? `Recipe from @${author}` : 'Instagram recipe'),
     creator: author ? `@${author}` : undefined,
   };
-  return recipeFromText(caption, meta, 'This post');
+  return recipeFromText(caption, meta);
 }
 
-async function recipeFromText(text: string, meta: VideoMeta, what: string): Promise<Recipe> {
+async function recipeFromText(text: string, meta: VideoMeta): Promise<Recipe> {
   // 1. Written right there.
   const direct = recipeFromCaption(text, meta);
   if (direct) return direct;
@@ -96,8 +97,7 @@ async function recipeFromText(text: string, meta: VideoMeta, what: string): Prom
     if (r) return r;
   }
 
-  const where = meta.platform === 'youtube' ? 'description' : 'caption';
-  throw new Error(`${what} doesn't have a written recipe in its ${where} that we could find. You can still watch it.`);
+  throw new Error(t(meta.platform === 'youtube' ? 'library.socialImport.noRecipeVideo' : 'library.socialImport.noRecipePost'));
 }
 
 function fromRead(read: ReadRecipe, meta: VideoMeta): Recipe | null {

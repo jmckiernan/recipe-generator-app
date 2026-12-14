@@ -24,8 +24,12 @@
 import type { Config, Context } from '@netlify/functions';
 import { BODY_LIMIT, handleApi, ROUTES, type Route } from '../../server/core.js';
 import { type ApiContext, supabaseServer } from '../../server/limits.js';
+import { localizeMessage, type Lang } from '../../server/language.js';
 
 const json = (status: number, body: unknown) => Response.json(body, { status });
+/** The app sends its language in a header too, for errors before the body is read. */
+const langOf = (req: Request): Lang => (req.headers.get('x-app-language') === 'es' ? 'es' : 'en');
+const fail = (req: Request, status: number, error: string) => json(status, { error: localizeMessage(error, langOf(req)) });
 
 async function signedInUser(req: Request): Promise<{ id: string; email: string } | null> {
   const token = req.headers.get('authorization')?.replace(/^Bearer\s+/i, '');
@@ -52,23 +56,23 @@ function apiContext(userId: string): ApiContext {
 
 export default async (req: Request, context: Context) => {
   const route = context.params.route as Route;
-  if (!ROUTES.includes(route)) return json(404, { error: 'Not found' });
+  if (!ROUTES.includes(route)) return fail(req, 404, 'Not found');
 
   const user = await signedInUser(req);
-  if (user === null) return json(401, { error: 'Sign in (Taste → Household) to use AI features.' });
+  if (user === null) return fail(req, 401, 'Sign in (Taste → Household) to use AI features.');
   const allowed = (Netlify.env.get('ALLOWED_EMAILS') ?? '')
     .split(',')
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean);
-  if (allowed.length && !allowed.includes(user.email)) return json(403, { error: 'AI features are not enabled for this account.' });
+  if (allowed.length && !allowed.includes(user.email)) return fail(req, 403, 'AI features are not enabled for this account.');
 
   const text = await req.text();
-  if (text.length > BODY_LIMIT[route]) return json(413, { error: 'Request too large' });
+  if (text.length > BODY_LIMIT[route]) return fail(req, 413, 'Request too large');
   let body: unknown;
   try {
     body = JSON.parse(text);
   } catch {
-    return json(400, { error: 'Invalid JSON' });
+    return fail(req, 400, 'Invalid JSON');
   }
   // Stream the answer: a space every few seconds while the AI works keeps the
   // connection alive (an idle one gets cut and the app sees an HTML error page),
@@ -85,7 +89,7 @@ export default async (req: Request, context: Context) => {
         const payload = out.status >= 400 ? { ...(out.body as object), status: out.status } : out.body;
         controller.enqueue(enc.encode(JSON.stringify(payload)));
       } catch {
-        controller.enqueue(enc.encode(JSON.stringify({ error: 'Internal error', status: 500 })));
+        controller.enqueue(enc.encode(JSON.stringify({ error: localizeMessage('Internal error', langOf(req)), status: 500 })));
       } finally {
         clearInterval(beat);
         controller.close();

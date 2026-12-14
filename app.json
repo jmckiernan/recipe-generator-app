@@ -5,7 +5,7 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.fridgechef.app"
@@ -30,9 +30,17 @@
       "backgroundColor": "#F7F5F0"
     },
     "plugins": [
-      ["expo-router", { "asyncRoutes": { "web": false } }],
+      [
+        "expo-router",
+        {
+          "asyncRoutes": {
+            "web": false
+          }
+        }
+      ],
       "expo-sqlite",
       "expo-notifications",
+      "expo-system-ui",
       [
         "expo-camera",
         {
@@ -46,7 +54,8 @@
           "photosPermission": "FridgeChef reads receipt photos you choose to add groceries.",
           "cameraPermission": "FridgeChef uses the camera to photograph grocery receipts."
         }
-      ]
+      ],
+      ["expo-localization", { "supportedLocales": ["en", "es"] }]
     ],
     "scheme": "fridgechef",
     "experiments": {

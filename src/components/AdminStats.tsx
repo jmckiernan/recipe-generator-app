@@ -5,9 +5,10 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { type AdminStats, type DayStats, loadAdminStats, type Metric, usd } from '../sync/adminStats';
-import { Button, C, Card, H2, Muted } from './ui';
+import { Button, useColors, Card, H2, Muted } from './ui';
 
 export function AdminStatsSection() {
+  const C = useColors();
   const [stats, setStats] = useState<AdminStats>();
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(true);
@@ -46,6 +47,7 @@ export function AdminStatsSection() {
 }
 
 function StatsBody({ stats }: { stats: AdminStats }) {
+  const C = useColors();
   const today = stats.daily.value?.at(-1);
   const tiles: { label: string; m: Metric<unknown>; value?: string; sub?: string }[] = [
     {
@@ -116,6 +118,7 @@ function StatsBody({ stats }: { stats: AdminStats }) {
 const avg = (ns: number[]) => (ns.length ? Math.round((ns.reduce((a, b) => a + b, 0) / ns.length) * 10) / 10 : 0);
 
 function Tile({ label, value, sub }: { label: string; value?: string; sub?: string }) {
+  const C = useColors();
   return (
     <View
       style={{ flexGrow: 1, flexBasis: 150, minWidth: 140, padding: 12, borderRadius: 12, backgroundColor: C.bg, borderWidth: 1, borderColor: C.border, gap: 2 }}
@@ -145,6 +148,7 @@ function Chart({
   /** Set on the AI chart: shows the estimated cost of the whole window. */
   perRequestUsd?: number;
 }) {
+  const C = useColors();
   const values = days.map(pick);
   const max = Math.max(1, ...values);
   const total = values.reduce((a, b) => a + b, 0);

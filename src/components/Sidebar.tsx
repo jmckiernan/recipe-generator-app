@@ -1,36 +1,40 @@
 // Desktop navigation: a fixed sidebar shown on wide screens instead of the bottom tabs.
 
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { router, usePathname, type Href } from 'expo-router';
 import { useAppData } from '../state';
 import { useIsAdmin } from '../sync/useIsAdmin';
 import { expiringItems } from '../domain/matcher';
-import { C } from './theme';
+import { makeStyles } from './useTheme';
 import { FridgeIcon } from './FridgeIcon';
 import type { PressState } from './layout';
+import type { TKey } from '../i18n';
+import { useT } from '../i18n/LanguageProvider';
 
-const MAIN: { href: Href; path: string; label: string; icon: string }[] = [
-  { href: '/', path: '/', label: 'Tonight', icon: '🍳' },
-  { href: '/plan', path: '/plan', label: 'Week plan', icon: '📅' },
-  { href: '/fridge', path: '/fridge', label: 'My food', icon: 'fridge' },
-  { href: '/list', path: '/list', label: 'Shopping list', icon: '🛒' },
-  { href: '/recipes', path: '/recipes', label: 'My recipes', icon: '📖' },
-  { href: '/collections', path: '/collections', label: 'Collections', icon: '📚' },
+// Labels are dictionary keys, looked up when rendering (the language can change).
+const MAIN: { href: Href; path: string; label: TKey; icon: string }[] = [
+  { href: '/', path: '/', label: 'nav.sidebar.tonight', icon: '🍳' },
+  { href: '/plan', path: '/plan', label: 'nav.sidebar.weekPlan', icon: '📅' },
+  { href: '/fridge', path: '/fridge', label: 'nav.sidebar.myFood', icon: 'fridge' },
+  { href: '/list', path: '/list', label: 'nav.sidebar.shoppingList', icon: '🛒' },
+  { href: '/recipes', path: '/recipes', label: 'nav.sidebar.myRecipes', icon: '📖' },
+  { href: '/collections', path: '/collections', label: 'nav.sidebar.collections', icon: '📚' },
 ];
 
-const MORE: { href: Href; path: string; label: string }[] = [
-  { href: '/import-list', path: '/import-list', label: 'Import a list' },
-  { href: '/report', path: '/report', label: 'Food report' },
-  { href: '/import', path: '/import', label: 'Web recipes' },
-  { href: '/videos', path: '/videos', label: 'Recipe videos' },
-  { href: '/meal-prep', path: '/meal-prep', label: 'Meal prep' },
-  { href: '/store-meals', path: '/store-meals', label: 'Store meals' },
-  { href: '/scan', path: '/scan', label: 'Scan groceries' },
-  { href: '/profile', path: '/profile', label: 'Taste & settings' },
-  { href: '/household', path: '/household', label: 'Household' },
+const MORE: { href: Href; path: string; label: TKey }[] = [
+  { href: '/import-list', path: '/import-list', label: 'nav.sidebar.importList' },
+  { href: '/report', path: '/report', label: 'nav.sidebar.foodReport' },
+  { href: '/import', path: '/import', label: 'nav.sidebar.webRecipes' },
+  { href: '/videos', path: '/videos', label: 'nav.sidebar.recipeVideos' },
+  { href: '/meal-prep', path: '/meal-prep', label: 'nav.sidebar.mealPrep' },
+  { href: '/store-meals', path: '/store-meals', label: 'nav.sidebar.storeMeals' },
+  { href: '/scan', path: '/scan', label: 'nav.sidebar.scanGroceries' },
+  { href: '/profile', path: '/profile', label: 'nav.sidebar.tasteSettings' },
+  { href: '/household', path: '/household', label: 'nav.sidebar.household' },
 ];
 
 function NavItem({ label, icon, active, badge, onPress }: { label: string; icon?: string; active: boolean; badge?: number; onPress: () => void }) {
+  const n = useNavStyles();
   return (
     <Pressable
       onPress={onPress}
@@ -56,11 +60,17 @@ function NavItem({ label, icon, active, badge, onPress }: { label: string; icon?
 }
 
 export function Sidebar() {
+  const n = useNavStyles();
   const path = usePathname();
+  const { t } = useT();
   const { items, profile, shopping, household: hh } = useAppData();
   // Only admins (app_admins in Supabase) see the Admin link.
   const admin = useIsAdmin();
-  const more = admin ? [...MORE, { href: '/admin' as Href, path: '/admin', label: 'Admin' }] : MORE;
+  const more: { href: Href; path: string; label: string }[] = [
+    ...MORE.map((m) => ({ ...m, label: t(m.label) })),
+    ...(admin
+ ? [{ href: '/admin' as Href, path: '/admin', label: 'Admin' }] : []),
+  ];
   const expiring = expiringItems(items, profile.expiryWarnDays).length;
   const toBuy = shopping.filter((s) => !s.checked).length;
   const isActive = (p: string) => (p === '/' ? path === '/' : path === p || path.startsWith(p + '/'));
@@ -75,11 +85,11 @@ export function Sidebar() {
 
       <View style={{ gap: 2 }}>
         {MAIN.map((m) => (
-          <NavItem key={m.path} label={m.label} icon={m.icon} active={isActive(m.path)} badge={badge(m.path)} onPress={() => router.navigate(m.href)} />
+          <NavItem key={m.path} label={t(m.label)} icon={m.icon} active={isActive(m.path)} badge={badge(m.path)} onPress={() => router.navigate(m.href)} />
         ))}
       </View>
 
-      <Text style={n.section}>More</Text>
+      <Text style={n.section}>{t('nav.sidebar.more')}</Text>
       <View style={{ gap: 2 }}>
         {more.map((m) => (
           <NavItem key={m.path} label={m.label} active={isActive(m.path)} onPress={() => router.navigate(m.href)} />
@@ -92,28 +102,29 @@ export function Sidebar() {
           <>
             <Text style={n.footerTitle}>{hh.household.name}</Text>
             <Text style={n.footerText}>
-              {hh.sync.state === 'syncing' ? 'Syncing…' : hh.sync.state === 'error' ? 'Offline: changes saved here' : 'Synced'}
+              {hh.sync.state === 'syncing' ? t('nav.sidebar.syncing') : hh.sync.state === 'error' ? t('nav.sidebar.offlineSaved') : t('nav.sidebar.synced')}
               {' · '}
-              {hh.members.length} {hh.members.length === 1 ? 'member' : 'members'}
+              {t('nav.sidebar.members', { count: hh.members.length })}
             </Text>
           </>
         ) : hh.configured ? (
           <>
-            <Text style={n.footerTitle}>{hh.session ? 'Signed in' : 'Not signed in'}</Text>
-            <Text style={n.footerText}>{hh.session ? 'Create or join a household' : 'Sign in to sync and use AI'}</Text>
+            <Text style={n.footerTitle}>{hh.session ? t('nav.sidebar.signedIn') : t('nav.sidebar.notSignedIn')}</Text>
+            <Text style={n.footerText}>{hh.session ? t('nav.sidebar.createOrJoin') : t('nav.sidebar.signInToSync')}</Text>
           </>
         ) : (
-          <Text style={n.footerText}>Saved on this device</Text>
+          <Text style={n.footerText}>{t('nav.sidebar.savedOnDevice')}</Text>
+
         )}
       </Pressable>
     </View>
   );
 }
 
-const n = StyleSheet.create({
+const useNavStyles = makeStyles((C) => ({
   bar: {
     width: 232,
-    backgroundColor: '#FBFAF6',
+    backgroundColor: C.sidebar,
     borderRightWidth: 1,
     borderRightColor: C.border,
     paddingHorizontal: 12,
@@ -125,16 +136,16 @@ const n = StyleSheet.create({
   logo: { fontSize: 22 },
   brandText: { fontSize: 19, fontWeight: '800', color: C.text, letterSpacing: -0.3 },
   item: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 10, paddingVertical: 8, borderRadius: 8 },
-  itemHover: { backgroundColor: '#F0EEE7' },
+  itemHover: { backgroundColor: C.hover },
   itemActive: { backgroundColor: C.primarySoft },
   icon: { fontSize: 16, width: 22, textAlign: 'center' },
   label: { fontSize: 15, color: C.text, flex: 1 },
-  labelSmall: { fontSize: 14, color: '#3d433f' },
+  labelSmall: { fontSize: 14, color: C.textSoft },
   labelActive: { color: C.primary, fontWeight: '700' },
   section: { fontSize: 11, fontWeight: '700', color: C.muted, textTransform: 'uppercase', letterSpacing: 0.8, paddingHorizontal: 10, marginTop: 18, marginBottom: 2 },
   badge: { backgroundColor: C.warn, borderRadius: 999, minWidth: 20, paddingHorizontal: 6, paddingVertical: 1, alignItems: 'center' },
-  badgeText: { color: '#fff', fontSize: 12, fontWeight: '700' },
+  badgeText: { color: C.onWarn, fontSize: 12, fontWeight: '700' },
   footer: { borderTopWidth: 1, borderTopColor: C.border, paddingTop: 12, paddingHorizontal: 10, gap: 2 },
   footerTitle: { fontSize: 14, fontWeight: '600', color: C.text },
   footerText: { fontSize: 12, color: C.muted },
-});
+}));

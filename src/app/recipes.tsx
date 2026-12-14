@@ -16,21 +16,25 @@ import { costLabel } from '../domain/cost';
 import { missingGear, needsTag } from '../domain/equipment';
 import { budgetModeOn, perServingLabel, recipesCheapestFirst } from '../domain/budget';
 import type { Recipe } from '../domain/types';
-import { Button, C, Card, Chip, H2, Muted, Row } from '../components/ui';
+import { Button, useColors, Card, Chip, H2, Muted, Row } from '../components/ui';
 import { ImportByLink, useRecipeImport } from '../components/ImportByLink';
 import { LinkCard, Page, useWide } from '../components/layout';
+import { t as tr } from '../i18n';
+import { useT } from '../i18n/LanguageProvider';
 
 function origin(r: Recipe): string {
   const source = recipeSourceLabel(r);
   if (source) return source;
-  if (r.source === 'ai') return 'FridgeChef idea';
-  if (r.source === 'user') return isIdea(r) ? 'Your idea' : 'Your recipe';
+  if (r.source === 'ai') return tr('library.recipes.originAi');
+  if (r.source === 'user') return isIdea(r) ? tr('library.recipes.originIdea') : tr('library.recipes.originRecipe');
   return '';
 }
 
 function RecipeRow({ r, stars, bookmarked, liked, budget }: { r: Recipe; stars?: number; bookmarked?: boolean; liked?: boolean; budget?: boolean }) {
+  const { t } = useT();
   // Budget mode: "about $2.40/serving (est.)" instead of the plain cost.
-  const cost = budget ? (perServingLabel(r) ? `${perServingLabel(r)} (est.)` : '') : costLabel(r);
+  const C = useColors();
+  const cost = budget ? (perServingLabel(r) ? t('library.recipes.costEst', { cost: perServingLabel(r) }) : '') : costLabel(r);
   const gear = useAppData().profile.gear;
   const meta = [minutesLabel(r), cost, origin(r), needsTag(missingGear(r, gear))].filter(Boolean).join(' · ');
   return (
@@ -47,13 +51,13 @@ function RecipeRow({ r, stars, bookmarked, liked, budget }: { r: Recipe; stars?:
             ) : null}
           </View>
           <Row style={{ flexWrap: 'nowrap', gap: 6 }}>
-            {bookmarked ? <Text accessibilityLabel="Bookmarked">🔖</Text> : null}
+            {bookmarked ? <Text accessibilityLabel={t('library.recipes.bookmarked')}>🔖</Text> : null}
             {liked ? (
-              <Text accessibilityLabel="Liked" style={{ color: C.danger, fontSize: 15 }}>
+              <Text accessibilityLabel={t('library.recipes.liked')} style={{ color: C.danger, fontSize: 15 }}>
                 ♥
               </Text>
             ) : null}
-            {stars ? <Text style={{ color: '#E0A100', fontSize: 15 }}>{'★'.repeat(stars)}</Text> : null}
+            {stars ? <Text style={{ color: C.star, fontSize: 15 }}>{'★'.repeat(stars)}</Text> : null}
           </Row>
         </Row>
       </Pressable>
@@ -64,9 +68,11 @@ function RecipeRow({ r, stars, bookmarked, liked, budget }: { r: Recipe; stars?:
 // A Want to cook entry: what you'd still need to buy (or that it has an allergen
 // for whoever you're cooking for), and ✕ to take it off the list.
 function WantToCookRow({ e, stars, liked, onRemove }: { e: CookLaterEntry; stars?: number; liked?: boolean; onRemove: () => void }) {
+  const { t } = useT();
+  const C = useColors();
   const r = e.recipe;
   const ready = !e.unsafe && e.missing.length === 0;
-  const status = e.unsafe ? 'Has an allergen for who you’re cooking for' : missingLabel(e.missing);
+  const status = e.unsafe ? t('library.recipes.unsafe') : missingLabel(e.missing);
   return (
     <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
       <Link href={{ pathname: '/recipe/[id]', params: { id: r.id } }} asChild>
@@ -79,12 +85,12 @@ function WantToCookRow({ e, stars, liked, onRemove }: { e: CookLaterEntry; stars
       </Link>
       <Row style={{ flexWrap: 'nowrap', gap: 6 }}>
         {liked ? (
-          <Text accessibilityLabel="Liked" style={{ color: C.danger, fontSize: 15 }}>
+          <Text accessibilityLabel={t('library.recipes.liked')} style={{ color: C.danger, fontSize: 15 }}>
             ♥
           </Text>
         ) : null}
-        {stars ? <Text style={{ color: '#E0A100', fontSize: 15 }}>{'★'.repeat(stars)}</Text> : null}
-        <Pressable onPress={onRemove} accessibilityRole="button" accessibilityLabel={`Remove ${r.title} from Want to cook`} hitSlop={8}>
+        {stars ? <Text style={{ color: C.star, fontSize: 15 }}>{'★'.repeat(stars)}</Text> : null}
+        <Pressable onPress={onRemove} accessibilityRole="button" accessibilityLabel={t('library.recipes.removeFromWant', { title: r.title })} hitSlop={8}>
           <Text style={{ color: C.muted, fontSize: 18, paddingHorizontal: 6 }}>✕</Text>
         </Pressable>
       </Row>
@@ -93,6 +99,7 @@ function WantToCookRow({ e, stars, liked, onRemove }: { e: CookLaterEntry; stars
 }
 
 export default function MyRecipes() {
+  const { t } = useT();
   const db = useSQLiteContext();
   const { allRecipes, savedRecipes, ratings, marks, markOf, items, profile, planningProfile, refresh } = useAppData();
   const wide = useWide();
@@ -137,23 +144,21 @@ export default function MyRecipes() {
   const add = () => router.push('/new-recipe');
 
   return (
-    <Page title="My recipes" maxWidth={900} actions={<Button label="+ Add a recipe or idea" onPress={add} />}>
-      <Muted>
-        Bookmark what you want to cook, and like what you enjoy. Likes, ratings, and favorites shape what FridgeChef suggests next.
-      </Muted>
-      {!wide && <Button label="+ Add a recipe or idea" onPress={add} />}
+    <Page title={t('library.recipes.title')} maxWidth={900} actions={<Button label={t('library.recipes.add')} onPress={add} />}>
+      <Muted>{t('library.recipes.intro')}</Muted>
+      {!wide && <Button label={t('library.recipes.add')} onPress={add} />}
       {budgetOn && (
         <Row>
-          <Chip label="💵 Cheap eats" active={cheapEats} onPress={() => setCheapEats(!cheapEats)} />
-          <Muted>{cheapEats ? 'Cheapest per serving first (est.)' : 'Sort by cost per serving'}</Muted>
+          <Chip label={t('library.recipes.cheapEats')} active={cheapEats} onPress={() => setCheapEats(!cheapEats)} />
+          <Muted>{cheapEats ? t('library.recipes.cheapestFirst') : t('library.recipes.sortByCost')}</Muted>
         </Row>
       )}
-      <LinkCard href="/collections" title="📚 Browse collections" body="Weeknight in 20, high-protein, cuisines, and more from the recipe bank" />
+      <LinkCard href="/collections" title={t('library.recipes.browseTitle')} body={t('library.recipes.browseBody')} />
 
       <Card>
-        <H2>🔖 Want to cook</H2>
+        <H2>{t('library.recipes.wantToCook')}</H2>
         {wantToCook.length === 0 ? (
-          <Muted>Tap Bookmark on any recipe, or add a dish you had out, and it shows up here. Ones you can make with what you have come first.</Muted>
+          <Muted>{t('library.recipes.wantEmpty')}</Muted>
         ) : (
           cookLater.map((e) => (
             <WantToCookRow
@@ -171,22 +176,22 @@ export default function MyRecipes() {
       </Card>
 
       <Card>
-        <H2>♥ Liked</H2>
-        <Muted>These help build your taste profile.</Muted>
-        {liked.length === 0 ? <Muted>Tap Like on a recipe you enjoy, or on a dish you add yourself.</Muted> : order(liked).map(row)}
+        <H2>{t('library.recipes.likedTitle')}</H2>
+        <Muted>{t('library.recipes.likedHelp')}</Muted>
+        {liked.length === 0 ? <Muted>{t('library.recipes.likedEmpty')}</Muted> : order(liked).map(row)}
       </Card>
 
       <Card>
-        <H2>Favorites</H2>
-        {favorites.length === 0 ? <Muted>Give a recipe 4 or 5 stars and it shows up here.</Muted> : order(favorites).map(row)}
+        <H2>{t('library.recipes.favorites')}</H2>
+        {favorites.length === 0 ? <Muted>{t('library.recipes.favoritesEmpty')}</Muted> : order(favorites).map(row)}
       </Card>
 
       <ImportByLink imp={imp} />
 
       <Card>
-        <H2>Saved</H2>
+        <H2>{t('library.recipes.saved')}</H2>
         {saved.length === 0 ? (
-          <Muted>Recipes you add, import from a website, or save from AI ideas show up here.</Muted>
+          <Muted>{t('library.recipes.savedEmpty')}</Muted>
         ) : (
           order(saved).map(row)
         )}
@@ -194,7 +199,7 @@ export default function MyRecipes() {
 
       {others.length > 0 && (
         <Card>
-          <H2>Also rated</H2>
+          <H2>{t('library.recipes.alsoRated')}</H2>
           {order(others).map(row)}
         </Card>
       )}

@@ -9,9 +9,10 @@ import { toISODate } from '../domain/shelfLife';
 import { useMealCooks } from './useMealCooks';
 import { useSavedPlan } from './usePlanReminder';
 import { CookAvatar } from './CookPicker';
-import { C, Card, Row } from './ui';
+import { useColors, Card, Row } from './ui';
 
 export function TonightCook() {
+  const C = useColors();
   const { findRecipe } = useAppData();
   const saved = useSavedPlan();
   const { cooks, options, myUserId, cookOf, ready } = useMealCooks();

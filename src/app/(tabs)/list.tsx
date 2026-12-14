@@ -13,15 +13,18 @@ import { storeName } from '../../data/storeMeals';
 import type { StoreId } from '../../domain/types';
 import { parseQuickAdd } from '../../domain/quickAdd';
 import * as repo from '../../db/repo';
-import { Button, C, Card, Chip, H2, Input, Muted, Row } from '../../components/ui';
+import { Button, useColors, Card, Chip, H2, Input, Muted, Row } from '../../components/ui';
 import { Columns, Page } from '../../components/layout';
 import { RunningLow } from '../../components/RunningLow';
 import { withoutRestock } from '../../domain/restock';
 import { SendToDelivery } from '../../components/SendToDelivery';
 import { BudgetBar } from '../../components/BudgetBar';
 import { deliveryItems } from '../../domain/delivery';
+import { useT } from '../../i18n/LanguageProvider';
 
 export default function ShoppingList() {
+  const { t } = useT();
+  const C = useColors();
   const db = useSQLiteContext();
   const { shopping, items, allRecipes, planningProfile: profile, tasteRatings: ratings, usedCounts, refresh } = useAppData();
   const [text, setText] = useState('');
@@ -48,12 +51,12 @@ export default function ShoppingList() {
   // Store meals put their items under a store ("Trader Joe's"); everything else is "Anywhere".
   const byStore = groupByStore(unchecked);
   const storeSections = byStore.some((g) => g.store);
-  const sectionTitle = (store?: StoreId) => (store ? storeName(store) : 'Anywhere');
+  const sectionTitle = (store?: StoreId) => (store ? storeName(store) : t('food.list.anywhere'));
   // Send to… (Instacart, Walmart, copy, share): unchecked items, minus staples you have.
   const toSend = useMemo(() => deliveryItems(shopping, profile.staples), [shopping, profile.staples]);
   const skippedStaples = deliveryItems(shopping).length - toSend.length;
   const shareText =
-    'Shopping list:\n' +
+    `${t('food.delivery.listHeader')}\n` +
     byStore
       .map((grp) => (storeSections ? `${sectionTitle(grp.store)}:\n` : '') + grp.items.map((i) => `☐ ${i.name}`).join('\n'))
       .join('\n\n');
@@ -68,14 +71,18 @@ export default function ShoppingList() {
 
   async function moveToFood() {
     const n = await repo.moveCheckedToInventory(db);
-    setToast(`Added ${n} item${n === 1 ? '' : 's'} to My Food`);
+    setToast(t('food.list.movedToFood', { count: n }));
     await refresh();
   }
 
   return (
     <Page
-      title="Shopping list"
-      subtitle={unchecked.length ? `${unchecked.length} to buy${checked.length ? ` · ${checked.length} in the cart` : ''}` : undefined}
+      title={t('food.list.title')}
+      subtitle={
+        unchecked.length
+          ? `${t('food.list.toBuyCount', { count: unchecked.length })}${checked.length ? ` · ${t('food.list.inCartCount', { count: checked.length })}` : ''}`
+          : undefined
+      }
     >
       <Columns
         sideWidth={340}
@@ -86,23 +93,23 @@ export default function ShoppingList() {
                 <Input
                   value={text}
                   onChangeText={setText}
-                  placeholder="Add items: eggs, tortillas, limes"
+                  placeholder={t('food.list.addPlaceholder')}
                   onSubmitEditing={addTyped}
                   returnKeyType="done"
                   style={{ flex: 1 }}
                 />
-                <Chip label="Add" onPress={addTyped} />
+                <Chip label={t('common.add')} onPress={addTyped} />
               </Row>
             </Card>
 
             {unchecked.length === 0 && checked.length === 0 && (
-              <Muted>Your list is empty. Add items above, or from a recipe&apos;s missing ingredients.</Muted>
+              <Muted>{t('food.list.empty')}</Muted>
             )}
 
             {unchecked.length > 0 && (
               <Card>
-                <H2>To buy ({unchecked.length})</H2>
-                <BudgetBar names={shopping.map((i) => i.name)} note={checked.length ? 'includes what’s in the cart' : undefined} />
+                <H2>{t('food.list.toBuy', { count: unchecked.length })}</H2>
+                <BudgetBar names={shopping.map((i) => i.name)} note={checked.length ? t('food.list.inCartNote') : undefined} />
                 {byStore.map((grp) => (
                   <View key={grp.store ?? 'anywhere'} style={{ gap: 4 }}>
                     {storeSections && (
@@ -121,11 +128,11 @@ export default function ShoppingList() {
 
             {checked.length > 0 && (
               <Card>
-                <H2>In the cart ({checked.length})</H2>
+                <H2>{t('food.list.inCart', { count: checked.length })}</H2>
                 {checked.map((i) => (
                   <ListRow key={i.id} id={i.id} name={i.name} reason={i.reason} checked />
                 ))}
-                <Button label="Home from the store: add to My Food" onPress={moveToFood} />
+                <Button label={t('food.list.homeFromStore')} onPress={moveToFood} />
               </Card>
             )}
             {toast && <Text style={{ color: C.primary, fontWeight: '600' }}>{toast}</Text>}
@@ -136,7 +143,7 @@ export default function ShoppingList() {
             <RunningLow onShown={setRestockNames} />
             {suggestions.length > 0 && (
               <Card>
-                <H2>Suggestions</H2>
+                <H2>{t('food.list.suggestions')}</H2>
                 {suggestions.map((sg) => (
                   <Row
                     key={sg.name}
@@ -158,7 +165,7 @@ export default function ShoppingList() {
                       <Text style={{ fontSize: 13, color: C.muted }}>{sg.reason}</Text>
                     </View>
                     <Chip
-                      label="+ Add"
+                      label={t('food.list.plusAdd')}
                       onPress={async () => {
                         await repo.addToShopping(db, [{ name: sg.name, reason: sg.reason }]);
                         await refresh();
@@ -176,6 +183,8 @@ export default function ShoppingList() {
 }
 
 function ListRow({ id, name, reason, checked }: { id: number; name: string; reason: string; checked: boolean }) {
+  const { t } = useT();
+  const C = useColors();
   const db = useSQLiteContext();
   const { refresh } = useAppData();
   return (
@@ -211,7 +220,7 @@ function ListRow({ id, name, reason, checked }: { id: number; name: string; reas
         </View>
       </Pressable>
       <Pressable
-        accessibilityLabel={`Remove ${name}`}
+        accessibilityLabel={t('food.list.removeItem', { name })}
         hitSlop={8}
         onPress={async () => {
           await repo.removeShopping(db, id);

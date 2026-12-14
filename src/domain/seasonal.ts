@@ -9,6 +9,7 @@ import { coreName, ingredientMatches } from './normalize';
 import { countedIngredients, isStaple } from './matcher';
 import { entryFor, type Collection } from './collections';
 import { violatesAllergies } from './taste';
+import { getLanguage, t, type TKey } from '../i18n';
 
 /** 1 = January … 12 = December. */
 export type Month = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
@@ -157,6 +158,25 @@ export const THEME_LABEL: Record<SeasonalTheme, string> = {
   'summer-grill': 'Grilling & salad season',
 };
 
+const THEME_KEY: Record<SeasonalTheme, TKey> = {
+  'holiday-baking': 'tonight.seasonal.holidayBaking',
+  'winter-comfort': 'tonight.seasonal.winterComfort',
+  'summer-grill': 'tonight.seasonal.summerGrill',
+};
+
+/** The theme's name in the app's language. */
+export function themeLabel(theme: SeasonalTheme): string {
+  return t(THEME_KEY[theme]);
+}
+
+/** A produce name (a PRODUCE_BY_MONTH key) in the app's language: "leek" → "poro". */
+export function produceLabel(produce: string): string {
+  if (getLanguage() === 'en') return produce;
+  const key = `tonight.produce.${produce.replace(/ (\w)/g, (_, c: string) => c.toUpperCase())}` as TKey;
+  const label = t(key);
+  return label === key ? produce : label;
+}
+
 /** Late November (from the 20th) through December is holiday-baking time. */
 export function isHolidayBaking(date: Date): boolean {
   const m = monthOf(date);
@@ -257,11 +277,13 @@ export interface SeasonalInput {
   min?: number;
 }
 
-function reasonFor(info: SeasonalInfo): string {
+function reasonFor(info: SeasonalInfo, date: Date): string {
   const parts: string[] = [];
-  const names = [...info.produce, ...info.optionalProduce];
-  if (names.length) parts.push(`In season: ${names.slice(0, 3).join(', ')}`);
-  if (info.theme) parts.push(THEME_LABEL[info.theme]);
+  let names = [...info.produce, ...info.optionalProduce];
+  // In Spanish, name the produce itself ("poro"), not the recipe's English ingredient.
+  if (getLanguage() !== 'en') names = [...new Set(names.map((n) => produceLabel(inSeasonMatch(n, date) ?? n)))];
+  if (names.length) parts.push(t('tonight.seasonal.inSeason', { names: names.slice(0, 3).join(', ') }));
+  if (info.theme) parts.push(themeLabel(info.theme));
   return parts.join(' · ');
 }
 
@@ -288,7 +310,7 @@ export function seasonalPicks(input: SeasonalInput): SeasonalPick[] {
     const counted = countedIngredients(recipe, staples).length;
     const have = counted - e.missing.length;
     const mostly = e.canMake || (counted > 0 && have / counted >= 0.5 && e.missing.length <= 2);
-    all.push({ recipe, info, missing: e.missing, canMake: e.canMake, mostly, reason: reasonFor(info) });
+    all.push({ recipe, info, missing: e.missing, canMake: e.canMake, mostly, reason: reasonFor(info, today) });
   }
 
   const rank = (a: SeasonalPick, b: SeasonalPick) =>

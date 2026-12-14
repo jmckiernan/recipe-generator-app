@@ -14,6 +14,7 @@ import type { Member } from '../domain/household';
 import type { Profile } from '../domain/types';
 import { syncTables, tableFor, type ShareKey } from '../domain/sharing';
 import { sameData } from '../lib/keepUnchanged';
+import { t } from '../i18n';
 
 export type SyncState = 'off' | 'syncing' | 'ok' | 'error';
 
@@ -214,7 +215,7 @@ export function useHouseholdSync(
   // the app's data, and a new one each render would redo their work.
   return useMemo<HouseholdSync>(() => {
     const need = () => {
-      if (!sb) throw new Error('Household sharing is not set up (Supabase settings missing).');
+      if (!sb) throw new Error(t('account.errors.householdNotSetUp'));
       return sb;
     };
     return {

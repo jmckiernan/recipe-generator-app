@@ -15,7 +15,8 @@ const ENV_NAMES = ['SUPABASE_URL', 'SUPABASE_ANON_KEY', 'EXPO_PUBLIC_SUPABASE_UR
 export default async (req: Request) => {
   const url = new URL(req.url);
   const env = Object.fromEntries(ENV_NAMES.map((n) => [n, Netlify.env.get(n)]));
-  const out = await handleSharePath(url.pathname, url.origin, env);
+  // The pages' own words follow the browser's language (recipes stay English).
+  const out = await handleSharePath(url.pathname, url.origin, env, fetch, req.headers.get('accept-language'));
   return new Response(req.method === 'HEAD' ? null : out.body, {
     status: out.status,
     headers: {

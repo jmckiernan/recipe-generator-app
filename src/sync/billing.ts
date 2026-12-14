@@ -7,6 +7,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { type BillingOptions, type BillingPeriod, type BillingRow, type PlanLimitRow, type UsageRow, type UserPlanRow, utcDay } from '../domain/plan';
 import { getSupabase } from './supabase';
+import { t } from '../i18n';
 
 const AI_URL = process.env.EXPO_PUBLIC_AI_URL;
 
@@ -35,9 +36,9 @@ export async function loadPlanData(sb: SupabaseClient, userId: string, now = new
 }
 
 async function billingPost(action: 'checkout' | 'portal' | 'options', payload: object = {}): Promise<Response> {
-  if (!AI_URL) throw new Error('Payments need the hosted web app.');
+  if (!AI_URL) throw new Error(t('account.errors.paymentsNeedWeb'));
   const token = (await getSupabase()?.auth.getSession())?.data.session?.access_token;
-  if (!token) throw new Error('Sign in first (Taste → Household).');
+  if (!token) throw new Error(t('account.errors.signInFirst'));
   return fetch(`${AI_URL.replace(/\/$/, '')}/billing/${action}`, {
     method: 'POST',
     headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
@@ -66,6 +67,7 @@ export async function billingLink(action: 'checkout' | 'portal', period: Billing
   } catch {
     // Not JSON (e.g. the function isn't deployed); fall through to the message below.
   }
-  if (!res.ok || !body.url) throw new Error(body.error ?? `Payments aren't available right now (${res.status}).`);
+  if (!res.ok || !body.url) throw new Error(body.error ?? t('account.errors.paymentsUnavailable', { status: res.status }));
+
   return body.url;
 }

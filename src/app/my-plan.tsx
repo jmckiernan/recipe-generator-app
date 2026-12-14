@@ -23,18 +23,21 @@ import {
   upgradeLabel,
   type UsageLine,
 } from '../domain/plan';
-import { Button, C, Card, Chip, H2, Muted, Row } from '../components/ui';
+import { Button, useColors, Card, Chip, H2, Muted, Row } from '../components/ui';
 import { Page } from '../components/layout';
 import { bonusLine, type InviteInfo } from '../domain/referral';
 import { latestRedeemOutcome, loadInvite, onRedeemOutcome } from '../sync/referral';
 import { InviteFriendCard } from '../components/InviteFriendCard';
+import { useT } from '../i18n/LanguageProvider';
 
 const PRICE = priceLabel(process.env.EXPO_PUBLIC_PAID_PLAN_PRICE);
 const PRICE_YEARLY = priceLabel(process.env.EXPO_PUBLIC_PAID_PLAN_PRICE_YEARLY);
 const WEB = Platform.OS === 'web';
 
 export default function PlanScreen() {
+  const C = useColors();
   const { household: hh } = useAppData();
+  const { t } = useT();
   const params = useLocalSearchParams<{ checkout?: string }>();
   const returned = checkoutReturnMessage(params.checkout);
   const userId = hh.session?.user.id;
@@ -78,7 +81,7 @@ export default function PlanScreen() {
   }, [params.checkout, userId]);
 
   return (
-    <Page title="Your plan" subtitle="Daily limits, and what the paid plan adds" maxWidth={720}>
+    <Page title={t('account.plan.title')} subtitle={t('account.plan.subtitle')} maxWidth={720}>
       {returned && (
         <Card style={{ borderColor: returned.tone === 'ok' ? C.primary : C.border, borderWidth: 1 }}>
           <Text style={{ color: C.text, fontSize: 16 }}>{returned.text}</Text>
@@ -91,21 +94,21 @@ export default function PlanScreen() {
       )}
       {!hh.configured ? (
         <Card>
-          <H2>Not set up yet</H2>
-          <Muted>Plans need Supabase. See the README.</Muted>
+          <H2>{t('account.household.notSetUp')}</H2>
+          <Muted>{t('account.plan.needsSupabase')}</Muted>
         </Card>
       ) : !userId ? (
         <Card>
-          <H2>Sign in to see your plan</H2>
-          <Muted>Daily limits and the paid plan belong to your account.</Muted>
+          <H2>{t('account.plan.signInTitle')}</H2>
+          <Muted>{t('account.plan.signInHint')}</Muted>
           <Link href="/household" asChild>
             <Pressable accessibilityRole="link">
-              <Text style={{ color: C.primary, fontWeight: '600' }}>Sign in (Household) ›</Text>
+              <Text style={{ color: C.primary, fontWeight: '600' }}>{t('account.plan.signInLink')}</Text>
             </Pressable>
           </Link>
         </Card>
       ) : !data ? (
-        <Card>{loadError ? <Text style={{ color: C.danger }}>Couldn&apos;t load your plan: {loadError}</Text> : <ActivityIndicator color={C.primary} />}</Card>
+        <Card>{loadError ? <Text style={{ color: C.danger }}>{t('account.plan.loadError', { error: loadError })}</Text> : <ActivityIndicator color={C.primary} />}</Card>
       ) : (
         <PlanDetails data={data} bonusUntil={invite?.bonusUntil ?? null} />
       )}
@@ -115,6 +118,8 @@ export default function PlanScreen() {
 }
 
 function PlanDetails({ data, bonusUntil }: { data: PlanData; bonusUntil: string | null }) {
+  const { t } = useT();
+  const C = useColors();
   const now = new Date();
   const summary = summarizePlan({ ...data, now, bonusUntil });
   const paid = summary.plan === 'paid';
@@ -123,12 +128,12 @@ function PlanDetails({ data, bonusUntil }: { data: PlanData; bonusUntil: string 
     <>
       <Card>
         <Row style={{ justifyContent: 'space-between' }}>
-          <H2>{paid ? 'Paid plan' : 'Free plan'}</H2>
-          {paid && <Text style={{ color: C.primary, fontWeight: '700' }}>{summary.trialing ? '✓ Free trial' : summary.onBonus ? '✓ Free week' : '✓ Active'}</Text>}
+          <H2>{paid ? t('account.plan.paidPlan') : t('account.plan.freePlan')}</H2>
+          {paid && <Text style={{ color: C.primary, fontWeight: '700' }}>{summary.trialing ? t('account.plan.badgeTrial') : summary.onBonus ? t('account.plan.badgeFreeWeek') : t('account.plan.badgeActive')}</Text>}
         </Row>
         {summary.billingNote && <Muted>{summary.billingNote}</Muted>}
         {bonus && <Muted>{bonus}</Muted>}
-        <Muted>Today&apos;s use. Limits reset at midnight UTC.</Muted>
+        <Muted>{t('account.plan.todayUse')}</Muted>
         {summary.usage.map((u) => (
           <UsageBar key={u.kind} line={u} />
         ))}
@@ -139,14 +144,16 @@ function PlanDetails({ data, bonusUntil }: { data: PlanData; bonusUntil: string 
 }
 
 function UsageBar({ line }: { line: UsageLine }) {
+  const { t } = useT();
+  const C = useColors();
   const pct = line.limit > 0 ? Math.min(1, line.used / line.limit) : 0;
   const full = line.limit > 0 && line.used >= line.limit;
   return (
-    <View style={{ gap: 4, paddingVertical: 4 }} accessibilityLabel={`${line.label}: ${line.used} of ${line.limit} used today`}>
+    <View style={{ gap: 4, paddingVertical: 4 }} accessibilityLabel={t('account.plan.usageA11y', { label: line.label, used: line.used, limit: line.limit })}>
       <Row style={{ justifyContent: 'space-between' }}>
         <Text style={{ color: C.text, fontSize: 15 }}>{line.label}</Text>
         <Text style={{ color: full ? C.danger : C.muted, fontSize: 15 }}>
-          {line.used} of {line.limit}
+          {t('account.plan.usage', { used: line.used, limit: line.limit })}
         </Text>
       </Row>
       <View style={{ height: 8, borderRadius: 4, backgroundColor: C.border, overflow: 'hidden' }}>
@@ -175,6 +182,8 @@ function usePaymentLink() {
 }
 
 function UpgradeCard({ perks }: { perks: string[] }) {
+  const { t } = useT();
+  const C = useColors();
   const { busy, error, go } = usePaymentLink();
   // Which periods exist and whether a trial applies come from the server (its env
   // vars and your billing history). Until it answers, offer monthly with no trial.
@@ -200,14 +209,14 @@ function UpgradeCard({ perks }: { perks: string[] }) {
 
   return (
     <Card>
-      <H2>Go paid{priceText ? ` · ${priceText}` : ''}</H2>
+      <H2>{t('account.plan.goPaid')}{priceText ? ` · ${priceText}` : ''}</H2>
       {WEB && yearly && (
         <Row style={{ flexWrap: 'wrap' }}>
-          <Chip label="Monthly" active={chosen === 'monthly'} onPress={() => setPeriod('monthly')} />
-          <Chip label={savings ? `Yearly · ${savings}` : 'Yearly'} active={chosen === 'yearly'} onPress={() => setPeriod('yearly')} />
+          <Chip label={t('account.plan.monthly')} active={chosen === 'monthly'} onPress={() => setPeriod('monthly')} />
+          <Chip label={savings ? `${t('account.plan.yearly')} · ${savings}` : t('account.plan.yearly')} active={chosen === 'yearly'} onPress={() => setPeriod('yearly')} />
         </Row>
       )}
-      <Muted>More room for AI ideas, receipt reading, and recipe-video searches:</Muted>
+      <Muted>{t('account.plan.moreRoom')}</Muted>
       {perks.map((p) => (
         <Text key={p} style={{ color: C.text, fontSize: 15 }}>
           • {p}
@@ -215,15 +224,15 @@ function UpgradeCard({ perks }: { perks: string[] }) {
       ))}
       {WEB ? (
         <>
-          <Button label={busy ? 'Opening checkout…' : upgradeLabel(trialDays, chosen)} disabled={busy} onPress={() => go('checkout', chosen)} />
+          <Button label={busy ? t('account.plan.openingCheckout') : upgradeLabel(trialDays, chosen)} disabled={busy} onPress={() => go('checkout', chosen)} />
           <Muted>
             {trialDays > 0
-              ? `Free for ${trialDays} days, then ${priceText ?? 'the plan price'}. Card needed; cancel before the trial ends and you won't be charged.`
-              : 'Secure checkout by Stripe. Cancel anytime.'}
+              ? t('account.plan.trialTerms', { days: trialDays, price: priceText ?? t('account.plan.thePlanPrice') })
+              : t('account.plan.secureCheckout')}
           </Muted>
         </>
       ) : (
-        <Muted>Upgrading isn&apos;t available in the app yet.</Muted>
+        <Muted>{t('account.plan.notInApp')}</Muted>
       )}
       {error && <Text style={{ color: C.danger }}>{error}</Text>}
     </Card>
@@ -231,24 +240,27 @@ function UpgradeCard({ perks }: { perks: string[] }) {
 }
 
 function ManageCard({ canManage }: { canManage: boolean }) {
+  const { t } = useT();
+  const C = useColors();
   const { busy, error, go } = usePaymentLink();
   if (!canManage) {
     return (
       <Card>
-        <Muted>Your paid plan was set up for you, so there&apos;s nothing to manage.</Muted>
+        <Muted>{t('account.plan.setUpForYou')}</Muted>
       </Card>
     );
   }
   return (
     <Card>
-      <H2>Subscription</H2>
+      <H2>{t('account.plan.subscription')}</H2>
       {WEB ? (
         <>
-          <Muted>Cancel, or update your card, on Stripe&apos;s secure page.</Muted>
-          <Button label={busy ? 'Opening…' : 'Manage subscription'} kind="secondary" disabled={busy} onPress={() => go('portal')} />
+          <Muted>{t('account.plan.manageHint')}</Muted>
+          <Button label={busy ? t('account.plan.opening') : t('account.plan.manage')} kind="secondary" disabled={busy} onPress={() => go('portal')} />
         </>
       ) : (
-        <Muted>Manage your subscription on the FridgeChef website: Taste &amp; settings → Your plan.</Muted>
+        <Muted>{t('account.plan.manageOnWeb')}</Muted>
+
       )}
       {error && <Text style={{ color: C.danger }}>{error}</Text>}
     </Card>

@@ -5,6 +5,7 @@
 import { Platform, Share } from 'react-native';
 import type { Recipe } from '../domain/types';
 import { shareContentFor, siteOrigin } from '../domain/shareLink';
+import { t } from '../i18n';
 
 /** The site links point to: this site on the web (so previews link to themselves), the hosted app on phones. */
 export function shareOrigin(): string {
@@ -19,11 +20,11 @@ export async function shareRecipe(recipe: Recipe, amountOf?: (ingredient: string
   const c = shareContentFor(recipe, { origin: shareOrigin(), amountOf });
   if (Platform.OS !== 'web') {
     // iOS shows `url` as a link preview; Android only reads `message`, which already ends with the link.
-    await Share.share(Platform.OS === 'ios' && c.url ? { title: c.title, message: `${c.title}, a recipe on FridgeChef`, url: c.url } : { title: c.title, message: c.message });
+    await Share.share(Platform.OS === 'ios' && c.url ? { title: c.title, message: t('account.shareText.linkTitle', { title: c.title }), url: c.url } : { title: c.title, message: c.message });
     return undefined;
   }
   const nav = typeof navigator !== 'undefined' ? navigator : undefined;
-  const data: ShareData = c.url ? { title: c.title, text: `${c.title}, a recipe on FridgeChef`, url: c.url } : { title: c.title, text: c.message };
+  const data: ShareData = c.url ? { title: c.title, text: t('account.shareText.linkTitle', { title: c.title }), url: c.url } : { title: c.title, text: c.message };
   if (nav?.share && (!nav.canShare || nav.canShare(data))) {
     try {
       await nav.share(data);
@@ -36,8 +37,9 @@ export async function shareRecipe(recipe: Recipe, amountOf?: (ingredient: string
   try {
     await nav?.clipboard?.writeText(c.url ?? c.message);
     if (!nav?.clipboard) throw new Error('no clipboard');
-    return c.url ? 'Link copied. Paste it anywhere to share.' : 'Recipe copied. Paste it into a message or email.';
+    return c.url ? t('account.shareText.linkCopied') : t('account.shareText.recipeCopied');
   } catch {
-    return c.url ? `Copy this link to share: ${c.url}` : "Your browser can't share or copy from here.";
+    return c.url ? t('account.shareText.copyThisLink', { url: c.url }) : t('account.shareText.cantShare');
+
   }
 }

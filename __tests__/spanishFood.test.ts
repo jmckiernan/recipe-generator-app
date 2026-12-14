@@ -1,0 +1,167 @@
+// Food typed in Spanish keeps its Spanish name but matches recipes, groups and
+// shelf life through its English meaning. Quick-add and voice-add understand
+// Spanish quantities and units.
+
+import { englishFood, spanishName } from '../src/domain/spanishFood';
+import { coreName, ingredientMatches, normalizeName } from '../src/domain/normalize';
+import { classify, GROUPS, SECTIONS } from '../src/domain/taxonomy';
+import { parseQuickAdd } from '../src/domain/quickAdd';
+import { voiceEntries } from '../src/domain/voiceAdd';
+import { speechLang } from '../src/lib/speech';
+import { setLanguage } from '../src/i18n';
+
+jest.mock('react-native', () => ({ Platform: { OS: 'web' } }));
+
+afterEach(() => setLanguage('en'));
+
+describe('Spanish food names', () => {
+  test('keep their Spanish, singular, for display', () => {
+    expect(normalizeName('Pimientos')).toBe('pimiento');
+    expect(normalizeName('limones')).toBe('limón');
+    expect(normalizeName('nueces')).toBe('nuez');
+    expect(normalizeName('Pechugas de pollo')).toBe('pechuga de pollo');
+    expect(normalizeName('tomates frescos')).toBe('tomate fresco');
+    expect(normalizeName('jalapeños')).toBe('jalapeño');
+  });
+  test('mean the English food', () => {
+    expect(englishFood('pimientos rojos')).toBe('red bell pepper');
+    expect(englishFood('jitomates')).toBe('tomato');
+    expect(englishFood('frijoles negros')).toBe('black bean');
+    expect(englishFood('pechuga de pollo sin piel')).toBe('chicken breast');
+    expect(englishFood('fresas congeladas')).toBe('strawberry');
+    expect(englishFood('queso manchego')).toBe('manchego cheese');
+    expect(englishFood('aceite de oliva')).toBe('olive oil');
+  });
+  test('English stays English, even words spelled the same', () => {
+    for (const n of ['onion', 'lima beans', 'tortilla chips', 'salmon', 'banana', 'pasta', 'red onion']) expect(spanishName(n)).toBeUndefined();
+    expect(normalizeName('salmon')).toBe('salmon');
+    expect(coreName('salmon')).toBe('salmon');
+    expect(coreName('red onion')).toBe('onion');
+  });
+  test('match recipe ingredients', () => {
+    expect(ingredientMatches('pimientos', 'bell pepper')).toBe(true);
+    expect(ingredientMatches('pechugas de pollo', 'chicken')).toBe(true);
+    expect(ingredientMatches('cebolla morada', 'onion')).toBe(true);
+    expect(ingredientMatches('jitomates', 'tomato')).toBe(true);
+    expect(ingredientMatches('leche', 'milk')).toBe(true);
+    expect(ingredientMatches('huevos', 'egg')).toBe(true);
+    expect(ingredientMatches('arroz', 'rice')).toBe(true);
+    expect(ingredientMatches('queso', 'cheese')).toBe(true);
+    expect(ingredientMatches('aguacates', 'avocado')).toBe(true);
+    expect(ingredientMatches('jalapeños', 'jalapeno')).toBe(true);
+    expect(ingredientMatches('jalapeño', 'jalapeño')).toBe(true);
+    // Different foods still don't match.
+    expect(ingredientMatches('queso crema', 'cheese')).toBe(false);
+    expect(ingredientMatches('leche de coco', 'milk')).toBe(false);
+    expect(ingredientMatches('cebolla', 'garlic')).toBe(false);
+  });
+  test('go in the right group', () => {
+    expect(classify('pechuga de pollo')).toBe('poultry');
+    expect(classify('queso crema')).toBe('cheese');
+    expect(classify('salsa de soya')).toBe('condiments');
+    expect(classify('helado')).toBe('ice_cream');
+    expect(classify('espinacas')).toBe('leafy');
+    expect(classify('frijoles negros')).toBe('canned');
+  });
+});
+
+describe('group and section labels', () => {
+  test('follow the app language', () => {
+    expect(GROUPS.poultry.label).toBe('Poultry');
+    expect(SECTIONS[0].label).toBe('Meat & seafood');
+    setLanguage('es');
+    expect(GROUPS.poultry.label).toBe('Aves');
+    expect(SECTIONS[0].label).toBe('Carne y mariscos');
+  });
+});
+
+describe('Spanish quick-add', () => {
+  const short = (t: string) => parseQuickAdd(t).map((e) => `${e.count} ${e.name}${e.qtyLevel === 'full' ? '' : ` (${e.qtyLevel})`}`);
+  test('number words, units and "y"', () => {
+    expect(short('dos pimientos, leche, media bolsa de espinacas y una docena de huevos')).toEqual([
+      '2 pimiento',
+      '1 leche',
+      '1 espinaca (half)',
+      '12 huevo',
+    ]);
+    expect(short('1 kilo de arroz')).toEqual(['1 arroz']);
+    expect(short('2 latas de frijoles negros')).toEqual(['2 frijol negro']);
+    expect(short('un par de aguacates')).toEqual(['2 aguacate']);
+    expect(short('media docena de huevos')).toEqual(['6 huevo']);
+    expect(short('un poco de queso')).toEqual(['1 queso (little)']);
+    expect(short('tres limones')).toEqual(['3 limón']);
+    expect(short('unos jitomates')).toEqual(['1 jitomate']);
+  });
+  test('English is unchanged', () => {
+    expect(short('2 onions, milk, half a bag of spinach and a dozen eggs')).toEqual(['2 onion', '1 milk', '1 spinach (half)', '12 egg']);
+  });
+});
+
+describe('Spanish voice-add', () => {
+  test('lead-ins, fillers and places', () => {
+    const got = voiceEntries('Compré pollo, dos pimientos y arroz. El helado en el congelador');
+    expect(got.map((e) => [e.name, e.count, e.location])).toEqual([
+      ['pollo', 1, undefined],
+      ['pimiento', 2, undefined],
+      ['arroz', 1, undefined],
+      ['helado', 1, 'freezer'],
+    ]);
+    const more = voiceEntries('acabo de comprar tres plátanos y también una bolsa de zanahorias para la despensa');
+    expect(more.map((e) => [e.name, e.count, e.location])).toEqual([
+      ['plátano', 3, undefined],
+      ['zanahoria', 1, 'pantry'],
+    ]);
+  });
+  test('listens in the app language', () => {
+    expect(speechLang('es-AR', 'es')).toBe('es-AR');
+    expect(speechLang('en-US', 'es')).toBe('es-MX');
+    expect(speechLang('es-AR', 'en')).toBe('en-US');
+    expect(speechLang(undefined, 'en')).toBe('en-US');
+  });
+});
+
+import { parseNoteLine, locationHeader } from '../src/domain/noteParser';
+
+describe('Spanish kitchen lists', () => {
+  const today = new Date(2026, 11, 14);
+  test('headings, dates, sealed and places', () => {
+    expect(locationHeader('Congelador:')).toBe('freezer');
+    expect(locationHeader('REFRI')).toBe('fridge');
+    expect(locationHeader('Despensa')).toBe('pantry');
+    setLanguage('es');
+    const a = parseNoteLine('2 pechugas de pollo, vence el 4 de enero de 2027', { today })!;
+    expect([a.name, a.count, a.printedDate, a.dateKind]).toEqual(['pechuga de pollo', 2, '2027-01-04', 'use-by']);
+    const b = parseNoteLine('queso crema sin abrir, consumir antes de 20/01/2027', { today })!;
+    expect([a.issues, b.name, b.opened, b.printedDate, b.dateKind]).toEqual([[], 'queso crema', false, '2027-01-20', 'best-by']);
+    const c = parseNoteLine('espinacas en el congelador, úsalas pronto', { today })!;
+    expect([c.name, c.location, c.useSoon]).toEqual(['espinaca', 'freezer', true]);
+    const d = parseNoteLine('jalapeños, queda la mitad', { today })!;
+    expect([d.name, d.qtyLevel]).toEqual(['jalapeño', 'half']);
+  });
+  test('English numeric dates stay month first', () => {
+    const e = parseNoteLine('cream cheese best by 1/20/2027', { today })!;
+    expect(e.printedDate).toBe('2027-01-20');
+  });
+});
+
+import { isAllergen } from '../src/domain/taste';
+
+describe('allergies typed in Spanish', () => {
+  test('groups expand like the English ones', () => {
+    expect(isAllergen('cheddar cheese', ['lácteos'])).toBe(true);
+    expect(isAllergen('butter', ['Lacteos'])).toBe(true);
+    expect(isAllergen('shrimp', ['mariscos'])).toBe(true);
+    expect(isAllergen('cashew', ['nueces'])).toBe(true);
+    expect(isAllergen('peanut', ['cacahuates'])).toBe(true);
+    expect(isAllergen('mayonnaise', ['huevo'])).toBe(true);
+    expect(isAllergen('tuna', ['pescado'])).toBe(true);
+    expect(isAllergen('tofu', ['soya'])).toBe(true);
+    expect(isAllergen('tahini', ['ajonjolí'])).toBe(true);
+    expect(isAllergen('spaghetti', ['trigo'])).toBe(true);
+  });
+  test('single foods in Spanish match too', () => {
+    expect(isAllergen('shrimp', ['camarones'])).toBe(true);
+    expect(isAllergen('strawberry', ['fresas'])).toBe(true);
+    expect(isAllergen('rice', ['mariscos'])).toBe(false);
+  });
+});

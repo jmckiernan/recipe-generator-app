@@ -3,24 +3,33 @@
 // you have first. Offline: no AI, no network.
 
 import { useMemo } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useAppData } from '../state';
-import { inSeasonProduce, seasonalPicks, type SeasonalPick } from '../domain/seasonal';
+import { inSeasonProduce, produceLabel, seasonalPicks, type SeasonalPick } from '../domain/seasonal';
 import { minutesLabel } from '../domain/userRecipe';
-import { C, Card, H2, Muted } from './ui';
+import { joinList, localeTag, t } from '../i18n';
+import { useT } from '../i18n/LanguageProvider';
+import { Card, H2, Muted } from './ui';
 import type { PressState } from './layout';
+import { makeStyles } from './useTheme';
 
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+/** "December" / "Diciembre". */
+const monthName = (d: Date) => {
+  const m = d.toLocaleDateString(localeTag(), { month: 'long' });
+  return m.charAt(0).toUpperCase() + m.slice(1);
+};
 
 function status(p: SeasonalPick): string {
-  if (p.canMake) return 'You can make this now';
+  if (p.canMake) return t('tonight.seasonal.canMake');
   if (p.missing.length === 0) return '';
-  if (p.missing.length <= 2) return `Need ${p.missing.join(' and ')}`;
-  return `Need ${p.missing.length} things`;
+  if (p.missing.length <= 2) return t('tonight.seasonal.needItems', { items: joinList(p.missing) });
+  return t('tonight.seasonal.needCount', { count: p.missing.length });
 }
 
 export function SeasonalPicks({ today }: { today?: Date }) {
+  const { lang } = useT();
+  const st = useSeasonStyles();
   const { allRecipes, items, planningProfile } = useAppData();
   // The date only matters to the day; re-render on new data is enough.
   const date = useMemo(() => today ?? new Date(), [today]);
@@ -33,7 +42,8 @@ export function SeasonalPicks({ today }: { today?: Date }) {
         allergies: planningProfile.allergies,
         today: date,
       }),
-    [allRecipes, items, planningProfile, date],
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- lang: the reasons are text in the app's language
+    [allRecipes, items, planningProfile, date, lang],
   );
   if (picks.length === 0) return null;
   const produce = inSeasonProduce(date);
@@ -41,19 +51,19 @@ export function SeasonalPicks({ today }: { today?: Date }) {
   return (
     <Card>
       <View style={st.head}>
-        <H2>🍃 In season now</H2>
+        <H2>{t('tonight.seasonal.title')}</H2>
         <Pressable
           onPress={() => router.push({ pathname: '/collections', params: { seasonal: '1' } })}
           accessibilityRole="link"
-          accessibilityLabel="See all seasonal recipes"
+          accessibilityLabel={t('tonight.seasonal.seeAllA11y')}
           hitSlop={8}
         >
-          <Text style={st.link}>See all ›</Text>
+          <Text style={st.link}>{t('tonight.seasonal.seeAll')}</Text>
         </Pressable>
       </View>
       <Muted>
-        {MONTHS[date.getMonth()]}: {produce.slice(0, 6).join(', ')}
-        {produce.length > 6 ? ', and more' : ''}
+        {monthName(date)}: {produce.slice(0, 6).map(produceLabel).join(', ')}
+        {produce.length > 6 ? t('tonight.seasonal.andMore') : ''}
       </Muted>
       <View style={st.list}>
         {picks.map((p) => {
@@ -88,7 +98,7 @@ export function SeasonalPicks({ today }: { today?: Date }) {
   );
 }
 
-const st = StyleSheet.create({
+const useSeasonStyles = makeStyles((C) => ({
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
   link: { color: C.primary, fontWeight: '600' },
   list: { gap: 2 },
@@ -98,4 +108,4 @@ const st = StyleSheet.create({
   title: { fontSize: 15, fontWeight: '600', color: C.text, flexShrink: 1 },
   meta: { fontSize: 13, color: C.muted },
   ready: { color: C.primary, fontWeight: '600' },
-});
+}));

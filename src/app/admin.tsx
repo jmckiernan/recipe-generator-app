@@ -10,12 +10,13 @@ import { useAppData } from '../state';
 import { getSupabase } from '../sync/supabase';
 import { AI_OFFER_RANGE, DEFAULT_APP_SETTINGS, saveAiOfferMin, supabaseSettingsRemote } from '../sync/appSettings';
 import { useIsAdmin } from '../sync/useIsAdmin';
-import { Button, C, Card, Chip, H2, Muted, Row } from '../components/ui';
+import { Button, useColors, Card, Chip, H2, Muted, Row } from '../components/ui';
 import { LinkCard, Page } from '../components/layout';
 import { FeatureGuide } from '../components/FeatureGuide';
 import { AdminStatsSection } from '../components/AdminStats';
 
 export default function AdminScreen() {
+  const C = useColors();
   const { household } = useAppData();
   const admin = useIsAdmin();
 
@@ -46,6 +47,7 @@ export default function AdminScreen() {
 }
 
 function AiOfferSetting() {
+  const C = useColors();
   const db = useSQLiteContext();
   const { appSettings, refresh } = useAppData();
   const saved = appSettings.aiOfferMinGoodMatches;

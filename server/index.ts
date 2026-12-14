@@ -20,7 +20,7 @@ function send(res: http.ServerResponse, status: number, body: unknown) {
   res.writeHead(status, {
     'content-type': 'application/json',
     'access-control-allow-origin': '*',
-    'access-control-allow-headers': 'content-type, authorization',
+    'access-control-allow-headers': 'content-type, authorization, x-app-language',
   });
   res.end(JSON.stringify(body));
 }

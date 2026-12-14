@@ -68,6 +68,7 @@ interface YtCall {
 
 /** Costs 100 units, so it counts against the person's daily searches. */
 const isSearch = (c: YtCall) => c.path === 'search';
+// Keyed by every param, so a Spanish search (relevanceLanguage=es) never shares an English answer.
 const cacheKey = (c: YtCall) => `yt:${c.path}?${new URLSearchParams(c.params).toString()}`;
 
 async function ytFetch<T>(c: YtCall, key: string, fetcher: typeof fetch): Promise<T> {
@@ -138,6 +139,8 @@ export const YoutubeSearchSchema = z.object({
   query: z.string().max(200).default(''),
   /** Only these channels (favorite creators). */
   channelIds: z.array(z.string().regex(ChannelIdRe)).max(8).optional(),
+  /** The app's language: 'es' prefers Spanish videos. */
+  lang: z.enum(['en', 'es']).optional(),
 });
 
 interface SearchItem {
@@ -160,7 +163,7 @@ function toVideo(id: string | undefined, s: SearchItem['snippet']): VideoSummary
 type SearchList = { items?: SearchItem[] };
 type PlaylistList = { items?: { snippet?: SearchItem['snippet'] & { resourceId?: { videoId?: string } } }[] };
 
-function searchCall(q: string, channelId: string | undefined, max: number): YtCall {
+function searchCall(q: string, channelId: string | undefined, max: number, lang: 'en' | 'es' = 'en'): YtCall {
   return {
     path: 'search',
     params: {
@@ -170,6 +173,8 @@ function searchCall(q: string, channelId: string | undefined, max: number): YtCa
       maxResults: String(max),
       safeSearch: 'moderate',
       ...(channelId ? { channelId } : { videoCategoryId: '26' }), // 26 = Howto & Style, where most cooking lives
+      // Spanish: prefer Spanish videos. Part of the params, so the shared cache keeps them apart.
+      ...(lang === 'es' ? { relevanceLanguage: 'es' } : {}),
     },
   };
 }
@@ -207,13 +212,13 @@ export interface YoutubeSearchResult {
 export async function youtubeSearch(raw: unknown, ctx: ApiContext = {}): Promise<YoutubeSearchResult> {
   const p = YoutubeSearchSchema.safeParse(raw);
   if (!p.success) throw new SocialError(400, p.error.message);
-  const { query, channelIds } = p.data;
+  const { query, channelIds, lang = 'en' } = p.data;
   const q = query.trim();
   if (!q && !channelIds?.length) throw new SocialError(400, 'Type something to search for.');
 
   const calls = channelIds?.length
-    ? channelIds.map((c) => (q ? searchCall(q, c, 4) : uploadsCall(c, 6)))
-    : [searchCall(/\brecipe/i.test(q) ? q : `${q} recipe`, undefined, 12)];
+    ? channelIds.map((c) => (q ? searchCall(q, c, 4, lang) : uploadsCall(c, 6)))
+    : [searchCall(/\b(recipe|receta)/i.test(q) ? q : `${q} ${lang === 'es' ? 'receta' : 'recipe'}`, undefined, 12, lang)];
   const { results, quota } = await ytMany<SearchList & PlaylistList>(calls, ctx);
 
   const lists = results.map((r) => {

@@ -1,10 +1,14 @@
 // Ingredient name normalization so "Onions", "onion", and "red onion" can match.
+// Spanish names ("cebollas", "pechuga de pollo") keep their Spanish for display and
+// match through their English meaning (spanishFood.ts).
 //
 // The matcher compares every ingredient of every recipe with your food, so these run
 // many thousands of times per screen on the same few thousand names: each name is
-// worked out once and remembered (see memo.ts).
+// worked out once and remembered (see memo.ts). Everything here depends only on the
+// name, never on the app language, so remembering by name is safe.
 
 import { memoByString } from './memo';
+import { englishFood, spanishName } from './spanishFood';
 
 const IRREGULAR: Record<string, string> = {
   tomatoes: 'tomato',
@@ -52,6 +56,9 @@ export function normalizeName(raw: string): string {
 }
 
 const normalized = memoByString((raw: string): string => {
+  // Spanish food: its Spanish name, singular, as the user would write it ("Limones" → "limón").
+  const es = spanishName(raw);
+  if (es) return es;
   const cleaned = raw
     .toLowerCase()
     .replace(/[^a-z\s-]/g, ' ')
@@ -102,7 +109,8 @@ interface Core {
 }
 
 const coreOf = memoByString((raw: string): Core => {
-  const full = normalizeName(raw);
+  // Spanish names match as the English food they mean ("pimientos rojos" → "bell pepper").
+  const full = normalizeName(englishFood(raw) || raw);
   const name =
     full
       .split(' ')

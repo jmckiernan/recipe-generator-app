@@ -10,14 +10,21 @@ import {
   DEFAULT_PLAN_REMINDER,
   planReminderOf,
   timeLabel,
-  WEEKDAY_NAMES,
+  weekdayName,
+  weekdayShort,
   type PlanReminderSettings as Settings,
 } from '../domain/planReminder';
-import { C, Card, Chip, H2, Muted, Row } from './ui';
+import { useColors, Card, Chip, H2, Muted, Row } from './ui';
+import { useT } from '../i18n/LanguageProvider';
 
 const HOURS = [9, 12, 17, 19];
+const WEEKDAYS = [0, 1, 2, 3, 4, 5, 6];
+/** "lun" → "Lun" for a chip on its own (Spanish weekdays are lower case). */
+const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export function PlanReminderSettings() {
+  const { t } = useT();
+  const C = useColors();
   const db = useSQLiteContext();
   const { profile, refresh } = useAppData();
   const r = planReminderOf(profile);
@@ -38,25 +45,21 @@ export function PlanReminderSettings() {
 
   return (
     <Card>
-      <H2>Weekly plan reminder</H2>
-      <Muted>
-        {web
-          ? 'From the day and time you choose, Tonight shows a “Plan next week” card: dinners you can make from what you have, and what to buy.'
-          : 'A weekly nudge to plan: dinners you can make from what you have, and what to buy. Tap it to open the week plan.'}
-      </Muted>
+      <H2>{t('plan.reminder.settingsTitle')}</H2>
+      <Muted>{web ? t('plan.reminder.settingsWeb') : t('plan.reminder.settingsPhone')}</Muted>
       <Row>
-        <Chip label="Off" active={!r.on} onPress={() => persist({ on: false })} />
-        <Chip label="On" active={r.on} onPress={turnOn} />
+        <Chip label={t('common.off')} active={!r.on} onPress={() => persist({ on: false })} />
+        <Chip label={t('common.on')} active={r.on} onPress={turnOn} />
       </Row>
       {r.on && (
         <>
-          <Muted>Day:</Muted>
+          <Muted>{t('plan.reminder.day')}</Muted>
           <Row>
-            {WEEKDAY_NAMES.map((name, i) => (
-              <Chip key={name} label={name.slice(0, 3)} active={r.weekday === i} onPress={() => persist({ weekday: i, dismissedOn: undefined })} />
+            {WEEKDAYS.map((i) => (
+              <Chip key={i} label={capitalize(weekdayShort(i))} active={r.weekday === i} onPress={() => persist({ weekday: i, dismissedOn: undefined })} />
             ))}
           </Row>
-          <Muted>Time:</Muted>
+          <Muted>{t('plan.reminder.time')}</Muted>
           <Row>
             {HOURS.map((h) => (
               <Chip key={h} label={timeLabel(h)} active={r.hour === h && r.minute === 0} onPress={() => persist({ hour: h, minute: 0 })} />
@@ -64,8 +67,8 @@ export function PlanReminderSettings() {
           </Row>
           <Text style={{ color: C.primary }}>
             {web
-              ? `Shows on Tonight from ${timeLabel(r.hour, r.minute)} every ${WEEKDAY_NAMES[r.weekday]}.`
-              : `Every ${WEEKDAY_NAMES[r.weekday]} at ${timeLabel(r.hour, r.minute)}.`}
+              ? t('plan.reminder.statusWeb', { time: timeLabel(r.hour, r.minute), day: weekdayName(r.weekday) })
+              : t('plan.reminder.statusPhone', { day: weekdayName(r.weekday), time: timeLabel(r.hour, r.minute) })}
           </Text>
         </>
       )}

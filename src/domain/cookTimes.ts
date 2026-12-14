@@ -2,6 +2,8 @@
 // "bake 25–30 min", "1 hour 15 minutes") so each can be a tap-to-start countdown.
 // For a range, the timer uses the lower number and the label keeps the range.
 
+import { t } from '../i18n';
+
 export interface StepTime {
   /** Countdown length in seconds (the lower end of a range). */
   seconds: number;
@@ -50,12 +52,14 @@ function unitSeconds(unit: string): number {
 
 /** 600 → "10 min", 4500 → "1 hr 15 min", 30 → "30 sec", 5400 → "1½ hr". */
 export function formatDuration(seconds: number): string {
-  if (seconds < 60) return `${Math.round(seconds)} sec`;
+  const sec = t('plan.time.sec');
+  const hr = t('plan.time.hr');
+  if (seconds < 60) return `${Math.round(seconds)} ${sec}`;
   const h = Math.floor(seconds / 3600);
   const m = Math.round((seconds % 3600) / 60);
   if (!h) return `${m} min`;
-  if (m === 30) return `${h}½ hr`;
-  return m ? `${h} hr ${m} min` : `${h} hr`;
+  if (m === 30) return `${h}½ ${hr}`;
+  return m ? `${h} ${hr} ${m} min` : `${h} ${hr}`;
 }
 
 /** Seconds left as a clock: 599 → "9:59", 3725 → "1:02:05". */
@@ -96,7 +100,9 @@ function rangeLabel(low: number, high: number): string {
   const a = formatDuration(low);
   const b = formatDuration(high);
   const unit = (s: string) => s.replace(/^[\d½]+\s*/, '');
-  if (unit(a) === unit(b) && /^[\d½]+ (sec|min|hr)$/.test(a) && /^[\d½]+ (sec|min|hr)$/.test(b)) {
+  const units = [t('plan.time.sec'), 'min', t('plan.time.hr')].map((u) => u.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const single = new RegExp(`^[\\d½]+ (${units.join('|')})$`);
+  if (unit(a) === unit(b) && single.test(a) && single.test(b)) {
     return `${a.split(' ')[0]}–${b}`;
   }
   return `${a}–${b}`;

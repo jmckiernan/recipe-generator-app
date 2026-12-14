@@ -8,12 +8,15 @@ import { useAppData } from '../state';
 import { siteSearchUrl } from '../domain/sites';
 import { expiringItems, isStaple } from '../domain/matcher';
 import { aiConfigured, findOnSites, type FoundRecipe } from '../ai/client';
-import { Button, C, Card, Chip, H2, Muted, Row } from '../components/ui';
+import { Button, useColors, Card, Chip, H2, Muted, Row } from '../components/ui';
 import { Page } from '../components/layout';
 import { FavoriteSitesEditor } from '../components/FavoriteSitesEditor';
 import { ImportByLink, useRecipeImport } from '../components/ImportByLink';
+import { useT } from '../i18n/LanguageProvider';
 
 export default function ImportScreen() {
+  const { t } = useT();
+  const C = useColors();
   const params = useLocalSearchParams<{ url?: string }>();
   const { items, planningProfile: profile } = useAppData();
   const imp = useRecipeImport(params.url ?? '');
@@ -54,23 +57,23 @@ export default function ImportScreen() {
 
   const noSites = profile.favoriteSites.length === 0;
   return (
-    <Page title="Web recipes" subtitle="Import a recipe by link, or find recipes on your favorite sites." maxWidth={900}>
-      <ImportByLink imp={imp} title="Import by link" />
+    <Page title={t('library.importScreen.title')} subtitle={t('library.importScreen.subtitle')} maxWidth={900}>
+      <ImportByLink imp={imp} title={t('library.importScreen.importByLink')} />
 
       <Card>
         <Row style={{ justifyContent: 'space-between' }}>
-          <H2>Find on your sites</H2>
-          {!noSites && <Chip label={editSites ? 'Done' : 'Edit sites'} active={editSites} onPress={() => setEditSites(!editSites)} />}
+          <H2>{t('library.importScreen.findOnSites')}</H2>
+          {!noSites && <Chip label={editSites ? t('common.done') : t('library.importScreen.editSites')} active={editSites} onPress={() => setEditSites(!editSites)} />}
         </Row>
         {(noSites || editSites) && (
           <>
-            <Muted>{noSites ? 'Add your favorite recipe sites, then search them for recipes that use your food.' : 'Your sites:'}</Muted>
+            <Muted>{noSites ? t('library.importScreen.addSites') : t('library.importScreen.yourSites')}</Muted>
             <FavoriteSitesEditor />
           </>
         )}
         {!noSites && (
           <>
-            <Muted>Using: {query.join(', ') || 'anything'}. Tap to change.</Muted>
+            <Muted>{t('library.importScreen.using', { terms: query.join(', ') || t('library.importScreen.anything') })}</Muted>
             <Row>
               {terms.map((t) => (
                 <Chip
@@ -82,17 +85,14 @@ export default function ImportScreen() {
               ))}
             </Row>
             {aiConfigured() && (
-              <Button label={searching ? 'Searching…' : 'Search my sites for me'} onPress={searchSites} disabled={searching} />
+              <Button label={searching ? t('library.importScreen.searching') : t('library.importScreen.searchMySites')} onPress={searchSites} disabled={searching} />
             )}
             {searching && <ActivityIndicator color={C.primary} />}
             {error && <Text style={{ color: C.danger }}>{error}</Text>}
             {blocked.length > 0 && (
-              <Muted>
-                Skipped {blocked.join(', ')}: {blocked.length === 1 ? "it doesn't" : "they don't"} allow AI search. Use the link below to search{' '}
-                {blocked.length === 1 ? 'it' : 'them'} yourself.
-              </Muted>
+              <Muted>{t('library.importScreen.skipped', { count: blocked.length, sites: blocked.join(', ') })}</Muted>
             )}
-            {found?.length === 0 && <Muted>Nothing found. Try fewer ingredients.</Muted>}
+            {found?.length === 0 && <Muted>{t('library.importScreen.nothingFound')}</Muted>}
             {found?.map((f) => (
               <View key={f.url} style={{ gap: 4, paddingVertical: 6, borderTopWidth: 1, borderTopColor: C.border }}>
                 <Text style={{ fontSize: 16, fontWeight: '600', color: C.text }}>{f.title}</Text>
@@ -100,12 +100,12 @@ export default function ImportScreen() {
                   {f.site} · {f.why}
                 </Muted>
                 <Row>
-                  <Chip label="Import" onPress={() => imp.importUrl(f.url)} />
-                  <Chip label="Open site" onPress={() => Linking.openURL(f.url)} />
+                  <Chip label={t('library.importScreen.import')} onPress={() => imp.importUrl(f.url)} />
+                  <Chip label={t('library.importScreen.openSite')} onPress={() => Linking.openURL(f.url)} />
                 </Row>
               </View>
             ))}
-            <Muted>Or search a site yourself:</Muted>
+            <Muted>{t('library.importScreen.searchYourself')}</Muted>
             <Row>
               {profile.favoriteSites.map((s) => (
                 <Pressable key={s} onPress={() => Linking.openURL(siteSearchUrl(s, query))}>

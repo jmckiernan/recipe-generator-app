@@ -6,9 +6,12 @@ import { Platform, Share, Text } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { type InviteInfo, inviteCountsLine, inviteMessage, inviteUrl } from '../domain/referral';
 import { shareOrigin } from '../lib/shareRecipe';
-import { Button, C, Card, H2, Muted, Row } from './ui';
+import { Button, useColors, Card, H2, Muted, Row } from './ui';
+import { useT } from '../i18n/LanguageProvider';
 
 export function InviteFriendCard({ info }: { info: InviteInfo }) {
+  const { t } = useT();
+  const C = useColors();
   const url = inviteUrl(shareOrigin(), info.code);
   const message = inviteMessage(url, info.bonusDays);
   const [note, setNote] = useState<string>();
@@ -34,19 +37,20 @@ export function InviteFriendCard({ info }: { info: InviteInfo }) {
 
   async function copy() {
     const ok = await Clipboard.setStringAsync(url).catch(() => false);
-    setNote(ok ? 'Link copied. Paste it into a message.' : `Copy this link: ${url}`);
+    setNote(ok ? t('account.inviteCard.copied') : t('account.inviteCard.copyThis', { url }));
   }
 
   return (
     <Card>
-      <H2>Invite a friend</H2>
-      <Muted>When a friend signs up with your link, you both get a free week of the paid plan.</Muted>
-      <Text selectable style={{ color: C.text, fontSize: 15 }} numberOfLines={1} accessibilityLabel={`Your invite link: ${url}`}>
+      <H2>{t('account.inviteCard.title')}</H2>
+      <Muted>{t('account.inviteCard.hint')}</Muted>
+      <Text selectable style={{ color: C.text, fontSize: 15 }} numberOfLines={1} accessibilityLabel={t('account.inviteCard.linkA11y', { url })}>
         {url}
       </Text>
       <Row style={{ flexWrap: 'wrap' }}>
-        <Button label="Share" onPress={() => void share()} />
-        <Button label="Copy link" kind="secondary" onPress={() => void copy()} />
+        <Button label={t('common.share')} onPress={() => void share()} />
+        <Button label={t('account.inviteCard.copyLink')} kind
+="secondary" onPress={() => void copy()} />
       </Row>
       {note && <Text style={{ color: C.primary, fontSize: 14 }}>{note}</Text>}
       <Muted>{inviteCountsLine(info.joined, info.rewarded)}</Muted>

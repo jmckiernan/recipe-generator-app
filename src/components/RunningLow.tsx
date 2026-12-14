@@ -22,12 +22,15 @@ import {
   type RestockPrefs,
   type RestockSuggestion,
 } from '../domain/restock';
-import { C, Card, Chip, H2, Muted, Row } from './ui';
+import { useColors, Card, Chip, H2, Muted, Row } from './ui';
+import { useT } from '../i18n/LanguageProvider';
 
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** `onShown` gets the names of the foods on show, so other suggestion lists can leave them out. */
 export function RunningLow({ onShown }: { onShown?: (names: string[]) => void } = {}) {
+  const { t } = useT();
+  const C = useColors();
   const db = useSQLiteContext();
   const { items, shopping, planningProfile, refresh, ready } = useAppData();
   const [history, setHistory] = useState<FoodHistory[] | null>(null);
@@ -77,9 +80,9 @@ export function RunningLow({ onShown }: { onShown?: (names: string[]) => void } 
     (list: RestockSuggestion[]) =>
       repo.addToShopping(
         db,
-        list.map((s) => ({ name: s.name, reason: `Running low: usually every ${s.intervalDays} day${s.intervalDays === 1 ? '' : 's'}` })),
+        list.map((s) => ({ name: s.name, reason: t('food.restock.listReason', { count: s.intervalDays }) })),
       ),
-    [db],
+    [db, t],
   );
 
   // Auto-add (only if turned on): each food once per purchase cycle.
@@ -103,32 +106,32 @@ export function RunningLow({ onShown }: { onShown?: (names: string[]) => void } 
 
   return (
     <Card>
-      <H2>Running low soon</H2>
+      <H2>{t('food.restock.title')}</H2>
       {suggestions.length === 0 ? (
-        <Muted>Nothing due right now. Foods you buy regularly show here a day or two before you usually run out.</Muted>
+        <Muted>{t('food.restock.nothingDue')}</Muted>
       ) : (
         suggestions.map((s) => (
           <View key={s.key} style={{ gap: 6, paddingVertical: 4 }} accessibilityLabel={`${s.name}: ${s.reason}`}>
             <View>
               <Text style={{ fontSize: 15, fontWeight: '600', color: C.text }}>
                 {capital(s.name)}
-                {s.staple ? <Text style={{ fontSize: 12, fontWeight: '500', color: C.muted }}> · staple</Text> : null}
+                {s.staple ? <Text style={{ fontSize: 12, fontWeight: '500', color: C.muted }}> · {t('food.restock.staple')}</Text> : null}
               </Text>
               <Text style={{ fontSize: 13, color: C.muted }}>{s.reason}</Text>
               <Text style={{ fontSize: 12, color: s.confidence === 'low' ? C.warn : C.muted }}>
-                {confidenceLabel(s.confidence)} · from {s.points} {s.basis === 'bought' ? 'purchases' : 'times used up'}
+                {t(s.basis === 'bought' ? 'food.restock.fromPurchases' : 'food.restock.fromUsedUp', { confidence: confidenceLabel(s.confidence), count: s.points })}
               </Text>
             </View>
             <Row>
               <Chip
-                label="+ Add"
+                label={t('food.list.plusAdd')}
                 onPress={async () => {
                   await addToList([s]);
                   await refresh();
                 }}
               />
-              <Chip label="Dismiss" onPress={() => save(dismiss(prefs, s))} />
-              <Chip label="Never for this item" onPress={() => save(neverSuggest(prefs, s.key))} />
+              <Chip label={t('food.restock.dismiss')} onPress={() => save(dismiss(prefs, s))} />
+              <Chip label={t('food.restock.never')} onPress={() => save(neverSuggest(prefs, s.key))} />
             </Row>
           </View>
         ))
@@ -136,14 +139,15 @@ export function RunningLow({ onShown }: { onShown?: (names: string[]) => void } 
 
       <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap', marginTop: 4 }}>
         <View style={{ flex: 1 }}>
-          <Text style={{ fontSize: 14, color: C.text, fontWeight: '600' }}>Add these to the list automatically</Text>
-          <Text style={{ fontSize: 12, color: C.muted }}>Each food once, when it&apos;s due. Remove it and it stays off until the next purchase.</Text>
+          <Text style={{ fontSize: 14, color: C.text, fontWeight: '600' }}>{t('food.restock.autoTitle')}</Text>
+          <Text style={{ fontSize: 12, color: C.muted }}>{t('food.restock.autoBody')}</Text>
         </View>
         <Switch
           value={prefs.autoAdd}
           onValueChange={(v) => save({ ...prefs, autoAdd: v })}
-          accessibilityLabel="Add running-low foods to the list automatically"
+          accessibilityLabel={t('food.restock.autoLabel')}
           trackColor={{ true: C.primary, false: C.border }}
+          thumbColor={C.thumb}
         />
       </Row>
 
@@ -151,13 +155,13 @@ export function RunningLow({ onShown }: { onShown?: (names: string[]) => void } 
         <View style={{ gap: 6 }}>
           <Pressable accessibilityRole="button" onPress={() => setShowHidden((v) => !v)}>
             <Text style={{ fontSize: 13, color: C.primary }}>
-              {showHidden ? 'Hide' : 'Show'} never-suggest list ({hidden.length})
+              {t(showHidden ? 'food.restock.hideHidden' : 'food.restock.showHidden', { count: hidden.length })}
             </Text>
           </Pressable>
           {showHidden && (
             <Row>
               {hidden.map((k) => (
-                <Chip key={k} label={`${k} · allow again`} onPress={() => save(allowAgain(prefs, k))} />
+                <Chip key={k} label={t('food.restock.allowAgain', { name: k })} onPress={() => save(allowAgain(prefs, k))} />
               ))}
             </Row>
           )}

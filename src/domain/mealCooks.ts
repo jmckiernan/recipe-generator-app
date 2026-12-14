@@ -8,6 +8,7 @@
 
 import type { Member, Person } from './household';
 import { addDays } from './shelfLife';
+import { t } from '../i18n';
 
 /**
  * Who cooks: "me" (whoever uses this device), a household member (account), or a
@@ -75,15 +76,15 @@ const initialOf = (name: string) => (name.trim().charAt(0) || '?').toUpperCase()
 /** The picker's people: Me, the other members, then people without an account. */
 export function cookOptions(members: Member[], people: Person[], myUserId?: string): CookOption[] {
   return [
-    { key: 'me', ref: { kind: 'me' }, name: 'Me', initial: 'Me', hasAccount: !!myUserId },
+    { key: 'me', ref: { kind: 'me' }, name: t('plan.cookReminder.me'), initial: t('plan.cookReminder.meInitial'), hasAccount: !!myUserId },
     ...members
       .filter((m) => m.userId !== myUserId)
       .map((m): CookOption => {
-        const name = m.displayName?.trim() || 'Someone';
+        const name = m.displayName?.trim() || t('plan.cookReminder.someone');
         return { key: `member:${m.userId}`, ref: { kind: 'member', id: m.userId }, name, initial: initialOf(name), hasAccount: true, portion: m.portion };
       }),
     ...people.map((p): CookOption => {
-      const name = p.name?.trim() || 'Someone';
+      const name = p.name?.trim() || t('plan.cookReminder.someone');
       return { key: `person:${p.id}`, ref: { kind: 'person', id: p.id }, name, initial: initialOf(name), hasAccount: false, portion: p.portion };
     }),
   ];
@@ -100,7 +101,7 @@ export function optionFor(ref: CookRef | null | undefined, options: CookOption[]
   if (!n) return null;
   const found = options.find((o) => o.key === cookKey(n));
   if (found) return found;
-  const name = fallbackName?.trim() || 'Someone';
+  const name = fallbackName?.trim() || t('plan.cookReminder.someone');
   return { key: cookKey(n), ref: n, name, initial: initialOf(name), hasAccount: n.kind !== 'person' };
 }
 
@@ -194,9 +195,9 @@ export function tonightLine(
   if (!a?.cook) return null;
   const title = plannedTitle ?? a.recipeTitle;
   if (!title) return null;
-  if (isMine(a.cook, myUserId)) return `You're cooking ${title} tonight`;
-  const who = optionFor(a.cook, options, myUserId, a.cookName)?.name ?? 'Someone';
-  return `Tonight: ${who} is cooking ${title}`;
+  if (isMine(a.cook, myUserId)) return t('plan.cookReminder.youTonight', { title });
+  const who = optionFor(a.cook, options, myUserId, a.cookName)?.name ?? t('plan.cookReminder.someone');
+  return t('plan.cookReminder.otherTonight', { who, title });
 }
 
 // ---------- Reminders the day before ----------
@@ -236,10 +237,15 @@ export interface ReminderNight {
 }
 
 export function cookReminderText(title: string, missing?: number): { title: string; body: string } {
-  const start = `You're cooking ${title} tomorrow.`;
+  const start = t('plan.cookReminder.notifyStart', { title });
   return {
-    title: 'You’re cooking tomorrow',
-    body: missing === undefined ? start : missing > 0 ? `${start} Ingredients missing: ${missing}` : `${start} You have everything you need.`,
+    title: t('plan.cookReminder.notifyTitle'),
+    body:
+      missing === undefined
+        ? start
+        : missing > 0
+          ? t('plan.cookReminder.notifyMissing', { start, count: missing })
+          : t('plan.cookReminder.notifyHave', { start }),
   };
 }
 

@@ -9,6 +9,7 @@
 import { parseStepTimes } from './cookTimes';
 import { memoByString } from './memo';
 import type { Recipe } from './types';
+import { t, type TKey } from '../i18n';
 
 export type WaitKind = 'freeze' | 'chill' | 'soak' | 'marinate' | 'rise' | 'set' | 'rest' | 'cool' | 'cure' | 'overnight';
 
@@ -117,22 +118,12 @@ export function readyMinutes(recipe: Pick<Recipe, 'steps' | 'minutes'>): number 
   return (recipe.minutes || 0) + (w ? Math.round(w.hours * 60) : 0);
 }
 
-const VERB: Record<WaitKind, string> = {
-  freeze: 'freeze',
-  chill: 'chill',
-  soak: 'soak',
-  marinate: 'marinate',
-  rise: 'rise',
-  set: 'set',
-  rest: 'rest',
-  cool: 'cool',
-  cure: 'cure',
-  overnight: 'wait',
-};
+/** The verb for a kind of wait, in the app language ("freeze", "chill", ...). */
+const verb = (kind: WaitKind) => t(`plan.wait.verbs.${kind}` as TKey);
 
 /** "24 h", "1½ h", "overnight". */
 export function waitDuration(w: WaitAhead): string {
-  if (w.overnight) return 'overnight';
+  if (w.overnight) return t('plan.wait.overnight');
   const h = Math.floor(w.hours);
   const half = w.hours - h >= 0.5 ? '½' : '';
   return `${h || ''}${half} h`.replace(/^ /, '');
@@ -140,7 +131,7 @@ export function waitDuration(w: WaitAhead): string {
 
 /** "freeze 24 h", "chill overnight", "soak 8 h". */
 export function waitPhrase(w: WaitAhead): string {
-  return `${VERB[w.kind]} ${waitDuration(w)}`;
+  return t('plan.wait.phrase', { verb: verb(w.kind), duration: waitDuration(w) });
 }
 
 /** True when a long wait means you'd need to start the day before (or earlier) to eat tonight. */

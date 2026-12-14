@@ -3,6 +3,7 @@
 // title and ingredients.
 
 import type { Recipe } from './types';
+import { t, type TKey } from '../i18n';
 
 export type RecipeTypeId =
   | 'breakfast'
@@ -138,8 +139,11 @@ export const RECIPE_TYPES: { id: RecipeTypeId; label: string; group: Group; test
 
 const BY_ID = new Map(RECIPE_TYPES.map((t) => [t.id, t]));
 
+/** The type's name in the app's language ("High protein" / "Alto en proteína"). `label` stays English for the AI. */
 export function recipeTypeLabel(id: RecipeTypeId): string {
-  return BY_ID.get(id)?.label ?? id;
+  const key = `tonight.recipeTypes.${id.replace(/-(\w)/g, (_, c: string) => c.toUpperCase())}` as TKey;
+  const label = t(key);
+  return label === key ? (BY_ID.get(id)?.label ?? id) : label;
 }
 
 /** Does the recipe fit the picked types? (any meal, all diets, any dish form, any method) */

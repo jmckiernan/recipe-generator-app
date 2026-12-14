@@ -7,29 +7,34 @@ import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useAppData } from '../state';
-import { sortEntries, entryStatus, SORT_OPTIONS, type Collection, type CollectionEntry, type CollectionSort } from '../domain/collections';
+import { sortEntries, entryStatus, sortOptions, type Collection, type CollectionEntry, type CollectionSort } from '../domain/collections';
 import { minutesLabel } from '../domain/userRecipe';
-import { C, Card, Chip, Muted, Row } from '../components/ui';
+import { Card, Chip, Muted, Row } from '../components/ui';
 import { seasonalCollections } from '../domain/seasonal';
 import { Grid, Page, Segmented, SectionTitle, useMainColumns, useWide, type PressState } from '../components/layout';
 import { CookingFor } from '../components/CookingFor';
 import { useCollections } from '../components/useCollections';
+import { t as tr } from '../i18n';
+import { useT } from '../i18n/LanguageProvider';
+import { makeStyles } from '../components/useTheme';
 
 /** Recipes shown in each row on the overview. */
 const ROW = 12;
 /** Recipes shown at a time on a full list. */
 const PAGE_SIZE = 60;
 
-const isSort = (s: string | undefined): s is CollectionSort => SORT_OPTIONS.some((o) => o.value === s);
+const isSort = (s: string | undefined): s is CollectionSort => sortOptions().some((o) => o.value === s);
 
 function canMakeLabel(c: Collection): string {
-  return c.canMakeNow ? `${c.canMakeNow} you can make now` : 'None you can make right now';
+  return c.canMakeNow ? tr('library.collectionsScreen.canMakeNow', { count: c.canMakeNow }) : tr('library.collectionsScreen.noneNow');
 }
 
 function RecipeTile({ e, bookmarked, width }: { e: CollectionEntry; bookmarked?: boolean; width?: number }) {
+  const { t } = useT();
+  const st = useCollectionStyles();
   const r = e.recipe;
   const status = entryStatus(e);
-  const origin = r.source === 'user' ? 'Your recipe' : r.source === 'ai' ? 'Saved idea' : '';
+  const origin = r.source === 'user' ? t('library.collectionsScreen.yourRecipe') : r.source === 'ai' ? t('library.collectionsScreen.savedIdea') : '';
   const meta = [minutesLabel(r), origin].filter(Boolean).join(' · ');
   return (
     <Pressable
@@ -53,6 +58,8 @@ function RecipeTile({ e, bookmarked, width }: { e: CollectionEntry; bookmarked?:
 }
 
 function Overview({ collections }: { collections: Collection[] }) {
+  const { t } = useT();
+  const st = useCollectionStyles();
   const { markOf } = useAppData();
   const [sort, setSort] = useState<CollectionSort>('default');
   const byCanMake = sort === 'can-make';
@@ -68,10 +75,10 @@ function Overview({ collections }: { collections: Collection[] }) {
   return (
     <>
       <Segmented
-        label="Order"
+        label={t('library.collectionsScreen.order')}
         options={[
-          { label: 'Suggested', value: 'default' as CollectionSort },
-          { label: 'Can make now', value: 'can-make' as CollectionSort },
+          { label: t('library.collections.sort.default'), value: 'default' as CollectionSort },
+          { label: t('library.collections.sort.canMake'), value: 'can-make' as CollectionSort },
         ]}
         value={sort}
         onChange={setSort}
@@ -80,8 +87,8 @@ function Overview({ collections }: { collections: Collection[] }) {
         <View key={c.id} style={{ gap: 8 }}>
           <SectionTitle
             right={
-              <Pressable onPress={() => open(c)} accessibilityRole="link" accessibilityLabel={`See all ${c.title}`} hitSlop={8}>
-                <Text style={st.link}>See all {c.entries.length} ›</Text>
+              <Pressable onPress={() => open(c)} accessibilityRole="link" accessibilityLabel={t('library.collectionsScreen.seeAllLabel', { title: c.title })} hitSlop={8}>
+                <Text style={st.link}>{t('library.collectionsScreen.seeAll', { count: c.entries.length })}</Text>
               </Pressable>
             }
           >
@@ -97,7 +104,7 @@ function Overview({ collections }: { collections: Collection[] }) {
                 <RecipeTile key={e.recipe.id} e={e} width={200} bookmarked={markOf(e.recipe.id)?.bookmarked} />
               ))}
             <Pressable onPress={() => open(c)} accessibilityRole="link" style={[st.tile, st.more]}>
-              <Text style={st.link}>See all {c.entries.length} ›</Text>
+              <Text style={st.link}>{t('library.collectionsScreen.seeAll', { count: c.entries.length })}</Text>
             </Pressable>
           </ScrollView>
         </View>
@@ -107,6 +114,8 @@ function Overview({ collections }: { collections: Collection[] }) {
 }
 
 function FullList({ c, initialSort }: { c: Collection; initialSort: CollectionSort }) {
+  const { t } = useT();
+  const st = useCollectionStyles();
   const { markOf } = useAppData();
   const [sort, setSort] = useState<CollectionSort>(initialSort);
   const [limit, setLimit] = useState(PAGE_SIZE);
@@ -115,9 +124,9 @@ function FullList({ c, initialSort }: { c: Collection; initialSort: CollectionSo
   return (
     <>
       <Muted>
-        {c.blurb} · {c.entries.length} recipes · <Text style={c.canMakeNow ? st.ready : undefined}>{canMakeLabel(c)}</Text>
+        {c.blurb} · {t('common.recipes', { count: c.entries.length })} · <Text style={c.canMakeNow ? st.ready : undefined}>{canMakeLabel(c)}</Text>
       </Muted>
-      <Segmented label="Sort" options={SORT_OPTIONS} value={sort} onChange={setSort} />
+      <Segmented label={t('library.collectionsScreen.sort')} options={sortOptions()} value={sort} onChange={setSort} />
       <Grid columns={cols} gap={12}>
         {sorted.slice(0, limit).map((e) => (
           <RecipeTile key={e.recipe.id} e={e} bookmarked={markOf(e.recipe.id)?.bookmarked} />
@@ -125,7 +134,7 @@ function FullList({ c, initialSort }: { c: Collection; initialSort: CollectionSo
       </Grid>
       {sorted.length > limit && (
         <Pressable onPress={() => setLimit(limit + PAGE_SIZE)} accessibilityRole="button" style={st.showMore}>
-          <Text style={st.link}>Show more ({sorted.length - limit} left)</Text>
+          <Text style={st.link}>{t('library.collectionsScreen.showMore', { count: sorted.length - limit })}</Text>
         </Pressable>
       )}
     </>
@@ -133,6 +142,8 @@ function FullList({ c, initialSort }: { c: Collection; initialSort: CollectionSo
 }
 
 export default function Collections() {
+  const { t } = useT();
+  const st = useCollectionStyles();
   const params = useLocalSearchParams<{ c?: string; sort?: string; seasonal?: string }>();
   const wide = useWide();
   const { ready, collections: everything } = useCollections();
@@ -145,7 +156,7 @@ export default function Collections() {
   );
   const seasonalChip = (
     <Row>
-      <Chip label="🍃 Seasonal" active={seasonal} onPress={() => router.setParams({ seasonal: seasonal ? undefined : '1' })} />
+      <Chip label={t('library.collectionsScreen.seasonal')} active={seasonal} onPress={() => router.setParams({ seasonal: seasonal ? undefined : '1' })} />
     </Row>
   );
   const current = params.c ? collections.find((c) => c.id === params.c) : undefined;
@@ -154,13 +165,13 @@ export default function Collections() {
       onPress={() => router.navigate(seasonal ? { pathname: '/collections', params: { seasonal: '1' } } : '/collections')}
       accessibilityRole="link"
     >
-      <Text style={st.link}>‹ All collections</Text>
+      <Text style={st.link}>{t('library.collectionsScreen.allCollections')}</Text>
     </Pressable>
   );
 
   if (params.c) {
     return (
-      <Page title={current ? `${current.icon} ${current.title}` : 'Collections'} maxWidth={1180}>
+      <Page title={current ? `${current.icon} ${current.title}` : t('library.collectionsScreen.title')} maxWidth={1180}>
         {back}
         {!wide && current && <Text style={st.heading}>{`${current.icon} ${current.title}`}</Text>}
         {seasonalChip}
@@ -168,7 +179,7 @@ export default function Collections() {
           <FullList key={current.id} c={current} initialSort={isSort(params.sort) ? params.sort : 'default'} />
         ) : (
           <Card>
-            <Muted>{ready ? 'This collection has no recipes for you right now.' : 'Loading…'}</Muted>
+            <Muted>{ready ? t('library.collectionsScreen.emptyOne') : t('common.loading')}</Muted>
           </Card>
         )}
       </Page>
@@ -176,19 +187,19 @@ export default function Collections() {
   }
 
   return (
-    <Page title="Collections" subtitle="Bank, built-in, and your own recipes, grouped" maxWidth={1180}>
-      {!wide && <Muted>Bank, built-in, and your own recipes, grouped. Recipes with an allergen for who you’re cooking for are left out.</Muted>}
-      {wide && <Muted>Recipes with an allergen for who you’re cooking for are left out.</Muted>}
+    <Page title={t('library.collectionsScreen.title')} subtitle={t('library.collectionsScreen.subtitle')} maxWidth={1180}>
+      {!wide && <Muted>{t('library.collectionsScreen.introNarrow')}</Muted>}
+      {wide && <Muted>{t('library.collectionsScreen.allergenNote')}</Muted>}
       <CookingFor />
       {seasonalChip}
       {collections.length === 0 ? (
         <Card>
           <Muted>
             {!ready
-              ? 'Loading…'
+              ? t('common.loading')
               : seasonal
-                ? 'No seasonal recipes right now. Tap 🍃 Seasonal again to see everything.'
-                : 'Collections fill in once the recipe bank has downloaded. Check back in a minute.'}
+                ? t('library.collectionsScreen.noSeasonal')
+                : t('library.collectionsScreen.noBank')}
           </Muted>
         </Card>
       ) : (
@@ -198,7 +209,7 @@ export default function Collections() {
   );
 }
 
-const st = StyleSheet.create({
+const useCollectionStyles = makeStyles((C) => ({
   tile: {
     backgroundColor: C.card,
     borderRadius: 12,
@@ -217,4 +228,4 @@ const st = StyleSheet.create({
   more: { width: 120, alignItems: 'center', justifyContent: 'center' },
   heading: { fontSize: 22, fontWeight: '700', color: C.text },
   showMore: { alignSelf: 'center', paddingVertical: 10 },
-});
+}));

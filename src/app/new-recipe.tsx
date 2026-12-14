@@ -12,10 +12,12 @@ import { aiConfigured, recipeFromIdea } from '../ai/client';
 import { buildUserRecipe, draftFrom, EMPTY_DRAFT, parseUserIngredients, type RecipeDraft } from '../domain/userRecipe';
 import type { Recipe } from '../domain/types';
 import * as repo from '../db/repo';
-import { Button, C, Card, Chip, H2, Input, Muted, Row } from '../components/ui';
+import { Button, useColors, Card, Chip, H2, Input, Muted, Row } from '../components/ui';
 import { Page, useWide } from '../components/layout';
+import { useT } from '../i18n/LanguageProvider';
 
 function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
+  const C = useColors();
   return (
     <View style={{ gap: 4 }}>
       <Text style={{ fontSize: 14, fontWeight: '600', color: C.text }}>{label}</Text>
@@ -26,13 +28,14 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
 }
 
 export default function NewRecipe() {
+  const { t } = useT();
   const { id, fill } = useLocalSearchParams<{ id?: string; fill?: string }>();
   const data = useAppData();
   const editing = id ? data.savedRecipes.find((r) => r.id === id && r.source === 'user') : undefined;
   if (id && !editing) {
     return (
-      <Page title="Edit recipe">
-        <Muted>{data.ready ? 'Only recipes you added yourself can be edited here.' : 'Loading…'}</Muted>
+      <Page title={t('library.newRecipe.editTitle')}>
+        <Muted>{data.ready ? t('library.newRecipe.onlyYours') : t('common.loading')}</Muted>
       </Page>
     );
   }
@@ -41,6 +44,8 @@ export default function NewRecipe() {
 }
 
 function RecipeForm({ editing, autoFill }: { editing?: Recipe; autoFill: boolean }) {
+  const { t } = useT();
+  const C = useColors();
   const db = useSQLiteContext();
   const data = useAppData();
   const wide = useWide();
@@ -60,7 +65,7 @@ function RecipeForm({ editing, autoFill }: { editing?: Recipe; autoFill: boolean
   const title = draft.title.trim();
 
   async function writeWithAi() {
-    if (!title) return setError('Give it a name first, like “Avocado toast with pickled onions”.');
+    if (!title) return setError(t('library.newRecipe.nameFirstExample'));
     setBusy(true);
     setError(undefined);
     try {
@@ -95,7 +100,7 @@ function RecipeForm({ editing, autoFill }: { editing?: Recipe; autoFill: boolean
   }, [autoFill, editing]);
 
   async function save() {
-    if (!title) return setError('Give it a name first.');
+    if (!title) return setError(t('library.newRecipe.nameFirst'));
     setSaving(true);
     setError(undefined);
     try {
@@ -110,49 +115,49 @@ function RecipeForm({ editing, autoFill }: { editing?: Recipe; autoFill: boolean
     }
   }
 
-  const heading = editing ? 'Edit recipe' : 'Add a recipe or idea';
+  const heading = editing ? t('library.newRecipe.editTitle') : t('library.newRecipe.addTitle');
   return (
     <Page
       title={heading}
-      subtitle={editing ? undefined : 'Had something good out, or have a dish in mind? Save it here. Only the name is needed.'}
+      subtitle={editing ? undefined : t('library.newRecipe.subtitle')}
       maxWidth={760}
     >
-      <Stack.Screen options={{ title: editing ? 'Edit recipe' : 'Add a recipe' }} />
-      {!wide && !editing && <Muted>Had something good out, or have a dish in mind? Save it here. Only the name is needed.</Muted>}
+      <Stack.Screen options={{ title: editing ? t('library.newRecipe.editTitle') : t('library.newRecipe.addShort') }} />
+      {!wide && !editing && <Muted>{t('library.newRecipe.subtitle')}</Muted>}
 
       <Card style={{ gap: 14 }}>
-        <Field label="Name">
-          <Input value={draft.title} onChangeText={set('title')} placeholder="Avocado toast with pickled onions" autoFocus={!editing} />
+        <Field label={t('library.newRecipe.name')}>
+          <Input value={draft.title} onChangeText={set('title')} placeholder={t('library.newRecipe.namePlaceholder')} autoFocus={!editing} />
         </Field>
-        <Field label="Where you had it, or a note (optional)">
-          <Input value={draft.notes} onChangeText={set('notes')} placeholder="Café on 5th. The pickled onions made it." />
+        <Field label={t('library.newRecipe.note')}>
+          <Input value={draft.notes} onChangeText={set('notes')} placeholder={t('library.newRecipe.notePlaceholder')} />
         </Field>
-        <Field label="Ingredients you know (optional)" hint="One per line, or separated by commas. Amounts are optional.">
+        <Field label={t('library.newRecipe.ingredients')} hint={t('library.newRecipe.ingredientsHint')}>
           <Input
             value={draft.ingredients}
             onChangeText={set('ingredients')}
-            placeholder={'sourdough bread\navocado\npickled red onion'}
+            placeholder={t('library.newRecipe.ingredientsPlaceholder')}
             multiline
             style={{ minHeight: 120, textAlignVertical: 'top' }}
           />
         </Field>
-        <Field label="Steps (optional)" hint="One per line. Leave empty if it's just an idea for now.">
+        <Field label={t('library.newRecipe.steps')} hint={t('library.newRecipe.stepsHint')}>
           <Input
             value={draft.steps}
             onChangeText={set('steps')}
-            placeholder={'Toast the bread\nMash avocado with salt and lemon\nTop with pickled onions'}
+            placeholder={t('library.newRecipe.stepsPlaceholder')}
             multiline
             style={{ minHeight: 120, textAlignVertical: 'top' }}
           />
         </Field>
         <Row style={{ alignItems: 'flex-start', gap: 12 }}>
           <View style={{ flex: 1, minWidth: 120 }}>
-            <Field label="Minutes (optional)">
+            <Field label={t('library.newRecipe.minutes')}>
               <Input value={draft.minutes} onChangeText={set('minutes')} placeholder="10" keyboardType="number-pad" />
             </Field>
           </View>
           <View style={{ flex: 1, minWidth: 120 }}>
-            <Field label="Servings (optional)">
+            <Field label={t('library.newRecipe.servings')}>
               <Input value={draft.servings} onChangeText={set('servings')} placeholder="2" keyboardType="number-pad" />
             </Field>
           </View>
@@ -162,19 +167,16 @@ function RecipeForm({ editing, autoFill }: { editing?: Recipe; autoFill: boolean
 
       {aiConfigured() && (
         <Card>
-          <H2>Don&apos;t know the whole recipe?</H2>
-          <Muted>
-            FridgeChef can write it from the name and anything you listed above, using what&apos;s in your kitchen where it fits. You
-            can edit it before saving.
-          </Muted>
+          <H2>{t('library.newRecipe.aiTitle')}</H2>
+          <Muted>{t('library.newRecipe.aiBody')}</Muted>
           {busy ? (
             <Row>
               <ActivityIndicator color={C.primary} />
-              <Muted>Writing the recipe…</Muted>
+              <Muted>{t('library.newRecipe.writing')}</Muted>
             </Row>
           ) : (
             <Button
-              label={draft.steps.trim() ? 'Rewrite it with AI' : 'Write the full recipe with AI'}
+              label={draft.steps.trim() ? t('library.newRecipe.rewrite') : t('library.newRecipe.writeFull')}
               kind="secondary"
               onPress={writeWithAi}
               disabled={!title}
@@ -184,22 +186,22 @@ function RecipeForm({ editing, autoFill }: { editing?: Recipe; autoFill: boolean
       )}
 
       <Card>
-        <H2>Save to</H2>
+        <H2>{t('library.newRecipe.saveTo')}</H2>
         <Row>
-          <Chip label={bookmarked ? '🔖 Want to cook ✓' : '🔖 Want to cook'} active={bookmarked} onPress={() => setBookmarked((b) => !b)} />
-          <Chip label={liked ? '♥ I like it ✓' : '♡ I like it'} active={liked} onPress={() => setLiked((l) => !l)} />
+          <Chip label={bookmarked ? t('library.newRecipe.wantOn') : t('library.newRecipe.wantOff')} active={bookmarked} onPress={() => setBookmarked((b) => !b)} />
+          <Chip label={liked ? t('library.newRecipe.likeOn') : t('library.newRecipe.likeOff')} active={liked} onPress={() => setLiked((l) => !l)} />
         </Row>
         <Muted>
           {liked
-            ? 'Liked recipes help build your taste profile, so suggestions lean toward food like this.'
-            : 'Like it to help build your taste profile. Bookmarks are just a list of things to cook.'}
+            ? t('library.newRecipe.likedHelp')
+            : t('library.newRecipe.notLikedHelp')}
         </Muted>
       </Card>
 
       {error && <Text style={{ color: C.danger }}>{error}</Text>}
       <Row>
-        <Button label={saving ? 'Saving…' : editing ? 'Save changes' : 'Save'} onPress={save} disabled={!title || saving || busy} />
-        <Button label="Cancel" kind="secondary" onPress={() => (router.canGoBack() ? router.back() : router.navigate('/recipes'))} />
+        <Button label={saving ? t('common.saving') : editing ? t('library.newRecipe.saveChanges') : t('common.save')} onPress={save} disabled={!title || saving || busy} />
+        <Button label={t('common.cancel')} kind="secondary" onPress={() => (router.canGoBack() ? router.back() : router.navigate('/recipes'))} />
       </Row>
     </Page>
   );

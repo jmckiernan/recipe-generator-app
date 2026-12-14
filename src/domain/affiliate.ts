@@ -10,6 +10,7 @@
 
 import type { Equipment } from './equipment';
 import { walmartAffiliateFrom, type WalmartAffiliate } from './delivery';
+import { t as tr } from '../i18n';
 
 export interface AffiliateIds {
   /** Amazon Associates tracking id, e.g. "yourname-20". */
@@ -85,3 +86,7 @@ export function storeRegionOk(locale: string | undefined): boolean {
 
 export const AMAZON_DISCLOSURE = 'As an Amazon Associate we earn from qualifying purchases.';
 export const AFFILIATE_NOTE = 'FridgeChef may earn a small commission from store links, at no extra cost to you.';
+
+/** The disclosures in the app's language (the constants above are the English wording). */
+export const amazonDisclosure = (): string => tr('tonight.gear.amazonDisclosure');
+export const affiliateNote = (): string => tr('tonight.gear.affiliateNote');

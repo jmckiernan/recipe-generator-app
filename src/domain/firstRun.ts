@@ -1,6 +1,8 @@
 // First-run setup: who gets it, and the choices it offers.
 // The setup screen is src/app/setup.tsx; its state lives in the settings table (db/firstRun.ts).
 
+import { t, type TKey } from '../i18n';
+
 /** What the app knows about this device's history, read once at start. */
 export interface FirstRunSignals {
   /** 'shown' once the setup has opened by itself, 'done' or 'skipped' when it was finished. */
@@ -104,4 +106,21 @@ export function addTyped(list: string[], text: string): string[] {
   return out;
 }
 
-export const SETUP_STEPS = ['Staples', 'Allergies & dislikes', 'Add food', 'Done'] as const;
+/** The step names, in the current language. */
+export const setupSteps = (): string[] => [
+  t('account.setup.steps.staples'),
+  t('account.setup.steps.allergies'),
+  t('account.setup.steps.food'),
+  t('account.setup.steps.done'),
+];
+
+/**
+ * How a suggested choice reads in the current language. The value saved stays the
+ * English word (it's what recipes, allergen groups and the matcher use); only the chip's
+ * text changes. Anything typed by hand is shown as typed.
+ */
+export function choiceLabel(value: string): string {
+  const key = `account.choices.${value}` as TKey;
+  const label = t(key);
+  return label === key ? value : label;
+}

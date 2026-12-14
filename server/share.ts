@@ -9,6 +9,11 @@
 // Environment (Netlify → Environment variables, scope must include Functions):
 //   SUPABASE_URL       https://<project>.supabase.co   (EXPO_PUBLIC_SUPABASE_URL also read)
 //   SUPABASE_ANON_KEY  the project's publishable / anon key (EXPO_PUBLIC_SUPABASE_ANON_KEY also read)
+//
+// The pages' own words are in English or Spanish (server/shareText.ts), picked from
+// the request's Accept-Language header; recipe content stays as written (English).
+
+import { SHARE_TEXT, shareLangFrom, type ShareLang } from './shareText.js';
 
 type Env = Record<string, string | undefined>;
 
@@ -117,18 +122,20 @@ export const escapeXml = escapeHtml;
 // The recipe page
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-const minutesText = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} hr${m % 60 ? ` ${m % 60} min` : ''}` : `${m} min`);
+const minutesText = (m: number, lang: ShareLang = 'en') =>
+  m >= 60 ? SHARE_TEXT[lang].hours(Math.floor(m / 60), m % 60) : SHARE_TEXT[lang].minutes(m);
 const isoDuration = (m: number) => `PT${Math.floor(m / 60) ? `${Math.floor(m / 60)}H` : ''}${m % 60 || m === 0 ? `${m % 60}M` : ''}`;
 const ingredientLine = (i: PublicIngredient) => `${i.amount ? `${i.amount} ` : ''}${i.name}${i.optional ? ' (optional)' : ''}`;
 
 /** One line for search results and link previews, at most ~160 characters. */
-export function describe(r: PublicRecipe): string {
-  const what = r.cuisine ? `${cap(r.cuisine)} recipe` : 'Recipe';
-  const lead = `${what} ready in ${minutesText(r.minutes)}, serves ${r.servings}. With `;
+export function describe(r: PublicRecipe, lang: ShareLang = 'en'): string {
+  const text = SHARE_TEXT[lang];
+  const what = text.recipeKind(r.cuisine ? cap(r.cuisine) : undefined);
+  const lead = text.describeLead(what, minutesText(r.minutes, lang), r.servings);
   let names = '';
   for (const i of r.ingredients.filter((x) => !x.optional)) {
     const next = names ? `${names}, ${i.name}` : i.name;
-    if (lead.length + next.length > 150) return `${lead}${names}, and more.`;
+    if (lead.length + next.length > 150) return `${lead}${names}, ${text.andMore}`;
     names = next;
   }
   return `${lead}${names}.`;
@@ -174,7 +181,8 @@ export function recipeJsonLd(r: PublicRecipe, origin: string): Record<string, un
 }
 
 const STYLE = `
-:root{--bg:#F7F5F0;--card:#fff;--text:#1F2421;--muted:#5E6661;--primary:#2F7D5B;--soft:#E3F1EA;--border:#E2DED5}
+:root{color-scheme:light dark;--bg:#F7F5F0;--card:#fff;--text:#1F2421;--muted:#5E6661;--primary:#2F7D5B;--on-primary:#fff;--soft:#E3F1EA;--border:#E2DED5}
+@media(prefers-color-scheme:dark){:root{--bg:#121513;--card:#1C201E;--text:#E9ECEA;--muted:#A2AAA5;--primary:#62C295;--on-primary:#0B1A12;--soft:#1E3A2D;--border:#343B37}}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
@@ -187,7 +195,7 @@ h1{font-size:clamp(28px,6vw,40px);line-height:1.15;margin:8px 0 6px}
 .hero{width:100%;max-height:420px;object-fit:cover;border-radius:14px;background:var(--border);display:block;margin:8px 0 16px}
 .cta{background:var(--soft);border-radius:14px;padding:16px;margin:0 0 20px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
 .cta p{margin:0;flex:1 1 260px}
-.btn{display:inline-block;background:var(--primary);color:#fff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:999px;text-align:center}
+.btn{display:inline-block;background:var(--primary);color:var(--on-primary);text-decoration:none;font-weight:700;padding:12px 20px;border-radius:999px;text-align:center}
 .btn.small{padding:8px 14px;font-size:14px}
 .cols{display:grid;gap:20px}
 @media(min-width:760px){.cols{grid-template-columns:minmax(260px,340px) 1fr;align-items:start}}
@@ -205,12 +213,13 @@ footer{color:var(--muted);font-size:14px;max-width:980px;margin:0 auto;padding:0
 .center{text-align:center;padding:64px 16px}
 `;
 
-function shell(o: { title: string; head: string; body: string }): string {
+function shell(o: { title: string; head: string; body: string; lang: ShareLang }): string {
   return `<!doctype html>
-<html lang="en">
+<html lang="${o.lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>${escapeHtml(o.title)}</title>
 <meta name="theme-color" content="#2F7D5B">
 <link rel="icon" href="/favicon.ico">
@@ -224,13 +233,14 @@ ${o.body}
 `;
 }
 
-export function renderRecipePage(r: PublicRecipe, origin: string): string {
+export function renderRecipePage(r: PublicRecipe, origin: string, lang: ShareLang = 'en'): string {
+  const text = SHARE_TEXT[lang];
   const url = publicRecipeUrl(origin, r.id);
   const app = appRecipeUrl(origin, r.id);
   const title = `${r.title} · FridgeChef`;
-  const description = describe(r);
+  const description = describe(r, lang);
   const e = escapeHtml;
-  const meta = [minutesText(r.minutes), `${r.servings} serving${r.servings === 1 ? '' : 's'}`, r.cuisine ? cap(r.cuisine) : '']
+  const meta = [minutesText(r.minutes, lang), text.servings(r.servings), r.cuisine ? cap(r.cuisine) : '']
     .filter(Boolean)
     .join(' · ');
   const head = [
@@ -251,16 +261,16 @@ export function renderRecipePage(r: PublicRecipe, origin: string): string {
   const ingredients = r.ingredients
     .map(
       (i) =>
-        `<li>${i.amount ? `<span class="amt">${e(i.amount)}</span> ` : ''}${e(i.name)}${i.optional ? ' <span class="opt">optional</span>' : ''}</li>`,
+        `<li>${i.amount ? `<span class="amt">${e(i.amount)}</span> ` : ''}${e(i.name)}${i.optional ? ` <span class="opt">${e(text.optional)}</span>` : ''}</li>`,
     )
     .join('\n');
   const steps = r.steps.map((s) => `<li>${e(s)}</li>`).join('\n');
   const nutrition = r.nutrition
-    ? `<p class="nut">Per serving ≈ ${r.nutrition.kcal} kcal · ${r.nutrition.protein} g protein · ${r.nutrition.carbs} g carbs · ${r.nutrition.fat} g fat</p>`
+    ? `<p class="nut">${e(text.perServing(r.nutrition.kcal, r.nutrition.protein, r.nutrition.carbs, r.nutrition.fat))}</p>`
     : '';
   const body = `<header class="top">
 <a class="brand" href="/">🥕 FridgeChef</a>
-<a class="btn small" href="${e(app)}">Open in the app</a>
+<a class="btn small" href="${e(app)}">${e(text.openInApp)}</a>
 </header>
 <main>
 <article>
@@ -268,19 +278,19 @@ export function renderRecipePage(r: PublicRecipe, origin: string): string {
 <p class="meta">${e(meta)}</p>
 ${r.image ? `<img class="hero" src="${e(r.image)}" alt="${e(r.title)}" loading="eager">` : ''}
 <div class="cta">
-<p><strong>Cook this with what's in your fridge.</strong> FridgeChef checks this recipe against your food, scales it, suggests swaps, and walks you through it step by step. Free on the web and your phone.</p>
-<a class="btn" href="${e(app)}">Get FridgeChef · Open this recipe</a>
+<p><strong>${e(text.ctaStrong)}</strong> ${e(text.ctaText)}</p>
+<a class="btn" href="${e(app)}">${e(text.ctaButton)}</a>
 </div>
 <div class="cols">
 <section class="card">
-<h2>Ingredients</h2>
+<h2>${e(text.ingredients)}</h2>
 <ul class="ing">
 ${ingredients}
 </ul>
 ${nutrition}
 </section>
 <section class="card">
-<h2>${r.kind === 'assembly' ? 'How' : 'Steps'}</h2>
+<h2>${e(r.kind === 'assembly' ? text.how : text.steps)}</h2>
 <ol class="steps">
 ${steps}
 </ol>
@@ -288,28 +298,33 @@ ${steps}
 </div>
 </article>
 </main>
-<footer>From the FridgeChef recipe bank. <a href="${e(app)}">Open in FridgeChef</a> · <a href="fridgechef://recipe/${e(encodeURIComponent(r.id))}">Open in the phone app</a></footer>`;
-  return shell({ title, head, body });
+<footer>${e(text.footerFrom)} <a href="${e(app)}">${e(text.footerOpen)}</a> · <a href="fridgechef://recipe/${e(encodeURIComponent(r.id))}">${e(text.footerPhone)}</a></footer>`;
+  return shell({ title, head, body, lang });
 }
 
-export function renderNotFoundPage(): string {
+export function renderNotFoundPage(lang: ShareLang = 'en'): string {
+  const text = SHARE_TEXT[lang];
   return shell({
-    title: 'Recipe not found · FridgeChef',
+    lang,
+    title: `${text.notFoundTitle} · FridgeChef`,
     head: '<meta name="robots" content="noindex">',
     body: `<header class="top"><a class="brand" href="/">🥕 FridgeChef</a></header>
 <main class="center">
-<h1>Recipe not found</h1>
-<p class="meta">This recipe may have been removed, or the link is incomplete.</p>
-<p><a class="btn" href="/">Find something to cook in FridgeChef</a></p>
+<h1>${escapeHtml(text.notFoundTitle)}</h1>
+<p class="meta">${escapeHtml(text.notFoundText)}</p>
+<p><a class="btn" href="/">${escapeHtml(text.notFoundButton)}</a></p>
 </main>`,
   });
 }
 
-export function renderErrorPage(): string {
+export function renderErrorPage(lang: ShareLang = 'en'): string {
+  const text = SHARE_TEXT[lang];
+  const e = escapeHtml;
   return shell({
+    lang,
     title: 'FridgeChef',
     head: '<meta name="robots" content="noindex">',
-    body: `<main class="center"><h1>Something went wrong</h1><p class="meta">Please try again in a minute.</p><p><a class="btn" href="/">Open FridgeChef</a></p></main>`,
+    body: `<main class="center"><h1>${e(text.errorTitle)}</h1><p class="meta">${e(text.errorText)}</p><p><a class="btn" href="/">${e(text.errorButton)}</a></p></main>`,
   });
 }
 
@@ -404,9 +419,23 @@ const HTML = 'text/html; charset=utf-8';
 const CACHE_OK = { 'cache-control': 'public, max-age=600', 'netlify-cdn-cache-control': 'public, durable, s-maxage=86400, stale-while-revalidate=604800' };
 const CACHE_MISS = { 'cache-control': 'public, max-age=60', 'netlify-cdn-cache-control': 'public, durable, s-maxage=600' };
 const NO_STORE = { 'cache-control': 'no-store' };
+// HTML pages are in the browser's language, so every cache (browsers, and Netlify's
+// CDN, whose cache key then includes Accept-Language) keeps one copy per language
+// header instead of serving a Spanish page to an English browser or the reverse.
+const VARY_LANGUAGE = { vary: 'Accept-Language' };
 
-/** Answer a GET for /r/<id>, /sitemap.xml or /robots.txt. `origin` is the site's address, no trailing slash. */
-export async function handleSharePath(pathname: string, origin: string, env: Env, doFetch: typeof fetch = fetch): Promise<ShareResponse> {
+/**
+ * Answer a GET for /r/<id>, /sitemap.xml or /robots.txt. `origin` is the site's address, no trailing slash.
+ * `acceptLanguage` is the request's Accept-Language header; it picks the HTML pages' language.
+ */
+export async function handleSharePath(
+  pathname: string,
+  origin: string,
+  env: Env,
+  doFetch: typeof fetch = fetch,
+  acceptLanguage?: string | null,
+): Promise<ShareResponse> {
+  const lang = shareLangFrom(acceptLanguage);
   try {
     if (pathname === '/robots.txt') {
       return { status: 200, headers: { 'content-type': 'text/plain; charset=utf-8', ...CACHE_OK }, body: renderRobots(origin) };
@@ -423,10 +452,10 @@ export async function handleSharePath(pathname: string, origin: string, env: Env
       id = '';
     }
     const recipe = id ? await fetchPublicRecipe(id, env, doFetch) : undefined;
-    if (!recipe) return { status: 404, headers: { 'content-type': HTML, ...CACHE_MISS }, body: renderNotFoundPage() };
-    return { status: 200, headers: { 'content-type': HTML, ...CACHE_OK }, body: renderRecipePage(recipe, origin) };
+    if (!recipe) return { status: 404, headers: { 'content-type': HTML, ...CACHE_MISS, ...VARY_LANGUAGE }, body: renderNotFoundPage(lang) };
+    return { status: 200, headers: { 'content-type': HTML, ...CACHE_OK, ...VARY_LANGUAGE }, body: renderRecipePage(recipe, origin, lang) };
   } catch (err) {
     console.error('share page:', err instanceof Error ? err.message : err);
-    return { status: 503, headers: { 'content-type': HTML, ...NO_STORE, 'retry-after': '60' }, body: renderErrorPage() };
+    return { status: 503, headers: { 'content-type': HTML, ...NO_STORE, ...VARY_LANGUAGE, 'retry-after': '60' }, body: renderErrorPage(lang) };
   }
 }

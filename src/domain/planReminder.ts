@@ -8,6 +8,7 @@ import type { InventoryItem, Profile, Rating, Recipe } from './types';
 import { planWeek, type WeekPlanOptions } from './weekPlan';
 import { addDays, toISODate } from './shelfLife';
 import type { BankVersions } from './bankVersions';
+import { t, type TKey } from '../i18n';
 
 export interface PlanReminderSettings {
   on: boolean;
@@ -96,31 +97,33 @@ export function planSummary(
   };
 }
 
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-
 /** One line, e.g. "5 dinners ready from what you have; 4 things to buy". */
 export function summaryLine(s: PlanSummary): string {
   const parts: string[] = [];
-  if (s.readyDinners > 0) parts.push(`${plural(s.readyDinners, 'dinner')} ready from what you have`);
-  else if (s.plannedDinners > 0) parts.push(`${plural(s.plannedDinners, 'dinner')} with a little shopping`);
-  else parts.push('add some food to plan dinners');
-  if (s.toBuy > 0) parts.push(`${plural(s.toBuy, 'thing')} to buy`);
+  if (s.readyDinners > 0) parts.push(t('plan.reminder.ready', { count: s.readyDinners }));
+  else if (s.plannedDinners > 0) parts.push(t('plan.reminder.withShopping', { count: s.plannedDinners }));
+  else parts.push(t('plan.reminder.addFood'));
+  if (s.toBuy > 0) parts.push(t('plan.reminder.toBuy', { count: s.toBuy }));
   if (s.goingOff.length > 0) {
     const names = s.goingOff.slice(0, 2).join(', ');
-    const more = s.goingOff.length > 2 ? ` and ${s.goingOff.length - 2} more` : '';
-    parts.push(`use ${names}${more} before ${s.goingOff.length === 1 ? 'it goes' : 'they go'} off`);
+    const all = s.goingOff.length > 2 ? t('plan.reminder.andMore', { names, count: s.goingOff.length - 2 }) : names;
+    parts.push(t('plan.reminder.goingOff', { names: all, count: s.goingOff.length }));
   }
   return parts.join('; ');
 }
 
 export function reminderText(s: PlanSummary): { title: string; body: string } {
-  return { title: 'Plan next week', body: `${capitalize(summaryLine(s))}. Tap to plan your dinners.` };
+  return { title: t('plan.reminder.title'), body: t('plan.reminder.body', { summary: capitalize(summaryLine(s)) }) };
 }
 
-/** For reminders further ahead, whose numbers can't be known yet. */
+/** For reminders further ahead, whose numbers can't be known yet. Read when used, in the app language. */
 export const GENERIC_REMINDER = {
-  title: 'Plan next week',
-  body: 'See which dinners you can make from what you have and what to buy. Tap to plan your week.',
+  get title(): string {
+    return t('plan.reminder.title');
+  },
+  get body(): string {
+    return t('plan.reminder.genericBody');
+  },
 };
 
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -145,9 +148,19 @@ export function showPlanCard(r: PlanReminderSettings, now: Date): boolean {
   return r.on && now.getDay() === r.weekday && minutes >= r.hour * 60 + r.minute && r.dismissedOn !== toISODate(now);
 }
 
-export const WEEKDAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const WEEKDAY_IDS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
+
+/** 0 → "Sunday" / "domingo", in the app language. */
+export function weekdayName(day: number): string {
+  return t(`common.weekdays.${WEEKDAY_IDS[day]}` as TKey);
+}
+
+/** 0 → "Sun" / "dom", in the app language. */
+export function weekdayShort(day: number): string {
+  return t(`common.weekdaysShort.${WEEKDAY_IDS[day]}` as TKey);
+}
 
 export function timeLabel(hour: number, minute = 0): string {
   const h = hour % 12 === 0 ? 12 : hour % 12;
-  return `${h}${minute ? `:${String(minute).padStart(2, '0')}` : ''} ${hour < 12 ? 'am' : 'pm'}`;
+  return `${h}${minute ? `:${String(minute).padStart(2, '0')}` : ''} ${hour < 12 ? t('plan.reminder.am') : t('plan.reminder.pm')}`;
 }

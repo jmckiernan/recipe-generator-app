@@ -1,5 +1,6 @@
 // Turn what someone said ("I just bought chicken, two peppers and rice") into
 // quick-add entries. Speech has fillers and lead-ins that typed text doesn't.
+// Spanish works too: "compré pollo, dos pimientos y arroz; el helado en el congelador".
 
 import type { Location } from './types';
 import { parseQuickAdd, type ParsedEntry } from './quickAdd';
@@ -12,10 +13,28 @@ const LEAD_INS = [
   /\b(please|thanks|thank you)\b/g,
   /\b(um+|uh+|er+|okay|ok|so|also|then|oh)\b/g,
   /\b(to|in|into|on)\s+(my food|my list|the list|my fridge list)\b/g,
+  // Spanish. \b doesn't see accented letters as word characters, so those use (?=\s|$|,).
+  /(^|\s)(acabo de comprar|acabamos de comprar|compr[eé]|compramos|traje|trajimos|tengo|tenemos|agrega|agregar|añade|añadir|pon|ponle|hay|tambi[eé]n|adem[aá]s|y luego|luego)(?=\s|$|,)/g,
+  /(^|\s)(por favor|gracias|eh+|este|pues|bueno|o sea)(?=\s|$|,)/g,
+  /(^|\s)(a|en)\s+(mi comida|mi lista|la lista)(?=\s|$|,)/g,
 ];
 
-const PLACE = /\s+(in|into|for|to)\s+(the\s+|my\s+)?(fridge|freezer|pantry|cupboard|cabinet)\s*$/;
-const PLACE_WORD: Record<string, Location> = { fridge: 'fridge', freezer: 'freezer', pantry: 'pantry', cupboard: 'pantry', cabinet: 'pantry' };
+const PLACE =
+  /\s+(in|into|for|to|en|para)\s+(the\s+|my\s+|el\s+|la\s+|mi\s+)?(fridge|freezer|pantry|cupboard|cabinet|refri|refrigerador|nevera|heladera|congelador|despensa|alacena)\s*$/;
+const PLACE_WORD: Record<string, Location> = {
+  fridge: 'fridge',
+  freezer: 'freezer',
+  pantry: 'pantry',
+  cupboard: 'pantry',
+  cabinet: 'pantry',
+  refri: 'fridge',
+  refrigerador: 'fridge',
+  nevera: 'fridge',
+  heladera: 'fridge',
+  congelador: 'freezer',
+  despensa: 'pantry',
+  alacena: 'pantry',
+};
 
 /** Lowercase, punctuation as separators, lead-ins removed. */
 export function cleanSpoken(text: string): string {
@@ -31,7 +50,7 @@ export function cleanSpoken(text: string): string {
 /** Spoken text → entries, each with a place when one was said ("ice cream in the freezer"). */
 export function voiceEntries(text: string): (ParsedEntry & { location?: Location })[] {
   const out: (ParsedEntry & { location?: Location })[] = [];
-  for (const part of cleanSpoken(text).split(/,|\n|;|\band\b|\+/i)) {
+  for (const part of cleanSpoken(text).split(/,|\n|;|\band\b|\by\b|\+/i)) {
     let seg = part.trim();
     if (!seg) continue;
     const place = seg.match(PLACE);

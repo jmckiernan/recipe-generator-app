@@ -1,8 +1,12 @@
 // A small refrigerator, drawn with plain views. There's no fridge emoji, and the
 // ice cube we used before didn't read as "your food".
 import { View } from 'react-native';
+import { useColors } from './useTheme';
 
-export function FridgeIcon({ size = 18, color = '#4F6170', fill = '#EAF2F7' }: { size?: number; color?: string; fill?: string }) {
+export function FridgeIcon({ size = 18, color, fill }: { size?: number; color?: string; fill?: string }) {
+  const C = useColors();
+  color ??= C.fridge;
+  fill ??= C.fridgeFill;
   const w = Math.round(size * 0.68);
   const line = Math.max(1.5, size / 12);
   const handle = { position: 'absolute' as const, left: Math.round(w * 0.16), width: line, borderRadius: line, backgroundColor: color };

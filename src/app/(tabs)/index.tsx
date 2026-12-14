@@ -30,30 +30,35 @@ import { useFirstRunRedirect } from '../../components/useFirstRun';
 import { amountAfterUse, describeAmount } from '../../domain/inventory';
 import { cookLaterList, missingLabel } from '../../domain/bookmarks';
 import { missingGear, needsTag } from '../../domain/equipment';
-import { Button, C, Card, Chip, ExpiryBadge, H2, Input, Muted, Row } from '../../components/ui';
+import { Button, useColors, Card, Chip, ExpiryBadge, H2, Input, Muted, Row } from '../../components/ui';
 import { Columns, Grid, LinkCard, Page, Segmented, SectionTitle, useMainColumns, useWide, type PressState } from '../../components/layout';
+import { localeTag, t as tr } from '../../i18n';
+import { useT } from '../../i18n/LanguageProvider';
+import { makeStyles } from '../../components/useTheme';
 
-const TIME_OPTS = [
+const TIME_OPTS = () => [
   { label: '15 min', value: 15 as number | undefined },
   { label: '30 min', value: 30 },
   { label: '45 min', value: 45 },
-  { label: 'Any', value: undefined },
+  { label: tr('tonight.filters.any'), value: undefined },
 ];
-const ING_OPTS = [
+const ING_OPTS = () => [
   { label: '2', value: 2 as number | undefined },
   { label: '3', value: 3 },
-  { label: 'Any', value: undefined },
+  { label: tr('tonight.filters.any'), value: undefined },
 ];
-const BUY_OPTS = [
-  { label: 'Only what I have', value: 0 },
-  { label: 'Buy up to 1', value: 1 },
-  { label: 'Buy up to 2', value: 2 },
-  { label: 'Buy up to 3', value: 3 },
+const BUY_OPTS = () => [
+  { label: tr('tonight.filters.onlyWhatIHave'), value: 0 },
+  { label: tr('tonight.filters.buyUpTo', { count: 1 }), value: 1 },
+  { label: tr('tonight.filters.buyUpTo', { count: 2 }), value: 2 },
+  { label: tr('tonight.filters.buyUpTo', { count: 3 }), value: 3 },
 ];
-const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
 
 export default function Tonight() {
+  const { lang } = useT();
+  const t = useTonightStyles();
+  const C = useColors();
   const db = useSQLiteContext();
   const data = useAppData();
   useFirstRunRedirect(); // a fresh start opens the setup once
@@ -94,7 +99,8 @@ export default function Tonight() {
     // Bank dishes come in their 20-minute or high-protein version when the filters call for it.
     const ranked = suggest([...aiRecipes, ...withVersions(allRecipes, bankVersions, filters)], items, profile, ratings, filters);
     return cheapSort ? cheapestFirst(ranked) : ranked;
-  }, [aiRecipes, allRecipes, bankVersions, items, profile, ratings, filters, cheapSort]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- lang: the reasons are text in the app's language
+  }, [aiRecipes, allRecipes, bankVersions, items, profile, ratings, filters, cheapSort, lang]);
   const suggestions = useMemo(
     () => (gear && gearOnly ? allSuggestions.filter((sg) => missingGear(sg.recipe, gear).length === 0) : allSuggestions),
     [allSuggestions, gear, gearOnly],
@@ -111,7 +117,8 @@ export default function Tonight() {
   );
   const adjacent = useMemo(
     () => adjacentSuggestions(buildTaste(profile, ratings), items.map((i) => i.name)).slice(0, 2),
-    [profile, ratings, items],
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- lang: the reasons are text in the app's language
+    [profile, ratings, items, lang],
   );
   // Your Want to cook list, minus anything with an allergen for whoever you're cooking for.
   const { marks, findRecipe } = data;
@@ -188,23 +195,27 @@ export default function Tonight() {
   if (!ready) return <ActivityIndicator style={{ marginTop: 40 }} color={C.primary} />;
 
   const now = new Date();
+  const weekday = tr(`common.weekdays.${WEEKDAYS[now.getDay()]}`);
   const subtitle =
-    `${WEEKDAYS[now.getDay()]}, ${MONTHS[now.getMonth()]} ${now.getDate()}` +
-    (items.length ? ` · ${items.length} thing${items.length === 1 ? '' : 's'} in your kitchen` : '');
+    tr('tonight.screen.subtitleDate', {
+      weekday: weekday.charAt(0).toUpperCase() + weekday.slice(1),
+      month: now.toLocaleDateString(localeTag(), { month: 'short' }).replace(/\.$/, ''),
+      day: now.getDate(),
+    }) + (items.length ? tr('tonight.screen.thingsInKitchen', { count: items.length }) : '');
 
   // ---------- Pieces ----------
 
   const leftoversCard = leftovers.length > 0 && (
     <Card style={{ backgroundColor: C.primarySoft, borderColor: C.primarySoft }}>
-      <H2>Eat your leftovers first</H2>
+      <H2>{tr('tonight.screen.leftoversTitle')}</H2>
       {leftovers.map((i) => (
         <Row key={i.id} style={{ justifyContent: 'space-between' }}>
           <Text style={{ fontSize: 15, color: C.text, flexShrink: 1 }}>
-            {i.name.replace(/^leftover /, '')} · {describeAmount(i)} serving{i.count === 1 ? '' : 's'}
+            {i.name.replace(/^leftover /, '')} · {tr('tonight.screen.leftoverServings', { amount: describeAmount(i), count: i.count })}
           </Text>
           <Row>
             <Chip
-              label="Ate one"
+              label={tr('tonight.screen.ateOne')}
               onPress={async () => {
                 await applyChanges(db, [amountAfterUse(i, 'all')]);
                 await data.refresh();
@@ -221,7 +232,7 @@ export default function Tonight() {
   const cookLaterShown = cookLater.filter((e) => e.missing.length <= 1).slice(0, 3);
   const cookLaterCard = cookLaterShown.length > 0 && (
     <Card>
-      <H2>🔖 From your Want to cook list</H2>
+      <H2>{tr('tonight.screen.cookLaterTitle')}</H2>
       {cookLaterShown.map((e) => (
         <Pressable
           key={e.recipe.id}
@@ -236,15 +247,15 @@ export default function Tonight() {
       ))}
       {cookLater.length > cookLaterShown.length && (
         <Pressable onPress={() => router.push('/recipes')} accessibilityRole="link">
-          <Text style={{ color: C.primary, fontWeight: '600' }}>See all {cookLater.length} ›</Text>
+          <Text style={{ color: C.primary, fontWeight: '600' }}>{tr('tonight.screen.seeAllCount', { count: cookLater.length })}</Text>
         </Pressable>
       )}
     </Card>
   );
 
   const expiringCard = expiring.length > 0 && (
-    <Card style={{ backgroundColor: C.warnSoft, borderColor: '#F5D88A' }}>
-      <H2>Use these up soon</H2>
+    <Card style={{ backgroundColor: C.warnSoft, borderColor: C.warnBorder }}>
+      <H2>{tr('tonight.screen.expiringTitle')}</H2>
       {expiring.map((i) => (
         <Row key={i.id} style={{ justifyContent: 'space-between' }}>
           <Text style={{ fontSize: 15, color: C.text, flexShrink: 1 }}>{i.name}</Text>
@@ -256,7 +267,7 @@ export default function Tonight() {
                   await data.refresh();
                 }}
               >
-                <Text style={{ color: C.primary, fontWeight: '600' }}>Freeze it</Text>
+                <Text style={{ color: C.primary, fontWeight: '600' }}>{tr('tonight.screen.freezeIt')}</Text>
               </Pressable>
             )}
             <ExpiryBadge expiresAt={i.expiresAt} estimated={i.expiryEstimated} />
@@ -268,26 +279,26 @@ export default function Tonight() {
 
   const filterBar = (
     <View style={wide ? t.filterBarWide : t.filterBar}>
-      <Segmented label="Time" options={TIME_OPTS} value={filters.maxMinutes} onChange={(v) => setFilters({ ...filters, maxMinutes: v })} />
+      <Segmented label={tr('tonight.filters.time')} options={TIME_OPTS()} value={filters.maxMinutes} onChange={(v) => setFilters({ ...filters, maxMinutes: v })} />
       <Segmented
-        label="Ingredients"
-        options={ING_OPTS}
+        label={tr('tonight.filters.ingredients')}
+        options={ING_OPTS()}
         value={filters.maxIngredients}
         onChange={(v) => setFilters({ ...filters, maxIngredients: v })}
       />
-      <Segmented label="Shopping" options={BUY_OPTS} value={filters.canBuy} onChange={(v) => setFilters({ ...filters, canBuy: v })} />
+      <Segmented label={tr('tonight.filters.shopping')} options={BUY_OPTS()} value={filters.canBuy} onChange={(v) => setFilters({ ...filters, canBuy: v })} />
       <View style={{ width: '100%' }}>
         <RecipeTypePicker value={filters.types ?? []} onChange={(types) => setFilters({ ...filters, types })} />
       </View>
       {gear && (
         <Row>
-          <Chip label={gearOnly ? '✓ Only recipes I have the gear for' : 'Only recipes I have the gear for'} active={gearOnly} onPress={() => setGearOnly(!gearOnly)} />
+          <Chip label={gearOnly ? `✓ ${tr('tonight.filters.gearOnly')}` : tr('tonight.filters.gearOnly')} active={gearOnly} onPress={() => setGearOnly(!gearOnly)} />
         </Row>
       )}
       {budgetOn && (
         <Row>
-          <Chip label="💵 Cheap eats" active={cheapEats} onPress={() => setCheapEats(!cheapEats)} />
-          <Muted>{cheapEats ? 'Cheapest per serving first (est.)' : 'Budget mode: cheaper dinners rank higher'}</Muted>
+          <Chip label={tr('tonight.filters.cheapEats')} active={cheapEats} onPress={() => setCheapEats(!cheapEats)} />
+          <Muted>{cheapEats ? tr('tonight.filters.cheapestFirst') : tr('tonight.filters.budgetMode')}</Muted>
         </Row>
       )}
     </View>
@@ -302,34 +313,32 @@ export default function Tonight() {
   }));
   const perGroup = wide ? cols * (filters.canBuy ? 2 : 4) : filters.canBuy ? 6 : 12;
   const groupTitle = (n: number) =>
-    n === 0 ? 'Ready now, nothing to buy' : `Buy ${n} thing${n === 1 ? '' : 's'}`;
+    n === 0 ? tr('tonight.results.readyNow') : tr('tonight.results.buyThings', { count: n });
   const suggestionsBlock =
     items.length === 0 ? null : (
       <View style={{ gap: 12 }}>
-        <SectionTitle right={suggestions.length ? <Muted>{suggestions.length} ideas</Muted> : undefined}>
-          {suggestions.length ? 'You can make' : 'No matches with these filters'}
+        <SectionTitle right={suggestions.length ? <Muted>{tr('tonight.results.ideas', { count: suggestions.length })}</Muted> : undefined}>
+          {suggestions.length ? tr('tonight.results.youCanMake') : tr('tonight.results.noMatches')}
         </SectionTitle>
         {allSuggestions.length > suggestions.length && (
           <Muted>
-            {allSuggestions.length - suggestions.length} more need gear you haven&apos;t marked. Turn off “Only recipes I have the gear for” to see
-            them.
+            {tr('tonight.results.hiddenByGear', { count: allSuggestions.length - suggestions.length, filter: tr('tonight.filters.gearOnly') })}
           </Muted>
         )}
         {suggestions.length === 0 && filters.canBuy === 0 && (
           <Muted>
-            Try “Buy up to 1” under Shopping{filters.types?.length ? ', pick fewer kinds of recipe' : ''}, or loosen the time or ingredient
-            limits.
+            {filters.types?.length ? tr('tonight.results.tryLoosenTypes') : tr('tonight.results.tryLoosen')}
           </Muted>
         )}
         {coverage.offerAi && aiConfigured() && aiRecipes.length === 0 && (
           <Card style={{ backgroundColor: C.primarySoft, borderColor: C.primarySoft }}>
             <Text style={{ color: C.text }}>
               {coverage.good === 0
-                ? 'No great matches for what you have yet.'
-                : `Only ${coverage.good} great match${coverage.good === 1 ? '' : 'es'} for what you have.`}{' '}
-              Want a few fresh ideas made for your food?
+                ? tr('tonight.results.noGreatMatches')
+                : tr('tonight.results.fewGreatMatches', { count: coverage.good })}{' '}
+              {tr('tonight.results.wantFreshIdeas')}
             </Text>
-            <Button label={aiLoading ? 'Thinking…' : '✨ Get fresh ideas'} onPress={() => getAiIdeas()} disabled={aiLoading} />
+            <Button label={aiLoading ? tr('tonight.results.thinking') : `✨ ${tr('tonight.results.getFreshIdeas')}`} onPress={() => getAiIdeas()} disabled={aiLoading} />
             {aiError && <Text style={{ color: C.danger }}>{aiError}</Text>}
           </Card>
         )}
@@ -344,7 +353,7 @@ export default function Tonight() {
                   ))}
                 </Grid>
                 {list.length > shown.length && (
-                  <Button label={`Show all ${list.length}`} kind="secondary" onPress={() => setShowAll({ ...showAll, 0: true })} />
+                  <Button label={tr('tonight.results.showAll', { count: list.length })} kind="secondary" onPress={() => setShowAll({ ...showAll, 0: true })} />
                 )}
               </View>
             );
@@ -360,8 +369,8 @@ export default function Tonight() {
               {list.length === 0 && (
                 <Muted>
                   {n === 0
-                    ? 'Nothing you can make with only what you have right now.'
-                    : `None of your recipes need exactly ${n} more thing${n === 1 ? '' : 's'}.`}
+                    ? tr('tonight.results.nothingWithWhatYouHave')
+                    : tr('tonight.results.noneNeedExactly', { count: n })}
                 </Muted>
               )}
               {shown.length > 0 && (
@@ -373,11 +382,11 @@ export default function Tonight() {
               )}
               <Row>
                 {list.length > shown.length && (
-                  <Chip label={`Show all ${list.length}`} onPress={() => setShowAll({ ...showAll, [n]: true })} />
+                  <Chip label={tr('tonight.results.showAll', { count: list.length })} onPress={() => setShowAll({ ...showAll, [n]: true })} />
                 )}
                 {thin && aiConfigured() && (
                   <Chip
-                    label={moreFor === n ? 'Thinking…' : `✨ Find ideas that need ${n} more`}
+                    label={moreFor === n ? tr('tonight.results.thinking') : tr('tonight.results.findIdeasNeeding', { count: n })}
                     onPress={() => moreFor === undefined && getMoreFor(n)}
                   />
                 )}
@@ -391,47 +400,47 @@ export default function Tonight() {
 
   const emptyKitchen = items.length === 0 && (
     <Card style={wide ? { padding: 28, gap: 10 } : undefined}>
-      <H2>Your kitchen is empty</H2>
-      <Muted>Add what you have, and dinner ideas show up here.</Muted>
+      <H2>{tr('tonight.empty.title')}</H2>
+      <Muted>{tr('tonight.empty.body')}</Muted>
       <Row>
-        <Button label="Add food" onPress={() => router.push('/fridge')} />
-        {wide && <Button label="Scan a receipt" kind="secondary" onPress={() => router.push('/scan')} />}
+        <Button label={tr('tonight.empty.addFood')} onPress={() => router.push('/fridge')} />
+        {wide && <Button label={tr('tonight.empty.scanReceipt')} kind="secondary" onPress={() => router.push('/scan')} />}
       </Row>
     </Card>
   );
 
   const aiCard = aiConfigured() && (
     <Card>
-      <H2>Ask for something specific</H2>
+      <H2>{tr('tonight.ask.title')}</H2>
       <Segmented
         options={[
-          { label: 'Lighter', value: 'lighter' as Style },
-          { label: 'Classic', value: 'classic' as Style },
-          { label: 'Hearty', value: 'hearty' as Style },
+          { label: tr('tonight.ask.lighter'), value: 'lighter' as Style },
+          { label: tr('tonight.ask.classic'), value: 'classic' as Style },
+          { label: tr('tonight.ask.hearty'), value: 'hearty' as Style },
         ]}
         value={style}
         onChange={setStyle}
       />
-      <Input value={ask} onChangeText={setAsk} placeholder="e.g. something creative, or a cheap Chipotle bowl" returnKeyType="go" onSubmitEditing={() => getAiIdeas()} />
-      <Button label={aiLoading ? 'Thinking…' : 'Get fresh ideas'} onPress={() => getAiIdeas()} disabled={aiLoading} />
+      <Input value={ask} onChangeText={setAsk} placeholder={tr('tonight.ask.placeholder')} returnKeyType="go" onSubmitEditing={() => getAiIdeas()} />
+      <Button label={aiLoading ? tr('tonight.results.thinking') : tr('tonight.results.getFreshIdeas')} onPress={() => getAiIdeas()} disabled={aiLoading} />
       {aiError && <Text style={{ color: C.danger }}>{aiError}</Text>}
     </Card>
   );
 
   const unlocksCard = unlocks.length > 0 && (
     <Card>
-      <H2>Worth picking up</H2>
+      <H2>{tr('tonight.unlocks.title')}</H2>
       {unlocks.map((u) => (
         <Row key={u.ingredient} style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
           <Text style={{ fontSize: 14, color: C.text, flex: 1 }}>
-            <Text style={{ fontWeight: '600' }}>{u.ingredient}</Text> unlocks {u.unlocks.length} {u.unlocks.length === 1 ? 'recipe' : 'recipes'}:{' '}
+            <Text style={{ fontWeight: '600' }}>{u.ingredient}</Text> {tr('tonight.unlocks.unlocks', { count: u.unlocks.length })}:{' '}
             {u.unlocks.slice(0, 3).join(', ')}
           </Text>
           <Chip
-            label="+ List"
+            label={tr('tonight.unlocks.addToList')}
             onPress={async () => {
-              const n = await addToShopping(db, [{ name: u.ingredient, reason: `unlocks ${u.unlocks.length} recipes` }]);
-              setListNote(n ? `Added ${u.ingredient} to your list` : `${u.ingredient} is already on your list`);
+              const n = await addToShopping(db, [{ name: u.ingredient, reason: tr('tonight.unlocks.listReason', { count: u.unlocks.length }) }]);
+              setListNote(n ? tr('tonight.unlocks.added', { item: u.ingredient }) : tr('tonight.unlocks.alreadyOnList', { item: u.ingredient }));
               await data.refresh();
             }}
           />
@@ -443,10 +452,11 @@ export default function Tonight() {
 
   const likeCard = (adjacent.length > 0 || tryNext.length > 0) && (
     <Card>
-      <H2>You might like</H2>
+      <H2>{tr('tonight.like.title')}</H2>
       {adjacent.map((a) => (
         <Text key={a.name} style={{ fontSize: 14, color: C.text }}>
-          <Text style={{ fontWeight: '600' }}>{a.name}</Text>, since you like {a.because}: {a.why}.
+          <Text style={{ fontWeight: '600' }}>{a.name}</Text>
+          {tr('tonight.like.sinceYouLike', { because: a.because, why: a.why })}
         </Text>
       ))}
       {tryNext.map((x) => (
@@ -459,29 +469,29 @@ export default function Tonight() {
 
   const shortcuts = (
     <View style={{ gap: 10 }}>
-      <LinkCard href="/plan" title="Plan the week" body="A dinner for each night, using what expires first" />
-      <LinkCard href="/meal-prep" title="Meal prep" body="Batch-cook a few dishes for the week" />
+      <LinkCard href="/plan" title={tr('tonight.shortcuts.planTitle')} body={tr('tonight.shortcuts.planBody')} />
+      <LinkCard href="/meal-prep" title={tr('tonight.shortcuts.prepTitle')} body={tr('tonight.shortcuts.prepBody')} />
       <LinkCard
         href="/store-meals"
-        title="Store meals"
+        title={tr('tonight.shortcuts.storeTitle')}
         body={
           profile.myStores.length
-            ? `Easy dinners from ${listStores(profile.myStores)}`
-            : "Dinner from 2-3 things at Trader Joe's, Costco, Aldi, and more"
+            ? tr('tonight.shortcuts.storeBodyMine', { stores: listStores(profile.myStores) })
+            : tr('tonight.shortcuts.storeBody')
         }
       />
       <LinkCard
         href="/import"
-        title="Find recipes on your sites"
-        body={profile.favoriteSites.length ? `Search ${profile.favoriteSites.slice(0, 2).join(', ')} or import a link` : 'Import any recipe by link'}
+        title={tr('tonight.shortcuts.sitesTitle')}
+        body={profile.favoriteSites.length ? tr('tonight.shortcuts.sitesBodyMine', { sites: profile.favoriteSites.slice(0, 2).join(', ') }) : tr('tonight.shortcuts.sitesBody')}
       />
       <LinkCard
         href="/videos"
-        title="Recipe videos"
+        title={tr('tonight.shortcuts.videosTitle')}
         body={
           profile.favoriteCreators.length
-            ? `New from ${profile.favoriteCreators.slice(0, 2).map((c) => c.name).join(', ')}, or search YouTube`
-            : 'Recipes from YouTube and Instagram creators'
+            ? tr('tonight.shortcuts.videosBodyMine', { creators: profile.favoriteCreators.slice(0, 2).map((c) => c.name).join(', ') })
+            : tr('tonight.shortcuts.videosBody')
         }
       />
     </View>
@@ -491,18 +501,19 @@ export default function Tonight() {
     <>
       {data.today.meals > 0 && (
         <Muted>
-          Today: ≈{data.today.kcal} kcal · {data.today.protein} g protein
-          {profile.proteinTarget ? ` of ${profile.proteinTarget} g` : ''} from {data.today.meals} meal{data.today.meals === 1 ? '' : 's'} logged
+          {profile.proteinTarget
+            ? tr('tonight.stats.todayTarget', { kcal: data.today.kcal, protein: data.today.protein, target: profile.proteinTarget, count: data.today.meals })
+            : tr('tonight.stats.today', { kcal: data.today.kcal, protein: data.today.protein, count: data.today.meals })}
         </Muted>
       )}
       {data.stats.used + data.stats.tossed > 0 && (
         <Muted>
-          You&apos;ve used {data.stats.used} of {data.stats.used + data.stats.tossed} items before they went bad.
+          {tr('tonight.stats.usedBeforeBad', { used: data.stats.used, total: data.stats.used + data.stats.tossed })}
         </Muted>
       )}
       {data.stats.used + data.stats.tossed > 0 && (
         <Pressable onPress={() => router.push('/report')} accessibilityRole="link">
-          <Text style={{ color: C.primary, fontWeight: '600' }}>See your food report ›</Text>
+          <Text style={{ color: C.primary, fontWeight: '600' }}>{tr('tonight.stats.foodReport')}</Text>
         </Pressable>
       )}
     </>
@@ -535,7 +546,7 @@ export default function Tonight() {
   }
 
   return (
-    <Page title="Tonight" subtitle={subtitle}>
+    <Page title={tr('common.tonight')} subtitle={subtitle}>
       <Columns
         main={
           <>
@@ -572,6 +583,9 @@ export default function Tonight() {
 }
 
 function SuggestionCard({ sg, bookmarked, gear, showCost }: { sg: Suggestion; bookmarked?: boolean; gear?: string[]; showCost?: boolean }) {
+  useT(); // re-render when the language changes
+  const t = useTonightStyles();
+  const C = useColors();
   const r = sg.recipe;
   const needs = needsTag(missingGear(r, gear));
   const cost = showCost ? perServingLabel(r) : '';
@@ -586,16 +600,16 @@ function SuggestionCard({ sg, bookmarked, gear, showCost }: { sg: Suggestion; bo
           <Text style={{ fontSize: 13, color: C.muted }}>{minutesLabel(r)}</Text>
         </Row>
         <Row>
-          {bookmarked && <Tag label="🔖 Want to cook" />}
-          {r.kind === 'assembly' && <Tag label="No recipe needed" />}
-          {r.source === 'ai' && <Tag label="New idea" />}
-          {r.source === 'user' && <Tag label="Your recipe" />}
-          {r.copycat && <Tag label={`${r.copycat.restaurant}-style`} />}
-          {r.store && <Tag label={`${storeName(r.store)} meal`} />}
+          {bookmarked && <Tag label={tr('tonight.tags.wantToCook')} />}
+          {r.kind === 'assembly' && <Tag label={tr('tonight.tags.noRecipeNeeded')} />}
+          {r.source === 'ai' && <Tag label={tr('tonight.tags.newIdea')} />}
+          {r.source === 'user' && <Tag label={tr('tonight.tags.yourRecipe')} />}
+          {r.copycat && <Tag label={tr('tonight.tags.copycat', { restaurant: r.copycat.restaurant })} />}
+          {r.store && <Tag label={tr('tonight.tags.storeMeal', { store: storeName(r.store) })} />}
           {recipeSourceLabel(r) && <Tag label={recipeSourceLabel(r)!} />}
           {needs && <Tag label={needs} warn />}
         </Row>
-        {cost ? <Text style={{ color: C.primary, fontSize: 13 }}>💵 {cost} (est.)</Text> : null}
+        {cost ? <Text style={{ color: C.primary, fontSize: 13 }}>{tr('tonight.tags.costEst', { cost })}</Text> : null}
         {r.why && <Text style={{ color: C.text, fontStyle: 'italic', fontSize: 14 }}>{r.why}</Text>}
         {sg.reasons.map((reason) => (
           <Text key={reason} style={{ color: C.muted, fontSize: 13 }}>
@@ -607,6 +621,7 @@ function SuggestionCard({ sg, bookmarked, gear, showCost }: { sg: Suggestion; bo
 }
 
 function Tag({ label, warn }: { label: string; warn?: boolean }) {
+  const C = useColors();
   return (
     <View style={{ backgroundColor: warn ? C.warnSoft : C.primarySoft, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 }}>
       <Text style={{ color: warn ? C.warn : C.primary, fontSize: 12, fontWeight: '600' }}>{label}</Text>
@@ -614,7 +629,7 @@ function Tag({ label, warn }: { label: string; warn?: boolean }) {
   );
 }
 
-const t = StyleSheet.create({
+const useTonightStyles = makeStyles((C) => ({
   filterBar: { gap: 10 },
   filterBarWide: { flexDirection: 'row', flexWrap: 'wrap', gap: 20 },
   sCard: {
@@ -627,4 +642,4 @@ const t = StyleSheet.create({
     borderColor: C.border,
   },
   sCardHover: { borderColor: C.primary },
-});
+}));

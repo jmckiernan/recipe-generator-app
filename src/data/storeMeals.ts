@@ -9,6 +9,7 @@
 // erring on the side of filtering too much; the app also asks people to check the label.
 
 import type { Aisle, Recipe, RecipeIngredient, StoreId, UseAmount } from '../domain/types';
+import { getLanguage, joinList } from '../i18n';
 
 export interface StoreInfo {
   id: StoreId;
@@ -1142,6 +1143,8 @@ export function storeForBrand(brand: string | undefined): StoreId | undefined {
 /** "Trader Joe's", "Trader Joe's and Costco", "Aldi, Target, and Sprouts". */
 export function listStores(ids: StoreId[]): string {
   const names = ids.map(storeName);
+  // Spanish: "Aldi, Target y Sprouts".
+  if (getLanguage() === 'es') return joinList(names, 'es');
   if (names.length <= 2) return names.join(' and ');
   return `${names.slice(0, -1).join(', ')}, and ${names[names.length - 1]}`;
 }

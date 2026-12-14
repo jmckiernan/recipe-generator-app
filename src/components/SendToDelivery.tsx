@@ -9,16 +9,19 @@ import * as Clipboard from 'expo-clipboard';
 import { type DeliveryItem, deliveryText, INSTACART_HOME, walmartLinks } from '../domain/delivery';
 import { instacartListUrl, instacartReady } from '../sync/delivery';
 import { AFFILIATE_IDS } from '../lib/affiliateConfig';
-import { Button, C, H2, Muted, Row } from './ui';
+import { Button, useColors, H2, Muted, Row } from './ui';
+import { useT } from '../i18n/LanguageProvider';
 
 // Optional Walmart affiliate ids (Impact), shared with the gear links (lib/affiliateConfig). Unset = plain links.
 const WALMART_AFFILIATE = AFFILIATE_IDS.walmart;
 
-// Instacart's own button colors (dark theme) and approved wording, for when the API is on.
+// Instacart's own button colors (their brand, the same in light and dark mode) and approved wording, for when the API is on.
 const IC_BG = '#003D29';
 const IC_FG = '#FAF1E5';
 
 export function SendToDelivery({ items, shareText, skipped }: { items: DeliveryItem[]; shareText: string; skipped: number }) {
+  const { t } = useT();
+  const C = useColors();
   const [open, setOpen] = useState(false);
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -36,7 +39,7 @@ export function SendToDelivery({ items, shareText, skipped }: { items: DeliveryI
 
   async function copy(msg: string) {
     const ok = await Clipboard.setStringAsync(text).catch(() => false);
-    setNote(ok ? msg : 'Couldn’t copy. Use Share instead.');
+    setNote(ok ? msg : t('food.delivery.copyFailed'));
     return ok;
   }
 
@@ -53,23 +56,25 @@ export function SendToDelivery({ items, shareText, skipped }: { items: DeliveryI
       }
     }
     // Not set up (or it failed): copy the list, then open Instacart to paste it.
-    await copy('List copied. Paste it into Instacart’s search, or search item by item.');
+    await copy(t('food.delivery.instacartCopied'));
     await Linking.openURL(INSTACART_HOME).catch(() => undefined);
   }
 
-  if (!open) return <Button label="Send to…" kind="secondary" onPress={() => setOpen(true)} />;
+  if (!open) return <Button label={t('food.delivery.sendTo')} kind="secondary" onPress={() => setOpen(true)} />;
 
   return (
     <View style={{ gap: 10, borderTopWidth: 1, borderTopColor: C.border, paddingTop: 10 }}>
       <Row style={{ justifyContent: 'space-between' }}>
-        <H2>Send to…</H2>
-        <Pressable accessibilityLabel="Close Send to" hitSlop={8} onPress={() => setOpen(false)}>
+        <H2>{t('food.delivery.sendTo')}</H2>
+        <Pressable accessibilityLabel={t('food.delivery.close')} hitSlop={8} onPress={() => setOpen(false)}>
           <Text style={{ color: C.muted, fontSize: 16 }}>✕</Text>
         </Pressable>
       </Row>
       <Muted>
-        {items.length} item{items.length === 1 ? '' : 's'} to send{skipped ? ` · ${skipped} staple${skipped === 1 ? '' : 's'} you have left out` : ''}. Ticked items stay
-        home.
+        {t('food.delivery.summary', {
+          toSend: t('food.delivery.toSend', { count: items.length }),
+          staples: skipped ? ` · ${t('food.delivery.staplesLeftOut', { count: skipped })}` : '',
+        })}
       </Muted>
 
       {items.length > 0 && ready ? (
@@ -79,31 +84,31 @@ export function SendToDelivery({ items, shareText, skipped }: { items: DeliveryI
           disabled={busy}
           style={{ alignSelf: 'flex-start', backgroundColor: IC_BG, borderRadius: 29.5, minHeight: 46, paddingVertical: 12, paddingHorizontal: 18, justifyContent: 'center', opacity: busy ? 0.6 : 1 }}
         >
-          <Text style={{ color: IC_FG, fontWeight: '600', fontSize: 16 }}>{busy ? 'Making your list…' : 'Shop on Instacart'}</Text>
+          <Text style={{ color: IC_FG, fontWeight: '600', fontSize: 16 }}>{busy ? t('food.delivery.making') : t('food.delivery.shopInstacart')}</Text>
         </Pressable>
       ) : items.length > 0 ? (
-        <Button label="Instacart: copy list & open" kind="secondary" onPress={instacart} />
+        <Button label={t('food.delivery.instacartCopy')} kind="secondary" onPress={instacart} />
       ) : null}
       {listUrl && (
         <Pressable onPress={() => Linking.openURL(listUrl)}>
-          <Text style={{ color: C.primary, fontWeight: '600' }}>Open your Instacart list ↗</Text>
+          <Text style={{ color: C.primary, fontWeight: '600' }}>{t('food.delivery.openInstacart')}</Text>
         </Pressable>
       )}
 
-      {items.length > 0 && <Button label={showWalmart ? 'Hide Walmart links' : `Walmart: search each item (${links.length})`} kind="secondary" onPress={() => setShowWalmart((v) => !v)} />}
+      {items.length > 0 && <Button label={showWalmart ? t('food.delivery.hideWalmart') : t('food.delivery.walmartEach', { count: links.length })} kind="secondary" onPress={() => setShowWalmart((v) => !v)} />}
       {showWalmart && (
         <View style={{ gap: 6 }}>
           {links.map((l) => (
             <Pressable key={l.label} accessibilityRole="link" onPress={() => Linking.openURL(l.url)}>
-              <Text style={{ color: C.primary, fontSize: 15 }}>Search Walmart for {l.label} ↗</Text>
+              <Text style={{ color: C.primary, fontSize: 15 }}>{t('food.delivery.searchWalmart', { item: l.label })}</Text>
             </Pressable>
           ))}
         </View>
       )}
 
       <Row>
-        {items.length > 0 && <Button label="Copy list" kind="secondary" onPress={() => copy('List copied.')} />}
-        <Button label="Share…" kind="secondary" onPress={() => Share.share({ message: shareText })} />
+        {items.length > 0 && <Button label={t('food.delivery.copyList')} kind="secondary" onPress={() => copy(t('food.delivery.copied'))} />}
+        <Button label={t('food.delivery.share')} kind="secondary" onPress={() => Share.share({ message: shareText })} />
       </Row>
       {note && <Text style={{ color: C.primary, fontWeight: '600' }}>{note}</Text>}
     </View>

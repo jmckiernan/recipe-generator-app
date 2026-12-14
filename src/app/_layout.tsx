@@ -1,19 +1,23 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, Text, View } from 'react-native';
 import { Stack, type ErrorBoundaryProps } from 'expo-router';
 import { SQLiteProvider } from 'expo-sqlite';
-import { StatusBar } from 'expo-status-bar';
 import { DB_NAME, migrate } from '../db/schema';
-import { AppDataProvider } from '../state';
-import { Button, C } from '../components/ui';
+import { AppDataProvider, useAppData } from '../state';
+import { Button, useColors } from '../components/ui';
 import { Sidebar } from '../components/Sidebar';
 import { useWide } from '../components/layout';
 import { TabGuard } from '../components/TabGuard';
 import { ReminderSync } from '../components/usePlanReminder';
 import { CookSync } from '../components/useMealCooks';
 import { InviteRedeemer } from '../components/InviteRedeemer';
+import { LanguageProvider, useT } from '../i18n/LanguageProvider';
+import { rescheduleNudges } from '../notifications';
+import { ThemeProvider } from '../components/useTheme';
+import { NavigationTheme, ThemedStatusBar, ThemePrefSync } from '../components/ThemeChrome';
 
 function Shell({ children }: { children: React.ReactNode }) {
+  const C = useColors();
   const wide = useWide();
   if (!wide) return <>{children}</>;
   return (
@@ -25,7 +29,9 @@ function Shell({ children }: { children: React.ReactNode }) {
 }
 
 function AppStack() {
+  const C = useColors();
   const wide = useWide();
+  const { t } = useT();
   return (
     <Stack
       screenOptions={{
@@ -38,23 +44,24 @@ function AppStack() {
       }}
     >
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      <Stack.Screen name="recipe/[id]" options={{ title: 'Recipe' }} />
-      <Stack.Screen name="meal-prep" options={{ title: 'Meal prep' }} />
-      <Stack.Screen name="scan" options={{ title: 'Scan' }} />
-      <Stack.Screen name="import" options={{ title: 'Web recipes' }} />
-      <Stack.Screen name="videos" options={{ title: 'Recipe videos' }} />
-      <Stack.Screen name="household" options={{ title: 'Household' }} />
-      <Stack.Screen name="recipes" options={{ title: 'My recipes' }} />
-      <Stack.Screen name="new-recipe" options={{ title: 'Add a recipe' }} />
-      <Stack.Screen name="import-list" options={{ title: 'Import a list' }} />
-      <Stack.Screen name="cook-with" options={{ title: 'Cook with these' }} />
-      <Stack.Screen name="report" options={{ title: 'Food report' }} />
+      <Stack.Screen name="recipe/[id]" options={{ title: t('nav.stack.recipe') }} />
+      <Stack.Screen name="meal-prep" options={{ title: t('nav.stack.mealPrep') }} />
+      <Stack.Screen name="scan" options={{ title: t('nav.stack.scan') }} />
+      <Stack.Screen name="import" options={{ title: t('nav.stack.webRecipes') }} />
+      <Stack.Screen name="videos" options={{ title: t('nav.stack.recipeVideos') }} />
+      <Stack.Screen name="household" options={{ title: t('nav.stack.household') }} />
+      <Stack.Screen name="recipes" options={{ title: t('nav.stack.myRecipes') }} />
+      <Stack.Screen name="new-recipe" options={{ title: t('nav.stack.addRecipe') }} />
+      <Stack.Screen name="import-list" options={{ title: t('nav.stack.importList') }} />
+      <Stack.Screen name="cook-with" options={{ title: t('nav.stack.cookWith') }} />
+      <Stack.Screen name="report" options={{ title: t('nav.stack.foodReport') }} />
+      {/* i18n-ignore: the Admin screen stays English */}
       <Stack.Screen name="admin" options={{ title: 'Admin' }} />
-      <Stack.Screen name="store-meals" options={{ title: 'Store meals' }} />
-      <Stack.Screen name="collections" options={{ title: 'Collections' }} />
-      <Stack.Screen name="my-plan" options={{ title: 'Your plan' }} />
-      <Stack.Screen name="setup" options={{ title: 'Get started' }} />
-      <Stack.Screen name="i/[code]" options={{ title: 'Invite' }} />
+      <Stack.Screen name="store-meals" options={{ title: t('nav.stack.storeMeals') }} />
+      <Stack.Screen name="collections" options={{ title: t('nav.stack.collections') }} />
+      <Stack.Screen name="my-plan" options={{ title: t('nav.stack.yourPlan') }} />
+      <Stack.Screen name="setup" options={{ title: t('nav.stack.getStarted') }} />
+      <Stack.Screen name="i/[code]" options={{ title: t('nav.stack.invite') }} />
     </Stack>
   );
 }
@@ -69,6 +76,8 @@ const MAX_AUTO_RELOADS = 3;
  * times with growing pauses, then explain what to close instead of a blank page.
  */
 function Database({ children }: { children: React.ReactNode }) {
+  const { t } = useT();
+  const C = useColors();
   const [failure, setFailure] = useState<string>();
   const onError = useCallback((e: Error) => {
     const msg = e?.message ?? String(e);
@@ -93,16 +102,15 @@ function Database({ children }: { children: React.ReactNode }) {
   if (failure) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: C.bg, padding: 24, gap: 12 }}>
-        <Text style={{ fontSize: 20, fontWeight: '700', color: C.text, textAlign: 'center' }}>FridgeChef can&apos;t open your data in this tab</Text>
+        <Text style={{ fontSize: 20, fontWeight: '700', color: C.text, textAlign: 'center' }}>{t('account.app.dbTitle')}</Text>
         <Text style={{ fontSize: 15, color: C.text, textAlign: 'center', maxWidth: 520 }}>
-          Another tab or window is probably still using it, possibly one opened before the latest update. Close every other
-          FridgeChef tab and window, then click Reload. If that doesn&apos;t help, quit and reopen your browser.
+          {t('account.app.dbBody')}
         </Text>
         <Text selectable style={{ fontSize: 12, color: C.muted, textAlign: 'center' }}>
-          Details: {failure}
+          {t('account.app.details', { details: failure })}
         </Text>
         <Button
-          label="Reload"
+          label={t('account.app.reload')}
           onPress={() => {
             if (typeof window === 'undefined') return setFailure(undefined);
             sessionStorage.removeItem(RELOADS_KEY);
@@ -130,8 +138,19 @@ const STALE_CODE = /Loading module|ChunkLoadError|dynamically imported module|Im
 const STALE_KEY = 'fridgechef-stale-reload';
 
 /** If anything crashes while the app loads or runs, say so (instead of a blank page). */
-export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+export function ErrorBoundary(props: ErrorBoundaryProps) {
+  // Shown outside the root layout, so it brings its own theme.
+  return (
+    <ThemeProvider>
+      <ErrorScreen {...props} />
+    </ThemeProvider>
+  );
+}
+
+function ErrorScreen({ error, retry }: ErrorBoundaryProps) {
+  const { t } = useT();
   // Old code after an update: reload once to get the new version (at most once a minute).
+  const C = useColors();
   const stale = STALE_CODE.test(error.message) && typeof window !== 'undefined';
   useEffect(() => {
     if (!stale) return;
@@ -144,38 +163,77 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
   if (stale) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: C.bg, padding: 24, gap: 12 }}>
-        <Text style={{ fontSize: 20, fontWeight: '700', color: C.text }}>FridgeChef was updated</Text>
-        <Text style={{ fontSize: 14, color: C.muted, textAlign: 'center', maxWidth: 560 }}>Reload to get the new version.</Text>
-        <Button center label="Reload" onPress={() => window.location.reload()} />
+        <Text style={{ fontSize: 20, fontWeight: '700', color: C.text }}>{t('account.app.updatedTitle')}</Text>
+        <Text style={{ fontSize: 14, color: C.muted, textAlign: 'center', maxWidth: 560 }}>{t('account.app.updatedBody')}</Text>
+        <Button center label={t('account.app.reload')} onPress={() => window.location.reload()} />
       </View>
     );
   }
   return (
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: C.bg, padding: 24, gap: 12 }}>
-      <Text style={{ fontSize: 20, fontWeight: '700', color: C.text }}>Something went wrong</Text>
+      <Text style={{ fontSize: 20, fontWeight: '700', color: C.text }}>{t('common.error')}</Text>
       <Text selectable style={{ fontSize: 14, color: C.muted, textAlign: 'center', maxWidth: 560 }}>
         {error.message}
       </Text>
-      <Button center label="Try again" onPress={() => retry()} />
-      <Button center label="Reload the page" kind="secondary" onPress={() => (typeof window !== 'undefined' ? window.location.reload() : retry())} />
+      <Button center label={t('common.tryAgain')} onPress={() => retry()} />
+      <Button center label={t('account.app.reloadPage')} kind
+="secondary" onPress={() => (typeof window !== 'undefined' ? window.location.reload() : retry())} />
     </View>
   );
 }
 
+/** Your Language setting (Taste & settings) once your profile has loaded. */
+function ProfileLanguage({ children }: { children: React.ReactNode }) {
+  const { profile } = useAppData();
+  return (
+    <LanguageProvider setting={profile.language}>
+      <NudgeLanguage />
+      {children}
+    </LanguageProvider>
+  );
+}
+
+/** Re-word the scheduled use-it-up reminders when the language changes (phones). */
+function NudgeLanguage() {
+  const { lang } = useT();
+  const { items, profile, ready } = useAppData();
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    if (ready) rescheduleNudges(items, profile).catch(() => {});
+    // Only when the language changes; data changes reschedule from state.tsx.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lang]);
+  return null;
+}
+
 export default function RootLayout() {
   return (
-    <TabGuard>
-      <Database>
-        <AppDataProvider>
-          <StatusBar style="dark" />
-          <ReminderSync />
-          <CookSync />
-          <InviteRedeemer />
-          <Shell>
-            <AppStack />
-          </Shell>
-        </AppDataProvider>
-      </Database>
-    </TabGuard>
+    // The device's language until your profile (and its Language setting) loads.
+    <LanguageProvider setting={undefined}>
+      <ThemeProvider>
+        <NavigationTheme>
+          <TabGuard>
+            <Database>
+              <AppDataProvider>
+                <ProfileLanguage>
+                  <ThemePrefSync />
+                  <ThemedStatusBar />
+                  <ReminderSync />
+                  <CookSync />
+                  <InviteRedeemer />
+                  <Shell>
+                    <AppStack />
+                  </Shell>
+                </ProfileLanguage>
+              </AppDataProvider>
+            </Database>
+          </TabGuard>
+        </NavigationTheme>
+      </ThemeProvider>
+    </LanguageProvider>
   );
 }

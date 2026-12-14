@@ -1,13 +1,14 @@
 // Chips for "what kind of recipe?": breakfast, high protein, soup...
 import { Text, View } from 'react-native';
-import { RECIPE_TYPES, type RecipeTypeId } from '../domain/recipeTypes';
+import { RECIPE_TYPES, recipeTypeLabel, type RecipeTypeId } from '../domain/recipeTypes';
+import { useT } from '../i18n/LanguageProvider';
 import { Chip, Row } from './ui';
-import { C } from './theme';
+import { useColors } from './useTheme';
 
 export function RecipeTypePicker({
   value,
   onChange,
-  label = 'Kind of recipe',
+  label,
   hideMeals,
 }: {
   value: RecipeTypeId[];
@@ -16,15 +17,17 @@ export function RecipeTypePicker({
   /** Week plan is all dinners, so breakfast/lunch/dinner don't apply. */
   hideMeals?: boolean;
 }) {
+  const { t: tr } = useT();
+  const C = useColors();
   const types = RECIPE_TYPES.filter((t) => !(hideMeals && t.group === 'meal'));
   const toggle = (id: RecipeTypeId) => onChange(value.includes(id) ? value.filter((v) => v !== id) : [...value, id]);
   return (
     <View style={{ gap: 6 }}>
-      <Text style={{ fontSize: 12, fontWeight: '600', color: C.muted, textTransform: 'uppercase', letterSpacing: 0.5 }}>{label}</Text>
+      <Text style={{ fontSize: 12, fontWeight: '600', color: C.muted, textTransform: 'uppercase', letterSpacing: 0.5 }}>{label ?? tr('tonight.recipeTypes.label')}</Text>
       <Row style={{ gap: 6 }}>
-        <Chip label="Anything" active={value.length === 0} onPress={() => onChange([])} />
+        <Chip label={tr('tonight.recipeTypes.anything')} active={value.length === 0} onPress={() => onChange([])} />
         {types.map((t) => (
-          <Chip key={t.id} label={t.label} active={value.includes(t.id)} onPress={() => toggle(t.id)} />
+          <Chip key={t.id} label={recipeTypeLabel(t.id)} active={value.includes(t.id)} onPress={() => toggle(t.id)} />
         ))}
       </Row>
     </View>

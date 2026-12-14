@@ -6,10 +6,13 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData } from '../state';
 import { getProfile, saveProfile } from '../db/repo';
 import { SHARE_OPTIONS, shareSettings, type ShareKey } from '../domain/sharing';
-import { C, Card, H2, Muted } from './ui';
+import { useColors, Card, H2, Muted } from './ui';
+import { useT } from '../i18n/LanguageProvider';
 
 export function ShareChoices() {
+  const C = useColors();
   const db = useSQLiteContext();
+  const { t } = useT();
   const { profile, refresh, household: hh } = useAppData();
   const share = shareSettings(profile.share);
   const inHousehold = !!hh.household;
@@ -25,11 +28,11 @@ export function ShareChoices() {
 
   return (
     <Card>
-      <H2>Share with your household</H2>
+      <H2>{t('account.share.title')}</H2>
       <Muted>
         {inHousehold
-          ? 'Turn on what you want to share. Shared things go both ways: yours go to the household, and you see what others share.'
-          : 'Choose what to share once you join or start a household. You can change it any time.'}
+          ? t('account.share.introMember')
+          : t('account.share.introNotYet')}
       </Muted>
       {SHARE_OPTIONS.map((o) => {
         const on = share[o.key];
@@ -40,32 +43,33 @@ export function ShareChoices() {
               <Text style={{ fontSize: 15, color: C.text, fontWeight: '600' }}>{o.label}</Text>
               <Text style={{ fontSize: 13, color: C.muted }}>
                 {o.hint}
-                {inHousehold && !on ? ' · only on this device' : ''}
+                {inHousehold && !on ? ` · ${t('account.share.onlyHere')}` : ''}
               </Text>
               {notOnServer && (
                 <Text style={{ fontSize: 13, color: C.warn }}>
-                  Waiting for a household database update (see the README). It&apos;ll start sharing after that.
+                  {t('account.share.waitingServer')}
                 </Text>
               )}
               {o.key === 'bookmarks' && on && !share.recipes && (
                 <Text style={{ fontSize: 13, color: C.muted }}>
-                  Bookmarked recipes you saved yourself (from websites or AI ideas) only show for others if saved recipes are shared too.
+                  {t('account.share.bookmarksNeedRecipes')}
                 </Text>
               )}
             </View>
             <Switch
               value={on}
               onValueChange={(v) => toggle(o.key, v)}
-              accessibilityLabel={`Share ${o.label.toLowerCase()}`}
+              accessibilityLabel={t('account.share.toggleA11y', { what: o.inline })}
               trackColor={{ true: C.primary, false: C.border }}
-              thumbColor="#fff"
+              thumbColor={C.thumb}
               // react-native-web colors the "on" knob separately (its default is teal).
-              {...({ activeThumbColor: '#fff' } as object)}
+              {...({ activeThumbColor: C.thumb } as object)}
             />
           </View>
         );
       })}
-      <Muted>Ratings, taste, and your week plan always stay personal.</Muted>
+      <Muted>{t('account.share.alwaysPersonal')}</Muted>
+
     </Card>
   );
 }
