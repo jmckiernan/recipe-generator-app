@@ -29,7 +29,7 @@ import {
   splitDrinks,
 } from '../src/domain/drinks';
 import { alcoholIn } from '../src/domain/bar';
-import { classify, GROUPS, SECTIONS } from '../src/domain/taxonomy';
+import { classify, GROUPS, savedGroup, SECTIONS } from '../src/domain/taxonomy';
 import { violatesAllergies } from '../src/domain/taste';
 import { EQUIPMENT, gearNeeds } from '../src/domain/equipment';
 import { parseQuery } from '../src/domain/search';
@@ -431,6 +431,34 @@ describe('the Bar section of My Food', () => {
     const items = await repo.listItems(db);
     expect(items.find((i) => i.name === 'vodka')?.group).toBe('spirits');
     expect(items.find((i) => i.name === 'orange juice')?.group).toBe('drinks');
+  });
+
+  test('only a move to the Bar overrides a saved Drinks or Other', () => {
+    expect(savedGroup('drinks', 'white wine')).toBe('wine');
+    expect(savedGroup('other', 'vodka')).toBe('spirits');
+    expect(savedGroup('other', 'dry sherry')).toBe('aperitifs');
+    expect(savedGroup('drinks', 'orange juice')).toBe('drinks');
+    // Cooking wine isn't a Bar bottle: it stays where it was saved.
+    expect(savedGroup('drinks', 'shaoxing wine')).toBe('drinks');
+    // A Bar group someone picked is kept.
+    expect(savedGroup('wine', 'vodka')).toBe('wine');
+  });
+
+  test('the start-up repair saves the move, once', async () => {
+    const db = nodeDb();
+    await migrate(db);
+    await repo.addItem(db, { name: 'vodka', group: 'other', location: 'pantry', purchasedAt: '2026-11-01' });
+    await repo.addItem(db, { name: 'beer', group: 'drinks', location: 'fridge', purchasedAt: '2026-11-01' });
+    await repo.addItem(db, { name: 'orange juice', group: 'drinks', location: 'fridge', purchasedAt: '2026-11-01' });
+    await db.runAsync('UPDATE items SET dirty = 0');
+    type Row = { grp: string; expires_at: string; dirty: number };
+    const row = async (name: string) => (await db.getFirstAsync<Row>('SELECT * FROM items WHERE name = ?', name))!;
+    expect(await repo.repairRefiledItems(db)).toBe(2);
+    // Expiry estimated again for the Bar group, from the day it was bought.
+    expect(await row('vodka')).toMatchObject({ grp: 'spirits', expires_at: '2029-10-31', dirty: 1 });
+    expect(await row('beer')).toMatchObject({ grp: 'beer', expires_at: '2027-04-30', dirty: 1 });
+    expect(await row('orange juice')).toMatchObject({ grp: 'drinks', dirty: 0 });
+    expect(await repo.repairRefiledItems(db)).toBe(0);
   });
 });
 

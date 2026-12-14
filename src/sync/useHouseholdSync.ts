@@ -13,6 +13,7 @@ import { prepareForHousehold, sqliteLocalStore } from './localStore';
 import type { Member } from '../domain/household';
 import type { Profile } from '../domain/types';
 import { syncTables, tableFor, type ShareKey } from '../domain/sharing';
+import { sameData } from '../lib/keepUnchanged';
 import { t } from '../i18n';
 
 export type SyncState = 'off' | 'syncing' | 'ok' | 'error';
@@ -101,7 +102,9 @@ export function useHouseholdSync(
   const refreshMembers = useCallback(async () => {
     const h = householdRef.current;
     if (!sb || !h) return;
-    setMembers(await api.listMembers(sb, h.id));
+    const fresh = await api.listMembers(sb, h.id);
+    // Same members as before: keep the old list, so suggestions aren't worked out again.
+    setMembers((prev) => (sameData(prev, fresh) ? prev : fresh));
   }, [sb]);
 
   // Auth session
@@ -208,44 +211,46 @@ export function useHouseholdSync(
     [db],
   );
 
-  const need = () => {
-    if (!sb) throw new Error(t('account.errors.householdNotSetUp'));
-
-    return sb;
-  };
-
-  return {
-    configured: supabaseConfigured(),
-    session,
-    email: session?.user.email,
-    myUserId: userId,
-    household,
-    members,
-    sync,
-    scheduleSync,
-    syncNow,
-    sharingChanged: async (key, on) => {
-      // Start sharing: upload everything on this phone and read the household's from the start.
-      if (on) await prepareForHousehold(db, [tableFor(key)]);
-      scheduleSync();
-    },
-    sendCode: (email) => api.sendCode(need(), email),
-    signInWithGoogle: () => api.signInWithGoogle(need()),
-    verifyCode: (email, code) => api.verifyCode(need(), email, code),
-    createHousehold: async (name, displayName) => startHousehold(await api.createHousehold(need(), name, displayName)),
-    joinHousehold: async (code, displayName) => startHousehold(await api.joinHousehold(need(), code, displayName)),
-    leaveHousehold: async () => {
-      await api.leaveHousehold(need());
-      householdRef.current = null;
-      setHousehold(null);
-      setMembers([]);
-      setSync({ state: 'off' });
-      await prepareForHousehold(db); // keep a local copy; reset sync positions
-    },
-    signOut: async () => {
-      await need().auth.signOut();
-      householdRef.current = null;
-      setHousehold(null);
-    },
-  };
+  // One object for as long as nothing in it changes: every screen gets it through
+  // the app's data, and a new one each render would redo their work.
+  return useMemo<HouseholdSync>(() => {
+    const need = () => {
+      if (!sb) throw new Error(t('account.errors.householdNotSetUp'));
+      return sb;
+    };
+    return {
+      configured: supabaseConfigured(),
+      session,
+      email: session?.user.email,
+      myUserId: userId,
+      household,
+      members,
+      sync,
+      scheduleSync,
+      syncNow,
+      sharingChanged: async (key, on) => {
+        // Start sharing: upload everything on this phone and read the household's from the start.
+        if (on) await prepareForHousehold(db, [tableFor(key)]);
+        scheduleSync();
+      },
+      sendCode: (email) => api.sendCode(need(), email),
+      signInWithGoogle: () => api.signInWithGoogle(need()),
+      verifyCode: (email, code) => api.verifyCode(need(), email, code),
+      createHousehold: async (name, displayName) => startHousehold(await api.createHousehold(need(), name, displayName)),
+      joinHousehold: async (code, displayName) => startHousehold(await api.joinHousehold(need(), code, displayName)),
+      leaveHousehold: async () => {
+        await api.leaveHousehold(need());
+        householdRef.current = null;
+        setHousehold(null);
+        setMembers([]);
+        setSync({ state: 'off' });
+        await prepareForHousehold(db); // keep a local copy; reset sync positions
+      },
+      signOut: async () => {
+        await need().auth.signOut();
+        householdRef.current = null;
+        setHousehold(null);
+      },
+    };
+  }, [sb, db, session, userId, household, members, sync, scheduleSync, syncNow, startHousehold]);
 }

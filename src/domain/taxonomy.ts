@@ -251,7 +251,9 @@ const RULES: [RegExp, GroupId][] = [
   [/\b(pizza|quiche|mac and cheese|mac & cheese|bowl|burrito|lasagna|pot pie|entree|tv dinner|frozen meal)\b/, 'frozen_meals'],
   [/\b(fries|tater tots|hash browns|onion rings)\b/, 'frozen_sides'],
   [/\b(can|cans|canned|coconut milk|garbanzo|chickpea|pinto|black bean|kidney bean|refried|san marzano|tomato paste|diced tomatoes|crushed tomatoes|pumpkin puree|organic pumpkin|olives|tuna|applesauce|broth|stock)\b/, 'canned'],
-  [/\b(flour|cornstarch|baking soda|baking powder|yeast|brownie mix|cake mix|beignet mix|pancake mix|chocolate chips|cocoa|breadcrumbs|bread crumbs|panko|vanilla bean|sprinkles)\b/, 'baking'],
+  // "Flour tortillas" are tortillas, not flour ("almond flour tortillas" too). Their chips are chips, further down.
+  [/\bflour (tortilla|wrap)s?\b(?! chips)/, 'tortillas'],
+  [/\b(flour(?! (tortilla|wrap)s?\b)|cornstarch|baking soda|baking powder|yeast|brownie mix|cake mix|beignet mix|pancake mix|chocolate chips|cocoa|breadcrumbs|bread crumbs|panko|vanilla bean|sprinkles)\b/, 'baking'],
   [/\b(rice|pasta|spaghetti|penne|noodles|ramen|quinoa|couscous|barley|lentils|farro|ravioli|tortellini|gnocchi|orzo|macaroni)\b/, 'grains'],
   [/\b(pine nut|walnut|pecan|almond|cashew|pistachio|peanut|hazelnut|macadamia|chia|flax|hemp seed|sunflower seed|pumpkin seed|raisin|dried fruit|dates|prune|dried cranberr)/, 'nuts'],
   [/\b(trail mix|trek mix|granola bar|protein bar|bar|bars)\b/, 'bars'],
@@ -309,8 +311,52 @@ function classifyEnglish(name: string): GroupId {
   return 'other';
 }
 
+const BAR_GROUPS = (Object.keys(GROUPS) as GroupId[]).filter((g) => GROUPS[g].section === 'bar');
+
+/**
+ * Groups an older version filed some foods in wrongly. The group is saved with
+ * the food (and shared with the household), so a fixed rule alone doesn't reach
+ * food added before it: a saved group gives way when today's rules file the name
+ * in one of the groups listed for it.
+ * Baking → Tortillas: "flour tortillas" read as flour.
+ * Drinks and Other → the Bar: before the Bar section, wine and beer were Drinks and
+ * other bottles Other. Moved, they show in the Bar and match recipes that call for them.
+ */
+const REFILED: Partial<Record<GroupId, readonly GroupId[]>> = { baking: ['tortillas'], drinks: BAR_GROUPS, other: BAR_GROUPS };
+
+/** Saved groups that may need refiling (see savedGroup). */
+export const REFILED_FROM = Object.keys(REFILED) as GroupId[];
+
+/** The group of a saved food: its saved group, unless an older rule got it wrong. */
+export function savedGroup(saved: string | null | undefined, name: string): GroupId {
+  const now = classify(name);
+  if (!saved || !(saved in GROUPS)) return now;
+  return REFILED[saved as GroupId]?.includes(now) ? now : (saved as GroupId);
+}
+
 export function groupOf(id: string | undefined, name: string): Group {
   return (id && GROUPS[id as GroupId]) || GROUPS[classify(name)];
+}
+
+/**
+ * Sort foods into My Food sections ("🥦 Vegetables", "🧀 Dairy & eggs"), keeping their order.
+ * A section comes in where its first food does, so a list ranked best first
+ * still opens with the best one. "Other" is always last, as on My Food.
+ */
+export function bySection<T>(items: T[], nameOf: (item: T) => string): { section: Section; items: T[] }[] {
+  const out = new Map<SectionId, T[]>();
+  for (const item of items) {
+    const id = GROUPS[classify(nameOf(item))].section;
+    const list = out.get(id);
+    if (list) list.push(item);
+    else out.set(id, [item]);
+  }
+  const other = out.get('other');
+  if (other) {
+    out.delete('other');
+    out.set('other', other);
+  }
+  return [...out].map(([id, list]) => ({ section: SECTIONS.find((s) => s.id === id)!, items: list }));
 }
 
 /** Typical days for a sub-group in a place (falls back to the fridge number). */
