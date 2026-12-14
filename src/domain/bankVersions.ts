@@ -6,7 +6,7 @@
 import type { BankVariant, Recipe } from './types';
 import type { RecipeTypeId } from './recipeTypes';
 import { minutesLabel } from './userRecipe';
-import { readyMinutes } from './waitTime';
+import { recipeReady } from './recipeFacts';
 import { t } from '../i18n';
 
 export interface BankVersions {
@@ -50,7 +50,7 @@ export interface VersionWants {
  */
 export function pickVersion(main: Recipe, versions: BankVersions | undefined, wants: VersionWants): Recipe {
   if (!versions) return main;
-  const fits = (r: Recipe) => wants.maxMinutes === undefined || readyMinutes(r) <= wants.maxMinutes;
+  const fits = (r: Recipe) => wants.maxMinutes === undefined || recipeReady(r) <= wants.maxMinutes;
   if (wants.types?.includes('high-protein') && versions.highProtein && fits(versions.highProtein)) return versions.highProtein;
   if (fits(main)) return main;
   if (versions.quick && fits(versions.quick)) return versions.quick;

@@ -8,10 +8,10 @@
 import type { InventoryItem, Profile, Rating, Recipe, Suggestion } from './types';
 import { changesForCooking, type InventoryChange } from './inventory';
 import { suggest } from './matcher';
-import { mainProtein } from './mealPrep';
+import { recipeMatchesTypes, recipeProtein } from './recipeFacts';
 import { addDays, toISODate } from './shelfLife';
 import { coreName } from './normalize';
-import { matchesTypes, type RecipeTypeId } from './recipeTypes';
+import type { RecipeTypeId } from './recipeTypes';
 import { withVersions, type BankVersions } from './bankVersions';
 import { matchesGear } from './search';
 import { t } from '../i18n';
@@ -140,7 +140,7 @@ export function planWeek(
         suggest(pool, inv, profile, ratings, { canBuy: opts.canBuy, maxMinutes: opts.maxMinutes, types: anyKind ? undefined : opts.types }, day)
           .filter((s) => !used.has(s.recipe.id) && !used.has(dishId(s.recipe)))
           .map((s) => {
-            const p = mainProtein(s.recipe);
+            const p = recipeProtein(s.recipe);
             // Variety: not the same protein two nights running.
             const penalty = p && p === lastProtein ? 8 : 0;
             return { s, score: s.score - penalty };
@@ -158,10 +158,10 @@ export function planWeek(
     }
     used.add(pick.recipe.id);
     used.add(dishId(pick.recipe));
-    lastProtein = mainProtein(pick.recipe);
+    lastProtein = recipeProtein(pick.recipe);
     days.push({
       ...toDay(pick, date),
-      offType: (!!opts.types?.length && !matchesTypes(pick.recipe, opts.types)) || !matchesGear(pick.recipe, opts.gear),
+      offType: (!!opts.types?.length && !recipeMatchesTypes(pick.recipe, opts.types)) || !matchesGear(pick.recipe, opts.gear),
     });
     inv = applyChanges(inv, changesForCooking(inv, pick.recipe, profile.staples, day));
   }
