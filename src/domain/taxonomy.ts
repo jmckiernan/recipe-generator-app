@@ -278,6 +278,9 @@ function classifyEnglish(name: string): GroupId {
  */
 const REFILED: Partial<Record<GroupId, GroupId>> = { baking: 'tortillas' };
 
+/** Saved groups that may need refiling (see savedGroup). */
+export const REFILED_FROM = Object.keys(REFILED) as GroupId[];
+
 /** The group of a saved food: its saved group, unless an older rule got it wrong. */
 export function savedGroup(saved: string | null | undefined, name: string): GroupId {
   const now = classify(name);
