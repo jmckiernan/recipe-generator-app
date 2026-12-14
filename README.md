@@ -260,8 +260,9 @@ the recipe's versions, `src/domain/proteinVersion.ts`):
 
 1. Half again as much of the dish's own protein, with the new amount written out.
 2. Swaps that add protein: Greek yogurt for sour cream or mayo, chickpea pasta for pasta.
-3. Add-ins that suit the dish: egg whites or cottage cheese in eggs, Greek yogurt in oats,
-   edamame in a stir-fry, beans in soups and chili, an egg on a rice bowl.
+3. Add-ins that suit the dish: egg whites or cottage cheese in eggs, Greek yogurt or protein
+   powder in oats, edamame in a stir-fry, beans in soups and chili, an egg on a rice bowl.
+   Most protein powder is whey, so with a dairy allergy it's plant protein powder instead.
 
 It never adds an allergen or a dislike, and a swap never sends you shopping: if you have the
 original and not the swap, it's a tip instead. Sides and desserts get none, and the chip only

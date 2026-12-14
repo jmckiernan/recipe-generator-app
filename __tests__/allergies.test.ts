@@ -190,7 +190,7 @@ test('what packaged food contains counts too', () => {
   expect(violatesAllergies(burger, ['dairy'])).toBe(false);
 });
 
-test('a high-protein version adds nothing dairy for a dairy allergy', () => {
+test('with a dairy allergy, a high-protein version adds plant protein powder', () => {
   const oatmeal: Recipe = {
     id: 'oatmeal',
     title: 'Banana oatmeal',
@@ -205,8 +205,12 @@ test('a high-protein version adds nothing dairy for a dairy allergy', () => {
       { name: 'banana', use: 'all', amount: '1' },
     ],
   };
-  const added = (allergies: string[]) => makeVariant(oatmeal, 'high-protein', allergies).recipe.ingredients.map((i) => i.name).slice(3);
-  expect(added([])).toEqual(expect.arrayContaining(['greek yogurt', 'protein powder']));
-  // Most protein powder is whey.
-  expect(added(['dairy'])).toEqual([]);
+  const version = (allergies: string[], have?: (name: string) => boolean) => makeVariant(oatmeal, 'high-protein', allergies, have);
+  const added = (allergies: string[]) => version(allergies).recipe.ingredients.map((i) => i.name).slice(3);
+  // Most protein powder is whey: plant protein instead, and only then.
+  expect(added([])).toEqual(['greek yogurt', 'protein powder']);
+  expect(added(['dairy'])).toEqual(['plant protein powder']);
+  expect(version(['dairy']).macros.protein).toBeGreaterThanOrEqual(25);
+  // None at home: a tip, not a shopping trip.
+  expect(version(['dairy'], () => false).changes).toContain('Add plant protein powder if you have some, for more protein');
 });
