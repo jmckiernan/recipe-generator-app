@@ -343,7 +343,7 @@ exports[`golden ranking (en) planWeek: air fryer 1`] = `
       "missing": [],
       "offType": true,
       "reasons": [
-        "Uses up sausage and milk before it expires",
+        "Uses up sausage and milk before they expire",
         "You have everything",
       ],
       "recipeId": "sausage-breakfast-burritos",
@@ -526,7 +526,7 @@ exports[`golden ranking (en) planWeek: budget, two weeks 1`] = `
       "missing": [],
       "offType": false,
       "reasons": [
-        "Uses up sausage and milk before it expires",
+        "Uses up sausage and milk before they expire",
         "You have everything",
       ],
       "recipeId": "sausage-breakfast-burritos",
@@ -542,7 +542,7 @@ exports[`golden ranking (en) planWeek: budget, two weeks 1`] = `
       "missing": [],
       "offType": false,
       "reasons": [
-        "Uses up broccoli and milk before it expires",
+        "Uses up broccoli and milk before they expire",
         "You have everything",
         "Sam doesn't like onion",
       ],
@@ -844,7 +844,7 @@ exports[`golden ranking (en) planWeek: nights off, fixed and avoided 1`] = `
       "missing": [],
       "offType": false,
       "reasons": [
-        "Uses up sausage and milk before it expires",
+        "Uses up sausage and milk before they expire",
         "You have everything",
       ],
       "recipeId": "sausage-breakfast-burritos",
@@ -1160,7 +1160,7 @@ exports[`golden ranking (en) planWeek: week 1`] = `
       "missing": [],
       "offType": false,
       "reasons": [
-        "Uses up sausage and milk before it expires",
+        "Uses up sausage and milk before they expire",
         "You have everything",
       ],
       "recipeId": "sausage-breakfast-burritos",
@@ -1176,7 +1176,7 @@ exports[`golden ranking (en) planWeek: week 1`] = `
       "missing": [],
       "offType": false,
       "reasons": [
-        "Uses up broccoli and milk before it expires",
+        "Uses up broccoli and milk before they expire",
         "You have everything",
         "Sam doesn't like onion",
       ],
@@ -1351,7 +1351,7 @@ exports[`golden ranking (en) planWeek: week, buy nothing 1`] = `
       "missing": [],
       "offType": false,
       "reasons": [
-        "Uses up sausage and milk before it expires",
+        "Uses up sausage and milk before they expire",
         "You have everything",
       ],
       "recipeId": "sausage-breakfast-burritos",
@@ -1367,7 +1367,7 @@ exports[`golden ranking (en) planWeek: week, buy nothing 1`] = `
       "missing": [],
       "offType": false,
       "reasons": [
-        "Uses up broccoli and milk before it expires",
+        "Uses up broccoli and milk before they expire",
         "Finishes your leftover broccoli",
         "You have everything",
         "Sam doesn't like onion",
@@ -5065,7 +5065,7 @@ exports[`golden ranking (en) suggest: three days on 1`] = `
     "id": "sausage-breakfast-burritos",
     "missing": [],
     "reasons": [
-      "Uses up sausage and milk before it expires",
+      "Uses up sausage and milk before they expire",
       "You have everything",
     ],
     "score": 34.833333333333336,
@@ -5192,7 +5192,7 @@ exports[`golden ranking (en) suggest: three days on 1`] = `
     "id": "copycat-broccoli-cheddar",
     "missing": [],
     "reasons": [
-      "Uses up broccoli and milk before it expires",
+      "Uses up broccoli and milk before they expire",
       "You have everything",
       "Sam doesn't like onion",
     ],

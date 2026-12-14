@@ -41,15 +41,25 @@ function time<T>(label: string, runs: number, fn: () => T): T {
 
 const inv = fridge();
 const runs = Number(process.env.RUNS ?? 5);
-const s = time('suggest (Tonight, canBuy 1)', runs, () => suggest(withVersions(mains, versions, {}), inv, profile, ratings, { canBuy: 1 }, START));
-console.log(`  -> ${s.length} suggestions, top: ${s.slice(0, 3).map((x) => x.recipe.id).join(', ')}`);
-time('suggest (30 min, canBuy 2)', runs, () =>
-  suggest(withVersions(mains, versions, { maxMinutes: 30 }), inv, profile, ratings, { canBuy: 2, maxMinutes: 30 }, START),
-);
-const plan = time('planWeek (7 nights, canBuy 1)', runs, () =>
-  planWeek(mains, inv, profile, ratings, { days: 7, canBuy: 1, versions }, START),
-);
-console.log(`  -> ${plan.days.map((d) => d.recipeId ?? '-').join(', ')}`);
-time('planWeek (7, 30 min, high-protein)', runs, () =>
-  planWeek(mains, inv, profile, ratings, { days: 7, canBuy: 1, maxMinutes: 30, types: ['high-protein'], versions }, START),
-);
+const tonight = () => {
+  const s = time('suggest (Tonight, canBuy 1)', runs, () => suggest(withVersions(mains, versions, {}), inv, profile, ratings, { canBuy: 1 }, START));
+  console.log(`  -> ${s.length} suggestions, top: ${s.slice(0, 3).map((x) => x.recipe.id).join(', ')}`);
+  time('suggest (30 min, canBuy 2)', runs, () =>
+    suggest(withVersions(mains, versions, { maxMinutes: 30 }), inv, profile, ratings, { canBuy: 2, maxMinutes: 30 }, START),
+  );
+};
+const week = () => {
+  const plan = time('planWeek (7 nights, canBuy 1)', runs, () => planWeek(mains, inv, profile, ratings, { days: 7, canBuy: 1, versions }, START));
+  console.log(`  -> ${plan.days.map((d) => d.recipeId ?? '-').join(', ')}`);
+  time('planWeek (7, 30 min, high-protein)', runs, () =>
+    planWeek(mains, inv, profile, ratings, { days: 7, canBuy: 1, maxMinutes: 30, types: ['high-protein'], versions }, START),
+  );
+};
+// PLAN_FIRST=1: the week plan with nothing cached yet (opening the Week plan tab first).
+if (process.env.PLAN_FIRST) {
+  week();
+  tonight();
+} else {
+  tonight();
+  week();
+}
