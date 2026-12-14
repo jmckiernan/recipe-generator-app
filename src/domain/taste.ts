@@ -229,7 +229,10 @@ function allergenCheck(allergies: string[]): (name: string) => boolean {
     // An allergy group ("dairy"; in Spanish "lácteos") stands for its words; anything else for itself.
     const lists = terms.map((a) => {
       const group = ALLERGEN_GROUPS[a] ? a : SPANISH_ALLERGEN_GROUPS[fold(a)];
-      return { words: (group ? ALLERGEN_GROUPS[group] : [a]).map(allergenWord), free: group ? FREE_FROM[group] : undefined };
+      return {
+        words: group ? ALLERGEN_GROUPS[group].map((w) => allergenWord(w, true)) : [allergenWord(a, false)],
+        free: group ? FREE_FROM[group] : undefined,
+      };
     });
     check = memoString((name: string) => {
       const n = name.toLowerCase();
@@ -249,11 +252,18 @@ interface AllergenWord {
   word: string;
   /** Without accents, as names are compared. */
   folded: string;
-  /** Foods that never hold it, also under the name it stands for: "crema" is cream. */
+  /**
+   * Foods that never hold it, also under the name it stands for ("crema" is cream), and for
+   * an allergy group the same food made without it (MADE_WITHOUT).
+   */
   safe: RegExp | undefined;
 }
 
-const allergenWord = (word: string): AllergenWord => ({ word, folded: fold(word), safe: NOT_ALLERGEN[word] ?? NOT_ALLERGEN[coreName(word)] });
+const allergenWord = (word: string, inGroup: boolean): AllergenWord => {
+  const look = (m: Record<string, RegExp | undefined>) => m[word] ?? m[coreName(word)];
+  const patterns = [look(NOT_ALLERGEN), inGroup ? look(MADE_WITHOUT) : undefined].filter((p): p is RegExp => p !== undefined);
+  return { word, folded: fold(word), safe: patterns.length ? safe(...patterns) : undefined };
+};
 
 /**
  * The food name holds this allergen word ("buttermilk" holds milk), other than in a food
@@ -423,7 +433,8 @@ const GF_FLOUR = /\b(?:almond|coconut|(?:brown |sweet |white |glutinous )?rice|c
 /**
  * Foods whose names hold an allergen word but never the allergen, by allergen word:
  * no butter in butternut squash or peanut butter, no egg in eggplant, no wheat in
- * buckwheat, no oyster in oyster crackers. Only foods that never hold it go here.
+ * buckwheat, no oyster in oyster crackers. Only foods that never hold it go here; they
+ * hold for any allergy, a group or one you type.
  */
 const NOT_ALLERGEN: Record<string, RegExp | undefined> = {
   // Dairy
@@ -433,18 +444,11 @@ const NOT_ALLERGEN: Record<string, RegExp | undefined> = {
   yoghurt: safe(PLANT_MILK),
   butter: safe(NUT_BUTTER, /\bbutternut(?: squash(?:es)?)?$/, /\bbuttercup squash(?:es)?$/, /\bbutter ?beans?$/, /\bbutter(?:head)? lettuce$/, /\bbutterflied\b/),
   cheese: safe(/\bcheesecloth\b/),
-  'protein powder': safe(/\b(?:pea|soy|rice|brown rice|hemp|pumpkin seed|plant|plant[- ]based) protein powders?$/),
   romano: safe(/\bromano beans?\b/),
   ranch: safe(/\brancher[oa]s?\b/),
   // Gluten
   wheat: safe(/\bbuckwheat\b/),
-  flour: safe(GF_FLOUR),
-  tortilla: safe(/\bcorn tortillas?$/),
-  noodle: safe(
-    /\b(?:rice|rice vermicelli|glass|cellophane|mung bean|bean thread|sweet potato(?: starch)?|potato starch|shirataki|konjac|kelp|zucchini|squash|vegetable|veggie|tofu) noodles?$/,
-  ),
-  vermicelli: safe(/\b(?:rice vermicelli|vermicelli rice)(?: noodles?)?$/),
-  pasta: safe(/\b(?:chickpea|lentil|black bean|edamame|soybean|rice|corn|quinoa|zucchini|konjac) pastas?$/, /\bpasta sauces?$/),
+  pasta: safe(/\bpasta sauces?$/),
   spaghetti: safe(/\bspaghetti squash(?:es)?$/),
   bagel: safe(/\bbagel seasoning$/),
   bread: safe(/\bbreadfruits?\b/, /\bsweetbreads?\b/),
@@ -452,7 +456,7 @@ const NOT_ALLERGEN: Record<string, RegExp | undefined> = {
   pita: safe(/\bpita(?:ha)?yas?\b/, /\bpapitas?\b/),
   cake: safe(/\brice cakes?$/),
   malt: safe(/\bmalt(?:odextrin|ose|itol)\b/),
-  rye: safe(/\brye whiske?y\b/, /\b(?:air ?)?fryers?\b/),
+  rye: safe(/\b(?:air ?)?fryers?\b/),
   beer: safe(/\b(?:ginger|root|birch) ?beers?\b/),
   // Nuts: peanuts are legumes and coconut isn't a tree nut.
   nuts: safe(/\b(?:dough|do|coco|pea|ground)nuts\b/, /\bwater chestnuts\b/),
@@ -473,4 +477,23 @@ const NOT_ALLERGEN: Record<string, RegExp | undefined> = {
   // Soy
   tamari: safe(/\btamarinds?\b/),
   natto: safe(/\bannatto\b/),
+};
+
+/**
+ * The same food made without the allergen: corn tortillas and rice noodles hold no gluten,
+ * plant protein powder no milk. Only for an allergy group, like the free-from labels above:
+ * someone who types "tortilla" or "protein powder" as an allergy means every one.
+ */
+const MADE_WITHOUT: Record<string, RegExp | undefined> = {
+  // Dairy: most protein powder is whey or casein; plant protein says so.
+  'protein powder': safe(/\b(?:pea|soy|rice|brown rice|hemp|pumpkin seed|plant|plant[- ]based) protein powders?$/),
+  // Gluten
+  flour: safe(GF_FLOUR),
+  tortilla: safe(/\bcorn tortillas?$/),
+  noodle: safe(
+    /\b(?:rice|rice vermicelli|glass|cellophane|mung bean|bean thread|sweet potato(?: starch)?|potato starch|shirataki|konjac|kelp|zucchini|squash|vegetable|veggie|tofu) noodles?$/,
+  ),
+  vermicelli: safe(/\b(?:rice vermicelli|vermicelli rice)(?: noodles?)?$/),
+  pasta: safe(/\b(?:chickpea|lentil|black bean|edamame|soybean|rice|corn|quinoa|zucchini|konjac) pastas?$/),
+  rye: safe(/\brye whiske?y\b/),
 };

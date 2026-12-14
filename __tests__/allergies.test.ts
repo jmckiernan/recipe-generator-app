@@ -173,6 +173,21 @@ describe('names as people type them', () => {
     expect(isAllergen('strawberry jam', ['Strawberry'])).toBe(true);
     expect(isAllergen('banana', ['kiwi'])).toBe(false);
   });
+
+  test('a food you type means every one of it, even made without a group allergen', () => {
+    // Corn tortillas are safe for gluten, but not for someone who types "tortilla".
+    expect(flagged('protein powder', ['plant protein powder', 'pea protein powder', 'vanilla protein powder'])).toEqual([
+      'plant protein powder', 'pea protein powder', 'vanilla protein powder',
+    ]);
+    expect(flagged('tortilla', ['corn tortillas', 'flour tortillas'])).toEqual(['corn tortillas', 'flour tortillas']);
+    expect(flagged('flour', ['almond flour', 'rice flour'])).toEqual(['almond flour', 'rice flour']);
+    expect(flagged('noodles', ['rice noodles', 'glass noodles'])).toEqual(['rice noodles', 'glass noodles']);
+    expect(flagged('pasta', ['chickpea pasta', 'pasta sauce'])).toEqual(['chickpea pasta']);
+    expect(flagged('rye', ['rye whiskey', 'rye bread', 'whole fryer chicken'])).toEqual(['rye whiskey', 'rye bread']);
+    // Food that only sounds like it is still safe.
+    expect(flagged('butter', ['butternut squash', 'peanut butter', 'butter'])).toEqual(['butter']);
+    expect(flagged('cheese', ['cheesecloth', 'goat cheese'])).toEqual(['goat cheese']);
+  });
 });
 
 test('what packaged food contains counts too', () => {
@@ -211,6 +226,8 @@ test('with a dairy allergy, a high-protein version adds plant protein powder', (
   expect(added([])).toEqual(['greek yogurt', 'protein powder']);
   expect(added(['dairy'])).toEqual(['plant protein powder']);
   expect(version(['dairy']).macros.protein).toBeGreaterThanOrEqual(25);
+  // An allergy to protein powder itself: none at all.
+  expect(added(['protein powder'])).toEqual(['greek yogurt']);
   // None at home: a tip, not a shopping trip.
   expect(version(['dairy'], () => false).changes).toContain('Add plant protein powder if you have some, for more protein');
 });
