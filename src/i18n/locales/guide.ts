@@ -314,12 +314,13 @@ export const en = {
       how: {
         h1: 'Time: 15, 30, 45 minutes, or Any. Ingredients: 2, 3, or Any.',
         h2: 'Shopping: Only what I have, or Buy up to 1, 2, or 3. With buying on, suggestions are grouped by how many things you\'d buy, most first, so you see what the extra item unlocks.',
-        h3: 'Kinds of recipe: breakfast, lunch, dinner, high protein, vegetarian, light & healthy, comfort food, soup, salad, pasta, bowl, sandwich/taco, seafood.',
+        h3: 'Meal: Breakfast, Lunch, Dinner or Any. It starts on the time of day (breakfast before 11 am, lunch before 3 pm, then dinner); tap Breakfast in the evening for breakfast for dinner. Kinds of recipe: high protein, vegetarian, light & healthy, comfort food, soup, salad, pasta, bowl, sandwich/taco, seafood.',
         h4: 'With a time limit, a recipe-bank dish is swapped for its 20-minute version if it has one. With High protein, for its high-protein version.',
       },
       check: {
         c1: 'Pick 15 min: every card says 15 min or less.',
         c2: 'Pick "Buy up to 2": groups "Buy 2 things", "Buy 1 thing", "Ready now" appear.',
+        c3: 'Open Tonight in the evening: Meal is on Dinner and no oatmeal or pancakes show. Tap Breakfast: they do.',
       },
     },
     'ai-ideas': {
@@ -647,12 +648,13 @@ export const en = {
       where: 'Plan tab (sidebar: Week plan)',
       how: {
         h1: 'A dinner for each of the next 7 nights from what you have, using what expires first.',
-        h2: 'Choose how much you\'re willing to buy per dinner, a weeknight time limit, and the kinds of dinners.',
+        h2: 'Choose how much you\'re willing to buy per dinner, a weeknight time limit, and the kinds of dinners. Only dinners are planned: no breakfast dishes, sides or desserts. Turn on "Breakfast for dinner" for one breakfast night a week.',
         h3: 'Swap a night, take a night off, or re-plan. "To buy this week" adds everything to the shopping list. "Won\'t get used in time" lists food the plan doesn\'t use before it expires.',
         h4: 'Dinners stay put; what you need and what\'s expiring update as your food changes.',
       },
       check: {
         c1: 'Tap "Plan my week": 7 nights appear. Tap Swap on one: it changes.',
+        c2: 'Turn on "Breakfast for dinner": one night shows "🍳 Breakfast for dinner".',
       },
     },
     'meal-prep': {
@@ -1349,12 +1351,13 @@ export const es: typeof en = {
       how: {
         h1: 'Tiempo: 15, 30, 45 minutos, o Cualquiera. Ingredientes: 2, 3, o Cualquiera.',
         h2: 'Compras: Lo que tengo, o Hasta 1, 2 o 3. Si permites comprar, las sugerencias se agrupan según cuántas cosas comprarías, de más a menos, para que veas qué te abre ese artículo extra.',
-        h3: 'Tipos de receta: desayuno, comida, cena, alta en proteína, vegetariana, ligera y saludable, comida reconfortante, sopa, ensalada, pasta, bowl, sándwich/taco, mariscos.',
+        h3: 'Comida: Desayuno, Comida, Cena o Cualquiera. Empieza según la hora (desayuno antes de las 11, comida antes de las 3 de la tarde, luego cena); toca Desayuno en la noche para desayunar de cena. Tipos de receta: alta en proteína, vegetariana, ligera y saludable, comida reconfortante, sopa, ensalada, pasta, bowl, sándwich/taco, mariscos.',
         h4: 'Con un límite de tiempo, un platillo del banco de recetas se cambia por su versión de 20 minutos si la tiene. Con Alta en proteína, por su versión alta en proteína.',
       },
       check: {
         c1: 'Elige 15 min: cada tarjeta dice 15 min o menos.',
         c2: 'Elige "Hasta 2" en Compras: aparecen los grupos "Compra 2 cosas", "Compra 1 cosa" y "Listo ya".',
+        c3: 'Abre Esta noche en la noche: Comida está en Cena y no aparecen avena ni hot cakes. Toca Desayuno: aparecen.',
       },
     },
     'ai-ideas': {
@@ -1682,12 +1685,13 @@ export const es: typeof en = {
       where: 'Pestaña Plan (barra lateral: Plan de la semana)',
       how: {
         h1: 'Una cena para cada una de las próximas 7 noches con lo que tienes, usando primero lo que vence antes.',
-        h2: 'Elige cuánto estás dispuesto a comprar por cena, un límite de tiempo entre semana y los tipos de cena.',
+        h2: 'Elige cuánto estás dispuesto a comprar por cena, un límite de tiempo entre semana y los tipos de cena. Solo se planean cenas: nada de desayunos, guarniciones ni postres. Activa "Desayuno para cenar" para tener una noche de desayuno a la semana.',
         h3: 'Cambia una noche, toma una noche libre o vuelve a planear. "Para comprar esta semana" agrega todo a la lista de compras. "No se va a usar a tiempo" muestra la comida que el plan no usa antes de que venza.',
         h4: 'Las cenas no se mueven; lo que te falta y lo que está por vencer se actualizan cuando cambia tu comida.',
       },
       check: {
         c1: 'Toca "Planear mi semana": aparecen 7 noches. Toca Cambiar en una: cambia.',
+        c2: 'Activa "Desayuno para cenar": una noche muestra "🍳 Desayuno para cenar".',
       },
     },
     'meal-prep': {

@@ -36,6 +36,16 @@ function kindsText(types: RecipeTypeId[], gear: string[], sep = ', '): string {
   return [...types.map((id) => recipeTypeLabel(id).toLowerCase()), ...gear.map((id) => t('plan.week.madeWith', { tool: gearLabel(id) }))].join(sep);
 }
 
+/** "Breakfast for dinner": a chip that lets the plan have one breakfast night. */
+function BreakfastNightChip({ value, onChange }: { value: boolean; onChange: (next: boolean) => void }) {
+  return (
+    <Row>
+      <Chip label={t('plan.week.breakfastNight')} active={value} onPress={() => onChange(!value)} />
+      <Muted>{t('plan.week.breakfastNightHint')}</Muted>
+    </Row>
+  );
+}
+
 export default function PlanScreen() {
   const { t } = useT();
   const C = useColors();
@@ -47,6 +57,7 @@ export default function PlanScreen() {
   const [types, setTypes] = useState<RecipeTypeId[]>([]);
   // "Made with": dinners that use any of these appliances.
   const [gear, setGear] = useState<string[]>([]);
+  const [breakfastNight, setBreakfastNight] = useState(false);
   const [note, setNote] = useState<string>();
   const today = toISODate(new Date());
   const wide = useWide();
@@ -88,7 +99,7 @@ export default function PlanScreen() {
   const outdated = !!state && addDays(state.start, state.days - 1) < today;
 
   async function makePlan() {
-    await save(fill({ start: today, days: 7, canBuy, maxMinutes, types, gear, skip: [], fixed: {} }));
+    await save(fill({ start: today, days: 7, canBuy, maxMinutes, types, gear, skip: [], fixed: {}, breakfastNight }));
     setNote(undefined);
   }
 
@@ -110,17 +121,20 @@ export default function PlanScreen() {
     await save(off ? fill(base) : base);
   }
 
-  /** New dinner kinds or gear: keep past nights, re-plan the nights ahead. */
-  async function replanFor(nextTypes: RecipeTypeId[], nextGear: string[]) {
+  /** New dinner kinds, gear or breakfast night: keep past nights, re-plan the nights ahead. */
+  async function replanFor(change: Pick<repo.WeekPlanState, 'types' | 'gear' | 'breakfastNight'>) {
     if (!state) return;
     const fixed = Object.fromEntries(Object.entries(state.fixed).filter(([date]) => date < today));
-    const planned = fill({ ...state, types: nextTypes, gear: nextGear, fixed });
-    await save(planned);
-    const kinds = kindsText(nextTypes, nextGear);
+    const next = { ...state, ...change, fixed };
+    await save(fill(next));
+    const kinds = [kindsText(next.types ?? [], next.gear ?? []), next.breakfastNight ? t('plan.week.breakfastNight').toLowerCase() : '']
+      .filter(Boolean)
+      .join(', ');
     setNote(t('plan.week.replannedFor', { kinds: kinds || t('plan.week.anyKind') }));
   }
-  const changeTypes = (next: RecipeTypeId[]) => replanFor(next, state?.gear ?? []);
-  const changeGear = (next: string[]) => replanFor(state?.types ?? [], next);
+  const changeTypes = (types: RecipeTypeId[]) => replanFor({ types });
+  const changeGear = (gear: string[]) => replanFor({ gear });
+  const changeBreakfastNight = (breakfastNight: boolean) => replanFor({ breakfastNight });
 
   async function rotateCooks() {
     if (!state) return;
@@ -157,6 +171,7 @@ export default function PlanScreen() {
             onChange={setMaxMinutes}
           />
           <RecipeTypePicker label={t('plan.week.kinds')} value={types} onChange={setTypes} hideMeals />
+          <BreakfastNightChip value={breakfastNight} onChange={setBreakfastNight} />
           <MadeWithPicker value={gear} onChange={setGear} counts={gearChoices} />
           <Button label={t('plan.week.planMyWeek')} onPress={makePlan} disabled={items.length === 0} />
           {items.length === 0 && <Muted>{t('plan.week.addFoodFirst')}</Muted>}
@@ -190,6 +205,7 @@ export default function PlanScreen() {
             ) : (
               <Text style={{ fontSize: 16, color: C.muted }}>{d.reasons[0] ?? t('plan.week.nothingPlanned')}</Text>
             )}
+            {!off && d.breakfast && <Muted>{t('plan.week.breakfastNightTag')}</Muted>}
             {!off && d.offType && (state.types?.length || state.gear?.length) ? (
               <Muted>{t('plan.week.notKinds', { kinds: kindsText(state.types ?? [], state.gear ?? [], ' / ') })}</Muted>
             ) : null}
@@ -216,6 +232,7 @@ export default function PlanScreen() {
     <>
       <Card>
         <RecipeTypePicker label={t('plan.week.kinds')} value={state.types ?? []} onChange={changeTypes} hideMeals />
+        <BreakfastNightChip value={!!state.breakfastNight} onChange={changeBreakfastNight} />
         <MadeWithPicker value={state.gear ?? []} onChange={changeGear} counts={gearChoices} />
         <Muted>{t('plan.week.changingReplans')}</Muted>
       </Card>

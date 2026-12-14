@@ -15,6 +15,7 @@ export const en = {
     freezeIt: 'Freeze it',
   },
   filters: {
+    meal: 'Meal',
     time: 'Time',
     ingredients: 'Ingredients',
     shopping: 'Shopping',
@@ -443,6 +444,7 @@ export const es: typeof en = {
     freezeIt: 'Congélalo',
   },
   filters: {
+    meal: 'Comida',
     time: 'Tiempo',
     ingredients: 'Ingredientes',
     shopping: 'Compras',

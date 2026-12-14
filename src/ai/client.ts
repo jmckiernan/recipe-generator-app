@@ -57,6 +57,7 @@ export async function generateRecipes(args: {
   style?: Style;
   /** Every recipe must use these foods. */
   mustUse?: string[];
+  /** Defaults to the meal picked in filters. */
   meal?: 'breakfast' | 'lunch' | 'dinner';
   servings?: number;
 }): Promise<AiResult> {
@@ -83,7 +84,7 @@ export async function generateRecipes(args: {
     style: args.style ?? 'classic',
     count: 4,
     mustUse: args.mustUse,
-    meal: args.meal,
+    meal: args.meal ?? filters.meal,
     servings: args.servings,
     types: describeTypes(filters.types),
   };

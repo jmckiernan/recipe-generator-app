@@ -6,7 +6,7 @@ import { ingredientMatches } from './normalize';
 import { daysUntil } from './shelfLife';
 import { buildTaste, tableNotes, tasteScore, violatesAllergies } from './taste';
 import { findItemFor } from './inventory';
-import { matchesTypes } from './recipeTypes';
+import { fitsMeal, matchesTypes } from './recipeTypes';
 import { budgetModeOn, budgetPenalty } from './budget';
 import { readyMinutes, startDayBefore, waitAhead, waitPhrase } from './waitTime';
 import { getLanguage, joinList, t as tr } from '../i18n';
@@ -54,6 +54,7 @@ export function suggest(
     // The time filter counts long waits (a 10-minute Creami pint still freezes 24 hours).
     const wait = waitAhead(recipe);
     if (filters.maxMinutes !== undefined && readyMinutes(recipe) > filters.maxMinutes) continue;
+    if (filters.meal && !fitsMeal(recipe, filters.meal)) continue;
     if (!matchesTypes(recipe, filters.types)) continue;
     const counted = countedIngredients(recipe, profile.staples);
     if (filters.maxIngredients !== undefined && counted.length > filters.maxIngredients) continue;
