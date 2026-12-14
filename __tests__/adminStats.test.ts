@@ -76,7 +76,11 @@ function fakeSupabase(over: Partial<Fake['tables']> = {}): { fake: Fake; fetcher
     let out = rows;
     const p = url.searchParams;
     if (table === 'app_admins') out = rows.filter((r) => `eq.${r.user_id}` === p.get('user_id'));
-    if (table === 'user_plans' && p.get('plan')) out = rows.filter((r) => r.plan === 'paid');
+    if (table === 'user_plans' && p.get('plan')) {
+      const f = p.get('plan')!;
+      const plans = f.startsWith('in.(') ? f.slice(4, -1).split(',') : [f.replace('eq.', '')];
+      out = rows.filter((r) => plans.includes(String(r.plan)));
+    }
     if (table === 'recipe_bank' && p.get('status')) out = rows.filter((r) => `eq.${r.status}` === p.get('status'));
     if (table === 'usage_daily') {
       const from = p.get('day')!.replace('gte.', '');
@@ -121,6 +125,18 @@ describe('GET /api/admin/stats', () => {
     jest.spyOn(console, 'error').mockImplementation(() => {});
     const { fetcher } = fakeSupabase({ app_admins: undefined });
     expect((await handleAdminStats(req('admin-token'), deps(fetcher))).status).toBe(403);
+  });
+
+  test('Family subscribers count as paying, and are counted on their own too', async () => {
+    const { fetcher } = fakeSupabase({
+      user_plans: [
+        { user_id: ADMIN, plan: 'paid', paid_until: null },
+        { user_id: 'u3', plan: 'family', paid_until: null },
+        { user_id: 'u4', plan: 'free', paid_until: null },
+      ],
+    });
+    const s = (await handleAdminStats(req('admin-token'), deps(fetcher))).body as AdminStats;
+    expect(s.plans.value).toEqual({ paid: 2, free: 2, family: 1 });
   });
 
   test('503 without the secret key, after checking the login', async () => {

@@ -111,7 +111,8 @@ export interface AdminStats {
   /** Measured AI cost over the last `windowDays` days, from ai_calls (missing before 0013_ai_calls.sql). */
   aiSpend30: Metric<AiSpend>;
   /** Paid includes people on a free week from an invite (viaInvite of them; missing before 0012_referrals.sql). */
-  plans: Metric<{ paid: number; free: number; viaInvite?: number }>;
+  /** paid includes Family subscribers (family) and free weeks from invites (viaInvite). */
+  plans: Metric<{ paid: number; free: number; viaInvite?: number; family?: number }>;
   subscriptions: Metric<{ customers: number; active: number }>;
   households: Metric<{ households: number; members: number }>;
   recipeBank: Metric<{ total: number; published: number; draft: number }>;
@@ -350,7 +351,9 @@ export async function computeStats(reader: Reader, now = new Date()): Promise<Ad
   const days = lastDays(now);
   const nowIso = now.toISOString();
 
-  const paidFilter = `plan=eq.paid&or=(paid_until.is.null,paid_until.gt.${encodeURIComponent(nowIso)})`;
+  const live = `or=(paid_until.is.null,paid_until.gt.${encodeURIComponent(nowIso)})`;
+  // Individual ('paid') and Family ('family', 0014_family_plan.sql) both pay.
+  const paidFilter = `plan=in.(paid,family)&${live}`;
   const [signups, daily, paid, subscriptions, households, recipeBank, viaInvite, aiSpend30] = await Promise.all([
     metric('auth users', async () => {
       const { times, truncated } = await reader.signupTimes();
@@ -359,7 +362,10 @@ export async function computeStats(reader: Reader, now = new Date()): Promise<Ad
       return { total: times.length, last7: since(7), last30: since(30) };
     }),
     metric('usage_daily', async () => dailyFromUsage(await usageRows(reader, days[0]), days)),
-    metric('user_plans', () => reader.count('user_plans', paidFilter)),
+    metric('user_plans', async () => {
+      const [all, family] = await Promise.all([reader.count('user_plans', paidFilter), reader.count('user_plans', `plan=eq.family&${live}`)]);
+      return { all, family };
+    }),
     metric('billing_customers', async () => {
       const [customers, active] = await Promise.all([
         reader.count('billing_customers'),
@@ -385,8 +391,8 @@ export async function computeStats(reader: Reader, now = new Date()): Promise<Ad
 
   // A free week from an invite counts as paid. Before 0012 there's no such table: just leave it out.
   const invite = viaInvite.value ?? 0;
-  const paidTotal = paid.value === null ? null : paid.value + invite;
-  const plans: Metric<{ paid: number; free: number; viaInvite?: number }> =
+  const paidTotal = paid.value === null ? null : paid.value.all + invite;
+  const plans: Metric<{ paid: number; free: number; viaInvite?: number; family?: number }> =
     paidTotal === null
       ? { value: null, note: paid.note }
       : signups.value === null
@@ -396,6 +402,7 @@ export async function computeStats(reader: Reader, now = new Date()): Promise<Ad
               paid: paidTotal,
               free: Math.max(0, signups.value.total - paidTotal),
               ...(viaInvite.value !== null ? { viaInvite: viaInvite.value } : {}),
+              ...(paid.value?.family ? { family: paid.value.family } : {}),
             },
           };
 

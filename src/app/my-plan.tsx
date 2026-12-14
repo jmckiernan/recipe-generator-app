@@ -1,5 +1,6 @@
-// Your plan: free or paid, today's use against the daily limits, what paid adds,
-// and Upgrade (Stripe Checkout) or Manage subscription (Stripe Customer Portal).
+// Your plan: Free, Individual or Family, this period's use against your
+// allowances (shared by the household on Family), what Individual and Family
+// add, and Upgrade (Stripe Checkout) or Manage subscription (Stripe Customer Portal).
 //
 // Upgrade and Manage are on the web only. The App Store and Google Play don't
 // allow selling a digital subscription in the app through another payment
@@ -15,11 +16,17 @@ import {
   type BillingOptions,
   type BillingPeriod,
   checkoutReturnMessage,
+  FAMILY_MAX_PEOPLE,
+  type FamilyInfo,
   formatPrice,
+  isPaidPlan,
   paidPerks,
+  type PlanLimitRow,
   priceLabel,
+  pricesFor,
   savingsFor,
   summarizePlan,
+  type Tier,
   upgradeLabel,
   type UsageLine,
 } from '../domain/plan';
@@ -32,6 +39,13 @@ import { useT } from '../i18n/LanguageProvider';
 
 const PRICE = priceLabel(process.env.EXPO_PUBLIC_PAID_PLAN_PRICE);
 const PRICE_YEARLY = priceLabel(process.env.EXPO_PUBLIC_PAID_PLAN_PRICE_YEARLY);
+// Fallback labels for the Family plan, if Stripe's prices can't be read.
+const FAMILY_PRICE = priceLabel(process.env.EXPO_PUBLIC_FAMILY_PLAN_PRICE);
+const FAMILY_PRICE_YEARLY = priceLabel(process.env.EXPO_PUBLIC_FAMILY_PLAN_PRICE_YEARLY);
+const LABELS: Record<Tier, { monthly?: string; yearly?: string }> = {
+  individual: { monthly: PRICE, yearly: PRICE_YEARLY },
+  family: { monthly: FAMILY_PRICE, yearly: FAMILY_PRICE_YEARLY },
+};
 const WEB = Platform.OS === 'web';
 
 export default function PlanScreen() {
@@ -122,15 +136,17 @@ function PlanDetails({ data, bonusUntil }: { data: PlanData; bonusUntil: string 
   const C = useColors();
   const now = new Date();
   const summary = summarizePlan({ ...data, now, bonusUntil });
-  const paid = summary.plan === 'paid';
+  const paid = isPaidPlan(summary.plan);
   const bonus = bonusLine(bonusUntil, now);
+  const title = summary.plan === 'family' ? t('account.plan.familyPlan') : paid ? t('account.plan.paidPlan') : t('account.plan.freePlan');
   return (
     <>
       <Card>
         <Row style={{ justifyContent: 'space-between' }}>
-          <H2>{paid ? t('account.plan.paidPlan') : t('account.plan.freePlan')}</H2>
+          <H2>{title}</H2>
           {paid && <Text style={{ color: C.primary, fontWeight: '700' }}>{summary.trialing ? t('account.plan.badgeTrial') : summary.onBonus ? t('account.plan.badgeFreeWeek') : t('account.plan.badgeActive')}</Text>}
         </Row>
+        {summary.family && <FamilyNote family={summary.family} />}
         {summary.billingNote && <Muted>{summary.billingNote}</Muted>}
         {bonus && <Muted>{bonus}</Muted>}
         <Muted>{t('account.plan.todayUse')}</Muted>
@@ -138,7 +154,30 @@ function PlanDetails({ data, bonusUntil }: { data: PlanData; bonusUntil: string 
           <UsageBar key={u.kind} line={u} />
         ))}
       </Card>
-      {paid && !(summary.onBonus && !summary.canManage) ? <ManageCard canManage={summary.canManage} /> : <UpgradeCard perks={paidPerks(data.limits)} />}
+      {/* Covered by someone else's Family plan: nothing to buy or manage here. */}
+      {summary.coveredByHousehold ? null : paid && !(summary.onBonus && !summary.canManage) ? (
+        <ManageCard canManage={summary.canManage} />
+      ) : (
+        <UpgradeCard limits={data.limits} />
+      )}
+    </>
+  );
+}
+
+/** Who pays for the Family plan, and how many people it covers. */
+function FamilyNote({ family: f }: { family: FamilyInfo }) {
+  const { t } = useT();
+  return (
+    <>
+      <Muted>
+        {f.isPayer
+          ? t('account.plan.family.payer', { people: f.people, max: f.maxPeople })
+          : f.payerName
+            ? t('account.plan.family.coveredBy', { name: f.payerName })
+            : t('account.plan.family.coveredBySomeone')}
+      </Muted>
+      {!f.isPayer && <Muted>{t('account.plan.family.shared', { people: f.people, max: f.maxPeople })}</Muted>}
+      {f.isPayer && f.people < f.maxPeople && <Muted>{t('account.plan.family.inviteMore', { max: f.maxPeople })}</Muted>}
     </>
   );
 }
@@ -149,11 +188,14 @@ function UsageBar({ line }: { line: UsageLine }) {
   const pct = line.limit > 0 ? Math.min(1, line.used / line.limit) : 0;
   const full = line.limit > 0 && line.used >= line.limit;
   return (
-    <View style={{ gap: 4, paddingVertical: 4 }} accessibilityLabel={t('account.plan.usageA11y', { label: line.label, used: line.used, limit: line.limit })}>
+    <View
+      style={{ gap: 4, paddingVertical: 4 }}
+      accessibilityLabel={t(line.period === 'month' ? 'account.plan.usageA11yMonth' : 'account.plan.usageA11y', { label: line.label, used: line.used, limit: line.limit })}
+    >
       <Row style={{ justifyContent: 'space-between' }}>
         <Text style={{ color: C.text, fontSize: 15 }}>{line.label}</Text>
         <Text style={{ color: full ? C.danger : C.muted, fontSize: 15 }}>
-          {t('account.plan.usage', { used: line.used, limit: line.limit })}
+          {t(line.period === 'month' ? 'account.plan.usageMonth' : 'account.plan.usage', { used: line.used, limit: line.limit })}
         </Text>
       </Row>
       <View style={{ height: 8, borderRadius: 4, backgroundColor: C.border, overflow: 'hidden' }}>
@@ -166,11 +208,11 @@ function UsageBar({ line }: { line: UsageLine }) {
 function usePaymentLink() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
-  async function go(action: 'checkout' | 'portal', period?: BillingPeriod) {
+  async function go(action: 'checkout' | 'portal', period?: BillingPeriod, tier?: Tier) {
     setBusy(true);
     setError(undefined);
     try {
-      const url = await billingLink(action, period);
+      const url = await billingLink(action, period, tier);
       // Leave the app for Stripe's page; it sends you back to /my-plan.
       window.location.assign(url);
     } catch (e) {
@@ -181,14 +223,16 @@ function usePaymentLink() {
   return { busy, error, go };
 }
 
-function UpgradeCard({ perks }: { perks: string[] }) {
+function UpgradeCard({ limits }: { limits: PlanLimitRow[] }) {
   const { t } = useT();
   const C = useColors();
   const { busy, error, go } = usePaymentLink();
-  // Which periods exist and whether a trial applies come from the server (its env
-  // vars and your billing history). Until it answers, offer monthly with no trial.
+  // Which plans and periods exist and whether a trial applies come from the server
+  // (its env vars and your billing history). Until it answers, offer Individual
+  // monthly with no trial.
   const [opts, setOpts] = useState<BillingOptions>();
   const [period, setPeriod] = useState<BillingPeriod>('monthly');
+  const [tier, setTier] = useState<Tier>('individual');
   useEffect(() => {
     if (!WEB) return;
     let live = true;
@@ -198,25 +242,36 @@ function UpgradeCard({ perks }: { perks: string[] }) {
     };
   }, []);
 
-  const yearly = Boolean(opts?.yearly.available);
+  const familyOffered = Boolean(opts?.family?.monthly.available);
+  const chosenTier: Tier = familyOffered ? tier : 'individual';
+  const prices = pricesFor(opts, chosenTier);
+  const labels = LABELS[chosenTier];
+  const yearly = Boolean(prices?.yearly.available);
   const chosen: BillingPeriod = yearly ? period : 'monthly';
   const trialDays = opts?.trialDays ?? 0;
-  const savings = yearly ? savingsFor(opts, PRICE, PRICE_YEARLY) : null;
+  const savings = yearly ? savingsFor(prices, labels.monthly, labels.yearly) : null;
   const priceText =
     chosen === 'yearly'
-      ? (opts?.yearly.price ? formatPrice(opts.yearly.price) : PRICE_YEARLY)
-      : (opts?.monthly.price ? formatPrice(opts.monthly.price) : PRICE);
+      ? (prices?.yearly.price ? formatPrice(prices.yearly.price) : labels.yearly)
+      : (prices?.monthly.price ? formatPrice(prices.monthly.price) : labels.monthly);
+  const perks = paidPerks(limits, chosenTier);
 
   return (
     <Card>
       <H2>{t('account.plan.goPaid')}{priceText ? ` · ${priceText}` : ''}</H2>
+      {WEB && familyOffered && (
+        <Row style={{ flexWrap: 'wrap' }}>
+          <Chip label={t('account.plan.tierIndividual')} active={chosenTier === 'individual'} onPress={() => setTier('individual')} />
+          <Chip label={t('account.plan.tierFamily', { count: FAMILY_MAX_PEOPLE })} active={chosenTier === 'family'} onPress={() => setTier('family')} />
+        </Row>
+      )}
       {WEB && yearly && (
         <Row style={{ flexWrap: 'wrap' }}>
           <Chip label={t('account.plan.monthly')} active={chosen === 'monthly'} onPress={() => setPeriod('monthly')} />
           <Chip label={savings ? `${t('account.plan.yearly')} · ${savings}` : t('account.plan.yearly')} active={chosen === 'yearly'} onPress={() => setPeriod('yearly')} />
         </Row>
       )}
-      <Muted>{t('account.plan.moreRoom')}</Muted>
+      <Muted>{chosenTier === 'family' ? t('account.plan.familyRoom', { count: FAMILY_MAX_PEOPLE }) : t('account.plan.moreRoom')}</Muted>
       {perks.map((p) => (
         <Text key={p} style={{ color: C.text, fontSize: 15 }}>
           • {p}
@@ -224,7 +279,11 @@ function UpgradeCard({ perks }: { perks: string[] }) {
       ))}
       {WEB ? (
         <>
-          <Button label={busy ? t('account.plan.openingCheckout') : upgradeLabel(trialDays, chosen)} disabled={busy} onPress={() => go('checkout', chosen)} />
+          <Button
+            label={busy ? t('account.plan.openingCheckout') : upgradeLabel(trialDays, chosen, chosenTier)}
+            disabled={busy}
+            onPress={() => go('checkout', chosen, chosenTier)}
+          />
           <Muted>
             {trialDays > 0
               ? t('account.plan.trialTerms', { days: trialDays, price: priceText ?? t('account.plan.thePlanPrice') })

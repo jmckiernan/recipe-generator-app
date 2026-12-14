@@ -507,29 +507,43 @@ A search costs 100 units, so that's about 100 searches. Your creators' latest vi
 reading a video's description cost 1 unit each. Without the key, the app still offers a
 "Search YouTube ↗" link, and Instagram import still works.
 
-### Daily limits and the shared cache
+### Allowances and the shared cache
 
 So a few people can't use up the YouTube quota (or your Claude credit) for everyone, the
-hosted app gives each signed-in person a daily allowance, reset at midnight UTC:
+hosted app gives each signed-in person an allowance. Daily ones reset at midnight UTC,
+monthly ones on the 1st (UTC):
 
-| Plan | YouTube searches | AI requests |
-|---|---|---|
-| free (everyone) | 5 | 20 |
-| paid | 50 | 200 |
+| | Free (everyone) | Individual ($3.99) | Family ($6.99, up to 6 people) |
+|---|---|---|---|
+| AI requests | 3 a day | 15 a day | 30 a day, shared |
+| Recipe-site searches | 2 a month | 10 a month | 15 a month, shared |
+| YouTube searches | 5 a day | 50 a day | 100 a day, shared |
 
+- An **AI request** is any call to Claude except searching your sites: recipe ideas,
+  receipt reading, food photos, typed or spoken items, and reading a recipe from a video
+  description.
+- A **recipe-site search** is one "Find on your sites" search. It runs up to 5 web searches
+  (1¢ each), about ten times the cost of a normal request, so it has its own monthly allowance.
 - A **YouTube search** is one search of all of YouTube, or one per creator when searching
   "My creators". Creators' latest videos, a video's description, and pasted links aren't
   counted. Recipe videos shows "N of M YouTube searches left today".
-- An **AI request** is any call to Claude: recipe ideas, receipt reading, food photos, web recipe search,
-  typed or spoken items, and reading a recipe from a video description.
+- **Family**: the person who pays and the first 5 others to join their household share one
+  allowance, counted on the payer's row. However many people join, a family can't cost more
+  than that one allowance.
 - A failed call is given back.
+- Each plan stays profitable even if every request is used, counting 0.5¢ per AI request and
+  5¢ per site search (both above what they really cost on Haiku; see "What AI costs"):
+  Individual at most about $2.75 a month against $3.20 after Stripe's fee on the yearly
+  price; Family about $5.25 against $5.63; Free about $0.55.
 - YouTube answers are saved in Supabase and shared, so a search anyone already made today
   is free: searches and video details for 24 hours, channels for 7 days, latest uploads for
   30 minutes.
 
 To turn this on:
 
-1. Run `supabase/migrations/0004_usage_limits.sql` in the Supabase SQL Editor.
+1. Run `supabase/migrations/0004_usage_limits.sql`, then `0014_family_plan.sql` (it needs
+   0001 and 0012 too), in the Supabase SQL Editor. 0014 sets the numbers above; running it
+   again puts them back.
 2. In Supabase, open **Project Settings → API Keys** and create (or copy) a **secret key**
    (`sb_secret_…`). In Netlify, add it as `SUPABASE_SECRET_KEY`, marked secret, Functions
    scope only. This key can read and write everything, so it must never go in the app or in
@@ -544,18 +558,24 @@ Change a limit, or make someone paid by hand, in the SQL Editor:
 ```sql
 update public.plan_limits set daily_limit = 10 where plan = 'free' and kind = 'youtube_search';
 
-insert into public.user_plans (user_id, plan)
+insert into public.user_plans (user_id, plan)   -- 'paid' = Individual, or 'family'
   select id, 'paid' from auth.users where email = 'someone@example.com'
 on conflict (user_id) do update set plan = 'paid', paid_until = null;
 ```
 
-`paid_until`, if set, is when a paid plan lapses back to free. The local server
-(`npm start`) has no limits.
+`daily_limit` is the limit per `period` (`day` or `month`). `paid_until`, if set, is when a
+paid plan lapses back to free. The local server (`npm start`) has no limits.
 
-### Paid plan with Stripe
+### Individual and Family plans with Stripe
 
-- **Your plan** (Taste & settings → Your plan): free or paid, today's AI requests and
-  YouTube searches against the limits, and what paid adds.
+- **Your plan** (Taste & settings → Your plan): Free, Individual or Family, this period's
+  use against each allowance, and what Individual and Family add. On Family it says who
+  pays and how many of the 6 places are used; people covered by someone else's Family plan
+  see no Upgrade or Manage buttons.
+- **Individual or Family**: when `STRIPE_PRICE_ID_FAMILY` is set, Upgrade offers both. The
+  webhook sets `user_plans.plan` to `family` for a Family price and `paid` for an
+  Individual one, so switching plans in the Customer Portal switches it too. Someone already
+  covered by their household's Family plan can't check out (no double charge).
 - **Upgrade** (web only) opens Stripe Checkout for a monthly subscription, or yearly when
   `STRIPE_PRICE_ID_YEARLY` is set (a Monthly / Yearly toggle shows the savings, e.g.
   "2 months free", from the two Stripe prices). **Manage subscription** opens Stripe's
@@ -565,7 +585,8 @@ on conflict (user_id) do update set plan = 'paid', paid_until = null;
   first charge is when the trial ends, and cancelling before then costs nothing. Anyone who
   has had a subscription before (recorded on `billing_customers`) gets no second trial.
   A trial counts as paid; Your plan shows "Trial ends <date>".
-- The app only sends `plan: "monthly" | "yearly"`; the server maps it to the price id.
+- The app only sends `plan: "monthly" | "yearly"` and `tier: "individual" | "family"`; the
+  server maps them to the price id.
 - Phones show the plan and usage but no Upgrade button: the App Store and Google Play
   don't allow selling a digital subscription inside the app through Stripe.
 - A Stripe webhook (`/api/billing/webhook`, `netlify/functions/billing.mts`) sets
@@ -596,7 +617,14 @@ To turn it on (Stripe **test mode** first):
    can't be read. Redeploy.
    With yearly on, also allow switching between the two prices in the Customer portal
    (Products → add both prices) if you want people to change period themselves.
-6. Pay with test card `4242 4242 4242 4242`. When it works, repeat 2–5 in live mode.
+6. **Family plan** (optional): run `supabase/migrations/0014_family_plan.sql` first. Add a
+   product "FridgeChef Family" with a monthly price (e.g. $6.99) and, optionally, a yearly
+   one (e.g. $69.90). In Netlify (Functions scope) set `STRIPE_PRICE_ID_FAMILY` and
+   `STRIPE_PRICE_ID_FAMILY_YEARLY`; optional fallback labels (Builds scope):
+   `EXPO_PUBLIC_FAMILY_PLAN_PRICE`, `EXPO_PUBLIC_FAMILY_PLAN_PRICE_YEARLY`. To let people
+   move between Individual and Family themselves, add both products to the Customer portal
+   and allow switching plans. Redeploy.
+7. Pay with test card `4242 4242 4242 4242`. When it works, repeat 2–6 in live mode.
 
 ### Invite a friend
 
@@ -626,7 +654,7 @@ through it, **both people get a free week of the paid plan**.
 - **Free weeks stack** (each starts when the current one ends) and live in
   `referral_rewards.bonus_until`, **not** `user_plans.paid_until`: the Stripe webhook
   rewrites `user_plans`, which would wipe them. "Paid" everywhere means `user_plans` says
-  paid **or** a free week is running: `use_quota()` (daily limits; redefined in 0012), Your
+  paid **or** a free week is running: `use_quota()` (allowances; redefined in 0012 and 0014), Your
   plan, and the owner dashboard's Paid / free tile (counted once).
 - **Subscribers:** someone already paying through Stripe still gets the week recorded, but
   it overlaps their subscription. Real Stripe credit (a free week added to a subscription)
@@ -700,11 +728,14 @@ Environment variables**:
 | `SUPABASE_SECRET_KEY` | Supabase secret key (`sb_secret_…`) | **Secret**, Functions scope only. Turns on daily limits, the shared cache (see above) and the AI cost record (see "What AI costs") |
 | `AI_MODEL_RECIPES` | optional, e.g. `claude-sonnet-5-5` | Functions scope. Model for recipe ideas and site search; default `claude-haiku-5-5` |
 | `AI_MODEL_READING` | optional, e.g. `claude-sonnet-5-5` | Functions scope. Model for receipts, food photos, lists and video captions; default `claude-haiku-5-5` |
-| `STRIPE_SECRET_KEY` | Stripe secret key (`sk_test_…` / `sk_live_…`) | **Secret**, Functions scope only. Paid plan (see "Paid plan with Stripe") |
+| `STRIPE_SECRET_KEY` | Stripe secret key (`sk_test_…` / `sk_live_…`) | **Secret**, Functions scope only. Paid plans (see "Individual and Family plans with Stripe") |
 | `STRIPE_WEBHOOK_SECRET` | webhook signing secret (`whsec_…`) | **Secret**, Functions scope only |
 | `STRIPE_PRICE_ID` | monthly price id (`price_…`) | Functions scope |
 | `EXPO_PUBLIC_PAID_PLAN_PRICE` | e.g. `$3.99/month` | Public; the price shown on Your plan (if Stripe's price can't be read) |
 | `STRIPE_PRICE_ID_YEARLY` | optional yearly price id (`price_…`) | Functions scope; unset = monthly only |
+| `STRIPE_PRICE_ID_FAMILY` | optional Family monthly price id (`price_…`) | Functions scope; unset = no Family plan. Needs `0014_family_plan.sql` |
+| `STRIPE_PRICE_ID_FAMILY_YEARLY` | optional Family yearly price id (`price_…`) | Functions scope |
+| `EXPO_PUBLIC_FAMILY_PLAN_PRICE`, `…_YEARLY` | optional, e.g. `$6.99/month`, `$69.90/year` | Public; fallback Family price labels |
 | `STRIPE_TRIAL_DAYS` | optional free-trial days, e.g. `7` | Functions scope; unset or `0` = no trial; first-time subscribers only |
 | `EXPO_PUBLIC_PAID_PLAN_PRICE_YEARLY` | optional, e.g. `$39.90/year` | Public; fallback yearly price label |
 | `INSTACART_API_KEY` | Instacart Developer Platform key (`keys.…`) | **Secret**, Functions scope only. Optional: Instacart list pages (see "Send the list to a delivery service") |
@@ -888,6 +919,7 @@ And the recipe bank's rules and checks:
 cd supabase/tests && createdb fc_bank_test && psql -v ON_ERROR_STOP=1 -d fc_bank_test -f auth_stub.sql -f ../migrations/0007_recipe_bank.sql -f recipe_bank_test.sql
 cd supabase/tests && createdb fc_settings_test && psql -v ON_ERROR_STOP=1 -d fc_settings_test -f auth_stub.sql -f ../migrations/0005_app_settings.sql -f app_settings_test.sql
 cd supabase/tests && createdb fc_referral_test && psql -v ON_ERROR_STOP=1 -d fc_referral_test -f auth_stub.sql -f ../migrations/0004_usage_limits.sql -f ../migrations/0012_referrals.sql -f referral_test.sql
+cd supabase/tests && createdb fc_family_test && psql -v ON_ERROR_STOP=1 -d fc_family_test -f auth_stub.sql -f ../migrations/0001_household.sql -f ../migrations/0004_usage_limits.sql -f ../migrations/0012_referrals.sql -f ../migrations/0014_family_plan.sql -f family_test.sql
 ```
 
 ## Shipping to the App Store

@@ -10,7 +10,7 @@ import { z } from 'zod';
 import { AiTally, type PricedResponse } from './aiCost.js';
 import { aiModelFor, fallbackParams } from './aiModels.js';
 import { saveToBank } from './bank.js';
-import { type ApiContext, QuotaError, quotaMessage } from './limits.js';
+import { type ApiContext, QuotaError, type QuotaKind, quotaMessage } from './limits.js';
 import { langOf, localizeBody, writeInSpanish, type Lang } from './language.js';
 import { instagramPost, readRecipeText, SocialError, youtubeChannels, youtubeSearch, youtubeVideo } from './social.js';
 
@@ -664,8 +664,19 @@ export const BODY_LIMIT: Record<Route, number> = {
   'read-recipe-text': 40_000,
 };
 
-/** Routes that call Claude: each one counts against the person's daily AI requests. */
-const AI_ROUTES = new Set<Route>(['recipes', 'receipt', 'food-photo', 'find-recipes', 'parse-items', 'read-recipe-text']);
+/**
+ * Routes that call Claude, and which allowance each counts against. Searching
+ * your recipe sites runs up to 5 web searches (1¢ each), about ten times the
+ * cost of a normal request, so it has its own monthly allowance (site_search).
+ */
+export const AI_ROUTES: Partial<Record<Route, QuotaKind>> = {
+  recipes: 'ai',
+  receipt: 'ai',
+  'food-photo': 'ai',
+  'find-recipes': 'site_search',
+  'parse-items': 'ai',
+  'read-recipe-text': 'ai',
+};
 
 export async function handleApi(route: Route, body: unknown, ctx: ApiContext = {}): Promise<{ status: number; body: unknown }> {
   const lang = langOf(body);
@@ -674,10 +685,11 @@ export async function handleApi(route: Route, body: unknown, ctx: ApiContext = {
 }
 
 async function handleInLanguage(route: Route, body: unknown, ctx: ApiContext, lang: Lang): Promise<{ status: number; body: unknown }> {
-  const isAi = AI_ROUTES.has(route);
-  // Take one AI request up front; give it back if the call fails.
-  const meter = isAi ? ctx.meter : undefined;
-  const q = meter ? await meter.take('ai') : undefined;
+  const kind = AI_ROUTES[route];
+  const isAi = kind !== undefined;
+  // Take one from the allowance up front; give it back if the call fails.
+  const meter = kind ? ctx.meter : undefined;
+  const q = meter && kind ? await meter.take(kind) : undefined;
   if (q && !q.allowed) return { status: 429, body: { error: quotaMessage(q), quota: q } };
   // Count what the Claude calls behind this request really cost, and keep a record of it.
   const tally = isAi ? new AiTally() : undefined;
@@ -685,7 +697,7 @@ async function handleInLanguage(route: Route, body: unknown, ctx: ApiContext, la
   const out = await dispatch(route, body, ctx, lang, tally);
   const usage = tally?.summary();
   if (usage && ctx.ledger) await ctx.ledger.record({ route, status: out.status, durationMs: Date.now() - started, usage });
-  if (meter && out.status >= 400) await meter.refund('ai');
+  if (meter && kind && out.status >= 400) await meter.refund(kind);
   // Food photos show "N AI requests left today" in the app.
   if (q && route === 'food-photo' && out.status < 400) return { ...out, body: { ...(out.body as object), quota: q } };
   return out;

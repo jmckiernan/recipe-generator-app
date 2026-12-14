@@ -27,6 +27,20 @@ describe('server language', () => {
     expect(localizeMessage(quotaMessage(yt), 'es')).toMatch(/^Ya usaste tus 10 búsquedas de YouTube gratis/);
     expect(localizeMessage(quotaMessage({ ...yt, used: 8 } as typeof q, 4), 'es')).toMatch(/^Esta búsqueda necesita 4 búsquedas/);
   });
+  test('site searches are per month, and Family allowances are the household\'s', () => {
+    const site = { kind: 'site_search', plan: 'free', limit: 2, used: 2, allowed: false, period: 'month' } as Parameters<typeof quotaMessage>[0];
+    expect(quotaMessage(site)).toBe("You've used your 2 free recipe-site searches for this month. They reset on the 1st (UTC).");
+    expect(localizeMessage(quotaMessage(site), 'es')).toBe('Ya usaste tus 2 búsquedas en sitios de recetas gratis de este mes. Se renuevan el día 1 (UTC).');
+    expect(quotaMessage({ ...site, plan: 'paid', limit: 10 })).toBe("You've used your 10 recipe-site searches for this month. They reset on the 1st (UTC).");
+    const fam = { ...site, plan: 'family' as const, limit: 15, shared: true };
+    expect(quotaMessage(fam)).toBe('Your household has used its 15 shared recipe-site searches for this month. They reset on the 1st (UTC).');
+    expect(localizeMessage(quotaMessage(fam), 'es')).toBe('Tu hogar ya usó sus 15 búsquedas en sitios de recetas compartidas de este mes. Se renuevan el día 1 (UTC).');
+    const ai = { ...fam, kind: 'ai' as const, limit: 30, period: 'day' as const };
+    expect(quotaMessage(ai)).toBe('Your household has used its 30 shared AI requests for today. They reset at midnight UTC.');
+    expect(localizeMessage(quotaMessage(ai), 'es')).toBe('Tu hogar ya usó sus 30 solicitudes de IA compartidas de hoy. Se renuevan a la medianoche (UTC).');
+    const yt = { ...ai, kind: 'youtube_search' as const, limit: 100 };
+    expect(localizeMessage(quotaMessage(yt), 'es')).toMatch(/^Tu hogar ya usó sus 100 búsquedas de YouTube compartidas de hoy\./);
+  });
 });
 
 // ---------- With the AI and YouTube faked ----------

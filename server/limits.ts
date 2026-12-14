@@ -1,29 +1,35 @@
-// Per-user daily limits and a shared answer cache.
+// Per-user limits and a shared answer cache.
 //
 // The hosted app (netlify/functions/api.mts) backs both with Supabase
-// (migration 0004_usage_limits.sql) using the project's secret key. The local
-// server uses only the in-memory cache and has no limits.
+// (migrations 0004_usage_limits.sql and 0014_family_plan.sql) using the
+// project's secret key. The local server uses only the in-memory cache and has
+// no limits. On a Family plan the whole household shares one allowance.
 
 import { createHash } from 'node:crypto';
 import type { AiLedger } from './aiCost.js';
 
-export type QuotaKind = 'youtube_search' | 'ai';
+/** ai: per day. site_search (searching your recipe sites, which runs web searches): per month. youtube_search: per day. */
+export type QuotaKind = 'youtube_search' | 'ai' | 'site_search';
 
 export interface Quota {
   allowed: boolean;
-  plan: 'free' | 'paid';
+  plan: 'free' | 'paid' | 'family';
   kind: QuotaKind;
   used: number;
   limit: number;
+  /** Per day or per month (missing before migration 0014: per day). */
+  period?: 'day' | 'month';
+  /** On a Family plan the count is the whole household's. */
+  shared?: boolean;
 }
 
 /** Counts one signed-in person's use of the costly calls. */
 export interface Meter {
-  /** Take `n` if they all fit today; otherwise nothing is taken and `allowed` is false. */
+  /** Take `n` if they all fit in this period; otherwise nothing is taken and `allowed` is false. */
   take(kind: QuotaKind, n?: number): Promise<Quota>;
   /** Give `n` back after a call that failed. */
   refund(kind: QuotaKind, n?: number): Promise<void>;
-  /** Today's use, without taking any. */
+  /** This period's use, without taking any. */
   peek(kind: QuotaKind): Promise<Quota | undefined>;
 }
 
@@ -185,17 +191,22 @@ export class QuotaError extends Error {
   }
 }
 
-/** Why a request was refused, in plain English. */
+/** Why a request was refused, in plain English (server/language.ts has the Spanish). */
 export function quotaMessage(q: Quota, asked = 1): string {
   const left = Math.max(0, q.limit - q.used);
-  const plan = q.plan === 'paid' ? '' : 'free ';
+  const free = q.plan === 'free' ? 'free ' : '';
+  // Family: one allowance for the whole household.
+  const used = (what: string) => (q.shared ? `Your household has used its ${q.limit} shared ${what}` : `You've used your ${q.limit} ${free}${what}`);
   if (q.kind === 'youtube_search') {
     if (left > 0 && asked > left) {
       return `This search needs ${asked} YouTube searches (one per creator) and you have ${left} left today. Pick fewer creators, or search all of YouTube.`;
     }
-    return `You've used your ${q.limit} ${plan}YouTube searches for today. They reset at midnight UTC. Your creators' latest videos and pasted links still work.`;
+    return `${used('YouTube searches')} for today. They reset at midnight UTC. Your creators' latest videos and pasted links still work.`;
   }
-  return `You've used your ${q.limit} ${plan}AI requests for today. They reset at midnight UTC.`;
+  if (q.kind === 'site_search') {
+    return `${used('recipe-site searches')} for this month. They reset on the 1st (UTC).`;
+  }
+  return `${used('AI requests')} for today. They reset at midnight UTC.`;
 }
 
 /** Throws a QuotaError when `q` was refused. */

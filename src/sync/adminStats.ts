@@ -50,7 +50,7 @@ export interface AdminStats {
   ai30: Metric<{ requests: number; estCostUsd: number }>;
   /** Missing on a server older than this app, null before 0013_ai_calls.sql runs. */
   aiSpend30?: Metric<AiSpend>;
-  plans: Metric<{ paid: number; free: number; viaInvite?: number }>;
+  plans: Metric<{ paid: number; free: number; viaInvite?: number; family?: number }>;
   subscriptions: Metric<{ customers: number; active: number }>;
   households: Metric<{ households: number; members: number }>;
   recipeBank: Metric<{ total: number; published: number; draft: number }>;

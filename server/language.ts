@@ -87,6 +87,24 @@ const PATTERNS: [RegExp, (m: RegExpMatchArray) => string][] = [
     /^You've used your (\d+) (free )?AI requests for today\. They reset at midnight UTC\.$/,
     (m) => `Ya usaste tus ${m[1]} solicitudes de IA${m[2] ? ' gratis' : ''} de hoy. Se renuevan a la medianoche (UTC).`,
   ],
+  [
+    /^You've used your (\d+) (free )?recipe-site searches for this month\. They reset on the 1st \(UTC\)\.$/,
+    (m) => `Ya usaste tus ${m[1]} búsquedas en sitios de recetas${m[2] ? ' gratis' : ''} de este mes. Se renuevan el día 1 (UTC).`,
+  ],
+  // Family plan: one allowance for the whole household.
+  [
+    /^Your household has used its (\d+) shared AI requests for today\. They reset at midnight UTC\.$/,
+    (m) => `Tu hogar ya usó sus ${m[1]} solicitudes de IA compartidas de hoy. Se renuevan a la medianoche (UTC).`,
+  ],
+  [
+    /^Your household has used its (\d+) shared recipe-site searches for this month\. They reset on the 1st \(UTC\)\.$/,
+    (m) => `Tu hogar ya usó sus ${m[1]} búsquedas en sitios de recetas compartidas de este mes. Se renuevan el día 1 (UTC).`,
+  ],
+  [
+    /^Your household has used its (\d+) shared YouTube searches for today\. They reset at midnight UTC\. Your creators' latest videos and pasted links still work\.$/,
+    (m) =>
+      `Tu hogar ya usó sus ${m[1]} búsquedas de YouTube compartidas de hoy. Se renuevan a la medianoche (UTC). Los videos recientes de tus creadores y los enlaces que pegues siguen funcionando.`,
+  ],
 ];
 
 /** A server message in the user's language (unknown messages stay as they are). */

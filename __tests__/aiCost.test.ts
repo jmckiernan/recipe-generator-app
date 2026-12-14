@@ -34,6 +34,7 @@ jest.mock('@anthropic-ai/sdk', () => {
 // Imported after the mock so the server uses the fake client.
 import Anthropic from '@anthropic-ai/sdk';
 import { handleApi } from '../server/core';
+import type { Meter, QuotaKind } from '../server/limits';
 
 const M = 1_000_000;
 
@@ -346,5 +347,72 @@ describe('handleApi records what each AI request cost', () => {
     expect(records).toHaveLength(1);
     expect(records[0].usage).toMatchObject({ calls: 2, webSearches: 3, inputTokens: 20_000, outputTokens: 700 });
     expect(records[0].usage.costUsd).toBeCloseTo((20_000 * 0.1 + 700 * 0.5) / M + 0.03, 12);
+  });
+});
+
+describe('which allowance a request counts against', () => {
+  const FIND = { sites: ['example.com'], ingredients: ['onion'], likes: [], allergies: [] };
+  const found = {
+    stop_reason: 'tool_use',
+    model: 'claude-haiku-5-5',
+    content: [{ type: 'tool_use', id: 't1', name: 'report_recipes', input: { recipes: [{ title: 'Pasta', url: 'https://www.example.com/pasta', why: 'uses onion' }] } }],
+    usage: { input_tokens: 1000, output_tokens: 100, server_tool_use: { web_search_requests: 1 } },
+  };
+
+  function fakeMeter(allowed = true) {
+    const calls: string[] = [];
+    const meter: Meter = {
+      async take(kind: QuotaKind, n = 1) {
+        calls.push(`take ${kind} ${n}`);
+        return { allowed, plan: 'free', kind, used: allowed ? 1 : 2, limit: 2, period: kind === 'site_search' ? 'month' : 'day' };
+      },
+      async refund(kind: QuotaKind, n = 1) {
+        calls.push(`refund ${kind} ${n}`);
+      },
+      async peek() {
+        return undefined;
+      },
+    };
+    return { meter, calls };
+  }
+
+  beforeAll(() => {
+    process.env.ANTHROPIC_API_KEY = 'test-key-not-real';
+  });
+  beforeEach(() => {
+    mockParse.mockReset();
+    mockCreate.mockReset();
+  });
+
+  it('searching your recipe sites uses the monthly site-search allowance, not AI requests', async () => {
+    mockCreate.mockResolvedValueOnce(found);
+    const { meter, calls } = fakeMeter();
+    const out = await handleApi('find-recipes', FIND, { meter });
+    expect(out.status).toBe(200);
+    expect(calls).toEqual(['take site_search 1']);
+  });
+
+  it('when the month\'s site searches are used up, says so and calls nothing', async () => {
+    const { meter, calls } = fakeMeter(false);
+    const out = await handleApi('find-recipes', FIND, { meter });
+    expect(out.status).toBe(429);
+    expect((out.body as { error: string }).error).toBe("You've used your 2 free recipe-site searches for this month. They reset on the 1st (UTC).");
+    expect(mockCreate).not.toHaveBeenCalled();
+    expect(calls).toEqual(['take site_search 1']);
+  });
+
+  it('a site search that fails is given back', async () => {
+    mockCreate.mockRejectedValue(new Anthropic.APIConnectionTimeoutError());
+    const { meter, calls } = fakeMeter();
+    const out = await handleApi('find-recipes', FIND, { meter });
+    expect(out.status).toBe(504);
+    expect(calls).toEqual(['take site_search 1', 'refund site_search 1']);
+  });
+
+  it('other AI features still use daily AI requests (a bad request gives it back)', async () => {
+    const { meter, calls } = fakeMeter();
+    const out = await handleApi('parse-items', {}, { meter });
+    expect(out.status).toBe(400);
+    expect(calls).toEqual(['take ai 1', 'refund ai 1']);
   });
 });

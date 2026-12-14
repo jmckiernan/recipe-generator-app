@@ -77,7 +77,9 @@ Already in the app:
 ## Revenue: subscription
 
 ### 11. Family plan
-- One payer covers the whole household at a higher price, e.g. regular +$2/month.
+- Done: $6.99/month (or $69.90/year) covers the payer and up to 5 others in their household,
+  sharing one allowance: 30 AI requests a day and 15 recipe-site searches a month. Because the
+  allowance is shared, a bigger family can't cost more (about $5.25 a month at most).
 - Who's cooking and the shared list are the reason to pay.
 
 ### 12. Gift subscriptions
@@ -86,7 +88,8 @@ Already in the app:
 
 ### 13. Paywall timing and plans
 - Show the upgrade at a moment of value, e.g. after a great fridge-scan result, not only when the free limit runs out.
-- Tune the free limit with real usage data.
+- Tune the free limit with real usage data. (Now 3 AI requests a day and 2 site searches a
+  month; Admin → Stats shows what people really use and cost.)
 - Make yearly the default, framed as "2 months free".
 - Test a 7-day versus 14-day trial.
 
@@ -162,7 +165,7 @@ Already in the app:
 - Generate new bank recipes in batches on the cheaper model at medium effort (about 2¢ per dish).
 
 ## Open questions for the owner
-- Family plan price, and the gift subscription lengths and prices.
+- Gift subscription lengths and prices. (Family is $6.99 a month; Stripe prices still to be made.)
 - Whether to share the Kitchen gear wishlist across the household (needs a small database migration).
 - Which grocery partner to try first: Instacart, Walmart, or both.
 - Hand-picked product links for the gear list.
