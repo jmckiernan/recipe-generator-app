@@ -14,17 +14,23 @@
 //
 // A metric whose table is missing (e.g. billing_customers before migration
 // 0009 runs) comes back as { value: null, note } instead of failing the page.
+//
+// AI cost: measured from public.ai_calls (0013_ai_calls.sql), where the server
+// records each request's real token counts and price. The estimate below is
+// only for the daily chart and for before that table exists.
 
+import { MODEL_PRICES } from './aiCost.js';
+import { DEFAULT_MODEL } from './aiModels.js';
 import { signedInUser } from './auth.js';
 import { type CacheStore, memoryCache, supabaseHeaders } from './limits.js';
 
 // ---------- Estimated AI cost ----------
 
 /**
- * List price of the model the server uses for AI requests (claude-opus-5-5,
- * server/core.ts), in US dollars per million tokens.
+ * List price of the model the AI features use by default (server/aiModels.ts),
+ * in US dollars per million tokens.
  */
-export const AI_PRICE_USD_PER_MTOK = { input: 4, output: 20 } as const;
+export const AI_PRICE_USD_PER_MTOK = { input: MODEL_PRICES[DEFAULT_MODEL].input, output: MODEL_PRICES[DEFAULT_MODEL].output } as const;
 
 /**
  * A typical AI request, in tokens: the prompt (profile, foods, instructions, or a
@@ -34,9 +40,9 @@ export const AI_PRICE_USD_PER_MTOK = { input: 4, output: 20 } as const;
 export const AI_TOKENS_PER_REQUEST_ESTIMATE = { input: 3_000, output: 2_500 } as const;
 
 /**
- * Estimated cost of one AI request in US dollars:
- * (3,000 × $4 + 2,500 × $20) / 1,000,000 = $0.062.
- * An estimate for spotting trends, not a bill: check the Claude Console for real spend.
+ * Estimated cost of one AI request in US dollars, on Claude Haiku 5.5:
+ * (3,000 × $0.10 + 2,500 × $0.50) / 1,000,000 = $0.00155.
+ * An estimate for spotting trends, not a bill: aiSpend30 has the measured cost.
  */
 export const EST_AI_COST_PER_REQUEST_USD =
   (AI_TOKENS_PER_REQUEST_ESTIMATE.input * AI_PRICE_USD_PER_MTOK.input + AI_TOKENS_PER_REQUEST_ESTIMATE.output * AI_PRICE_USD_PER_MTOK.output) /
@@ -64,16 +70,46 @@ export interface DayStats {
   estAiCostUsd: number;
 }
 
+/** One AI feature's measured cost. */
+export interface RouteSpend {
+  route: string;
+  requests: number;
+  costUsd: number;
+  /** Average cost of one request. */
+  avgUsd: number;
+  webSearches: number;
+}
+
+export interface AiSpend {
+  requests: number;
+  costUsd: number;
+  avgUsd: number;
+  webSearches: number;
+  /** Claude calls that errored (their cost, if any, isn't counted). */
+  failedCalls: number;
+  /** People with at least one AI request. */
+  people: number;
+  /** Average AI cost per person who used AI. */
+  perPersonUsd: number;
+  /** The most AI cost run up by one person: the account to watch. */
+  topPersonUsd: number;
+  /** Costliest feature first. */
+  byRoute: RouteSpend[];
+  byModel: { model: string; requests: number; costUsd: number }[];
+}
+
 export interface AdminStats {
   generatedAt: string;
   /** How long the server keeps this answer before asking the database again. */
   cacheSeconds: number;
   windowDays: number;
-  aiCost: { perRequestUsd: number; pricePerMTokUsd: typeof AI_PRICE_USD_PER_MTOK; tokensPerRequest: typeof AI_TOKENS_PER_REQUEST_ESTIMATE };
+  aiCost: { perRequestUsd: number; pricePerMTokUsd: { input: number; output: number }; tokensPerRequest: typeof AI_TOKENS_PER_REQUEST_ESTIMATE };
   signups: Metric<{ total: number; last7: number; last30: number }>;
   /** Oldest first, one entry per UTC day for the last `windowDays` days (today last). */
   daily: Metric<DayStats[]>;
   ai30: Metric<{ requests: number; estCostUsd: number }>;
+  /** Measured AI cost over the last `windowDays` days, from ai_calls (missing before 0013_ai_calls.sql). */
+  aiSpend30: Metric<AiSpend>;
   /** Paid includes people on a free week from an invite (viaInvite of them; missing before 0012_referrals.sql). */
   plans: Metric<{ paid: number; free: number; viaInvite?: number }>;
   subscriptions: Metric<{ customers: number; active: number }>;
@@ -231,6 +267,72 @@ export async function inviteOnlyPaid(reader: Reader, nowIso: string, paidFilter:
   return ids.length - alsoPaid;
 }
 
+export interface AiCallRow {
+  user_id: string | null;
+  route: string;
+  models: string;
+  cost_usd: number | string;
+  web_searches: number;
+  failed_calls: number;
+}
+
+const money = (n: number) => Math.round(n * 1e6) / 1e6;
+
+/** Totals, per feature, per model and per person from ai_calls rows. */
+export function aiSpendFromRows(rows: AiCallRow[]): AiSpend {
+  const routes = new Map<string, RouteSpend>();
+  const models = new Map<string, { model: string; requests: number; costUsd: number }>();
+  const people = new Map<string, number>();
+  let costUsd = 0;
+  let webSearches = 0;
+  let failedCalls = 0;
+  for (const r of rows) {
+    const cost = Math.max(0, Number(r.cost_usd) || 0);
+    costUsd += cost;
+    webSearches += r.web_searches ?? 0;
+    failedCalls += r.failed_calls ?? 0;
+    const route = routes.get(r.route) ?? { route: r.route, requests: 0, costUsd: 0, avgUsd: 0, webSearches: 0 };
+    route.requests++;
+    route.costUsd += cost;
+    route.webSearches += r.web_searches ?? 0;
+    routes.set(r.route, route);
+    const model = r.models || 'unknown';
+    const m = models.get(model) ?? { model, requests: 0, costUsd: 0 };
+    m.requests++;
+    m.costUsd += cost;
+    models.set(model, m);
+    if (r.user_id) people.set(r.user_id, (people.get(r.user_id) ?? 0) + cost);
+  }
+  const perPerson = [...people.values()];
+  return {
+    requests: rows.length,
+    costUsd: money(costUsd),
+    avgUsd: rows.length ? money(costUsd / rows.length) : 0,
+    webSearches,
+    failedCalls,
+    people: people.size,
+    perPersonUsd: people.size ? money(costUsd / people.size) : 0,
+    topPersonUsd: money(Math.max(0, ...perPerson)),
+    byRoute: [...routes.values()]
+      .map((x) => ({ ...x, costUsd: money(x.costUsd), avgUsd: money(x.costUsd / x.requests) }))
+      .sort((a, b) => b.costUsd - a.costUsd || b.requests - a.requests),
+    byModel: [...models.values()].map((x) => ({ ...x, costUsd: money(x.costUsd) })).sort((a, b) => b.costUsd - a.costUsd),
+  };
+}
+
+async function aiCallRows(reader: Reader, fromIso: string): Promise<AiCallRow[]> {
+  const all: AiCallRow[] = [];
+  for (let page = 0; page < MAX_USAGE_PAGES; page++) {
+    const rows = await reader.rows<AiCallRow>(
+      'ai_calls',
+      `select=user_id,route,models,cost_usd,web_searches,failed_calls&created_at=gte.${encodeURIComponent(fromIso)}&order=id.asc&limit=${USAGE_PAGE}&offset=${page * USAGE_PAGE}`,
+    );
+    all.push(...rows);
+    if (rows.length < USAGE_PAGE) break;
+  }
+  return all;
+}
+
 async function usageRows(reader: Reader, from: string): Promise<UsageRow[]> {
   const all: UsageRow[] = [];
   for (let page = 0; page < MAX_USAGE_PAGES; page++) {
@@ -249,7 +351,7 @@ export async function computeStats(reader: Reader, now = new Date()): Promise<Ad
   const nowIso = now.toISOString();
 
   const paidFilter = `plan=eq.paid&or=(paid_until.is.null,paid_until.gt.${encodeURIComponent(nowIso)})`;
-  const [signups, daily, paid, subscriptions, households, recipeBank, viaInvite] = await Promise.all([
+  const [signups, daily, paid, subscriptions, households, recipeBank, viaInvite, aiSpend30] = await Promise.all([
     metric('auth users', async () => {
       const { times, truncated } = await reader.signupTimes();
       const since = (d: number) => times.filter((t) => Date.parse(t) >= now.getTime() - d * DAY_MS).length;
@@ -278,6 +380,7 @@ export async function computeStats(reader: Reader, now = new Date()): Promise<Ad
       return { total, published, draft };
     }),
     metric('referral_rewards', () => inviteOnlyPaid(reader, nowIso, paidFilter)),
+    metric('ai_calls', async () => aiSpendFromRows(await aiCallRows(reader, `${days[0]}T00:00:00Z`))),
   ]);
 
   // A free week from an invite counts as paid. Before 0012 there's no such table: just leave it out.
@@ -312,6 +415,7 @@ export async function computeStats(reader: Reader, now = new Date()): Promise<Ad
     signups,
     daily,
     ai30,
+    aiSpend30,
     plans,
     subscriptions,
     households,
@@ -338,7 +442,7 @@ export interface StatsReply {
 
 /** Shared by every request this function instance serves. */
 export const statsCache = memoryCache(4);
-const CACHE_KEY = 'admin-stats-v1';
+const CACHE_KEY = 'admin-stats-v2';
 
 export async function handleAdminStats(req: Request, deps: StatsDeps): Promise<StatsReply> {
   const fetcher = deps.fetcher ?? fetch;

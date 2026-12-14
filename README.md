@@ -697,7 +697,9 @@ Environment variables**:
 | `ANTHROPIC_API_KEY` | your Claude API key | **Secret**, Functions scope only |
 | `ALLOWED_EMAILS` | optional, comma-separated | Only these accounts can use AI |
 | `YOUTUBE_API_KEY` | YouTube Data API v3 key | **Secret**, Functions scope only. Turns on recipe-video search |
-| `SUPABASE_SECRET_KEY` | Supabase secret key (`sb_secret_…`) | **Secret**, Functions scope only. Turns on daily limits and the shared cache (see above) |
+| `SUPABASE_SECRET_KEY` | Supabase secret key (`sb_secret_…`) | **Secret**, Functions scope only. Turns on daily limits, the shared cache (see above) and the AI cost record (see "What AI costs") |
+| `AI_MODEL_RECIPES` | optional, e.g. `claude-sonnet-5-5` | Functions scope. Model for recipe ideas and site search; default `claude-haiku-5-5` |
+| `AI_MODEL_READING` | optional, e.g. `claude-sonnet-5-5` | Functions scope. Model for receipts, food photos, lists and video captions; default `claude-haiku-5-5` |
 | `STRIPE_SECRET_KEY` | Stripe secret key (`sk_test_…` / `sk_live_…`) | **Secret**, Functions scope only. Paid plan (see "Paid plan with Stripe") |
 | `STRIPE_WEBHOOK_SECRET` | webhook signing secret (`whsec_…`) | **Secret**, Functions scope only |
 | `STRIPE_PRICE_ID` | monthly price id (`price_…`) | Functions scope |
@@ -737,6 +739,34 @@ Then copy `.env.example` to `.env.local` and set `EXPO_PUBLIC_AI_URL` to the ser
 address (your computer's LAN IP while developing). Restart `npm start`. The API key stays on
 the server and is never bundled into the app. Set `APP_TOKEN` on the server and
 `EXPO_PUBLIC_AI_TOKEN` in the app to stop strangers from using your server.
+
+### Which AI model, and what AI costs
+
+Every AI feature uses **Claude Haiku 5.5** by default ($0.10 / $0.50 per million tokens in /
+out): about a fortieth of Claude Opus 5.5, so most requests cost a fraction of a cent.
+`server/aiModels.ts` picks the model; two settings move a group of features to another
+model without a code change:
+
+| Setting | Features | Default |
+|---|---|---|
+| `AI_MODEL_RECIPES` | recipe ideas, finding recipes on your sites | `claude-haiku-5-5`, medium effort |
+| `AI_MODEL_READING` | receipts, food photos, typed or spoken lists, video captions | `claude-haiku-5-5`, low effort |
+| `AI_MODEL` | both groups (the two above win over it) | |
+
+For example `AI_MODEL_RECIPES=claude-sonnet-5-5` gives richer recipe ideas at about 20x the
+cost. Only models listed in `MODEL_PRICES` (`server/aiCost.ts`) are accepted, so every
+request can be priced. `AI_EFFORT_RECIPES` / `AI_EFFORT_READING` (`low`, `medium`, `high`)
+change the effort. On Sonnet or Opus, a request a safety check declines is retried on a
+fallback model; Haiku has no fallback, so the app shows its usual "couldn't read this" message.
+
+**Cost tracking.** Every AI request's real cost is worked out from the token counts Claude
+sends back with each answer, at list prices, plus 1¢ per web search (`server/aiCost.ts`).
+The hosted app writes one row per request to `public.ai_calls`: run
+`supabase/migrations/0013_ai_calls.sql` once in the SQL Editor (until then the server logs a
+warning and AI still works). Admin → Stats shows the totals: cost per feature, per person,
+and the costliest account over 30 days. The migration has ready-made queries (cost per
+person, per feature and model, per household). The local server prints one line per
+request instead.
 
 ## Project layout
 
@@ -808,14 +838,16 @@ on conflict do nothing;
 ### Owner dashboard (Admin → Stats)
 
 The Admin screen opens with Stats: sign-ups (total, last 7 and 30 days), people active
-today, AI requests per day for 30 days with an estimated cost, paid vs free accounts,
+today, AI requests per day for 30 days with their measured cost (per feature and per person),
+paid vs free accounts,
 households, and recipe bank size, plus a 30-day chart of daily active people and AI requests.
 
 - **Where the numbers come from:** `GET /api/admin/stats` (`netlify/functions/admin.mts`,
   logic in `server/adminStats.ts`). Read-only queries with the server's secret key: Supabase
   Auth's user list for sign-ups, `usage_daily` for activity and AI requests ("active" = at
-  least one AI request or video search that day), `user_plans`, `billing_customers`,
-  `households`/`household_members` and `recipe_bank` for the rest.
+  least one AI request or video search that day), `ai_calls` for what AI really cost,
+  `user_plans`, `billing_customers`, `households`/`household_members` and `recipe_bank` for
+  the rest.
 - **Who can see them:** the server reads the caller's Supabase login token
   (`server/auth.ts`), then checks that the account is in `app_admins`, the same list the
   Admin screen uses. Not signed in → 401; signed in but not an admin → 403. If `app_admins`
@@ -824,10 +856,11 @@ households, and recipe bank size, plus a 30-day chart of daily active people and
   `SUPABASE_SECRET_KEY` (or the older `SUPABASE_SERVICE_ROLE_KEY`), which `/api` already
   needs; they must be scoped to Functions, and the secret key must stay out of any
   `EXPO_PUBLIC_` variable. Without the secret key the route answers 503.
-- **Estimated AI cost:** `EST_AI_COST_PER_REQUEST_USD` in `server/adminStats.ts` = $0.062,
-  from an assumed 3,000 input and 2,500 output tokens per request at Claude Opus 5.5 list
-  prices ($4 / $20 per million tokens). Change `AI_TOKENS_PER_REQUEST_ESTIMATE` or
-  `AI_PRICE_USD_PER_MTOK` if your usage differs; the Claude Console has the real spend.
+- **AI cost:** measured from `ai_calls` (see "What AI costs"): the total, the average per
+  request, cost per feature, cost per person and the most one person ran up in 30 days.
+  Before `0013_ai_calls.sql` runs, the tiles fall back to an estimate:
+  `EST_AI_COST_PER_REQUEST_USD` in `server/adminStats.ts` = $0.00155, from an assumed 3,000
+  input and 2,500 output tokens per request at Claude Haiku 5.5 list prices.
 - **Caching:** the finished numbers are kept in the function's memory for 3 minutes, so
   refreshing doesn't hit the database each time.
 - **Missing tables:** a metric whose table isn't there yet (for example `billing_customers`

@@ -4,7 +4,7 @@
 
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
-import { type AdminStats, type DayStats, loadAdminStats, type Metric, usd } from '../sync/adminStats';
+import { type AdminStats, AI_ROUTE_LABELS, type AiSpend, type DayStats, loadAdminStats, type Metric, money, usd } from '../sync/adminStats';
 import { Button, useColors, Card, H2, Muted } from './ui';
 
 export function AdminStatsSection() {
@@ -49,6 +49,8 @@ export function AdminStatsSection() {
 function StatsBody({ stats }: { stats: AdminStats }) {
   const C = useColors();
   const today = stats.daily.value?.at(-1);
+  // Measured cost once the server records it (ai_calls); the estimate until then.
+  const spend = stats.aiSpend30?.value ?? null;
   const tiles: { label: string; m: Metric<unknown>; value?: string; sub?: string }[] = [
     {
       label: 'Sign-ups',
@@ -66,7 +68,17 @@ function StatsBody({ stats }: { stats: AdminStats }) {
       label: 'AI requests (30 days)',
       m: stats.ai30,
       value: stats.ai30.value ? String(stats.ai30.value.requests) : undefined,
-      sub: stats.ai30.value ? `≈ ${usd(stats.ai30.value.estCostUsd)} estimated` : undefined,
+      sub: spend
+        ? `${money(spend.costUsd)} measured · ${money(spend.avgUsd)} each`
+        : stats.ai30.value
+          ? `≈ ${usd(stats.ai30.value.estCostUsd)} estimated`
+          : undefined,
+    },
+    {
+      label: 'AI cost per person (30 days)',
+      m: stats.aiSpend30 ?? { value: null, note: 'Needs the newer server.' },
+      value: spend ? money(spend.perPersonUsd) : undefined,
+      sub: spend ? `${spend.people} ${spend.people === 1 ? 'person' : 'people'} · most by one: ${money(spend.topPersonUsd)}` : undefined,
     },
     {
       label: 'Paid / free',
@@ -100,17 +112,53 @@ function StatsBody({ stats }: { stats: AdminStats }) {
       {stats.daily.value ? (
         <>
           <Chart title="Daily active people" days={stats.daily.value} pick={(d) => d.activeUsers} color={C.primary} />
-          <Chart title="AI requests per day" days={stats.daily.value} pick={(d) => d.aiRequests} color={C.warn} perRequestUsd={stats.aiCost.perRequestUsd} />
+          <Chart
+            title="AI requests per day"
+            days={stats.daily.value}
+            pick={(d) => d.aiRequests}
+            color={C.warn}
+            costNote={spend ? `${money(spend.costUsd)} measured` : `≈ ${usd(stats.daily.value.reduce((n, d) => n + d.aiRequests, 0) * stats.aiCost.perRequestUsd)}`}
+          />
         </>
       ) : (
         <Muted>{stats.daily.note}</Muted>
       )}
+      {spend && spend.requests > 0 && <SpendByFeature spend={spend} />}
       <Muted>
-        Active means at least one AI request or video search that day. Cost is an estimate: ${stats.aiCost.perRequestUsd.toFixed(3)} a request (
-        {stats.aiCost.tokensPerRequest.input.toLocaleString()} tokens in, {stats.aiCost.tokensPerRequest.output.toLocaleString()} out); the Claude
-        Console has the real bill. Updated {new Date(stats.generatedAt).toLocaleTimeString()}; the server reuses these numbers for{' '}
-        {Math.round(stats.cacheSeconds / 60)} minutes.
+        Active means at least one AI request or video search that day.{' '}
+        {spend
+          ? 'AI cost is measured: the token counts Claude sends back with each answer, at list prices, plus 1¢ per web search.'
+          : `AI cost is an estimate (${money(stats.aiCost.perRequestUsd)} a request) until the server records real costs: run supabase/migrations/0013_ai_calls.sql.`}{' '}
+        Updated {new Date(stats.generatedAt).toLocaleTimeString()}; the server reuses these numbers for {Math.round(stats.cacheSeconds / 60)} minutes.
       </Muted>
+    </View>
+  );
+}
+
+/** Each AI feature's measured cost over the window, costliest first. */
+function SpendByFeature({ spend }: { spend: AiSpend }) {
+  const C = useColors();
+  return (
+    <View style={{ gap: 4 }}>
+      <Text style={{ fontSize: 14, fontWeight: '600', color: C.text }}>
+        AI cost by feature <Text style={{ fontWeight: '400', color: C.muted }}>· {spend.byModel.map((m) => m.model).join(', ')}</Text>
+      </Text>
+      {spend.byRoute.map((r) => (
+        <View
+          key={r.route}
+          style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8, paddingVertical: 4, borderBottomWidth: 1, borderColor: C.border }}
+          accessible
+          accessibilityLabel={`${AI_ROUTE_LABELS[r.route] ?? r.route}: ${r.requests} requests, ${money(r.avgUsd)} each, ${money(r.costUsd)} in all`}
+        >
+          <Text style={{ flex: 1, color: C.text }}>{AI_ROUTE_LABELS[r.route] ?? r.route}</Text>
+          <Text style={{ color: C.muted }}>
+            {r.requests} × {money(r.avgUsd)}
+            {r.webSearches ? ` · ${r.webSearches} searches` : ''}
+          </Text>
+          <Text style={{ minWidth: 56, textAlign: 'right', fontWeight: '600', color: C.text }}>{money(r.costUsd)}</Text>
+        </View>
+      ))}
+      {spend.failedCalls > 0 && <Muted>{spend.failedCalls} AI calls errored; any cost they had isn’t counted.</Muted>}
     </View>
   );
 }
@@ -139,14 +187,14 @@ function Chart({
   days,
   pick,
   color,
-  perRequestUsd,
+  costNote,
 }: {
   title: string;
   days: DayStats[];
   pick: (d: DayStats) => number;
   color: string;
-  /** Set on the AI chart: shows the estimated cost of the whole window. */
-  perRequestUsd?: number;
+  /** Set on the AI chart: the cost of the whole window, shown in place of the total. */
+  costNote?: string;
 }) {
   const C = useColors();
   const values = days.map(pick);
@@ -155,7 +203,7 @@ function Chart({
   return (
     <View style={{ gap: 4 }}>
       <Text style={{ fontSize: 14, fontWeight: '600', color: C.text }}>
-        {title} <Text style={{ fontWeight: '400', color: C.muted }}>· peak {Math.max(0, ...values)}{perRequestUsd !== undefined ? ` · ≈ ${usd(total * perRequestUsd)} over ${days.length} days` : ` · ${total} total`}</Text>
+        {title} <Text style={{ fontWeight: '400', color: C.muted }}>· peak {Math.max(0, ...values)}{costNote !== undefined ? ` · ${costNote} over ${days.length} days` : ` · ${total} total`}</Text>
       </Text>
       <View
         style={{ height: CHART_H, flexDirection: 'row', alignItems: 'flex-end', gap: 2, borderBottomWidth: 1, borderColor: C.border }}

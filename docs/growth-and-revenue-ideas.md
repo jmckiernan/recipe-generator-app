@@ -157,7 +157,7 @@ Already in the app:
 
 ## Cost side (profit too)
 - Serve from the recipe bank before calling the AI. Every bank hit is nearly free compared with a live generation.
-- Use the cheaper AI model for free users.
+- Done: every AI feature runs on Claude Haiku 5.5 by default, about a fortieth of the Opus price; Admin → Stats shows the measured cost per feature and per person.
 - Group live-site publishes together; each publish costs 15 Netlify credits.
 - Generate new bank recipes in batches on the cheaper model at medium effort (about 2¢ per dish).
 

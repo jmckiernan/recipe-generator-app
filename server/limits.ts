@@ -5,6 +5,7 @@
 // server uses only the in-memory cache and has no limits.
 
 import { createHash } from 'node:crypto';
+import type { AiLedger } from './aiCost.js';
 
 export type QuotaKind = 'youtube_search' | 'ai';
 
@@ -31,9 +32,11 @@ export interface CacheStore {
   put(key: string, value: unknown, ttlMs: number): Promise<void>;
 }
 
-/** What each request may carry: who is asking (meter), the cache, and fetch (for tests). */
+/** What each request may carry: who is asking (meter), the cache, where AI costs go, and fetch (for tests). */
 export interface ApiContext {
   meter?: Meter;
+  /** Records what each AI request cost (server/aiCost.ts). */
+  ledger?: AiLedger;
   cache?: CacheStore;
   fetch?: typeof fetch;
 }

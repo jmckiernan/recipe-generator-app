@@ -7,6 +7,8 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { z } from 'zod';
+import { AiTally, type PricedResponse } from './aiCost.js';
+import { aiModelFor, fallbackParams } from './aiModels.js';
 import { saveToBank } from './bank.js';
 import { type ApiContext, QuotaError, quotaMessage } from './limits.js';
 import { langOf, localizeBody, writeInSpanish, type Lang } from './language.js';
@@ -20,6 +22,11 @@ function anthropic(): Anthropic {
   // The hosted app runs in a function that Netlify stops at 60 seconds, so give up
   // at 50 with a clear message rather than retrying past the limit.
   return (client ??= new Anthropic({ timeout: 50_000, maxRetries: 0 }));
+}
+
+/** Runs one Claude call, counting its cost when the request has a tally. */
+function track<T extends PricedResponse>(tally: AiTally | undefined, model: string, call: Promise<T>): Promise<T> {
+  return tally ? tally.track(model, call) : call;
 }
 
 export class HttpError extends Error {
@@ -199,18 +206,21 @@ function userPrompt(r: RecipeRequest): string {
 const SPANISH_RECIPES = `${writeInSpanish('each recipe\'s title, steps and "why", the "why" of tryNext, and copycat.dish')}
 Keep these in English exactly as the schema describes, because the app matches and converts them: ingredient "name" (singular, lowercase, e.g. "onion"), ingredient "amount" (US kitchen units, e.g. "2 cups", "1 tbsp"), "cuisine", "tags", and tryNext "ingredient". copycat.restaurant stays as the user wrote it.`;
 
-async function generate(r: RecipeRequest) {
-  const response = await anthropic().beta.messages.parse({
-    model: 'claude-opus-5-5',
-    max_tokens: 16000,
-    // If a safety classifier declines, the API retries on a fallback model automatically.
-    betas: ['server-side-fallback-2026-07-01'],
-    fallbacks: 'default',
-    system: r.lang === 'es' ? `${SYSTEM}\n\n${SPANISH_RECIPES}` : SYSTEM,
-    // Low effort keeps this well under the hosting time limit, even with a big fridge.
-    output_config: { effort: 'low', format: betaZodOutputFormat(ResponseSchema) },
-    messages: [{ role: 'user', content: userPrompt(r) }],
-  });
+async function generate(r: RecipeRequest, tally?: AiTally) {
+  const { model, effort } = aiModelFor('recipes');
+  const response = await track(
+    tally,
+    model,
+    anthropic().beta.messages.parse({
+      model,
+      max_tokens: 16000,
+      // On Sonnet or Opus, a request a safety check declines is retried on a fallback model.
+      ...fallbackParams(model),
+      system: r.lang === 'es' ? `${SYSTEM}\n\n${SPANISH_RECIPES}` : SYSTEM,
+      output_config: { effort, format: betaZodOutputFormat(ResponseSchema) },
+      messages: [{ role: 'user', content: userPrompt(r) }],
+    }),
+  );
   if (response.stop_reason === 'refusal') {
     throw new HttpError(422, 'The model declined this request. Try rephrasing your extra request.');
   }
@@ -243,24 +253,28 @@ Return only food and drink items. Skip bags, taxes, discounts, coupons, deposits
 Expand store abbreviations into plain names ("ORG BNNA" → "banana", "GRND BF 80/20" → "ground beef", "KS EGGS 24CT" → "egg" with count 24).
 Use generic names without brands. If a line is unreadable, leave it out rather than guessing.`;
 
-async function readReceipt(r: z.infer<typeof ReceiptRequestSchema>) {
-  const response = await anthropic().beta.messages.parse({
-    model: 'claude-opus-5-5',
-    max_tokens: 8000,
-    betas: ['server-side-fallback-2026-07-01'],
-    fallbacks: 'default',
-    system: RECEIPT_SYSTEM,
-    output_config: { effort: 'low', format: betaZodOutputFormat(ReceiptSchema) },
-    messages: [
-      {
-        role: 'user',
-        content: [
-          { type: 'image', source: { type: 'base64', media_type: r.mediaType, data: r.imageBase64 } },
-          { type: 'text', text: 'List the food items on this receipt.' },
-        ],
-      },
-    ],
-  });
+async function readReceipt(r: z.infer<typeof ReceiptRequestSchema>, tally?: AiTally) {
+  const { model, effort } = aiModelFor('reading');
+  const response = await track(
+    tally,
+    model,
+    anthropic().beta.messages.parse({
+      model,
+      max_tokens: 8000,
+      ...fallbackParams(model),
+      system: RECEIPT_SYSTEM,
+      output_config: { effort, format: betaZodOutputFormat(ReceiptSchema) },
+      messages: [
+        {
+          role: 'user',
+          content: [
+            { type: 'image', source: { type: 'base64', media_type: r.mediaType, data: r.imageBase64 } },
+            { type: 'text', text: 'List the food items on this receipt.' },
+          ],
+        },
+      ],
+    }),
+  );
   if (response.stop_reason === 'refusal') throw new HttpError(422, 'Could not read this image.');
   if (!response.parsed_output) throw new HttpError(502, 'Could not read the receipt. Try a clearer, flatter photo.');
   return response.parsed_output;
@@ -293,24 +307,28 @@ Give a rough amount only when you can tell (a half-full jar, a nearly empty cart
 Set location from what the photo shows (fridge shelves, a freezer, a pantry shelf); use "unknown" for a grocery haul on a counter.
 Skip non-food (cleaning products, containers you can't see into, appliances). If you can't tell what something is, leave it out rather than guessing.`;
 
-async function readFoodPhoto(r: z.infer<typeof FoodPhotoRequestSchema>) {
-  const response = await anthropic().beta.messages.parse({
-    model: 'claude-opus-5-5',
-    max_tokens: 8000,
-    betas: ['server-side-fallback-2026-07-01'],
-    fallbacks: 'default',
-    system: FOOD_PHOTO_SYSTEM,
-    output_config: { effort: 'low', format: betaZodOutputFormat(FoodPhotoSchema) },
-    messages: [
-      {
-        role: 'user',
-        content: [
-          { type: 'image', source: { type: 'base64', media_type: r.mediaType, data: r.imageBase64 } },
-          { type: 'text', text: 'List the food you can see in this photo.' },
-        ],
-      },
-    ],
-  });
+async function readFoodPhoto(r: z.infer<typeof FoodPhotoRequestSchema>, tally?: AiTally) {
+  const { model, effort } = aiModelFor('reading');
+  const response = await track(
+    tally,
+    model,
+    anthropic().beta.messages.parse({
+      model,
+      max_tokens: 8000,
+      ...fallbackParams(model),
+      system: FOOD_PHOTO_SYSTEM,
+      output_config: { effort, format: betaZodOutputFormat(FoodPhotoSchema) },
+      messages: [
+        {
+          role: 'user',
+          content: [
+            { type: 'image', source: { type: 'base64', media_type: r.mediaType, data: r.imageBase64 } },
+            { type: 'text', text: 'List the food you can see in this photo.' },
+          ],
+        },
+      ],
+    }),
+  );
   if (response.stop_reason === 'refusal') throw new HttpError(422, 'Could not read this image.');
   // Parse strictly: anything that doesn't fit the shape is an error, never half-read.
   const parsed = FoodPhotoSchema.safeParse(response.parsed_output);
@@ -375,8 +393,12 @@ function blockedDomains(err: unknown): string[] {
 
 async function findRecipes(
   r: z.infer<typeof FindRequestSchema>,
+  tally?: AiTally,
 ): Promise<{ recipes: (FoundRecipe & { site: string })[]; blocked: string[] }> {
+  const { model, effort } = aiModelFor('recipes');
   const prompt = [
+    // A search tool works better when the model knows today's date.
+    `Today's date is ${new Date().toISOString().slice(0, 10)}.`,
     `Find up to 5 recipe pages on these sites: ${r.sites.join(', ')}.`,
     `They have: ${r.ingredients.join(', ') || 'a mostly empty fridge'}. Prefer recipes that use several of these, especially the first few (they expire soonest).`,
     `They like: ${r.likes.join(', ') || 'unknown'}.`,
@@ -395,15 +417,19 @@ async function findRecipes(
   for (let turn = 0; turn < 6; turn++) {
     let response: Anthropic.Beta.BetaMessage;
     try {
-      response = await anthropic().beta.messages.create({
-        model: 'claude-opus-5-5',
-        max_tokens: 16000,
-        betas: ['server-side-fallback-2026-07-01'],
-        fallbacks: 'default',
-        output_config: { effort: 'low' },
-        tools: [{ type: 'web_search_20260209', name: 'web_search', max_uses: 5, allowed_domains: sites }, REPORT_TOOL],
-        messages,
-      });
+      response = await track(
+        tally,
+        model,
+        anthropic().beta.messages.create({
+          model,
+          max_tokens: 16000,
+          ...fallbackParams(model),
+          output_config: { effort },
+          // Each search costs 1¢ on top of tokens, whatever the model; max_uses caps it at 5¢ a turn.
+          tools: [{ type: 'web_search_20260209', name: 'web_search', max_uses: 5, allowed_domains: sites }, REPORT_TOOL],
+          messages,
+        }),
+      );
     } catch (err) {
       const bad = blockedDomains(err);
       const remaining = sites.filter((s) => !bad.some((d) => s === d || s.endsWith('.' + d)));
@@ -563,28 +589,32 @@ Dates without a year are the next time that date comes after today. A month and 
 If a date is too garbled to be sure of, leave date empty rather than guessing.
 Ignore store names except as notes. Never invent foods that aren't on the line.`;
 
-async function parseItems(r: z.infer<typeof ParseItemsRequestSchema>) {
-  const response = await anthropic().beta.messages.parse({
-    model: 'claude-opus-5-5',
-    max_tokens: 8000,
-    betas: ['server-side-fallback-2026-07-01'],
-    fallbacks: 'default',
-    system:
-      r.lang === 'es'
-        ? `${PARSE_SYSTEM}\nThe lines may be in Spanish ("dos pimientos", "queso crema, vence el 4 de enero"). Keep each food name in the language it was written in. ${writeInSpanish('"notes"')}`
-        : PARSE_SYSTEM,
-    output_config: { effort: 'low', format: betaZodOutputFormat(ParsedItemsSchema) },
-    messages: [
-      {
-        role: 'user',
-        content: [
-          `Today is ${r.today}.`,
-          `Group ids:\n${r.groups.join('\n')}`,
-          `\nLines:\n${r.lines.map((l, i) => `${i}: ${l}`).join('\n')}`,
-        ].join('\n'),
-      },
-    ],
-  });
+async function parseItems(r: z.infer<typeof ParseItemsRequestSchema>, tally?: AiTally) {
+  const { model, effort } = aiModelFor('reading');
+  const response = await track(
+    tally,
+    model,
+    anthropic().beta.messages.parse({
+      model,
+      max_tokens: 8000,
+      ...fallbackParams(model),
+      system:
+        r.lang === 'es'
+          ? `${PARSE_SYSTEM}\nThe lines may be in Spanish ("dos pimientos", "queso crema, vence el 4 de enero"). Keep each food name in the language it was written in. ${writeInSpanish('"notes"')}`
+          : PARSE_SYSTEM,
+      output_config: { effort, format: betaZodOutputFormat(ParsedItemsSchema) },
+      messages: [
+        {
+          role: 'user',
+          content: [
+            `Today is ${r.today}.`,
+            `Group ids:\n${r.groups.join('\n')}`,
+            `\nLines:\n${r.lines.map((l, i) => `${i}: ${l}`).join('\n')}`,
+          ].join('\n'),
+        },
+      ],
+    }),
+  );
   if (response.stop_reason === 'refusal') throw new HttpError(422, 'Could not read these lines.');
   if (!response.parsed_output) throw new HttpError(502, 'Could not read these lines. Try again.');
   return response.parsed_output;
@@ -644,48 +674,54 @@ export async function handleApi(route: Route, body: unknown, ctx: ApiContext = {
 }
 
 async function handleInLanguage(route: Route, body: unknown, ctx: ApiContext, lang: Lang): Promise<{ status: number; body: unknown }> {
+  const isAi = AI_ROUTES.has(route);
   // Take one AI request up front; give it back if the call fails.
-  const meter = AI_ROUTES.has(route) ? ctx.meter : undefined;
+  const meter = isAi ? ctx.meter : undefined;
   const q = meter ? await meter.take('ai') : undefined;
   if (q && !q.allowed) return { status: 429, body: { error: quotaMessage(q), quota: q } };
-  const out = await dispatch(route, body, ctx, lang);
+  // Count what the Claude calls behind this request really cost, and keep a record of it.
+  const tally = isAi ? new AiTally() : undefined;
+  const started = Date.now();
+  const out = await dispatch(route, body, ctx, lang, tally);
+  const usage = tally?.summary();
+  if (usage && ctx.ledger) await ctx.ledger.record({ route, status: out.status, durationMs: Date.now() - started, usage });
   if (meter && out.status >= 400) await meter.refund('ai');
   // Food photos show "N AI requests left today" in the app.
   if (q && route === 'food-photo' && out.status < 400) return { ...out, body: { ...(out.body as object), quota: q } };
   return out;
 }
 
-async function dispatch(route: Route, body: unknown, ctx: ApiContext, lang: Lang): Promise<{ status: number; body: unknown }> {
+async function dispatch(route: Route, body: unknown, ctx: ApiContext, lang: Lang, tally?: AiTally): Promise<{ status: number; body: unknown }> {
   try {
     if (route === 'fetch-recipe') return { status: 200, body: await fetchRecipePage(body) };
     if (route === 'youtube-search') return { status: 200, body: await youtubeSearch(body, ctx) };
     if (route === 'youtube-channels') return { status: 200, body: await youtubeChannels(body, ctx) };
     if (route === 'youtube-video') return { status: 200, body: await youtubeVideo(body, ctx) };
     if (route === 'instagram-post') return { status: 200, body: await instagramPost(body, ctx.fetch) };
-    if (route === 'read-recipe-text') return { status: 200, body: await readRecipeText(anthropic(), body) };
+    if (route === 'read-recipe-text') return { status: 200, body: await readRecipeText(anthropic(), body, tally) };
     if (route === 'receipt') {
       const p = ReceiptRequestSchema.safeParse(body);
       if (!p.success) return { status: 400, body: { error: p.error.message } };
-      return { status: 200, body: await readReceipt(p.data) };
+      return { status: 200, body: await readReceipt(p.data, tally) };
     }
     if (route === 'food-photo') {
       const p = FoodPhotoRequestSchema.safeParse(body);
       if (!p.success) return { status: 400, body: { error: p.error.message } };
-      return { status: 200, body: await readFoodPhoto(p.data) };
+      return { status: 200, body: await readFoodPhoto(p.data, tally) };
     }
     if (route === 'parse-items') {
       const p = ParseItemsRequestSchema.safeParse(body);
       if (!p.success) return { status: 400, body: { error: p.error.message } };
-      return { status: 200, body: await parseItems(p.data) };
+      return { status: 200, body: await parseItems(p.data, tally) };
     }
     if (route === 'find-recipes') {
       const p = FindRequestSchema.safeParse(body);
       if (!p.success) return { status: 400, body: { error: p.error.message } };
-      return { status: 200, body: await findRecipes(p.data) };
+      return { status: 200, body: await findRecipes(p.data, tally) };
     }
     const p = RequestSchema.safeParse(body);
     if (!p.success) return { status: 400, body: { error: p.error.message } };
-    const out = await generate(p.data);
+    const out = await generate(p.data, tally);
     // Keep what the AI wrote as recipe bank drafts (only when the server has a service-role key).
     // The bank is in English for now, so Spanish answers aren't kept.
     if (lang !== 'es') await saveToBank(out.recipes);
