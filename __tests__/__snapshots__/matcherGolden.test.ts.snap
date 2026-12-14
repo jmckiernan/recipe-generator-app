@@ -4107,26 +4107,6 @@ exports[`golden ranking (en) suggest: high protein, 20 minutes 1`] = `
   },
   {
     "have": [
-      "chicken",
-    ],
-    "id": "chicken-caesar-wrap",
-    "missing": [
-      "tortilla",
-      "lettuce",
-    ],
-    "reasons": [
-      "Uses up chicken breast before it expires",
-      "Just grab tortilla and lettuce",
-      "Matches what you like",
-      "Ready in 15 min",
-    ],
-    "score": 23.5,
-    "usesExpiring": [
-      "chicken breast",
-    ],
-  },
-  {
-    "have": [
       "ground beef",
       "onion",
     ],
@@ -4209,6 +4189,21 @@ exports[`golden ranking (en) suggest: high protein, 20 minutes 1`] = `
       "Matches what you like",
     ],
     "score": 16.166666666666668,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "egg",
+      "shredded cheddar",
+    ],
+    "id": "ham-and-egg-cups-quick",
+    "missing": [
+      "deli ham",
+    ],
+    "reasons": [
+      "Just grab deli ham",
+    ],
+    "score": 15.666666666666666,
     "usesExpiring": [],
   },
   {
@@ -4325,6 +4320,25 @@ exports[`golden ranking (en) suggest: high protein, 20 minutes 1`] = `
       "Sam doesn't like onion",
     ],
     "score": 2.8,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "egg",
+      "canadian bacon",
+    ],
+    "id": "eggs-benedict-quick",
+    "missing": [
+      "egg yolk",
+      "english muffin",
+      "lemon juice",
+    ],
+    "reasons": [
+      "Finishes your leftover bacon",
+      "Just grab egg yolk, english muffin, and lemon juice",
+      "Spicy: Mia prefers mild",
+    ],
+    "score": -0.33333333333333326,
     "usesExpiring": [],
   },
   {
@@ -10528,26 +10542,6 @@ exports[`golden ranking (es) suggest: high protein, 20 minutes 1`] = `
   },
   {
     "have": [
-      "chicken",
-    ],
-    "id": "chicken-caesar-wrap",
-    "missing": [
-      "tortilla",
-      "lettuce",
-    ],
-    "reasons": [
-      "Aprovecha chicken breast antes de que venza",
-      "Solo te falta: tortilla y lettuce",
-      "Va con tus gustos",
-      "Listo en 15 min",
-    ],
-    "score": 23.5,
-    "usesExpiring": [
-      "chicken breast",
-    ],
-  },
-  {
-    "have": [
       "ground beef",
       "onion",
     ],
@@ -10630,6 +10624,21 @@ exports[`golden ranking (es) suggest: high protein, 20 minutes 1`] = `
       "Va con tus gustos",
     ],
     "score": 16.166666666666668,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "egg",
+      "shredded cheddar",
+    ],
+    "id": "ham-and-egg-cups-quick",
+    "missing": [
+      "deli ham",
+    ],
+    "reasons": [
+      "Solo te falta: deli ham",
+    ],
+    "score": 15.666666666666666,
     "usesExpiring": [],
   },
   {
@@ -10746,6 +10755,25 @@ exports[`golden ranking (es) suggest: high protein, 20 minutes 1`] = `
       "A Sam no le gusta: onion",
     ],
     "score": 2.8,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "egg",
+      "canadian bacon",
+    ],
+    "id": "eggs-benedict-quick",
+    "missing": [
+      "egg yolk",
+      "english muffin",
+      "lemon juice",
+    ],
+    "reasons": [
+      "Acaba con lo que te queda de bacon",
+      "Solo te falta: egg yolk, english muffin y lemon juice",
+      "Picante: Mia lo prefiere suave",
+    ],
+    "score": -0.33333333333333326,
     "usesExpiring": [],
   },
   {

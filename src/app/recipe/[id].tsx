@@ -1,5 +1,5 @@
-// Recipe detail: bookmark ("want to cook") and like, lighter / classic / hearty
-// versions, what you have vs need, steps, "I made this" (updates My Food + saves
+// Recipe detail: bookmark ("want to cook") and like, lighter / classic / hearty /
+// high-protein versions, what you have vs need, steps, "I made this" (updates My Food + saves
 // leftovers), and star rating. Your own recipes and ideas can be edited, filled
 // in by the AI, or deleted. Missing ingredients offer swaps from food you have,
 // and "Start cooking" opens cook mode (src/app/cook/[id].tsx).
@@ -18,6 +18,8 @@ import { makeVariant, parseVariantId } from '../../domain/variants';
 import { defaultStyle } from '../../domain/nutrition';
 import { siteName } from '../../domain/recipeImport';
 import { versionLinks } from '../../domain/bankVersions';
+import { worthHighProtein } from '../../domain/proteinVersion';
+import { recipeMatchesTypes } from '../../domain/recipeFacts';
 import { shoppingFor } from '../../domain/storeMeals';
 import { storeName, storeProducts } from '../../data/storeMeals';
 import type { Recipe, Style } from '../../domain/types';
@@ -43,7 +45,7 @@ import { GearLinks } from '../../components/GearLinks';
 import { useT } from '../../i18n/LanguageProvider';
 import type { TKey } from '../../i18n';
 
-/** Versions, in order; labels are under plan.recipe.styles. */
+/** Versions, in order; labels are under plan.recipe.styles. High protein is a chip beside them. */
 const STYLES: Style[] = ['lighter', 'classic', 'hearty'];
 
 export default function RecipeScreen() {
@@ -63,8 +65,8 @@ export default function RecipeScreen() {
   const base = data.findRecipe(parsed.baseId);
   // A bank dish and its ready-made 20-minute / high-protein versions share one rating.
   const dishId = base?.variantOf ?? parsed.baseId;
-  // An explicit version in the link wins; otherwise your goal picks the default.
-  const [style, setStyle] = useState<Style>(parsed.style !== 'classic' ? parsed.style : defaultStyle(data.profile.goal));
+  // An explicit version in the link wins; otherwise Protein first or your goal picks the default (below).
+  const [picked, setStyle] = useState<Style | undefined>(parsed.style !== 'classic' ? parsed.style : undefined);
   const existing = data.ratings.find((r) => r.recipeId === dishId)?.stars ?? 0;
   const [stars, setStars] = useState(existing);
   const [step, setStep] = useState<'idle' | 'confirm' | 'leftovers' | 'done'>('idle');
@@ -91,11 +93,18 @@ export default function RecipeScreen() {
       lighter: makeVariant(base, 'lighter', a, have),
       classic: makeVariant(base, 'classic', a, have),
       hearty: makeVariant(base, 'hearty', a, have),
+      'high-protein': makeVariant(base, 'high-protein', a, have, data.profile.dislikes),
     };
-  }, [base, data.planningProfile.allergies, data.profile.staples, data.items]);
+  }, [base, data.planningProfile.allergies, data.profile.staples, data.profile.dislikes, data.items]);
 
   const { findRecipe, bankVersions } = data;
   const links = useMemo(() => versionLinks(findRecipe(dishId), bankVersions.get(dishId)), [findRecipe, bankVersions, dishId]);
+  // The rule-based high-protein version, unless the bank wrote one (its chip is above) or it adds too little.
+  const curatedHp = !!bankVersions.get(dishId)?.highProtein || base?.variant === 'high-protein';
+  const offerHp = !!variants && !curatedHp && worthHighProtein(variants.classic.macros, variants['high-protein'].macros);
+  const usual = (): Style =>
+    data.profile.proteinFirst && offerHp && base && !recipeMatchesTypes(base, ['high-protein']) ? 'high-protein' : defaultStyle(data.profile.goal);
+  const style: Style = picked && (picked !== 'high-protein' || offerHp) ? picked : usual();
 
   const shown = variants?.[style];
   const recipe = shown?.recipe;
@@ -305,6 +314,15 @@ export default function RecipeScreen() {
                   value={style}
                   onChange={setStyle}
                 />
+                {offerHp && (
+                  <Row>
+                    <Chip
+                      label={t('plan.versions.highProteinChipGrams', { grams: variants['high-protein'].macros.protein })}
+                      active={style === 'high-protein'}
+                      onPress={() => setStyle(style === 'high-protein' ? defaultStyle(data.profile.goal) : 'high-protein')}
+                    />
+                  </Row>
+                )}
                 <Text style={{ color: C.text, fontSize: 14 }}>
                   {t('plan.recipe.perServing', {
                     kcal: shown.macros.kcal,

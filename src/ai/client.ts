@@ -9,6 +9,7 @@ import { computeExpiry, type DateKind, type NoteItem } from '../domain/noteParse
 import { describeAmount } from '../domain/inventory';
 import { daysUntil, toISODate } from '../domain/shelfLife';
 import { normalizeName } from '../domain/normalize';
+import { saneNutrition } from '../domain/nutrition';
 import { violatesAllergies } from '../domain/taste';
 import { getSupabase } from '../sync/supabase';
 import { describeTypes } from '../domain/recipeTypes';
@@ -44,6 +45,8 @@ interface ServerRecipe {
   why: string;
   servings: number;
   copycat?: { restaurant: string; dish: string; savingsPerServing: number } | null;
+  /** Per serving. Older servers don't send it; then the app estimates. */
+  nutrition?: { kcal: number; protein: number; carbs: number; fat: number } | null;
 }
 
 export async function generateRecipes(args: {
@@ -87,6 +90,7 @@ export async function generateRecipes(args: {
     meal: args.meal ?? filters.meal,
     servings: args.servings,
     types: describeTypes(filters.types),
+    proteinFirst: profile.proteinFirst || undefined,
   };
 
   const json = await post<{
@@ -107,6 +111,7 @@ export async function generateRecipes(args: {
     why: r.why,
     servings: r.servings,
     copycat: r.copycat ?? undefined,
+    nutrition: saneNutrition(r.nutrition ?? undefined),
     source: 'ai',
   }));
 
@@ -159,6 +164,7 @@ export async function recipeFromIdea(args: {
     why: r.why,
     servings: r.servings,
     copycat: r.copycat ?? undefined,
+    nutrition: saneNutrition(r.nutrition ?? undefined),
     source: 'user',
   };
   if (violatesAllergies(recipe, profile.allergies)) {

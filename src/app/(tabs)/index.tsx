@@ -14,6 +14,7 @@ import { minutesLabel } from '../../domain/userRecipe';
 import { shouldSuggestFreezing } from '../../domain/shelfLife';
 import type { Filters, Recipe, Style, Suggestion } from '../../domain/types';
 import { budgetModeOn, cheapestFirst, perServingLabel } from '../../domain/budget';
+import { proteinFirstOn, proteinLabel } from '../../domain/protein';
 import { aiConfigured, generateRecipes } from '../../ai/client';
 import { listStores, storeName } from '../../data/storeMeals';
 import { recipeSourceLabel } from '../../domain/social';
@@ -119,9 +120,17 @@ export default function Tonight() {
   const budgetOn = budgetModeOn(profile);
   const [cheapEats, setCheapEats] = useState(false);
   const cheapSort = budgetOn && cheapEats;
+  // Grams of protein on each card when you're eating for protein.
+  const showProtein = proteinFirstOn(profile) || !!filters.types?.includes('high-protein');
   const allSuggestions = useMemo(() => {
     // Bank dishes come in their 20-minute or high-protein version when the filters call for it.
-    const ranked = suggest([...aiRecipes, ...withVersions(allRecipes, bankVersions, filters)], items, profile, ratings, filters);
+    const ranked = suggest(
+      [...aiRecipes, ...withVersions(allRecipes, bankVersions, { ...filters, proteinFirst: profile.proteinFirst })],
+      items,
+      profile,
+      ratings,
+      filters,
+    );
     return cheapSort ? cheapestFirst(ranked) : ranked;
     // eslint-disable-next-line react-hooks/exhaustive-deps -- lang: the reasons are text in the app's language
   }, [aiRecipes, allRecipes, bankVersions, items, profile, ratings, filters, cheapSort, lang]);
@@ -354,6 +363,7 @@ export default function Tonight() {
           <Muted>{cheapEats ? tr('tonight.filters.cheapestFirst') : tr('tonight.filters.budgetMode')}</Muted>
         </Row>
       )}
+      {proteinFirstOn(profile) && <Muted>{tr('tonight.filters.proteinFirst')}</Muted>}
     </View>
   );
 
@@ -402,7 +412,7 @@ export default function Tonight() {
               <View key={n} style={{ gap: 12 }}>
                 <Grid columns={cols}>
                   {shown.map((sg) => (
-                    <SuggestionCard key={sg.recipe.id} sg={sg} bookmarked={isBookmarked(sg.recipe)} gear={gear} showCost={budgetOn} />
+                    <SuggestionCard key={sg.recipe.id} sg={sg} bookmarked={isBookmarked(sg.recipe)} gear={gear} showCost={budgetOn} showProtein={showProtein} />
                   ))}
                 </Grid>
                 {list.length > shown.length && (
@@ -429,7 +439,7 @@ export default function Tonight() {
               {shown.length > 0 && (
                 <Grid columns={cols}>
                   {shown.map((sg) => (
-                    <SuggestionCard key={sg.recipe.id} sg={sg} bookmarked={isBookmarked(sg.recipe)} gear={gear} showCost={budgetOn} />
+                    <SuggestionCard key={sg.recipe.id} sg={sg} bookmarked={isBookmarked(sg.recipe)} gear={gear} showCost={budgetOn} showProtein={showProtein} />
                   ))}
                 </Grid>
               )}
@@ -645,7 +655,20 @@ export default function Tonight() {
   );
 }
 
-function SuggestionCard({ sg, bookmarked, gear, showCost }: { sg: Suggestion; bookmarked?: boolean; gear?: string[]; showCost?: boolean }) {
+function SuggestionCard({
+  sg,
+  bookmarked,
+  gear,
+  showCost,
+  showProtein,
+}: {
+  sg: Suggestion;
+  bookmarked?: boolean;
+  gear?: string[];
+  showCost?: boolean;
+  /** Protein first is on, or "High protein" is picked: show the grams a serving. */
+  showProtein?: boolean;
+}) {
   useT(); // re-render when the language changes
   const t = useTonightStyles();
   const C = useColors();
@@ -670,6 +693,7 @@ function SuggestionCard({ sg, bookmarked, gear, showCost }: { sg: Suggestion; bo
           {r.copycat && <Tag label={tr('tonight.tags.copycat', { restaurant: r.copycat.restaurant })} />}
           {r.store && <Tag label={tr('tonight.tags.storeMeal', { store: storeName(r.store) })} />}
           {recipeSourceLabel(r) && <Tag label={recipeSourceLabel(r)!} />}
+          {showProtein && <Tag label={proteinLabel(r)} />}
           {needs && <Tag label={needs} warn />}
         </Row>
         {cost ? <Text style={{ color: C.primary, fontSize: 13 }}>{tr('tonight.tags.costEst', { cost })}</Text> : null}

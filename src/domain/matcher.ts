@@ -6,6 +6,7 @@ import { daysUntil } from './shelfLife';
 import { buildTaste, tableNotes, tasteScore } from './taste';
 import { itemFinder } from './inventory';
 import { budgetModeOn, budgetPenalty } from './budget';
+import { proteinBoost, proteinFirstOn } from './protein';
 import { startDayBefore, waitPhrase } from './waitTime';
 import {
   isStapleCached,
@@ -65,6 +66,7 @@ export function suggest(
   const allergyKey = listKey(profile.allergies);
   const stapleKey = listKey(profile.staples);
   const budget = budgetModeOn(profile);
+  const protein = proteinFirstOn(profile);
 
   for (const recipe of recipes) {
     // Hard filters first.
@@ -141,7 +143,9 @@ export function suggest(
       // Not ready tonight: a wait of hours, or one you'd have to start yesterday, goes lower.
       (wait ? (startDayBefore(wait) ? 12 : 3 + wait.hours * 2) : 0) -
       // Budget mode: what you'd still have to buy lowers the score (food you have is free).
-      (budget ? budgetPenalty(recipe, missing) : 0);
+      (budget ? budgetPenalty(recipe, missing) : 0) +
+      // Protein first: more protein a serving, higher (capped, so food about to expire still comes first).
+      (protein ? proteinBoost(recipe) : 0);
 
     out.push({ recipe, have, missing, usesExpiring, score, reasons });
   }

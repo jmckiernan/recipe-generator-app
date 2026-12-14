@@ -65,6 +65,8 @@ const RequestSchema = z.object({
   meal: z.enum(['breakfast', 'lunch', 'dinner']).optional(),
   /** Kinds of recipe wanted, in words, e.g. "a soup or salad; high protein". */
   types: z.string().max(300).optional(),
+  /** The user turned on "Protein first": every recipe should reach the protein bar. */
+  proteinFirst: z.boolean().optional(),
   /** How many people to cook for. */
   servings: z.number().int().min(1).max(20).optional(),
   /**
@@ -100,6 +102,14 @@ const RecipeSchema = z.object({
   steps: z.array(z.string()),
   why: z.string().describe('one sentence on why this fits this person tonight'),
   servings: z.number().describe('servings this makes'),
+  nutrition: z
+    .object({
+      kcal: z.number(),
+      protein: z.number().describe('grams'),
+      carbs: z.number().describe('grams'),
+      fat: z.number().describe('grams'),
+    })
+    .describe('per serving, worked out from the ingredient amounts and servings'),
   copycat: z
     .object({
       restaurant: z.string().describe('the restaurant name as the user wrote it'),
@@ -153,6 +163,13 @@ function ideaPrompt(r: RecipeRequest, idea: NonNullable<RecipeRequest['idea']>):
     .join('\n');
 }
 
+/** High protein, in grams: 30 g a serving, 25 g at breakfast (the app's bar, domain/recipeTypes). */
+export function proteinGoal(r: Pick<RecipeRequest, 'meal' | 'types' | 'proteinFirst'>): string {
+  if (!r.proteinFirst && !/\bhigh protein\b/.test(r.types ?? '')) return '';
+  const grams = r.meal === 'breakfast' || /\bbreakfast\b/.test(r.types ?? '') ? 25 : 30;
+  return `\nProtein: every recipe must give at least ${grams} g of protein a serving (check it in "nutrition"). Get there with the main protein's portion and lean extras that suit the dish (Greek yogurt, cottage cheese, eggs or egg whites, beans, lentils, tofu, edamame), not protein powder unless the dish is a shake, oats or baking. Mention the grams in "why".`;
+}
+
 function userPrompt(r: RecipeRequest): string {
   if (r.idea) return ideaPrompt(r, r.idea);
   const inv = r.inventory
@@ -188,6 +205,7 @@ function userPrompt(r: RecipeRequest): string {
       : '',
     r.meal ? `\nMeal: ${r.meal}. Every recipe must suit ${r.meal}.` : '',
     r.types ? `\nKind of recipe: every recipe must be ${r.types}.` : '',
+    proteinGoal(r),
     r.servings ? `\nServings: cook for ${r.servings} ${r.servings === 1 ? 'person' : 'people'}; set servings to ${r.servings}. Recipes that would need more of a must-use item than they have are fine if the amounts are realistic; mention it in "why".` : '',
     r.request ? `\nExtra request from the user: ${r.request}` : '',
   ].join('\n');

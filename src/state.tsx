@@ -236,7 +236,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
           d.bankVariants.get(baseId) ??
           pending.get(baseId) ??
           STORE_MEALS.find((r) => r.id === baseId);
-        return base ? makeVariant(base, style, planningProfile.allergies).recipe : undefined;
+        return base ? makeVariant(base, style, planningProfile.allergies, undefined, planningProfile.dislikes).recipe : undefined;
       },
     };
   }, [loaded, refresh, household]);

@@ -6,7 +6,7 @@
 import type { BankVariant, Recipe } from './types';
 import type { RecipeTypeId } from './recipeTypes';
 import { minutesLabel } from './userRecipe';
-import { recipeReady } from './recipeFacts';
+import { recipeMatchesTypes, recipeReady } from './recipeFacts';
 import { t } from '../i18n';
 
 export interface BankVersions {
@@ -39,11 +39,14 @@ export function versionsByMain(variants: Iterable<Recipe>): Map<string, BankVers
 export interface VersionWants {
   maxMinutes?: number;
   types?: RecipeTypeId[];
+  /** Protein first is on (Taste & settings): dishes under the protein bar show their high-protein version. */
+  proteinFirst?: boolean;
 }
 
 /**
  * Which version of a dish to show:
- * 1. "High protein" picked, and the high-protein version fits the time: that one.
+ * 1. "High protein" picked (or Protein first on and the dish itself isn't high protein),
+ *    and the high-protein version fits the time: that one.
  * 2. The dish itself fits the time: the dish.
  * 3. Otherwise the 20-minute version, if it fits.
  * Nothing fits: the dish, and the time filter leaves it out as before.
@@ -51,7 +54,8 @@ export interface VersionWants {
 export function pickVersion(main: Recipe, versions: BankVersions | undefined, wants: VersionWants): Recipe {
   if (!versions) return main;
   const fits = (r: Recipe) => wants.maxMinutes === undefined || recipeReady(r) <= wants.maxMinutes;
-  if (wants.types?.includes('high-protein') && versions.highProtein && fits(versions.highProtein)) return versions.highProtein;
+  const protein = wants.types?.includes('high-protein') || (wants.proteinFirst && !recipeMatchesTypes(main, ['high-protein']));
+  if (protein && versions.highProtein && fits(versions.highProtein)) return versions.highProtein;
   if (fits(main)) return main;
   if (versions.quick && fits(versions.quick)) return versions.quick;
   return main;
