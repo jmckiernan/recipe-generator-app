@@ -397,6 +397,7 @@ export const en = {
     householdNotSetUp: 'Household sharing is not set up (Supabase settings missing).',
   },
   choices: {
+    'water': 'water',
     'salt': 'salt',
     'pepper': 'pepper',
     'olive oil': 'olive oil',
@@ -868,6 +869,7 @@ export const es: typeof en = {
     householdNotSetUp: 'Compartir con tu hogar no está configurado (faltan los ajustes de Supabase).',
   },
   choices: {
+    'water': 'agua',
     'salt': 'sal',
     'pepper': 'pimienta',
     'olive oil': 'aceite de oliva',

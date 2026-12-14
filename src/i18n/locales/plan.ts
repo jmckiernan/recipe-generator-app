@@ -481,7 +481,7 @@ export const es: typeof en = {
     toBuy: 'Para comprar',
   },
   recipe: {
-    styles: { lighter: 'Más ligera', classic: 'Clásica', hearty: 'Más abundante' },
+    styles: { lighter: 'Ligera', classic: 'Clásica', hearty: 'Abundante' },
     leftoversSaved: {
       one: 'Guardaste {count} porción de sobras. Aparecerá en Esta noche.',
       other: 'Guardaste {count} porciones de sobras. Aparecerán en Esta noche.',

@@ -1317,13 +1317,13 @@ export const es: typeof en = {
       where: 'Esta noche, arriba de las sugerencias',
       how: {
         h1: 'Tiempo: 15, 30, 45 minutos, o Cualquiera. Ingredientes: 2, 3, o Cualquiera.',
-        h2: 'Compras: Solo lo que tengo, o Comprar hasta 1, 2 o 3. Si permites comprar, las sugerencias se agrupan según cuántas cosas comprarías, de más a menos, para que veas qué te abre ese artículo extra.',
+        h2: 'Compras: Lo que tengo, o Hasta 1, 2 o 3. Si permites comprar, las sugerencias se agrupan según cuántas cosas comprarías, de más a menos, para que veas qué te abre ese artículo extra.',
         h3: 'Tipos de receta: desayuno, comida, cena, alta en proteína, vegetariana, ligera y saludable, comida reconfortante, sopa, ensalada, pasta, bowl, sándwich/taco, mariscos.',
         h4: 'Con un límite de tiempo, un platillo del banco de recetas se cambia por su versión de 20 minutos si la tiene. Con Alta en proteína, por su versión alta en proteína.',
       },
       check: {
         c1: 'Elige 15 min: cada tarjeta dice 15 min o menos.',
-        c2: 'Elige "Comprar hasta 2": aparecen los grupos "Compra 2 cosas", "Compra 1 cosa" y "Listo ya".',
+        c2: 'Elige "Hasta 2" en Compras: aparecen los grupos "Compra 2 cosas", "Compra 1 cosa" y "Listo ya".',
       },
     },
     'ai-ideas': {
@@ -1369,7 +1369,7 @@ export const es: typeof en = {
     },
     'worth-picking-up': {
       name: 'Vale la pena comprar',
-      where: 'Esta noche → Vale la pena comprar (solo con Compras: Solo lo que tengo)',
+      where: 'Esta noche → Vale la pena comprar (solo con Compras: Lo que tengo)',
       how: {
         h1: 'El ingrediente que te abriría más recetas, hasta tres, con las recetas que te abre. "+ Lista" lo agrega a la lista de compras.',
       },
