@@ -63,6 +63,11 @@ npm run bank -- publish               # phones download them on their next check
 `load` is safe to run again: new rows are added, drafts are updated, published rows are
 left alone (add `--update-published` to send edits to phones).
 
+`retag --dry-run` reads every published row and lists the ones still tagged `quick`
+though a step needs a long wait the minutes leave out ("freeze 24 hours", "refrigerate
+overnight"), plus any `quick` version that should be unpublished. It changes nothing.
+The rule lives in `src/domain/waitTime.ts`, shared with the app.
+
 ## Choosing a model (compare before the full run)
 
 Plan once, then write the same few dishes with each model into separate folders and

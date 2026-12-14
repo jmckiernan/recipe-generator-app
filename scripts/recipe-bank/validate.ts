@@ -6,6 +6,7 @@ import { ingredientMatches, normalizeName } from '../../src/domain/normalize';
 import type { Recipe } from '../../src/domain/types';
 import { DEFAULT_STAPLES } from '../../src/data/recipes';
 import { HIGH_PROTEIN_GRAMS } from '../../src/domain/recipeTypes';
+import { waitAhead, waitPhrase } from '../../src/domain/waitTime';
 import type { Brief, GeneratedRecipe, GeneratedSet } from './schema';
 
 /** A row ready for the recipe_bank table. */
@@ -151,7 +152,8 @@ export function deriveTags(r: GeneratedRecipe, meal: Brief['meal'] | undefined):
   else tags.delete('seafood');
   if (r.nutrition.protein >= HIGH_PROTEIN_GRAMS) tags.add('high-protein');
   else tags.delete('high-protein');
-  if (r.minutes <= QUICK_MAX_MINUTES) tags.add('quick');
+  // Not quick when it needs a long wait the minutes leave out ("freeze 24 hours", "chill overnight").
+  if (r.minutes <= QUICK_MAX_MINUTES && !waitAhead(r)) tags.add('quick');
   else tags.delete('quick');
   for (const t of methodTags(r)) tags.add(t);
   for (const t of ['no-cook', 'no-bake', 'microwave']) if (!methodTags(r).includes(t)) tags.delete(t);
@@ -195,13 +197,15 @@ export function validateSet(brief: Brief, set: GeneratedSet): SetResult {
     const q = set.quick;
     const p = checkRecipe(q);
     if (q.minutes > QUICK_MAX_MINUTES) p.push(`quick version takes ${q.minutes} min (limit ${QUICK_MAX_MINUTES})`);
+    const qWait = waitAhead(q);
+    if (qWait) p.push(`quick version still needs to ${waitPhrase(qWait)}`);
     if (q.minutes >= set.recipe.minutes) p.push(`quick version (${q.minutes} min) isn't quicker than the recipe (${set.recipe.minutes} min)`);
     if (p.length) notes.push(...p.map((x) => `quick version dropped: ${x}`));
     else {
       const id = `${slug}-quick`;
       entries.push({ id, variant_of: slug, variant: 'quick', recipe: { ...toRecipe(id, q, brief.meal), variantOf: slug, variant: 'quick' } });
     }
-  } else if (set.recipe.minutes > QUICK_MAX_MINUTES) {
+  } else if (set.recipe.minutes > QUICK_MAX_MINUTES && !waitAhead(set.recipe)) {
     notes.push('no quick version, though the recipe takes more than 20 min');
   }
 

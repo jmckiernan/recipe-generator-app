@@ -13,6 +13,7 @@ import { findItemFor } from './inventory';
 import { tablePenalty, violatesAllergies } from './taste';
 import type { TablePrefs } from './household';
 import { RECIPE_TYPES, type RecipeTypeId } from './recipeTypes';
+import { readyMinutes } from './waitTime';
 
 /** Collections smaller than this are skipped. */
 export const MIN_COLLECTION = 8;
@@ -82,7 +83,7 @@ export const RULES: Rule[] = [
     title: 'Weeknight in 20',
     blurb: 'On the table in 20 minutes or less',
     icon: '⚡',
-    test: (r) => r.minutes > 0 && r.minutes <= 20,
+    test: (r) => r.minutes > 0 && readyMinutes(r) <= 20,
   },
   {
     id: 'one-pan',
@@ -360,11 +361,11 @@ export function sortEntries(entries: CollectionEntry[], by: CollectionSort): Col
       (a, b) =>
         Number(b.canMake) - Number(a.canMake) ||
         a.missing.length - b.missing.length ||
-        a.recipe.minutes - b.recipe.minutes ||
+        readyMinutes(a.recipe) - readyMinutes(b.recipe) ||
         a.recipe.title.localeCompare(b.recipe.title),
     );
   }
-  if (by === 'quickest') return list.sort((a, b) => a.recipe.minutes - b.recipe.minutes || a.recipe.title.localeCompare(b.recipe.title));
+  if (by === 'quickest') return list.sort((a, b) => readyMinutes(a.recipe) - readyMinutes(b.recipe) || a.recipe.title.localeCompare(b.recipe.title));
   if (by === 'az') return list.sort((a, b) => a.recipe.title.localeCompare(b.recipe.title));
   return list;
 }

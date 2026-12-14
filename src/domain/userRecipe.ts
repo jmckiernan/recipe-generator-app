@@ -4,6 +4,7 @@
 import type { Recipe, RecipeIngredient } from './types';
 import { parseIngredientLine } from './ingredientLine';
 import { slug } from './recipeImport';
+import { waitAhead, waitPhrase } from './waitTime';
 
 export interface RecipeDraft {
   title: string;
@@ -111,7 +112,13 @@ export function isIdea(r: Recipe): boolean {
   return r.steps.length === 0;
 }
 
-/** "25 min", or nothing when the time isn't known. */
-export function minutesLabel(r: Pick<Recipe, 'minutes'>): string {
-  return r.minutes > 0 ? `${r.minutes} min` : '';
+/**
+ * "25 min", or nothing when the time isn't known. A long wait the minutes leave
+ * out is added: "10 min + freeze 24 h", "10 min + chill overnight".
+ */
+export function minutesLabel(r: Pick<Recipe, 'minutes'> & { steps?: string[] }): string {
+  const time = r.minutes > 0 ? `${r.minutes} min` : '';
+  const w = r.steps ? waitAhead({ minutes: r.minutes, steps: r.steps }) : null;
+  if (!w) return time;
+  return time ? `${time} + ${waitPhrase(w)}` : waitPhrase(w);
 }

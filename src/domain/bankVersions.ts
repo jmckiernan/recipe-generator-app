@@ -5,6 +5,8 @@
 
 import type { BankVariant, Recipe } from './types';
 import type { RecipeTypeId } from './recipeTypes';
+import { minutesLabel } from './userRecipe';
+import { readyMinutes } from './waitTime';
 
 export interface BankVersions {
   quick?: Recipe;
@@ -43,7 +45,7 @@ export interface VersionWants {
  */
 export function pickVersion(main: Recipe, versions: BankVersions | undefined, wants: VersionWants): Recipe {
   if (!versions) return main;
-  const fits = (r: Recipe) => wants.maxMinutes === undefined || r.minutes <= wants.maxMinutes;
+  const fits = (r: Recipe) => wants.maxMinutes === undefined || readyMinutes(r) <= wants.maxMinutes;
   if (wants.types?.includes('high-protein') && versions.highProtein && fits(versions.highProtein)) return versions.highProtein;
   if (fits(main)) return main;
   if (versions.quick && fits(versions.quick)) return versions.quick;
@@ -59,8 +61,8 @@ export function withVersions(recipes: Recipe[], versions: Map<string, BankVersio
 /** Links between a bank dish and its versions, for the recipe screen. Empty when it has none. */
 export function versionLinks(dish: Recipe | undefined, versions: BankVersions | undefined): { id: string; label: string }[] {
   if (!dish || !versions || (!versions.quick && !versions.highProtein)) return [];
-  const out = [{ id: dish.id, label: `Original · ${dish.minutes} min` }];
-  if (versions.quick) out.push({ id: versions.quick.id, label: `20-minute · ${versions.quick.minutes} min` });
+  const out = [{ id: dish.id, label: `Original · ${minutesLabel(dish)}` }];
+  if (versions.quick) out.push({ id: versions.quick.id, label: `20-minute · ${minutesLabel(versions.quick)}` });
   const hp = versions.highProtein;
   if (hp) out.push({ id: hp.id, label: `High protein${hp.nutrition ? ` · ${hp.nutrition.protein} g` : ''}` });
   return out;

@@ -8,6 +8,7 @@ import { buildTaste, tableNotes, tasteScore, violatesAllergies } from './taste';
 import { findItemFor } from './inventory';
 import { matchesTypes } from './recipeTypes';
 import { budgetModeOn, budgetPenalty } from './budget';
+import { readyMinutes, startDayBefore, waitAhead, waitPhrase } from './waitTime';
 
 export function isStaple(name: string, staples: string[]): boolean {
   return staples.some((s) => ingredientMatches(s, name) || ingredientMatches(name, s));
@@ -49,7 +50,9 @@ export function suggest(
   for (const recipe of recipes) {
     // Hard filters first.
     if (violatesAllergies(recipe, profile.allergies)) continue;
-    if (filters.maxMinutes !== undefined && recipe.minutes > filters.maxMinutes) continue;
+    // The time filter counts long waits (a 10-minute Creami pint still freezes 24 hours).
+    const wait = waitAhead(recipe);
+    if (filters.maxMinutes !== undefined && readyMinutes(recipe) > filters.maxMinutes) continue;
     if (!matchesTypes(recipe, filters.types)) continue;
     const counted = countedIngredients(recipe, profile.staples);
     if (filters.maxIngredients !== undefined && counted.length > filters.maxIngredients) continue;
@@ -94,7 +97,8 @@ export function suggest(
     if (missing.length === 0) reasons.push('You have everything');
     else reasons.push(`Just grab ${listify(missing)}`);
     if (t >= 2) reasons.push('Matches what you like');
-    if (recipe.minutes > 0 && recipe.minutes <= 15) reasons.push(`Ready in ${recipe.minutes} min`);
+    if (wait) reasons.push(startDayBefore(wait) ? `Start the day before: ${waitPhrase(wait)}` : `Plan ahead: ${waitPhrase(wait)} first`);
+    else if (recipe.minutes > 0 && recipe.minutes <= 15) reasons.push(`Ready in ${recipe.minutes} min`);
     // Dislikes and spice of whoever you're cooking for: ranked lower (in tasteScore), never hidden.
     reasons.push(...tableNotes(recipe, profile.cookingForPrefs));
 
@@ -107,6 +111,8 @@ export function suggest(
       missing.length * 6 +
       have.length * 1.5 -
       recipe.minutes / 15 -
+      // Not ready tonight: a wait of hours, or one you'd have to start yesterday, goes lower.
+      (wait ? (startDayBefore(wait) ? 12 : 3 + wait.hours * 2) : 0) -
       // Budget mode: what you'd still have to buy lowers the score (food you have is free).
       (budgetModeOn(profile) ? budgetPenalty(recipe, missing) : 0);
 
