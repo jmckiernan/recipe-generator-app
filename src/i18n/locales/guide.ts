@@ -566,14 +566,16 @@ export const en = {
       how: {
         h1: 'One search box finds collections and recipes by name, ingredient, cuisine, tag and gear: "chicken", "italian", "no cook", "microwave", "air fryer", "food processor". Brand names work: Vitamix, Blendtec and "high-speed" mean the high-speed blender; Creami the Ninja Creami; Instant Pot the pressure cooker; Crock-Pot the slow cooker; Blackstone the flat-top griddle; KitchenAid the stand mixer (src/domain/search.ts).',
         h2: 'It runs on this device over the recipes already downloaded: no server, works offline, with a short pause while you type, a clear (✕) button and a "Nothing matches" message.',
-        h3: '"Made with" filters by appliance, each with its count ("Ninja Creami · 15"), most first. Picking several means any of them. On Collections it combines with search and the No-cook / No-bake / Microwave chips; on Tonight and Week plan it sits next to "Kind of recipe".',
+        h3: '"Made with" filters by appliance, each with its count ("Ninja Creami · 15"), most first. Picking several means any of them. On Collections it combines with search and the No-cook / No-bake / Microwave chips; on Tonight and Week plan it sits next to "Kind of recipe". It opens as a dialog in the middle of the screen. On Tonight it only counts tonight\'s ideas, so its dialog also links to every recipe by appliance on Collections.',
         h4: 'Picking an appliance you haven\'t marked in My kitchen gear wins over "Only recipes I have the gear for": those recipes show, with a note saying so.',
         h5: 'Collections also gets a set per appliance with 8+ recipes: Air fryer, Instant Pot, Slow cooker, Vitamix & high-speed blender, Ninja Creami, Food processor, Sous vide, Flat-top griddle, Waffle iron, Stand mixer, Smoker and more. Never for pans or bakeware.',
+        h6: 'Search recipes on Tonight and Week plan has its own "Browse by appliance" picker: every recipe made with that appliance, whatever tonight\'s filters say or what you have. The top 5 show, with a link to all of them on Collections.',
       },
       check: {
         c1: 'Open Collections and type "vitamix", then "creami", then "no cook": each shows the matching collection and recipes. Type "zzz": "Nothing matches" with a button to clear.',
         c2: 'On Collections pick Ninja Creami under Made with, then tap No-cook: the list narrows to both.',
         c3: 'On Tonight, with "Only recipes I have the gear for" on, tap "Made with…" and pick a tool you don\'t own: its recipes show, with a note.',
+        c4: 'On Tonight, under Search recipes → Browse by appliance, pick Ninja Creami with the search box empty: Creami recipes show even if none fit tonight\'s filters, with "See all … in Collections".',
       },
     },
     collections: {
@@ -1608,14 +1610,16 @@ export const es: typeof en = {
       how: {
         h1: 'Un solo buscador encuentra colecciones y recetas por nombre, ingrediente, cocina, etiqueta y utensilio: "pollo", "italiana", "sin cocinar", "microondas", "freidora de aire", "procesador de alimentos". Las marcas funcionan: Vitamix, Blendtec y "high-speed" son la licuadora de alta potencia; Creami la Ninja Creami; Instant Pot la olla de presión; Crock-Pot la olla de cocción lenta; Blackstone la plancha para exterior; KitchenAid la batidora de pedestal (src/domain/search.ts).',
         h2: 'Funciona en este dispositivo con las recetas ya descargadas: sin servidor, sin conexión, con una pausa corta mientras escribes, un botón para borrar (✕) y un mensaje de "Nada coincide".',
-        h3: '"Hecho con" filtra por aparato, cada uno con su número ("Ninja Creami · 15"), de más a menos. Elegir varios significa cualquiera de ellos. En Colecciones se combina con la búsqueda y las opciones Sin cocinar / Sin horno / Microondas; en Esta noche y el Plan de la semana está junto a "Tipo de receta".',
+        h3: '"Hecho con" filtra por aparato, cada uno con su número ("Ninja Creami · 15"), de más a menos. Elegir varios significa cualquiera de ellos. En Colecciones se combina con la búsqueda y las opciones Sin cocinar / Sin horno / Microondas; en Esta noche y el Plan de la semana está junto a "Tipo de receta". Se abre como un cuadro en el centro de la pantalla. En Esta noche solo cuenta las ideas de esta noche, así que su cuadro también enlaza a todas las recetas por aparato en Colecciones.',
         h4: 'Elegir un aparato que no marcaste en Mis utensilios de cocina gana sobre "Solo recetas con mis utensilios": esas recetas se muestran, con una nota que lo explica.',
         h5: 'Colecciones también tiene una colección por aparato con 8 o más recetas: Freidora de aire, Instant Pot, Olla de cocción lenta, Vitamix y licuadoras de alta velocidad, Ninja Creami, Procesador de alimentos, Sous vide, Plancha para exteriores, Wafflera, Batidora de pedestal, Ahumador y más. Nunca para sartenes ni moldes.',
+        h6: 'Buscar recetas en Esta noche y el Plan de la semana tiene su propio selector "Buscar por aparato": todas las recetas hechas con ese aparato, sin importar los filtros de esta noche ni lo que tienes. Se muestran las 5 primeras, con un enlace a todas en Colecciones.',
       },
       check: {
         c1: 'Abre Colecciones y escribe "vitamix", luego "creami", luego "sin cocinar": cada una muestra la colección y las recetas que coinciden. Escribe "zzz": "Nada coincide" con un botón para borrar.',
         c2: 'En Colecciones elige Ninja Creami en Hecho con y luego toca Sin cocinar: la lista se reduce a ambas.',
         c3: 'En Esta noche, con "Solo recetas con mis utensilios" activado, toca "Hecho con…" y elige un utensilio que no tienes: sus recetas aparecen, con una nota.',
+        c4: 'En Esta noche, en Buscar recetas → Buscar por aparato, elige Ninja Creami con el buscador vacío: aparecen recetas de Creami aunque ninguna encaje con los filtros de esta noche, con "Ver los … resultados en Colecciones".',
       },
     },
     collections: {

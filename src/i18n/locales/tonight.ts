@@ -317,6 +317,7 @@ export const en = {
     done: 'Done',
     clear: 'Clear',
     overridesGear: 'Showing {tools} recipes too: picking it here wins over “{filter}”.',
+    browseAll: 'Browse every recipe by appliance ›',
   },
   equipment: {
     airFryer: 'Air fryer',
@@ -755,6 +756,7 @@ export const es: typeof en = {
     done: 'Listo',
     clear: 'Borrar',
     overridesGear: 'También se muestran recetas con {tools}: elegirlo aquí gana sobre “{filter}”.',
+    browseAll: 'Ver todas las recetas por aparato ›',
   },
   equipment: {
     airFryer: 'Freidora de aire',

@@ -456,13 +456,17 @@ it works offline, and each recipe is read once and cached (by object and by id, 
 refreshed copy of the bank isn't re-read). A search over the ~2,200 bank recipes takes a few
 milliseconds; the first index takes a fraction of a second.
 
-**Made with.** A "Made with…" chip opens a sheet of the appliances that have recipes, each
+**Made with.** A "Made with…" chip opens a dialog (centered, like the app's other dialogs) of the appliances that have recipes, each
 with its count ("Ninja Creami · 15"), most first; picks show as removable chips and mean
 "any of these". On Collections the top few are also chips in the row, and it combines with
 search and the No-cook / No-bake / Microwave chips. On Tonight and Week plan it sits next to
 "Kind of recipe". On Tonight, picking a tool you haven't marked as yours wins over "Only
 recipes I have the gear for" (a note says so). Week plan re-plans the nights ahead, and a
-night that can't use the tool says so. Collections also gets a set per appliance with 8+
+night that can't use the tool says so. Tonight's picker only counts tonight's ideas, so its
+dialog also links to every recipe by appliance on Collections. The **Search recipes** box on
+Tonight and Week plan has its own "Browse by appliance" picker over every recipe (not
+narrowed by meal, time, shopping or kind of recipe): the top 5 show, with a link to all of
+them on Collections. Collections also gets a set per appliance with 8+
 recipes (Air fryer, Instant Pot, Slow cooker, Vitamix & high-speed blender, Ninja Creami,
 Food processor, Sous vide, Flat-top griddle, Waffle iron, Stand mixer, Smoker, Pizza oven,
 Rice cooker, Toaster oven, Bread machine, Dehydrator). Never for pans and bakeware.
