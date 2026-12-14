@@ -344,9 +344,11 @@ export function readBank(store: Store): BankEntry[] {
 export async function loadStep(
   store: Store,
   table: BankTable,
-  opts: { updatePublished?: boolean; origin?: string } = {},
+  opts: { updatePublished?: boolean; origin?: string; slugs?: string[] } = {},
 ): Promise<{ inserted: number; updated: number; skipped: number; replaced: number }> {
-  const entries = readBank(store);
+  // slugs: only these dishes and their versions, leaving every other row alone.
+  const only = opts.slugs?.length ? new Set(opts.slugs) : undefined;
+  const entries = readBank(store).filter((e) => !only || only.has(e.variant_of ?? e.id));
   const status = await table.statuses(entries.map((e) => e.id));
   const origin = opts.origin ?? 'generated';
   // Main recipes first: versions point at them.

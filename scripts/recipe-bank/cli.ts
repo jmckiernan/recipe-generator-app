@@ -12,7 +12,8 @@
 //                                                --budget refuses if it could go over
 //   collect   [--wait]                           fetch finished batches, rebuild the outputs
 //   build                                        rebuild bank.jsonl / report.md / review.md
-//   load      [--update-published]               put bank.jsonl in Supabase as drafts
+//   load      [--update-published] [--slugs a,b] put bank.jsonl in Supabase as drafts
+//                                                (--slugs: only those dishes and their versions)
 //   publish   [--ids a,b]                        publish drafts so phones download them
 //   retag     --dry-run [--json out.json]        list published rows that are wrongly 'quick' (reads only)
 //
@@ -162,7 +163,7 @@ async function main() {
       return;
     }
     case 'load': {
-      const r = await loadStep(store, supabaseBankTable(), { updatePublished: flags['update-published'] === true });
+      const r = await loadStep(store, supabaseBankTable(), { updatePublished: flags['update-published'] === true, slugs: list(flags.slugs) });
       log(
         `Added ${r.inserted} drafts, updated ${r.updated}, left ${r.skipped} published rows alone` +
           `${r.replaced ? `, replaced ${r.replaced} AI-request drafts` : ''}. Run \`publish\` when you're happy with them.`,

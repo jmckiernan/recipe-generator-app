@@ -452,6 +452,12 @@ describe('generator flow', () => {
     const lastSent = rest[rest.length - 1].slug;
     expect(retry.map((b) => b.slug).sort()).toEqual([lastSent, badSlug].sort());
 
+    // Loading named dishes touches only them and their versions.
+    const some = fakeTable();
+    const loadedOne = await loadStep(store, some, { slugs: [plan[0].slug] });
+    expect(loadedOne).toEqual({ inserted: 3, updated: 0, skipped: 0, replaced: 0 });
+    expect([...some.rows.keys()].sort()).toEqual([plan[0].slug, `${plan[0].slug}-high-protein`, `${plan[0].slug}-quick`].sort());
+
     // Load: main recipes go in before their versions; all drafts.
     const table = fakeTable();
     const first = await loadStep(store, table);
