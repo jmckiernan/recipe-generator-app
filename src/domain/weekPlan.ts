@@ -125,7 +125,7 @@ export function planWeek(
 ): WeekPlan {
   const versions = opts.versions ?? new Map<string, BankVersions>();
   // Each dish in the version that suits the time limit and types asked for.
-  const pool = withVersions(recipes, versions, { maxMinutes: opts.maxMinutes, types: opts.types });
+  const pool = withVersions(recipes, versions, { maxMinutes: opts.maxMinutes, types: opts.types, proteinFirst: profile.proteinFirst });
   // Main dishes only: no oatmeal, side salads or desserts as dinner.
   const mains = pool.filter((r) => !isBreakfast(r) && !isSide(r));
   // Dinners are real recipes; quick assemblies are a fallback when nothing else fits.

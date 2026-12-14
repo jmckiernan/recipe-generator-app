@@ -7,7 +7,7 @@ export const en = {
     rules: {
       weeknight20: { title: 'Weeknight in 20', blurb: 'On the table in 20 minutes or less' },
       onePan: { title: 'One-pot & sheet-pan', blurb: 'One pan, pot, or tray, so less washing up' },
-      highProtein: { title: 'High-protein', blurb: '30 g of protein or more a serving' },
+      highProtein: { title: 'High-protein', blurb: '30 g of protein or more a serving (25 g at breakfast)' },
       vegetarian: { title: 'Vegetarian', blurb: 'No meat or fish' },
       breakfast: { title: 'Breakfast & brunch', blurb: 'Eggs, pancakes, oats, and more' },
       dessert: { title: 'Desserts', blurb: 'Something sweet: baked, chilled or frozen' },
@@ -332,7 +332,7 @@ export const es: typeof en = {
     rules: {
       weeknight20: { title: 'Entre semana en 20', blurb: 'En la mesa en 20 minutos o menos' },
       onePan: { title: 'En una olla o charola', blurb: 'Una sola sartén, olla o charola: menos trastes que lavar' },
-      highProtein: { title: 'Altas en proteína', blurb: '30 g de proteína o más por porción' },
+      highProtein: { title: 'Altas en proteína', blurb: '30 g de proteína o más por porción (25 g en el desayuno)' },
       vegetarian: { title: 'Vegetarianas', blurb: 'Sin carne ni pescado' },
       breakfast: { title: 'Desayunos y brunch', blurb: 'Huevos, hot cakes, avena y más' },
       dessert: { title: 'Postres', blurb: 'Algo dulce: horneado, frío o congelado' },

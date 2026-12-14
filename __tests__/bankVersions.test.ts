@@ -114,9 +114,16 @@ describe('real nutrition', () => {
     expect(Math.min(m.kcal, m.protein, m.carbs, m.fat)).toBeGreaterThanOrEqual(0);
   });
 
-  it('decides the high-protein type when present, and tags and ingredients decide otherwise', () => {
+  it('decides the high-protein type when present, and the estimate decides otherwise (never the tags)', () => {
     expect(matchesTypes(strong, ['high-protein'])).toBe(true);
-    expect(matchesTypes({ ...curry, nutrition: undefined }, ['high-protein'])).toBe(true);
+    expect(matchesTypes(curry, ['high-protein'])).toBe(false); // 26 g
+    const plain: Recipe = {
+      ...curry, nutrition: undefined, servings: 4,
+      ingredients: [{ name: 'chicken thigh', use: 'all', amount: '2 lb' }, ...ings('onion', 'coconut milk', 'rice')],
+    };
+    expect(matchesTypes(plain, ['high-protein'])).toBe(true);
+    const little: Recipe = { ...plain, tags: ['dinner', 'high-protein'], ingredients: [{ name: 'chicken thigh', use: 'some', amount: '8 oz' }] };
+    expect(matchesTypes(little, ['high-protein'])).toBe(false);
   });
 });
 

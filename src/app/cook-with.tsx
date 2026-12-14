@@ -13,6 +13,8 @@ import { minutesLabel } from '../domain/userRecipe';
 import type { InventoryItem, Recipe } from '../domain/types';
 import { Button, useColors, Card, ExpiryBadge, H2, Input, Muted, Row } from '../components/ui';
 import { Grid, Page, SectionTitle, Segmented, useGridColumns, type PressState } from '../components/layout';
+import { PaidLock } from '../components/PaidLock';
+import { useFeatureLocked } from '../sync/usePlan';
 import type { TKey } from '../i18n';
 import { useT } from '../i18n/LanguageProvider';
 
@@ -38,6 +40,7 @@ export default function CookWith() {
   const [people, setPeople] = useState(2);
   const [ask, setAsk] = useState('');
   const [loading, setLoading] = useState(false);
+  const ideasLocked = useFeatureLocked('ai_ideas');
   const [error, setError] = useState('');
   const [ideas, setIdeas] = useState<Recipe[] | null>(null);
   const cols = useGridColumns(1, 2);
@@ -111,7 +114,9 @@ export default function CookWith() {
             <Step label="+" onPress={() => setPeople((p) => Math.min(20, p + 1))} />
           </Row>
         </View>
-        {aiConfigured() ? (
+        {aiConfigured() && ideasLocked ? (
+          <PaidLock feature="ai_ideas" />
+        ) : aiConfigured() ? (
           <>
             <Input value={ask} onChangeText={setAsk} placeholder={t('library.cookWith.askPlaceholder')} />
             <Button label={loading ? t('library.cookWith.thinking') : ideas ? t('library.cookWith.differentIdeas') : t('library.cookWith.getIdeas')} onPress={getIdeas} disabled={loading} />

@@ -14,6 +14,7 @@ import {
 } from '../src/domain/recipeTypes';
 import { parseQuery } from '../src/domain/search';
 import { makeVariant, hasStyles } from '../src/domain/variants';
+import { worthHighProtein } from '../src/domain/proteinVersion';
 import { sweetRescues } from '../src/domain/sweetRescue';
 import { categorize } from '../src/domain/shelfLife';
 import { gearIds } from '../src/domain/equipment';
@@ -154,13 +155,29 @@ describe('versions of desserts and bakes', () => {
     ],
   };
 
-  test('lighter and hearty leave a dessert as it is (no olive oil for butter, no spinach, no fried egg)', () => {
+  test('lighter, hearty and high protein leave a dessert as it is (no olive oil for butter, no spinach, no fried egg)', () => {
     expect(hasStyles(brownies)).toBe(false);
-    for (const style of ['lighter', 'hearty']) {
+    for (const style of ['lighter', 'hearty', 'high-protein'] as const) {
       const v = makeVariant(brownies, style);
       expect(v.recipe).toBe(brownies);
       expect(v.changes).toEqual([]);
     }
+  });
+
+  test('a cheesecake keeps its sour cream: no high-protein chip to offer', () => {
+    const cheesecake: Recipe = {
+      ...r('Classic New York cheesecake', ['dessert', 'baking']),
+      ingredients: [
+        { name: 'cream cheese', use: 'all', amount: '2 lb' },
+        { name: 'sour cream', use: 'all', amount: '1 cup' },
+        { name: 'egg', use: 'all', amount: '4' },
+        { name: 'sugar', use: 'some', amount: '1¼ cups' },
+      ],
+    };
+    const classic = makeVariant(cheesecake, 'classic');
+    const hp = makeVariant(cheesecake, 'high-protein');
+    expect(hp.recipe).toBe(cheesecake);
+    expect(worthHighProtein(classic.macros, hp.macros)).toBe(false);
   });
 
   test('savory dinners still get their versions', () => {

@@ -85,6 +85,16 @@ export function effectivePlan(row: UserPlanRow | null | undefined, now: Date): P
   return !row.paid_until || Date.parse(row.paid_until) > now.getTime() ? 'paid' : 'free';
 }
 
+/**
+ * Free or paid right now: user_plans says paid, or a free week from an invite is running
+ * (referral_rewards.bonus_until). The same rule as use_quota() in migration 0012.
+ */
+export function currentPlan(row: UserPlanRow | null | undefined, bonusUntil: string | null | undefined, now: Date): PlanName {
+  if (effectivePlan(row, now) === 'paid') return 'paid';
+  const bonusMs = bonusUntil ? Date.parse(bonusUntil) : NaN;
+  return Number.isFinite(bonusMs) && bonusMs > now.getTime() ? 'paid' : 'free';
+}
+
 /** Today in UTC (usage resets at midnight UTC), as YYYY-MM-DD. */
 export const utcDay = (now: Date): string => now.toISOString().slice(0, 10);
 

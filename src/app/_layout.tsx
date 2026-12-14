@@ -3,6 +3,7 @@ import { ActivityIndicator, Platform, Text, View } from 'react-native';
 import { Stack, type ErrorBoundaryProps } from 'expo-router';
 import { SQLiteProvider } from 'expo-sqlite';
 import { DB_NAME, migrate } from '../db/schema';
+import { repairRefiledItems } from '../db/repo';
 import { AppDataProvider, useAppData } from '../state';
 import { Button, useColors } from '../components/ui';
 import { Sidebar } from '../components/Sidebar';
@@ -96,6 +97,8 @@ function Database({ children }: { children: React.ReactNode }) {
   }, []);
   const opened = useCallback(async (db: Parameters<typeof migrate>[0]) => {
     await migrate(db);
+    // Tidying old data must never keep the app from opening.
+    await repairRefiledItems(db).catch((e) => console.warn('Could not refile old food', e));
     if (Platform.OS === 'web' && typeof window !== 'undefined') sessionStorage.removeItem(RELOADS_KEY);
   }, []);
 

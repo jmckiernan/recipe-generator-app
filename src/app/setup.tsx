@@ -106,6 +106,7 @@ export default function Setup() {
             />
           </StepCard>
           <CookingForOthers />
+          <ProteinFirstPick />
         </>
       )}
       {step === 2 && <AddFood db={db} refresh={refresh} count={items.length} names={items.map((i) => i.name)} />}
@@ -225,6 +226,28 @@ function CookingForOthers() {
   );
 }
 
+/** Protein first (domain/protein), off unless picked. Saves as you tap. */
+function ProteinFirstPick() {
+  const db = useSQLiteContext();
+  const { profile, refresh } = useAppData();
+  const { t } = useT();
+  async function set(on: boolean) {
+    const current = await getProfile(db);
+    await saveProfile(db, { ...current, proteinFirst: on });
+    await refresh();
+  }
+  return (
+    <Card>
+      <H2>{t('account.setup.proteinAsk')}</H2>
+      <Muted>{t('account.setup.proteinHint')}</Muted>
+      <Row>
+        <Chip label={t('common.off')} active={!profile.proteinFirst} onPress={() => set(false)} />
+        <Chip label={t('common.on')} active={!!profile.proteinFirst} onPress={() => set(true)} />
+      </Row>
+    </Card>
+  );
+}
+
 /** Optional: special tools you have (air fryer, slow cooker...), folded away until wanted. Saves as you tap. */
 function KitchenGear() {
   const { profile } = useAppData();
@@ -339,7 +362,7 @@ function Done() {
   const { items, planningProfile, tasteRatings, allRecipes, bankVersions } = useAppData();
   const { t } = useT();
   const ready = useMemo(
-    () => suggest(withVersions(allRecipes, bankVersions, {}), items, planningProfile, tasteRatings, { canBuy: 0 }).filter((s) => s.missing.length === 0),
+    () => suggest(withVersions(allRecipes, bankVersions, { proteinFirst: planningProfile.proteinFirst }), items, planningProfile, tasteRatings, { canBuy: 0 }).filter((s) => s.missing.length === 0),
     [allRecipes, bankVersions, items, planningProfile, tasteRatings],
   );
   return (

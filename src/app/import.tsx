@@ -12,6 +12,8 @@ import { Button, useColors, Card, Chip, H2, Muted, Row } from '../components/ui'
 import { Page } from '../components/layout';
 import { FavoriteSitesEditor } from '../components/FavoriteSitesEditor';
 import { ImportByLink, useRecipeImport } from '../components/ImportByLink';
+import { PaidLock } from '../components/PaidLock';
+import { useFeatureLocked } from '../sync/usePlan';
 import { useT } from '../i18n/LanguageProvider';
 
 export default function ImportScreen() {
@@ -25,6 +27,7 @@ export default function ImportScreen() {
   const [blocked, setBlocked] = useState<string[]>([]);
   const [searching, setSearching] = useState(false);
   const [editSites, setEditSites] = useState(false);
+  const searchLocked = useFeatureLocked('site_search');
 
   // Search terms: what expires soonest first, then other non-staples.
   const terms = useMemo(() => {
@@ -84,7 +87,8 @@ export default function ImportScreen() {
                 />
               ))}
             </Row>
-            {aiConfigured() && (
+            {aiConfigured() && searchLocked && <PaidLock feature="site_search" />}
+            {aiConfigured() && !searchLocked && (
               <Button label={searching ? t('library.importScreen.searching') : t('library.importScreen.searchMySites')} onPress={searchSites} disabled={searching} />
             )}
             {searching && <ActivityIndicator color={C.primary} />}

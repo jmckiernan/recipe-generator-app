@@ -1,10 +1,12 @@
-// Lighter / classic / hearty versions of any recipe (feature #14: cut vs bulk).
-// Rule-based so it works offline on built-in and AI recipes alike.
+// Lighter / classic / hearty / high-protein versions of any recipe (feature #14: cut vs
+// bulk; high protein is domain/proteinVersion). Rule-based so it works offline on
+// built-in and AI recipes alike.
 
 import type { Recipe, RecipeIngredient, Style, UseAmount } from './types';
 import { coreName, ingredientMatches } from './normalize';
 import { violatesAllergies } from './taste';
-import { addMacros, estimateMacros, ingredientMacros, recipeMacros, type Macros } from './nutrition';
+import { addMacros, estimateMacros, ingredientMacros, ingredientServing, recipeMacros, type Macros } from './nutrition';
+import { highProteinPlan } from './proteinVersion';
 import { isBaking, isDessert } from './recipeTypes';
 import { t, type TKey } from '../i18n';
 
@@ -48,10 +50,14 @@ export interface Variant {
   macros: Macros;
 }
 
+const SUFFIX: Record<Exclude<Style, 'classic'>, string> = { lighter: 'lighter', hearty: 'hearty', 'high-protein': 'high-protein' };
+
 /**
- * Lighter and hearty are rules for savory meals (lean protein, more vegetables, a fried
- * egg on top). Baking is chemistry: butter can't become olive oil in a cookie, and
- * brownies don't want spinach. Desserts and bakes only come as they are.
+ * Lighter, hearty and high protein are rules for savory meals (lean protein, more
+ * vegetables, a fried egg on top, half again as much chicken). Baking is chemistry:
+ * butter can't become olive oil in a cookie, Greek yogurt changes a cheesecake, and
+ * brownies don't want spinach. Desserts and bakes only come as they are (a bank
+ * dessert's own curated high-protein version still shows).
  */
 export function hasStyles(recipe: Recipe): boolean {
   return !isDessert(recipe) && !isBaking(recipe);
@@ -60,6 +66,8 @@ export function hasStyles(recipe: Recipe): boolean {
 /**
  * Desserts and bakes (see hasStyles) always come back as the classic recipe.
  *
+ * @param allergies Never added by a version. The high-protein version also leaves out
+ *   anything in `avoid` (your dislikes) when it adds food.
  * @param have Optional "is this in my kitchen?" check. When you have the original
  *   ingredient but not the lighter swap, the swap becomes a suggestion and the
  *   original stays (in a smaller amount), so a lighter version never sends you shopping.
@@ -69,6 +77,7 @@ export function makeVariant(
   style: Style,
   allergies: string[] = [],
   have?: (name: string) => boolean,
+  avoid: string[] = [],
 ): Variant {
   if (style === 'classic' || !hasStyles(recipe)) {
     const macros = recipeMacros(recipe);
@@ -121,6 +130,14 @@ export function makeVariant(
     if (fats.length) changes.push(t('plan.variants.spray'));
   }
 
+  let extra: Macros = { kcal: 0, protein: 0, carbs: 0, fat: 0 };
+  if (style === 'high-protein') {
+    const plan = highProteinPlan(recipe, (ings) => safe(ings) && !violatesAllergies({ ...recipe, ingredients: ings }, avoid), have);
+    ingredients = plan.ingredients;
+    changes.push(...plan.changes);
+    extra = plan.extra;
+  }
+
   if (style === 'hearty') {
     const protein = ingredients.find((i) => PROTEINS.some((p) => ingredientMatches(i.name, p)));
     if (protein) {
@@ -155,13 +172,14 @@ export function makeVariant(
   const out: Recipe = {
     ...recipe,
     id: `${recipe.id}~${style}`,
-    title: `${recipe.title} (${style === 'lighter' ? 'lighter' : 'hearty'})`,
+    title: `${recipe.title} (${SUFFIX[style]})`,
     ingredients,
     tags: [...recipe.tags, style],
   };
 
-  // Hearty doubles the protein, which a plain ingredient list can't express, so add it to the estimate.
-  let macros = estimateMacros(out);
+  // Hearty doubles the protein, and high protein may add "half again as much" of something
+  // with no amount to scale: a plain ingredient list can't express either, so add it to the estimate.
+  let macros = addMacros(estimateMacros(out), extra);
   if (style === 'lighter') {
     // "A spray instead of a pour" ≈ half the cooking fat.
     for (const f of ingredients.filter((i) => ['olive oil', 'vegetable oil', 'butter', 'oil'].some((x) => ingredientMatches(i.name, x)))) {
@@ -171,7 +189,7 @@ export function makeVariant(
   }
   if (style === 'hearty') {
     const protein = ingredients.find((i) => PROTEINS.some((p) => ingredientMatches(i.name, p)));
-    if (protein) macros = addMacros(macros, ingredientMacros(protein.name, protein.use));
+    if (protein) macros = addMacros(macros, ingredientServing(protein, recipe.servings));
     macros = addMacros(macros, { kcal: 60, protein: 0, carbs: 0, fat: 7 }); // the extra oil or butter
   }
   if (recipe.nutrition) {
@@ -184,11 +202,18 @@ export function makeVariant(
       carbs: macros.carbs - base.carbs,
       fat: macros.fat - base.fat,
     }));
-    macros.kcal = Math.round(macros.kcal / 10) * 10;
-    out.nutrition = macros;
+    out.nutrition = macros = rounded(macros);
   }
+  macros = rounded(macros);
   return { recipe: out, changes, kcal: macros.kcal, macros };
 }
+
+const rounded = (m: Macros): Macros => ({
+  kcal: Math.round(m.kcal / 10) * 10,
+  protein: Math.round(m.protein),
+  carbs: Math.round(m.carbs),
+  fat: Math.round(m.fat),
+});
 
 const nonNegative = (m: Macros): Macros => ({
   kcal: Math.max(0, m.kcal),
@@ -200,5 +225,5 @@ const nonNegative = (m: Macros): Macros => ({
 /** Parse "<baseId>~lighter" back into its parts. */
 export function parseVariantId(id: string): { baseId: string; style: Style } {
   const [baseId, style] = id.split('~');
-  return { baseId, style: style === 'lighter' || style === 'hearty' ? style : 'classic' };
+  return { baseId, style: style === 'lighter' || style === 'hearty' || style === 'high-protein' ? style : 'classic' };
 }

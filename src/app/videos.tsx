@@ -14,6 +14,8 @@ import { Grid, Page, Segmented, useMainColumns } from '../components/layout';
 import { ImportByLink, ImportPreview, useRecipeImport } from '../components/ImportByLink';
 import { CreatorsEditor, creatorLabel } from '../components/CreatorsEditor';
 import { KitchenPicker } from '../components/KitchenPicker';
+import { PaidLock } from '../components/PaidLock';
+import { useFeatureLocked } from '../sync/usePlan';
 import { hasTerm, kitchenFoods, toggleTerm } from '../domain/searchTerms';
 import type { TFunction } from '../i18n';
 import { useT } from '../i18n/LanguageProvider';
@@ -53,12 +55,15 @@ export default function VideosScreen() {
   const [importing, setImporting] = useState<string>();
   const [editCreators, setEditCreators] = useState(false);
   const [picking, setPicking] = useState(false);
+  // Searching YouTube can be made paid-only (src/domain/features.ts); your creators' latest videos stay free.
+  const searchLocked = useFeatureLocked('youtube_search');
   const kitchenCount = useMemo(() => kitchenFoods(items).reduce((n, g) => n + g.names.length, 0), [items]);
 
   const channelKey = youtubeCreators.map((c) => c.id).join(',');
   async function run(q: string, s: Scope) {
     const channelIds = s === 'mine' ? channelKey.split(',').filter(Boolean) : undefined;
     if (!q.trim() && !channelIds?.length) return;
+    if (q.trim() && searchLocked) return;
     setBusy(true);
     setError(undefined);
     setImporting(undefined);
@@ -188,12 +193,15 @@ export default function VideosScreen() {
         )}
         {server ? (
           <Row>
-            <Button label={busy ? t('library.videos.searching') : t('common.search')} onPress={() => run(searchText, scope)} disabled={busy || !searchText} />
+            {!searchLocked && (
+              <Button label={busy ? t('library.videos.searching') : t('common.search')} onPress={() => run(searchText, scope)} disabled={busy || !searchText} />
+            )}
             {scope === 'mine' && (
               <Button label={t('library.videos.latestVideos')} kind="secondary" onPress={() => run('', 'mine')} disabled={busy} />
             )}
           </Row>
         ) : null}
+        {server && searchLocked && <PaidLock feature="youtube_search" />}
         <Pressable onPress={() => Linking.openURL(youtubeSearchUrl(`${searchText || 'easy dinner'} recipe`))}>
           <Text style={{ color: C.primary, fontWeight: '600', paddingVertical: 4 }}>
             {server ? t('library.videos.openInYoutube') : t('library.videos.searchYoutubeLink')}

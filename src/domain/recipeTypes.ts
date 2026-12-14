@@ -4,6 +4,7 @@
 
 import type { Recipe } from './types';
 import { t, type TKey } from '../i18n';
+import { recipeMacros } from './nutrition';
 
 export type RecipeTypeId =
   | 'breakfast'
@@ -36,12 +37,11 @@ type Group = 'meal' | 'diet' | 'dish' | 'method';
 
 const MEAT = /\b(chicken|beef|steak|turkey|pork|ham|bacon|sausage|chorizo|pepperoni|salami|prosciutto|lamb|meatball|ground meat|hot dog)\b/;
 const FISH = /\b(shrimp|prawn|salmon|tuna|fish|cod|tilapia|halibut|crab|lobster|scallop|clam|mussel|anchov|sardine)\w*/;
-const PROTEIN = new RegExp(
-  `${MEAT.source}|${FISH.source}|\\b(tofu|tempeh|seitan|lentil|edamame|greek yogurt|skyr|cottage cheese|protein)\\b`,
-);
 
-/** Protein per serving that counts as high protein, when a recipe has real nutrition. */
+/** Protein a serving needs to count as high protein. */
 export const HIGH_PROTEIN_GRAMS = 30;
+/** Breakfast's bar: a lighter meal, so 25 g already counts. */
+export const HIGH_PROTEIN_BREAKFAST_GRAMS = 25;
 
 const text = (r: Recipe) => `${r.title} ${r.tags.join(' ')}`.toLowerCase();
 const ings = (r: Recipe) => r.ingredients.filter((i) => !i.optional).map((i) => i.name.toLowerCase());
@@ -57,6 +57,20 @@ export function isBreakfast(r: Recipe): boolean {
   return /\b(breakfast|pancake|waffle|oatmeal|overnight oats|granola|parfait|smoothie|omelet|omelette|frittata|scramble|french toast|egg on toast|egg sandwich|breakfast burrito)\b/.test(
     text(r),
   );
+}
+
+/** The protein a serving needs to count as high protein: 25 g at breakfast, 30 g otherwise. */
+export function proteinBar(r: Recipe): number {
+  return isBreakfast(r) ? HIGH_PROTEIN_BREAKFAST_GRAMS : HIGH_PROTEIN_GRAMS;
+}
+
+/**
+ * High protein goes by the grams a serving gives: the recipe's own nutrition when it has
+ * some, else the estimate from its ingredients (domain/nutrition). Tags and names don't
+ * decide it, so the label and the number on the card always agree.
+ */
+export function isHighProtein(r: Recipe): boolean {
+  return recipeMacros(r).protein >= proteinBar(r);
 }
 
 // ---------- Desserts and baking ----------
@@ -255,9 +269,7 @@ export const RECIPE_TYPES: RecipeType[] = [
     id: 'high-protein',
     label: 'High protein',
     group: 'diet',
-    // Real nutrition (bank recipes) settles it; otherwise go by tags and ingredients.
-    test: (r) =>
-      r.nutrition ? r.nutrition.protein >= HIGH_PROTEIN_GRAMS : has(r, 'high-protein', 'protein') || ings(r).some((n) => PROTEIN.test(n)),
+    test: isHighProtein,
   },
   {
     id: 'vegetarian',
