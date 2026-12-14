@@ -146,6 +146,42 @@ const CUISINE_FAMILY: Record<string, string> = {
   moroccan: 'mediterranean',
   egyptian: 'mediterranean',
   cajun: 'southern',
+  cuban: 'caribbean',
+  jamaican: 'caribbean',
+  'puerto rican': 'caribbean',
+  dominican: 'caribbean',
+  trinidadian: 'caribbean',
+  irish: 'british',
+  scottish: 'british',
+  welsh: 'british',
+  english: 'british',
+  peruvian: 'latin american',
+  argentinian: 'latin american',
+  brazilian: 'latin american',
+  colombian: 'latin american',
+  chilean: 'latin american',
+  venezuelan: 'latin american',
+  salvadoran: 'latin american',
+  german: 'central & eastern european',
+  austrian: 'central & eastern european',
+  polish: 'central & eastern european',
+  hungarian: 'central & eastern european',
+  czech: 'central & eastern european',
+  ukrainian: 'central & eastern european',
+  russian: 'central & eastern european',
+  'eastern european': 'central & eastern european',
+  indonesian: 'southeast asian',
+  malaysian: 'southeast asian',
+  filipino: 'southeast asian',
+  singaporean: 'southeast asian',
+  'west african': 'african',
+  nigerian: 'african',
+  ghanaian: 'african',
+  senegalese: 'african',
+  ethiopian: 'african',
+  kenyan: 'african',
+  tanzanian: 'african',
+  'south african': 'african',
 };
 
 const CUISINE_TITLE: Record<string, { title: string; icon: string }> = {
@@ -161,6 +197,13 @@ const CUISINE_TITLE: Record<string, { title: string; icon: string }> = {
   korean: { title: 'Korean', icon: '🍚' },
   southern: { title: 'Southern & Cajun', icon: '🍗' },
   vietnamese: { title: 'Vietnamese', icon: '🍜' },
+  spanish: { title: 'Spanish', icon: '🥘' },
+  caribbean: { title: 'Caribbean', icon: '🌴' },
+  british: { title: 'British & Irish', icon: '🫖' },
+  'latin american': { title: 'Latin American', icon: '🫓' },
+  'central & eastern european': { title: 'Central & Eastern European', icon: '🥟' },
+  'southeast asian': { title: 'Southeast Asian', icon: '🥥' },
+  african: { title: 'African', icon: '🍲' },
 };
 
 /** The cuisine family a recipe belongs to, or undefined. */
@@ -266,7 +309,7 @@ export function buildCollections(input: CollectionInput): Collection[] {
     .sort((a, b) => b[1].length - a[1].length)
     .forEach(([fam, list]) => {
       const { title: t, icon } = cuisineTitle(fam);
-      out.push(make(`cuisine-${fam.replace(/\s+/g, '-')}`, t, `${list.length} dishes`, icon, list));
+      out.push(make(`cuisine-${fam.replace(/[^a-z0-9]+/g, '-')}`, t, `${list.length} dishes`, icon, list));
     });
 
   return out;
