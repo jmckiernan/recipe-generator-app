@@ -6,6 +6,7 @@ import { isFavoriteRestaurant, suggest } from '../src/domain/matcher';
 import { changesForCooking, findItemFor } from '../src/domain/inventory';
 import { categorize } from '../src/domain/shelfLife';
 import { violatesAllergies } from '../src/domain/taste';
+import { bySection } from '../src/domain/taxonomy';
 import { BUILTIN_RECIPES, DEFAULT_STAPLES } from '../src/data/recipes';
 import type { InventoryItem, Profile, ShoppingItem } from '../src/domain/types';
 
@@ -162,6 +163,41 @@ describe('shopping list suggestions', () => {
     expect(out.find((o) => o.name === 'shrimp')).toBeUndefined(); // allergy
     expect(out.some((o) => o.reason.startsWith('Unlocks'))).toBe(true);
     expect(out.some((o) => o.name === 'shallot')).toBe(true);
+  });
+  it('can suggest more than 4 unlocking ingredients, after the usual picks', () => {
+    const args = {
+      inventory: [item('bread', 5), item('cheese', 20), item('chicken', 3), item('rice', 300), item('egg', 10)],
+      recipes: BUILTIN_RECIPES,
+      profile,
+      ratings: [],
+      list: [],
+      usedCounts: new Map<string, number>(),
+      today: TODAY,
+    };
+    const usual = listSuggestions(args);
+    const more = listSuggestions({ ...args, unlocks: 30 });
+    const unlocking = (xs: typeof usual) => xs.filter((o) => o.reason.startsWith('Unlocks'));
+    expect(unlocking(usual).length).toBeLessThanOrEqual(4);
+    expect(unlocking(more).length).toBeGreaterThan(4);
+    // The first picks don't change: the extra ones come after them.
+    expect(more.slice(0, usual.length)).toEqual(usual);
+  });
+});
+
+describe('grouping suggestions by food section', () => {
+  it('puts foods under My Food sections, best section first, keeping the order inside', () => {
+    const out = bySection(['broccoli', 'cheddar', 'chicken', 'spinach', 'milk'], (n) => n);
+    expect(out.map((g) => g.section.id)).toEqual(['vegetables', 'dairy', 'meat']);
+    expect(out[0].items).toEqual(['broccoli', 'spinach']);
+    expect(out[1].items).toEqual(['cheddar', 'milk']);
+    expect(out[0].section.label).toBe('Vegetables');
+  });
+  it('puts Other last, even when it holds a top pick', () => {
+    const out = bySection(['bread', 'cooked chili', 'cheddar'], (n) => n);
+    expect(out.map((g) => g.section.id)).toEqual(['bakery', 'dairy', 'other']);
+  });
+  it('returns nothing for nothing', () => {
+    expect(bySection([], (n: string) => n)).toEqual([]);
   });
 });
 

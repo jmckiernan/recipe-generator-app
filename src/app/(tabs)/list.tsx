@@ -23,6 +23,7 @@ import { SendToDelivery } from '../../components/SendToDelivery';
 import { BudgetBar } from '../../components/BudgetBar';
 import { deliveryItems } from '../../domain/delivery';
 import { GearWishlist } from '../../components/GearWishlist';
+import { MoreByCategory } from '../../components/MoreByCategory';
 import { useT } from '../../i18n/LanguageProvider';
 
 export default function ShoppingList() {
@@ -44,9 +45,9 @@ export default function ShoppingList() {
         ratings,
         list: shopping,
         usedCounts,
-      })
-        .filter(withoutRestock(restockNames))
-        .slice(0, 6),
+        // The first 6 show; "Show all by category" opens the rest.
+        unlocks: 30,
+      }).filter(withoutRestock(restockNames)),
     [items, allRecipes, profile, ratings, shopping, usedCounts, restockNames],
   );
   const unchecked = shopping.filter((s) => !s.checked);
@@ -148,35 +149,39 @@ export default function ShoppingList() {
             {suggestions.length > 0 && (
               <Card>
                 <H2>{t('food.list.suggestions')}</H2>
-                {suggestions.map((sg) => (
-                  <Row
-                    key={sg.name}
-                    style={{
-                      justifyContent: 'space-between',
-                      flexWrap: 'nowrap',
-                    }}
-                  >
-                    <View style={{ flex: 1 }}>
-                      <Text
-                        style={{
-                          fontSize: 15,
-                          fontWeight: '600',
-                          color: C.text,
-                        }}
-                      >
-                        {sg.name}
-                      </Text>
-                      <Text style={{ fontSize: 13, color: C.muted }}>{sg.reason}</Text>
-                    </View>
-                    <Chip
-                      label={t('food.list.plusAdd')}
-                      onPress={async () => {
-                        await repo.addToShopping(db, [{ name: sg.name, reason: sg.reason }]);
-                        await refresh();
+                <MoreByCategory
+                  items={suggestions}
+                  nameOf={(sg) => sg.name}
+                  initial={6}
+                  renderRow={(sg) => (
+                    <Row
+                      style={{
+                        justifyContent: 'space-between',
+                        flexWrap: 'nowrap',
                       }}
-                    />
-                  </Row>
-                ))}
+                    >
+                      <View style={{ flex: 1 }}>
+                        <Text
+                          style={{
+                            fontSize: 15,
+                            fontWeight: '600',
+                            color: C.text,
+                          }}
+                        >
+                          {sg.name}
+                        </Text>
+                        <Text style={{ fontSize: 13, color: C.muted }}>{sg.reason}</Text>
+                      </View>
+                      <Chip
+                        label={t('food.list.plusAdd')}
+                        onPress={async () => {
+                          await repo.addToShopping(db, [{ name: sg.name, reason: sg.reason }]);
+                          await refresh();
+                        }}
+                      />
+                    </Row>
+                  )}
+                />
               </Card>
             )}
           </>
