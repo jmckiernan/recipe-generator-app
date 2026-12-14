@@ -129,6 +129,28 @@ export const RULES: Rule[] = [
     // Needs real nutrition (bank recipes); sides aren't a meal.
     test: (r) => !!r.nutrition && r.nutrition.kcal > 0 && r.nutrition.kcal < 500 && !hasTag(r, 'side'),
   },
+  {
+    id: 'no-cook',
+    title: 'No-cook',
+    blurb: 'No stove, no oven: just chop, mix and serve',
+    icon: '🥙',
+    test: typeTest('no-cook'),
+  },
+  {
+    id: 'no-bake',
+    title: 'No-bake desserts',
+    blurb: 'Sweet things that set in the fridge, not the oven',
+    icon: '🍫',
+    test: typeTest('no-bake'),
+  },
+  {
+    id: 'microwave',
+    title: 'Microwave meals',
+    blurb: 'Made start to finish in the microwave',
+    icon: '⏲️',
+    // Built for the microwave (tag or title). "Microwave to reheat" in a step doesn't count.
+    test: typeTest('microwave'),
+  },
 ];
 
 /** Cuisines that read better together ("tex-mex" with "mexican"). Others use their own name. */

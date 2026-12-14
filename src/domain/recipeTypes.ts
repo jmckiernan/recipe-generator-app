@@ -17,13 +17,16 @@ export type RecipeTypeId =
   | 'pasta'
   | 'bowl'
   | 'handheld'
-  | 'seafood';
+  | 'seafood'
+  | 'no-cook'
+  | 'no-bake'
+  | 'microwave';
 
 /**
- * meal and dish: picking several means "any of these" (soup OR salad).
+ * meal, dish and method: picking several means "any of these" (soup OR salad).
  * diet: picking several means "all of these" (high protein AND vegetarian).
  */
-type Group = 'meal' | 'diet' | 'dish';
+type Group = 'meal' | 'diet' | 'dish' | 'method';
 
 const MEAT = /\b(chicken|beef|steak|turkey|pork|ham|bacon|sausage|chorizo|pepperoni|salami|prosciutto|lamb|meatball|ground meat|hot dog)\b/;
 const FISH = /\b(shrimp|prawn|salmon|tuna|fish|cod|tilapia|halibut|crab|lobster|scallop|clam|mussel|anchov|sardine)\w*/;
@@ -44,6 +47,34 @@ function isBreakfast(r: Recipe): boolean {
     /\b(breakfast|pancake|waffle|oatmeal|overnight oats|granola|parfait|smoothie|omelet|omelette|frittata|scramble|french toast|egg on toast|egg sandwich|breakfast burrito)\b/.test(
       text(r),
     )
+  );
+}
+
+// No-cook, no-bake and microwave: the recipe's own tags first ('no-cook', 'no-bake',
+// 'microwave'), then the title ("No-Cook …", "No-Bake …", "Microwave …", "Mug …").
+// Never the steps: lots of ordinary recipes "microwave to reheat" or warm the tortillas,
+// and a step without a heat verb isn't proof enough that nothing gets cooked.
+// "No-bake" and "no-cook" count anywhere in the title. "20-minute rajma with microwave
+// rice" isn't a microwave meal, so "Microwave" and "Mug" only count at the start of the
+// title (after "Easy", "5-minute" and the like), or as "mug cake", "in the microwave".
+const title = (r: Recipe) => r.title.toLowerCase().replace(/[‐‑–]/g, '-');
+const LEAD = String.raw`^(?:(?:easy|quick|simple|healthy|high-protein|\d+-minute|\d+ minute|single-serve|one-serving|5-ingredient)\s+)*`;
+const startsWith = (r: Recipe, words: string) => new RegExp(`${LEAD}(?:${words})\\b`).test(title(r));
+
+export function isNoCook(r: Recipe): boolean {
+  return has(r, 'no-cook', 'no cook') || /\bno[- ]?cook\b/.test(title(r));
+}
+
+export function isNoBake(r: Recipe): boolean {
+  return has(r, 'no-bake', 'no bake') || /\bno[- ]?bake\b/.test(title(r));
+}
+
+export function isMicrowaveMeal(r: Recipe): boolean {
+  return (
+    has(r, 'microwave') ||
+    startsWith(r, 'microwave|microwaved|mug') ||
+    // "Chocolate mug cake", "Scrambled eggs in the microwave".
+    /\bmug (cake|brownie|cookie|omelet|omelette|muffin|bread|pizza|lasagna|mac|quiche|meal)s?\b|\bin (a|the) microwave\b/.test(title(r))
   );
 }
 
@@ -100,6 +131,9 @@ export const RECIPE_TYPES: { id: RecipeTypeId; label: string; group: Group; test
     test: (r) => has(r, 'sandwich', 'wrap', 'tacos', 'burger') || /\b(sandwich|wrap|taco|burrito|quesadilla|burger|melt|pita|sub)\w*/.test(text(r)),
   },
   { id: 'seafood', label: 'Seafood', group: 'dish', test: (r) => has(r, 'seafood') || ings(r).some((n) => FISH.test(n)) },
+  { id: 'no-cook', label: 'No-cook', group: 'method', test: isNoCook },
+  { id: 'no-bake', label: 'No-bake', group: 'method', test: isNoBake },
+  { id: 'microwave', label: 'Microwave', group: 'method', test: isMicrowaveMeal },
 ];
 
 const BY_ID = new Map(RECIPE_TYPES.map((t) => [t.id, t]));
@@ -108,15 +142,17 @@ export function recipeTypeLabel(id: RecipeTypeId): string {
   return BY_ID.get(id)?.label ?? id;
 }
 
-/** Does the recipe fit the picked types? (any meal, all diets, any dish form) */
+/** Does the recipe fit the picked types? (any meal, all diets, any dish form, any method) */
 export function matchesTypes(recipe: Recipe, ids: RecipeTypeId[] | undefined): boolean {
   if (!ids?.length) return true;
   const picked = ids.map((id) => BY_ID.get(id)).filter((t): t is (typeof RECIPE_TYPES)[number] => !!t);
   const meal = picked.filter((t) => t.group === 'meal');
   const dish = picked.filter((t) => t.group === 'dish');
   const diet = picked.filter((t) => t.group === 'diet');
+  const method = picked.filter((t) => t.group === 'method');
   if (meal.length && !meal.some((t) => t.test(recipe))) return false;
   if (dish.length && !dish.some((t) => t.test(recipe))) return false;
+  if (method.length && !method.some((t) => t.test(recipe))) return false;
   return diet.every((t) => t.test(recipe));
 }
 
@@ -128,8 +164,10 @@ export function describeTypes(ids: RecipeTypeId[] | undefined): string | undefin
   const meal = words('meal');
   const diet = words('diet');
   const dish = words('dish');
+  const method = words('method');
   if (meal.length) parts.push(`a ${meal.join(' or ')} recipe`);
   if (dish.length) parts.push(`a ${dish.join(' or ')}`);
+  if (method.length) parts.push(method.join(' or '));
   if (diet.length) parts.push(diet.join(' and '));
   return parts.join('; ');
 }

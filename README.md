@@ -335,16 +335,32 @@ With any of the three missing, the links are plain Walmart links.
 ## Kitchen gear and affiliate links (new)
 
 **My kitchen gear.** Taste & settings → **My kitchen gear** (also an optional, folded-away
-card on the first step of the setup) lists about 45 special tools: air fryer, slow cooker,
-Instant Pot, blender, stand mixer, cast iron skillet, Dutch oven, 9x13 baking dish, muffin
-tin, wok, grill, mandoline and so on (`src/domain/equipment.ts`). Pots, pans, knives, a
-cutting board, the oven and the stovetop always count and are never flagged. Your picks are
+card on the first step of the setup) lists about 50 special tools (`src/domain/equipment.ts`):
+- **Appliances:** air fryer, slow cooker, Instant Pot / pressure cooker, rice cooker, blender,
+  high-speed blender (Vitamix), immersion blender, food processor, stand mixer, hand mixer,
+  waffle iron, panini press, deep fryer, sous vide, ice cream maker, Ninja Creami, bread
+  machine, food dehydrator, toaster oven.
+- **Outdoor:** grill, smoker / pellet grill, flat-top griddle (Blackstone), pizza oven.
+- **Pans and bakeware:** cast iron skillet, Dutch oven, wok, grill pan, griddle, sheet pan,
+  9x13 and 8x8 baking dishes, loaf pan, muffin tin, pie dish, cake, springform and bundt
+  pans, ramekins, roasting pan, pizza stone.
+- **Tools:** kitchen scale, meat and candy thermometers, mandoline, spiralizer, skewers,
+  steamer basket, mortar and pestle, spice grinder, tortilla press, rolling pin, pasta
+  machine, kitchen torch.
+
+Pots, pans, knives, a cutting board, the oven, the microwave, a toaster and the stovetop
+always count and are never flagged. Your picks are
 saved on this device only (in the local profile; no Supabase table).
 
 The app reads each recipe's title, steps and notes to work out the gear it needs, with
 keyword rules and negatives: "a large skillet or wok" doesn't need a wok, "no skewers
 needed" and "(cast iron is best)" don't count, and "a hand mixer or stand mixer" is met by
-either. Tests check it against real recipe-bank recipes (`__tests__/equipment.test.ts`).
+either. "High-speed blender" or "Vitamix" wins over the plain blender, and a flat-top
+griddle over the stovetop griddle. "Smoked paprika" and "smoky" never count as a smoker,
+and "the oven or toaster oven" needs neither. With no appliance named, "cook at high
+pressure", "Manual/High Pressure" and "pressure-cooked" mean a pressure cooker, and "slow
+cook on low for 8 hours" a slow cooker (not "on low heat"). Tests check it against real
+recipe-bank recipes (`__tests__/equipment.test.ts`).
 
 Once you've set your gear, Tonight shows **Only recipes I have the gear for** (on by
 default), and recipes that need something you don't have show a small "needs: air fryer"
@@ -679,8 +695,12 @@ the front, at most every 6 hours, signed in or not (`src/sync/bank.ts`).
   saved to the bank as drafts for review (`server/bank.ts`).
 - To fill the bank, see `scripts/recipe-bank/README.md`.
 - Collections (`/collections`) group bank, built-in and saved recipes into curated sets
-  (Weeknight in 20, High-protein, each cuisine with 12+ dishes, …), each showing how many you
-  can make now. Sets are rules over recipe fields (`src/domain/collections.ts`), never id lists,
+  (Weeknight in 20, High-protein, No-cook, No-bake desserts, Microwave meals, each cuisine
+  with 12+ dishes, …), each showing how many you can make now. No-cook, No-bake and
+  Microwave come from the bank recipe's tags (`no-cook`, `no-bake`, `microwave`), then the
+  title ("No-Cook …", "No-Bake …", "Microwave …", "Mug …"), never the steps, so a recipe
+  that says "microwave to reheat" isn't a microwave meal. They're also chips under "Kind of
+  recipe" on Tonight and Week plan (`src/domain/recipeTypes.ts`). Sets are rules over recipe fields (`src/domain/collections.ts`), never id lists,
   and skip recipes with an allergen for whoever you're cooking for.
 
 ## Admin
