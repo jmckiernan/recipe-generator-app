@@ -108,6 +108,28 @@ export function matchMainProtein(r: Pick<GeneratedRecipe, 'mainProtein' | 'ingre
   return names.find((n) => ` ${n} `.includes(` ${want} `));
 }
 
+// Any heat at all. "heat-treated flour" is a store-bought ingredient, not cooking.
+const HEAT = /\b(oven|bake[sd]?|baking|boil\w*|simmer\w*|saut[eé]\w*|fr(y|ies|ied|ying)|microwav\w*|grill\w*|broil\w*|toast(er|ed|ing)?|skillet|stove\w*|roast\w*|sear\w*|steam\w*|kettle|air fryer|slow cooker|instant pot|griddle|torch)\b|\bheat(?!-treated)\w*/;
+// Cooking other than the microwave, for telling "microwave" dishes from ones that only reheat or melt in it.
+const NOT_MICROWAVE = /\b(oven|bake[sd]?|baking|skillet|stove\w*|saucepan|pot over|air fryer|slow cooker|instant pot|griddle|grill\w*|broil\w*|toaster)\b/;
+const CHILL = /\b(chill\w*|refrigerat\w*|fridge|freez\w*|set(s)? (up|firm)|firm up)\b/;
+
+/**
+ * "no-cook", "no-bake" and "microwave", only when the steps bear them out.
+ * The title counts as asking for one ("No-Cook …", "No-Bake …", "Microwave …"/"Mug …"), like a model tag.
+ */
+export function methodTags(r: GeneratedRecipe): string[] {
+  const steps = r.steps.join(' ').toLowerCase();
+  const title = r.title.toLowerCase();
+  const asked = (tag: string, re: RegExp) => r.tags.includes(tag as never) || re.test(title);
+  const out: string[] = [];
+  if (asked('no-cook', /\bno-cook\b/) && !HEAT.test(steps)) out.push('no-cook');
+  if (asked('no-bake', /\bno-bake\b/) && !HEAT.test(steps) && CHILL.test(steps)) out.push('no-bake');
+  if (asked('microwave', /(^|\b(high-protein|minute)\s+)(microwave|mug)\b|\bmug cake\b|\bin the microwave\b/) && /\bmicrowav/.test(steps) && !NOT_MICROWAVE.test(steps))
+    out.push('microwave');
+  return out;
+}
+
 /** Tags the app relies on, worked out from the recipe itself (so they're never wrong). */
 export function deriveTags(r: GeneratedRecipe, meal: Brief['meal'] | undefined): string[] {
   const tags = new Set<string>(r.tags);
@@ -126,6 +148,8 @@ export function deriveTags(r: GeneratedRecipe, meal: Brief['meal'] | undefined):
   else tags.delete('high-protein');
   if (r.minutes <= QUICK_MAX_MINUTES) tags.add('quick');
   else tags.delete('quick');
+  for (const t of methodTags(r)) tags.add(t);
+  for (const t of ['no-cook', 'no-bake', 'microwave']) if (!methodTags(r).includes(t)) tags.delete(t);
   return [...tags].sort();
 }
 

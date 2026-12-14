@@ -43,6 +43,7 @@ Rules for all three:
 - nutrition is per serving, worked out from the ingredient amounts and servings. Calories must match the macros (protein and carbs 4 kcal/g, fat 9 kcal/g).
 - mainProtein is the main protein's ingredient name exactly as listed, or "" if there isn't one.
 - tags: only from the allowed list, only the ones that clearly apply.
+- "no-cook": only when nothing is heated at all, not even a kettle, toaster or microwave. "no-bake": only for a dessert or sweet snack that sets by chilling or freezing, with no oven, stove or microwave. "microwave": only when the microwave is the main way it's cooked, not just for reheating or melting.
 - Never invent unsafe food handling: cook poultry to 165°F, ground meat to 160°F, and say so in the step.`;
 
 export function recipePrompt(b: Brief): string {
