@@ -23,18 +23,21 @@ import { FoodReview } from '../components/FoodReview';
 import * as repo from '../db/repo';
 import { Button, useColors, Card, Chip, H2, Input, Muted, Row } from '../components/ui';
 import { Page } from '../components/layout';
+import { placeWord } from '../domain/inventory';
+import { useT } from '../i18n/LanguageProvider';
 
 type Mode = 'barcode' | 'receipt' | 'photo';
 
 export default function Scan() {
+  const { t } = useT();
   const params = useLocalSearchParams<{ mode?: string }>();
   const [mode, setMode] = useState<Mode>(params.mode === 'photo' || params.mode === 'receipt' ? params.mode : 'barcode');
   return (
-    <Page title="Scan groceries" subtitle="Add food by barcode, a photo of your receipt, or a photo of the food itself." maxWidth={820}>
+    <Page title={t('food.scan.title')} subtitle={t('food.scan.subtitle')} maxWidth={820}>
       <Row>
-        <Chip label="Barcode" active={mode === 'barcode'} onPress={() => setMode('barcode')} />
-        <Chip label="Receipt" active={mode === 'receipt'} onPress={() => setMode('receipt')} />
-        <Chip label="Photo of food" active={mode === 'photo'} onPress={() => setMode('photo')} />
+        <Chip label={t('food.scan.barcode')} active={mode === 'barcode'} onPress={() => setMode('barcode')} />
+        <Chip label={t('food.scan.receipt')} active={mode === 'receipt'} onPress={() => setMode('receipt')} />
+        <Chip label={t('food.scan.photo')} active={mode === 'photo'} onPress={() => setMode('photo')} />
       </Row>
       {mode === 'barcode' ? <BarcodeScan /> : mode === 'receipt' ? <ReceiptScan /> : <FoodPhotoScan />}
     </Page>
@@ -44,6 +47,7 @@ export default function Scan() {
 // ---------- Barcode ----------
 
 function BarcodeScan() {
+  const { t } = useT();
   const C = useColors();
   const db = useSQLiteContext();
   const { refresh } = useAppData();
@@ -95,8 +99,8 @@ function BarcodeScan() {
     <>
       {canUseCamera && !permission?.granted && (
         <Card>
-          <Muted>FridgeChef needs the camera to scan barcodes.</Muted>
-          <Button label="Allow camera" onPress={requestPermission} />
+          <Muted>{t('food.scan.needCamera')}</Muted>
+          <Button label={t('food.scan.allowCamera')} onPress={requestPermission} />
         </Card>
       )}
       {canUseCamera && permission?.granted && product === undefined && (
@@ -115,10 +119,10 @@ function BarcodeScan() {
         </View>
       )}
       <Card>
-        <Muted>{canUseCamera ? 'Point at the barcode, or type the number:' : 'Type the barcode number:'}</Muted>
+        <Muted>{canUseCamera ? t('food.scan.pointOrType') : t('food.scan.typeNumber')}</Muted>
         <Row>
-          <Input value={code} onChangeText={setCode} placeholder="e.g. 0041190468836" keyboardType="number-pad" style={{ flex: 1 }} />
-          <Chip label="Look up" onPress={() => lookup(code.trim())} />
+          <Input value={code} onChangeText={setCode} placeholder={t('food.scan.codePlaceholder')} keyboardType="number-pad" style={{ flex: 1 }} />
+          <Chip label={t('food.scan.lookUp')} onPress={() => lookup(code.trim())} />
         </Row>
         {busy && <ActivityIndicator color={C.primary} />}
         {error && <Text style={{ color: C.danger }}>{error}</Text>}
@@ -126,10 +130,10 @@ function BarcodeScan() {
 
       {product === null && (
         <Card>
-          <H2>Not in the database</H2>
-          <Muted>Type what it is and we&apos;ll add it.</Muted>
-          <Input value={name} onChangeText={setName} placeholder="e.g. greek yogurt" />
-          <Button label="Add to My Food" onPress={add} disabled={!name.trim()} />
+          <H2>{t('food.scan.notFound')}</H2>
+          <Muted>{t('food.scan.typeWhat')}</Muted>
+          <Input value={name} onChangeText={setName} placeholder={t('food.scan.namePlaceholder')} />
+          <Button label={t('food.addToFood')} onPress={add} disabled={!name.trim()} />
         </Card>
       )}
       {product && (
@@ -138,27 +142,29 @@ function BarcodeScan() {
           {product.brand && <Muted>{product.brand}</Muted>}
           {product.per100g?.kcal !== undefined && (
             <Muted>
-              Per 100 g: {product.per100g.kcal} kcal · {product.per100g.protein ?? '?'} g protein · {product.per100g.carbs ?? '?'} g carbs ·{' '}
-              {product.per100g.fat ?? '?'} g fat
+              {t('food.scan.per100', {
+                kcal: product.per100g.kcal,
+                protein: product.per100g.protein ?? '?',
+                carbs: product.per100g.carbs ?? '?',
+                fat: product.per100g.fat ?? '?',
+              })}
             </Muted>
           )}
-          <Muted>Save it as (short names match recipes best):</Muted>
+          <Muted>{t('food.scan.saveAs')}</Muted>
           <Input value={name} onChangeText={setName} />
           <Row>
             {(['fridge', 'freezer', 'pantry'] as Location[]).map((l) => (
-              <Chip key={l} label={l} active={loc === l} onPress={() => setLoc(l)} />
+              <Chip key={l} label={placeWord(l)} active={loc === l} onPress={() => setLoc(l)} />
             ))}
           </Row>
-          <Muted>
-            Estimated to keep until ~{estimateExpiry(product.category, loc, toISODate(new Date()))}
-          </Muted>
+          <Muted>{t('food.scan.keepsUntil', { date: estimateExpiry(product.category, loc, toISODate(new Date())) })}</Muted>
           <Row>
             <View style={{ flex: 1 }}>
-              <Button label="Add to My Food" onPress={add} />
+              <Button label={t('food.addToFood')} onPress={add} />
             </View>
             <View style={{ flex: 1 }}>
               <Button
-                label="Scan another"
+                label={t('food.scan.scanAnother')}
                 kind="secondary"
                 onPress={() => {
                   setProduct(undefined);
@@ -170,14 +176,15 @@ function BarcodeScan() {
         </Card>
       )}
       {product && <MealsWithProduct product={product} />}
-      {added.length > 0 && <Text style={{ color: C.primary }}>Added: {added.join(', ')}</Text>}
-      <Muted>Product data from Open Food Facts, a free, community-built food database.</Muted>
+      {added.length > 0 && <Text style={{ color: C.primary }}>{t('food.added', { names: added.join(', ') })}</Text>}
+      <Muted>{t('food.scan.credit')}</Muted>
     </>
   );
 }
 
 /** Store meals that use the scanned product, its own store's first: Trader Joe's pesto → Pesto pasta. */
 function MealsWithProduct({ product }: { product: Product }) {
+  const { t } = useT();
   const C = useColors();
   const { planningProfile } = useAppData();
   const store = storeForBrand(product.brand ?? product.displayName);
@@ -185,8 +192,8 @@ function MealsWithProduct({ product }: { product: Product }) {
   if (!meals.length) return null;
   return (
     <Card>
-      <H2>Easy dinners with this</H2>
-      {store && <Muted>Looks like a {storeName(store)} product.</Muted>}
+      <H2>{t('food.scan.easyDinners')}</H2>
+      {store && <Muted>{t('food.scan.looksLike', { store: storeName(store) })}</Muted>}
       {meals.map((r) => (
         <Pressable
           key={r.id}
@@ -198,7 +205,7 @@ function MealsWithProduct({ product }: { product: Product }) {
             <Text style={{ fontWeight: '600' }}>{r.title}</Text>
             <Text style={{ color: C.muted }}>
               {' '}
-              · {r.store ? storeName(r.store) : ''} · {r.minutes} min
+              · {r.store ? storeName(r.store) : ''} · {t('common.minutes', { count: r.minutes })}
             </Text>
           </Text>
         </Pressable>
@@ -210,6 +217,7 @@ function MealsWithProduct({ product }: { product: Product }) {
 // ---------- Receipt ----------
 
 function ReceiptScan() {
+  const { t } = useT();
   const C = useColors();
   const db = useSQLiteContext();
   const { refresh } = useAppData();
@@ -223,7 +231,7 @@ function ReceiptScan() {
     const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], base64: true, quality: 0.6 };
     if (fromCamera && Platform.OS !== 'web') {
       const perm = await ImagePicker.requestCameraPermissionsAsync();
-      if (!perm.granted) return setError('Camera permission is needed to photograph a receipt.');
+      if (!perm.granted) return setError(t('food.scan.cameraReceipt'));
     }
     const res = fromCamera ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
     const asset = res.canceled ? undefined : res.assets[0];
@@ -238,7 +246,7 @@ function ReceiptScan() {
         base64 = await shrinkForUpload(asset.uri);
         mediaType = 'image/jpeg';
       }
-      if (!base64) throw new Error('Could not read the photo.');
+      if (!base64) throw new Error(t('food.couldNotReadPhoto'));
       const r = await scanReceipt(base64, mediaType);
       setStore(r.store);
       setItems(r.items.map((i) => ({ ...i, keep: true })));
@@ -259,8 +267,8 @@ function ReceiptScan() {
   if (!aiConfigured()) {
     return (
       <Card>
-        <H2>Receipt scanning needs the AI server</H2>
-        <Muted>Set EXPO_PUBLIC_AI_URL (see the README). Barcode scanning works without it.</Muted>
+        <H2>{t('food.scan.receiptNeedsAi')}</H2>
+        <Muted>{t('food.needsAiUrl')}</Muted>
       </Card>
     );
   }
@@ -268,27 +276,27 @@ function ReceiptScan() {
   return (
     <>
       <Card>
-        <Muted>Lay the receipt flat in good light. Long receipts: photograph the food section.</Muted>
+        <Muted>{t('food.scan.layFlat')}</Muted>
         <Row>
           <View style={{ flex: 1 }}>
-            <Button label="Take photo" onPress={() => pick(true)} disabled={busy} />
+            <Button label={t('food.takePhoto')} onPress={() => pick(true)} disabled={busy} />
           </View>
           <View style={{ flex: 1 }}>
-            <Button label="From photos" kind="secondary" onPress={() => pick(false)} disabled={busy} />
+            <Button label={t('food.fromPhotos')} kind="secondary" onPress={() => pick(false)} disabled={busy} />
           </View>
         </Row>
         {busy && (
           <Row>
             <ActivityIndicator color={C.primary} />
-            <Muted>Reading your receipt…</Muted>
+            <Muted>{t('food.scan.readingReceipt')}</Muted>
           </Row>
         )}
         {error && <Text style={{ color: C.danger }}>{error}</Text>}
       </Card>
       {items.length > 0 && (
         <Card>
-          <H2>{store ? `From ${store}` : 'Found on your receipt'}</H2>
-          <Muted>Untick anything that isn&apos;t food you&apos;re keeping.</Muted>
+          <H2>{store ? t('food.scan.fromStore', { store }) : t('food.scan.foundOnReceipt')}</H2>
+          <Muted>{t('food.scan.untickReceipt')}</Muted>
           {items.map((i, idx) => (
             <Pressable
               key={`${i.name}-${idx}`}
@@ -304,7 +312,7 @@ function ReceiptScan() {
               </Text>
             </Pressable>
           ))}
-          <Button label={`Add ${items.filter((i) => i.keep).length} to My Food`} onPress={addAll} />
+          <Button label={t('food.addCount', { count: items.filter((i) => i.keep).length })} onPress={addAll} />
         </Card>
       )}
     </>
@@ -314,6 +322,7 @@ function ReceiptScan() {
 // ---------- Photo of food (fridge shelf, pantry, grocery haul) ----------
 
 function FoodPhotoScan() {
+  const { t } = useT();
   // Opened from the first-run setup: go back there after adding.
   const C = useColors();
   const fromSetup = useLocalSearchParams<{ from?: string }>().from === 'setup';
@@ -329,7 +338,7 @@ function FoodPhotoScan() {
     const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 1 };
     if (fromCamera && Platform.OS !== 'web') {
       const perm = await ImagePicker.requestCameraPermissionsAsync();
-      if (!perm.granted) return setError('Camera permission is needed to photograph your food.');
+      if (!perm.granted) return setError(t('food.scan.cameraFood'));
     }
     const res = fromCamera ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
     const asset = res.canceled ? undefined : res.assets[0];
@@ -340,7 +349,7 @@ function FoodPhotoScan() {
       const base64 = await compressPhoto(asset);
       const r = await scanFoodPhoto(base64, 'image/jpeg');
       if (r.quota) setQuota(r.quota);
-      if (!r.items.length) setError('Couldn’t make out any food in that photo. Try closer, with the light on.');
+      if (!r.items.length) setError(t('food.scan.noFood'));
       else {
         setRows(photoRows(r.items));
         setRound((n) => n + 1);
@@ -355,8 +364,8 @@ function FoodPhotoScan() {
   if (!aiConfigured()) {
     return (
       <Card>
-        <H2>Photo of food needs the AI server</H2>
-        <Muted>Set EXPO_PUBLIC_AI_URL (see the README). Barcode scanning works without it.</Muted>
+        <H2>{t('food.scan.photoNeedsAi')}</H2>
+        <Muted>{t('food.needsAiUrl')}</Muted>
       </Card>
     );
   }
@@ -365,19 +374,19 @@ function FoodPhotoScan() {
   return (
     <>
       <Card>
-        <Muted>Photograph a fridge shelf, the pantry, or your shopping laid out on the counter. AI lists the food it can see, and you check the list before anything is added.</Muted>
+        <Muted>{t('food.scan.photoHint')}</Muted>
         <Row>
           <View style={{ flex: 1 }}>
-            <Button label="Take photo" onPress={() => pick(true)} disabled={busy} />
+            <Button label={t('food.takePhoto')} onPress={() => pick(true)} disabled={busy} />
           </View>
           <View style={{ flex: 1 }}>
-            <Button label="From photos" kind="secondary" onPress={() => pick(false)} disabled={busy} />
+            <Button label={t('food.fromPhotos')} kind="secondary" onPress={() => pick(false)} disabled={busy} />
           </View>
         </Row>
         {busy && (
           <Row>
             <ActivityIndicator color={C.primary} />
-            <Muted>Looking at your food…</Muted>
+            <Muted>{t('food.scan.looking')}</Muted>
           </Row>
         )}
         {error && <Text style={{ color: C.danger }}>{error}</Text>}
@@ -386,8 +395,8 @@ function FoodPhotoScan() {
       {rows && (
         <FoodReview
           key={round}
-          title="Food in your photo"
-          hint="Untick anything that isn’t there or you don’t want, fix names and rough amounts, and choose fridge, freezer or pantry."
+          title={t('food.scan.reviewTitle')}
+          hint={t('food.scan.reviewHint')}
           rows={rows}
           onAdded={() => (fromSetup && router.canGoBack() ? router.back() : router.replace('/fridge'))}
           onCancel={() => setRows(undefined)}

@@ -10,10 +10,12 @@ import { ensurePermission } from '../notifications';
 import { cookReminderOf, type CookReminderSettings as Settings } from '../domain/mealCooks';
 import { timeLabel } from '../domain/planReminder';
 import { useColors, Card, Chip, H2, Muted, Row } from './ui';
+import { useT } from '../i18n/LanguageProvider';
 
 const HOURS = [9, 12, 17, 18, 20];
 
 export function CookReminderSettings() {
+  const { t } = useT();
   const C = useColors();
   const db = useSQLiteContext();
   const { profile, refresh } = useAppData();
@@ -29,26 +31,24 @@ export function CookReminderSettings() {
 
   return (
     <Card>
-      <H2>Your turn to cook</H2>
-      <Muted>
-        {web
-          ? 'When a dinner on the week plan is yours to cook, Tonight says so. Phones also get a reminder the day before.'
-          : 'The day before a dinner you’re cooking (Week plan → Cook), a reminder with what’s still missing.'}
-      </Muted>
+      <H2>{t('plan.cookReminder.title')}</H2>
+      <Muted>{web ? t('plan.cookReminder.settingsWeb') : t('plan.cookReminder.settingsPhone')}</Muted>
       <Row>
-        <Chip label="Off" active={!r.on} onPress={() => persist({ on: false })} />
-        <Chip label="On" active={r.on} onPress={() => persist({ on: true })} />
+        <Chip label={t('common.off')} active={!r.on} onPress={() => persist({ on: false })} />
+        <Chip label={t('common.on')} active={r.on} onPress={() => persist({ on: true })} />
       </Row>
       {r.on && (
         <>
-          <Muted>Time, the day before:</Muted>
+          <Muted>{t('plan.cookReminder.timeLabel')}</Muted>
           <Row>
             {HOURS.map((h) => (
               <Chip key={h} label={timeLabel(h)} active={r.hour === h && r.minute === 0} onPress={() => persist({ hour: h, minute: 0 })} />
             ))}
           </Row>
           <Text style={{ color: C.primary }}>
-            {web ? `Phones remind you at ${timeLabel(r.hour, r.minute)} the day before.` : `At ${timeLabel(r.hour, r.minute)} the day before.`}
+            {web
+              ? t('plan.cookReminder.statusWeb', { time: timeLabel(r.hour, r.minute) })
+              : t('plan.cookReminder.statusPhone', { time: timeLabel(r.hour, r.minute) })}
           </Text>
         </>
       )}

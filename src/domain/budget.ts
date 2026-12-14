@@ -8,6 +8,7 @@
 import type { Profile, Recipe } from './types';
 import { costPerServing, formatEstimate, ingredientCost, itemCost } from './cost';
 import { coreName } from './normalize';
+import { t } from '../i18n';
 
 export interface BudgetSettings {
   /** Budget mode: rank cheaper recipes higher and show estimated costs. */
@@ -92,13 +93,13 @@ export function shoppingSpend(names: string[]): number {
 
 /** "about $2.40" / "about $38", built on formatEstimate. */
 export function about(n: number, cents = false): string {
-  return `about ${formatEstimate(n, cents).replace(/^≈/, '')}`;
+  return t('food.budget.about', { amount: formatEstimate(n, cents).replace(/^≈/, '') });
 }
 
 /** "about $2.40/serving" for recipe cards; empty for a recipe with no ingredients yet. */
 export function perServingLabel(recipe: Pick<Recipe, 'ingredients' | 'kind' | 'servings'>): string {
   if (!recipe.ingredients.length) return '';
-  return `${about(costPerServing(recipe), true)}/serving`;
+  return t('food.budget.perServing', { amount: about(costPerServing(recipe), true) });
 }
 
 export interface BudgetMeter {
@@ -117,7 +118,7 @@ export function budgetMeter(spend: number, weekly?: number): BudgetMeter {
   const head = about(s);
   const cap = head.charAt(0).toUpperCase() + head.slice(1);
   if (!weekly || weekly <= 0) {
-    return { spend: s, share: 0, over: false, label: `${cap} to buy (est.)` };
+    return { spend: s, share: 0, over: false, label: t('food.budget.toBuy', { amount: cap }) };
   }
   const over = s > weekly;
   return {
@@ -125,6 +126,6 @@ export function budgetMeter(spend: number, weekly?: number): BudgetMeter {
     budget: weekly,
     share: Math.min(1, s / weekly),
     over,
-    label: `${cap} of ${formatEstimate(weekly).replace(/^≈/, '')} this week (est.)`,
+    label: t('food.budget.ofWeek', { amount: cap, budget: formatEstimate(weekly).replace(/^≈/, '') }),
   };
 }

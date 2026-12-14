@@ -13,10 +13,13 @@ import { Button, useColors, Card, Chip, H2, Input, Muted, Row } from '../compone
 import { Grid, Page, Segmented, useMainColumns } from '../components/layout';
 import { ImportByLink, ImportPreview, useRecipeImport } from '../components/ImportByLink';
 import { CreatorsEditor, creatorLabel } from '../components/CreatorsEditor';
+import type { TFunction } from '../i18n';
+import { useT } from '../i18n/LanguageProvider';
 
 type Scope = 'all' | 'mine';
 
 export default function VideosScreen() {
+  const { t } = useT();
   const C = useColors();
   const params = useLocalSearchParams<{ url?: string }>();
   const { items, profile, planningProfile } = useAppData();
@@ -59,7 +62,11 @@ export default function VideosScreen() {
       const r = await searchYoutube({ query: q.trim(), channelIds });
       setVideos(r.videos);
       if (r.quota) setQuota(r.quota);
-      setHeading(q.trim() ? `“${q.trim()}”${s === 'mine' ? ' from your creators' : ' on YouTube'}` : 'Latest from your creators');
+      setHeading(
+        q.trim()
+          ? t(s === 'mine' ? 'library.videos.fromCreators' : 'library.videos.onYoutube', { query: q.trim() })
+          : t('library.videos.latest'),
+      );
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -76,13 +83,13 @@ export default function VideosScreen() {
         if (!alive) return;
         setVideos(r.videos);
         if (r.quota) setQuota(r.quota);
-        setHeading('Latest from your creators');
+        setHeading(t('library.videos.latest'));
       })
       .catch((e: unknown) => alive && setError(e instanceof Error ? e.message : String(e)));
     return () => {
       alive = false;
     };
-  }, [server, channelKey]);
+  }, [server, channelKey, t]);
   const loadingLatest = server && !!channelKey && videos === undefined && !error;
 
   function toggleWord(t: string) {
@@ -99,25 +106,25 @@ export default function VideosScreen() {
   // Still importing a search result (not something pasted at the top since)?
   const fromResult = importing && imp.url === youtubeWatchUrl(importing) ? importing : undefined;
   return (
-    <Page title="Recipe videos" subtitle="Recipes from YouTube and Instagram creators, with the video one tap away." maxWidth={1100}>
+    <Page title={t('library.videos.title')} subtitle={t('library.videos.subtitle')} maxWidth={1100}>
       <ImportByLink
         imp={imp}
         showStatus={!fromResult}
-        title="Import a video or post"
-        hint="Paste a YouTube or Instagram link. We read the recipe the creator wrote under it (or on their website) and keep the link to the video."
+        title={t('library.videos.importTitle')}
+        hint={t('library.videos.importHint')}
       />
 
       <Card>
         <Row style={{ justifyContent: 'space-between' }}>
-          <H2>Your creators</H2>
+          <H2>{t('library.videos.yourCreators')}</H2>
           {profile.favoriteCreators.length > 0 && (
-            <Chip label={editCreators ? 'Done' : 'Edit'} active={editCreators} onPress={() => setEditCreators(!editCreators)} />
+            <Chip label={editCreators ? t('common.done') : t('common.edit')} active={editCreators} onPress={() => setEditCreators(!editCreators)} />
           )}
         </Row>
         {profile.favoriteCreators.length === 0 || editCreators ? (
           <>
             {profile.favoriteCreators.length === 0 && (
-              <Muted>Add the cooks you follow. We&apos;ll show their latest YouTube videos and let you search just their channels.</Muted>
+              <Muted>{t('library.videos.addCreators')}</Muted>
             )}
             <CreatorsEditor />
           </>
@@ -135,18 +142,20 @@ export default function VideosScreen() {
       </Card>
 
       <Card>
-        <H2>Search YouTube</H2>
+        <H2>{t('library.videos.searchYoutube')}</H2>
         <Input
           value={query}
           onChangeText={setQuery}
-          placeholder={terms.length ? `e.g. ${terms.slice(0, 2).join(' ')}` : 'e.g. chicken thighs, birria tacos'}
+          placeholder={
+            terms.length ? t('library.videos.placeholderTerms', { terms: terms.slice(0, 2).join(' ') }) : t('library.videos.placeholderExample')
+          }
           autoCorrect={false}
           returnKeyType="search"
           onSubmitEditing={() => run(searchText, scope)}
         />
         {terms.length > 0 && (
           <>
-            <Muted>From your kitchen (tap to add):</Muted>
+            <Muted>{t('library.videos.fromKitchen')}</Muted>
             <Row>
               {terms.map((t) => (
                 <Chip key={t} label={t} active={query.split(/\s+/).includes(t)} onPress={() => toggleWord(t)} />
@@ -157,8 +166,8 @@ export default function VideosScreen() {
         {youtubeCreators.length > 0 && (
           <Segmented
             options={[
-              { label: 'All of YouTube', value: 'all' as Scope },
-              { label: `My creators (${youtubeCreators.length})`, value: 'mine' as Scope },
+              { label: t('library.videos.allYoutube'), value: 'all' as Scope },
+              { label: t('library.videos.myCreators', { count: youtubeCreators.length }), value: 'mine' as Scope },
             ]}
             value={scope}
             onChange={setScope}
@@ -166,21 +175,21 @@ export default function VideosScreen() {
         )}
         {server ? (
           <Row>
-            <Button label={busy ? 'Searching…' : 'Search'} onPress={() => run(searchText, scope)} disabled={busy || !searchText} />
+            <Button label={busy ? t('library.videos.searching') : t('common.search')} onPress={() => run(searchText, scope)} disabled={busy || !searchText} />
             {scope === 'mine' && (
-              <Button label="Latest videos" kind="secondary" onPress={() => run('', 'mine')} disabled={busy} />
+              <Button label={t('library.videos.latestVideos')} kind="secondary" onPress={() => run('', 'mine')} disabled={busy} />
             )}
           </Row>
         ) : null}
         <Pressable onPress={() => Linking.openURL(youtubeSearchUrl(`${searchText || 'easy dinner'} recipe`))}>
           <Text style={{ color: C.primary, fontWeight: '600', paddingVertical: 4 }}>
-            {server ? 'Or open this search in YouTube ↗' : 'Search YouTube ↗'}
+            {server ? t('library.videos.openInYoutube') : t('library.videos.searchYoutubeLink')}
           </Text>
         </Pressable>
         {server && quota && quota.limit > 0 && !error && (
           <Muted>
-            {searchesLeft(quota)}
-            {scope === 'mine' && youtubeCreators.length > 1 ? ` Searching your creators uses one per creator.` : ''}
+            {searchesLeft(quota, t)}
+            {scope === 'mine' && youtubeCreators.length > 1 ? t('library.videos.perCreator') : ''}
           </Muted>
         )}
         {(busy || loadingLatest) && <ActivityIndicator color={C.primary} />}
@@ -190,7 +199,7 @@ export default function VideosScreen() {
       {videos && (
         <View style={{ gap: 12 }}>
           <Text style={{ fontSize: 17, fontWeight: '700', color: C.text }}>{heading}</Text>
-          {videos.length === 0 && <Muted>No videos found. Try fewer or different words.</Muted>}
+          {videos.length === 0 && <Muted>{t('library.videos.noVideos')}</Muted>}
           <Grid columns={cols}>
             {videos.map((v) => (
               <View key={v.id} style={{ gap: 10 }}>
@@ -210,10 +219,7 @@ export default function VideosScreen() {
       {instagramCreators.length > 0 || terms.length > 0 ? (
         <Card>
           <H2>Instagram</H2>
-          <Muted>
-            Instagram doesn&apos;t let apps search posts. Find a recipe there, tap Share → Copy link, and paste it at the top of this
-            page.
-          </Muted>
+          <Muted>{t('library.videos.instagramHelp')}</Muted>
           <Row>
             {instagramCreators.map((c) => (
               <Chip key={c.id} label={`📷 ${c.name} ↗`} onPress={() => Linking.openURL(instagramProfileUrl(c.id))} />
@@ -228,10 +234,10 @@ export default function VideosScreen() {
   );
 }
 
-function searchesLeft(q: Quota): string {
+function searchesLeft(q: Quota, t: TFunction): string {
   const left = Math.max(0, q.limit - q.used);
-  if (left === 0) return 'No YouTube searches left today; they reset at midnight UTC.';
-  return `${left} of ${q.limit} YouTube searches left today.`;
+  if (left === 0) return t('library.videos.noSearchesLeft');
+  return t('library.videos.searchesLeft', { left, limit: q.limit });
 }
 
 function VideoCard({
@@ -245,11 +251,12 @@ function VideoCard({
   error?: string;
   onGetRecipe: () => void;
 }) {
+  const { t } = useT();
   const C = useColors();
   const watch = () => Linking.openURL(youtubeWatchUrl(v.id));
   return (
     <Card style={{ padding: 0, overflow: 'hidden', gap: 0 }}>
-      <Pressable onPress={watch} accessibilityRole="link" accessibilityLabel={`Watch ${v.title} on YouTube`}>
+      <Pressable onPress={watch} accessibilityRole="link" accessibilityLabel={t('library.videos.watchTitle', { title: v.title })}>
         {v.thumbnail ? (
           <Image source={{ uri: v.thumbnail }} style={{ width: '100%', aspectRatio: 16 / 9, backgroundColor: C.border }} resizeMode="cover" />
         ) : (
@@ -262,8 +269,8 @@ function VideoCard({
         </Text>
         <Muted>{v.channelTitle}</Muted>
         <Row>
-          <Chip label={loading ? 'Reading…' : 'Get recipe'} active onPress={onGetRecipe} />
-          <Chip label="▶ Watch ↗" onPress={watch} />
+          <Chip label={loading ? t('library.videos.reading') : t('library.videos.getRecipe')} active onPress={onGetRecipe} />
+          <Chip label={t('library.videos.watch')} onPress={watch} />
         </Row>
         {error ? <Text style={{ color: C.danger, fontSize: 13 }}>{error}</Text> : null}
       </View>

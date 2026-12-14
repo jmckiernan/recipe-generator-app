@@ -5,6 +5,7 @@
 import { Platform } from 'react-native';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { shrinkForUpload } from './shrinkImage';
+import { t } from '../i18n';
 
 /** Returns base64 JPEG without a data: prefix. */
 export async function compressPhoto(asset: { uri: string; width: number; height: number }, maxSide = 1600, quality = 0.7): Promise<string> {
@@ -15,6 +16,6 @@ export async function compressPhoto(asset: { uri: string; width: number; height:
   }
   const image = await ctx.renderAsync();
   const out = await image.saveAsync({ compress: quality, format: SaveFormat.JPEG, base64: true });
-  if (!out.base64) throw new Error('Could not read the photo.');
+  if (!out.base64) throw new Error(t('food.couldNotReadPhoto'));
   return out.base64;
 }

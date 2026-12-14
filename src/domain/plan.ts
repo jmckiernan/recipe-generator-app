@@ -3,6 +3,8 @@
 // Rows come from user_plans, plan_limits and usage_daily (migration 0004) and
 // billing_customers (0009).
 
+import { localeTag, t, type TKey } from '../i18n';
+
 export type PlanName = 'free' | 'paid';
 
 export interface UserPlanRow {
@@ -54,9 +56,19 @@ export interface PlanSummary {
 }
 
 /** The kinds the server meters, in display order. Same numbers as the README table. */
-export const KINDS: { kind: string; label: string }[] = [
-  { kind: 'ai', label: 'AI requests' },
-  { kind: 'youtube_search', label: 'YouTube searches' },
+export const KINDS: { kind: string; readonly label: string }[] = [
+  {
+    kind: 'ai',
+    get label() {
+      return t('account.plan.kinds.ai');
+    },
+  },
+  {
+    kind: 'youtube_search',
+    get label() {
+      return t('account.plan.kinds.youtube');
+    },
+  },
 ];
 
 /** Shown before the limits load (or when Supabase isn't set up). */
@@ -76,7 +88,7 @@ export function effectivePlan(row: UserPlanRow | null | undefined, now: Date): P
 /** Today in UTC (usage resets at midnight UTC), as YYYY-MM-DD. */
 export const utcDay = (now: Date): string => now.toISOString().slice(0, 10);
 
-const shortDate = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+const shortDate = (d: Date) => d.toLocaleDateString(localeTag(), { month: 'short', day: 'numeric', timeZone: 'UTC' });
 
 export function summarizePlan(args: {
   plan: UserPlanRow | null;
@@ -107,11 +119,11 @@ export function summarizePlan(args: {
   const b = args.billing;
   const end = b?.current_period_end ? new Date(b.current_period_end) : null;
   const trialing = plan === 'paid' && b?.subscription_status === 'trialing';
-  if (trialing && end && b?.cancel_at_period_end) billingNote = `Trial cancelled. Paid features until ${shortDate(end)}.`;
-  else if (trialing && end) billingNote = `Trial ends ${shortDate(end)}. Your first payment is then; cancel before to pay nothing.`;
-  else if (b?.subscription_status === 'past_due') billingNote = 'Your last payment didn’t go through. Update your card to keep the paid plan.';
-  else if (plan === 'paid' && end && b?.cancel_at_period_end) billingNote = `Cancelled. Paid until ${shortDate(end)}.`;
-  else if (plan === 'paid' && end && (b?.subscription_status === 'active' || b?.subscription_status === 'trialing')) billingNote = `Renews ${shortDate(end)}.`;
+  if (trialing && end && b?.cancel_at_period_end) billingNote = t('account.plan.note.trialCancelled', { date: shortDate(end) });
+  else if (trialing && end) billingNote = t('account.plan.note.trialEnds', { date: shortDate(end) });
+  else if (b?.subscription_status === 'past_due') billingNote = t('account.plan.note.pastDue');
+  else if (plan === 'paid' && end && b?.cancel_at_period_end) billingNote = t('account.plan.note.cancelled', { date: shortDate(end) });
+  else if (plan === 'paid' && end && (b?.subscription_status === 'active' || b?.subscription_status === 'trialing')) billingNote = t('account.plan.note.renews', { date: shortDate(end) });
 
   return { plan, paidUntil, usage, canManage: Boolean(b), billingNote, trialing, bonusUntil, onBonus: planned === 'free' && Boolean(bonusUntil) };
 }
@@ -120,14 +132,14 @@ export function summarizePlan(args: {
 export function paidPerks(limits: PlanLimitRow[]): string[] {
   const rows = limits.length ? limits : DEFAULT_LIMITS;
   const get = (p: PlanName, kind: string) => rows.find((l) => l.plan === p && l.kind === kind)?.daily_limit ?? 0;
-  return KINDS.map(({ kind, label }) => `${get('paid', kind)} ${label} a day (free: ${get('free', kind)})`);
+  return KINDS.map(({ kind, label }) => t('account.plan.perk', { paid: get('paid', kind), label, free: get('free', kind) }));
 }
 
 /** The message after coming back from Stripe Checkout (?checkout=success|cancelled). */
 export function checkoutReturnMessage(param: string | string[] | undefined): { tone: 'ok' | 'info'; text: string } | undefined {
   const v = Array.isArray(param) ? param[0] : param;
-  if (v === 'success') return { tone: 'ok', text: 'Thanks! Your payment went through. The paid plan turns on within a minute.' };
-  if (v === 'cancelled') return { tone: 'info', text: 'Checkout was cancelled. You weren’t charged.' };
+  if (v === 'success') return { tone: 'ok', text: t('account.plan.checkoutSuccess') };
+  if (v === 'cancelled') return { tone: 'info', text: t('account.plan.checkoutCancelled') };
   return undefined;
 }
 
@@ -172,7 +184,11 @@ function money(amount: number, currency: string): string {
 /** "$3.99/month", "$39.99/year", "$10 every 3 months". */
 export function formatPrice(p: PriceInfo): string {
   const amt = money(major(p), p.currency);
-  return p.intervalCount > 1 ? `${amt} every ${p.intervalCount} ${p.interval}s` : `${amt}/${p.interval}`;
+  // Currency stays as formatted above; only the interval words are translated.
+  const units = t(`account.plan.intervals.${p.interval}` as TKey, { count: p.intervalCount });
+  return p.intervalCount > 1
+    ? t('account.plan.priceEvery', { amount: amt, count: p.intervalCount, units })
+    : t('account.plan.pricePer', { amount: amt, unit: units });
 }
 
 /** The price per month, in major units (for comparing). */
@@ -198,9 +214,9 @@ export function yearlySavings(monthlyAmount: number | null, yearlyAmount: number
   if (saved <= 0.005) return null;
   const months = saved / monthlyAmount;
   const whole = Math.round(months);
-  if (whole >= 1 && Math.abs(months - whole) < 0.1) return whole === 1 ? '1 month free' : `${whole} months free`;
+  if (whole >= 1 && Math.abs(months - whole) < 0.1) return t('account.plan.monthsFree', { count: whole });
   const pct = Math.floor((saved / (monthlyAmount * 12)) * 100);
-  return pct >= 1 ? `Save ${pct}%` : null;
+  return pct >= 1 ? t('account.plan.savePct', { pct }) : null;
 }
 
 /** Savings from Stripe's prices, falling back to the display labels. */
@@ -217,6 +233,7 @@ export function savingsFor(opts: BillingOptions | undefined, monthlyLabel?: stri
 
 /** The Upgrade button's words. */
 export function upgradeLabel(trialDays: number, period: BillingPeriod): string {
-  if (trialDays > 0) return `Start ${trialDays}-day free trial`;
-  return period === 'yearly' ? 'Upgrade (yearly)' : 'Upgrade';
+  if (trialDays > 0) return t('account.plan.startTrial', { days: trialDays });
+  return period === 'yearly' ? t('account.plan.upgradeYearly') : t('account.plan.upgrade');
+
 }

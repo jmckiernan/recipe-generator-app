@@ -11,6 +11,7 @@ import { onList } from './shopping';
 import { findItemFor } from './inventory';
 import { isAllergen } from './taste';
 import { toISODate } from './shelfLife';
+import { t } from '../i18n';
 
 /** Fewest dates (purchases, or times it was used up) before we guess an interval. */
 export const MIN_POINTS = 3;
@@ -157,8 +158,9 @@ export interface RestockSuggestion {
   reason: string;
 }
 
-const daysText = (n: number) => (n === 1 ? '1 day' : `${n} days`);
-const agoText = (n: number) => (n <= 0 ? 'today' : n === 1 ? 'yesterday' : `${n} days ago`);
+const daysText = (n: number) => t('common.days', { count: n });
+const agoText = (n: number) =>
+  n <= 0 ? t('food.restock.today') : n === 1 ? t('food.restock.yesterday') : t('food.restock.daysAgo', { count: n });
 
 /** True if My Food has plenty of it (not nearly finished, not expired). */
 export function inGoodSupply(inventory: InventoryItem[], name: string, today: Date): boolean {
@@ -207,8 +209,8 @@ export function restockSuggestions(args: {
     if (isAllergen(h.name, profile.allergies)) continue;
     const reason =
       basis === 'bought'
-        ? `You usually buy it every ${daysText(est.days)}; last bought ${agoText(daysSince)}`
-        : `You usually finish it every ${daysText(est.days)}; last finished ${agoText(daysSince)}`;
+        ? t('food.restock.reasonBought', { interval: daysText(est.days), ago: agoText(daysSince) })
+        : t('food.restock.reasonUsed', { interval: daysText(est.days), ago: agoText(daysSince) });
     out.push({
       key: h.key,
       name: h.name,
@@ -255,8 +257,7 @@ export const markAutoAdded = (prefs: RestockPrefs, added: Pick<RestockSuggestion
   autoAdded: { ...prefs.autoAdded, ...Object.fromEntries(added.map((s) => [s.key, s.last])) },
 });
 
-export const confidenceLabel = (c: Confidence) =>
-  c === 'high' ? 'High confidence' : c === 'medium' ? 'Medium confidence' : 'Low confidence';
+export const confidenceLabel = (c: Confidence) => t(`food.restock.confidence.${c}` as const);
 
 /** Filter for other suggestion lists: leaves out foods already shown as running low. */
 export const withoutRestock =

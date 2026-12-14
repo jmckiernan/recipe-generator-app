@@ -6,6 +6,7 @@ import { findItemFor } from './inventory';
 import { ingredientMatches } from './normalize';
 import { isStaple } from './matcher';
 import { violatesAllergies } from './taste';
+import { t } from '../i18n';
 
 export interface MealLine {
   ing: RecipeIngredient;
@@ -64,7 +65,7 @@ export function shoppingFor(
   recipe: Recipe,
   missing: RecipeIngredient[],
 ): { name: string; reason: string; store?: StoreId }[] {
-  return missing.map((ing) => ({ name: listName(ing), reason: `for ${recipe.title}`, store: recipe.store }));
+  return missing.map((ing) => ({ name: listName(ing), reason: t('library.storeMeals.reasonFor', { title: recipe.title }), store: recipe.store }));
 }
 
 /** The list in store sections: each store in the order it first appears, then "anywhere". */

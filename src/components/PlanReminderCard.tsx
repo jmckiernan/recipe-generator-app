@@ -11,8 +11,10 @@ import { planReminderOf, showPlanCard, summaryLine } from '../domain/planReminde
 import { toISODate } from '../domain/shelfLife';
 import { usePlanSummary } from './usePlanReminder';
 import { Button, useColors, Card, H2, Row } from './ui';
+import { useT } from '../i18n/LanguageProvider';
 
 export function PlanReminderCard() {
+  const { t } = useT();
   const C = useColors();
   const db = useSQLiteContext();
   const { profile, refresh } = useAppData();
@@ -31,13 +33,13 @@ export function PlanReminderCard() {
   return (
     <Card style={{ backgroundColor: C.primarySoft, borderColor: C.primary }}>
       <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap', alignItems: 'flex-start' }}>
-        <H2>🗓️ Plan next week</H2>
-        <Pressable onPress={dismiss} accessibilityRole="button" accessibilityLabel="Dismiss plan reminder" hitSlop={10}>
+        <H2>{t('plan.reminder.cardTitle')}</H2>
+        <Pressable onPress={dismiss} accessibilityRole="button" accessibilityLabel={t('plan.reminder.dismiss')} hitSlop={10}>
           <Text style={{ color: C.muted, fontSize: 18 }}>✕</Text>
         </Pressable>
       </Row>
       <Text style={{ color: C.text, fontSize: 15 }}>{line.charAt(0).toUpperCase() + line.slice(1)}.</Text>
-      <Button label="Open the week plan" onPress={() => router.push('/plan')} />
+      <Button label={t('plan.reminder.openPlan')} onPress={() => router.push('/plan')} />
     </Card>
   );
 }

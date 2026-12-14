@@ -10,10 +10,13 @@ import { buildReport, type Report, type Tip } from '../domain/insights';
 import { DEFAULT_TAKEOUT, formatEstimate, moneySaved, savingsExplainer, wasteCost } from '../domain/cost';
 import { Button, useColors, Card, H2, Muted, Row } from '../components/ui';
 import { Columns, Page, SectionTitle } from '../components/layout';
+import { localeTag } from '../i18n';
+import { useT } from '../i18n/LanguageProvider';
 
 const TIP_ICON: Record<Tip['kind'], string> = { 'buy-less': '🛑', 'use-sooner': '⏰', 'keep-stocked': '✅', 'cook-again': '⭐' };
 
 export default function ReportScreen() {
+  const { t } = useT();
   const C = useColors();
   const db = useSQLiteContext();
   const { ratings, allRecipes, items, findRecipe, profile } = useAppData();
@@ -38,7 +41,7 @@ export default function ReportScreen() {
   }, [db, ratings, allRecipes, items]);
 
   async function addToList(name: string) {
-    await repo.addToShopping(db, [{ name, reason: 'you always use it' }]);
+    await repo.addToShopping(db, [{ name, reason: t('food.report.listReason') }]);
     setAdded((a) => new Set(a).add(name));
   }
 
@@ -53,20 +56,23 @@ export default function ReportScreen() {
 
   const summary = (
     <Card>
-      <H2>So far</H2>
+      <H2>{t('food.report.soFar')}</H2>
       {empty ? (
-        <Muted>Nothing yet. When you mark food as “Used it” or “Tossed” on My food, it shows up here.</Muted>
+        <Muted>{t('food.report.empty')}</Muted>
       ) : (
         <>
           <Row style={{ gap: 24 }}>
-            <Stat value={report.used} label="used" color={C.primary} />
-            <Stat value={report.tossed} label="tossed" color={C.danger} />
-            {report.wastePercent !== undefined && <Stat value={`${100 - report.wastePercent}%`} label="eaten, not wasted" color={C.text} />}
-            {report.tossed > 0 && <Stat value={formatEstimate(waste.total)} label="wasted (tossed food)" color={C.danger} />}
+            <Stat value={report.used} label={t('food.report.used')} color={C.primary} />
+            <Stat value={report.tossed} label={t('food.report.tossed')} color={C.danger} />
+            {report.wastePercent !== undefined && <Stat value={`${100 - report.wastePercent}%`} label={t('food.report.eatenNotWasted')} color={C.text} />}
+            {report.tossed > 0 && <Stat value={formatEstimate(waste.total)} label={t('food.report.wasted')} color={C.danger} />}
           </Row>
           <Muted>
-            Last 30 days: {report.last30.used} used, {report.last30.tossed} tossed
-            {report.last30.tossed > 0 ? ` (${formatEstimate(waste.last30)} of food)` : ''}.
+            {t('food.report.last30', {
+              used: report.last30.used,
+              tossed: report.last30.tossed,
+              cost: report.last30.tossed > 0 ? t('food.report.ofFood', { amount: formatEstimate(waste.last30) }) : '',
+            })}
           </Muted>
         </>
       )}
@@ -75,41 +81,39 @@ export default function ReportScreen() {
 
   const money = saved.allTime.meals > 0 && (
     <Card>
-      <H2>💵 Money saved</H2>
+      <H2>{t('food.report.moneySaved')}</H2>
       <Row style={{ gap: 24 }}>
-        <Stat value={formatEstimate(saved.month.saved)} label="saved this month" color={C.primary} />
-        <Stat value={formatEstimate(saved.allTime.saved)} label={`all time, ${saved.allTime.meals} meal${saved.allTime.meals === 1 ? '' : 's'}`} color={C.text} />
+        <Stat value={formatEstimate(saved.month.saved)} label={t('food.report.savedMonth')} color={C.primary} />
+        <Stat value={formatEstimate(saved.allTime.saved)} label={t('food.report.allTime', { count: saved.allTime.meals })} color={C.text} />
       </Row>
-      <Muted>{savingsExplainer(takeout)} Wasted food is priced at a typical pack of each item you tossed.</Muted>
+      <Muted>
+        {savingsExplainer(takeout)} {t('food.report.wastePriced')}
+      </Muted>
     </Card>
   );
 
   const tips = (
     <View style={{ gap: 10 }}>
-      <SectionTitle>Suggestions</SectionTitle>
+      <SectionTitle>{t('food.report.suggestions')}</SectionTitle>
       {report.tips.length === 0 ? (
-        <Muted>
-          {empty
-            ? 'Suggestions appear once there is some history.'
-            : 'No patterns yet. Suggestions show up when something gets tossed twice, or you use something a lot.'}
-        </Muted>
+        <Muted>{empty ? t('food.report.noHistory') : t('food.report.noPatterns')}</Muted>
       ) : (
-        report.tips.map((t) => (
-          <Card key={`${t.kind}-${t.subject}`}>
+        report.tips.map((tip) => (
+          <Card key={`${tip.kind}-${tip.subject}`}>
             <Text style={{ fontSize: 16, fontWeight: '600', color: C.text }}>
-              {TIP_ICON[t.kind]} {t.title}
+              {TIP_ICON[tip.kind]} {tip.title}
             </Text>
-            <Muted>{t.detail}</Muted>
-            {t.kind === 'keep-stocked' && (
+            <Muted>{tip.detail}</Muted>
+            {tip.kind === 'keep-stocked' && (
               <Button
-                label={added.has(t.subject) ? 'On your list ✓' : 'Add to shopping list'}
+                label={added.has(tip.subject) ? t('food.report.onList') : t('food.report.addToList')}
                 kind="secondary"
-                onPress={() => addToList(t.subject)}
-                disabled={added.has(t.subject)}
+                onPress={() => addToList(tip.subject)}
+                disabled={added.has(tip.subject)}
               />
             )}
-            {t.kind === 'cook-again' && t.recipeId && (
-              <Button label="Open recipe" kind="secondary" onPress={() => router.push({ pathname: '/recipe/[id]', params: { id: t.recipeId! } })} />
+            {tip.kind === 'cook-again' && tip.recipeId && (
+              <Button label={t('food.report.openRecipe')} kind="secondary" onPress={() => router.push({ pathname: '/recipe/[id]', params: { id: tip.recipeId! } })} />
             )}
           </Card>
         ))
@@ -119,14 +123,12 @@ export default function ReportScreen() {
 
   const wasted = tossedFoods.length > 0 && (
     <Card>
-      <H2>Tossed most</H2>
+      <H2>{t('food.report.tossedMost')}</H2>
       {tossedFoods.map((f) => (
         <View key={f.name} style={{ gap: 3 }}>
           <Row style={{ justifyContent: 'space-between' }}>
             <Text style={{ color: C.text }}>{f.name}</Text>
-            <Muted>
-              {f.tossed} tossed · {f.used} used
-            </Muted>
+            <Muted>{t('food.report.tossedUsed', { tossed: f.tossed, used: f.used })}</Muted>
           </Row>
           <View style={{ height: 6, backgroundColor: C.bg, borderRadius: 3 }}>
             <View style={{ height: 6, width: `${(f.tossed / maxTossed) * 100}%`, backgroundColor: C.danger, borderRadius: 3 }} />
@@ -138,21 +140,21 @@ export default function ReportScreen() {
 
   const history = !empty && (
     <Card>
-      <H2>History</H2>
+      <H2>{t('food.report.history')}</H2>
       {log.slice(0, 40).map((e, i) => (
         <Row key={i} style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
           <Text style={{ color: C.text, flexShrink: 1 }}>{e.name}</Text>
           <Text style={{ color: e.outcome === 'tossed' ? C.danger : C.primary, fontSize: 13 }}>
-            {e.outcome} · {new Date(e.loggedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+            {t(`food.report.outcome.${e.outcome}` as const)} · {new Date(e.loggedAt).toLocaleDateString(localeTag(), { month: 'short', day: 'numeric' })}
           </Text>
         </Row>
       ))}
-      {log.length > 40 && <Muted>…and {log.length - 40} earlier</Muted>}
+      {log.length > 40 && <Muted>{t('food.report.earlier', { count: log.length - 40 })}</Muted>}
     </Card>
   );
 
   return (
-    <Page title="Food report" subtitle="What you use, what goes to waste, and what to do about it" maxWidth={1100}>
+    <Page title={t('food.report.title')} subtitle={t('food.report.subtitle')} maxWidth={1100}>
       <Columns
         main={
           <>
@@ -169,7 +171,7 @@ export default function ReportScreen() {
         }
       />
       <Pressable onPress={() => router.push('/fridge')} accessibilityRole="link">
-        <Text style={{ color: C.primary, fontWeight: '600' }}>Back to My food ›</Text>
+        <Text style={{ color: C.primary, fontWeight: '600' }}>{t('food.report.back')}</Text>
       </Pressable>
     </Page>
   );

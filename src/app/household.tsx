@@ -12,6 +12,8 @@ import { Button, useColors, Card, Chip, H2, Input, Muted, Row } from '../compone
 import { Page } from '../components/layout';
 import { ShareChoices } from '../components/ShareChoices';
 import { HouseholdPeople } from '../components/HouseholdPeople';
+import { useT } from '../i18n/LanguageProvider';
+import { localeTag } from '../i18n';
 
 function useAction() {
   const [busy, setBusy] = useState(false);
@@ -32,13 +34,11 @@ function useAction() {
 
 export default function HouseholdScreen() {
   const { household: hh } = useAppData();
+  const { t } = useT();
 
   return (
-    <Page title="Household" maxWidth={820}>
-      <Muted>
-        Share your fridge, shopping list, recipes, and Want to cook list with the people you live with. You choose what you share. Changes show up
-        on everyone&apos;s phone within seconds.
-      </Muted>
+    <Page title={t('account.household.title')} maxWidth={820}>
+      <Muted>{t('account.household.intro')}</Muted>
       {!hh.configured ? <NotConfigured /> : !hh.session ? <SignIn /> : !hh.household ? <CreateOrJoin /> : <InHousehold />}
       <HouseholdPeople />
     </Page>
@@ -46,13 +46,11 @@ export default function HouseholdScreen() {
 }
 
 function NotConfigured() {
+  const { t } = useT();
   return (
     <Card>
-      <H2>Not set up yet</H2>
-      <Muted>
-        Household sharing needs a Supabase project. Add EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY to .env.local (see the README),
-        then restart the app. Everything else works without it.
-      </Muted>
+      <H2>{t('account.household.notSetUp')}</H2>
+      <Muted>{t('account.household.notSetUpBody')}</Muted>
     </Card>
   );
 }
@@ -67,6 +65,7 @@ function linkError(loc: Location): string | undefined {
 function SignIn() {
   const C = useColors();
   const { household: hh } = useAppData();
+  const { t } = useT();
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [sent, setSent] = useState(false);
@@ -77,28 +76,28 @@ function SignIn() {
 
   return (
     <Card>
-      <H2>Sign in</H2>
-      {returnedError && <Text style={{ color: C.danger }}>Sign-in didn&apos;t finish: {returnedError}</Text>}
+      <H2>{t('account.household.signIn')}</H2>
+      {returnedError && <Text style={{ color: C.danger }}>{t('account.household.signInFailed', { error: returnedError })}</Text>}
       {Platform.OS === 'web' && !sent && (
         <>
-          <Button label={busy ? 'Opening Google…' : 'Continue with Google'} disabled={busy} onPress={() => run(hh.signInWithGoogle)} />
-          <Muted>Or sign in with your email:</Muted>
+          <Button label={busy ? t('account.household.openingGoogle') : t('account.household.continueGoogle')} disabled={busy} onPress={() => run(hh.signInWithGoogle)} />
+          <Muted>{t('account.household.orEmail')}</Muted>
         </>
       )}
       {!sent ? (
         <>
-          <Muted>We&apos;ll email you a sign-in link and a 6-digit code. No password needed.</Muted>
+          <Muted>{t('account.household.emailHint')}</Muted>
           <Input
             value={email}
             onChangeText={setEmail}
-            placeholder="you@example.com"
+            placeholder={t('account.household.emailPlaceholder')}
             autoCapitalize="none"
             autoCorrect={false}
             keyboardType="email-address"
             autoComplete="email"
           />
           <Button
-            label={busy ? 'Sending…' : 'Email me a code'}
+            label={busy ? t('account.household.sending') : t('account.household.emailMeCode')}
             disabled={busy || !emailOk}
             onPress={() =>
               run(async () => {
@@ -110,7 +109,7 @@ function SignIn() {
         </>
       ) : (
         <>
-          <Muted>Click the link in the email we sent to {email.trim()}, or enter the code from it.</Muted>
+          <Muted>{t('account.household.checkEmail', { email: email.trim() })}</Muted>
           <Input
             value={code}
             onChangeText={setCode}
@@ -121,13 +120,13 @@ function SignIn() {
             maxLength={8}
           />
           <Button
-            label={busy ? 'Checking…' : 'Sign in'}
+            label={busy ? t('account.household.checking') : t('account.household.signIn')}
             disabled={busy || code.replace(/\D/g, '').length < 6}
             onPress={() => run(() => hh.verifyCode(email, code))}
           />
           <Row>
-            <Chip label="Use a different email" onPress={() => setSent(false)} />
-            <Chip label="Send again" onPress={() => run(() => hh.sendCode(email))} />
+            <Chip label={t('account.household.differentEmail')} onPress={() => setSent(false)} />
+            <Chip label={t('account.household.sendAgain')} onPress={() => run(() => hh.sendCode(email))} />
           </Row>
         </>
       )}
@@ -140,6 +139,7 @@ function CreateOrJoin() {
   const C = useColors();
   const db = useSQLiteContext();
   const { household: hh, profile, refresh } = useAppData();
+  const { t } = useT();
   const [name, setName] = useState(profile.displayName || (hh.email?.split('@')[0] ?? ''));
   const [houseName, setHouseName] = useState('');
   const [code, setCode] = useState('');
@@ -153,16 +153,17 @@ function CreateOrJoin() {
   return (
     <>
       <Card>
-        <H2>Your name</H2>
-        <Muted>Shown to the people you share with.</Muted>
-        <Input value={name} onChangeText={setName} placeholder="e.g. Jay" maxLength={40} />
+        <H2>{t('account.household.yourName')}</H2>
+        <Muted>{t('account.household.yourNameHint')}</Muted>
+        <Input value={name} onChangeText={setName} placeholder={t('account.household.namePlaceholder')} maxLength={40} />
       </Card>
       <Card>
-        <H2>Join a household</H2>
-        <Muted>Ask someone in the household for their 6-character invite code.</Muted>
+        <H2>{t('account.household.joinTitle')}</H2>
+        <Muted>{t('account.household.joinHint')}</Muted>
+        {/* i18n-ignore: a sample invite code */}
         <Input value={code} onChangeText={setCode} placeholder="K7Q2MX" autoCapitalize="characters" autoCorrect={false} maxLength={9} />
         <Button
-          label={busy ? 'Joining…' : 'Join'}
+          label={busy ? t('account.household.joining') : t('account.household.join')}
           disabled={busy || !isValidInviteCode(code) || !name.trim()}
           onPress={() =>
             run(async () => {
@@ -174,25 +175,25 @@ function CreateOrJoin() {
         />
       </Card>
       <Card>
-        <H2>Or start a new one</H2>
-        <Input value={houseName} onChangeText={setHouseName} placeholder="e.g. Maple St kitchen" maxLength={60} />
+        <H2>{t('account.household.startNew')}</H2>
+        <Input value={houseName} onChangeText={setHouseName} placeholder={t('account.household.housePlaceholder')} maxLength={60} />
         <Button
-          label={busy ? 'Creating…' : 'Create household'}
+          label={busy ? t('account.household.creating') : t('account.household.create')}
           kind="secondary"
           disabled={busy || !name.trim()}
           onPress={() =>
             run(async () => {
               await rememberName();
-              await hh.createHousehold(houseName.trim() || 'Our kitchen', name.trim());
+              await hh.createHousehold(houseName.trim() || t('account.household.defaultName'), name.trim());
               await refresh();
             })
           }
         />
-        <Muted>Whatever you share (below) that&apos;s already on this phone will be added to the household.</Muted>
+        <Muted>{t('account.household.createHint')}</Muted>
       </Card>
       <ShareChoices />
       {error && <Text style={{ color: C.danger }}>{error}</Text>}
-      <Chip label={`Sign out (${hh.email ?? ''})`} onPress={() => hh.signOut()} />
+      <Chip label={t('account.household.signOut', { email: hh.email ?? '' })} onPress={() => hh.signOut()} />
     </>
   );
 }
@@ -200,6 +201,7 @@ function CreateOrJoin() {
 function InHousehold() {
   const C = useColors();
   const { household: hh } = useAppData();
+  const { t } = useT();
   const { busy, error, run } = useAction();
   const h = hh.household!;
   const code = `${h.inviteCode.slice(0, 3)}-${h.inviteCode.slice(3)}`;
@@ -207,9 +209,9 @@ function InHousehold() {
   const leave = () => {
     const doIt = () => run(hh.leaveHousehold);
     if (Platform.OS === 'web') return doIt();
-    Alert.alert(`Leave ${h.name}?`, 'You keep a copy of everything shared on this phone, but stop seeing updates.', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Leave', style: 'destructive', onPress: doIt },
+    Alert.alert(t('account.household.leaveTitle', { name: h.name }), t('account.household.leaveBody'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('account.household.leave'), style: 'destructive', onPress: doIt },
     ]);
   };
 
@@ -217,38 +219,35 @@ function InHousehold() {
     <>
       <Card>
         <H2>{h.name}</H2>
-        <Muted>Invite code</Muted>
+        <Muted>{t('account.household.inviteCode')}</Muted>
         <Text style={{ fontSize: 32, fontWeight: '700', letterSpacing: 4, color: C.text }}>{code}</Text>
         <Button
-          label="Share invite"
+          label={t('account.household.shareInvite')}
           onPress={() =>
             Share.share({
-              message: `Join our kitchen on FridgeChef! Open the app → Taste → Household → Join, and enter code ${code}.`,
+              message: t('account.household.inviteMessage', { code }),
             })
           }
         />
       </Card>
 
       <Card>
-        <H2>Members ({hh.members.length})</H2>
+        <H2>{t('account.household.membersTitle', { count: hh.members.length })}</H2>
         {hh.members.map((m) => (
           <View key={m.userId} style={{ paddingVertical: 4 }}>
             <Text style={{ fontSize: 16, color: C.text }}>
-              {m.displayName || 'Someone'}
-              {m.userId === hh.myUserId ? ' (you)' : ''}
+              {m.displayName || t('account.household.someone')}
+              {m.userId === hh.myUserId ? ` ${t('account.household.youMark')}` : ''}
             </Text>
             <Muted>
-              {m.allergies.length ? `Allergies: ${m.allergies.join(', ')}` : 'No allergies listed'}
-              {m.dislikes?.length ? ` · Doesn't like: ${m.dislikes.join(', ')}` : ''}
-              {m.portion && m.portion !== 'adult' ? ` · ${portionLabel(m.portion)} portion` : ''}
-              {m.mild ? ' · prefers mild' : ''}
+              {m.allergies.length ? t('account.people.allergiesList', { list: m.allergies.join(', ') }) : t('account.people.noAllergies')}
+              {m.dislikes?.length ? ` · ${t('account.people.dislikesList', { list: m.dislikes.join(', ') })}` : ''}
+              {m.portion && m.portion !== 'adult' ? ` · ${t('account.household.portionOf', { portion: portionLabel(m.portion) })}` : ''}
+              {m.mild ? ` · ${t('account.people.prefersMildLower')}` : ''}
             </Muted>
           </View>
         ))}
-        <Muted>
-          Allergies and dislikes come from each person&apos;s Taste tab. Kids without an account go under People you cook for. Choose who
-          you&apos;re cooking for on Tonight.
-        </Muted>
+        <Muted>{t('account.household.membersHint')}</Muted>
       </Card>
 
       <ShareChoices />
@@ -257,21 +256,22 @@ function InHousehold() {
         <Row style={{ justifyContent: 'space-between' }}>
           <Muted>
             {hh.sync.state === 'syncing'
-              ? 'Syncing…'
+              ? t('account.household.syncing')
               : hh.sync.state === 'error'
-                ? `Offline. Changes are saved on this phone and will sync later. (${hh.sync.error})`
+                ? t('account.household.syncOffline', { error: String(hh.sync.error) })
                 : hh.sync.lastSyncedAt
-                  ? `Synced at ${hh.sync.lastSyncedAt.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`
-                  : 'Not synced yet'}
+                  ? t('account.household.syncedAt', { time: hh.sync.lastSyncedAt.toLocaleTimeString(localeTag(), { hour: 'numeric', minute: '2-digit' }) })
+                  : t('account.household.notSynced')}
           </Muted>
-          {hh.sync.state === 'syncing' ? <ActivityIndicator color={C.primary} /> : <Chip label="Sync now" onPress={() => hh.syncNow()} />}
+          {hh.sync.state === 'syncing' ? <ActivityIndicator color={C.primary} /> : <Chip label={t('account.household.syncNow')} onPress={() => hh.syncNow()} />}
         </Row>
       </Card>
 
       {error && <Text style={{ color: C.danger }}>{error}</Text>}
       <Row>
-        <Chip label={busy ? 'Leaving…' : 'Leave household'} onPress={leave} />
-        <Chip label={`Sign out (${hh.email ?? ''})`} onPress={() => hh.signOut()} />
+        <Chip label={busy ? t('account.household.leaving') : t('account.household.leaveHousehold')} onPress={leave} />
+        <Chip label={t('account.household.signOut', { email: hh.email ?? '' })} onPress={() => hh.signOut()} />
+
       </Row>
     </>
   );

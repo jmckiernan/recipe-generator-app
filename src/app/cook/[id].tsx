@@ -23,6 +23,7 @@ import { useColors } from '../../components/useTheme';
 import { Button } from '../../components/ui';
 import { useWide } from '../../components/layout';
 import { requestMade, timerAlert } from '../../lib/cookSession';
+import { useT } from '../../i18n/LanguageProvider';
 
 interface Timer {
   key: string;
@@ -39,6 +40,7 @@ const STYLES: Style[] = ['lighter', 'classic', 'hearty'];
 const clock = () => Date.now();
 
 export default function CookScreen() {
+  const { t: tr } = useT();
   const C = useColors();
   const params = useLocalSearchParams<{ id: string; style?: string; batch?: string; servings?: string; swaps?: string }>();
   const id = params.id;
@@ -99,10 +101,15 @@ export default function CookScreen() {
       const keys = new Set(finished.map((x) => x.key));
       setTimers((list) => list.map((x) => (keys.has(x.key) ? { ...x, done: true } : x)));
       timerAlert();
-      setBanner(`⏰ ${finished.map((x) => `Step ${x.step}: ${x.label}`).join(', ')} timer${finished.length > 1 ? 's' : ''} done`);
+      setBanner(
+        tr('plan.cook.timersDone', {
+          list: finished.map((x) => tr('plan.cook.timerItem', { n: x.step, label: x.label })).join(', '),
+          count: finished.length,
+        }),
+      );
     }, 1000);
     return () => clearInterval(iv);
-  }, [running]);
+  }, [running, tr]);
 
   const go = (next: number) => setPage(Math.min(last, Math.max(0, next)));
 
@@ -147,9 +154,9 @@ export default function CookScreen() {
   if (!base || !recipe) {
     return (
       <SafeAreaView style={{ flex: 1, backgroundColor: C.bg, padding: 16, gap: 12 }}>
-        <Stack.Screen options={{ headerShown: false, title: 'Cook mode' }} />
-        <Text style={{ color: C.muted, fontSize: 16 }}>Recipe not found.</Text>
-        <Button label="Back" kind="secondary" onPress={exit} />
+        <Stack.Screen options={{ headerShown: false, title: tr('plan.cook.title') }} />
+        <Text style={{ color: C.muted, fontSize: 16 }}>{tr('plan.cook.notFound')}</Text>
+        <Button label={tr('common.back')} kind="secondary" onPress={exit} />
       </SafeAreaView>
     );
   }
@@ -160,18 +167,18 @@ export default function CookScreen() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top', 'bottom', 'left', 'right']}>
-      <Stack.Screen options={{ headerShown: false, title: `Cook: ${base.title}` }} />
+      <Stack.Screen options={{ headerShown: false, title: tr('plan.cook.cookTitle', { title: base.title }) }} />
       <View style={{ flex: 1, width: '100%', maxWidth: 820, alignSelf: 'center', paddingHorizontal: 16, paddingTop: 8, gap: 12 }}>
         {/* Top bar */}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <Pressable onPress={exit} accessibilityRole="button" accessibilityLabel="Leave cook mode" hitSlop={10}>
-            <Text style={{ color: C.primary, fontWeight: '700', fontSize: 16 }}>✕ Exit</Text>
+          <Pressable onPress={exit} accessibilityRole="button" accessibilityLabel={tr('plan.cook.leave')} hitSlop={10}>
+            <Text style={{ color: C.primary, fontWeight: '700', fontSize: 16 }}>{tr('plan.cook.exit')}</Text>
           </Pressable>
           <Text numberOfLines={1} style={{ flex: 1, color: C.text, fontWeight: '700', fontSize: 16, textAlign: 'center' }}>
             {base.title}
           </Text>
           <Text style={{ color: C.muted, fontSize: 14, fontWeight: '600' }} accessibilityLiveRegion="polite">
-            {page === 0 ? 'Ingredients' : `Step ${page} of ${last}`}
+            {page === 0 ? tr('plan.recipe.ingredients') : tr('plan.cook.stepOf', { n: page, total: last })}
           </Text>
         </View>
         <View style={{ height: 6, borderRadius: 3, backgroundColor: C.border, overflow: 'hidden' }}>
@@ -185,12 +192,12 @@ export default function CookScreen() {
             style={{ backgroundColor: C.warnSoft, borderColor: C.warn, borderWidth: 1, borderRadius: 10, padding: 12, flexDirection: 'row', gap: 8 }}
           >
             <Text style={{ flex: 1, color: C.text, fontWeight: '700', fontSize: 16 }}>{banner}</Text>
-            <Text style={{ color: C.warn, fontWeight: '700' }}>Dismiss</Text>
+            <Text style={{ color: C.warn, fontWeight: '700' }}>{tr('plan.cook.dismiss')}</Text>
           </Pressable>
         )}
 
         {timers.length > 0 && (
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }} accessibilityLabel="Running timers">
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }} accessibilityLabel={tr('plan.cook.runningTimers')}>
             {timers.map((t) => (
               <View
                 key={t.key}
@@ -205,9 +212,13 @@ export default function CookScreen() {
                 }}
               >
                 <Text style={{ color: C.text, fontWeight: '600' }}>
-                  ⏱ Step {t.step} ({t.label}) · {t.done ? 'Done!' : formatClock((t.endsAt - now) / 1000)}
+                  {tr('plan.cook.timerChip', {
+                    n: t.step,
+                    label: t.label,
+                    status: t.done ? tr('plan.cook.timerDone') : formatClock((t.endsAt - now) / 1000),
+                  })}
                 </Text>
-                <Pressable onPress={() => cancelTimer(t.key)} accessibilityLabel={`Stop the step ${t.step} timer`} hitSlop={8}>
+                <Pressable onPress={() => cancelTimer(t.key)} accessibilityLabel={tr('plan.cook.stopStepTimer', { n: t.step })} hitSlop={8}>
                   <Text style={{ color: C.muted, fontWeight: '700' }}>✕</Text>
                 </Pressable>
               </View>
@@ -223,15 +234,15 @@ export default function CookScreen() {
         >
           {page === 0 ? (
             <>
-              <Text style={{ fontSize: big, fontWeight: '700', color: C.text }}>Get everything out</Text>
+              <Text style={{ fontSize: big, fontWeight: '700', color: C.text }}>{tr('plan.cook.getEverythingOut')}</Text>
               {batches !== 1 && (
                 <Text style={{ color: C.muted, fontSize: 16 }}>
                   {Number.isInteger(batches)
-                    ? `Amounts are for your ${batches}x batch.`
-                    : `Amounts are for ${Math.round(batches * (recipe.servings ?? 2))} servings, rounded to easy measures.`}
+                    ? tr('plan.cook.amountsBatch', { n: batches })
+                    : tr('plan.cook.amountsServings', { count: Math.round(batches * (recipe.servings ?? 2)) })}
                 </Text>
               )}
-              {checklist.length === 0 && <Text style={{ color: C.muted, fontSize: 18 }}>No ingredients listed.</Text>}
+              {checklist.length === 0 && <Text style={{ color: C.muted, fontSize: 18 }}>{tr('plan.recipe.noIngredients')}</Text>}
               {checklist.map((it) => {
                 const on = ticked.has(it.key);
                 return (
@@ -259,11 +270,11 @@ export default function CookScreen() {
                         }}
                       >
                         {it.swap ? <Text style={{ textDecorationLine: 'line-through', color: C.muted }}>{it.label}</Text> : it.label}
-                        {it.optional ? <Text style={{ color: C.muted, fontSize: 16 }}> optional</Text> : null}
+                        {it.optional ? <Text style={{ color: C.muted, fontSize: 16 }}>{` ${tr('plan.recipe.optional')}`}</Text> : null}
                       </Text>
                       {it.swap && (
                         <Text style={{ fontSize: 17, color: C.primary, marginTop: 2 }}>
-                          ↻ Using {it.swap.foods}: {it.swap.ratio}. {it.swap.note}
+                          {tr('plan.cook.usingSwap', { foods: it.swap.foods, ratio: it.swap.ratio, note: it.swap.note })}
                         </Text>
                       )}
                     </View>
@@ -278,7 +289,7 @@ export default function CookScreen() {
                 <View style={{ gap: 4 }}>
                   {checklist.map((it) => (
                     <Text key={it.key} style={{ fontSize: 18, color: C.text }}>
-                      • {it.swap ? `${it.swap.foods} (instead of ${it.key})` : it.label}
+                      • {it.swap ? tr('plan.cook.insteadOf', { foods: it.swap.foods, name: it.key }) : it.label}
                     </Text>
                   ))}
                 </View>
@@ -294,7 +305,7 @@ export default function CookScreen() {
                         key={key}
                         onPress={() => (t && !t.done ? cancelTimer(key) : startTimer(key, st.label, st.seconds, page))}
                         accessibilityRole="button"
-                        accessibilityLabel={t && !t.done ? `Stop the ${st.label} timer` : `Start a ${st.label} timer`}
+                        accessibilityLabel={t && !t.done ? tr('plan.cook.stopTimer', { label: st.label }) : tr('plan.cook.startTimerA11y', { label: st.label })}
                         style={{
                           paddingVertical: 12,
                           paddingHorizontal: 18,
@@ -305,10 +316,12 @@ export default function CookScreen() {
                         }}
                       >
                         <Text style={{ fontSize: 18, fontWeight: '700', color: t && !t.done ? C.onPrimary : C.primary }}>
-                          {t && !t.done ? `⏱ ${formatClock((t.endsAt - now) / 1000)} · Stop` : `⏱ Start ${st.label} timer`}
+                          {t && !t.done
+                            ? tr('plan.cook.runningButton', { clock: formatClock((t.endsAt - now) / 1000) })
+                            : tr('plan.cook.startTimer', { label: st.label })}
                         </Text>
                         {st.label.includes('–') ? (
-                          <Text style={{ fontSize: 13, color: t && !t.done ? C.onPrimary : C.muted }}>Counts the shorter time; check then.</Text>
+                          <Text style={{ fontSize: 13, color: t && !t.done ? C.onPrimary : C.muted }}>{tr('plan.cook.shorterTime')}</Text>
                         ) : null}
                       </Pressable>
                     );
@@ -322,13 +335,13 @@ export default function CookScreen() {
         {/* Bottom controls */}
         <View style={{ flexDirection: 'row', gap: 12, paddingBottom: 12 }}>
           <View style={{ flex: 1 }}>
-            <BigButton label="‹ Back" secondary onPress={() => (page === 0 ? exit() : go(page - 1))} />
+            <BigButton label={tr('plan.cook.back')} secondary onPress={() => (page === 0 ? exit() : go(page - 1))} />
           </View>
           <View style={{ flex: 2 }}>
             {page < last ? (
-              <BigButton label={page === 0 ? 'Start cooking ›' : 'Next step ›'} onPress={() => go(page + 1)} />
+              <BigButton label={page === 0 ? tr('plan.cook.startCooking') : tr('plan.cook.nextStep')} onPress={() => go(page + 1)} />
             ) : (
-              <BigButton label="I made this" onPress={madeIt} />
+              <BigButton label={tr('plan.recipe.madeThis')} onPress={madeIt} />
             )}
           </View>
         </View>

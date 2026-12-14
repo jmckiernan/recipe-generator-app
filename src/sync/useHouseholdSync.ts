@@ -13,6 +13,7 @@ import { prepareForHousehold, sqliteLocalStore } from './localStore';
 import type { Member } from '../domain/household';
 import type { Profile } from '../domain/types';
 import { syncTables, tableFor, type ShareKey } from '../domain/sharing';
+import { t } from '../i18n';
 
 export type SyncState = 'off' | 'syncing' | 'ok' | 'error';
 
@@ -208,7 +209,8 @@ export function useHouseholdSync(
   );
 
   const need = () => {
-    if (!sb) throw new Error('Household sharing is not set up (Supabase settings missing).');
+    if (!sb) throw new Error(t('account.errors.householdNotSetUp'));
+
     return sb;
   };
 

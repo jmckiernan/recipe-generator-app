@@ -1,5 +1,7 @@
 // "N left today" for the daily AI limit (supabase/migrations/0004_usage_limits.sql).
 
+import { t } from '../i18n';
+
 export interface QuotaInfo {
   used: number;
   limit: number;
@@ -9,6 +11,7 @@ export interface QuotaInfo {
 export function aiRequestsLeft(q: QuotaInfo | undefined): string | undefined {
   if (!q || q.limit <= 0) return undefined;
   const left = Math.max(0, q.limit - q.used);
-  if (left === 0) return 'No AI requests left today; they reset at midnight UTC.';
-  return `${left} of ${q.limit} AI requests left today.`;
+  if (left === 0) return t('account.quota.none');
+  return t('account.quota.left', { left, limit: q.limit });
+
 }

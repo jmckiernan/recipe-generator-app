@@ -8,11 +8,13 @@ import { Text, View } from 'react-native';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData } from '../state';
 import { getProfile, saveProfile } from '../db/repo';
-import { COMMON_GEAR, EQUIPMENT } from '../domain/equipment';
+import { COMMON_GEAR, EQUIPMENT, gearLabel } from '../domain/equipment';
 import { toggleIn } from '../domain/firstRun';
+import { useT } from '../i18n/LanguageProvider';
 import { useColors, Chip, H2, Muted, Row } from './ui';
 
-export function GearPicker({ title = 'My kitchen gear' }: { title?: string }) {
+export function GearPicker({ title }: { title?: string }) {
+  const { t } = useT();
   const C = useColors();
   const db = useSQLiteContext();
   const { profile, refresh } = useAppData();
@@ -35,23 +37,20 @@ export function GearPicker({ title = 'My kitchen gear' }: { title?: string }) {
   const on = (id: string) => chosen.includes(id);
   return (
     <View style={{ gap: 8 }}>
-      <H2>{title}</H2>
-      <Muted>
-        Tick the special tools you have. Recipes that need something else get a small &quot;needs&quot; tag, and Tonight can show only what
-        you can make. Pots, pans, knives, the oven and the stovetop are always counted.
-      </Muted>
+      <H2>{title ?? t('tonight.gear.pickerTitle')}</H2>
+      <Muted>{t('tonight.gear.pickerIntro')}</Muted>
       <Row>
         {EQUIPMENT.map((e) => (
-          <Chip key={e.id} label={on(e.id) ? `✓ ${e.label}` : e.label} active={on(e.id)} onPress={() => save(toggleIn(chosen, e.id))} />
+          <Chip key={e.id} label={on(e.id) ? `✓ ${gearLabel(e.id)}` : gearLabel(e.id)} active={on(e.id)} onPress={() => save(toggleIn(chosen, e.id))} />
         ))}
       </Row>
       <Text style={{ color: C.muted, fontSize: 13 }}>
         {set
-          ? `${chosen.length} tool${chosen.length === 1 ? '' : 's'} marked. Saved on this device.`
-          : 'Not set yet: the usual ones are ticked. Tap to change, or '}
+          ? t('tonight.gear.marked', { count: chosen.length })
+          : t('tonight.gear.notSet')}
         {!set && (
           <Text style={{ color: C.primary, fontWeight: '600' }} accessibilityRole="button" onPress={() => save(chosen)}>
-            keep these
+            {t('tonight.gear.keepThese')}
           </Text>
         )}
         {!set && '.'}

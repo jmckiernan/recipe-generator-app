@@ -7,6 +7,7 @@ import type { BankVariant, Recipe } from './types';
 import type { RecipeTypeId } from './recipeTypes';
 import { minutesLabel } from './userRecipe';
 import { readyMinutes } from './waitTime';
+import { t } from '../i18n';
 
 export interface BankVersions {
   quick?: Recipe;
@@ -14,8 +15,12 @@ export interface BankVersions {
 }
 
 export const VERSION_LABEL: Record<BankVariant, string> = {
-  quick: '20-minute version',
-  'high-protein': 'High-protein version',
+  get quick() {
+    return t('plan.versions.quick');
+  },
+  get 'high-protein'() {
+    return t('plan.versions.highProtein');
+  },
 };
 
 /** Group versions under the id of the dish they belong to. */
@@ -61,9 +66,9 @@ export function withVersions(recipes: Recipe[], versions: Map<string, BankVersio
 /** Links between a bank dish and its versions, for the recipe screen. Empty when it has none. */
 export function versionLinks(dish: Recipe | undefined, versions: BankVersions | undefined): { id: string; label: string }[] {
   if (!dish || !versions || (!versions.quick && !versions.highProtein)) return [];
-  const out = [{ id: dish.id, label: `Original · ${minutesLabel(dish)}` }];
-  if (versions.quick) out.push({ id: versions.quick.id, label: `20-minute · ${minutesLabel(versions.quick)}` });
+  const out = [{ id: dish.id, label: t('plan.versions.originalChip', { time: minutesLabel(dish) }) }];
+  if (versions.quick) out.push({ id: versions.quick.id, label: t('plan.versions.quickChip', { time: minutesLabel(versions.quick) }) });
   const hp = versions.highProtein;
-  if (hp) out.push({ id: hp.id, label: `High protein${hp.nutrition ? ` · ${hp.nutrition.protein} g` : ''}` });
+  if (hp) out.push({ id: hp.id, label: hp.nutrition ? t('plan.versions.highProteinChipGrams', { grams: hp.nutrition.protein }) : t('plan.versions.highProteinChip') });
   return out;
 }

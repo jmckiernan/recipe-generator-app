@@ -7,11 +7,14 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData } from '../state';
 import { listBankUpdatedAt } from '../sync/bank';
 import { buildCollections, type Collection } from '../domain/collections';
+import { useT } from '../i18n/LanguageProvider';
 
 export function useCollections(): { ready: boolean; collections: Collection[] } {
   const db = useSQLiteContext();
   const { ready, allRecipes, items, planningProfile } = useAppData();
   const [updatedAt, setUpdatedAt] = useState<Map<string, string>>();
+  // Titles and blurbs are in the app language, so rebuild when it changes.
+  const { lang } = useT();
 
   // Bank timestamps for "New this week"; re-read when the bank reloads.
   useEffect(() => {
@@ -37,7 +40,8 @@ export function useCollections(): { ready: boolean; collections: Collection[] } 
         bankUpdatedAt: updatedAt,
         tablePrefs: planningProfile.cookingForPrefs,
       }),
-    [allRecipes, items, planningProfile, updatedAt],
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- lang: titles are translated inside
+    [allRecipes, items, planningProfile, updatedAt, lang],
   );
   return { ready, collections };
 }

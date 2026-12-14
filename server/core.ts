@@ -9,6 +9,7 @@ import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { z } from 'zod';
 import { saveToBank } from './bank.js';
 import { type ApiContext, QuotaError, quotaMessage } from './limits.js';
+import { langOf, localizeBody, writeInSpanish, type Lang } from './language.js';
 import { instagramPost, readRecipeText, SocialError, youtubeChannels, youtubeSearch, youtubeVideo } from './social.js';
 
 let client: Anthropic | undefined;
@@ -77,6 +78,8 @@ const RequestSchema = z.object({
       ingredients: z.array(z.string().max(100)).max(30).optional(),
     })
     .optional(),
+  /** The app's language: 'es' asks for the recipe text in Spanish. */
+  lang: z.enum(['en', 'es']).optional(),
 });
 type RecipeRequest = z.infer<typeof RequestSchema>;
 
@@ -192,6 +195,10 @@ function userPrompt(r: RecipeRequest): string {
 
 // ---------- Claude call ----------
 
+/** In Spanish: the words the user reads in Spanish, the words the app matches on in English. */
+const SPANISH_RECIPES = `${writeInSpanish('each recipe\'s title, steps and "why", the "why" of tryNext, and copycat.dish')}
+Keep these in English exactly as the schema describes, because the app matches and converts them: ingredient "name" (singular, lowercase, e.g. "onion"), ingredient "amount" (US kitchen units, e.g. "2 cups", "1 tbsp"), "cuisine", "tags", and tryNext "ingredient". copycat.restaurant stays as the user wrote it.`;
+
 async function generate(r: RecipeRequest) {
   const response = await anthropic().beta.messages.parse({
     model: 'claude-opus-5-5',
@@ -199,7 +206,7 @@ async function generate(r: RecipeRequest) {
     // If a safety classifier declines, the API retries on a fallback model automatically.
     betas: ['server-side-fallback-2026-07-01'],
     fallbacks: 'default',
-    system: SYSTEM,
+    system: r.lang === 'es' ? `${SYSTEM}\n\n${SPANISH_RECIPES}` : SYSTEM,
     // Low effort keeps this well under the hosting time limit, even with a big fridge.
     output_config: { effort: 'low', format: betaZodOutputFormat(ResponseSchema) },
     messages: [{ role: 'user', content: userPrompt(r) }],
@@ -319,6 +326,7 @@ const FindRequestSchema = z.object({
   likes: z.array(z.string()).max(30),
   allergies: z.array(z.string()).max(20),
   request: z.string().max(300).optional(),
+  lang: z.enum(['en', 'es']).optional(),
 });
 
 const REPORT_TOOL = {
@@ -375,7 +383,10 @@ async function findRecipes(
     `Allergies (never include recipes that need these): ${r.allergies.join(', ') || 'none'}.`,
     r.request ? `Their request: ${r.request}` : '',
     'Only report individual recipe pages (not category or search pages) that you actually saw in search results. Then call report_recipes.',
-  ].join('\n');
+    r.lang === 'es' ? writeInSpanish('each "why"') + ' Keep "title" exactly as the page shows it.' : '',
+  ]
+    .filter(Boolean)
+    .join('\n');
 
   let sites = r.sites;
   const blocked: string[] = [];
@@ -524,6 +535,7 @@ const ParseItemsRequestSchema = z.object({
   today: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   /** Food group ids the app understands, with labels ("cheese: Cheese"). */
   groups: z.array(z.string().max(80)).max(120),
+  lang: z.enum(['en', 'es']).optional(),
 });
 
 const ParsedItemsSchema = z.object({
@@ -557,7 +569,10 @@ async function parseItems(r: z.infer<typeof ParseItemsRequestSchema>) {
     max_tokens: 8000,
     betas: ['server-side-fallback-2026-07-01'],
     fallbacks: 'default',
-    system: PARSE_SYSTEM,
+    system:
+      r.lang === 'es'
+        ? `${PARSE_SYSTEM}\nThe lines may be in Spanish ("dos pimientos", "queso crema, vence el 4 de enero"). Keep each food name in the language it was written in. ${writeInSpanish('"notes"')}`
+        : PARSE_SYSTEM,
     output_config: { effort: 'low', format: betaZodOutputFormat(ParsedItemsSchema) },
     messages: [
       {
@@ -623,18 +638,24 @@ export const BODY_LIMIT: Record<Route, number> = {
 const AI_ROUTES = new Set<Route>(['recipes', 'receipt', 'food-photo', 'find-recipes', 'parse-items', 'read-recipe-text']);
 
 export async function handleApi(route: Route, body: unknown, ctx: ApiContext = {}): Promise<{ status: number; body: unknown }> {
+  const lang = langOf(body);
+  const out = await handleInLanguage(route, body, ctx, lang);
+  return { ...out, body: localizeBody(out.body, lang) };
+}
+
+async function handleInLanguage(route: Route, body: unknown, ctx: ApiContext, lang: Lang): Promise<{ status: number; body: unknown }> {
   // Take one AI request up front; give it back if the call fails.
   const meter = AI_ROUTES.has(route) ? ctx.meter : undefined;
   const q = meter ? await meter.take('ai') : undefined;
   if (q && !q.allowed) return { status: 429, body: { error: quotaMessage(q), quota: q } };
-  const out = await dispatch(route, body, ctx);
+  const out = await dispatch(route, body, ctx, lang);
   if (meter && out.status >= 400) await meter.refund('ai');
   // Food photos show "N AI requests left today" in the app.
   if (q && route === 'food-photo' && out.status < 400) return { ...out, body: { ...(out.body as object), quota: q } };
   return out;
 }
 
-async function dispatch(route: Route, body: unknown, ctx: ApiContext): Promise<{ status: number; body: unknown }> {
+async function dispatch(route: Route, body: unknown, ctx: ApiContext, lang: Lang): Promise<{ status: number; body: unknown }> {
   try {
     if (route === 'fetch-recipe') return { status: 200, body: await fetchRecipePage(body) };
     if (route === 'youtube-search') return { status: 200, body: await youtubeSearch(body, ctx) };
@@ -666,7 +687,8 @@ async function dispatch(route: Route, body: unknown, ctx: ApiContext): Promise<{
     if (!p.success) return { status: 400, body: { error: p.error.message } };
     const out = await generate(p.data);
     // Keep what the AI wrote as recipe bank drafts (only when the server has a service-role key).
-    await saveToBank(out.recipes);
+    // The bank is in English for now, so Spanish answers aren't kept.
+    if (lang !== 'es') await saveToBank(out.recipes);
     return { status: 200, body: out };
   } catch (err) {
     if (err instanceof QuotaError) return { status: 429, body: { error: err.message, quota: err.quota } };

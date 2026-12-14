@@ -8,6 +8,7 @@ import { normalizeName } from './normalize';
 import { classify, GROUPS } from './taxonomy';
 import { categorize, defaultLocation } from './shelfLife';
 import type { ParsedEntry } from './quickAdd';
+import { t } from '../i18n';
 
 export interface ReviewRow {
   key: string;
@@ -43,7 +44,7 @@ const clampCount = (n: number) => Math.min(99, Math.max(1, Math.round(n) || 1));
 /** Clean the server's reply: plain names, sensible counts, one row per food. Throws on a malformed reply. */
 export function cleanPhotoItems(reply: unknown): PhotoFoodItem[] {
   const parsed = PhotoReplySchema.safeParse(reply);
-  if (!parsed.success) throw new Error('The AI sent back something unexpected. Try again.');
+  if (!parsed.success) throw new Error(t('food.review.badReply'));
   const byName = new Map<string, PhotoFoodItem>();
   for (const raw of parsed.data.items) {
     const name = normalizeName(raw.name);
@@ -79,25 +80,25 @@ export function photoRows(items: PhotoFoodItem[]): ReviewRow[] {
   }));
 }
 
-const LEVEL_WORDS: Record<QtyLevel, string> = { full: '', half: 'half', little: 'a little' };
+const levelWords = (l: QtyLevel): string => (l === 'full' ? '' : t(`food.amount.${l}` as const));
 
 /** Quick-add entries (typed or spoken) as review rows. A spoken "in the freezer" wins over the usual place. */
 export function entryRows(entries: (ParsedEntry & { location?: Location })[]): ReviewRow[] {
   return entries.map((e, idx) => ({
     key: `e${idx}`,
     name: e.name,
-    amount: LEVEL_WORDS[e.qtyLevel],
+    amount: levelWords(e.qtyLevel),
     count: e.count,
     location: e.location ?? homeFor(e.name),
     keep: true,
   }));
 }
 
-/** "half full" → half, "nearly empty" → a little, anything else → full. */
+/** "half full" → half, "nearly empty" → a little, anything else → full. Spanish too ("la mitad", "un poco"). */
 export function qtyFromAmount(amount: string): QtyLevel {
   const a = amount.toLowerCase();
-  if (/\bhalf\b|1\/2/.test(a)) return 'half';
-  if (/\b(little|bit|nearly empty|almost empty|almost gone|low|some left|quarter)\b|1\/4/.test(a)) return 'little';
+  if (/\bhalf\b|1\/2|\b(mitad|medio|media)\b/.test(a)) return 'half';
+  if (/\b(little|bit|nearly empty|almost empty|almost gone|low|some left|quarter|poco|poquito|casi)\b|1\/4/.test(a)) return 'little';
   return 'full';
 }
 

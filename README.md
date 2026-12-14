@@ -129,6 +129,38 @@ and Claude for fresh recipe ideas.
 - Display only: stored recipes never change, and matching against My Food uses the
   original ingredients (`__tests__/units.test.ts` checks this).
 
+## Spanish (new)
+
+- **Language** (Taste & settings → Language): Automatic, English or Español. Automatic
+  follows the phone's or browser's language (`expo-localization`): Spanish when it starts
+  with `es`, English otherwise. The choice is stored on the device with the rest of your
+  profile, like Units, and switching takes effect at once. Spanish is Latin American,
+  neutral, with "tú".
+- **Everything you read is translated:** screens, tabs and headers, alerts, empty states and
+  errors, labels built in `src/domain` (times, cost and budget, restock, seasonal and
+  collection names, units and quantities), notifications, the feature guide, first-run
+  setup, Your plan, invites, and the public invite and shared-recipe pages (those follow
+  the browser's language; `/r/<id>` reads `Accept-Language`).
+- **AI answers in Spanish:** the app sends `lang` with each AI request
+  (`src/ai/client.ts`); the server (`server/language.ts`) adds a "write in Spanish" rule to
+  the prompt and answers its own errors in Spanish. Ingredient names and amounts stay in
+  English so matching and unit conversion keep working. Spanish answers are not saved to
+  the (English) recipe bank, and YouTube searches are cached per language
+  (`relevanceLanguage=es`).
+- **Food you type stays as typed.** Spanish names ("pimientos", "pechuga de pollo",
+  "jitomate") match recipes, food groups and shelf life through a Spanish→English map
+  (`src/domain/spanishFood.ts`). Quick add and voice add understand Spanish numbers,
+  packages and places ("dos pimientos, 1 kilo de arroz y el helado en el congelador"), and
+  voice add listens in Spanish on the web (phones use the keyboard's dictation language).
+- **Still in English, on purpose:** the recipe bank and the built-in recipes
+  (`src/data/recipes.ts`), the Admin screen, and Supabase's sign-in email.
+- **How it works:** `src/i18n` holds typed dictionaries, one file per area in
+  `src/i18n/locales/`. Components call `const { t } = useT()`, other code calls `t()`.
+  Plurals are `{ one, other }`, placeholders `{name}`. A missing Spanish key fails
+  typecheck; `__tests__/i18n.test.ts` checks placeholders match and runs
+  `scripts/i18n-scan.ts`, which fails on any text in `src/app` or `src/components` that
+  skips `t()` (`npx tsx scripts/i18n-scan.ts <files>` lists them).
+
 ## Dark mode (new)
 
 - **Appearance** (Taste & settings → Appearance): System, Light or Dark. System (the default)

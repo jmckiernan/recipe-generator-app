@@ -28,6 +28,7 @@ import { rescheduleCookReminders } from '../notifications';
 import { getSupabase } from '../sync/supabase';
 import { cookSyncRunner, sessionMemo, supabaseCookRemote, type CookStore } from '../sync/cookSync';
 import { useSavedPlan } from './usePlanReminder';
+import { useT } from '../i18n/LanguageProvider';
 
 /** Assignments on this device, re-read whenever they change. */
 function useCookMap(): CookMap | undefined {
@@ -68,7 +69,10 @@ export function useMealCooks(): MealCooks {
   const map = useCookMap();
   const myUserId = household.myUserId;
   const inHousehold = !!household.household;
-  const options = useMemo(() => cookOptions(inHousehold ? household.members : [], people, myUserId), [inHousehold, household.members, people, myUserId]);
+  // "Me" / "Someone" are in the app language: rebuild when it changes.
+  const { lang } = useT();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- lang: cookOptions reads the app language
+  const options = useMemo(() => cookOptions(inHousehold ? household.members : [], people, myUserId), [inHousehold, household.members, people, myUserId, lang]);
   const cooks = useMemo(() => map ?? {}, [map]);
 
   const cookOf = useCallback(
@@ -81,8 +85,9 @@ export function useMealCooks(): MealCooks {
 
   const setCook = useCallback(
     async (night: PlanNight, cook: CookRef | null) => {
-      const name = cook ? optionFor(cook, options, myUserId)?.name : undefined;
-      await updateCooks(db, (m) => setCookIn(m, night.date, cook, { cookName: name === 'Me' ? undefined : name, recipeId: night.recipeId, recipeTitle: night.title }));
+      const picked = cook ? optionFor(cook, options, myUserId) : null;
+      const name = picked?.key === 'me' ? undefined : picked?.name;
+      await updateCooks(db, (m) => setCookIn(m, night.date, cook, { cookName: name, recipeId: night.recipeId, recipeTitle: night.title }));
     },
     [db, options, myUserId],
   );
@@ -186,6 +191,8 @@ function useCookReminders(): void {
   const myUserId = household.myUserId;
   const { on, hour, minute } = cookReminderOf(profile);
   const [wake, setWake] = useState(0);
+  // Reminder text is in the app language: reschedule when it changes.
+  const { lang } = useT();
 
   useEffect(() => {
     if (Platform.OS === 'web') return;
@@ -214,7 +221,7 @@ function useCookReminders(): void {
       rescheduleCookReminders(desiredCookReminders({ nights, map, myUserId, settings: { on, hour, minute }, now })).catch(() => {});
     }, 1500);
     return () => clearTimeout(t);
-  }, [ready, saved, map, myUserId, on, hour, minute, allRecipes, items, planningProfile, tasteRatings, bankVersions, wake]);
+  }, [ready, saved, map, myUserId, on, hour, minute, allRecipes, items, planningProfile, tasteRatings, bankVersions, wake, lang]);
 }
 
 /** Mounted once inside the app's data provider (src/app/_layout.tsx). */

@@ -7,9 +7,11 @@ import { useAppData } from '../state';
 import { leftoverEstimate } from '../domain/household';
 import { tableNotes } from '../domain/taste';
 import type { Recipe } from '../domain/types';
+import { useT } from '../i18n/LanguageProvider';
 import { useColors } from './ui';
 
 export function CookingForNote({ recipe, servings }: { recipe: Recipe; servings: number }) {
+  const { t } = useT();
   const C = useColors();
   const { planningProfile } = useAppData();
   const notes = tableNotes(recipe, planningProfile.cookingForPrefs);
@@ -27,12 +29,12 @@ export function CookingForNote({ recipe, servings }: { recipe: Recipe; servings:
       ))}
       {showServings && (
         <Text style={{ color: C.muted, fontSize: 14 }}>
-          Who you&apos;re cooking for eats about {needed} serving{needed === 1 ? '' : 's'}
+          {t('tonight.cookingFor.eatsAbout', { count: needed })}
           {servings < needed - 0.2
-            ? `. This makes ${servings}, so make a bigger batch.`
+            ? t('tonight.cookingFor.biggerBatch', { servings })
             : left > 0
-              ? `, so expect about ${left} serving${left === 1 ? '' : 's'} of leftovers.`
-              : ', so no leftovers expected.'}
+              ? t('tonight.cookingFor.expectLeftovers', { count: left })
+              : t('tonight.cookingFor.noLeftovers')}
         </Text>
       )}
     </View>

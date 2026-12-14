@@ -1,8 +1,9 @@
 // Partial-quantity math. An item is "count" units where the last opened unit
 // may be full, half, or a little. Cooking subtracts from that.
 
-import type { InventoryItem, QtyLevel, Recipe, UseAmount } from './types';
+import type { InventoryItem, Location, QtyLevel, Recipe, UseAmount } from './types';
 import { classify, GROUPS, type GroupId } from './taxonomy';
+import { t } from '../i18n';
 import { ingredientMatches } from './normalize';
 import { daysUntil } from './shelfLife';
 
@@ -100,7 +101,12 @@ export function amountAfterUse(item: InventoryItem, use: UseAmount): InventoryCh
 }
 
 export function describeAmount(item: Pick<InventoryItem, 'count' | 'qtyLevel'>): string {
-  const lvl = item.qtyLevel === 'full' ? '' : item.qtyLevel === 'half' ? '½' : 'a little';
+  const lvl = item.qtyLevel === 'full' ? '' : item.qtyLevel === 'half' ? '½' : t('food.amount.little');
   if (item.count <= 1) return lvl || '1';
   return lvl ? `${item.count - 1} + ${lvl}` : String(item.count);
 }
+
+/** "Fridge" / "Refri": a storage place, in the app language. */
+export const placeLabel = (l: Location): string => t(`food.places.${l}` as const);
+/** "fridge" / "refri", for inside a sentence or a chip. */
+export const placeWord = (l: Location): string => t(`food.placesLower.${l}` as const);

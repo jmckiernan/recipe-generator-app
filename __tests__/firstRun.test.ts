@@ -10,6 +10,7 @@ import { firstRunSignals, setFirstRunState } from '../src/db/firstRun';
 import { addTyped, choicesWith, shouldOfferFirstRun, toggleIn, type FirstRunSignals } from '../src/domain/firstRun';
 import { addFoodText } from '../src/lib/addFoodText';
 import { FEATURE_GUIDE } from '../src/data/featureGuide';
+import { t } from '../src/i18n';
 import { nodeDb } from './support/nodeDb';
 
 const FRESH: FirstRunSignals = { items: 0, hasProfile: false, otherUse: 0, signedIn: false };
@@ -117,7 +118,9 @@ describe('setup choices', () => {
 test('the setup is reachable from Taste & settings and in the feature guide', () => {
   const profile = readFileSync(join(__dirname, '..', 'src', 'app', '(tabs)', 'profile.tsx'), 'utf8');
   expect(profile).toMatch(/href="\/setup"/);
-  expect(profile).toMatch(/Run setup again/);
+  // The card's text lives in the dictionary now (account.profile.setupAgain).
+  expect(profile).toMatch(/account\.profile\.setupAgain/);
+  expect(t('account.profile.setupAgain')).toBe('Run setup again');
   const f = FEATURE_GUIDE.flatMap((g) => g.features).find((x) => x.id === 'first-run');
   expect(f?.href).toBe('/setup');
 });

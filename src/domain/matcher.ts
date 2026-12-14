@@ -9,6 +9,7 @@ import { findItemFor } from './inventory';
 import { matchesTypes } from './recipeTypes';
 import { budgetModeOn, budgetPenalty } from './budget';
 import { readyMinutes, startDayBefore, waitAhead, waitPhrase } from './waitTime';
+import { getLanguage, joinList, t as tr } from '../i18n';
 
 export function isStaple(name: string, staples: string[]): boolean {
   return staples.some((s) => ingredientMatches(s, name) || ingredientMatches(name, s));
@@ -89,16 +90,21 @@ export function suggest(
     const reasons: string[] = [];
     if (copycatFav && recipe.copycat) {
       reasons.push(
-        `Homemade take on your ${recipe.copycat.restaurant} order, saves about $${recipe.copycat.savingsPerServing}/serving`,
+        tr('tonight.reasons.copycat', { restaurant: recipe.copycat.restaurant, savings: recipe.copycat.savingsPerServing }),
       );
     }
-    if (usesExpiring.length) reasons.push(`Uses up ${listify(usesExpiring)} before it expires`);
-    if (usesPartial) reasons.push(`Finishes your leftover ${usesPartial}`);
-    if (missing.length === 0) reasons.push('You have everything');
-    else reasons.push(`Just grab ${listify(missing)}`);
-    if (t >= 2) reasons.push('Matches what you like');
-    if (wait) reasons.push(startDayBefore(wait) ? `Start the day before: ${waitPhrase(wait)}` : `Plan ahead: ${waitPhrase(wait)} first`);
-    else if (recipe.minutes > 0 && recipe.minutes <= 15) reasons.push(`Ready in ${recipe.minutes} min`);
+    if (usesExpiring.length) reasons.push(tr('tonight.reasons.usesUp', { items: listify(usesExpiring), count: usesExpiring.length }));
+    if (usesPartial) reasons.push(tr('tonight.reasons.finishes', { item: usesPartial }));
+    if (missing.length === 0) reasons.push(tr('tonight.reasons.haveEverything'));
+    else reasons.push(tr('tonight.reasons.justGrab', { items: listify(missing) }));
+    if (t >= 2) reasons.push(tr('tonight.reasons.matchesTaste'));
+    if (wait)
+      reasons.push(
+        startDayBefore(wait)
+          ? tr('tonight.reasons.startDayBefore', { wait: waitPhrase(wait) })
+          : tr('tonight.reasons.planAhead', { wait: waitPhrase(wait) }),
+      );
+    else if (recipe.minutes > 0 && recipe.minutes <= 15) reasons.push(tr('tonight.reasons.readyIn', { count: recipe.minutes }));
     // Dislikes and spice of whoever you're cooking for: ranked lower (in tasteScore), never hidden.
     reasons.push(...tableNotes(recipe, profile.cookingForPrefs));
 
@@ -158,6 +164,7 @@ export function isFavoriteRestaurant(restaurant: string, favorites: string[]): b
 }
 
 function listify(xs: string[]): string {
+  if (getLanguage() !== 'en') return joinList(xs);
   if (xs.length <= 1) return xs[0] ?? '';
   if (xs.length === 2) return `${xs[0]} and ${xs[1]}`;
   return `${xs.slice(0, -1).join(', ')}, and ${xs[xs.length - 1]}`;

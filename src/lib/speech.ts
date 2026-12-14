@@ -3,6 +3,7 @@
 // keyboard's dictation mic instead (see src/components/VoiceAdd.tsx).
 
 import { Platform } from 'react-native';
+import { getLanguage, localeTag, t, type TKey } from '../i18n';
 
 interface RecognitionResult {
   isFinal: boolean;
@@ -34,13 +35,23 @@ function ctor(): RecognitionCtor | undefined {
 /** True when this browser can listen (the 🎤 hides otherwise on the web). */
 export const browserSpeechSupported = (): boolean => Boolean(ctor());
 
-const FRIENDLY: Record<string, string> = {
-  'not-allowed': 'Microphone access was blocked. Allow it in your browser’s site settings to talk to FridgeChef.',
-  'service-not-allowed': 'Microphone access was blocked. Allow it in your browser’s site settings to talk to FridgeChef.',
-  'no-speech': 'Didn’t hear anything. Tap 🎤 and try again.',
-  'audio-capture': 'No microphone found.',
-  network: 'Speech recognition needs an internet connection.',
+const FRIENDLY: Record<string, TKey> = {
+  'not-allowed': 'lang.speech.blocked',
+  'service-not-allowed': 'lang.speech.blocked',
+  'no-speech': 'lang.speech.noSpeech',
+  'audio-capture': 'lang.speech.noMic',
+  network: 'lang.speech.network',
 };
+
+/**
+ * The language to listen in: the app's language, with the browser's own region
+ * when it speaks that language ("es-AR" stays es-AR; an English browser in a
+ * Spanish app listens in es-MX).
+ */
+export function speechLang(browser: string | undefined, lang = getLanguage()): string {
+  if (browser && browser.toLowerCase().startsWith(lang)) return browser;
+  return localeTag(lang);
+}
 
 /**
  * Listen until the person stops talking (or `stop()` is called).
@@ -49,12 +60,12 @@ const FRIENDLY: Record<string, string> = {
 export function listen(handlers: { onText: (text: string) => void; onEnd: () => void; onError: (message: string) => void }): { stop: () => void } {
   const Ctor = ctor();
   if (!Ctor) {
-    handlers.onError('Speech isn’t available in this browser. Type instead.');
+    handlers.onError(t('lang.speech.unavailable'));
     handlers.onEnd();
     return { stop: () => {} };
   }
   const rec = new Ctor();
-  rec.lang = typeof navigator !== 'undefined' && navigator.language ? navigator.language : 'en-US';
+  rec.lang = speechLang(typeof navigator !== 'undefined' ? navigator.language : undefined);
   rec.continuous = false;
   rec.interimResults = true;
   const finals: string[] = [];
@@ -68,7 +79,7 @@ export function listen(handlers: { onText: (text: string) => void; onEnd: () => 
     handlers.onText([...finals.filter(Boolean), interim].join(' ').replace(/\s+/g, ' ').trim());
   };
   rec.onerror = (e) => {
-    if (e.error !== 'aborted') handlers.onError(FRIENDLY[e.error] ?? 'Couldn’t hear that. Try again.');
+    if (e.error !== 'aborted') handlers.onError(t(FRIENDLY[e.error] ?? 'lang.speech.failed'));
   };
   rec.onend = handlers.onEnd;
   rec.start();

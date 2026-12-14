@@ -6,6 +6,7 @@ import type { Recipe, RecipeIngredient, UseAmount } from './types';
 import { coreName } from './normalize';
 import { classify, type GroupId } from './taxonomy';
 import type { CookEvent, LogEvent } from './insights';
+import { t } from '../i18n';
 
 type Unit = 'lb' | 'oz' | 'cup' | 'tbsp' | 'tsp' | 'each';
 
@@ -290,7 +291,7 @@ export function formatEstimate(n: number, cents = false): string {
 /** "≈$2.40 a serving" for recipe cards; empty for a recipe with no ingredients yet. */
 export function costLabel(recipe: Pick<Recipe, 'ingredients' | 'kind' | 'servings'>): string {
   if (!recipe.ingredients.length) return '';
-  return `${formatEstimate(costPerServing(recipe), true)} a serving`;
+  return t('plan.cost.label', { cost: formatEstimate(costPerServing(recipe), true) });
 }
 
 // ---------- Savings vs takeout ----------
@@ -385,10 +386,8 @@ export function wasteCost(log: LogEvent[], today: Date = new Date()): WasteCost 
 
 /** The "how this is worked out" note shown with money figures. */
 export function savingsExplainer(takeoutPerServing = DEFAULT_TAKEOUT): string {
-  return (
-    `Each meal you log with “I made this” counts as one serving. Its home cost is estimated from typical US grocery prices ` +
-    `for the ingredients (optional ones left out). We compare it with a takeout meal at ${formatEstimate(takeoutPerServing)} ` +
-    `(${formatEstimate(takeoutPerServing * ASSEMBLY_TAKEOUT_SHARE)} for quick no-recipe meals), or with the restaurant's price ` +
-    `for copycat recipes. These are rough estimates, not your receipts.`
-  );
+  return t('plan.cost.explainer', {
+    takeout: formatEstimate(takeoutPerServing),
+    quick: formatEstimate(takeoutPerServing * ASSEMBLY_TAKEOUT_SHARE),
+  });
 }

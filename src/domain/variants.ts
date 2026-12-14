@@ -5,6 +5,7 @@ import type { Recipe, RecipeIngredient, Style, UseAmount } from './types';
 import { coreName, ingredientMatches } from './normalize';
 import { violatesAllergies } from './taste';
 import { addMacros, estimateMacros, ingredientMacros, recipeMacros, type Macros } from './nutrition';
+import { t, type TKey } from '../i18n';
 
 /** Calories per serving: the recipe's own nutrition when it has it, else the rough estimate (see nutrition.ts). */
 export function estimateKcal(recipe: Recipe): number {
@@ -15,22 +16,23 @@ interface Swap {
   from: string;
   to: string;
   use?: UseAmount;
+  /** The change's note, under plan.variants.swaps (read when shown, in the app language). */
   note: string;
 }
 
 const LIGHTER_SWAPS: Swap[] = [
-  { from: 'cream', to: 'greek yogurt', note: 'Greek yogurt instead of cream (stir in off the heat)' },
-  { from: 'sour cream', to: 'greek yogurt', note: 'Greek yogurt instead of sour cream' },
-  { from: 'mayo', to: 'greek yogurt', note: 'Greek yogurt instead of mayo' },
-  { from: 'ground beef', to: 'ground turkey', note: 'Ground turkey instead of beef' },
-  { from: 'sausage', to: 'chicken sausage', note: 'Chicken sausage instead of pork sausage' },
-  { from: 'bacon', to: 'turkey bacon', note: 'Turkey bacon instead of bacon' },
-  { from: 'chicken thigh', to: 'chicken breast', note: 'Chicken breast instead of thighs' },
-  { from: 'rice', to: 'cauliflower rice', note: 'Cauliflower rice (or half rice, half cauliflower)' },
-  { from: 'pasta', to: 'whole-wheat pasta', use: 'some', note: 'A smaller portion of whole-wheat pasta' },
-  { from: 'tortilla', to: 'low-carb tortilla', note: 'Low-carb tortillas (or lettuce wraps)' },
-  { from: 'bread', to: 'whole-grain bread', note: 'Whole-grain bread' },
-  { from: 'butter', to: 'olive oil', use: 'some', note: 'A teaspoon of olive oil instead of butter' },
+  { from: 'cream', to: 'greek yogurt', note: 'cream' },
+  { from: 'sour cream', to: 'greek yogurt', note: 'sourCream' },
+  { from: 'mayo', to: 'greek yogurt', note: 'mayo' },
+  { from: 'ground beef', to: 'ground turkey', note: 'groundBeef' },
+  { from: 'sausage', to: 'chicken sausage', note: 'sausage' },
+  { from: 'bacon', to: 'turkey bacon', note: 'bacon' },
+  { from: 'chicken thigh', to: 'chicken breast', note: 'chickenThigh' },
+  { from: 'rice', to: 'cauliflower rice', note: 'rice' },
+  { from: 'pasta', to: 'whole-wheat pasta', use: 'some', note: 'pasta' },
+  { from: 'tortilla', to: 'low-carb tortilla', note: 'tortilla' },
+  { from: 'bread', to: 'whole-grain bread', note: 'bread' },
+  { from: 'butter', to: 'olive oil', use: 'some', note: 'butter' },
 ];
 
 /** Ingredients that get cut back rather than swapped in the lighter version. */
@@ -78,9 +80,9 @@ export function makeVariant(
       if (have && have(original.name) && !have(swap.to)) {
         if (original.use !== 'some') {
           ingredients = ingredients.map((ing, j) => (j === idx ? { ...ing, use: 'some' as UseAmount } : ing));
-          changes.push(`Use a smaller portion of ${original.name} (or swap in ${swap.to} if you have it)`);
+          changes.push(t('plan.variants.smallerPortion', { name: original.name, to: swap.to }));
         } else {
-          changes.push(`Swap in ${swap.to} if you have it`);
+          changes.push(t('plan.variants.swapIn', { to: swap.to }));
         }
         continue;
       }
@@ -88,41 +90,41 @@ export function makeVariant(
       next[idx] = { ...original, name: swap.to, use: swap.use ?? original.use };
       if (!safe(next)) continue;
       ingredients = next;
-      changes.push(swap.note);
+      changes.push(t(`plan.variants.swaps.${swap.note}` as TKey));
     }
     for (const c of CUT_BACK) {
       const ing = ingredients.find((i) => ingredientMatches(i.name, c) && i.use !== 'some');
       if (!ing) continue;
       ing.use = 'some';
-      changes.push(`Use about half the ${ing.name}`);
+      changes.push(t('plan.variants.halfThe', { name: ing.name }));
     }
     if (!has('spinach') && !has('broccoli') && recipe.kind === 'recipe') {
       const next = [...ingredients, { name: 'spinach', use: 'half' as UseAmount, optional: true }];
       if (safe(next)) {
         ingredients = next;
-        changes.push('Bulk it up with a big handful of spinach (more food, few calories)');
+        changes.push(t('plan.variants.spinach'));
       }
     }
     const fats = ingredients.filter((i) => ['olive oil', 'vegetable oil', 'butter', 'oil'].some((f) => ingredientMatches(i.name, f)));
-    if (fats.length) changes.push('Cook with a light spray of oil instead of a pour');
+    if (fats.length) changes.push(t('plan.variants.spray'));
   }
 
   if (style === 'hearty') {
     const protein = ingredients.find((i) => PROTEINS.some((p) => ingredientMatches(i.name, p)));
     if (protein) {
-      changes.push(`Double the ${protein.name} for more protein`);
+      changes.push(t('plan.variants.doubleProtein', { name: protein.name }));
     } else {
       const next = [...ingredients, { name: 'egg', use: 'all' as UseAmount, optional: true }];
       if (safe(next)) {
         ingredients = next;
-        changes.push('Add a fried egg on top for protein');
+        changes.push(t('plan.variants.friedEgg'));
       }
     }
     const extras: [string, string][] = [
-      ['cheese', 'Finish with a good handful of cheese'],
-      ['avocado', 'Add sliced avocado'],
-      ['rice', 'Serve over rice'],
-      ['bread', 'Serve with crusty bread'],
+      ['cheese', t('plan.variants.extras.cheese')],
+      ['avocado', t('plan.variants.extras.avocado')],
+      ['rice', t('plan.variants.extras.rice')],
+      ['bread', t('plan.variants.extras.bread')],
     ];
     let added = 0;
     for (const [name, note] of extras) {
@@ -135,7 +137,7 @@ export function makeVariant(
       changes.push(note);
       added += 1;
     }
-    changes.push('Be generous with the olive oil or butter');
+    changes.push(t('plan.variants.generous'));
   }
 
   const out: Recipe = {

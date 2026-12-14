@@ -7,9 +7,11 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData } from '../state';
 import * as repo from '../db/repo';
 import { DEFAULT_TAKEOUT, formatEstimate, moneySaved, savingsExplainer } from '../domain/cost';
+import { useT } from '../i18n/LanguageProvider';
 import { useColors, Card, H2, Muted } from './ui';
 
 export function MoneySavedCard() {
+  const { t } = useT();
   const C = useColors();
   const db = useSQLiteContext();
   const { findRecipe, profile, today } = useAppData();
@@ -35,15 +37,15 @@ export function MoneySavedCard() {
   const { month, allTime } = saved;
   return (
     <Card>
-      <H2>💵 Saved {formatEstimate(month.saved)} this month vs. takeout</H2>
+      <H2>{t('tonight.money.title', { amount: formatEstimate(month.saved) })}</H2>
       <Muted>
-        {month.meals} meal{month.meals === 1 ? '' : 's'} cooked this month · {formatEstimate(allTime.saved)} saved all time from{' '}
-        {allTime.meals} meal{allTime.meals === 1 ? '' : 's'}
+        {t('tonight.money.cookedThisMonth', { count: month.meals })} ·{' '}
+        {t('tonight.money.savedAllTime', { amount: formatEstimate(allTime.saved), count: allTime.meals })}
       </Muted>
       <Pressable onPress={() => setOpen((o) => !o)} accessibilityRole="button" accessibilityState={{ expanded: open }}>
-        <Text style={{ color: C.primary, fontWeight: '600' }}>{open ? 'Hide how this is worked out' : 'How this is worked out ›'}</Text>
+        <Text style={{ color: C.primary, fontWeight: '600' }}>{open ? t('tonight.money.hideHow') : t('tonight.money.showHow')}</Text>
       </Pressable>
-      {open && <Muted>{savingsExplainer(takeout)} You can change the takeout price on Taste & settings.</Muted>}
+      {open && <Muted>{savingsExplainer(takeout)} {t('tonight.money.changeTakeout')}</Muted>}
     </Card>
   );
 }

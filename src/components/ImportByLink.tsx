@@ -14,15 +14,19 @@ import type { Recipe } from '../domain/types';
 import { fetchPageHtml, importSocial, NeedCaptionError } from '../ai/socialImport';
 import * as repo from '../db/repo';
 import { Button, useColors, Card, Chip, H2, Input, Muted, Row } from './ui';
+import type { TKey } from '../i18n';
+import { useT } from '../i18n/LanguageProvider';
 
-const RECIPE_FROM: Record<NonNullable<Recipe['video']>['recipeFrom'], (where: string) => string> = {
-  caption: (where) => `Recipe from the ${where}.`,
-  site: () => "Recipe from the creator's website.",
-  ai: (where) => `AI copied this from the ${where}. Check the amounts against the video.`,
+/** Where the recipe came from; `caption` is true for an Instagram post, false for a video description. */
+const RECIPE_FROM: Record<NonNullable<Recipe['video']>['recipeFrom'], (caption: boolean) => TKey> = {
+  caption: (caption) => (caption ? 'library.importByLink.fromCaption' : 'library.importByLink.fromDescription'),
+  site: () => 'library.importByLink.fromSite',
+  ai: (caption) => (caption ? 'library.importByLink.aiCaption' : 'library.importByLink.aiDescription'),
 };
 
 /** The import state, so a page can also start an import itself (e.g. from search results). */
 export function useRecipeImport(initialUrl = '') {
+  const { t } = useT();
   const db = useSQLiteContext();
   const { refresh } = useAppData();
   const [url, setUrl] = useState(initialUrl);
@@ -54,7 +58,7 @@ export function useRecipeImport(initialUrl = '') {
     setUrl(u);
     setWatchUrl(undefined);
     setNeedCaption(undefined);
-    if (!/^https?:\/\//i.test(u)) return setError('Paste the full link, starting with https://');
+    if (!/^https?:\/\//i.test(u)) return setError(t('library.importByLink.pasteFullLink'));
     const social = parseSocialUrl(u);
     if (social) {
       setWatchUrl(u);
@@ -69,7 +73,7 @@ export function useRecipeImport(initialUrl = '') {
     }
     return run(async () => {
       const r = recipeFromHtml(await fetchPageHtml(u), u);
-      if (!r) throw new Error("Couldn't find a recipe on that page. Try the recipe's own page, not a list or search page.");
+      if (!r) throw new Error(t('library.importByLink.noRecipeOnPage'));
       return r;
     });
   }
@@ -98,8 +102,8 @@ export type RecipeImport = ReturnType<typeof useRecipeImport>;
 
 export function ImportByLink({
   imp,
-  title = 'Add a recipe from a link',
-  hint = 'Paste a link to a recipe site, a YouTube video, or an Instagram post. We save a summary and link back to the original.',
+  title,
+  hint,
   showStatus = true,
 }: {
   imp: RecipeImport;
@@ -108,13 +112,14 @@ export function ImportByLink({
   /** false when the page shows the error and preview somewhere else (e.g. under a search result). */
   showStatus?: boolean;
 }) {
+  const { t } = useT();
   const C = useColors();
   const { url, setUrl, busy, error, importUrl } = imp;
   return (
     <>
       <Card>
-        <H2>{title}</H2>
-        <Muted>{hint}</Muted>
+        <H2>{title ?? t('library.importByLink.title')}</H2>
+        <Muted>{hint ?? t('library.importByLink.hint')}</Muted>
         <Input
           value={url}
           onChangeText={setUrl}
@@ -124,7 +129,7 @@ export function ImportByLink({
           keyboardType="url"
           onSubmitEditing={() => importUrl(url)}
         />
-        <Button label={busy ? 'Reading…' : 'Import'} onPress={() => importUrl(url)} disabled={busy || !url.trim()} />
+        <Button label={busy ? t('library.importByLink.reading') : t('library.importByLink.import')} onPress={() => importUrl(url)} disabled={busy || !url.trim()} />
         {showStatus && error && !imp.needCaption && <Text style={{ color: C.danger }}>{error}</Text>}
         {showStatus && imp.watchUrl && error && !imp.needCaption && (
           <Row>
@@ -138,10 +143,11 @@ export function ImportByLink({
 }
 
 function WatchLink({ url, label }: { url: string; label?: string }) {
+  const { t } = useT();
   const platform = parseSocialUrl(url)?.platform;
   return (
     <Chip
-      label={label ?? `▶ Watch on ${platform ? PLATFORM_NAME[platform] : 'the site'} ↗`}
+      label={label ?? (platform ? t('library.importByLink.watchOn', { platform: PLATFORM_NAME[platform] }) : t('library.importByLink.watchOnSite'))}
       onPress={() => Linking.openURL(url)}
     />
   );
@@ -149,6 +155,7 @@ function WatchLink({ url, label }: { url: string; label?: string }) {
 
 /** The paste-the-caption box and the "here's what we found" card. */
 export function ImportPreview({ imp, inline = false }: { imp: RecipeImport; /** Shown under the video's own card: skip the thumbnail. */ inline?: boolean }) {
+  const { t } = useT();
   const C = useColors();
   const { items, planningProfile: profile } = useAppData();
   const { preview, save, needCaption, busy } = imp;
@@ -157,22 +164,19 @@ export function ImportPreview({ imp, inline = false }: { imp: RecipeImport; /** 
   if (needCaption && !preview) {
     return (
       <Card>
-        <H2>Paste the caption</H2>
-        <Muted>
-          Instagram doesn&apos;t always share posts with apps. Open the post, copy its caption (on a computer, select the text; on a phone,
-          tap “more” and then press and hold), and paste it here.
-        </Muted>
+        <H2>{t('library.importByLink.pasteCaption')}</H2>
+        <Muted>{t('library.importByLink.pasteCaptionHelp')}</Muted>
         <Row>
-          {imp.watchUrl && <WatchLink url={imp.watchUrl} label="Open the post ↗" />}
+          {imp.watchUrl && <WatchLink url={imp.watchUrl} label={t('library.importByLink.openPost')} />}
         </Row>
         <Input
           value={caption}
           onChangeText={setCaption}
           multiline
-          placeholder={'Ingredients:\n2 cups flour\n1 tsp salt\n…'}
+          placeholder={t('library.importByLink.captionPlaceholder')}
           style={{ minHeight: 140, textAlignVertical: 'top' }}
         />
-        <Button label={busy ? 'Reading…' : 'Read the recipe'} onPress={() => imp.importCaption(caption)} disabled={busy || !caption.trim()} />
+        <Button label={busy ? t('library.importByLink.reading') : t('library.importByLink.readRecipe')} onPress={() => imp.importCaption(caption)} disabled={busy || !caption.trim()} />
         {imp.error && <Text style={{ color: C.danger }}>{imp.error}</Text>}
       </Card>
     );
@@ -181,7 +185,7 @@ export function ImportPreview({ imp, inline = false }: { imp: RecipeImport; /** 
 
   const allergyHit = violatesAllergies(preview, profile.allergies);
   const video = preview.video;
-  const where = video?.platform === 'instagram' ? 'caption' : 'video description';
+  const fromCaption = video?.platform === 'instagram';
   return (
     <Card>
       {video?.thumbnail && !inline ? (
@@ -194,11 +198,11 @@ export function ImportPreview({ imp, inline = false }: { imp: RecipeImport; /** 
       ) : null}
       <H2>{preview.title}</H2>
       <Muted>
-        {recipeSourceLabel(preview)} · {preview.minutes} min
-        {preview.servings ? ` · ${preview.servings} servings` : ''}
+        {recipeSourceLabel(preview)} · {t('common.minutes', { count: preview.minutes })}
+        {preview.servings ? ` · ${t('common.servings', { count: preview.servings })}` : ''}
       </Muted>
-      {video && <Muted>{RECIPE_FROM[video.recipeFrom](where)}</Muted>}
-      {allergyHit && <Text style={{ color: C.danger, fontWeight: '600' }}>Contains something on your allergy list.</Text>}
+      {video && <Muted>{t(RECIPE_FROM[video.recipeFrom](fromCaption))}</Muted>}
+      {allergyHit && <Text style={{ color: C.danger, fontWeight: '600' }}>{t('library.importByLink.allergyHit')}</Text>}
       <View style={{ gap: 2 }}>
         {preview.ingredients.map((i) => {
           const have = isStaple(i.name, profile.staples) || !!findItemFor(items, i.name);
@@ -206,14 +210,14 @@ export function ImportPreview({ imp, inline = false }: { imp: RecipeImport; /** 
             <Text key={i.name} style={{ color: C.text }}>
               {have ? '✓' : '○'} {i.amount ? <Text style={{ fontWeight: '600' }}>{i.amount} </Text> : null}
               {i.name}
-              {i.optional ? <Text style={{ color: C.muted }}> optional</Text> : null}
+              {i.optional ? <Text style={{ color: C.muted }}>{t('library.importByLink.optional')}</Text> : null}
             </Text>
           );
         })}
       </View>
-      {preview.steps.length === 0 && <Muted>No written steps: follow along with the video.</Muted>}
+      {preview.steps.length === 0 && <Muted>{t('library.importByLink.noSteps')}</Muted>}
       <Row>
-        <Button label="Save to my recipes" onPress={save} />
+        <Button label={t('library.importByLink.save')} onPress={save} />
         {video && <WatchLink url={video.url} />}
       </Row>
     </Card>

@@ -11,6 +11,7 @@ import { leftoverDish, remixIdeas, type RemixIdea } from '../domain/remix';
 import { missingLabel } from '../domain/bookmarks';
 import { normalizeName } from '../domain/normalize';
 import type { InventoryItem, Recipe } from '../domain/types';
+import { useT } from '../i18n/LanguageProvider';
 import { useColors, Card, H2, Muted, Row } from './ui';
 
 const IDEAS_PER_LEFTOVER = 3;
@@ -49,11 +50,12 @@ function IdeaRow({ idea, leftover }: { idea: RemixIdea; leftover: InventoryItem 
 }
 
 function RemixList({ remixes }: { remixes: { item: InventoryItem; ideas: RemixIdea[] }[] }) {
+  const { t } = useT();
   return (
     <>
       {remixes.map(({ item, ideas }) => (
         <View key={item.id} style={{ gap: 6 }}>
-          {remixes.length > 1 && <Muted>Leftover {leftoverDish(item)}</Muted>}
+          {remixes.length > 1 && <Muted>{t('tonight.remix.leftover', { dish: leftoverDish(item) })}</Muted>}
           {ideas.map((idea) => (
             <IdeaRow key={idea.recipe.id} idea={idea} leftover={item} />
           ))}
@@ -65,6 +67,7 @@ function RemixList({ remixes }: { remixes: { item: InventoryItem; ideas: RemixId
 
 /** Tonight: sits right after "Eat your leftovers first". */
 export function LeftoverRemixCard() {
+  const { t } = useT();
   const { items } = useAppData();
   const leftovers = useMemo(
     () =>
@@ -78,8 +81,8 @@ export function LeftoverRemixCard() {
   if (remixes.length === 0) return null;
   return (
     <Card>
-      <H2>♻️ Or turn it into…</H2>
-      {remixes.length === 1 && <Muted>A new dish from your leftover {leftoverDish(remixes[0].item)}</Muted>}
+      <H2>{t('tonight.remix.title')}</H2>
+      {remixes.length === 1 && <Muted>{t('tonight.remix.fromYourLeftover', { dish: leftoverDish(remixes[0].item) })}</Muted>}
       <RemixList remixes={remixes} />
     </Card>
   );
@@ -87,6 +90,7 @@ export function LeftoverRemixCard() {
 
 /** Recipe page, after saving leftovers: ideas for the leftovers you just saved. */
 export function LeftoverIdeas({ dish }: { dish: Recipe }) {
+  const { t } = useT();
   const { items } = useAppData();
   const key = normalizeName(dish.title.replace(/\s*\((lighter|hearty)\)$/, ''));
   const leftovers = useMemo(
@@ -101,8 +105,8 @@ export function LeftoverIdeas({ dish }: { dish: Recipe }) {
   if (remixes.length === 0) return null;
   return (
     <Card>
-      <H2>Ideas for your leftovers</H2>
-      <Muted>Not up for the same thing twice? Turn them into:</Muted>
+      <H2>{t('tonight.remix.ideasTitle')}</H2>
+      <Muted>{t('tonight.remix.ideasBody')}</Muted>
       <RemixList remixes={remixes} />
     </Card>
   );

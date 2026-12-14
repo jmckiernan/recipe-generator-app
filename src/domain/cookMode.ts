@@ -4,6 +4,7 @@ import type { Recipe } from './types';
 import { nameForAmount, scaleAmount, scaleStepText } from './scale';
 import { swapFoods, type ChosenSwaps } from './swaps';
 import { displayAmount, displayStep, type UnitSystem } from './units';
+import { t } from '../i18n';
 
 export interface CookStep {
   title?: string;
@@ -20,8 +21,8 @@ export function cookSteps(recipe: Recipe, batches = 1, system?: UnitSystem): Coo
   const show = (st: string) => (system ? displayStep(st, batches, foods, system) : scaleStepText(st, batches, foods));
   const steps = recipe.steps.map((st) => st.trim()).filter(Boolean);
   if (recipe.kind === 'assembly' || steps.length === 0) {
-    const text = steps.length ? steps.map(show).join(' ') : 'Put the ingredients together your way, then enjoy.';
-    return [{ title: 'Put it together', text }];
+    const text = steps.length ? steps.map(show).join(' ') : t('plan.cook.putTogetherText');
+    return [{ title: t('plan.cook.putTogether'), text }];
   }
   return steps.map((st) => ({ text: show(st) }));
 }

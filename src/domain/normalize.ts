@@ -1,4 +1,8 @@
 // Ingredient name normalization so "Onions", "onion", and "red onion" can match.
+// Spanish names ("cebollas", "pechuga de pollo") keep their Spanish for display and
+// match through their English meaning (spanishFood.ts).
+
+import { englishFood, spanishName } from './spanishFood';
 
 const IRREGULAR: Record<string, string> = {
   tomatoes: 'tomato',
@@ -42,6 +46,9 @@ export function singularize(word: string): string {
 }
 
 export function normalizeName(raw: string): string {
+  // Spanish food: its Spanish name, singular, as the user would write it ("Limones" → "limón").
+  const es = spanishName(raw);
+  if (es) return es;
   const cleaned = raw
     .toLowerCase()
     .replace(/[^a-z\s-]/g, ' ')
@@ -77,6 +84,9 @@ const DESCRIPTORS = new Set([
 ]);
 
 export function coreName(name: string): string {
+  // Spanish names match as the English food they mean ("pimientos rojos" → "bell pepper").
+  const english = englishFood(name);
+  if (english) name = english;
   const words = normalizeName(name)
     .split(' ')
     .filter((w) => !DESCRIPTORS.has(w));

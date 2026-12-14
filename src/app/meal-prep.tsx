@@ -10,8 +10,10 @@ import * as repo from '../db/repo';
 import { Button, useColors, Card, Chip, H2, Muted, Row } from '../components/ui';
 import { Page } from '../components/layout';
 import { BatchStepper } from '../components/BatchStepper';
+import { useT } from '../i18n/LanguageProvider';
 
 export default function MealPrep() {
+  const { t } = useT();
   const C = useColors();
   const db = useSQLiteContext();
   const { items, allRecipes, planningProfile: profile, tasteRatings: ratings, refresh } = useAppData();
@@ -28,41 +30,41 @@ export default function MealPrep() {
   async function addShopping() {
     const n = await repo.addToShopping(
       db,
-      plan.shopping.map((name) => ({ name, reason: 'for meal prep' })),
+      plan.shopping.map((name) => ({ name, reason: t('plan.mealPrep.shoppingReason') })),
     );
-    setAdded(n ? `Added ${n} to your shopping list` : 'Already on your list');
+    setAdded(n ? t('plan.shopping.added', { count: n }) : t('plan.shopping.already'));
     await refresh();
   }
 
   return (
-    <Page title="Meal prep" maxWidth={980}>
-      <Muted>Cook a few dishes at once and eat from them all week.</Muted>
+    <Page title={t('plan.mealPrep.title')} maxWidth={980}>
+      <Muted>{t('plan.mealPrep.intro')}</Muted>
 
       <Card>
-        <H2>How many dishes?</H2>
+        <H2>{t('plan.mealPrep.howMany')}</H2>
         <Row>
           {[2, 3, 4, 5].map((n) => (
             <Chip key={n} label={`${n}`} active={dishes === n} onPress={() => setDishes(n)} />
           ))}
         </Row>
-        <H2>Willing to buy per dish</H2>
+        <H2>{t('plan.mealPrep.willingToBuy')}</H2>
         <Row>
           {[0, 1, 2, 3].map((n) => (
-            <Chip key={n} label={n === 0 ? 'Nothing' : `Up to ${n}`} active={canBuy === n} onPress={() => setCanBuy(n)} />
+            <Chip key={n} label={n === 0 ? t('plan.shopping.nothing') : t('plan.shopping.upTo', { count: n })} active={canBuy === n} onPress={() => setCanBuy(n)} />
           ))}
         </Row>
-        <BatchStepper label="Make each dish as a" value={batches} onChange={setBatches} />
+        <BatchStepper label={t('plan.mealPrep.batchLabel')} value={batches} onChange={setBatches} />
       </Card>
 
       {plan.picks.length === 0 ? (
-        <Muted>Not enough food for a prep plan. Allow buying a few items, or add food first.</Muted>
+        <Muted>{t('plan.mealPrep.notEnough')}</Muted>
       ) : (
         <>
           <Card style={{ backgroundColor: C.primarySoft, borderColor: C.primarySoft }}>
             <Text style={{ fontSize: 16, color: C.text, fontWeight: '600' }}>
-              About {plan.totalServings} servings from {plan.picks.length} dishes
+              {t('plan.mealPrep.about', { servings: plan.totalServings, count: plan.picks.length })}
             </Text>
-            {plan.usesExpiring.length > 0 && <Text style={{ color: C.text }}>Uses up: {plan.usesExpiring.join(', ')}</Text>}
+            {plan.usesExpiring.length > 0 && <Text style={{ color: C.text }}>{t('plan.mealPrep.usesUp', { foods: plan.usesExpiring.join(', ') })}</Text>}
           </Card>
 
           {plan.picks.map((p) => (
@@ -78,11 +80,12 @@ export default function MealPrep() {
                       {p.recipe.title}
                       {batches > 1 ? ` ×${batches}` : ''}
                     </Text>
-                    <Muted>{p.recipe.minutes} min</Muted>
+                    <Muted>{t('common.minutes', { count: p.recipe.minutes })}</Muted>
                   </Row>
                   <Muted>
-                    {(p.recipe.servings ?? 2) * batches} servings
-                    {p.missing.length ? ` · need ${p.missing.join(', ')}` : ' · have everything'}
+                    {p.missing.length
+                      ? t('plan.mealPrep.servingsNeed', { count: (p.recipe.servings ?? 2) * batches, foods: p.missing.join(', ') })
+                      : t('plan.mealPrep.servingsHave', { count: (p.recipe.servings ?? 2) * batches })}
                   </Muted>
                 </Card>
               </Pressable>
@@ -90,20 +93,20 @@ export default function MealPrep() {
           ))}
 
           <Card>
-            <H2>Game plan</H2>
-            {plan.order.map((t, i) => (
-              <Text key={t} style={{ color: C.text, fontSize: 15 }}>
-                {i + 1}. {i === 0 ? 'Start' : 'Then'} {t}
+            <H2>{t('plan.mealPrep.gamePlan')}</H2>
+            {plan.order.map((title, i) => (
+              <Text key={title} style={{ color: C.text, fontSize: 15 }}>
+                {t(i === 0 ? 'plan.mealPrep.first' : 'plan.mealPrep.then', { n: i + 1, title })}
               </Text>
             ))}
-            <Muted>Longest first, so everything finishes around the same time. Cool before you pack it away.</Muted>
+            <Muted>{t('plan.mealPrep.longestFirst')}</Muted>
           </Card>
 
           {plan.shopping.length > 0 && (
             <Card>
-              <H2>To buy</H2>
+              <H2>{t('plan.mealPrep.toBuy')}</H2>
               <Text style={{ color: C.text }}>{plan.shopping.join(', ')}</Text>
-              <Button label="Add to shopping list" kind="secondary" onPress={addShopping} />
+              <Button label={t('plan.shopping.addToList')} kind="secondary" onPress={addShopping} />
               {added && <Text style={{ color: C.primary }}>{added}</Text>}
             </Card>
           )}
