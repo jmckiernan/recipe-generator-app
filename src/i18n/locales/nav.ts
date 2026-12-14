@@ -27,6 +27,7 @@ export const en = {
     yourPlan: 'Your plan',
     getStarted: 'Get started',
     invite: 'Invite',
+    drinks: 'Drinks',
   },
   sidebar: {
     tonight: 'Tonight',
@@ -44,6 +45,7 @@ export const en = {
     scanGroceries: 'Scan groceries',
     tasteSettings: 'Taste & settings',
     household: 'Household',
+    drinks: 'Drinks',
     more: 'More',
     syncing: 'Syncing…',
     offlineSaved: 'Offline: changes saved here',
@@ -82,6 +84,7 @@ export const es: typeof en = {
     yourPlan: 'Tu plan',
     getStarted: 'Comenzar',
     invite: 'Invitación',
+    drinks: 'Bebidas',
   },
   sidebar: {
     tonight: 'Esta noche',
@@ -99,6 +102,7 @@ export const es: typeof en = {
     scanGroceries: 'Escanear compras',
     tasteSettings: 'Gustos y ajustes',
     household: 'Hogar',
+    drinks: 'Bebidas',
     more: 'Más',
     syncing: 'Sincronizando…',
     offlineSaved: 'Sin conexión: los cambios se guardan aquí',

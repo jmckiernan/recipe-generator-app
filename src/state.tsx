@@ -2,13 +2,20 @@
 // keeps the nightly nudges in sync with the inventory, and (when signed in to a
 // household) syncs shared food, list, and recipes with the other members.
 // Also keeps the phone's copy of the shared recipe bank up to date.
+//
+// Drinks are kept apart from food (domain/drinks): allRecipes, savedRecipes and
+// findRecipe never hold one. `drinks` has the ones the Drinks setting shows.
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { AppState } from 'react-native';
 import { useSQLiteContext, type SQLiteDatabase } from 'expo-sqlite';
-import type { InventoryItem, Profile, Rating, Recipe, RecipeMark, ShoppingItem } from './domain/types';
+import type { DrinksSetting, InventoryItem, Profile, Rating, Recipe, RecipeMark, ShoppingItem } from './domain/types';
 import * as repo from './db/repo';
 import { BUILTIN_RECIPES } from './data/recipes';
+import { BUILTIN_DRINKS } from './data/drinks';
+// cocktails.web.ts on the web; cocktails.ts (none, and no alcohol) on iOS and Android.
+import { ALCOHOL_ALLOWED, COCKTAILS } from './data/cocktails';
+import { drinkVisible, effectiveDrinks, isDrink, splitDrinks } from './domain/drinks';
 import { STORE_MEALS, storeMealsFor } from './data/storeMeals';
 import { rescheduleNudges } from './notifications';
 import { makeVariant, parseVariantId } from './domain/variants';
@@ -50,10 +57,24 @@ interface AppData {
    */
   tasteRatings: Rating[];
   markOf: (recipeId: string) => RecipeMark | undefined;
+  /** Your saved and imported recipes. Food only: saved drinks are in `drinks`. */
   savedRecipes: Recipe[];
   /** Saved + recipe bank + built-in recipes (main recipes only, no bank versions),
-   *  plus store meals from the stores you shop at. */
+   *  plus store meals from the stores you shop at. Food only, never a drink. */
   allRecipes: Recipe[];
+  /**
+   * The drinks the Drinks setting shows, yours first: none when it's off; zero-proof
+   * drinks; and with "All drinks" (the web only) cocktails too.
+   */
+  drinks: Recipe[];
+  /** The Drinks setting in effect on this device. "all" only where this build may show alcohol. */
+  drinksSetting: DrinksSetting;
+  /** This build may show drinks with alcohol: the web app. The phone app shows zero-proof drinks only. */
+  alcoholAllowed: boolean;
+  /** A drink the Drinks setting shows, by id. */
+  findDrink: (id: string) => Recipe | undefined;
+  /** Why a drink isn't shown: Drinks are off, or it has alcohol. Undefined if there's no such drink. */
+  hiddenDrink: (id: string) => 'off' | 'alcohol' | undefined;
   /** Ready-made 20-minute and high-protein versions of bank dishes, by dish id. */
   bankVersions: Map<string, BankVersions>;
   /** App-wide settings an admin can change (Taste → Admin). */
@@ -64,6 +85,7 @@ interface AppData {
   usedCounts: Map<string, number>;
   today: Macros & { meals: number };
   refresh: () => Promise<void>;
+  /** A food recipe by id (or a version of one). Never a drink: see findDrink. */
   findRecipe: (id: string) => Recipe | undefined;
 }
 
@@ -202,7 +224,16 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
       today: { kcal: 0, protein: 0, carbs: 0, fat: 0, meals: 0 },
       people: [],
     };
-    const allRecipes = combineRecipes(d.savedRecipes, d.bankRecipes, BUILTIN_RECIPES, storeMealsFor(d.profile.myStores));
+    // Food and drinks apart: no drink reaches Tonight, the week plan, search or any other food feature.
+    const split = splitDrinks(combineRecipes(d.savedRecipes, d.bankRecipes, BUILTIN_RECIPES, storeMealsFor(d.profile.myStores)));
+    const allRecipes = split.food;
+    const drinksSetting = effectiveDrinks(d.profile.drinks, ALCOHOL_ALLOWED);
+    const drinkPool = combineRecipes(split.drinks, BUILTIN_DRINKS, COCKTAILS);
+    const drinks = drinkPool.filter((r) => drinkVisible(r, drinksSetting));
+    const anyDrink = (id: string) => {
+      const r = drinkPool.find((x) => x.id === id) ?? pending.get(id);
+      return r && isDrink(r) ? r : undefined;
+    };
     const bankVersions = versionsByMain(d.bankVariants.values());
     // Who you're cooking for: household members (if in one) and people without an account.
     // Their allergies are absolute; their dislikes and spice preference only rank recipes lower.
@@ -217,6 +248,19 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
     const marksById = new Map(d.marks.map((m) => [m.recipeId, m]));
     return {
       ...d,
+      savedRecipes: d.savedRecipes.filter((r) => !isDrink(r)),
+      drinks,
+      drinksSetting,
+      alcoholAllowed: ALCOHOL_ALLOWED,
+      findDrink: (id) => {
+        const r = anyDrink(id);
+        return r && drinkVisible(r, drinksSetting) ? r : undefined;
+      },
+      hiddenDrink: (id) => {
+        const r = anyDrink(id);
+        if (!r || drinkVisible(r, drinksSetting)) return undefined;
+        return drinksSetting === 'off' ? 'off' : 'alcohol';
+      },
       tasteRatings: withLikes(d.ratings, d.marks),
       markOf: (id) => marksById.get(id),
       planningProfile,
@@ -227,14 +271,16 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
       refresh,
       findRecipe: (id) => {
         // Store meals open from the Store meals page even for stores you haven't picked.
+        // An AI result waiting to be saved can be a drink: that's findDrink's.
+        const food = (r: Recipe | undefined) => (r && !isDrink(r) ? r : undefined);
         const direct =
-          allRecipes.find((r) => r.id === id) ?? d.bankVariants.get(id) ?? pending.get(id) ?? STORE_MEALS.find((r) => r.id === id);
+          allRecipes.find((r) => r.id === id) ?? d.bankVariants.get(id) ?? food(pending.get(id)) ?? STORE_MEALS.find((r) => r.id === id);
         if (direct) return direct;
         const { baseId, style } = parseVariantId(id);
         const base =
           allRecipes.find((r) => r.id === baseId) ??
           d.bankVariants.get(baseId) ??
-          pending.get(baseId) ??
+          food(pending.get(baseId)) ??
           STORE_MEALS.find((r) => r.id === baseId);
         return base ? makeVariant(base, style, planningProfile.allergies).recipe : undefined;
       },

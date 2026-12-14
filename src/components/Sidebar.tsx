@@ -63,10 +63,12 @@ export function Sidebar() {
   const n = useNavStyles();
   const path = usePathname();
   const { t } = useT();
-  const { items, profile, shopping, household: hh } = useAppData();
+  const { items, profile, shopping, household: hh, drinksSetting } = useAppData();
   // Only admins (app_admins in Supabase) see the Admin link.
   const admin = useIsAdmin();
   const more: { href: Href; path: string; label: string }[] = [
+    // Drinks only once it's turned on in Taste & settings.
+    ...(drinksSetting !== 'off' ? [{ href: '/drinks' as Href, path: '/drinks', label: t('nav.sidebar.drinks') }] : []),
     ...MORE.map((m) => ({ ...m, label: t(m.label) })),
     ...(admin
  ? [{ href: '/admin' as Href, path: '/admin', label: 'Admin' }] : []),

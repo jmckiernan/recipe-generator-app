@@ -217,12 +217,16 @@ export function violatesAllergies(recipe: Recipe, allergies: string[]): boolean 
   const all = terms.flatMap(expand);
   return recipe.ingredients.some((ing) => {
     // Packaged products also list what they contain ("pesto" → pine nut, parmesan).
-    const names = [ing.name, ...(ing.contains ?? [])].map((x) => x.toLowerCase());
+    const names = [ing.name, ...(ing.contains ?? [])].map((x) => x.toLowerCase().replace(SODA_BEER, '$1 soda'));
     return names.some((n) => terms.includes(n) || all.some((a) => n.includes(a) || ingredientMatches(n, a)));
   });
 }
 
-const GLUTEN = ['bread', 'pasta', 'flour', 'tortilla', 'bun', 'bagel', 'pita', 'naan', 'noodle', 'couscous', 'soy sauce', 'gnocchi', 'english muffin', 'crouton', 'wheat', 'pizza dough', 'penne', 'spaghetti'];
+// Beer is brewed from barley or wheat; spirits are distilled, which leaves no gluten.
+const GLUTEN = ['bread', 'pasta', 'flour', 'tortilla', 'bun', 'bagel', 'pita', 'naan', 'noodle', 'couscous', 'soy sauce', 'gnocchi', 'english muffin', 'crouton', 'wheat', 'pizza dough', 'penne', 'spaghetti', 'beer', 'stout', 'lager', 'malt', 'barley', 'cerveza'];
+
+/** Sodas called "beer" have no grain in them. */
+const SODA_BEER = /\b(ginger|root|birch) ?beer\b/g;
 
 const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
@@ -256,18 +260,22 @@ const SPANISH_ALLERGEN_GROUPS: Record<string, string> = {
   sesamo: 'sesame',
 };
 
+const NUT_DRINKS = ['orgeat', 'amaretto', 'frangelico', 'nocino', 'noyaux', 'falernum'];
+
 /** Common allergen groups → ingredient words that contain them. */
 const ALLERGEN_GROUPS: Record<string, string[]> = {
-  dairy: ['milk', 'cheese', 'butter', 'cream', 'yogurt', 'cheddar', 'mozzarella', 'parmesan', 'feta', 'gruyere', 'gouda', 'provolone', 'brie', 'sour cream'],
+  dairy: ['milk', 'cheese', 'butter', 'cream', 'yogurt', 'cheddar', 'mozzarella', 'parmesan', 'feta', 'gruyere', 'gouda', 'provolone', 'brie', 'sour cream', 'baileys', 'rumchata', 'eggnog', 'rompope'],
   gluten: GLUTEN,
   wheat: GLUTEN,
   shellfish: ['shrimp', 'crab', 'lobster', 'scallop', 'clam', 'mussel', 'oyster'],
-  nuts: ['almond', 'walnut', 'pecan', 'cashew', 'pistachio', 'hazelnut', 'peanut', 'pine nut'],
-  'tree nuts': ['almond', 'walnut', 'pecan', 'cashew', 'pistachio', 'hazelnut', 'pine nut'],
+  // Orgeat is almond syrup; amaretto, falernum and crème de noyaux are made with almonds
+  // or apricot kernels, Frangelico with hazelnuts, nocino with walnuts.
+  nuts: ['almond', 'walnut', 'pecan', 'cashew', 'pistachio', 'hazelnut', 'peanut', 'pine nut', ...NUT_DRINKS],
+  'tree nuts': ['almond', 'walnut', 'pecan', 'cashew', 'pistachio', 'hazelnut', 'pine nut', ...NUT_DRINKS],
   peanut: ['peanut'],
   peanuts: ['peanut'],
-  egg: ['egg', 'mayo', 'mayonnaise'],
-  eggs: ['egg', 'mayo', 'mayonnaise'],
+  egg: ['egg', 'mayo', 'mayonnaise', 'advocaat', 'rompope'],
+  eggs: ['egg', 'mayo', 'mayonnaise', 'advocaat', 'rompope'],
   fish: ['salmon', 'tuna', 'cod', 'tilapia', 'anchovy', 'fish'],
   soy: ['soy', 'tofu', 'edamame'],
   sesame: ['sesame', 'tahini'],

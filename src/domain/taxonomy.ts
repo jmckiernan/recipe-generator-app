@@ -8,6 +8,7 @@ import type { Category, Location } from './types';
 import { coreName } from './normalize';
 import { englishFood } from './spanishFood';
 import { memoString } from './memo';
+import { barGeneric } from './bar';
 import { t } from '../i18n';
 
 export type SectionId =
@@ -25,6 +26,7 @@ export type SectionId =
   | 'frozen'
   | 'desserts'
   | 'drinks'
+  | 'bar'
   | 'kids'
   | 'leftovers'
   | 'other';
@@ -61,6 +63,7 @@ export const SECTIONS: Section[] = [
   S('snacks', '🍟'),
   S('desserts', '🍨'),
   S('drinks', '🥤'),
+  S('bar', '🍷'),
   S('kids', '👶'),
   S('other', '📦'),
 ];
@@ -80,6 +83,7 @@ export type GroupId =
   | 'dumplings' | 'frozen_meals' | 'frozen_sides'
   | 'ice_cream' | 'chocolate'
   | 'juice' | 'drinks'
+  | 'spirits' | 'liqueurs' | 'aperitifs' | 'wine' | 'beer' | 'bitters'
   | 'kids'
   | 'leftovers'
   | 'other';
@@ -182,10 +186,32 @@ export const GROUPS: Record<GroupId, Group> = {
   juice: G('juice', 'drinks', 'Juice', 'other', [14, 240, 0], 'fridge', { openedDays: 7 }),
   drinks: G('drinks', 'drinks', 'Drinks', 'other', [270, 0, 365], 'pantry', { openedDays: 5 }),
 
+  // The bar. Spirits, liqueurs and bitters keep for years; vermouth and sherry go in
+  // the fridge once open and keep a month or two; open wine, a few days.
+  spirits: G('spirits', 'bar', 'Spirits', 'other', [1095, 1095, 1095], 'pantry'),
+  liqueurs: G('liqueurs', 'bar', 'Liqueurs', 'other', [730, 730, 730], 'pantry', { openedDays: 365 }),
+  aperitifs: G('aperitifs', 'bar', 'Vermouth, sherry & aperitifs', 'other', [365, 0, 730], 'pantry', { openedDays: 60 }),
+  wine: G('wine', 'bar', 'Wine', 'other', [730, 0, 730], 'pantry', { openedDays: 5 }),
+  beer: G('beer', 'bar', 'Beer & cider', 'other', [180, 0, 180], 'fridge', { openedDays: 1 }),
+  bitters: G('bitters', 'bar', 'Bitters', 'other', [1095, 1095, 1095], 'pantry'),
+
   kids: G('kids', 'kids', 'Kids & baby', 'other', [30, 90, 180], 'pantry', { openedDays: 2 }),
   leftovers: G('leftovers', 'leftovers', 'Leftovers', 'leftovers', [4, 90, 0], 'fridge', { openByNature: true }),
   other: G('other', 'other', 'Other', 'other', [7, 90, 180], 'fridge'),
 };
+
+/**
+ * Foods made with alcohol are food: "bourbon chicken", "beer bread", "rum cake", "vodka sauce".
+ * A few only count as the last word: "champagne mango" is fruit, "chocolate liqueur" a bottle.
+ */
+const NOT_BAR =
+  /\b(chicken|beef|pork|ham|bacon|shrimp|fish|salmon|steak|wings?|ribs|brats?|bratwurst|sausages?|cakes?|cupcakes?|pies?|tarts?|bread|biscuits?|batter(?:ed)?|sauce|glaze|marinade|dressing|vinegar|syrup|extract|jelly|jam|spread|mustard|pickles?|pickled|cheese|queso|dip|salsa|chips?|nuts?|beans?|ramen|noodles?|raisins?|candy|candies|truffles?|gums?|ice cream|gelato|sorbet|creamer|mix|mixer|flavou?ring|seasoning|spices?|rub|vanilla|cookies?|fudge|frosting|icing|chili|stew|soup|broth|salut|scotch (?:eggs?|bonnets?)|(?:chocolates?|cherry|cherries|grapes?|mangos?|mangoes)$)\b/;
+
+/** Sodas called "beer" or "ale", and beer, wine and spirits without the alcohol. */
+const NA_DRINK = /\b(?:ginger beer|root beer|birch beer|ginger ale|cream soda|non-?alcoholic|alcohol[- ]free|zero[- ]proof|dealcoholi[sz]ed)\b|\b0\.0\b/;
+
+/** A bar rule: these words, and none of NOT_BAR. */
+const bar = (words: string): RegExp => new RegExp(String.raw`^(?!.*${NOT_BAR.source}).*\b(?:${words})(?!\w)`);
 
 /**
  * Keyword rules, most specific first. The first rule whose pattern matches the
@@ -199,15 +225,27 @@ const RULES: [RegExp, GroupId][] = [
   [/\b(oatmeal|oats|cereal|granola|muesli|grits)\b/, 'breakfast'],
   [/\bextract\b/, 'extracts'],
   [/\b(cocoa powder|cacao powder)\b/, 'baking'],
+  // Wine for cooking is a condiment, not the bar.
+  [/^(?!.*\bvinegar\b).*\b(shaoxing|shao hsing|rice wine|cooking wine|cooking sherry|mirin)\b/, 'condiments'],
+  // Sodas and "non-alcoholic" beer and wine are drinks, not the bar. The bar comes before
+  // nuts, spices and sweeteners so "hazelnut liqueur" and "cinnamon whiskey" are bottles.
+  // Foods named after them ("root beer candy", "ginger ale cake") go on to the food rules.
+  [new RegExp(String.raw`^(?!.*${NOT_BAR.source}).*(?:${NA_DRINK.source})`), 'drinks'],
+  [bar('bitters|angostura|peychaud'), 'bitters'],
+  [bar(`sloe gin|irish cream|cream liqueur|liqueurs?|schnapps|triple sec|cura[cç]ao|cointreau|grand marnier|amaretto|kahl[uú]a|frangelico|chambord|campari|aperol|chartreuse|b[eé]n[eé]dictine|drambuie|galliano|limoncello|sambuca|ouzo|pastis|absinthe|amaro|amari|fernet|cr[eè]me de \\w+|falernum|licor 43|pimm'?s|advocaat|rompope|rumchata`), 'liqueurs'],
+  [bar('vermouth|lillet|cocchi|sherry|jerez|port|madeira|marsala|ap[eé]ritif|aperitivo'), 'aperitifs'],
+  [bar('wines?|vino|champagne|prosecco|cava|cr[eé]mant|sake|sangr[ií]a|ros[eé] wine|rosé|moscato|riesling|chardonnay|sauvignon|pinot|merlot|cabernet|malbec|zinfandel|shiraz|syrah|tempranillo|rioja|chianti|lambrusco'), 'wine'],
+  [bar('beers?|cerveza|lagers?|ales?|stouts?|porters?|ipas?|pilsners?|hefeweizen|hard ciders?|perry|hard seltzers?|hard lemonade|hard kombucha|hard (?:iced )?teas?|meads?|shandy|radler'), 'beer'],
+  [bar('vodka|gin|rum|tequila|mezcal|whiske?y|bourbon|rye whiske?y|scotch|brandy|cognac|armagnac|calvados|applejack|pisco|cacha[cç]a|aguardiente|grappa|aquavit|akvavit|soju|shochu|baijiu|genever|moonshine|liquor|spirits?'), 'spirits'],
   [/\b(seasoning|spice blend|rub|salute|everything but the bagel|pumpkin pie spice|curry powder|taco seasoning|italian seasoning|onion salt|garlic salt|seasoned salt)\b/, 'blends'],
   [/\b(paprika|cumin|turmeric|oregano|cinnamon|nutmeg|ground cloves|whole cloves|ginger powder|ground ginger|chili powder|garlic powder|onion powder|parsley flakes|basil leaves|dried basil|dried thyme|bay leaf|bay leaves|cayenne|red pepper flake|peppercorn|black pepper|allspice|cardamom|coriander|dill weed|rosemary dried|sage|thyme|spice|spices)\b/, 'spices'],
   [/\b(peanut butter|almond butter|sunbutter|sun butter|cashew butter|nut butter|nutella)\b/, 'nut_butters'],
   [/\b(dip|hummus|salsa|pico de gallo|guacamole|tzatziki|queso)\b/, 'dips'],
   [/\b(jam|jelly|preserves|marmalade|fruit spread|fruits spread|guava paste|spread)\b/, 'jams'],
   [/\b(hot sauce|sriracha|buffalo sauce|chili sauce|chili oil|chili crisp|tabasco|gochujang|harissa|sambal)\b/, 'hot_sauce'],
-  [/\b(marinara|pasta sauce|pesto|curry sauce|alfredo|tomato sauce|pizza sauce|enchilada sauce|taco sauce|bbq sauce|barbecue sauce|simmer sauce|stir fry sauce|teriyaki)\b/, 'sauces'],
+  [/\b(marinara|pasta sauce|pesto|curry sauce|alfredo|tomato sauce|pizza sauce|enchilada sauce|taco sauce|bbq sauce|barbecue sauce|simmer sauce|stir fry sauce|teriyaki|vodka sauce)\b/, 'sauces'],
   [/\b(olive oil|sesame oil|avocado oil|vegetable oil|canola oil|coconut oil|cooking spray|vinegar)\b(?!.*\bmayo)/, 'oils'],
-  [/\b(honey|maple syrup|syrup|agave|molasses|sweetener|stevia|monk fruit|sugar)\b/, 'sweeteners'],
+  [/\b(honey|maple syrup|syrup|agave|molasses|sweetener|stevia|monk fruit|sugar|grenadine|orgeat)\b/, 'sweeteners'],
   [/\b(ketchup|mustard|mayo|mayonnaise|relish|pickle|pickles|pickled|aminos?|soy sauce|tamari|fish sauce|worcestershire|lemon juice|lime juice|capers|calabrian|olives in|fried shallots|glaze|dressing|horseradish|chutney)\b/, 'condiments'],
   [/\b(dumplings?|potstickers?|gyoza|mandu|spring rolls?|egg rolls?|flautas|taquitos?|green onion pancakes?|scallion pancakes?|bao)\b/, 'dumplings'],
   [/\b(pizza|quiche|mac and cheese|mac & cheese|bowl|burrito|lasagna|pot pie|entree|tv dinner|frozen meal)\b/, 'frozen_meals'],
@@ -221,7 +259,7 @@ const RULES: [RegExp, GroupId][] = [
   [/\b(chips|crisps|crackers|goldfish|pretzels|puffs|rice cakes)\b/, 'chips'],
   [/\b(chocolate|candy|cookies|brownies|gummies)\b/, 'chocolate'],
   [/\b(juice|smoothie|kombucha)\b/, 'juice'],
-  [/\b(cider|soda|sparkling|seltzer|coffee|tea|wine|beer|water|lemonade|electrolyte|sports drink)\b/, 'drinks'],
+  [/\b(cider|soda|sparkling|seltzer|coffee|tea|water|lemonade|electrolyte|sports drink)\b/, 'drinks'],
   [/\b(turkey breast|deli|salami|pepperoni|prosciutto|bologna|roast beef|ham|pastrami|lunch meat|cold cuts)\b/, 'deli'],
   [/\b(sausage|sausages|bratwurst|hot dog|hot dogs|kielbasa|chorizo|andouille)\b/, 'sausages'],
   [/\b(shrimp|prawn|salmon|tuna steak|cod|tilapia|halibut|scallop|crab|lobster|fish|mussel|clam|calamari)\b/, 'seafood'],
@@ -261,6 +299,9 @@ function classifyEnglish(name: string): GroupId {
     if (g !== 'other') return g;
   }
   const n = name.toLowerCase();
+  // A brand name alone says which bottle it is: "Tito's" is vodka. "Heineken 0.0" is a soft drink.
+  const brand = barGeneric(n);
+  if (brand && !NOT_BAR.test(n) && !NA_DRINK.test(n)) return classifyEnglish(brand);
   for (const [re, g] of RULES) if (re.test(n)) return g;
   // Try again on the core name (singular, descriptors stripped).
   const c = coreName(name);

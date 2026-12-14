@@ -21,8 +21,10 @@ export function GearPicker({ title }: { title?: string }) {
   const { t } = useT();
   const C = useColors();
   const db = useSQLiteContext();
-  const { profile, refresh } = useAppData();
+  const { profile, refresh, drinksSetting } = useAppData();
   const [busy, setBusy] = useState(false);
+  // Bar tools only once Drinks is on.
+  const gear = EQUIPMENT.filter((e) => !e.bar || drinksSetting !== 'off');
   const [mode, setMode] = useState<'have' | 'want'>('have');
   const wish = useGearWishlist();
   const set = profile.gear !== undefined;
@@ -55,7 +57,7 @@ export function GearPicker({ title }: { title?: string }) {
       />
       {mode === 'have' ? (
         <Row>
-          {EQUIPMENT.map((e) => (
+          {gear.map((e) => (
             <Chip key={e.id} label={on(e.id) ? `✓ ${gearLabel(e.id)}` : gearLabel(e.id)} active={on(e.id)} onPress={() => save(toggleIn(chosen, e.id))} />
           ))}
         </Row>
@@ -63,7 +65,7 @@ export function GearPicker({ title }: { title?: string }) {
         <>
           <Muted>{t('tonight.gear.wantIntro')}</Muted>
           <Row>
-            {EQUIPMENT.filter((e) => !on(e.id)).map((e) => (
+            {gear.filter((e) => !on(e.id)).map((e) => (
               <Chip
                 key={e.id}
                 label={wish.wished(e.id) ? `★ ${gearLabel(e.id)}` : `☆ ${gearLabel(e.id)}`}
