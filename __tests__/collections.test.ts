@@ -85,6 +85,9 @@ test('collections with too few recipes are skipped', () => {
 test('cuisines are grouped into families and need enough dishes', () => {
   expect(cuisineFamily(recipe('a', { cuisine: 'Tex-Mex' }))).toBe('mexican');
   expect(cuisineFamily(recipe('a', { cuisine: 'korean' }))).toBe('korean');
+  expect(cuisineFamily(recipe('a', { cuisine: 'Jamaican' }))).toBe('caribbean');
+  expect(cuisineFamily(recipe('a', { cuisine: 'ethiopian' }))).toBe('african');
+  expect(cuisineFamily(recipe('a', { cuisine: 'polish' }))).toBe('central & eastern european');
   const cs = buildCollections({
     ...base,
     recipes: [...many(8, 'm', { cuisine: 'mexican' }), ...many(4, 't', { cuisine: 'tex-mex' }), ...many(11, 'k', { cuisine: 'korean' })],
@@ -150,6 +153,12 @@ test('new this week uses the bank timestamps, and skips a fresh full download', 
   const all = new Map(recipes.map((r) => [r.id, '2026-12-13T00:00:00Z']));
   expect(newBankIds(all, TODAY).size).toBe(0);
   expect(newBankIds(undefined, TODAY).size).toBe(0);
+});
+
+test('cuisine ids are url-safe', () => {
+  const cs = buildCollections({ ...base, recipes: many(12, 'p', { cuisine: 'polish' }) });
+  expect(ids(cs)).toContain('cuisine-central-eastern-european');
+  expect(cs.find((c) => c.id === 'cuisine-central-eastern-european')?.title).toBe('Central & Eastern European');
 });
 
 test('every collection id is unique', () => {
