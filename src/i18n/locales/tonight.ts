@@ -26,6 +26,7 @@ export const en = {
     cheapEats: '💵 Cheap eats',
     cheapestFirst: 'Cheapest per serving first (est.)',
     budgetMode: 'Budget mode: cheaper dinners rank higher',
+    proteinFirst: 'Protein first: high-protein dishes come first',
   },
   results: {
     readyNow: 'Ready now, nothing to buy',
@@ -458,6 +459,7 @@ export const es: typeof en = {
     cheapEats: '💵 Comida barata',
     cheapestFirst: 'Lo más barato por porción primero (aprox.)',
     budgetMode: 'Modo presupuesto: las cenas más baratas salen primero',
+    proteinFirst: 'Primero la proteína: los platos altos en proteína salen primero',
   },
   results: {
     readyNow: 'Listo ya, sin comprar nada',

@@ -39,6 +39,7 @@ export function useCollections(): { ready: boolean; collections: Collection[] } 
         expiryWarnDays: planningProfile.expiryWarnDays,
         bankUpdatedAt: updatedAt,
         tablePrefs: planningProfile.cookingForPrefs,
+        proteinFirst: planningProfile.proteinFirst,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- lang: titles are translated inside
     [allRecipes, items, planningProfile, updatedAt, lang],

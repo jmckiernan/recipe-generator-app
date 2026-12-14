@@ -79,7 +79,7 @@ export const en = {
     toBuy: 'To buy',
   },
   recipe: {
-    styles: { lighter: 'Lighter', classic: 'Classic', hearty: 'Hearty' },
+    styles: { lighter: 'Lighter', classic: 'Classic', hearty: 'Hearty', 'high-protein': 'High protein' },
     leftoversSaved: {
       one: "Saved {count} serving of leftovers. They'll show up on Tonight.",
       other: "Saved {count} servings of leftovers. They'll show up on Tonight.",
@@ -141,6 +141,11 @@ export const en = {
     noStepsMine: 'No steps yet. This is saved as an idea. Add steps yourself, or let FridgeChef write the recipe.',
     noSteps: 'No steps listed.',
     writeWithAi: 'Write the full recipe with AI',
+    aiHighProtein: 'High-protein version with AI',
+    aiHighProteinBusy: 'Writing a high-protein version…',
+    aiHighProteinHint: 'The AI rewrites this dish to reach {grams} g of protein a serving, then saves it to your recipes.',
+    aiHighProteinNote: 'High-protein version of “{title}”.',
+    aiHighProteinChanges: 'Changes: {changes}.',
     addSteps: 'Add steps',
     madeThis: 'I made this',
     updateFood: 'Update your food?',
@@ -329,6 +334,21 @@ export const en = {
       bread: 'Serve with crusty bread',
     },
     generous: 'Be generous with the olive oil or butter',
+    protein: {
+      more: 'Use half again as much {name}',
+      greekYogurt: 'Greek yogurt instead of regular yogurt (about twice the protein)',
+      chickpeaPasta: 'Chickpea pasta instead of {name} (about twice the protein)',
+      eggWhites: 'Whisk egg whites in with the eggs',
+      cottageCheese: 'Whisk cottage cheese into the eggs (creamier, and more protein)',
+      yogurtIn: 'Stir in Greek yogurt',
+      powder: 'Mix in a scoop of protein powder a serving',
+      edamame: 'Toss in shelled edamame',
+      eggOnTop: 'Top each serving with an egg',
+      whiteBeans: 'Stir in white beans',
+      blackBeans: 'Add black beans',
+      chickpeas: 'Add chickpeas',
+      ifYouHave: 'Add {name} if you have some, for more protein',
+    },
   },
   swaps: {
     haveIt: 'you have it',
@@ -416,6 +436,10 @@ export const en = {
     highProteinChip: 'High protein',
     highProteinChipGrams: 'High protein · {grams} g',
   },
+  protein: {
+    grams: '{grams} g protein',
+    about: '≈{grams} g protein',
+  },
 };
 
 export const es: typeof en = {
@@ -491,7 +515,7 @@ export const es: typeof en = {
     toBuy: 'Para comprar',
   },
   recipe: {
-    styles: { lighter: 'Ligera', classic: 'Clásica', hearty: 'Abundante' },
+    styles: { lighter: 'Ligera', classic: 'Clásica', hearty: 'Abundante', 'high-protein': 'Alta en proteína' },
     leftoversSaved: {
       one: 'Guardaste {count} porción de sobras. Aparecerá en Esta noche.',
       other: 'Guardaste {count} porciones de sobras. Aparecerán en Esta noche.',
@@ -553,6 +577,11 @@ export const es: typeof en = {
     noStepsMine: 'Aún no hay pasos. Está guardada como idea. Agrega los pasos tú o deja que FridgeChef escriba la receta.',
     noSteps: 'No hay pasos.',
     writeWithAi: 'Escribir la receta completa con IA',
+    aiHighProtein: 'Versión alta en proteína con IA',
+    aiHighProteinBusy: 'Escribiendo una versión alta en proteína…',
+    aiHighProteinHint: 'La IA reescribe este plato para llegar a {grams} g de proteína por porción y lo guarda en tus recetas.',
+    aiHighProteinNote: 'Versión alta en proteína de «{title}».',
+    aiHighProteinChanges: 'Cambios: {changes}.',
     addSteps: 'Agregar pasos',
     madeThis: 'Lo cociné',
     updateFood: '¿Actualizar tu comida?',
@@ -744,6 +773,21 @@ export const es: typeof en = {
       bread: 'Sírvelo con pan crujiente',
     },
     generous: 'No escatimes el aceite de oliva ni la mantequilla',
+    protein: {
+      more: 'Usa la mitad más de {name}',
+      greekYogurt: 'Yogur griego en lugar de yogur natural (casi el doble de proteína)',
+      chickpeaPasta: 'Pasta de garbanzo en lugar de {name} (casi el doble de proteína)',
+      eggWhites: 'Bate unas claras de huevo con los huevos',
+      cottageCheese: 'Incorpora queso cottage a los huevos (más cremosos y con más proteína)',
+      yogurtIn: 'Incorpora yogur griego',
+      powder: 'Mezcla un medidor de proteína en polvo por porción',
+      edamame: 'Agrega edamame sin vaina',
+      eggOnTop: 'Ponle un huevo encima a cada porción',
+      whiteBeans: 'Agrega frijoles blancos',
+      blackBeans: 'Agrega frijoles negros',
+      chickpeas: 'Agrega garbanzos',
+      ifYouHave: 'Agrega {name} si tienes, para más proteína',
+    },
   },
   swaps: {
     haveIt: 'lo tienes',
@@ -830,5 +874,9 @@ export const es: typeof en = {
     quickChip: '20 minutos · {time}',
     highProteinChip: 'Alta en proteína',
     highProteinChipGrams: 'Alta en proteína · {grams} g',
+  },
+  protein: {
+    grams: '{grams} g de proteína',
+    about: '≈{grams} g de proteína',
   },
 };

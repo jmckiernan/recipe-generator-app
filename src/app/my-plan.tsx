@@ -16,6 +16,7 @@ import {
   type BillingOptions,
   type BillingPeriod,
   checkoutReturnMessage,
+  effectivePlan,
   FAMILY_MAX_PEOPLE,
   type FamilyInfo,
   formatPrice,
@@ -35,6 +36,8 @@ import { Page } from '../components/layout';
 import { bonusLine, type InviteInfo } from '../domain/referral';
 import { latestRedeemOutcome, loadInvite, onRedeemOutcome } from '../sync/referral';
 import { InviteFriendCard } from '../components/InviteFriendCard';
+import { featureName, paidFeatures } from '../domain/features';
+import { notePlan } from '../sync/usePlan';
 import { useT } from '../i18n/LanguageProvider';
 
 const PRICE = priceLabel(process.env.EXPO_PUBLIC_PAID_PLAN_PRICE);
@@ -77,6 +80,9 @@ export default function PlanScreen() {
     let live = true;
     loadPlanData(sb, userId)
       .then((d) => {
+        // Just upgraded (or joined a Family plan): unlock paid features everywhere now, not in a few minutes.
+        const plan = d.myPlan?.plan ?? effectivePlan(d.plan, new Date());
+        if (isPaidPlan(plan)) notePlan(userId, plan);
         if (!live) return;
         setData(d);
         setLoadError(undefined);
@@ -134,6 +140,9 @@ export default function PlanScreen() {
 function PlanDetails({ data, bonusUntil }: { data: PlanData; bonusUntil: string | null }) {
   const { t } = useT();
   const C = useColors();
+  const { appSettings } = useAppData();
+  // What paid adds besides more room: the features the admin made paid-only.
+  const paidOnly = paidFeatures(appSettings.featureAccess).map((id) => t('account.features.perkOnly', { feature: featureName(id) }));
   const now = new Date();
   const summary = summarizePlan({ ...data, now, bonusUntil });
   const paid = isPaidPlan(summary.plan);
@@ -158,7 +167,7 @@ function PlanDetails({ data, bonusUntil }: { data: PlanData; bonusUntil: string 
       {summary.coveredByHousehold ? null : paid && !(summary.onBonus && !summary.canManage) ? (
         <ManageCard canManage={summary.canManage} />
       ) : (
-        <UpgradeCard limits={data.limits} />
+        <UpgradeCard limits={data.limits} paidOnly={paidOnly} />
       )}
     </>
   );
@@ -223,7 +232,7 @@ function usePaymentLink() {
   return { busy, error, go };
 }
 
-function UpgradeCard({ limits }: { limits: PlanLimitRow[] }) {
+function UpgradeCard({ limits, paidOnly }: { limits: PlanLimitRow[]; paidOnly: string[] }) {
   const { t } = useT();
   const C = useColors();
   const { busy, error, go } = usePaymentLink();
@@ -254,7 +263,7 @@ function UpgradeCard({ limits }: { limits: PlanLimitRow[] }) {
     chosen === 'yearly'
       ? (prices?.yearly.price ? formatPrice(prices.yearly.price) : labels.yearly)
       : (prices?.monthly.price ? formatPrice(prices.monthly.price) : labels.monthly);
-  const perks = paidPerks(limits, chosenTier);
+  const perks = [...paidPerks(limits, chosenTier), ...paidOnly];
 
   return (
     <Card>

@@ -9,6 +9,7 @@ import { computeExpiry, type DateKind, type NoteItem } from '../domain/noteParse
 import { describeAmount } from '../domain/inventory';
 import { daysUntil, toISODate } from '../domain/shelfLife';
 import { normalizeName } from '../domain/normalize';
+import { saneNutrition } from '../domain/nutrition';
 import { violatesAllergies } from '../domain/taste';
 import { getSupabase } from '../sync/supabase';
 import { describeTypes } from '../domain/recipeTypes';
@@ -25,6 +26,24 @@ async function authHeader(): Promise<Record<string, string>> {
   if (session?.access_token) return { authorization: `Bearer ${session.access_token}` };
   return AI_TOKEN ? { authorization: `Bearer ${AI_TOKEN}` } : {};
 }
+
+/**
+ * The server refused a feature the admin made paid (src/domain/features.ts): this
+ * account is on the free plan. The message, in the app's language, says where to upgrade.
+ */
+export class PaidFeatureError extends Error {
+  readonly paidOnly = true;
+  readonly feature?: string;
+  constructor(message: string, feature?: string) {
+    super(message);
+    this.name = 'PaidFeatureError';
+    this.feature = feature;
+  }
+}
+
+/** Was this error the server saying "that's part of the paid plan"? */
+export const isPaidOnly = (e: unknown): e is PaidFeatureError =>
+  e instanceof PaidFeatureError || (typeof e === 'object' && e !== null && (e as { paidOnly?: unknown }).paidOnly === true);
 
 export interface AiResult {
   recipes: Recipe[];
@@ -44,6 +63,8 @@ interface ServerRecipe {
   why: string;
   servings: number;
   copycat?: { restaurant: string; dish: string; savingsPerServing: number } | null;
+  /** Per serving. Older servers don't send it; then the app estimates. */
+  nutrition?: { kcal: number; protein: number; carbs: number; fat: number } | null;
 }
 
 export async function generateRecipes(args: {
@@ -87,6 +108,7 @@ export async function generateRecipes(args: {
     meal: args.meal ?? filters.meal,
     servings: args.servings,
     types: describeTypes(filters.types),
+    proteinFirst: profile.proteinFirst || undefined,
   };
 
   const json = await post<{
@@ -107,6 +129,7 @@ export async function generateRecipes(args: {
     why: r.why,
     servings: r.servings,
     copycat: r.copycat ?? undefined,
+    nutrition: saneNutrition(r.nutrition ?? undefined),
     source: 'ai',
   }));
 
@@ -159,12 +182,70 @@ export async function recipeFromIdea(args: {
     why: r.why,
     servings: r.servings,
     copycat: r.copycat ?? undefined,
+    nutrition: saneNutrition(r.nutrition ?? undefined),
     source: 'user',
   };
   if (violatesAllergies(recipe, profile.allergies)) {
     throw new Error(t('lang.ai.allergen'));
   }
   return recipe;
+}
+
+/**
+ * The AI rewrites a recipe as a high-protein version: at least `grams` of protein a
+ * serving (the app's bar: 30 g, 25 g at breakfast), the same dish otherwise, and
+ * nothing that clashes with allergies. Paid by default (src/domain/features.ts).
+ */
+export async function rewriteHighProtein(args: {
+  recipe: Recipe;
+  grams: number;
+  /** Protein a serving now, as the app counts it. */
+  proteinNow?: number;
+  profile: Profile;
+  inventory: InventoryItem[];
+}): Promise<{ recipe: Recipe; changes: string[] }> {
+  const { recipe: r, profile } = args;
+  const clip = (s: string, n: number) => s.slice(0, n);
+  const json = await post<{ recipe?: ServerRecipe; changes?: string[] }>('/high-protein', {
+    recipe: {
+      title: clip(r.title, 200),
+      servings: Math.min(50, Math.max(1, Math.round(r.servings ?? 2))),
+      minutes: r.minutes > 0 ? Math.min(24 * 60, r.minutes) : undefined,
+      cuisine: r.cuisine ? clip(r.cuisine, 60) : undefined,
+      tags: r.tags.slice(0, 30).map((x) => clip(x, 40)),
+      ingredients: r.ingredients.slice(0, 60).map((i) => ({
+        name: clip(i.name, 100),
+        amount: i.amount ? clip(i.amount, 80) : undefined,
+        optional: i.optional || undefined,
+      })),
+      steps: r.steps.slice(0, 40).map((x) => clip(x, 1500)),
+    },
+    proteinNow: args.proteinNow === undefined ? undefined : Math.min(300, Math.max(0, Math.round(args.proteinNow))),
+    grams: Math.min(80, Math.max(10, Math.round(args.grams))),
+    allergies: profile.allergies.slice(0, 30).map((x) => clip(x, 60)),
+    dislikes: profile.dislikes.slice(0, 60).map((x) => clip(x, 60)),
+    have: args.inventory.slice(0, 200).map((i) => clip(i.name, 100)),
+  });
+  const x = json.recipe;
+  if (!x) throw new Error(t('lang.ai.noRecipe'));
+  const recipe: Recipe = {
+    id: '',
+    title: x.title,
+    minutes: x.minutes,
+    kind: x.kind,
+    cuisine: x.cuisine,
+    tags: x.tags,
+    ingredients: x.ingredients.map((i) => ({ ...i, name: normalizeName(i.name), amount: i.amount || undefined })),
+    steps: x.steps,
+    why: x.why,
+    servings: x.servings,
+    nutrition: saneNutrition(x.nutrition ?? undefined),
+    source: 'user',
+  };
+  // Defense in depth: the prompt puts allergies first, and we check again here.
+  if (violatesAllergies(recipe, profile.allergies)) throw new Error(t('lang.ai.allergen'));
+  const changes = (json.changes ?? []).filter((c): c is string => typeof c === 'string' && c.trim().length > 0).slice(0, 8);
+  return { recipe, changes };
 }
 
 async function post<T>(path: string, body: unknown): Promise<T> {
@@ -198,6 +279,11 @@ async function post<T>(path: string, body: unknown): Promise<T> {
           ? t('lang.ai.serverError', { status: res.status })
           : t('lang.ai.unexpected'),
     );
+  }
+  // A feature the admin made paid, on the free plan (server/features.ts): the server's message says where to upgrade.
+  const refusal = json as { paidOnly?: unknown; feature?: unknown };
+  if (refusal.paidOnly === true) {
+    throw new PaidFeatureError(json.error ?? t('account.features.paidOnlyAny'), typeof refusal.feature === 'string' ? refusal.feature : undefined);
   }
   // The server streams its answer, so errors can arrive with a 200 status.
   if (!res.ok || json.error) throw new Error(json.error ?? t('lang.ai.serverError', { status: res.status }));

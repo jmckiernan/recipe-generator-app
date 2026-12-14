@@ -144,6 +144,18 @@ export function effectivePlan(row: UserPlanRow | null | undefined, now: Date): P
 /** Individual or Family: both are paid plans. */
 export const isPaidPlan = (plan: PlanName) => plan !== 'free';
 
+/**
+ * Your plan right now from your own rows: user_plans says Individual or Family, or a free
+ * week from an invite is running (referral_rewards.bonus_until). Only a fallback for when
+ * my_plan() (migration 0014) can't be called: it can't see a household's Family plan.
+ */
+export function currentPlan(row: UserPlanRow | null | undefined, bonusUntil: string | null | undefined, now: Date): PlanName {
+  const own = effectivePlan(row, now);
+  if (own !== 'free') return own;
+  const bonusMs = bonusUntil ? Date.parse(bonusUntil) : NaN;
+  return Number.isFinite(bonusMs) && bonusMs > now.getTime() ? 'paid' : 'free';
+}
+
 /** Today in UTC (usage resets at midnight UTC), as YYYY-MM-DD. */
 export const utcDay = (now: Date): string => now.toISOString().slice(0, 10);
 

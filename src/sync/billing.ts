@@ -32,7 +32,7 @@ export interface PlanData {
   myPlan: MyPlan | null;
 }
 
-const isMyPlan = (x: unknown): x is MyPlan =>
+export const isMyPlan = (x: unknown): x is MyPlan =>
   Boolean(x) && typeof (x as MyPlan).plan === 'string' && Array.isArray((x as MyPlan).usage);
 
 export async function loadPlanData(sb: SupabaseClient, userId: string, now = new Date()): Promise<PlanData> {
