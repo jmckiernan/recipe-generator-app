@@ -35,6 +35,8 @@ import {
 import { getSupabase } from './sync/supabase';
 import { withLikes } from './domain/taste';
 import { keepUnchanged } from './lib/keepUnchanged';
+import { resolveLanguage, setLanguage } from './i18n';
+import { useT } from './i18n/LanguageProvider';
 
 interface AppData {
   ready: boolean;
@@ -206,6 +208,14 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
   const b = bank ?? NO_BANK;
   const { profile, people, ratings, marks, savedRecipes } = d;
 
+  // The app language: your setting, else the device's (from the LanguageProvider above).
+  // Some values below hold text (a household member without a name is "Someone"), so
+  // they're built in this language and built again when it changes. ProfileLanguage
+  // (app/_layout.tsx) sets the same language for the screens, but renders after this.
+  const { deviceLang } = useT();
+  const lang = resolveLanguage(profile.language, [deviceLang]);
+  setLanguage(lang);
+
   // Store meals from the stores you shop at; other profile changes keep the same list.
   const storesKey = JSON.stringify(profile.myStores);
   const storeMeals = useMemo(() => storeMealsFor(JSON.parse(storesKey)), [storesKey]);
@@ -222,7 +232,8 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
   const planningProfile = useMemo<Profile>(() => {
     const table = planTable(profile, members, people, profile.cookingFor, myUserId);
     return { ...profile, allergies: table.allergies, cookingForPrefs: table.prefs, cookingForServings: table.servings };
-  }, [profile, members, people, myUserId]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- lang: the names of people without one are text
+  }, [profile, members, people, myUserId, lang]);
 
   const tasteRatings = useMemo(() => withLikes(ratings, marks), [ratings, marks]);
   const markOf = useMemo(() => {

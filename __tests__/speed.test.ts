@@ -121,3 +121,38 @@ describe('cached allergy checks', () => {
     expect(isSpicy(recipe('x', { ingredients: [{ name: 'bell pepper', use: 'all' }] }))).toBe(false);
   });
 });
+
+describe('what is remembered by name', () => {
+  // The caches key on the name alone, so these answers must not depend on the app
+  // language: the same name has to give the same answer in English and in Spanish.
+  const names = ['pimientos rojos', 'queso crema', 'Cebollas', 'limones', 'pechuga de pollo', 'Bell Peppers', 'cream cheese', 'chicken breast'];
+  const butter = recipe('butter toast', { ingredients: [{ name: 'mantequilla', use: 'some' }, { name: 'butter', use: 'some' }] });
+
+  function answers(lang: 'en' | 'es') {
+    let out: unknown;
+    jest.isolateModules(() => {
+      // Fresh modules: empty caches, and the language set before anything is worked out.
+      /* eslint-disable @typescript-eslint/no-require-imports */
+      require('../src/i18n/core').setLanguage(lang);
+      const n = require('../src/domain/normalize');
+      const { classify } = require('../src/domain/taxonomy');
+      const taste = require('../src/domain/taste');
+      const { isStaple: staple } = require('../src/domain/matcher');
+      /* eslint-enable @typescript-eslint/no-require-imports */
+      out = {
+        names: names.map((x) => [n.normalizeName(x), n.coreName(x), classify(x), n.ingredientMatches(x, 'bell pepper'), staple(x, ['onion'])]),
+        allergies: [['lácteos'], ['dairy'], ['nueces']].map((a) => taste.violatesAllergies(butter, a)),
+      };
+    });
+    return out;
+  }
+
+  it('does not depend on the app language', () => {
+    expect(answers('es')).toEqual(answers('en'));
+  });
+
+  it('matches Spanish names through their English meaning', () => {
+    expect(ingredientMatches('pimientos rojos', 'bell pepper')).toBe(true);
+    expect(violatesAllergies(butter, ['lácteos'])).toBe(true);
+  });
+});
