@@ -196,6 +196,7 @@ All plan tests run with the clock fixed at Wed 2027-03-10 15:00 UTC.
 | Leave asks first (the last one out deletes everything shared) | household | ✓ (was E2E-035) |
 | Share invite without the Web Share API | household | ✓ (was E2E-036) |
 | Portion sizes: a very large adult (you) and a smaller adult without an account need 2.3 servings on a recipe; the other member sees both sizes | household › portion sizes | ✓ |
+| Size helper: 6'5", 250 lb, 35, light exercise → about 3,000 calories, Very large adult; Use picks it and it's kept after a reload (what was typed isn't); losing weight → 2,500, Larger adult; a typo is questioned; metric asks for cm and kg | settings | ✓ |
 | Owner and member: cook assignments sync | plan | ✓ |
 | Offline in a household: nothing lost, the next change uploads it | offline | ✓ (mobile, desktop) |
 | Offline in a household: uploads when the connection comes back | offline | ✓ (was E2E-054) |
