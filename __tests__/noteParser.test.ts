@@ -191,6 +191,40 @@ describe('groups saved by an older version', () => {
     expect(savedGroup(null, 'flour tortilla')).toBe('tortillas');
     expect(savedGroup('no-such-group', 'cheddar')).toBe('cheese');
   });
+  it('moves "cream of" foods saved as Milk & cream, Poultry or Seafood', () => {
+    expect(savedGroup('milk_cream', 'cream of tartar')).toBe('baking');
+    expect(savedGroup('milk_cream', 'cream tartar')).toBe('baking');
+    expect(savedGroup('milk_cream', 'cream of wheat')).toBe('breakfast');
+    expect(savedGroup('milk_cream', 'cream of coconut')).toBe('canned');
+    expect(savedGroup('milk_cream', 'cream of mushroom soup')).toBe('canned');
+    expect(savedGroup('poultry', 'cream of chicken soup')).toBe('canned');
+    expect(savedGroup('seafood', 'cream of shrimp soup')).toBe('canned');
+  });
+  it('moves nothing else out of those groups', () => {
+    expect(savedGroup('milk_cream', 'heavy cream')).toBe('milk_cream');
+    // These read as Canned today, but they aren't "cream of" foods: kept where they were saved.
+    expect(savedGroup('milk_cream', 'coconut milk')).toBe('milk_cream');
+    expect(savedGroup('poultry', 'chicken broth')).toBe('poultry');
+  });
+  it('keeps a "cream of" food you filed somewhere else', () => {
+    expect(savedGroup('spices', 'cream of tartar')).toBe('spices');
+  });
+});
+
+describe('"cream of" foods in recipes', () => {
+  const have = (saved: string, name: string) => ({ name, group: savedGroup(saved, name) });
+  it('food saved in the old group still counts for recipes that call for it', () => {
+    expect(itemMatches(have('milk_cream', 'cream of tartar'), 'cream of tartar')).toBe(true);
+    expect(itemMatches(have('milk_cream', 'cream of wheat'), 'cream of wheat')).toBe(true);
+    expect(itemMatches(have('milk_cream', 'cream of coconut'), 'cream of coconut')).toBe(true);
+    expect(itemMatches(have('milk_cream', 'cream of mushroom soup'), 'cream of mushroom soup')).toBe(true);
+    expect(itemMatches(have('poultry', 'cream of chicken soup'), 'cream of chicken soup')).toBe(true);
+  });
+  it('cream of tartar no longer counts as cream; real cream still does', () => {
+    expect(itemMatches(have('milk_cream', 'cream of tartar'), 'cream')).toBe(false);
+    expect(itemMatches({ name: 'cream of tartar' }, 'cream')).toBe(false);
+    expect(itemMatches(have('milk_cream', 'heavy cream'), 'cream')).toBe(true);
+  });
 });
 
 describe('flour tortillas in recipes', () => {

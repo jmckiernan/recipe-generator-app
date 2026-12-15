@@ -192,7 +192,8 @@ export const GROUPS: Record<GroupId, Group> = {
  * hot cereal, and cream of coconut and the condensed soups come in cans. Nor is
  * "cream of chicken soup" chicken, so these go ahead of the meat rules too.
  * Recipe lines can come through without "of" ("cream tartar"). Soups need "of" or
- * "soup", so "sour cream chicken" stays chicken.
+ * "soup", so "sour cream chicken" stays chicken. Food saved before these rules is
+ * refiled (REFILED).
  */
 const CREAM_OF: [RegExp, GroupId][] = [
   [/\bcream (?:of )?tartar\b/, 'baking'],
@@ -285,13 +286,26 @@ function classifyEnglish(name: string): GroupId {
   return 'other';
 }
 
+/** A name one of the CREAM_OF rules reads. */
+const CREAM_OF_NAME = new RegExp(CREAM_OF.map(([re]) => re.source).join('|'));
+
 /**
  * Groups an older version filed some foods in wrongly. The group is saved with
  * the food (and shared with the household), so a fixed rule alone doesn't reach
- * food added before it: a saved group gives way when today's rules file the name here.
+ * food added before it: a saved group gives way when today's rules file the name
+ * in one of the groups listed for it. Where the old rule misread only some names,
+ * `only` picks them out and the rest stay put (coconut milk reads as Canned, but
+ * one you keep under Milk & cream stays there).
  * Baking → Tortillas: "flour tortillas" read as flour.
+ * Milk & cream, Poultry, Seafood → Baking, Breakfast, Canned: "cream of" foods
+ * read as cream, or as chicken or fish ("cream of chicken soup").
  */
-const REFILED: Partial<Record<GroupId, GroupId>> = { baking: 'tortillas' };
+const REFILED: Partial<Record<GroupId, { to: GroupId[]; only?: RegExp }>> = {
+  baking: { to: ['tortillas'] },
+  milk_cream: { to: ['baking', 'breakfast', 'canned'], only: CREAM_OF_NAME },
+  poultry: { to: ['canned'], only: CREAM_OF_NAME },
+  seafood: { to: ['canned'], only: CREAM_OF_NAME },
+};
 
 /** Saved groups that may need refiling (see savedGroup). */
 export const REFILED_FROM = Object.keys(REFILED) as GroupId[];
@@ -300,7 +314,8 @@ export const REFILED_FROM = Object.keys(REFILED) as GroupId[];
 export function savedGroup(saved: string | null | undefined, name: string): GroupId {
   const now = classify(name);
   if (!saved || !(saved in GROUPS)) return now;
-  return REFILED[saved as GroupId] === now ? now : (saved as GroupId);
+  const r = REFILED[saved as GroupId];
+  return r && r.to.includes(now) && (!r.only || r.only.test(name.toLowerCase())) ? now : (saved as GroupId);
 }
 
 export function groupOf(id: string | undefined, name: string): Group {
