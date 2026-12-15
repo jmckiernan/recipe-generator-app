@@ -152,6 +152,15 @@ describe('the AI client and odd answers', () => {
     await expect(client.readUnclearLines([{ raw: 'milk', location: 'fridge' }])).rejects.toThrow(UNEXPECTED);
   });
 
+  test('a food group that no group has, even one every object has ("constructor"), is worked out from the name', async () => {
+    const said = (group: string) => ({ line: 0, name: 'Milk', count: 1, size: '', brand: '', opened: 'sealed', date: '', dateKind: 'none', group, notes: '', useSoon: false });
+    for (const group of ['constructor', '__proto__', 'toString', 'dairy products']) {
+      answer({ items: [said(group)] });
+      const [out] = await client.readUnclearLines([{ raw: 'milk?', location: 'fridge' }]);
+      expect([group, out.item.group]).toEqual([group, 'milk_cream']);
+    }
+  });
+
   test('a receipt without a list of items reads as no items', async () => {
     answer({ store: 'Shop', items: null });
     expect(await client.scanReceipt('abc', 'image/jpeg')).toEqual({ store: 'Shop', items: [] });

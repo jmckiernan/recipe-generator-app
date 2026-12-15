@@ -3,7 +3,7 @@
 // table of typical US grocery prices; there are no live price lookups.
 
 import type { Recipe, RecipeIngredient, UseAmount } from './types';
-import { coreName } from './normalize';
+import { coreName, own } from './normalize';
 import { classify, type GroupId } from './taxonomy';
 import { isBaking, isDessert } from './recipeTypes';
 import type { CookEvent, LogEvent } from './insights';
@@ -273,11 +273,11 @@ export function parseQuantities(amount: string): Quantity[] {
   const out: Quantity[] = [];
   const rest = amount.toLowerCase().replace(PACK, (all: string, n: string, between: string, about?: string, size?: string, unit?: string, each?: string, tail?: string) => {
     const words = between.trim().split(/\s+/).filter(Boolean);
-    if (words.some((w) => MEASURE_WORDS[w])) return all;
+    if (words.some((w) => own(MEASURE_WORDS, w))) return all;
     if (words.length ? !each : !each && (about || tail?.trim())) return all;
     const count = parseNumber(n);
     const one = parseNumber(size ?? '');
-    const measure = MEASURE_WORDS[unit ?? ''];
+    const measure = own(MEASURE_WORDS, unit ?? '');
     if (!(count > 0 && one > 0) || !measure) return all;
     out.push({ family: 'weight', value: count * one * UNIT_BASE[measure].base });
     out.push({ family: 'count', value: count, noun: words.find((w) => !SIZE_WORDS.has(w)) });
@@ -295,7 +295,7 @@ export function parseQuantities(amount: string): Quantity[] {
     const plus = last > 0 && depth === 0 && /\+|\bplus\b/.test(gap) ? true : undefined;
     last = m.index + m[0].length;
     const word = m[3] && !SIZE_WORDS.has(m[3]) ? m[3] : undefined;
-    const unit = word ? MEASURE_WORDS[word] : undefined;
+    const unit = word ? own(MEASURE_WORDS, word) : undefined;
     if (unit) out.push({ family: UNIT_BASE[unit].family, value: n * UNIT_BASE[unit].base, plus });
     else out.push({ family: 'count', value: n, noun: word, plus });
   }
@@ -308,7 +308,7 @@ export function parseQuantities(amount: string): Quantity[] {
 export function priceFor(name: string): Price | undefined {
   const words = coreName(name).split(' ');
   for (let i = 0; i < words.length; i++) {
-    const hit = PRICES[words.slice(i).join(' ')];
+    const hit = own(PRICES, words.slice(i).join(' '));
     if (hit) return hit;
   }
   return undefined;

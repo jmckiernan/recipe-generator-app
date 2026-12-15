@@ -45,7 +45,8 @@ export const singularize = memoString(singularizeWord);
 function singularizeWord(word: string): string {
   const w = word.toLowerCase();
   if (KEEP.has(w)) return w;
-  if (IRREGULAR[w]) return IRREGULAR[w];
+  const irregular = own(IRREGULAR, w);
+  if (irregular) return irregular;
   if (w.endsWith('ies') && IE_NOUNS.has(w.slice(0, -1))) return w.slice(0, -1);
   if (w.endsWith('ies') && w.length > 4) return w.slice(0, -3) + 'y';
   if (/(ch|sh|x|ss)es$/.test(w)) return w.slice(0, -2);
@@ -453,7 +454,7 @@ export const wholeFood = memoString((name: string): string => {
 export const ingredientMatches = memoPair((inventoryName: string, recipeName: string): boolean => {
   const a = matchName(inventoryName);
   const b = matchName(recipeName);
-  if (isFood(a, b) || PART_OF[b] === a) return true;
+  if (isFood(a, b) || own(PART_OF, b) === a) return true;
   const whole = wholeOf(b);
   return whole !== '' && isFood(a, whole);
 });
@@ -566,7 +567,7 @@ export function stapleCovers(staple: string, recipeName: string): boolean {
   // staple's food, not just a word of it: olive oil isn't olives ("vanilla" for vanilla extract is).
   if (compoundOf(r) !== compoundOf(s)) return false;
   if (!named.includes(words[words.length - 1]) && !ingredientMatches(staple, recipeName)) return false;
-  const kinds = [...(STAPLE_KINDS[s] ?? []), ...(STAPLE_KINDS[words[words.length - 1]] ?? []), ...twoWayKinds(words[words.length - 1])];
+  const kinds = [...(own(STAPLE_KINDS, s) ?? []), ...(own(STAPLE_KINDS, words[words.length - 1]) ?? []), ...twoWayKinds(words[words.length - 1])];
   return named.every((w) => words.includes(w) || STAPLE_SAME.has(w) || kinds.includes(w));
 }
 

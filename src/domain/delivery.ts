@@ -10,7 +10,7 @@
 // amount at the start of a name ("2 lb ground beef", "6 eggs") is passed along.
 
 import type { ShoppingItem } from './types';
-import { coreName } from './normalize';
+import { coreName, own } from './normalize';
 import { isStaple } from './matcher';
 import { t } from '../i18n';
 
@@ -52,7 +52,8 @@ const UNITS: [RegExp, string][] = [
 ];
 
 function toNumber(q: string): number | undefined {
-  if (NUMBER_WORDS[q] !== undefined) return NUMBER_WORDS[q];
+  const word = own(NUMBER_WORDS, q);
+  if (word !== undefined) return word;
   if (q.includes('/')) {
     const [a, b] = q.split('/').map(Number);
     return b ? a / b : undefined;

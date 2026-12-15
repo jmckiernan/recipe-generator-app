@@ -3,6 +3,7 @@
 // reader, so a measure goes in the food's size and never stays in its name.
 
 import { getLanguage } from '../i18n/core';
+import { own } from './normalize';
 
 /** The longest food name kept; longer typed text is cut at a word. */
 export const NAME_MAX = 80;
@@ -31,7 +32,7 @@ export const AMOUNT = String.raw`\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?`;
 /** A number word up to twenty ("twelve", "doce") as a number; undefined when it isn't one. */
 export function numberWord(word: string): number | undefined {
   const w = word.toLowerCase();
-  return NUMBER[w] ?? (getLanguage() === 'es' ? SPANISH_ONLY[w] : undefined);
+  return own(NUMBER, w) ?? (getLanguage() === 'es' ? own(SPANISH_ONLY, w) : undefined);
 }
 
 /** The number words for a regex ("a|an|one|…|veinte"), with "once" and "quince" in Spanish. */

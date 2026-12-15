@@ -389,10 +389,16 @@ function typedFood(term: string): AllergenWord {
   const words = singular.split(' ');
   const shorter = english.split(' ').every((w) => words.includes(w)) && english.split(' ').length < words.length;
   // The plural less its -s or -es where the app's singular takes too much or too little:
-  // "brioches" is brioche, not brioch, and "mangoes" mango, not mangoe.
-  const lessS = typed.endsWith('s') ? [typed.slice(0, -1), typed.replace(/([a-z]{3,}o)es$/, '$1')].filter((f) => f !== typed) : [];
-  // Read that way only when the last word keeps three letters or more: "des" isn't "de".
-  const read = [singular, shorter ? '' : english, ...lessS].filter((f) => /^(?:[a-z']+[ -])*[a-z']{3,}$/.test(f));
+  // "brioches" is brioche, not brioch, "mangoes" mango, not mangoe, and "octopuses" octopus.
+  const lessS = typed.endsWith('s')
+    ? [typed.slice(0, -1), typed.replace(/([a-z]{3,}o)es$/, '$1'), typed.replace(/([a-z]{3,}us)es$/, '$1')].filter((f) => f !== typed)
+    : [];
+  // Each of those as the app reads it too, as for the singular typed: "octopus" reads as
+  // "octopu", like "pulpo" in English. Read that way only when the last word keeps three
+  // letters or more: "des" isn't "de".
+  const read = [singular, shorter ? '' : english, ...lessS, ...lessS.map((f) => fold(normalizeName(f)).trim())].filter((f) =>
+    /^(?:[a-z']+[ -])*[a-z']{3,}$/.test(f),
+  );
   const forms = new Set(read.length ? read : [typed]);
   for (const f of [...forms]) for (const other of own(SAME_FOOD, f) ?? []) forms.add(other);
   const lookAlikes = [word.safe, ...[...forms].flatMap((f) => [own(NOT_ALLERGEN, f), own(TYPED_LOOK_ALIKES, f)])].filter(

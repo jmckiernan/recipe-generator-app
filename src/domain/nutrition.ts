@@ -3,7 +3,7 @@
 // Good for comparing dishes and versions; not a medical-grade tracker.
 
 import type { Goal, Recipe, RecipeIngredient, Style, UseAmount } from './types';
-import { coreName, ingredientMatches, normalizeName } from './normalize';
+import { coreName, ingredientMatches, normalizeName, own } from './normalize';
 import { memoString } from './memo';
 
 export interface Macros {
@@ -94,12 +94,12 @@ let keyCores: [string, string][] | undefined;
  */
 export const macroKey = memoString((name: string): string | undefined => {
   const raw = normalizeName(name);
-  if (M[raw]) return raw;
+  if (own(M, raw)) return raw;
   let best: string | undefined;
   for (const k of KEYS) if (k.includes(' ') && raw.endsWith(` ${k}`) && k.length > (best?.length ?? 0)) best = k;
   if (best) return best;
   const n = coreName(name);
-  if (M[n]) return n;
+  if (own(M, n)) return n;
   const head = n.split(' ').pop();
   let bestRank = -1;
   keyCores ??= KEYS.map((k) => [k, coreName(k)]);
@@ -368,7 +368,7 @@ export function scaleAmount(amount: string, factor: number): string | undefined 
     if (/\beach\b/.test(inner) || (!/^\s*(about|around|roughly|~)/.test(inner) && PER_ITEM.test(lead))) return whole;
     return `(${inner.replace(new RegExp(NUMBER_TOKEN.source, 'g'), (tok) => niceNumber(numberValue(tok) * factor))})`;
   });
-  if (numberValue(m[0]) <= 1 && value > 1) rest = rest.replace(/^(\s*(?:\([^)]*\)\s*)?)([a-z]+)\b/i, (w, sp: string, word: string) => (PLURAL[word.toLowerCase()] ? `${sp}${PLURAL[word.toLowerCase()]}` : w));
+  if (numberValue(m[0]) <= 1 && value > 1) rest = rest.replace(/^(\s*(?:\([^)]*\)\s*)?)([a-z]+)\b/i, (w, sp: string, word: string) => (own(PLURAL, word.toLowerCase()) ? `${sp}${own(PLURAL, word.toLowerCase())}` : w));
   return `${before}${scaled}${rest}`;
 }
 
