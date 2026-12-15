@@ -357,7 +357,7 @@ export const en = {
       },
       check: {
         c1: 'Tap an onion, choose "Used half": it now says ½.',
-        c2: 'Choose "Tossed": it goes away, and shows under Tossed on the Food report.',
+        c2: 'Choose "Tossed": it goes away, and shows under Tossed on the Food report. A bar asks "What happened?" (Went bad, Forgot about it, Didn’t like it, Bought too much, or Skip); the answer is optional.',
       },
     },
     views: {
@@ -1299,12 +1299,18 @@ export const en = {
       name: 'Food report',
       where: 'My Food → Food report (sidebar: Food report)',
       how: {
-        h1: 'Counts what you marked Used it vs Tossed, and the share eaten, not wasted.',
-        h2: 'Tips from that history, with "Add to shopping list" or "Open recipe". Tossed most, and the full history.',
+        h1: 'Counts what you marked Used it vs Tossed, and the share eaten, not wasted. This month\'s numbers, and whether waste is up or down from last month.',
+        h2: 'Use these soon: food at or near its date, what it\'s worth, and Find recipes that use them.',
+        h3: 'Money saved: what cooking saved this month minus what tossed food cost, so you see whether you came out ahead. Tossed food is priced by how much of it was left.',
+        h4: 'Why food gets tossed: past its date vs. went bad before it, where it was kept, opened or sealed, how much was left, and the reasons you gave. Food tossed before this update has no details.',
+        h5: 'What you toss by kind of food, Tossed most, Cooking (meals this month, last month, made most, average calories and protein), tips with "Add to shopping list" or "Open recipe", and the full history.',
       },
       check: {
         c1: 'Mark one item Used it and one Tossed. The report shows 1 used, 1 tossed, 50%.',
+        c2: 'Toss an item past its date and answer "Forgot about it". Why food gets tossed shows 1 sat past its date and "Forgot about it 1"; History shows the answer.',
+        c3: 'Mark an item Use soon on My food: it shows under Use these soon with its value, and Find recipes that use them opens Cook with these.',
       },
+      needs: 'To share the details (where it was, its date, how much was left, the reason) with the household: migration 0022_food_report_details.sql. Until then the history is shared without them.',
     },
     'first-run': {
       name: 'First-run setup',
@@ -1705,7 +1711,7 @@ export const es: typeof en = {
       },
       check: {
         c1: 'Toca una cebolla y elige "Usé la mitad": ahora dice ½.',
-        c2: 'Elige "Lo tiré": desaparece y aparece en Tirado en el Reporte de comida.',
+        c2: 'Elige "Lo tiré": desaparece y aparece en Tirado en el Reporte de comida. Una barra pregunta "¿Qué pasó?" (Se echó a perder, Se me olvidó, No me gustó, Compré de más, u Omitir); la respuesta es opcional.',
       },
     },
     views: {
@@ -2647,12 +2653,18 @@ export const es: typeof en = {
       name: 'Reporte de comida',
       where: 'Mi comida → Reporte de comida (barra lateral: Reporte de comida)',
       how: {
-        h1: 'Cuenta lo que marcaste como Lo usé vs. Lo tiré, y qué parte se comió en vez de desperdiciarse.',
-        h2: 'Consejos a partir de ese historial, con "Agregar a la lista de compras" o "Abrir receta". Lo que más tiras, y el historial completo.',
+        h1: 'Cuenta lo que marcaste como Lo usé vs. Lo tiré, y qué parte se comió en vez de desperdiciarse. Los números de este mes, y si el desperdicio subió o bajó desde el mes pasado.',
+        h2: 'Úsalos pronto: la comida en su fecha o cerca, cuánto vale, y Buscar recetas que los usen.',
+        h3: 'Dinero ahorrado: lo que ahorraste al cocinar este mes menos lo que costó la comida tirada, para ver si quedaste a favor. La comida tirada se calcula según cuánto quedaba.',
+        h4: 'Por qué se tira la comida: se pasó de su fecha vs. se echó a perder antes, dónde estaba, abierta o cerrada, cuánto quedaba, y las razones que diste. La comida tirada antes de esta actualización no tiene detalles.',
+        h5: 'Lo que tiras por tipo de comida, Lo que más tiras, Cocina (comidas este mes, el mes pasado, lo que más haces, calorías y proteína promedio), consejos con "Agregar a la lista de compras" o "Abrir receta", y el historial completo.',
       },
       check: {
         c1: 'Marca un artículo como Lo usé y otro como Lo tiré. El reporte muestra 1 usado, 1 tirado, 50%.',
+        c2: 'Tira un artículo pasado de su fecha y responde "Se me olvidó". Por qué se tira la comida muestra 1 se pasó de su fecha y "Se me olvidó 1"; el Historial muestra la respuesta.',
+        c3: 'Marca un artículo como Úsalo pronto en Mi comida: aparece en Úsalos pronto con su valor, y Buscar recetas que los usen abre Cocinar con estos.',
       },
+      needs: 'Para compartir los detalles (dónde estaba, su fecha, cuánto quedaba, la razón) con el hogar: la migración 0022_food_report_details.sql. Hasta entonces el historial se comparte sin ellos.',
     },
     'first-run': {
       name: 'Configuración inicial',

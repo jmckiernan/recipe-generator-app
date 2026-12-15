@@ -507,6 +507,10 @@ export const en = {
     cookAgainTitle: 'Make {title} again',
     cookAgainDetail: 'You gave it {stars} stars and last made it {days} days ago.',
     cookAgainDetailNoLast: 'You gave it {stars} stars.',
+    whyPastDate: 'Most of it sat past its date.',
+    whyBeforeDate: 'It usually went bad before its date, so check how it’s stored.',
+    whyTooMuch: 'You said you bought too much of it.',
+    whyDisliked: 'You said you didn’t like it, so it may be one to skip.',
   },
 };
 
@@ -1021,5 +1025,9 @@ export const es: typeof en = {
     cookAgainTitle: 'Vuelve a hacer {title}',
     cookAgainDetail: 'Le diste {stars} estrellas y la hiciste por última vez hace {days} días.',
     cookAgainDetailNoLast: 'Le diste {stars} estrellas.',
+    whyPastDate: 'Casi siempre se pasó de su fecha.',
+    whyBeforeDate: 'Casi siempre se echó a perder antes de su fecha: revisa cómo lo guardas.',
+    whyTooMuch: 'Dijiste que compraste de más.',
+    whyDisliked: 'Dijiste que no te gustó: quizá sea mejor no comprarlo.',
   },
 };

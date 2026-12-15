@@ -150,6 +150,20 @@ and Claude for fresh recipe ideas.
   with "I made this", plus cost per serving on recipes and dollars wasted on the Food report.
   Costs are rough estimates from a built-in US grocery price table (`src/domain/cost.ts`);
   the takeout price (default ≈$15 a serving) is set on Taste & settings.
+- **Food report** (My food → Food report), from what you mark Used it or Tossed and the
+  meals you log (`src/domain/insights.ts`). Every window is the calendar month:
+  - This month's used and tossed, and whether waste is up or down from last month.
+  - **Use these soon:** food at or near its date (the same rule as My food's Expiring soon),
+    what it's worth, and a button to recipes that use it.
+  - **Net result:** money saved by cooking this month minus what tossed food cost.
+  - **Why food gets tossed:** past its date vs. went bad before it, where it was kept,
+    opened or sealed, how much was left, and the optional reason picked after tapping
+    Tossed (Went bad, Forgot about it, Didn't like it, Bought too much). Tossed food is
+    priced by how much was left. Food tossed before this was saved has no details.
+  - What you toss by kind of food, Tossed most, Cooking (meals this month and last, made
+    most, average calories and protein), tips, and the full history.
+  - Sharing the details with the household needs `supabase/migrations/0022_food_report_details.sql`;
+    until it runs, the history is shared without them.
 - **Share** your shopping list, or what's in your kitchen, through the phone's share menu
   (text, email, and so on).
 
@@ -507,7 +521,7 @@ Likes, ratings, nutrition, and the week plan stay personal.
    `0008_bookmarks.sql` for the shared Want to cook list, … `0010_household_people.sql`,
    `0011_meal_plan_cooks.sql` for shared cooks, … `0015_meal_plan_daytime_cooks.sql` for
    breakfast and lunch cooks, `0020_household_join_guard.sql` for invite codes and the
-   activity log). Each is safe
+   activity log, … `0022_food_report_details.sql` for the Food report's details). Each is safe
    to run again, except that running `0014_family_plan.sql` again puts the plan limits back
    to its numbers. Run `0020_household_join_guard.sql` only once the app version that comes
    with it is live: it answers a wrong invite code in a way older versions don't expect.

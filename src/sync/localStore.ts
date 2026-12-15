@@ -41,6 +41,13 @@ function toWire(table: Table, r: Row, householdId: string): WireRow {
       name: r.name,
       outcome: r.outcome,
       logged_at: r.logged_at,
+      // Only values the household database accepts (0022 limits them): anything else goes up empty.
+      location: oneOf(r.location, ['fridge', 'freezer', 'pantry']),
+      opened: r.opened === null || r.opened === undefined ? null : r.opened === 1,
+      expires_at: typeof r.expires_at === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.expires_at) ? r.expires_at : null,
+      count: typeof r.count === 'number' && Number.isInteger(r.count) && r.count >= 0 ? r.count : null,
+      qty_level: oneOf(r.qty_level, ['full', 'half', 'little']),
+      reason: typeof r.reason === 'string' && r.reason.length <= 20 ? r.reason : null,
       deleted: r.deleted === 1,
     };
   }
@@ -84,6 +91,8 @@ function toWire(table: Table, r: Row, householdId: string): WireRow {
     deleted: r.deleted === 1,
   };
 }
+
+const oneOf = (v: unknown, allowed: string[]): string | null => (typeof v === 'string' && allowed.includes(v) ? v : null);
 
 function jsonList(v: unknown): string[] {
   try {
@@ -185,16 +194,41 @@ export function sqliteLocalStore(db: Db): LocalStore {
               );
             }
           } else if (table === 'waste_log') {
-            const vals = [w.name, w.outcome, String(w.logged_at ?? ts), ts] as string[];
+            // A household database without the Food report details (0022_food_report_details not run) sends none.
+            const text = (v: unknown) => (typeof v === 'string' && v ? v : null);
+            const vals = [
+              w.name,
+              w.outcome,
+              String(w.logged_at ?? ts),
+              text(w.location),
+              typeof w.opened === 'boolean' ? bool(w.opened) : null,
+              w.expires_at ? day(w.expires_at) : null,
+              typeof w.count === 'number' ? w.count : null,
+              text(w.qty_level),
+              text(w.reason),
+              ts,
+            ] as (string | number | null)[];
             if (action === 'insert') {
               await tx.runAsync(
-                `INSERT INTO waste_log (name, outcome, logged_at, updated_at, uid, dirty, deleted) VALUES (?, ?, ?, ?, ?, 0, 0)`,
+                `INSERT INTO waste_log (name, outcome, logged_at, location, opened, expires_at, count, qty_level, reason, updated_at, uid, dirty, deleted)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0)`,
                 ...vals,
+                w.id,
+              );
+            } else if (!('qty_level' in w)) {
+              // Without those columns the server knows nothing of the details: keep ours.
+              await tx.runAsync(
+                `UPDATE waste_log SET name = ?, outcome = ?, logged_at = ?, updated_at = ?, dirty = 0, deleted = 0 WHERE uid = ?`,
+                w.name as string,
+                w.outcome as string,
+                String(w.logged_at ?? ts),
+                ts,
                 w.id,
               );
             } else {
               await tx.runAsync(
-                `UPDATE waste_log SET name = ?, outcome = ?, logged_at = ?, updated_at = ?, dirty = 0, deleted = 0 WHERE uid = ?`,
+                `UPDATE waste_log SET name = ?, outcome = ?, logged_at = ?, location = ?, opened = ?, expires_at = ?, count = ?, qty_level = ?,
+                 reason = ?, updated_at = ?, dirty = 0, deleted = 0 WHERE uid = ?`,
                 ...vals,
                 w.id,
               );
