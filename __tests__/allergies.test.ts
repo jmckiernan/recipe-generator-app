@@ -284,6 +284,48 @@ describe('a food typed in the plural', () => {
     expect(isAllergen('caldo de camarón', ['camarones'])).toBe(true);
   });
 
+  test('in plurals in -uses, whose singular the app reads as a plural itself', () => {
+    // The app reads "octopus" as "octopu", as it does the English of "pulpo".
+    expect(missed('octopuses', ['octopus', 'grilled octopus', 'pulpo', 'pulpo a la gallega'])).toEqual([]);
+    expect(missed('citruses', ['citrus', 'citrus juice'])).toEqual([]);
+    expect(missed('couscouses', ['pearl couscous', 'cuscús'])).toEqual([]);
+    expect(missed('asparaguses', ['asparagus', 'espárragos'])).toEqual([]);
+    expect(missed('cactuses', ['cactus', 'cactus salad'])).toEqual([]);
+  });
+
+  test('inside longer words, as the singular does', () => {
+    // Foods made of it are often one word: oatmeal is oats, Clamato has clams.
+    const runTogether: [string, string, string[]][] = [
+      ['oats', 'oat', ['oatmeal', 'banana oatmeal', 'oatcakes', 'oatmilk']],
+      ['clams', 'clam', ['Clamato', 'clamato juice']],
+      ['almonds', 'almond', ['almondmilk', 'trout almondine']],
+      ['berries', 'berry', ['strawberry jam', 'blueberry muffins', 'raspberries']],
+      ['melons', 'melon', ['watermelon']],
+      ['lemons', 'lemon', ['lemonade']],
+      ['apples', 'apple', ['applesauce']],
+      ['peas', 'pea', ['peapods']],
+      ['crabs', 'crab', ['crabmeat']],
+      ['corns', 'corn', ['cornmeal', 'popcorn', 'cornstarch']],
+    ];
+    for (const [plural, singular, foods] of runTogether) {
+      expect([plural, missed(plural, foods)]).toEqual([plural, []]);
+      expect([singular, missed(singular, foods)]).toEqual([singular, []]);
+    }
+    // Not in foods that only look like it, which the singular typed alone keeps out too, by
+    // the safe reading of a name as typed.
+    const lookAlikes: [string, string, string[]][] = [
+      ['oats', 'oat', ['goat cheese', 'queso de cabra']],
+      ['apples', 'apple', ['pineapple', 'pineapple juice']],
+      ['lemons', 'lemon', ['lemongrass']],
+      ['peppers', 'pepper', ['peppermint tea']],
+      ['corns', 'corn', ['acorn squash']],
+    ];
+    for (const [plural, singular, foods] of lookAlikes) {
+      expect([plural, flagged(plural, foods)]).toEqual([plural, []]);
+      expect([singular, missed(singular, foods)]).toEqual([singular, []]);
+    }
+  });
+
   test('as a whole word only', () => {
     // A singular found anywhere would put oats in goat cheese and peas in peanuts.
     expect(flagged('oats', ['oat milk', 'oat flour', 'goat cheese'])).toEqual(['oat milk', 'oat flour']);
