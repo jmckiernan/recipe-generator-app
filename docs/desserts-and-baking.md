@@ -70,9 +70,30 @@ In rough priority order.
    - The recipe card now reads "Homemade take on the {dish} from {place}", so names like
      "Auntie Anne's" don't become "Auntie Anne's's".
    Bank recipes still can't carry a copycat; the generator would need a field for it.
-4. **Dessert leftover remixes.** Stale bread → bread pudding or French toast; overripe bananas
-   → banana bread (Sweet ways to use it up covers fresh food, not leftovers); leftover rice →
-   rice pudding; cake scraps → trifle. Extend `src/domain/remix.ts` stand-ins.
+4. **Dessert leftover remixes.** Done. Leftover bakes now get remix ideas (`src/domain/remix.ts`):
+   - Cake and cupcakes stand in for cake: "Leftover cake trifle" and "Cake truffles from
+     leftover cake", both new built-ins.
+   - Cookies stand in for cookies: "Ice cream sandwiches from leftover cookies", also new.
+   - Brownies stand in for both brownies and cake.
+   - Bread, rolls, croissants, muffins, cinnamon rolls and donuts stand in for bread. That
+     covers the bank's bread pudding, French toast (brioche) and day-old-bread strata and
+     panzanella. It doesn't cover pita, garlic bread or a gluten-free loaf.
+   - Banana bread, a lemon loaf and pound cake slice like cake and soak like bread, so they
+     count as both.
+   - Cheesecake, tres leches, soft pretzels and dishes that are already a remix (bread
+     pudding, French toast) stand in for nothing.
+
+   A sweet leftover only goes into a sweet dish (a dessert, French toast, pancakes), and a
+   savory one never goes into a dessert. This also fixed an older bug: leftover chicken
+   fried rice and cilantro-lime rice used to suggest rice pudding first. Plain rice and
+   plain bread go either way, so a homemade loaf can become strata or bread pudding. A
+   recipe asking for a gluten-free, vegan or sugar-free version isn't covered by a regular
+   leftover, and bread "for serving" on the side doesn't count.
+
+   Stale bread in My Food shows the bank's bread pudding in "Sweet ways to use it up", whose
+   text now mentions it. Overripe bananas already made banana bread there. Plurals like
+   "cookies" and "brownies" no longer normalize to "cooky" and "browny", so a pack of
+   cookies in the fridge now matches a recipe's "cookie".
 5. **Baking prices.** Add flour, sugar, butter, chocolate chips, cocoa, vanilla and heavy cream
    to `src/domain/cost.ts` PRICES so budget mode and cost per serving are accurate for bakes.
    Left out of Phase 1 because it shifts the golden budget snapshots; do it with a reviewed

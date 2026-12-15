@@ -60,7 +60,11 @@ and Claude for fresh recipe ideas.
   count as raw ingredients.
 - **Leftover remix:** Tonight's "Or turn it into…" offers 2-3 new dishes per leftover
   (roast chicken → chicken fried rice, chili → chili mac), from recipes the leftover covers
-  an ingredient of, fewest extras first. Allergies are respected; "I made this" uses it up.
+  an ingredient of, fewest extras first. Bakes count too: leftover cake → trifle or cake
+  truffles, cookies → ice cream sandwiches, bread, banana bread or cinnamon rolls → bread
+  pudding or French toast, plain rice → rice pudding. Sweet leftovers only go into sweet
+  dishes and savory ones never into desserts. Allergies are respected; "I made this" uses
+  it up.
 - **Meal prep planner** ("Cooking for the week?" on Tonight):
   - Choose 2–5 dishes, how much you're willing to buy, and whether to make double batches.
   - It picks dishes with different proteins that use up expiring food, without counting the
@@ -1005,6 +1009,5 @@ you own. Deploy `server/` somewhere public (Fly.io, Render, or similar) first, a
 - Daily nutrition that also counts leftovers and snacks, and uses packaged-food nutrition
   from barcodes.
 - An App Store build: icon, splash screen, onboarding, and a privacy policy.
-- Desserts and baking, Phase 2: dessert leftover remixes, baking prices, pan-size
-  scaling and weights. See
+- Desserts and baking, Phase 2: baking prices, pan-size scaling and weights. See
   [docs/desserts-and-baking.md](docs/desserts-and-baking.md).

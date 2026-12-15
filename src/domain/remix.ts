@@ -1,6 +1,8 @@
 // Leftover remix: turn leftovers into a new dish instead of eating the same
 // thing again. Leftover roast chicken → chicken fried rice or quesadillas;
-// leftover chili → chili mac or loaded baked potatoes.
+// leftover chili → chili mac or loaded baked potatoes. Bakes too: leftover cake →
+// trifle or cake truffles, cookies → ice cream sandwiches, day-old bread, banana
+// bread or cinnamon rolls → bread pudding or French toast, plain rice → rice pudding.
 //
 // Leftovers are My Food items in the "leftovers" category, named
 // "leftover <dish>" (see repo.addLeftovers). They link to their recipe by that
@@ -12,6 +14,7 @@ import { changesForCooking, findItemFor, fromAmount, totalAmount, type Inventory
 import { buildTaste, isAllergen, tasteScore, violatesAllergies } from './taste';
 import { isStaple } from './matcher';
 import { daysUntil } from './shelfLife';
+import { isBread, isCake, isCookieOrBar, isDessert, isSweet } from './recipeTypes';
 
 /** "leftover roast chicken" → "roast chicken". */
 export function leftoverDish(item: Pick<InventoryItem, 'name'>): string {
@@ -33,6 +36,71 @@ export function sourceRecipeFor(item: Pick<InventoryItem, 'name'>, recipes: Reci
 
 /** Dishes that don't come apart into ingredients: a leftover soup isn't "cooked chicken". */
 const NOT_REMIXABLE = /\b(soup|broth|salad|smoothie|sandwich|wrap|toast|cake|cookie|muffin|pie|yogurt|oatmeal|dessert|pudding)\b/;
+
+// ---------- Sweet, plain or savory ----------
+//
+// A sweet leftover (cake, banana bread) only goes into something sweet, and a savory
+// one (chicken fried rice, garlic bread) never goes into a dessert. Plain rice and
+// plain bread go either way: rice pudding or fried rice, bread pudding or strata.
+
+export type LeftoverFlavor = 'sweet' | 'plain' | 'savory';
+
+/** Words that leave rice or bread plain ("leftover jasmine rice", "no-knead bread", "dinner rolls"). */
+const PLAIN_WORDS = new Set(
+  'plain white brown jasmine basmati long-grain short-grain steamed cooked boiled day-old stale crusty french italian sourdough whole wheat whole-wheat multigrain no-knead homemade artisan rustic country sandwich dinner soft fluffy easy classic simple basic milk hawaiian yeast overnight buttery thick-sliced sliced fresh'.split(' '),
+);
+const PLAIN_BASE = /^(rice|bread|loaf|roll|bun|baguette|brioche|challah|croissant|ciabatta|boule|sourdough|bagel)$/;
+
+function isPlain(name: string): boolean {
+  const words = name.split(' ');
+  return PLAIN_BASE.test(words[words.length - 1]) && words.slice(0, -1).every((w) => PLAIN_WORDS.has(w));
+}
+
+/** A recipe-shaped stand-in for a leftover typed in by hand, so the dessert and bake tests can read its name. */
+const named = (title: string): Recipe => ({ id: '', title, kind: 'recipe', minutes: 0, tags: [], ingredients: [], steps: [], source: 'user' });
+
+/** Is the leftover sweet, plain or savory? The recipe it came from decides when we know it. */
+export function leftoverFlavor(dish: string, recipe?: Recipe): LeftoverFlavor {
+  const name = normalizeName(dish.replace(VERSION_SUFFIX, ''));
+  if (isDessert(recipe ?? named(dish))) return 'sweet';
+  return isPlain(name) ? 'plain' : 'savory';
+}
+
+/** Can a leftover of this flavor go into this recipe? */
+export function flavorFits(flavor: LeftoverFlavor, recipe: Recipe): boolean {
+  if (flavor === 'plain') return true;
+  return isSweet(recipe) === (flavor === 'sweet');
+}
+
+// ---------- Bakes ----------
+
+/** What leftover bread stands in for: "french bread", "day-old crusty bread", "thick-sliced brioche", "brioche loaf". */
+const BREAD_STANDINS = ['bread', 'brioche', 'brioche loaf', 'challah'];
+/** Breads that aren't interchangeable with a loaf: flatbreads, flavored breads, and gluten-free. */
+const SPECIAL_BREAD = /\b(pita|naan|flat|garlic|corn|banana|zucchini|pumpkin|monkey|soda|rye|pumpernickel|gluten-free|sweet)\b/;
+/** Sweet loaves people slice like cake: banana bread, lemon loaf, pound cake. */
+const LOAF_CAKE = /\b(pound cake|loaf|(banana|zucchini|pumpkin|lemon|date|cranberry|apple|chocolate|gingerbread|cinnamon|raisin|carrot|orange|blueberry) bread)\b/;
+/** Too soft, soaked or salty to cube or crumble into something new, or already a remix of bread or cake. */
+const NOT_A_REMIX_BAKE =
+  /\b(cheesecakes?|tres leches|ice cream cakes?|shortcakes?|pretzels?|lava cakes?|mug cakes?|puddings?|french toast|trifles?|parfaits?|truffles?|ice cream|sandwich(es)?|bread ?crumbs?|croutons?|stuffing|dressing)\b/;
+
+/**
+ * Stand-ins for a leftover bake, or undefined when it isn't one. Cake → cake (trifle,
+ * cake truffles); cookies → cookie (ice cream sandwiches); brownies → both brownie and
+ * cake; bread, rolls, croissants, muffins, cinnamon rolls and donuts → bread (bread
+ * pudding, French toast, strata); banana bread and lemon loaf → bread and cake.
+ */
+function bakeStandIns(name: string, r: Recipe): string[] | undefined {
+  if (NOT_A_REMIX_BAKE.test(name)) return [];
+  if (/\b(brownies?|blondies?)\b/.test(name)) return ['brownie', 'cake'];
+  const sweet = isDessert(r);
+  if (sweet && LOAF_CAKE.test(name)) return ['cake', ...BREAD_STANDINS];
+  if (isCake(r)) return ['cake'];
+  if (isCookieOrBar(r)) return /\b(cookies?|biscotti|shortbread|snickerdoodles?|gingersnaps?)\b/.test(name) ? ['cookie'] : [];
+  const plainBread = isPlain(name) && !/\brice$/.test(name);
+  if (isBread(r) || plainBread || /\b(croissants?|donuts?|doughnuts?|baguettes?|ciabatta)\b/.test(name)) return BREAD_STANDINS;
+  return undefined;
+}
 
 /** Proteins named in a dish or a recipe's ingredients → what the cooked leftover counts as. */
 const PROTEINS: [RegExp, string[]][] = [
@@ -92,7 +160,11 @@ function fromIngredient(name: string): string[] {
  */
 export function standInsFor(dish: string, recipe?: Recipe): string[] {
   const name = normalizeName(dish.replace(VERSION_SUFFIX, ''));
-  if (!name || NOT_REMIXABLE.test(name)) return [];
+  if (!name) return [];
+  // A bake is what it is: a loaf of bread or a cake doesn't come apart into flour and eggs.
+  const bake = bakeStandIns(dish.replace(VERSION_SUFFIX, '').toLowerCase(), recipe ?? named(dish));
+  if (bake) return bake;
+  if (NOT_REMIXABLE.test(name)) return [];
   const out: string[] = [];
   const add = (xs: string[]) => {
     for (const x of xs) if (!out.includes(x)) out.push(x);
@@ -108,10 +180,23 @@ export function standInsFor(dish: string, recipe?: Recipe): string[] {
   return out;
 }
 
+/** A recipe that asks for a gluten-free, vegan or sugar-free version needs that version. */
+const SPECIAL_DIET = /\b(gluten-free|grain-free|keto|low-carb|sugar-free|dairy-free|vegan)\b/;
+
 /** Does any stand-in cover this recipe ingredient? */
 export function covers(standIns: string[], ingredientName: string): boolean {
-  return standIns.some((s) => ingredientMatches(s, ingredientName));
+  const need = normalizeName(ingredientName);
+  return standIns.some((s) => {
+    if (SPECIAL_DIET.test(need) && !SPECIAL_DIET.test(s)) return false;
+    // A leftover loaf works for "day-old french bread", not for pita or garlic bread.
+    if (BREAD_STANDINS.includes(s) && SPECIAL_BREAD.test(need)) return false;
+    return ingredientMatches(s, ingredientName);
+  });
 }
+
+/** Bread for serving ("crusty bread, for dipping") isn't turning the leftover into anything. */
+const coversOptional = (standIns: string[], ingredientName: string) =>
+  covers(standIns.filter((s) => !BREAD_STANDINS.includes(s)), ingredientName);
 
 // ---------- Remix ideas ----------
 
@@ -159,6 +244,7 @@ export function remixIdeas(
   if (profile.allergies.length && isAllergen(dish, profile.allergies)) return [];
   const standIns = standInsFor(dish, source);
   if (!standIns.length) return [];
+  const flavor = leftoverFlavor(dish, source);
   const taste = buildTaste({ likes: profile.likes ?? [], dislikes: profile.dislikes ?? [] } as Profile, ratings);
   const dishKey = titleKey(dish);
   const out: RemixIdea[] = [];
@@ -167,6 +253,8 @@ export function remixIdeas(
     if (recipe.store || recipe.variantOf) continue;
     if (recipe === source || titleKey(recipe.title) === dishKey) continue;
     if (violatesAllergies(recipe, profile.allergies)) continue;
+    // No rice pudding from chicken fried rice, no strata from banana bread.
+    if (!flavorFits(flavor, recipe)) continue;
     const t = tasteScore(recipe, taste);
     // A disliked main ingredient rules it out; the shortlist is only 2-3 ideas.
     if (recipe.ingredients.some((i) => !i.optional && (profile.dislikes ?? []).some((d) => ingredientMatches(i.name, d) || ingredientMatches(d, i.name))))
@@ -178,7 +266,7 @@ export function remixIdeas(
     let optionalCovers = 0;
     for (const ing of recipe.ingredients) {
       if (isStaple(ing.name, profile.staples)) continue;
-      if (covers(standIns, ing.name)) {
+      if (ing.optional ? coversOptional(standIns, ing.name) : covers(standIns, ing.name)) {
         if (ing.optional) optionalCovers++;
         else covered.push(ing.name);
         continue;
@@ -189,8 +277,8 @@ export function remixIdeas(
     }
     if (covered.length === 0 && optionalCovers === 0) continue;
     if (missing.length > maxMissing) continue;
-    // "cooked chicken" or "cooked rice" in the recipe: written for leftovers.
-    const cookedFit = covered.filter((c) => /\b(cooked|leftover|roasted)\b/.test(c)).length;
+    // "cooked chicken", "cooked rice" or "day-old bread" in the recipe: written for leftovers.
+    const cookedFit = covered.filter((c) => /\b(cooked|leftover|roasted|day-old|stale)\b/.test(c)).length;
     const score =
       20 +
       covered.length * 8 +
@@ -232,7 +320,14 @@ export function cookingChanges(
     .sort((a, b) => (a.id === preferId ? -1 : b.id === preferId ? 1 : a.expiresAt.localeCompare(b.expiresAt)));
   if (!leftovers.length) return changesForCooking(inventory, recipe, staples, today, times);
 
-  const standIns = new Map(leftovers.map((l) => [l.id, standInsFor(leftoverDish(l), sourceRecipeFor(l, recipes))]));
+  const standIns = new Map(
+    leftovers.map((l) => {
+      const dish = leftoverDish(l);
+      const source = sourceRecipeFor(l, recipes);
+      // A leftover that doesn't suit the dish (fried rice in a rice pudding) stands in for nothing.
+      return [l.id, flavorFits(leftoverFlavor(dish, source), recipe) ? standInsFor(dish, source) : []];
+    }),
+  );
   const used = new Set<number>();
   const coveredIdx = new Set<number>();
   recipe.ingredients.forEach((ing, idx) => {

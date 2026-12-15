@@ -263,7 +263,7 @@ export const en = {
   },
   sweet: {
     title: '🧁 Sweet ways to use it up',
-    body: "Soft bananas, the last berries, milk near its date: baking saves what's about to go.",
+    body: "Soft bananas, stale bread, the last berries: baking saves what's about to go.",
     usesUp: 'Uses up {items}',
   },
   recipeTypes: {
@@ -713,7 +713,7 @@ export const es: typeof en = {
   },
   sweet: {
     title: '🧁 Algo dulce para aprovecharlo',
-    body: 'Plátanos maduros, los últimos frutos rojos, leche por vencer: hornear salva lo que está por echarse a perder.',
+    body: 'Plátanos maduros, pan duro, los últimos frutos rojos: hornear salva lo que está por echarse a perder.',
     usesUp: 'Aprovecha {items}',
   },
   recipeTypes: {

@@ -189,6 +189,17 @@ export function isDessert(r: Recipe): boolean {
   return SWEET_WORDS.test(t) || SWEET_BREAD.test(t) || COOKIE_WORDS.test(t) || CAKE_WORDS.test(t) || PIE_WORDS.test(t) || FRUIT_DESSERT.test(t);
 }
 
+/** Sweet breakfasts: not desserts, but where a sweet leftover (banana bread, a muffin) fits. */
+const SWEET_BREAKFAST = /\b(french toast|pancakes?|waffles?|cr[eê]pes?|overnight oats|porridge|oatmeal|granola|parfaits?)\b/;
+
+/** Desserts plus sweet breakfasts (French toast, pancakes, oatmeal). */
+export function isSweet(r: Recipe): boolean {
+  if (isDessert(r)) return true;
+  if (isMainByTag(r)) return false;
+  const t = bakeTitle(r);
+  return SWEET_BREAKFAST.test(t) && !SAVORY.test(t);
+}
+
 /** Sides, desserts and bakes: part of a meal (or a treat), not the meal itself. */
 export function isSide(r: Recipe): boolean {
   return has(r, 'side', 'dessert') || isDessert(r) || isBaking(r);
