@@ -270,7 +270,10 @@ const RULES: [RegExp, GroupId][] = [
   [/\b(ketchup|mustard|mayo|mayonnaise|relish|pickle|pickles|pickled|aminos?|soy sauce|tamari|fish sauce|worcestershire|lemon juice|lime juice|capers|calabrian|olives in|fried shallots|glaze|dressing|horseradish|chutney)\b/, 'condiments'],
   [/\b(dumplings?|potstickers?|gyoza|mandu|spring rolls?|egg rolls?|flautas|taquitos?|green onion pancakes?|scallion pancakes?|bao)\b/, 'dumplings'],
   [/\b(pizza|quiche|mac and cheese|mac & cheese|bowl|burrito|lasagna|pot pie|entree|tv dinner|frozen meal)\b/, 'frozen_meals'],
-  [/\b(fries|tater tots|hash browns|onion rings)\b/, 'frozen_sides'],
+  // Singular too: quick add saves "tater tots" as "tater tot" and "french fries" as "french
+  // fry", which went to Other or, for "onion ring" and "sweet potato fry", to the onions.
+  // Other fries aren't a side: stir fry, fish fry (a breading), fry sauce, fry bread.
+  [/\b(fries|tater[\s-]?tots?|hash[\s-]?browns?|onion rings?)\b|(?<!\b(?:stir|fish|air|deep|pan|shallow)[\s-])\bfry\b(?![\s-](?:sauce|bread|mix|batter|breading|seasoning|oil|pan)\b)/, 'frozen_sides'],
   [/\b(can|cans|canned|coconut milk|garbanzo|chickpea|pinto|black bean|kidney bean|refried|san marzano|tomato paste|diced tomatoes|crushed tomatoes|pumpkin puree|organic pumpkin|olives|tuna|applesauce|broth|stock)\b/, 'canned'],
   // "Flour tortillas" are tortillas, not flour ("almond flour tortillas" too). Their chips are chips, further down.
   [/\bflour (tortilla|wrap)s?\b(?! chips)/, 'tortillas'],

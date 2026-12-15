@@ -73,6 +73,24 @@ export function nameHalfAndHalf(text: string): string {
   return text.replace(HALF_AND_HALF, 'half and half');
 }
 
+/** "frozen" written after the food, punctuation gone: "peas frozen", "shrimp - frozen", "salmon flash frozen". */
+const FROZEN_AFTER = /^(.*?\S)(?:\s+-)?\s+((?:flash|fresh|quick|deep)\s+)?frozen$/;
+
+/**
+ * "frozen" before the food, as in "frozen peas": "peas (frozen)", "shrimp - frozen" and "chicken
+ * thighs, frozen" are frozen peas, frozen shrimp and frozen chicken thighs. The food is then
+ * the last word, so it's singular like any other name and counts for recipes ("chicken
+ * thighs frozen" didn't count for chicken thighs). Food sold thawed is left as written
+ * ("salmon, previously frozen"). Takes a lowercase name with its punctuation gone.
+ */
+export function frozenFirst(name: string): string {
+  const m = FROZEN_AFTER.exec(name);
+  if (!m || /\b(?:previously|never|not|non)$/.test(m[1])) return name;
+  // Said twice ("frozen peas, frozen"): once is enough.
+  if (/\bfrozen\b/.test(m[1])) return m[1];
+  return `${m[2] ?? ''}frozen ${m[1]}`;
+}
+
 /** Lowercase, singular, Spanish kept as Spanish. Cached: the bank repeats the same names. */
 export const normalizeName = memoString(normalizeNameNow);
 
@@ -91,7 +109,8 @@ function normalizeNameNow(raw: string): string {
     .replace(/\s+/g, ' ')
     .trim();
   if (!cleaned) return '';
-  const words = cleaned.split(' ');
+  // "chicken thighs (frozen)" → "frozen chicken thigh", like "frozen chicken thighs".
+  const words = frozenFirst(cleaned).split(' ');
   words[words.length - 1] = singularize(words[words.length - 1]);
   return words.join(' ');
 }

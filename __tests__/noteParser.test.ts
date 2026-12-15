@@ -1,6 +1,7 @@
 import { parseNote, parseNoteLine, findDate, onlyDetails } from '../src/domain/noteParser';
 import { classify, savedGroup, usualPlace } from '../src/domain/taxonomy';
 import { itemMatches } from '../src/domain/inventory';
+import { normalizeName } from '../src/domain/normalize';
 
 const today = new Date('2026-12-12T12:00:00');
 const line = (t: string, location: 'fridge' | 'freezer' | 'pantry' = 'fridge') => parseNoteLine(t, { location, today })!;
@@ -260,6 +261,86 @@ describe('frozen food', () => {
     // Vegetables keep 240 days in the freezer, 7 in the fridge.
     expect(items[0]).toMatchObject({ group: 'veg', expiresAt: '2027-08-09', expiryEstimated: true });
     expect(items[3]).toMatchObject({ group: 'veg', expiresAt: '2026-12-19' });
+  });
+
+  // "frozen" after the food goes first, so the name ends in the food: singular, and the same
+  // name as "frozen chicken thighs". "chicken thighs frozen" didn't count for chicken thighs.
+  test('"frozen" written after the food goes first in the name', () => {
+    const read = (text: string) => parseNoteLine(text, { today })!;
+    expect(read('chicken thighs (frozen)')).toMatchObject({ name: 'frozen chicken thigh', group: 'poultry', location: 'freezer' });
+    expect(read('peas, frozen')).toMatchObject({ name: 'frozen pea', group: 'veg', location: 'freezer', expiresAt: '2027-08-09' });
+    expect(read('shrimp - frozen')).toMatchObject({ name: 'frozen shrimp', group: 'seafood', location: 'freezer' });
+    expect(read('salmon flash frozen')).toMatchObject({ name: 'flash frozen salmon', location: 'freezer' });
+    // Sold thawed: left as written, in the fridge.
+    expect(read('salmon, previously frozen')).toMatchObject({ name: 'salmon previously frozen', location: 'fridge' });
+    expect(read('chicken, never frozen')).toMatchObject({ name: 'chicken never frozen', location: 'fridge' });
+  });
+
+  test.each([
+    ['peas (frozen)', 'frozen pea'],
+    ['Chicken Thighs, frozen', 'frozen chicken thigh'],
+    ['shrimp - frozen', 'frozen shrimp'],
+    ['frozen peas, frozen', 'frozen pea'],
+    ['salmon, previously frozen', 'salmon previously frozen'],
+    ['chicken non-frozen', 'chicken non-frozen'],
+    ['unfrozen peas', 'unfrozen pea'],
+    ['frozen yogurt', 'frozen yogurt'],
+    ['frozen', 'frozen'],
+  ])('normalizeName(%s) is %s', (raw, name) => {
+    expect(normalizeName(raw)).toBe(name);
+  });
+
+  test('a list reads "chicken thighs (frozen)" as the same food as "frozen chicken thighs"', () => {
+    const items = parseNote('frozen chicken thighs\nchicken thighs (frozen)', { today });
+    expect(items).toEqual([expect.objectContaining({ name: 'frozen chicken thigh', count: 2, location: 'freezer' })]);
+  });
+
+  test('food saved with "frozen" last, before it went first, counts for recipes', () => {
+    expect(itemMatches({ name: 'chicken thighs frozen', group: 'poultry' }, 'chicken thigh')).toBe(true);
+    expect(itemMatches({ name: 'peas frozen', group: 'veg' }, 'peas')).toBe(true);
+    expect(itemMatches({ name: 'blueberries frozen', group: 'berries' }, 'blueberry')).toBe(true);
+  });
+});
+
+describe('fries and sides', () => {
+  // Quick add saves the singular ("tater tots" → "tater tot"), which went to Other, or to the
+  // onions for "onion ring" and "sweet potato fry": the fridge or the pantry, not the freezer.
+  test.each([
+    'tater tot',
+    'tater tots',
+    'hash brown',
+    'hash browns',
+    'hashbrown',
+    'french fry',
+    'french fries',
+    'fry',
+    'fries',
+    'curly fry',
+    'waffle fry',
+    'crinkle cut fry',
+    'steak fry',
+    'onion ring',
+    'onion rings',
+    'sweet potato fry',
+    'papas fritas',
+  ])('%s is a frozen side, kept in the freezer', (name) => {
+    expect(classify(name)).toBe('frozen_sides');
+    expect(usualPlace(name, classify(name))).toBe('freezer');
+  });
+
+  test.each([
+    ['stir fry sauce', 'sauces'],
+    ['fry bread', 'bread'],
+    ['french fry seasoning', 'blends'],
+    ['onion', 'alliums'],
+    ['sweet potato', 'alliums'],
+    ['potato', 'alliums'],
+  ])('%s → %s', (name, group) => {
+    expect(classify(name)).toBe(group);
+  });
+
+  test.each(['stir fry', 'stir-fry vegetables', 'fish fry', 'fry sauce', 'deep fry oil'])('%s is not a side', (name) => {
+    expect(classify(name)).not.toBe('frozen_sides');
   });
 });
 

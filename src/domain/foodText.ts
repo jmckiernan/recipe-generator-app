@@ -40,6 +40,20 @@ interface Part {
   details: boolean;
 }
 
+/** How a food is kept, written after it: "frozen", "flash frozen", "previously frozen", "congelados". */
+const KEPT = /\b(?:(?:previously|never|not|non)[\s-])?(?:(?:flash|fresh|quick|deep)\s+)?frozen\b|\b(?:(?:previamente|nunca|no)\s)?congelad[oa]s?\b/gi;
+
+/**
+ * A piece that only says how the food before it is kept, maybe with details: "peas, frozen",
+ * "salmon, previously frozen", "pollo, congelado", "corn, frozen, best by Jan 4".
+ */
+function keptOnly(text: string): boolean {
+  const rest = text.replace(KEPT, ' ');
+  if (rest === text) return false;
+  const left = rest.replace(/[()]/g, ' ').trim();
+  return !left || onlyDetails(left);
+}
+
 function foodParts(line: string): Part[] {
   // Pieces between breaks, except breaks inside a date ("best by January 4, 2027").
   const dates = writtenDates(line);
@@ -52,14 +66,14 @@ function foodParts(line: string): Part[] {
   }
   pieces.push({ start, end: line.length });
 
-  // A piece that names no food ("opened", "best by Jan 4", "8 oz", "Costco") belongs to the
-  // food before it, or to the first food when it comes before any.
+  // A piece that names no food ("opened", "best by Jan 4", "8 oz", "Costco", "frozen") belongs
+  // to the food before it, or to the first food when it comes before any.
   const parts: { start: number; end: number; details: boolean }[] = [];
   let lead: number | undefined;
   for (const p of pieces) {
     const text = line.slice(p.start, p.end);
     if (!text.trim()) continue;
-    if (onlyDetails(text)) {
+    if (onlyDetails(text) || keptOnly(text)) {
       const last = parts[parts.length - 1];
       if (last) {
         last.end = p.end;

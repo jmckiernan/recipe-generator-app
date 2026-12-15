@@ -48,13 +48,28 @@ export function cleanSpoken(text: string): string {
     .join(', ');
 }
 
+/** A spoken piece that only says how the food before it is kept: "chicken thighs, frozen". */
+const KEPT_ONLY = /^(?:(?:(?:previously|never|not|non)[\s-])?(?:(?:flash|fresh|quick|deep)\s+)?frozen|(?:(?:previamente|nunca|no)\s)?congelad[oa]s?)$/;
+
 /** Spoken text → entries, each with a place when one was said ("ice cream in the freezer"). */
 export function voiceEntries(text: string): (ParsedEntry & { location?: Location })[] {
   const out: (ParsedEntry & { location?: Location })[] = [];
+  const segs: string[] = [];
+  let lead = '';
   // Half and half is one food, though it has "and" in it.
   for (const part of holdHalfAndHalf(cleanSpoken(text)).split(/,|\n|;|\band\b|\by\b|\+/i)) {
-    let seg = part.trim();
+    const seg = part.trim();
     if (!seg) continue;
+    // "Frozen" goes with the food it's said after (or before, when it comes first), not a food of its own.
+    if (KEPT_ONLY.test(seg.replace(PLACE, '').trim())) {
+      if (segs.length) segs[segs.length - 1] += ` ${seg}`;
+      else lead = `${lead} ${seg}`.trim();
+      continue;
+    }
+    segs.push(lead ? `${lead} ${seg}` : seg);
+    lead = '';
+  }
+  for (let seg of segs) {
     const place = seg.match(PLACE);
     let location: Location | undefined;
     if (place) {
