@@ -1,5 +1,5 @@
 // Admin → Users and Admin → Activity log: the shapes the admin-only database
-// functions return (supabase/migrations/0013_admin_controls.sql), and plain-English
+// functions return (supabase/migrations/0016_admin_controls.sql), and plain-English
 // lines for them. Pure, so it's tested without Supabase. The Admin screen stays in
 // English, so nothing here is translated.
 
@@ -8,8 +8,32 @@ import { FEATURE_IDS, type FeatureId, parseFeatureAccess } from './features';
 
 // ---------- Shapes ----------
 
-/** Why someone is paid right now (paid_reason() in 0013); null = free. */
-export type PaidReason = 'plan' | 'gift' | 'invite' | null;
+/** Why someone is paid right now (paid_reason() in 0016); null = free. 'household' =
+ *  someone else in their household pays for a Family plan. */
+export type PaidReason = 'plan' | 'household' | 'gift' | 'invite' | null;
+
+export type PlanName = 'free' | 'paid' | 'family';
+
+/** plan_status() from 0014_family_plan.sql, plus who pays for a Family plan. */
+export interface PlanStatus {
+  plan: PlanName;
+  source: 'own' | 'household' | 'gift' | 'invite' | 'none';
+  /** Whose usage rows count: theirs, or the payer's on a Family plan. */
+  pool: string;
+  payer: string | null;
+  max_people: number;
+  payer_email?: string | null;
+}
+
+/** This period's use of one counted kind against their plan's allowance. */
+export interface UsageNow {
+  kind: string;
+  period: 'day' | 'month';
+  limit: number;
+  used: number;
+  /** Used before a reset this period (doesn't count against the limit). */
+  reset?: number;
+}
 
 /** One row of admin_find_users(). */
 export interface UserHit {
@@ -18,6 +42,8 @@ export interface UserHit {
   created_at: string | null;
   last_sign_in_at: string | null;
   paid_reason: PaidReason;
+  /** Which plan they're on (needs 0014 and 0016). */
+  plan?: PlanName | null;
 }
 
 /** admin_user_detail(). */
@@ -29,7 +55,11 @@ export interface UserDetail {
   email_confirmed_at: string | null;
   is_admin: boolean;
   paid_reason: PaidReason;
-  plan: { plan: 'free' | 'paid'; paid_until: string | null; updated_at: string | null } | null;
+  /** Missing before 0016 is run with 0014 in place. */
+  plan_status?: PlanStatus;
+  /** This period's use (the household's shared allowance on a Family plan). */
+  usage?: UsageNow[];
+  plan: { plan: PlanName; paid_until: string | null; updated_at: string | null } | null;
   billing: {
     stripe_customer_id: string;
     stripe_subscription_id: string | null;
@@ -89,8 +119,8 @@ export const ADMIN_FEATURES: Record<FeatureId, { name: string; what: string }> =
   youtube_search: { name: 'YouTube search', what: 'Videos → searching YouTube in the app (the latest from your creators stays free).' },
 };
 
-/** The kinds the server counts each day (plan_limits / usage_daily). */
-export const KIND_LABELS: Record<string, string> = { ai: 'AI requests', youtube_search: 'YouTube searches' };
+/** The kinds the server counts (plan_limits / usage_daily): each day, or each month for site searches. */
+export const KIND_LABELS: Record<string, string> = { ai: 'AI requests', youtube_search: 'YouTube searches', site_search: 'Recipe-site searches' };
 export const kindLabel = (kind: string) => KIND_LABELS[kind] ?? kind.replace(/_/g, ' ');
 
 /** "Jan 20, 2027" (UTC, like the rest of the plan dates). */
@@ -105,17 +135,27 @@ const future = (iso: string | null | undefined, now: Date) => {
   return Number.isFinite(t) && t > now.getTime();
 };
 
-/** Free or paid, and why, in a line: "Paid · subscription, renews Jan 5, 2027". */
-export function planLine(d: Pick<UserDetail, 'paid_reason' | 'plan' | 'billing' | 'gift' | 'invite'>, now: Date): { paid: boolean; line: string } {
+const FAMILY_WORD = 'Family';
+
+/** Free, paid or Family, and why, in a line: "Paid · subscription, renews Jan 5, 2027". */
+export function planLine(
+  d: Pick<UserDetail, 'paid_reason' | 'plan' | 'billing' | 'gift' | 'invite'> & Partial<Pick<UserDetail, 'plan_status'>>,
+  now: Date,
+): { paid: boolean; line: string } {
   const b = d.billing;
   const end = b?.current_period_end ? day(b.current_period_end) : null;
   switch (d.paid_reason) {
     case 'plan': {
-      if (b?.subscription_status === 'trialing') return { paid: true, line: `Paid · Stripe free trial${end ? `, ${b.cancel_at_period_end ? 'cancelled, ends' : 'first payment'} ${end}` : ''}` };
-      if (b?.subscription_status === 'past_due') return { paid: true, line: 'Paid · last payment failed; Stripe is retrying the card (a few days of grace)' };
-      if (b?.subscription_status === 'active') return { paid: true, line: `Paid · subscription${end ? `, ${b.cancel_at_period_end ? 'cancelled, ends' : 'renews'} ${end}` : ''}` };
+      const name = d.plan_status?.plan === 'family' || d.plan?.plan === 'family' ? FAMILY_WORD : 'Paid';
+      if (b?.subscription_status === 'trialing') return { paid: true, line: `${name} · Stripe free trial${end ? `, ${b.cancel_at_period_end ? 'cancelled, ends' : 'first payment'} ${end}` : ''}` };
+      if (b?.subscription_status === 'past_due') return { paid: true, line: `${name} · last payment failed; Stripe is retrying the card (a few days of grace)` };
+      if (b?.subscription_status === 'active') return { paid: true, line: `${name} · subscription${end ? `, ${b.cancel_at_period_end ? 'cancelled, ends' : 'renews'} ${end}` : ''}` };
       const until = d.plan?.paid_until;
-      return { paid: true, line: `Paid · set in user_plans${until ? ` until ${day(until)}` : ' with no end date'}` };
+      return { paid: true, line: `${name} · set in user_plans${until ? ` until ${day(until)}` : ' with no end date'}` };
+    }
+    case 'household': {
+      const payer = d.plan_status?.payer_email;
+      return { paid: true, line: `${FAMILY_WORD} · paid for by ${payer ?? 'someone else in their household'}` };
     }
     case 'gift':
       return { paid: true, line: `Paid · time you gave, until ${day(d.gift?.paid_until)}` };
@@ -135,22 +175,66 @@ export interface UsageToday {
   kind: string;
   label: string;
   used: number;
-  /** Used before a reset today (doesn't count against the limit). */
+  /** Used before a reset this period (doesn't count against the limit). */
   reset: number;
+  /** null = no limit set for their plan. */
   limit: number | null;
+  /** The allowance resets each day (midnight UTC) or each month (the 1st). */
+  period: 'day' | 'month';
+  /** On a Family plan the household shares one allowance. */
+  shared: boolean;
 }
 
-/** Today's use against their plan's limits, one line per counted kind. */
-export function usageToday(d: Pick<UserDetail, 'usage_today' | 'paid_reason'>, limits: { plan: string; kind: string; daily_limit: number }[]): UsageToday[] {
-  const plan = d.paid_reason ? 'paid' : 'free';
-  const used = (kind: string) => d.usage_today.filter((u) => u.kind === kind).reduce((n, u) => n + u.used, 0);
-  return Object.keys(KIND_LABELS).map((kind) => ({
-    kind,
-    label: kindLabel(kind),
-    used: used(kind),
-    reset: used(`${kind}_reset`),
-    limit: limits.find((l) => l.plan === plan && l.kind === kind)?.daily_limit ?? null,
-  }));
+const kindOrder = (kind: string) => {
+  const i = Object.keys(KIND_LABELS).indexOf(kind);
+  return i < 0 ? 99 : i;
+};
+
+/**
+ * Their use this period against their plan's allowances, one line per counted kind.
+ * From `usage` (0016 with 0014: period-aware, and the household's shared use on a
+ * Family plan) when it's there, else from today's rows and the limits table.
+ */
+export function usageToday(
+  d: Pick<UserDetail, 'usage_today' | 'paid_reason'> & Partial<Pick<UserDetail, 'usage' | 'plan_status'>>,
+  limits: { plan: string; kind: string; daily_limit: number; period?: string }[],
+): UsageToday[] {
+  const today = (kind: string) => d.usage_today.filter((u) => u.kind === kind).reduce((n, u) => n + u.used, 0);
+  if (d.usage) {
+    const shared = d.plan_status?.plan === 'family';
+    const rows: UsageToday[] = d.usage.map((u) => ({
+      kind: u.kind,
+      label: kindLabel(u.kind),
+      used: u.used,
+      reset: u.reset ?? 0,
+      limit: u.limit,
+      period: u.period === 'month' ? 'month' : 'day',
+      shared,
+    }));
+    // A kind with no limit set for their plan: show what they used today.
+    for (const kind of Object.keys(KIND_LABELS)) {
+      if (!rows.some((r) => r.kind === kind)) {
+        rows.push({ kind, label: kindLabel(kind), used: today(kind), reset: today(`${kind}_reset`), limit: null, period: 'day', shared: false });
+      }
+    }
+    return rows.sort((a, b) => kindOrder(a.kind) - kindOrder(b.kind));
+  }
+  const plan = d.paid_reason === 'household' ? 'family' : d.paid_reason ? 'paid' : 'free';
+  // Before 0014 there are no monthly kinds, so leave out any kind nobody has a limit for.
+  const kinds = Object.keys(KIND_LABELS).filter((kind) => kind !== 'site_search' || limits.some((l) => l.kind === kind));
+  return kinds.map((kind) => {
+    const row = limits.find((l) => l.plan === plan && l.kind === kind);
+    return {
+      kind,
+      label: kindLabel(kind),
+      // Without `usage` only today's rows are known, so a monthly count isn't shown here.
+      used: row?.period === 'month' ? 0 : today(kind),
+      reset: row?.period === 'month' ? 0 : today(`${kind}_reset`),
+      limit: row?.daily_limit ?? null,
+      period: row?.period === 'month' ? 'month' : 'day',
+      shared: false,
+    };
+  });
 }
 
 const money = (n: unknown) => (typeof n === 'number' && n > 0 ? `$${n.toLocaleString('en-US')} a day` : 'no cap');
@@ -197,6 +281,7 @@ function describeSetting(key: string, oldV: unknown, newV: unknown): string {
       const parts: string[] = [];
       if (a.monthly !== b.monthly) parts.push(`monthly plan ${onOff(b.monthly)}`);
       if (a.yearly !== b.yearly) parts.push(`yearly plan ${onOff(b.yearly)}`);
+      if (a.family !== b.family) parts.push(`Family plan ${onOff(b.family)}`);
       if (a.preferred !== b.preferred) parts.push(`picked first: ${b.preferred}`);
       if (a.promoCodes !== b.promoCodes) parts.push(`promotion codes at checkout ${onOff(b.promoCodes)}`);
       if (a.graceDays !== b.graceDays) parts.push(`grace after a failed payment ${a.graceDays} → ${b.graceDays} days`);
@@ -214,7 +299,7 @@ export function describeActivity(e: Pick<ActivityEntry, 'action' | 'detail'>): s
     case 'setting':
       return describeSetting(String(d.key ?? ''), d.old, d.new);
     case 'plan_limit':
-      return `Daily limit, ${d.plan} plan, ${kindLabel(String(d.kind ?? ''))}: ${d.old ?? 'none'} → ${d.new}`;
+      return `${d.period === 'month' ? 'Monthly' : 'Daily'} limit, ${d.plan} plan, ${kindLabel(String(d.kind ?? ''))}: ${d.old ?? 'none'} → ${d.new}`;
     case 'gift_paid': {
       const note = typeof d.note === 'string' && d.note ? ` (“${d.note}”)` : '';
       return `Gave ${d.days} days of paid time, until ${day(d.new_until as string)}${note}`;
@@ -237,9 +322,10 @@ export function describeActivity(e: Pick<ActivityEntry, 'action' | 'detail'>): s
       return `Turned promotion code ${d.code} off`;
     case 'reset_usage': {
       const cleared = Array.isArray(d.cleared) ? (d.cleared as { kind: string; used: number }[]) : [];
+      const whose = d.household === true ? " the household's shared" : '';
       return cleared.length
-        ? `Reset today's limits: ${cleared.map((c) => `${kindLabel(c.kind)} (${c.used} used)`).join(', ')}`
-        : "Reset today's limits (nothing was used yet)";
+        ? `Reset${whose} limits: ${cleared.map((c) => `${kindLabel(c.kind)} (${c.used} used)`).join(', ')}`
+        : `Reset${whose} limits (nothing was used yet)`;
     }
     default:
       return e.action.replace(/_/g, ' ');

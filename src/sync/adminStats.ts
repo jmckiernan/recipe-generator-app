@@ -18,6 +18,28 @@ export interface DayStats {
   estAiCostUsd: number;
 }
 
+export interface RouteSpend {
+  route: string;
+  requests: number;
+  costUsd: number;
+  avgUsd: number;
+  webSearches: number;
+}
+
+/** Measured AI cost, from what each request really used (server/aiCost.ts). */
+export interface AiSpend {
+  requests: number;
+  costUsd: number;
+  avgUsd: number;
+  webSearches: number;
+  failedCalls: number;
+  people: number;
+  perPersonUsd: number;
+  topPersonUsd: number;
+  byRoute: RouteSpend[];
+  byModel: { model: string; requests: number; costUsd: number }[];
+}
+
 export interface AdminStats {
   generatedAt: string;
   cacheSeconds: number;
@@ -26,7 +48,10 @@ export interface AdminStats {
   signups: Metric<{ total: number; last7: number; last30: number }>;
   daily: Metric<DayStats[]>;
   ai30: Metric<{ requests: number; estCostUsd: number }>;
-  plans: Metric<{ paid: number; free: number; viaInvite?: number; viaGift?: number }>;
+  /** Missing on a server older than this app, null before 0013_ai_calls.sql runs. */
+  /** todayUsd is missing from an older server. */
+  aiSpend30?: Metric<AiSpend & { todayUsd?: number }>;
+  plans: Metric<{ paid: number; free: number; viaInvite?: number; viaGift?: number; family?: number }>;
   subscriptions: Metric<{ customers: number; active: number }>;
   households: Metric<{ households: number; members: number }>;
   recipeBank: Metric<{ total: number; published: number; draft: number }>;
@@ -55,3 +80,20 @@ export async function loadAdminStats(): Promise<AdminStats> {
 }
 
 export const usd = (n: number) => `$${n.toFixed(2)}`;
+
+/** Dollars, or cents for amounts under 10¢ (AI requests cost fractions of a cent): "$1.20", "4.5¢", "0.31¢". */
+export const money = (n: number) => {
+  if (n === 0 || n >= 0.1) return usd(n);
+  const cents = n * 100;
+  return `${cents.toFixed(cents >= 1 ? 1 : 2)}¢`;
+};
+
+/** What each AI route is, in the owner's words. */
+export const AI_ROUTE_LABELS: Record<string, string> = {
+  recipes: 'Recipe ideas',
+  'find-recipes': 'Find on your sites',
+  receipt: 'Receipt scans',
+  'food-photo': 'Food photos',
+  'parse-items': 'Typed or spoken lists',
+  'read-recipe-text': 'Video captions',
+};

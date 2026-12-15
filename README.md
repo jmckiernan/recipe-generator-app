@@ -26,7 +26,12 @@ and Claude for fresh recipe ideas.
 - **Ingredient swaps:** a missing ingredient suggests a swap from food you have ("Out of
   buttermilk? Use milk + lemon"), never one with an allergen or something you dislike.
 - **Star ratings, likes, dislikes:** these shape the ranking. **Allergies** are a hard filter,
-  and groups like dairy, gluten, and nuts are expanded to the foods that contain them.
+  and groups like dairy, gluten, and nuts are expanded to the foods that contain them, under
+  their other names too (ghee, orzo, prawns, miso, hummus). Food that only sounds like an
+  allergen doesn't count: butternut squash and coconut milk aren't dairy, eggplant isn't egg,
+  and buckwheat isn't wheat. "Gluten-free" clears a food for a gluten allergy but not a wheat
+  allergy (it can be made with wheat starch); "vegan" clears it for dairy and egg. The lists
+  are in `src/domain/taste.ts`.
 - **Staples** (salt, oil, ...) are assumed on hand and don't count toward ingredient limits.
 - **Nightly reminder** at a time you choose, listing food within your X-day window.
 - **Weekly plan reminder** (off by default; Taste & settings): "Plan next week: 5 dinners ready
@@ -97,7 +102,10 @@ and Claude for fresh recipe ideas.
 - **Recipes from your favorite sites** ("Find recipes on your sites" on Tonight):
   - Import any recipe by pasting its link. Most recipe sites publish structured recipe
     data. The app saves a summary (ingredients matched against your fridge, steps,
-    time, servings) and always links back to the original.
+    time, servings) and always links back to the original. Ingredient lines, there and in
+    recipes you add, keep the food's whole name ("hot sauce", "whole milk", "cream of
+    tartar") and drop amounts, prep and serving notes ("2 cups hot water" is water);
+    "chicken or vegetable broth" is read as chicken broth.
   - Add favorite sites on the Taste tab. **Search my sites for me** uses Claude web
     search, limited to only those sites, to find recipes that use what's expiring.
     Results are checked so every link really points to one of your sites. There are also
@@ -255,8 +263,9 @@ the recipe's versions, `src/domain/proteinVersion.ts`):
 
 1. Half again as much of the dish's own protein, with the new amount written out.
 2. Swaps that add protein: Greek yogurt for sour cream or mayo, chickpea pasta for pasta.
-3. Add-ins that suit the dish: egg whites or cottage cheese in eggs, Greek yogurt in oats,
-   edamame in a stir-fry, beans in soups and chili, an egg on a rice bowl.
+3. Add-ins that suit the dish: egg whites or cottage cheese in eggs, Greek yogurt or protein
+   powder in oats, edamame in a stir-fry, beans in soups and chili, an egg on a rice bowl.
+   Most protein powder is whey, so with a dairy allergy it's plant protein powder instead.
 
 It never adds an allergen or a dislike, and a swap never sends you shopping: if you have the
 original and not the swap, it's a tip instead. Sides and desserts get none, and the chip only
@@ -337,15 +346,22 @@ Give each dinner on the week plan a cook, and the cook gets a reminder the day b
   **Anyone** (the default), **Me**, another household member, or one of the people you cook
   for. The chosen cook shows as a small initial on the plan.
 - **Rotate cooks this week** (Plan, side card): shares the dinners nobody has yet between
-  everyone (young children are skipped), fewest dinners first, so nobody cooks two nights
-  running if it can be helped. Dinners that already have a cook stay put.
+  whoever takes turns, fewest dinners first, so nobody cooks two nights running if it can be
+  helped. Dinners that already have a cook stay put. Tap the names above the button to choose
+  who takes turns, for example to put a child in or leave someone out for a week. The choice
+  is saved on the device (`Profile.cookRotation`). Until you change it, everyone but young
+  children (Child and Small child portions) takes turns.
 - **Tonight** shows "Tonight: Sam is cooking Chicken tikka" or "You're cooking … tonight"
   when tonight's planned dinner has a cook.
 - **Reminder the day before** (phones): "You're cooking Chicken tikka tomorrow. Ingredients
   missing: 2", at 6 pm by default. Change the time or turn it off in Taste & settings → **Your
-  turn to cook**, next to the weekly plan reminder. A phone only reminds the person signed in
-  on it ("Me" when nobody is signed in). Cook reminders use their own ids (`cook-reminder-…`)
-  and changing a cook only touches those. Nothing is pushed to other people's phones.
+  turn to cook**, next to the weekly plan reminder. A phone reminds the person signed in on it
+  ("Me" when nobody is signed in). People without an account (usually kids) have no phone to
+  remind them, so their nights remind you instead: "Mia is cooking Chicken tikka tomorrow." This
+  is on by default and goes to every phone in the household that has **Also remind me when
+  someone without an account is cooking** turned on, in the same settings card. Cook reminders
+  use their own ids (`cook-reminder-…`) and changing a cook only touches those. Nothing is
+  pushed to other people's phones; each phone schedules its own.
 - **Works on one device without Supabase**: assignments are saved on the device.
 - **In a household** the cooks are shared live once the household database has the table:
   run **`supabase/migrations/0011_meal_plan_cooks.sql` after `0010_household_people.sql` in
@@ -490,6 +506,17 @@ Amazon Fresh isn't used: groceries still go through Send to… (Instacart, Walma
 A tool with an id links to that product; one without links to a store search for its
 `query` (e.g. "cast iron skillet 12 inch"). Ids that don't look right are ignored.
 
+**Protein powder options.** Every recipe with protein powder links to it under the
+ingredient: **Protein powder options on Amazon**, an Amazon search for that powder
+("vanilla protein powder"), with the disclosure right below. Same rules as the gear links:
+US only, the tracking id above, `rel="sponsored noopener"`, every plan. It never links to
+something you're allergic to. Most protein powder is whey or casein, so with a dairy
+allergy it's **Plant protein powder options on Amazon** instead (a recipe's own pea or
+plant protein stays as it is); with no safe choice, there's no link. That covers the 49
+bank recipes with protein powder, the high-protein versions that add it, and AI or your
+own recipes. The public recipe page (`/r/<id>`) doesn't have it: it's cached and served
+the same to everyone, so it can't keep to US only.
+
 ## Recipe search, "Made with" and the gear wishlist (new)
 
 **Search.** Collections has one search box at the top; Tonight and Week plan have a small
@@ -561,29 +588,45 @@ A search costs 100 units, so that's about 100 searches. Your creators' latest vi
 reading a video's description cost 1 unit each. Without the key, the app still offers a
 "Search YouTube ↗" link, and Instagram import still works.
 
-### Daily limits and the shared cache
+### Allowances and the shared cache
 
 So a few people can't use up the YouTube quota (or your Claude credit) for everyone, the
-hosted app gives each signed-in person a daily allowance, reset at midnight UTC:
+hosted app gives each signed-in person an allowance. Daily ones reset at midnight UTC,
+monthly ones on the 1st (UTC):
 
-| Plan | YouTube searches | AI requests |
-|---|---|---|
-| free (everyone) | 5 | 20 |
-| paid | 50 | 200 |
+| | Free (everyone) | Individual ($3.99) | Family ($6.99, up to 6 people) |
+|---|---|---|---|
+| AI requests | 3 a day | 15 a day | 30 a day, shared |
+| Recipe-site searches | 2 a month | 10 a month | 15 a month, shared |
+| YouTube searches | 5 a day | 50 a day | 100 a day, shared |
 
+- An **AI request** is any call to Claude except searching your sites: recipe ideas,
+  AI high-protein versions, receipt reading, food photos, typed or spoken items, and reading
+  a recipe from a video description.
+- A **recipe-site search** is one "Find on your sites" search. It runs up to 5 web searches
+  (1¢ each), about ten times the cost of a normal request, so it has its own monthly allowance.
 - A **YouTube search** is one search of all of YouTube, or one per creator when searching
   "My creators". Creators' latest videos, a video's description, and pasted links aren't
   counted. Recipe videos shows "N of M YouTube searches left today".
-- An **AI request** is any call to Claude: recipe ideas, AI high-protein versions, receipt reading,
-  food photos, web recipe search, typed or spoken items, and reading a recipe from a video description.
+- **Family**: the person who pays and the first 5 others to join their household share one
+  allowance, counted on the payer's row. However many people join, a family can't cost more
+  than that one allowance.
 - A failed call is given back.
+- Each plan stays profitable even if every request is used, counting 0.5¢ per AI request and
+  5¢ per site search (both above what they really cost on Haiku; see "What AI costs"):
+  Individual at most about $2.75 a month against $3.20 after Stripe's fee on the yearly
+  price; Family about $5.25 against $5.63; Free about $0.55.
 - YouTube answers are saved in Supabase and shared, so a search anyone already made today
   is free: searches and video details for 24 hours, channels for 7 days, latest uploads for
   30 minutes.
 
 To turn this on:
 
-1. Run `supabase/migrations/0004_usage_limits.sql` in the Supabase SQL Editor.
+1. Run `supabase/migrations/0004_usage_limits.sql`, then `0014_family_plan.sql` (it needs
+   0001 and 0012 too), in the Supabase SQL Editor. 0014 sets the numbers above; running it
+   again puts them back. Run 0014 after any other migration that redefines `use_quota`
+   (0004, 0012, and Admin controls' `0016_admin_controls.sql`), and again if you re-run one
+   of those: theirs don't know about Family. 0014 keeps Admin controls' paid time.
 2. In Supabase, open **Project Settings → API Keys** and create (or copy) a **secret key**
    (`sb_secret_…`). In Netlify, add it as `SUPABASE_SECRET_KEY`, marked secret, Functions
    scope only. This key can read and write everything, so it must never go in the app or in
@@ -598,18 +641,24 @@ Change a limit, or make someone paid by hand, in the SQL Editor:
 ```sql
 update public.plan_limits set daily_limit = 10 where plan = 'free' and kind = 'youtube_search';
 
-insert into public.user_plans (user_id, plan)
+insert into public.user_plans (user_id, plan)   -- 'paid' = Individual, or 'family'
   select id, 'paid' from auth.users where email = 'someone@example.com'
 on conflict (user_id) do update set plan = 'paid', paid_until = null;
 ```
 
-`paid_until`, if set, is when a paid plan lapses back to free. The local server
-(`npm start`) has no limits.
+`daily_limit` is the limit per `period` (`day` or `month`). `paid_until`, if set, is when a
+paid plan lapses back to free. The local server (`npm start`) has no limits.
 
-### Paid plan with Stripe
+### Individual and Family plans with Stripe
 
-- **Your plan** (Taste & settings → Your plan): free or paid, today's AI requests and
-  YouTube searches against the limits, and what paid adds.
+- **Your plan** (Taste & settings → Your plan): Free, Individual or Family, this period's
+  use against each allowance, and what Individual and Family add. On Family it says who
+  pays and how many of the 6 places are used; people covered by someone else's Family plan
+  see no Upgrade or Manage buttons.
+- **Individual or Family**: when `STRIPE_PRICE_ID_FAMILY` is set, Upgrade offers both. The
+  webhook sets `user_plans.plan` to `family` for a Family price and `paid` for an
+  Individual one, so switching plans in the Customer Portal switches it too. Someone already
+  covered by their household's Family plan can't check out (no double charge).
 - **Upgrade** (web only) opens Stripe Checkout for a monthly subscription, or yearly when
   `STRIPE_PRICE_ID_YEARLY` is set (a Monthly / Yearly toggle shows the savings, e.g.
   "2 months free", from the two Stripe prices). **Manage subscription** opens Stripe's
@@ -619,7 +668,8 @@ on conflict (user_id) do update set plan = 'paid', paid_until = null;
   first charge is when the trial ends, and cancelling before then costs nothing. Anyone who
   has had a subscription before (recorded on `billing_customers`) gets no second trial.
   A trial counts as paid; Your plan shows "Trial ends <date>".
-- The app only sends `plan: "monthly" | "yearly"`; the server maps it to the price id.
+- The app only sends `plan: "monthly" | "yearly"` and `tier: "individual" | "family"`; the
+  server maps them to the price id.
 - Phones show the plan and usage but no Upgrade button: the App Store and Google Play
   don't allow selling a digital subscription inside the app through Stripe.
 - A Stripe webhook (`/api/billing/webhook`, `netlify/functions/billing.mts`) sets
@@ -654,7 +704,14 @@ To turn it on (Stripe **test mode** first):
    can't be read. Redeploy.
    With yearly on, also allow switching between the two prices in the Customer portal
    (Products → add both prices) if you want people to change period themselves.
-6. Pay with test card `4242 4242 4242 4242`. When it works, repeat 2–5 in live mode.
+6. **Family plan** (optional): run `supabase/migrations/0014_family_plan.sql` first. Add a
+   product "FridgeChef Family" with a monthly price (e.g. $6.99) and, optionally, a yearly
+   one (e.g. $69.90). In Netlify (Functions scope) set `STRIPE_PRICE_ID_FAMILY` and
+   `STRIPE_PRICE_ID_FAMILY_YEARLY`; optional fallback labels (Builds scope):
+   `EXPO_PUBLIC_FAMILY_PLAN_PRICE`, `EXPO_PUBLIC_FAMILY_PLAN_PRICE_YEARLY`. To let people
+   move between Individual and Family themselves, add both products to the Customer portal
+   and allow switching plans. Redeploy.
+7. Pay with test card `4242 4242 4242 4242`. When it works, repeat 2–6 in live mode.
 
 ### Invite a friend
 
@@ -685,9 +742,9 @@ through it, **both people get a free week of the paid plan**.
 - **Free weeks stack** (each starts when the current one ends) and live in
   `referral_rewards.bonus_until`, **not** `user_plans.paid_until`: the Stripe webhook
   rewrites `user_plans`, which would wipe them. "Paid" everywhere means `user_plans` says
-  paid, paid time the admin gave is running, **or** a free week is: `use_quota()` (daily
-  limits; redefined in 0012 and 0013), Your plan, and the owner dashboard's Paid / free tile
-  (counted once).
+  paid, paid time the admin gave is running, **or** a free week is: `use_quota()`
+  (allowances; redefined in 0012 and 0014), Your plan, and the owner dashboard's Paid / free
+  tile (counted once).
 - **Subscribers:** someone already paying through Stripe still gets the week recorded, but
   it overlaps their subscription. Real Stripe credit (a free week added to a subscription)
   is **not** part of this feature.
@@ -757,12 +814,17 @@ Environment variables**:
 | `ANTHROPIC_API_KEY` | your Claude API key | **Secret**, Functions scope only |
 | `ALLOWED_EMAILS` | optional, comma-separated | Only these accounts can use AI |
 | `YOUTUBE_API_KEY` | YouTube Data API v3 key | **Secret**, Functions scope only. Turns on recipe-video search |
-| `SUPABASE_SECRET_KEY` | Supabase secret key (`sb_secret_…`) | **Secret**, Functions scope only. Turns on daily limits and the shared cache (see above) |
-| `STRIPE_SECRET_KEY` | Stripe secret key (`sk_test_…` / `sk_live_…`) | **Secret**, Functions scope only. Paid plan (see "Paid plan with Stripe") |
+| `SUPABASE_SECRET_KEY` | Supabase secret key (`sb_secret_…`) | **Secret**, Functions scope only. Turns on daily limits, the shared cache (see above) and the AI cost record (see "What AI costs") |
+| `AI_MODEL_RECIPES` | optional, e.g. `claude-sonnet-5-5` | Functions scope. Model for recipe ideas and site search; default `claude-haiku-5-5` |
+| `AI_MODEL_READING` | optional, e.g. `claude-sonnet-5-5` | Functions scope. Model for receipts, food photos, lists and video captions; default `claude-haiku-5-5` |
+| `STRIPE_SECRET_KEY` | Stripe secret key (`sk_test_…` / `sk_live_…`) | **Secret**, Functions scope only. Paid plans (see "Individual and Family plans with Stripe") |
 | `STRIPE_WEBHOOK_SECRET` | webhook signing secret (`whsec_…`) | **Secret**, Functions scope only |
 | `STRIPE_PRICE_ID` | monthly price id (`price_…`) | Functions scope |
 | `EXPO_PUBLIC_PAID_PLAN_PRICE` | e.g. `$3.99/month` | Public; the price shown on Your plan (if Stripe's price can't be read) |
 | `STRIPE_PRICE_ID_YEARLY` | optional yearly price id (`price_…`) | Functions scope; unset = monthly only |
+| `STRIPE_PRICE_ID_FAMILY` | optional Family monthly price id (`price_…`) | Functions scope; unset = no Family plan. Needs `0014_family_plan.sql` |
+| `STRIPE_PRICE_ID_FAMILY_YEARLY` | optional Family yearly price id (`price_…`) | Functions scope |
+| `EXPO_PUBLIC_FAMILY_PLAN_PRICE`, `…_YEARLY` | optional, e.g. `$6.99/month`, `$69.90/year` | Public; fallback Family price labels |
 | `STRIPE_TRIAL_DAYS` | optional free-trial days, e.g. `7` | Functions scope; unset or `0` = no trial; first-time subscribers only. A length saved in Admin → Plans & limits wins |
 | `EXPO_PUBLIC_PAID_PLAN_PRICE_YEARLY` | optional, e.g. `$39.90/year` | Public; fallback yearly price label |
 | `INSTACART_API_KEY` | Instacart Developer Platform key (`keys.…`) | **Secret**, Functions scope only. Optional: Instacart list pages (see "Send the list to a delivery service") |
@@ -797,6 +859,34 @@ Then copy `.env.example` to `.env.local` and set `EXPO_PUBLIC_AI_URL` to the ser
 address (your computer's LAN IP while developing). Restart `npm start`. The API key stays on
 the server and is never bundled into the app. Set `APP_TOKEN` on the server and
 `EXPO_PUBLIC_AI_TOKEN` in the app to stop strangers from using your server.
+
+### Which AI model, and what AI costs
+
+Every AI feature uses **Claude Haiku 5.5** by default ($0.10 / $0.50 per million tokens in /
+out): about a fortieth of Claude Opus 5.5, so most requests cost a fraction of a cent.
+`server/aiModels.ts` picks the model; two settings move a group of features to another
+model without a code change:
+
+| Setting | Features | Default |
+|---|---|---|
+| `AI_MODEL_RECIPES` | recipe ideas, finding recipes on your sites | `claude-haiku-5-5`, medium effort |
+| `AI_MODEL_READING` | receipts, food photos, typed or spoken lists, video captions | `claude-haiku-5-5`, low effort |
+| `AI_MODEL` | both groups (the two above win over it) | |
+
+For example `AI_MODEL_RECIPES=claude-sonnet-5-5` gives richer recipe ideas at about 20x the
+cost. Only models listed in `MODEL_PRICES` (`server/aiCost.ts`) are accepted, so every
+request can be priced. `AI_EFFORT_RECIPES` / `AI_EFFORT_READING` (`low`, `medium`, `high`)
+change the effort. On Sonnet or Opus, a request a safety check declines is retried on a
+fallback model; Haiku has no fallback, so the app shows its usual "couldn't read this" message.
+
+**Cost tracking.** Every AI request's real cost is worked out from the token counts Claude
+sends back with each answer, at list prices, plus 1¢ per web search (`server/aiCost.ts`).
+The hosted app writes one row per request to `public.ai_calls`: run
+`supabase/migrations/0013_ai_calls.sql` once in the SQL Editor (until then the server logs a
+warning and AI still works). Admin → Stats shows the totals: cost per feature, per person,
+and the costliest account over 30 days. The migration has ready-made queries (cost per
+person, per feature and model, per household). The local server prints one line per
+request instead.
 
 ## Project layout
 
@@ -857,10 +947,10 @@ and split into sections:
 | Section | What you can do |
 |---|---|
 | Overview | Stats (below) and a way into every section |
-| People | Find anyone by email or account id; see their plan, Stripe status, payments, today's usage, invites, household and admin history; give paid time, end it, reset today's limits |
+| People | Find anyone by email or account id; see their plan (Family and who pays included), Stripe status, payments, this period's usage, invites, household and admin history; give paid time, end it, reset their limits |
 | Revenue | Monthly recurring revenue, who pays, trials, churn, money collected by month, failed payments, who's set to cancel |
-| Billing | Which plans are on sale and which is picked first, promotion codes, grace after a failed payment, and a check of the Stripe setup |
-| Plans & limits | Daily AI requests and YouTube searches on each plan; the free-trial length |
+| Billing | Which plans are on sale (monthly, yearly, Family) and which is picked first, promotion codes, grace after a failed payment, and a check of the Stripe setup |
+| Plans & limits | AI requests and YouTube searches a day, and recipe-site searches a month, on the free, paid and Family plans; the free-trial length |
 | Free & paid | Which features need the paid plan (below) |
 | Invites | Turn invite-a-friend on or off; free days, how new a friend's account must be, rewards a year |
 | AI | Pause every AI feature; a daily AI spending cap; when Tonight offers AI ideas |
@@ -870,17 +960,23 @@ and split into sections:
 Settings for everyone live in Supabase `app_settings` (`0005_app_settings.sql`); the server
 reads them within a minute and phones within about 30 minutes. Prices stay in Stripe.
 
-**Turning on the new sections:** run `supabase/migrations/0013_admin_controls.sql` in the
-**Supabase SQL Editor** (safe to run again; needs 0001–0012). Until then, People, the Activity log and saving
-daily limits say to run it first; the rest works, but changes aren't logged. No new Netlify
-variables.
+**Turning on the new sections:** run `supabase/migrations/0016_admin_controls.sql` in the
+**Supabase SQL Editor** (safe to run again; needs 0001–0014, so run `0013_ai_calls.sql` and
+`0014_family_plan.sql` first if you haven't; it stops with a message saying so). It used to
+be `0013_admin_controls.sql`: if you ran that, run 0013_ai_calls, 0014 and then 0016 (it
+replaces everything the old file made, and leaves `use_quota` to 0014). Until then, People,
+the Activity log and saving limits say to run it first; the rest works, but changes aren't
+logged. No new Netlify variables.
 
 ### People: helping someone
 
 Search by part of an email (or paste an account id); it opens on the newest 25 accounts.
 An account's page shows when they joined and last signed in, whether they're paid and why
-(subscription, Stripe trial, time you gave, invite week), their Stripe customer and
-subscription (with **Open in Stripe** and copy buttons), today's usage against their limits,
+(subscription, Stripe trial, a Family plan they pay for or someone in their household pays
+for, with a button to open the payer's account, time you gave, invite week), their Stripe
+customer and subscription (with **Open in Stripe** and copy buttons), this period's usage
+against their limits (AI requests and YouTube searches today, recipe-site searches this
+month; on a Family plan, the household's shared count),
 their invite code and who invited them, their household and its members, and what admins
 changed on the account. **Email them** opens your mail app.
 
@@ -890,13 +986,16 @@ changed on the account. **Email them** opens your mail app.
   **End the paid time you gave** stops it now. Gifts live in `plan_grants`, apart from
   `user_plans`, so the Stripe webhook can't wipe them. Your plan shows "Paid plan ✓ Gift"
   and "Paid plan on us until <date>".
-- **Reset today's limits** for one kind or all. The used count moves to an `<kind>_reset`
-  row, so the limit starts over while Stats and the spending cap still count it.
+- **Reset** one kind or all limits for the current period (today, or this month for
+  site searches). The used count moves to an `<kind>_reset` row, so the limit starts over
+  while Stats and the spending cap still count it. On a Family plan the household shares
+  one allowance (counted on the payer's account), so resetting anyone in it resets that
+  shared count, and the log says so.
 - **End their invite time** ends a running free week from invites.
 - Refunds, cancelling and card changes stay in Stripe's dashboard.
 - Only the admin can read any of this: each lookup and change is a database function that
   checks `app_admins` first (`admin_find_users`, `admin_user_detail`, `admin_gift_paid`, …
-  in `0013_admin_controls.sql`), and each change writes the activity log in the same step.
+  in `0016_admin_controls.sql`), and each change writes the activity log in the same step.
 
 ### Revenue (Admin → Revenue)
 
@@ -928,6 +1027,10 @@ so, and the numbers are test money.
   - **Plans on sale**: monthly, yearly or both. Yearly also needs
     `STRIPE_PRICE_ID_YEARLY`. If you turn off the only plan that has a price, monthly
     stays on, so there's always something to buy. Checkout refuses a plan that's off.
+  - **Family plan**: on sale or not (on by default; it also needs
+    `STRIPE_PRICE_ID_FAMILY`). It follows the same monthly/yearly choice, and Family
+    yearly needs `STRIPE_PRICE_ID_FAMILY_YEARLY`. When it's off, Upgrade offers only
+    Individual and checkout refuses Family; people already on Family keep it.
   - **Picked first**: which plan Your plan selects when both are on sale.
   - **Promotion codes at checkout**: adds a promotion code box to Stripe Checkout
     (`allow_promotion_codes`). Off by default.
@@ -940,7 +1043,8 @@ so, and the numbers are test money.
   customers only. Codes are letters, digits and dashes, 3–40 long. People can only use
   them when promotion codes at checkout are on.
 - **Stripe setup**: whether the secret key is set and if it's a test or live key, the
-  webhook signing secret, both prices (amount, and whether they're active), the webhook
+  webhook signing secret, every price (Individual and Family, monthly and yearly: amount,
+  and whether they're active), the webhook
   at `/api/billing/webhook` (on, and listening to every event the app needs) and the
   trial length set on Netlify. Keys are never shown, only whether they're set; they stay
   in Netlify's environment variables. A summary at the top names anything to fix.
@@ -963,9 +1067,11 @@ upgrade on the web with card `4242 4242 4242 4242` and the code. Card
 
 ### Plans & limits
 
-- **Daily limits**: the `plan_limits` table, free and paid × AI requests and YouTube
-  searches (0 = none on that plan, up to 100,000). The server uses a new limit on the next
-  request.
+- **Limits**: the `plan_limits` table, free, paid and Family × AI requests and YouTube
+  searches a day and recipe-site searches a month (0 = none on that plan, up to 100,000).
+  Saving changes only the number, never whether it's a day or a month. A Family household
+  shares one allowance. The server uses a new limit on the next request. (Running
+  `0014_family_plan.sql` again puts its default numbers back.)
 - **Free trial**: days before the first payment at Checkout (0 = none, up to 730). Until you
   save one, `STRIPE_TRIAL_DAYS` in Netlify decides; **Use the Netlify setting** goes back to
   it. Only new checkouts by people who never subscribed get one.
@@ -977,15 +1083,17 @@ upgrade on the web with card `4242 4242 4242 4242` and the code. Card
   People see your message, or a standard one; add a Spanish one too, or the standard Spanish
   message is used. Nothing is sent to the AI and nothing counts against limits. YouTube
   search and everything else keep working.
-- **Daily spending cap**: whole US dollars a day for the whole app (0 = no cap). The server
-  turns it into requests at the estimated $0.062 each (`server/aiCost.ts`) and, once today's
-  AI requests (UTC, all accounts) reach that, answers with a "back at midnight UTC" message.
-  It's an estimate; set a spend limit in the Claude Console too. If today's total can't be
-  read, AI stays on.
+- **Daily spending cap**: whole US dollars a day for the whole app (0 = no cap). Before each
+  AI request the server adds up what AI actually cost today (UTC, all accounts: the
+  `ai_calls` record, via `ai_spend_today()` in 0016) and, once that reaches the cap, answers
+  with a "back at midnight UTC" message. Admin → AI shows today's measured spend. If the
+  record can't be read (before `0013_ai_calls.sql`), it counts today's AI requests at the
+  estimated $0.0016 each instead (`server/aiEstimate.ts`). Either way it isn't your bill, so
+  set a spend limit in the Claude Console too. If neither total can be read, AI stays on.
 
 ### Activity log
 
-Every change made in Admin (settings, daily limits, paid time given or ended, resets) is
+Every change made in Admin (settings, limits, paid time given or ended, resets) is
 written by the database itself into `admin_activity`, with who did it and when. New
 promotion codes and turning one off or on are written there by the server. Settings
 and limits changed in the SQL Editor are logged too, without a name. Only the admin can read
@@ -1011,8 +1119,10 @@ AI high-protein version.
 - **On the free plan, a paid feature** shows a lock with "See plans" in the app, and the
   server answers "This is part of the paid plan" (HTTP 402) without using an AI request.
   Your plan lists the paid-only features under "Go paid".
-- **Who counts as paid**: the paid plan, a Stripe free trial, paid time you gave (Admin →
-  People) and a free week from an invite, the same as the daily limits.
+- **Who counts as paid**: Individual, Family (including a Family plan someone else in your
+  household pays for), a Stripe free trial, paid time you gave (Admin → People) and a free
+  week from an invite, the same as the allowances. The app reads this from `my_plan()`
+  (migration 0014), and from your own rows before 0014 has been run.
 - **Changes take effect** on the server within a minute and in the app within about 30
   minutes. Until a phone catches up, the server's message explains the refusal.
 - It needs what the daily limits need (`0004`, and `SUPABASE_SECRET_KEY` on Netlify). The
@@ -1036,14 +1146,16 @@ on conflict do nothing;
 ### Owner dashboard (Admin → Overview)
 
 The Admin screen opens with Stats: sign-ups (total, last 7 and 30 days), people active
-today, AI requests per day for 30 days with an estimated cost, paid vs free accounts,
+today, AI requests per day for 30 days with their measured cost (per feature and per person),
+paid vs free accounts,
 households, and recipe bank size, plus a 30-day chart of daily active people and AI requests.
 
 - **Where the numbers come from:** `GET /api/admin/stats` (`netlify/functions/admin.mts`,
   logic in `server/adminStats.ts`). Read-only queries with the server's secret key: Supabase
   Auth's user list for sign-ups, `usage_daily` for activity and AI requests ("active" = at
-  least one AI request or video search that day), `user_plans`, `billing_customers`,
-  `households`/`household_members` and `recipe_bank` for the rest.
+  least one AI request or video search that day), `ai_calls` for what AI really cost,
+  `user_plans`, `billing_customers`, `households`/`household_members` and `recipe_bank` for
+  the rest.
 - **Who can see them:** the server reads the caller's Supabase login token
   (`server/auth.ts`), then checks that the account is in `app_admins`, the same list the
   Admin screen uses. Not signed in → 401; signed in but not an admin → 403. If `app_admins`
@@ -1052,10 +1164,11 @@ households, and recipe bank size, plus a 30-day chart of daily active people and
   `SUPABASE_SECRET_KEY` (or the older `SUPABASE_SERVICE_ROLE_KEY`), which `/api` already
   needs; they must be scoped to Functions, and the secret key must stay out of any
   `EXPO_PUBLIC_` variable. Without the secret key the route answers 503.
-- **Estimated AI cost:** `EST_AI_COST_PER_REQUEST_USD` in `server/aiCost.ts` = $0.062,
-  from an assumed 3,000 input and 2,500 output tokens per request at Claude Opus 5.5 list
-  prices ($4 / $20 per million tokens). Change `AI_TOKENS_PER_REQUEST_ESTIMATE` or
-  `AI_PRICE_USD_PER_MTOK` if your usage differs; the Claude Console has the real spend.
+- **AI cost:** measured from `ai_calls` (see "What AI costs"): the total, the average per
+  request, cost per feature, cost per person and the most one person ran up in 30 days.
+  Before `0013_ai_calls.sql` runs, the tiles fall back to an estimate:
+  `EST_AI_COST_PER_REQUEST_USD` in `server/aiEstimate.ts` = $0.00155, from an assumed 3,000
+  input and 2,500 output tokens per request at Claude Haiku 5.5 list prices.
 - **Caching:** the finished numbers are kept in the function's memory for 3 minutes, so
   refreshing doesn't hit the database each time.
 - **Missing tables:** a metric whose table isn't there yet (for example `billing_customers`
@@ -1083,6 +1196,7 @@ And the recipe bank's rules and checks:
 cd supabase/tests && createdb fc_bank_test && psql -v ON_ERROR_STOP=1 -d fc_bank_test -f auth_stub.sql -f ../migrations/0007_recipe_bank.sql -f recipe_bank_test.sql
 cd supabase/tests && createdb fc_settings_test && psql -v ON_ERROR_STOP=1 -d fc_settings_test -f auth_stub.sql -f ../migrations/0005_app_settings.sql -f app_settings_test.sql
 cd supabase/tests && createdb fc_referral_test && psql -v ON_ERROR_STOP=1 -d fc_referral_test -f auth_stub.sql -f ../migrations/0004_usage_limits.sql -f ../migrations/0012_referrals.sql -f referral_test.sql
+cd supabase/tests && createdb fc_family_test && psql -v ON_ERROR_STOP=1 -d fc_family_test -f auth_stub.sql -f ../migrations/0001_household.sql -f ../migrations/0004_usage_limits.sql -f ../migrations/0012_referrals.sql -f ../migrations/0014_family_plan.sql -f family_test.sql
 ```
 
 And the Admin controls (every migration, then the test):

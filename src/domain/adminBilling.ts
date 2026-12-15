@@ -24,6 +24,8 @@ export interface RevenueNumbers {
   unpaid: number;
   cancelling: number;
   plans: Record<PlanPeriod, number>;
+  /** Of those, on the Family plan; missing from a server older than this app. */
+  family?: number;
   last30: { started: number; trialsStarted: number; ended: number };
   churn: { payingAtStart: number; left: number };
   trials90: { ended: number; paid: number; didNotPay: number; waiting: number };
@@ -83,6 +85,9 @@ export interface StripeSetup {
   webhookSecret: boolean;
   monthlyPrice: PriceCheck;
   yearlyPrice: PriceCheck;
+  /** Missing from a server older than this app (= not set). */
+  familyPrice?: PriceCheck;
+  familyYearlyPrice?: PriceCheck;
   trialEnvDays: number;
   webhookUrl: string | null;
   webhook: Metric<{ url: string; enabled: boolean; missingEvents: string[] } | null>;

@@ -1,6 +1,7 @@
-// Taste & settings → "Your turn to cook" reminder: on or off, and what time the
-// day before. Kept on this device only (each person sets their own), next to the
-// weekly plan reminder.
+// Taste & settings → "Your turn to cook" reminder: on or off, what time the day
+// before, and (phones) whether to also remind you about nights cooked by people
+// without an account. Kept on this device only (each person sets their own), next
+// to the weekly plan reminder.
 
 import { Platform, Text } from 'react-native';
 import { useSQLiteContext } from 'expo-sqlite';
@@ -50,6 +51,15 @@ export function CookReminderSettings() {
               ? t('plan.cookReminder.statusWeb', { time: timeLabel(r.hour, r.minute) })
               : t('plan.cookReminder.statusPhone', { time: timeLabel(r.hour, r.minute) })}
           </Text>
+          {!web && (
+            <>
+              <Muted>{t('plan.cookReminder.peopleLabel')}</Muted>
+              <Row>
+                <Chip label={t('common.off')} active={!r.people} onPress={() => persist({ people: false })} />
+                <Chip label={t('common.on')} active={r.people} onPress={() => persist({ people: true })} />
+              </Row>
+            </>
+          )}
         </>
       )}
     </Card>

@@ -102,7 +102,8 @@ function Headline({ r, refresh, busy }: { r: Revenue; refresh: () => void; busy:
           </Row>
           <Muted>
             By plan, counting trials and payment trouble: {n.plans.monthly} monthly, {n.plans.yearly} yearly
-            {n.plans.other ? `, ${n.plans.other} other` : ''}.
+            {n.plans.other ? `, ${n.plans.other} other` : ''}
+            {n.family ? ` (${n.family} of them on the Family plan)` : ''}.
           </Muted>
         </>
       ) : (

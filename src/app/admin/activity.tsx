@@ -1,5 +1,5 @@
 // Admin → Activity log: every change made from Admin (and settings or limits changed
-// in the SQL Editor), newest first. Written by the database itself (0013), so it
+// in the SQL Editor), newest first. Written by the database itself (0016), so it
 // can't be skipped or edited from the app.
 
 import { useState } from 'react';

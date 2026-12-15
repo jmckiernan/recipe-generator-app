@@ -12,9 +12,11 @@ import {
   createCheckout,
   createPortal,
   type CustomerRow,
+  familyPriceIds,
   handleWebhook,
   isPaidStatus,
   parsePeriod,
+  parseTier,
   parseTrialDays,
   PAYMENT_GRACE_SECONDS,
   planFromSubscription,
@@ -104,8 +106,10 @@ function fakeStripe(current: () => Stripe.Subscription = () => sub()) {
       async retrieve(id) {
         calls.prices.push(id);
         if (id === 'price_broken') throw new Error('No such price');
-        const yearly = id === 'price_yearly';
-        return { id, unit_amount: yearly ? 3990 : 399, currency: 'usd', recurring: { interval: yearly ? 'year' : 'month', interval_count: 1 } as Stripe.Price.Recurring };
+        const yearly = id === 'price_yearly' || id === 'price_family_yearly';
+        const family = id.startsWith('price_family');
+        const amount = family ? (yearly ? 6990 : 699) : yearly ? 3990 : 399;
+        return { id, unit_amount: amount, currency: 'usd', recurring: { interval: yearly ? 'year' : 'month', interval_count: 1 } as Stripe.Price.Recurring };
       },
     },
     // Real verification (pure crypto, no network).
@@ -156,7 +160,7 @@ describe('checkout', () => {
       customer: 'cus_new',
       client_reference_id: 'user-1',
       line_items: [{ price: 'price_monthly', quantity: 1 }],
-      subscription_data: { metadata: { supabase_user_id: 'user-1' } },
+      subscription_data: { metadata: { supabase_user_id: 'user-1', plan: 'individual' } },
       success_url: 'https://fridgechef.example/my-plan?checkout=success',
       cancel_url: 'https://fridgechef.example/my-plan?checkout=cancelled',
     });
@@ -258,14 +262,14 @@ describe('free trial', () => {
   it('a cancelled subscriber gets no second trial', async () => {
     const t = setup([{ ...linked, stripe_subscription_id: 'sub_old', subscription_status: 'canceled' }], undefined, trial);
     await createCheckout(t.deps, user, 'monthly');
-    expect(t.calls.checkout[0].subscription_data).toEqual({ metadata: { supabase_user_id: 'user-1' } });
+    expect(t.calls.checkout[0].subscription_data).toEqual({ metadata: { supabase_user_id: 'user-1', plan: 'individual' } });
     expect(t.calls.checkout[0].payment_method_collection).toBeUndefined();
   });
 
   it('no trial when STRIPE_TRIAL_DAYS is unset', async () => {
     const t = setup();
     await createCheckout(t.deps, user);
-    expect(t.calls.checkout[0].subscription_data).toEqual({ metadata: { supabase_user_id: 'user-1' } });
+    expect(t.calls.checkout[0].subscription_data).toEqual({ metadata: { supabase_user_id: 'user-1', plan: 'individual' } });
   });
 
   it('someone already trialing counts as paid and cannot check out again', async () => {
@@ -298,6 +302,7 @@ describe('billing options', () => {
         monthly: { available: true, price: { amount: 399, currency: 'usd', interval: 'month', intervalCount: 1 } },
         yearly: { available: true, price: { amount: 3990, currency: 'usd', interval: 'year', intervalCount: 1 } },
         preferred: 'monthly',
+        family: { monthly: { available: false, price: null }, yearly: { available: false, price: null }, preferred: 'monthly' },
         trialDays: 7,
       },
     });
@@ -446,6 +451,99 @@ describe('Supabase billing store', () => {
     expect(ok.calls[0].url).toContain('billing_customers?select=user_id&stripe_customer_id=eq.cus_1');
     const down = fakeFetch([], 500);
     await expect(supabaseBillingStore('https://x.supabase.co', 'k', down.f).setPlan('u', { plan: 'free', paidUntil: null })).rejects.toThrow('500');
+  });
+});
+
+describe('family plan', () => {
+  const user = { id: 'user-1', email: 'cook@example.com' };
+  const family = { familyPriceId: 'price_family', familyYearlyPriceId: 'price_family_yearly', yearlyPriceId: 'price_yearly' };
+  const familySub = (priceId = 'price_family') =>
+    sub({ items: { object: 'list', data: [{ current_period_end: END, price: { id: priceId } } as Stripe.SubscriptionItem], has_more: false, url: '' } });
+
+  it('reads the plan from the body: missing is Individual, anything odd is refused', () => {
+    expect(parseTier({})).toBe('individual');
+    expect(parseTier(null)).toBe('individual');
+    expect(parseTier({ tier: 'family' })).toBe('family');
+    expect(parseTier({ tier: 'individual' })).toBe('individual');
+    expect(parseTier({ tier: 'price_family' })).toBeNull();
+  });
+
+  it('checks out the Family monthly or yearly price, picked on the server', async () => {
+    const t = setup([], undefined, family);
+    expect((await createCheckout(t.deps, user, 'monthly', 'family')).status).toBe(200);
+    expect(t.calls.checkout[0].line_items).toEqual([{ price: 'price_family', quantity: 1 }]);
+    expect(t.calls.checkout[0].subscription_data?.metadata).toEqual({ supabase_user_id: 'user-1', plan: 'family' });
+    await createCheckout(t.deps, user, 'yearly', 'family');
+    expect(t.calls.checkout[1].line_items).toEqual([{ price: 'price_family_yearly', quantity: 1 }]);
+  });
+
+  it('refuses Family when it is not set up, and an unknown plan', async () => {
+    const t = setup();
+    expect(await createCheckout(t.deps, user, 'monthly', 'family')).toEqual({ status: 400, body: { error: 'The Family plan isn’t available right now.' } });
+    expect((await createCheckout(t.deps, user, 'monthly', null)).status).toBe(400);
+    const noYearly = setup([], undefined, { familyPriceId: 'price_family' });
+    expect((await createCheckout(noYearly.deps, user, 'yearly', 'family')).status).toBe(400);
+    expect(t.calls.checkout).toHaveLength(0);
+  });
+
+  it('does not charge someone their household already covers', async () => {
+    const t = setup([], undefined, family);
+    t.store.planStatus = async () => ({ plan: 'family', source: 'household' });
+    expect(await createCheckout(t.deps, user, 'monthly', 'family')).toEqual({ status: 409, body: { error: 'Your household’s Family plan already covers you.' } });
+    expect((await createCheckout(t.deps, user, 'monthly', 'individual')).status).toBe(409);
+    expect(t.calls.checkout).toHaveLength(0);
+    // Their own plan, or a status that can't be read (before 0014), doesn't block.
+    t.store.planStatus = async () => ({ plan: 'free', source: 'none' });
+    expect((await createCheckout(t.deps, user, 'monthly', 'family')).status).toBe(200);
+    t.store.planStatus = async () => null;
+    expect((await createCheckout(t.deps, user, 'monthly', 'family')).status).toBe(200);
+  });
+
+  it('a Family subscription makes the plan "family"; an Individual one stays "paid"', async () => {
+    expect(familyPriceIds(family)).toEqual(new Set(['price_family', 'price_family_yearly']));
+    expect(planFromSubscription(familySub(), NOW, familyPriceIds(family))).toEqual({ plan: 'family', paidUntil: iso(END + RENEWAL_SLACK_SECONDS) });
+    expect(planFromSubscription(familySub('price_family_yearly'), NOW, familyPriceIds(family)).plan).toBe('family');
+    expect(planFromSubscription(familySub('price_monthly'), NOW, familyPriceIds(family)).plan).toBe('paid');
+    // Past due keeps the plan through the grace period; cancelled is free.
+    expect(planFromSubscription(familySub(), NOW, familyPriceIds(family)).plan).toBe('family');
+    expect(planFromSubscription({ ...familySub(), status: 'past_due' } as Stripe.Subscription, NOW, familyPriceIds(family)).plan).toBe('family');
+    expect(planFromSubscription({ ...familySub(), status: 'canceled' } as Stripe.Subscription, NOW, familyPriceIds(family)).plan).toBe('free');
+  });
+
+  it('webhooks set "family", and switching plans in the portal switches it back', async () => {
+    let current = familySub();
+    const t = setup([linked], () => current, family);
+    await applyEvent(t.deps, event('customer.subscription.updated', current));
+    expect(t.plans.get('user-1')?.plan).toBe('family');
+    current = familySub('price_monthly');
+    await applyEvent(t.deps, event('customer.subscription.updated', current, NOW + 60, 'evt_2'));
+    expect(t.plans.get('user-1')?.plan).toBe('paid');
+  });
+
+  it('offers Family prices only when set', async () => {
+    clearPriceCache();
+    const t = setup([], undefined, family);
+    const out = await billingOptions(t.deps, { id: 'user-1' });
+    expect(out.body.family).toEqual({
+      monthly: { available: true, price: { amount: 699, currency: 'usd', interval: 'month', intervalCount: 1 } },
+      yearly: { available: true, price: { amount: 6990, currency: 'usd', interval: 'year', intervalCount: 1 } },
+      preferred: 'monthly',
+    });
+  });
+
+  it('reads plan_status with the server key, and returns null when it is missing', async () => {
+    const calls: { url: string; body: string }[] = [];
+    const ok = (async (url: string, init: RequestInit) => {
+      calls.push({ url, body: String(init.body) });
+      return Response.json({ plan: 'family', source: 'household', pool: 'someone', payer: 'someone' });
+    }) as unknown as typeof fetch;
+    expect(await supabaseBillingStore('https://x.supabase.co', 'k', ok).planStatus!('user-1')).toEqual({ plan: 'family', source: 'household' });
+    expect(calls[0]).toEqual({ url: 'https://x.supabase.co/rest/v1/rpc/plan_status', body: JSON.stringify({ p_user: 'user-1' }) });
+    const missing = (async () => new Response('{"code":"PGRST202"}', { status: 404 })) as unknown as typeof fetch;
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    expect(await supabaseBillingStore('https://x.supabase.co', 'k', missing).planStatus!('user-1')).toBeNull();
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
   });
 });
 

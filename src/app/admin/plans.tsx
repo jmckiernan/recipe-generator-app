@@ -1,5 +1,6 @@
-// Admin → Plans & limits: how many AI requests and YouTube searches each plan gets a
-// day (plan_limits; the database lets only the admin change them, 0013), and how
+// Admin → Plans & limits: how many AI requests, YouTube searches and recipe-site
+// searches each plan gets (plan_limits: a day, or a month for site searches since
+// 0014; the database lets only the admin change them, 0016), and how
 // long the free trial at checkout is (app_settings trial_days, read by the billing
 // function). Prices stay in Stripe.
 
@@ -13,9 +14,15 @@ import { AdminPage, Loading, NoteLine, useAction } from '../../components/admin/
 import { useAdminSettings, useAdminStats, useLoad } from '../../components/admin/hooks';
 import { Button, Card, H2, Input, Muted, Row, useColors } from '../../components/ui';
 
-const PLANS: PlanLimit['plan'][] = ['free', 'paid'];
-const KINDS = Object.keys(KIND_LABELS);
+const PLAN_NAMES: Record<PlanLimit['plan'], string> = { free: 'Free plan', paid: 'Paid plan', family: 'Family plan' };
 const cell = (plan: string, kind: string) => `${plan}:${kind}`;
+
+/** The plans to show: Family once 0014_family_plan.sql has added its rows. */
+const plansIn = (data: PlanLimit[]): PlanLimit['plan'][] => (data.some((l) => l.plan === 'family') ? ['free', 'paid', 'family'] : ['free', 'paid']);
+/** The counted kinds to show: the usual two, plus any other kind with a row (site searches since 0014). */
+const kindsIn = (data: PlanLimit[]) => Object.keys(KIND_LABELS).filter((k) => k === 'ai' || k === 'youtube_search' || data.some((l) => l.kind === k));
+/** Monthly if any plan's row for it is monthly (0014 makes site searches monthly on every plan). */
+const isMonthly = (data: PlanLimit[], kind: string) => data.some((l) => l.kind === kind && l.period === 'month');
 
 type Action = ReturnType<typeof useAction>;
 
@@ -44,10 +51,11 @@ function LimitsCard() {
   const act = useAction();
   return (
     <Card>
-      <H2>Daily limits</H2>
+      <H2>Limits</H2>
       <Muted>
-        How many of each someone can use a day; counts reset at midnight UTC. 0 means none on that plan. Paid covers subscriptions, trials, time you
-        gave and invite weeks.
+        How many of each someone can use: a day (counts reset at midnight UTC), or a month where it says so (reset on the 1st). 0 means none on that
+        plan. Paid covers subscriptions, trials, time you gave and invite weeks. On the Family plan the household shares
+        one allowance.
       </Muted>
       {!data || error ? <Loading error={error} /> : <LimitsForm key={JSON.stringify(data)} data={data} reload={reload} act={act} />}
       <NoteLine note={act.note} />
@@ -58,6 +66,8 @@ function LimitsCard() {
 function LimitsForm({ data, reload, act }: { data: PlanLimit[]; reload: () => void; act: Action }) {
   const C = useColors();
   const [typed, setTyped] = useState<Record<string, string>>(() => Object.fromEntries(data.map((l) => [cell(l.plan, l.kind), String(l.daily_limit)])));
+  const PLANS = plansIn(data);
+  const KINDS = kindsIn(data);
   const saved = (plan: string, kind: string) => data.find((l) => l.plan === plan && l.kind === kind)?.daily_limit;
   const changed = PLANS.flatMap((plan) =>
     KINDS.filter((kind) => (typed[cell(plan, kind)] ?? '').trim() !== String(saved(plan, kind) ?? '')).map((kind) => ({ plan, kind })),
@@ -67,7 +77,7 @@ function LimitsForm({ data, reload, act }: { data: PlanLimit[]; reload: () => vo
     act.run(async () => {
       for (const { plan, kind } of changed) {
         const v = checkWhole(typed[cell(plan, kind)] ?? '', DAILY_LIMIT_RANGE);
-        if (!v.ok) throw new Error(`${plan === 'free' ? 'Free' : 'Paid'} plan, ${KIND_LABELS[kind]}: ${v.error}`);
+        if (!v.ok) throw new Error(`${PLAN_NAMES[plan]}, ${KIND_LABELS[kind]}: ${v.error}`);
       }
       for (const { plan, kind } of changed) {
         await savePlanLimit({ plan, kind, daily_limit: Number(typed[cell(plan, kind)].trim()) });
@@ -82,13 +92,16 @@ function LimitsForm({ data, reload, act }: { data: PlanLimit[]; reload: () => vo
         <Text style={{ flex: 1.4, color: C.muted, fontSize: 13 }} />
         {PLANS.map((p) => (
           <Text key={p} style={{ flex: 1, color: C.muted, fontSize: 13, fontWeight: '600' }}>
-            {p === 'free' ? 'Free plan' : 'Paid plan'}
+            {PLAN_NAMES[p]}
           </Text>
         ))}
       </Row>
       {KINDS.map((kind) => (
         <Row key={kind} style={{ alignItems: 'center' }}>
-          <Text style={{ flex: 1.4, color: C.text, fontSize: 15 }}>{KIND_LABELS[kind]}</Text>
+          <Text style={{ flex: 1.4, color: C.text, fontSize: 15 }}>
+            {KIND_LABELS[kind]}
+            {isMonthly(data, kind) ? <Text style={{ color: C.muted }}> a month</Text> : <Text style={{ color: C.muted }}> a day</Text>}
+          </Text>
           {PLANS.map((plan) => (
             <View key={plan} style={{ flex: 1 }}>
               <Input
@@ -96,7 +109,7 @@ function LimitsForm({ data, reload, act }: { data: PlanLimit[]; reload: () => vo
                 onChangeText={(t) => setTyped((v) => ({ ...v, [cell(plan, kind)]: t }))}
                 keyboardType="number-pad"
                 placeholder="not set"
-                accessibilityLabel={`${KIND_LABELS[kind]} a day, ${plan} plan`}
+                accessibilityLabel={`${KIND_LABELS[kind]} ${isMonthly(data, kind) ? 'a month' : 'a day'}, ${PLAN_NAMES[plan]}`}
               />
             </View>
           ))}

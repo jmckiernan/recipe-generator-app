@@ -1,5 +1,7 @@
 -- FridgeChef: more control from the Admin screen.
--- Run once in the Supabase SQL Editor (safe to run again), after 0001–0012.
+-- Run once in the Supabase SQL Editor (safe to run again), after 0001–0014:
+-- it needs 0013_ai_calls.sql and 0014_family_plan.sql (and says so if they're missing).
+-- (It was 0013_admin_controls.sql before the Family plan; running it again is safe.)
 --
 -- What it adds:
 -- - admin_activity: a log of admin changes (who, when, old → new). Changes to
@@ -8,17 +10,28 @@
 -- - Admins can change the daily limits (plan_limits) from Admin → Plans & limits.
 -- - plan_grants: paid time the admin gives someone (Admin → Users → Give paid time).
 --   Kept apart from user_plans, which the Stripe webhook rewrites on every
---   subscription event. "Paid" now means: user_plans says paid, OR paid time
---   from the admin is running, OR a free week from an invite is running
---   (paid_reason() below; use_quota() uses it).
--- - "Reset today's limits" moves the person's use today into '<kind>_reset'
---   rows. Those don't count against their limit, but still count in Stats and in
---   the app-wide daily AI spending cap, so the totals stay true.
--- - ai_requests_today(): AI requests across everyone today, for the server's
---   daily AI spending cap (Admin → AI & costs).
+--   subscription event. plan_status() and use_quota() in 0014_family_plan.sql
+--   already count it as paid; this file doesn't redefine use_quota.
+-- - "Reset limits" moves the person's use this period (today, or this month for
+--   monthly kinds; on a Family plan, the household's shared use) into
+--   '<kind>_reset' rows. Those don't count against the limit, but still count in
+--   Stats and in the app-wide daily AI spending cap, so the totals stay true.
+-- - ai_requests_today() and ai_spend_today(): AI requests and measured AI dollars
+--   across everyone today, for the server's daily AI spending cap (Admin → AI).
 -- - Admin-only functions to find people and act on their account. Each one
 --   checks is_admin() itself and logs what it did in the same transaction; the
 --   app can't skip either step.
+
+-- ---------- Needs the Family plan and AI cost tracking ----------
+
+do $$
+begin
+  if to_regprocedure('public.plan_status(uuid)') is null
+     or to_regprocedure('public.quota_period_start(text)') is null
+     or to_regclass('public.ai_calls') is null then
+    raise exception 'Run 0013_ai_calls.sql and 0014_family_plan.sql first, then this file.';
+  end if;
+end $$;
 
 -- ---------- Activity log ----------
 
@@ -90,6 +103,7 @@ begin
   perform public.admin_log('plan_limit', null, jsonb_build_object(
     'plan', new.plan,
     'kind', new.kind,
+    'period', new.period,
     'old', case when tg_op = 'UPDATE' then old.daily_limit end,
     'new', new.daily_limit));
   return null;
@@ -120,67 +134,22 @@ revoke all on public.plan_grants from anon, authenticated;
 grant select (user_id, paid_until, updated_at) on public.plan_grants to authenticated;
 grant select, insert, update, delete on public.plan_grants to service_role;
 
--- Why someone is on the paid plan right now: 'plan' (user_plans: Stripe, or set by
--- hand), 'gift' (paid time from the admin), 'invite' (a free week), or null = free.
+-- Why someone is on a paid plan right now, from plan_status() (0014): 'plan' (their
+-- own subscription in user_plans, Individual or Family), 'household' (a Family plan
+-- someone in their household pays for), 'gift' (paid time from the admin),
+-- 'invite' (a free week), or null = free. (Before the Family plan this file also
+-- redefined use_quota(); 0014's version counts gifts, so it no longer does.)
 create or replace function public.paid_reason(p_user uuid) returns text
 language sql stable security definer set search_path = '' as $$
-  select case
-    when exists (
-      select 1 from public.user_plans up
-       where up.user_id = p_user and up.plan = 'paid' and (up.paid_until is null or up.paid_until > now())
-    ) then 'plan'
-    when exists (select 1 from public.plan_grants g where g.user_id = p_user and g.paid_until > now()) then 'gift'
-    when exists (select 1 from public.referral_rewards rr where rr.user_id = p_user and rr.bonus_until > now()) then 'invite'
+  select case public.plan_status(p_user)->>'source'
+    when 'own' then 'plan'
+    when 'household' then 'household'
+    when 'gift' then 'gift'
+    when 'invite' then 'invite'
   end
 $$;
 revoke all on function public.paid_reason(uuid) from public, anon, authenticated;
 grant execute on function public.paid_reason(uuid) to service_role;
-
--- Same as 0012's use_quota, except the plan comes from paid_reason(), so paid time
--- from the admin counts as paid too. (If you change use_quota again, keep that.)
-create or replace function public.use_quota(p_user uuid, p_kind text, p_amount integer default 1)
-returns jsonb
-language plpgsql
-security definer
-set search_path = ''
-as $$
-declare
-  v_day   date := (now() at time zone 'utc')::date;
-  v_plan  text;
-  v_limit integer;
-  v_used  integer;
-begin
-  v_plan := case when public.paid_reason(p_user) is null then 'free' else 'paid' end;
-
-  select pl.daily_limit into v_limit from public.plan_limits pl where pl.plan = v_plan and pl.kind = p_kind;
-  if v_limit is null then
-    raise exception 'Unknown quota kind: %', p_kind using errcode = '22023';
-  end if;
-
-  if p_amount > 0 then
-    if p_amount <= v_limit then
-      insert into public.usage_daily as u (user_id, day, kind, used)
-        values (p_user, v_day, p_kind, p_amount)
-      on conflict (user_id, day, kind) do update
-        set used = u.used + excluded.used
-        where u.used + excluded.used <= v_limit
-      returning u.used into v_used;
-    end if;
-    if v_used is not null then
-      return jsonb_build_object('allowed', true, 'plan', v_plan, 'kind', p_kind, 'used', v_used, 'limit', v_limit);
-    end if;
-  elsif p_amount < 0 then
-    update public.usage_daily u set used = greatest(0, u.used + p_amount)
-      where u.user_id = p_user and u.day = v_day and u.kind = p_kind;
-  end if;
-
-  select u.used into v_used from public.usage_daily u where u.user_id = p_user and u.day = v_day and u.kind = p_kind;
-  return jsonb_build_object('allowed', p_amount <= 0, 'plan', v_plan, 'kind', p_kind, 'used', coalesce(v_used, 0), 'limit', v_limit);
-end;
-$$;
-
-revoke execute on function public.use_quota(uuid, text, integer) from public, anon, authenticated;
-grant execute on function public.use_quota(uuid, text, integer) to service_role;
 
 -- ---------- The app-wide daily AI spending cap ----------
 
@@ -195,6 +164,18 @@ language sql stable security definer set search_path = '' as $$
 $$;
 revoke all on function public.ai_requests_today() from public, anon, authenticated;
 grant execute on function public.ai_requests_today() to service_role;
+
+-- Dollars of AI everyone used today (UTC), as measured in ai_calls (0013_ai_calls.sql).
+-- The spending cap compares this with the budget; it counts requests only if this
+-- can't be read.
+create or replace function public.ai_spend_today() returns numeric
+language sql stable security definer set search_path = '' as $$
+  select coalesce(sum(c.cost_usd), 0)
+    from public.ai_calls c
+   where c.created_at >= (date_trunc('day', now() at time zone 'utc') at time zone 'utc')
+$$;
+revoke all on function public.ai_spend_today() from public, anon, authenticated;
+grant execute on function public.ai_spend_today() to service_role;
 
 -- ---------- Admin-only account tools ----------
 
@@ -224,7 +205,8 @@ begin
            'email', r.email,
            'created_at', r.created_at,
            'last_sign_in_at', r.last_sign_in_at,
-           'paid_reason', public.paid_reason(r.id)
+           'paid_reason', public.paid_reason(r.id),
+           'plan', public.plan_status(r.id)->>'plan'
          ) order by r.exact desc, r.created_at desc), '[]'::jsonb)
     into out
     from (
@@ -241,8 +223,9 @@ end $$;
 create or replace function public.admin_user_detail(p_user uuid) returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
 declare
-  v_day date := (now() at time zone 'utc')::date;
-  u     record;
+  v_day    date := (now() at time zone 'utc')::date;
+  u        record;
+  v_status jsonb;
 begin
   perform public.admin_guard();
   select au.id, au.email, au.created_at, au.last_sign_in_at, au.email_confirmed_at
@@ -250,6 +233,7 @@ begin
   if not found then
     return null;
   end if;
+  v_status := public.plan_status(p_user);
 
   return jsonb_build_object(
     'id', u.id,
@@ -259,6 +243,21 @@ begin
     'email_confirmed_at', u.email_confirmed_at,
     'is_admin', exists (select 1 from public.app_admins a where a.user_id = p_user),
     'paid_reason', public.paid_reason(p_user),
+    -- {plan, source, pool, payer, max_people} from 0014, plus who pays for a Family plan.
+    'plan_status', v_status || jsonb_build_object(
+        'payer_email', (select pu.email from auth.users pu where pu.id = (v_status->>'payer')::uuid)),
+    -- This period's use against their plan's allowances (the household's, on Family).
+    -- `reset` is what was used before a reset this period (it doesn't count against the limit).
+    'usage', (select coalesce(jsonb_agg(jsonb_build_object(
+                 'kind', pl.kind, 'period', pl.period, 'limit', pl.daily_limit,
+                 'used', coalesce(d.used, 0), 'reset', coalesce(r.used, 0)
+               ) order by pl.kind), '[]'::jsonb)
+        from public.plan_limits pl
+        left join public.usage_daily d
+          on d.user_id = (v_status->>'pool')::uuid and d.kind = pl.kind and d.day = public.quota_period_start(pl.period)
+        left join public.usage_daily r
+          on r.user_id = (v_status->>'pool')::uuid and r.kind = pl.kind || '_reset' and r.day = public.quota_period_start(pl.period)
+       where pl.plan = v_status->>'plan'),
     'plan', (select to_jsonb(x) from (
         select up.plan, up.paid_until, up.updated_at from public.user_plans up where up.user_id = p_user) x),
     'billing', (select to_jsonb(x) from (
@@ -368,31 +367,37 @@ begin
   return jsonb_build_object('ended', true);
 end $$;
 
--- Reset today's limits for one person: today's use (of one kind, or all) moves to
--- '<kind>_reset', which doesn't count against their limit but stays in the totals.
--- Returns {cleared: [{kind, used}]}.
+-- Reset someone's limits: their use this period (today, or this month for a
+-- monthly kind), of one kind or all, moves to '<kind>_reset', which doesn't count
+-- against the limit but stays in the totals. On a Family plan the household shares
+-- one allowance (the payer's rows), so that's what is reset.
+-- Returns {cleared: [{kind, used}], pool}.
 create or replace function public.admin_reset_usage(p_user uuid, p_kind text default null) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare
-  v_day     date := (now() at time zone 'utc')::date;
+  v_pool    uuid;
   r         record;
   v_cleared jsonb := '[]'::jsonb;
 begin
   perform public.admin_guard();
+  v_pool := coalesce((public.plan_status(p_user)->>'pool')::uuid, p_user);
   for r in
     delete from public.usage_daily d
-     where d.user_id = p_user and d.day = v_day and d.used > 0
-       and d.kind not like '%\_reset'
+     using (select distinct on (pl.kind) pl.kind, public.quota_period_start(pl.period) as start
+              from public.plan_limits pl order by pl.kind, pl.plan) k
+     where d.user_id = v_pool and d.kind = k.kind and d.day = k.start and d.used > 0
        and (p_kind is null or d.kind = p_kind)
-    returning d.kind, d.used
+    returning d.kind, d.used, d.day
   loop
     insert into public.usage_daily as u (user_id, day, kind, used)
-      values (p_user, v_day, r.kind || '_reset', r.used)
+      values (v_pool, r.day, r.kind || '_reset', r.used)
     on conflict (user_id, day, kind) do update set used = u.used + excluded.used;
     v_cleared := v_cleared || jsonb_build_array(jsonb_build_object('kind', r.kind, 'used', r.used));
   end loop;
-  perform public.admin_log('reset_usage', p_user, jsonb_build_object('kind', p_kind, 'cleared', v_cleared));
-  return jsonb_build_object('cleared', v_cleared);
+  perform public.admin_log('reset_usage', p_user,
+    jsonb_build_object('kind', p_kind, 'cleared', v_cleared)
+    || case when v_pool <> p_user then jsonb_build_object('household', true) else '{}'::jsonb end);
+  return jsonb_build_object('cleared', v_cleared, 'pool', v_pool);
 end $$;
 
 -- The activity log, newest first: `p_limit` entries (at most 200) older than entry `p_before`.

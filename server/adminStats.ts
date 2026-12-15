@@ -14,15 +14,19 @@
 //
 // A metric whose table is missing (e.g. billing_customers before migration
 // 0009 runs) comes back as { value: null, note } instead of failing the page.
+//
+// AI cost: measured from public.ai_calls (0013_ai_calls.sql), where the server
+// records each request's real token counts and price. The estimate below is
+// only for the daily chart and for before that table exists.
 
-import { AI_PRICE_USD_PER_MTOK, AI_TOKENS_PER_REQUEST_ESTIMATE, EST_AI_COST_PER_REQUEST_USD, estimateAiCostUsd } from './aiCost.js';
+import { AI_PRICE_USD_PER_MTOK, AI_TOKENS_PER_REQUEST_ESTIMATE, EST_AI_COST_PER_REQUEST_USD, estimateAiCostUsd } from './aiEstimate.js';
 import { signedInUser } from './auth.js';
 import { type CacheStore, memoryCache } from './limits.js';
 import { supabaseHeaders } from './supabaseKey.js';
 
-// ---------- Estimated AI cost (server/aiCost.ts) ----------
+// ---------- Estimated AI cost (server/aiEstimate.ts) ----------
 
-export { AI_PRICE_USD_PER_MTOK, AI_TOKENS_PER_REQUEST_ESTIMATE, EST_AI_COST_PER_REQUEST_USD, estimateAiCostUsd } from './aiCost.js';
+export { AI_PRICE_USD_PER_MTOK, AI_TOKENS_PER_REQUEST_ESTIMATE, EST_AI_COST_PER_REQUEST_USD, estimateAiCostUsd } from './aiEstimate.js';
 
 // ---------- Shape of the answer ----------
 
@@ -41,21 +45,53 @@ export interface DayStats {
   estAiCostUsd: number;
 }
 
+/** One AI feature's measured cost. */
+export interface RouteSpend {
+  route: string;
+  requests: number;
+  costUsd: number;
+  /** Average cost of one request. */
+  avgUsd: number;
+  webSearches: number;
+}
+
+export interface AiSpend {
+  requests: number;
+  costUsd: number;
+  avgUsd: number;
+  webSearches: number;
+  /** Claude calls that errored (their cost, if any, isn't counted). */
+  failedCalls: number;
+  /** People with at least one AI request. */
+  people: number;
+  /** Average AI cost per person who used AI. */
+  perPersonUsd: number;
+  /** The most AI cost run up by one person: the account to watch. */
+  topPersonUsd: number;
+  /** Costliest feature first. */
+  byRoute: RouteSpend[];
+  byModel: { model: string; requests: number; costUsd: number }[];
+}
+
 export interface AdminStats {
   generatedAt: string;
   /** How long the server keeps this answer before asking the database again. */
   cacheSeconds: number;
   windowDays: number;
-  aiCost: { perRequestUsd: number; pricePerMTokUsd: typeof AI_PRICE_USD_PER_MTOK; tokensPerRequest: typeof AI_TOKENS_PER_REQUEST_ESTIMATE };
+  aiCost: { perRequestUsd: number; pricePerMTokUsd: { input: number; output: number }; tokensPerRequest: typeof AI_TOKENS_PER_REQUEST_ESTIMATE };
   signups: Metric<{ total: number; last7: number; last30: number }>;
   /** Oldest first, one entry per UTC day for the last `windowDays` days (today last). */
   daily: Metric<DayStats[]>;
   ai30: Metric<{ requests: number; estCostUsd: number }>;
+  /** Measured AI cost over the last `windowDays` days, from ai_calls (missing before 0013_ai_calls.sql). */
+  /** Plus todayUsd: what AI cost so far today (UTC), which the daily spending cap compares. */
+  aiSpend30: Metric<AiSpend & { todayUsd: number }>;
   /**
-   * Paid includes people on a free week from an invite (viaInvite of them; missing before
-   * 0012_referrals.sql) and on paid time from the admin (viaGift; missing before 0013).
+   * paid includes Family subscribers (family of them), people on a free week from an
+   * invite (viaInvite; missing before 0012_referrals.sql) and on paid time from the
+   * admin (viaGift; missing before 0016_admin_controls.sql).
    */
-  plans: Metric<{ paid: number; free: number; viaInvite?: number; viaGift?: number }>;
+  plans: Metric<{ paid: number; free: number; viaInvite?: number; viaGift?: number; family?: number }>;
   subscriptions: Metric<{ customers: number; active: number }>;
   households: Metric<{ households: number; members: number }>;
   recipeBank: Metric<{ total: number; published: number; draft: number }>;
@@ -215,9 +251,9 @@ export async function inviteOnlyPaid(reader: Reader, nowIso: string, paidFilter:
 }
 
 /**
- * People on paid time from the admin (plan_grants, 0013) who aren't also paid in
+ * People on paid time from the admin (plan_grants, 0016_admin_controls.sql) who aren't also paid in
  * user_plans or on a free week from an invite (those are counted already).
- * Before 0013 the table is missing and this throws a "missing" ReadError.
+ * Before that runs the table is missing and this throws a "missing" ReadError.
  */
 export async function giftOnlyPaid(reader: Reader, nowIso: string, paidFilter: string): Promise<number> {
   const rows = await reader.rows<{ user_id: string }>('plan_grants', `select=user_id&paid_until=gt.${encodeURIComponent(nowIso)}&limit=5000`);
@@ -234,6 +270,79 @@ export async function giftOnlyPaid(reader: Reader, nowIso: string, paidFilter: s
     alsoPaid += await reader.count('user_plans', `${paidFilter}&user_id=in.(${ids.slice(i, i + 100).join(',')})`);
   }
   return ids.length - alsoPaid;
+}
+
+export interface AiCallRow {
+  user_id: string | null;
+  route: string;
+  models: string;
+  cost_usd: number | string;
+  web_searches: number;
+  failed_calls: number;
+  created_at?: string;
+}
+
+const money = (n: number) => Math.round(n * 1e6) / 1e6;
+
+/** What AI cost so far today (UTC), the number the spending cap compares (ai_spend_today in 0016). */
+export function aiSpentTodayFromRows(rows: AiCallRow[], now: Date): number {
+  const midnight = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  return money(rows.reduce((n, r) => (r.created_at && Date.parse(r.created_at) >= midnight ? n + Math.max(0, Number(r.cost_usd) || 0) : n), 0));
+}
+
+/** Totals, per feature, per model and per person from ai_calls rows. */
+export function aiSpendFromRows(rows: AiCallRow[]): AiSpend {
+  const routes = new Map<string, RouteSpend>();
+  const models = new Map<string, { model: string; requests: number; costUsd: number }>();
+  const people = new Map<string, number>();
+  let costUsd = 0;
+  let webSearches = 0;
+  let failedCalls = 0;
+  for (const r of rows) {
+    const cost = Math.max(0, Number(r.cost_usd) || 0);
+    costUsd += cost;
+    webSearches += r.web_searches ?? 0;
+    failedCalls += r.failed_calls ?? 0;
+    const route = routes.get(r.route) ?? { route: r.route, requests: 0, costUsd: 0, avgUsd: 0, webSearches: 0 };
+    route.requests++;
+    route.costUsd += cost;
+    route.webSearches += r.web_searches ?? 0;
+    routes.set(r.route, route);
+    const model = r.models || 'unknown';
+    const m = models.get(model) ?? { model, requests: 0, costUsd: 0 };
+    m.requests++;
+    m.costUsd += cost;
+    models.set(model, m);
+    if (r.user_id) people.set(r.user_id, (people.get(r.user_id) ?? 0) + cost);
+  }
+  const perPerson = [...people.values()];
+  return {
+    requests: rows.length,
+    costUsd: money(costUsd),
+    avgUsd: rows.length ? money(costUsd / rows.length) : 0,
+    webSearches,
+    failedCalls,
+    people: people.size,
+    perPersonUsd: people.size ? money(costUsd / people.size) : 0,
+    topPersonUsd: money(Math.max(0, ...perPerson)),
+    byRoute: [...routes.values()]
+      .map((x) => ({ ...x, costUsd: money(x.costUsd), avgUsd: money(x.costUsd / x.requests) }))
+      .sort((a, b) => b.costUsd - a.costUsd || b.requests - a.requests),
+    byModel: [...models.values()].map((x) => ({ ...x, costUsd: money(x.costUsd) })).sort((a, b) => b.costUsd - a.costUsd),
+  };
+}
+
+async function aiCallRows(reader: Reader, fromIso: string): Promise<AiCallRow[]> {
+  const all: AiCallRow[] = [];
+  for (let page = 0; page < MAX_USAGE_PAGES; page++) {
+    const rows = await reader.rows<AiCallRow>(
+      'ai_calls',
+      `select=user_id,route,models,cost_usd,web_searches,failed_calls,created_at&created_at=gte.${encodeURIComponent(fromIso)}&order=id.asc&limit=${USAGE_PAGE}&offset=${page * USAGE_PAGE}`,
+    );
+    all.push(...rows);
+    if (rows.length < USAGE_PAGE) break;
+  }
+  return all;
 }
 
 async function usageRows(reader: Reader, from: string): Promise<UsageRow[]> {
@@ -253,8 +362,10 @@ export async function computeStats(reader: Reader, now = new Date(), serverConfi
   const days = lastDays(now);
   const nowIso = now.toISOString();
 
-  const paidFilter = `plan=eq.paid&or=(paid_until.is.null,paid_until.gt.${encodeURIComponent(nowIso)})`;
-  const [signups, daily, paid, subscriptions, households, recipeBank, viaInvite, viaGift] = await Promise.all([
+  const live = `or=(paid_until.is.null,paid_until.gt.${encodeURIComponent(nowIso)})`;
+  // Individual ('paid') and Family ('family', 0014_family_plan.sql) both pay.
+  const paidFilter = `plan=in.(paid,family)&${live}`;
+  const [signups, daily, paid, subscriptions, households, recipeBank, viaInvite, viaGift, aiSpend30] = await Promise.all([
     metric('auth users', async () => {
       const { times, truncated } = await reader.signupTimes();
       const since = (d: number) => times.filter((t) => Date.parse(t) >= now.getTime() - d * DAY_MS).length;
@@ -262,7 +373,10 @@ export async function computeStats(reader: Reader, now = new Date(), serverConfi
       return { total: times.length, last7: since(7), last30: since(30) };
     }),
     metric('usage_daily', async () => dailyFromUsage(await usageRows(reader, days[0]), days)),
-    metric('user_plans', () => reader.count('user_plans', paidFilter)),
+    metric('user_plans', async () => {
+      const [all, family] = await Promise.all([reader.count('user_plans', paidFilter), reader.count('user_plans', `plan=eq.family&${live}`)]);
+      return { all, family };
+    }),
     metric('billing_customers', async () => {
       const [customers, active] = await Promise.all([
         reader.count('billing_customers'),
@@ -284,14 +398,18 @@ export async function computeStats(reader: Reader, now = new Date(), serverConfi
     }),
     metric('referral_rewards', () => inviteOnlyPaid(reader, nowIso, paidFilter)),
     metric('plan_grants', () => giftOnlyPaid(reader, nowIso, paidFilter)),
+    metric('ai_calls', async () => {
+      const rows = await aiCallRows(reader, `${days[0]}T00:00:00Z`);
+      return { ...aiSpendFromRows(rows), todayUsd: aiSpentTodayFromRows(rows, now) };
+    }),
   ]);
 
   // A free week from an invite and paid time from the admin count as paid. Before
-  // 0012 / 0013 those tables are missing: just leave them out.
+  // 0012 / 0016 those tables are missing: just leave them out.
   const invite = viaInvite.value ?? 0;
   const gift = viaGift.value ?? 0;
-  const paidTotal = paid.value === null ? null : paid.value + invite + gift;
-  const plans: Metric<{ paid: number; free: number; viaInvite?: number; viaGift?: number }> =
+  const paidTotal = paid.value === null ? null : paid.value.all + invite + gift;
+  const plans: Metric<{ paid: number; free: number; viaInvite?: number; viaGift?: number; family?: number }> =
     paidTotal === null
       ? { value: null, note: paid.note }
       : signups.value === null
@@ -302,6 +420,7 @@ export async function computeStats(reader: Reader, now = new Date(), serverConfi
               free: Math.max(0, signups.value.total - paidTotal),
               ...(viaInvite.value !== null ? { viaInvite: viaInvite.value } : {}),
               ...(viaGift.value !== null ? { viaGift: viaGift.value } : {}),
+              ...(paid.value?.family ? { family: paid.value.family } : {}),
             },
           };
 
@@ -321,6 +440,7 @@ export async function computeStats(reader: Reader, now = new Date(), serverConfi
     signups,
     daily,
     ai30,
+    aiSpend30,
     plans,
     subscriptions,
     households,

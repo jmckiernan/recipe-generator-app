@@ -1,5 +1,5 @@
 // Settings the admin changes under Admin, as the app reads and checks them before
-// saving. They live in Supabase app_settings (migrations 0005 and 0013); the server
+// saving. They live in Supabase app_settings (migrations 0005 and 0016); the server
 // reads the same rows (server/settings.ts keeps the same keys, defaults and reading;
 // __tests__/adminControls.test.ts checks that the two agree).
 //
@@ -112,6 +112,8 @@ export interface BillingSettings {
   monthly: boolean;
   /** Offer the yearly plan (only possible when STRIPE_PRICE_ID_YEARLY is set on Netlify). */
   yearly: boolean;
+  /** Offer the Family plan (only possible when STRIPE_PRICE_ID_FAMILY is set). Its periods follow monthly / yearly. */
+  family: boolean;
   /** Which plan the Plan screen picks first when both are offered. */
   preferred: OfferedPeriod;
   /** Let people type a promotion code on Stripe's checkout page. */
@@ -120,14 +122,14 @@ export interface BillingSettings {
   graceDays: number;
 }
 
-export const DEFAULT_BILLING_SETTINGS: BillingSettings = { monthly: true, yearly: true, preferred: 'monthly', promoCodes: false, graceDays: 3 };
+export const DEFAULT_BILLING_SETTINGS: BillingSettings = { monthly: true, yearly: true, family: true, preferred: 'monthly', promoCodes: false, graceDays: 3 };
 export const GRACE_DAYS_RANGE: Range = { min: 0, max: 30 };
 
 export function parseBillingSettings(v: unknown): BillingSettings {
   const out = { ...DEFAULT_BILLING_SETTINGS };
   const o = obj(v);
   if (!o) return out;
-  for (const k of ['monthly', 'yearly', 'promoCodes'] as const) {
+  for (const k of ['monthly', 'yearly', 'family', 'promoCodes'] as const) {
     if (typeof o[k] === 'boolean') out[k] = o[k];
   }
   if (o.preferred === 'monthly' || o.preferred === 'yearly') out.preferred = o.preferred;
@@ -136,12 +138,18 @@ export function parseBillingSettings(v: unknown): BillingSettings {
 }
 
 /**
- * What the Plan screen will actually offer (the server's rule in server/billing.ts):
- * yearly needs its Stripe price; with nothing else on offer, monthly stays on.
+ * What the Plan screen will actually offer of one plan (the server's rule,
+ * offeredPeriods in server/billing.ts): yearly needs its Stripe price; with
+ * nothing else of that plan on offer, monthly stays on. `sold` false (the Family
+ * plan switched off, or no Family price) offers neither.
  */
-export function offeredPlans(s: BillingSettings, yearlyPriceSet: boolean): { monthly: boolean; yearly: boolean; preferred: OfferedPeriod } {
-  const yearly = yearlyPriceSet && s.yearly;
-  const monthly = s.monthly || !yearly;
+export function offeredPlans(
+  s: BillingSettings,
+  yearlyPriceSet: boolean,
+  sold = true,
+): { monthly: boolean; yearly: boolean; preferred: OfferedPeriod } {
+  const yearly = sold && yearlyPriceSet && s.yearly;
+  const monthly = sold && (s.monthly || !yearly);
   return { monthly, yearly, preferred: yearly && (s.preferred === 'yearly' || !monthly) ? 'yearly' : 'monthly' };
 }
 

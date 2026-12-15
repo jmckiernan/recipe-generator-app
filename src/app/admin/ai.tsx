@@ -132,6 +132,8 @@ function BudgetCard({
   const cap = parsed.ok && per ? dailyRequestCap(parsed.value, per) : undefined;
   const todayKey = new Date().toISOString().slice(0, 10);
   const today = stats?.daily.value?.find((d) => d.day === todayKey);
+  // Measured (ai_calls, 0013_ai_calls.sql) once the server records it; else the estimate.
+  const spentToday = stats?.aiSpend30?.value?.todayUsd;
   const asOf = stats ? new Date(stats.generatedAt).toLocaleTimeString('en-US', { timeStyle: 'short' }) : '';
 
   const save = () =>
@@ -146,20 +148,32 @@ function BudgetCard({
     <Card>
       <H2>Daily AI spending cap</H2>
       <Muted>
-        The most the whole app may spend on AI in a day (UTC), in US dollars. Once today&apos;s AI requests reach it, AI features stop for
-        everyone until midnight UTC, with a message saying so. It&apos;s an estimate from the number of requests, not your bill; set a spend limit
-        in the Claude Console too. 0 = no cap.
+        The most the whole app may spend on AI in a day (UTC), in US dollars. Once today&apos;s AI cost reaches it, AI features stop for
+        everyone until midnight UTC, with a message saying so. The server adds up what each AI request actually cost (from Claude&apos;s token
+        counts and prices); if it can&apos;t read that, it estimates from the number of requests. It isn&apos;t your bill, so set a spend limit in
+        the Claude Console too. 0 = no cap.
       </Muted>
       <Field label="Saved cap">{saved ? `$${saved} a day${per ? ` (≈ ${dailyRequestCap(saved, per)} AI requests)` : ''}` : 'No cap'}</Field>
       <Field label="Today so far">
-        {today && per ? `${today.aiRequests} AI requests ≈ ${usd(today.estAiCostUsd)} (as of ${asOf})` : statsError ? 'Stats aren’t available right now' : '…'}
+        {spentToday !== undefined && today
+          ? `${usd(spentToday)} measured, ${today.aiRequests} AI requests (as of ${asOf})`
+          : today && per
+            ? `${today.aiRequests} AI requests ≈ ${usd(today.estAiCostUsd)} (as of ${asOf})`
+            : statsError
+              ? 'Stats aren’t available right now'
+              : '…'}
       </Field>
       <Row style={{ alignItems: 'center', flexWrap: 'wrap' }}>
         <Text style={{ color: C.text, fontSize: 18 }}>$</Text>
         <Input value={typed} onChangeText={setTyped} keyboardType="number-pad" style={{ width: 110 }} accessibilityLabel="Daily AI cap in dollars" />
         <Muted>{!parsed.ok ? parsed.error : parsed.value === 0 ? 'no cap' : cap !== undefined ? `≈ ${cap} AI requests a day` : 'a day'}</Muted>
       </Row>
-      {per ? <Muted>Estimate: about ${per.toFixed(3)} per AI request (from typical request sizes and Claude&apos;s prices).</Muted> : null}
+      {per ? (
+        <Muted>
+          The request counts beside the cap are estimates: about ${per.toFixed(4)} per AI request (typical request sizes at the default model&apos;s
+          prices).
+        </Muted>
+      ) : null}
       <Button label={act.busy ? 'Saving…' : 'Save cap'} onPress={save} disabled={act.busy || typed.trim() === String(saved)} />
       <NoteLine note={act.note} />
     </Card>

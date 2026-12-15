@@ -1,7 +1,8 @@
--- Admin controls (0013): who may use the admin tools, the activity log, paid time
--- from the admin, resetting today's limits, and the daily AI total.
--- Run after auth_stub.sql and migrations 0001–0013, in order:
---   psql -v ON_ERROR_STOP=1 -d fc_test -f auth_stub.sql -f ../migrations/0001_household.sql … -f ../migrations/0013_admin_controls.sql -f admin_controls_test.sql
+-- Admin controls (0016): who may use the admin tools, the activity log, paid time
+-- from the admin, resetting limits (a household's shared ones on Family, monthly
+-- ones too), and the daily AI totals (requests and measured dollars).
+-- Run after auth_stub.sql and migrations 0001–0016, in order:
+--   psql -v ON_ERROR_STOP=1 -d fc_test -f auth_stub.sql -f ../migrations/0001_household.sql … -f ../migrations/0014_family_plan.sql -f ../migrations/0016_admin_controls.sql -f admin_controls_test.sql
 -- (README, "Checks", has the full command.)
 
 -- The stub's auth.users is minimal; Supabase's has these columns.
@@ -15,6 +16,9 @@ delete from public.usage_daily;
 delete from public.user_plans;
 delete from public.referral_rewards;
 delete from public.app_admins;
+delete from public.ai_calls;
+delete from public.household_members;
+delete from public.households;
 
 insert into auth.users (id, email, created_at) values
   ('a0000000-0000-0000-0000-00000000000a', 'owner@example.com', now() - interval '300 days'),   -- the admin
@@ -76,6 +80,11 @@ begin
   begin
     perform public.ai_requests_today();
     raise exception 'FAIL: a signed-in user could call ai_requests_today';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.ai_spend_today();
+    raise exception 'FAIL: a signed-in user could call ai_spend_today';
   exception when insufficient_privilege then null;
   end;
   begin
@@ -143,7 +152,8 @@ begin
   assert (select count(*) from public.admin_activity) = 3, format('FAIL: expected 3 log entries, got %s', (select count(*) from public.admin_activity));
   select * into e from public.admin_activity where action = 'plan_limit';
   assert e.actor_id = 'a0000000-0000-0000-0000-00000000000a', 'FAIL: limit change not stamped with the admin';
-  assert e.detail = '{"plan": "free", "kind": "ai", "old": 20, "new": 30}'::jsonb, format('FAIL: limit detail %s', e.detail);
+  -- 3 a day is what 0014_family_plan.sql sets for free AI.
+  assert e.detail = '{"plan": "free", "kind": "ai", "period": "day", "old": 3, "new": 30}'::jsonb, format('FAIL: limit detail %s', e.detail);
   select * into e from public.admin_activity where action = 'setting' and detail ->> 'key' = 'ai_offer_min_good_matches';
   assert e.detail -> 'old' = '3'::jsonb and e.detail -> 'new' = '5'::jsonb, format('FAIL: setting detail %s', e.detail);
   select * into e from public.admin_activity where action = 'setting' and detail ->> 'key' = 'trial_days';
@@ -168,6 +178,7 @@ begin
   assert jsonb_array_length(r) = 4, format('FAIL: newest list %s', r);
   assert r -> 0 ->> 'email' = 'dee_100%@example.com', 'FAIL: newest first';
   assert r -> 0 ->> 'paid_reason' = 'invite', 'FAIL: invite week shows as paid';
+  assert r -> 0 ->> 'plan' = 'paid', format('FAIL: plan name in the list %s', r -> 0);
 
   r := public.admin_find_users('  BEA@');
   assert jsonb_array_length(r) = 1 and r -> 0 ->> 'email' = 'bea@example.com', format('FAIL: search by email %s', r);
@@ -234,7 +245,8 @@ begin
   assert g.granted_by = 'a0000000-0000-0000-0000-00000000000a', 'FAIL: granted_by';
   assert public.paid_reason('b0000000-0000-0000-0000-00000000000b') = 'gift', 'FAIL: gift counts as paid';
   assert (public.use_quota('b0000000-0000-0000-0000-00000000000b', 'ai', 0) ->> 'plan') = 'paid', 'FAIL: use_quota sees the gift';
-  assert (public.use_quota('b0000000-0000-0000-0000-00000000000b', 'ai', 0) ->> 'limit')::int = 200, 'FAIL: paid limit applies';
+  -- use_quota is 0014's (this file leaves it alone): 15 a day on Individual.
+  assert (public.use_quota('b0000000-0000-0000-0000-00000000000b', 'ai', 0) ->> 'limit')::int = 15, 'FAIL: paid limit applies';
   assert (select count(*) from public.admin_activity where action = 'gift_paid' and target_user = 'b0000000-0000-0000-0000-00000000000b') = 2, 'FAIL: both gifts logged';
 end $$;
 
@@ -288,7 +300,7 @@ do $$
 declare r jsonb;
 begin
   r := public.admin_reset_usage('b0000000-0000-0000-0000-00000000000b', 'ai');
-  assert r = '{"cleared": [{"kind": "ai", "used": 3}]}'::jsonb, format('FAIL: reset AI %s', r);
+  assert r = '{"cleared": [{"kind": "ai", "used": 3}], "pool": "b0000000-0000-0000-0000-00000000000b"}'::jsonb, format('FAIL: reset AI %s', r);
 end $$;
 reset role;
 
@@ -320,6 +332,73 @@ do $$ begin
   assert public.ai_requests_today() = 9, 'FAIL: total unchanged by a reset';
 end $$;
 
+-- ---------- Family plans, monthly limits and measured AI spend ----------
+
+-- f pays for Family; g is in f's household (covered); bea joins nobody.
+insert into auth.users (id, email, created_at) values
+  ('f0000000-0000-0000-0000-00000000000f', 'fay@example.com', now() - interval '5 days'),
+  ('f1000000-0000-0000-0000-00000000000f', 'gus@example.com', now() - interval '4 days')
+on conflict (id) do update set email = excluded.email;
+insert into public.user_plans (user_id, plan) values ('f0000000-0000-0000-0000-00000000000f', 'family')
+on conflict (user_id) do update set plan = 'family', paid_until = null;
+do $$
+declare hid uuid;
+begin
+  insert into public.households (name, invite_code, created_by) values ('Fays', 'ADMTST', 'f0000000-0000-0000-0000-00000000000f') returning id into hid;
+  insert into public.household_members (household_id, user_id, display_name, joined_at) values
+    (hid, 'f0000000-0000-0000-0000-00000000000f', 'Fay', now() - interval '5 days'),
+    (hid, 'f1000000-0000-0000-0000-00000000000f', 'Gus', now() - interval '4 days');
+  -- Gus's use counts in Fay's rows (one shared allowance); a monthly site search too.
+  perform public.use_quota('f1000000-0000-0000-0000-00000000000f', 'ai', 4);
+  perform public.use_quota('f1000000-0000-0000-0000-00000000000f', 'site_search', 2);
+  assert public.paid_reason('f1000000-0000-0000-0000-00000000000f') = 'household', 'FAIL: covered by the household''s Family plan';
+  assert public.paid_reason('f0000000-0000-0000-0000-00000000000f') = 'plan', 'FAIL: the payer pays';
+  -- Measured AI spend today, not yesterday's.
+  insert into public.ai_calls (route, status, cost_usd, created_at) values
+    ('recipes', 200, 0.0021, now()), ('receipt', 200, 0.0104, now()),
+    ('recipes', 200, 5, now() - interval '2 days');
+  assert public.ai_spend_today() = 0.0125, format('FAIL: today''s AI spend %s', public.ai_spend_today());
+end $$;
+
+set role authenticated;
+select set_config('test.uid', 'a0000000-0000-0000-0000-00000000000a', false);
+do $$
+declare
+  d jsonb;
+  r jsonb;
+  u jsonb;
+begin
+  d := public.admin_user_detail('f1000000-0000-0000-0000-00000000000f');
+  assert d ->> 'paid_reason' = 'household', format('FAIL: detail reason %s', d ->> 'paid_reason');
+  assert d -> 'plan_status' ->> 'plan' = 'family' and d -> 'plan_status' ->> 'source' = 'household', format('FAIL: plan_status %s', d -> 'plan_status');
+  assert d -> 'plan_status' ->> 'payer_email' = 'fay@example.com', format('FAIL: payer email %s', d -> 'plan_status');
+  select x into u from jsonb_array_elements(d -> 'usage') x where x ->> 'kind' = 'ai';
+  assert (u ->> 'used')::int = 4 and (u ->> 'limit')::int = 30, format('FAIL: shared AI use %s', u);
+  select x into u from jsonb_array_elements(d -> 'usage') x where x ->> 'kind' = 'site_search';
+  assert (u ->> 'used')::int = 2 and u ->> 'period' = 'month', format('FAIL: monthly site searches %s', u);
+
+  -- Resetting Gus resets the household's shared allowance (Fay's rows), monthly ones included.
+  r := public.admin_reset_usage('f1000000-0000-0000-0000-00000000000f');
+  assert r -> 'pool' = '"f0000000-0000-0000-0000-00000000000f"'::jsonb, format('FAIL: reset pool %s', r);
+  assert jsonb_array_length(r -> 'cleared') = 2, format('FAIL: reset both kinds %s', r);
+  d := public.admin_user_detail('f0000000-0000-0000-0000-00000000000f');
+  assert d -> 'plan_status' ->> 'source' = 'own', 'FAIL: Fay pays';
+  assert (select count(*) from jsonb_array_elements(d -> 'usage') x where (x ->> 'used')::int > 0) = 0, format('FAIL: shared use after reset %s', d -> 'usage');
+  select x into u from jsonb_array_elements(d -> 'usage') x where x ->> 'kind' = 'site_search';
+  assert (u ->> 'reset')::int = 2, format('FAIL: what was used before the reset %s', u);
+  assert d -> 'activity' = '[]'::jsonb, 'FAIL: the log is about Gus, not Fay';
+  d := public.admin_user_detail('f1000000-0000-0000-0000-00000000000f');
+  assert (d -> 'activity' -> 0 -> 'detail' ->> 'household')::boolean, format('FAIL: log says it was the household %s', d -> 'activity' -> 0);
+end $$;
+reset role;
+
+do $$ begin
+  assert (select used from public.usage_daily where user_id = 'f0000000-0000-0000-0000-00000000000f' and kind = 'site_search_reset'
+          and day = public.quota_period_start('month')) = 2, 'FAIL: monthly reset row on the 1st';
+  -- AI requests today: bea 4 (+1 after the reset), cal 5, Gus 4 = 13; resets still count.
+  assert public.ai_requests_today() = 13, format('FAIL: total with the family %s', public.ai_requests_today());
+end $$;
+
 -- ---------- Reading an account and the log ----------
 
 set role authenticated;
@@ -346,7 +425,7 @@ begin
 
   log := public.admin_activity_log(3);
   assert jsonb_array_length(log) = 3, 'FAIL: page size';
-  assert log -> 0 ->> 'action' = 'reset_usage' and log -> 0 ->> 'target_email' = 'bea@example.com', format('FAIL: newest entry %s', log -> 0);
+  assert log -> 0 ->> 'action' = 'reset_usage' and log -> 0 ->> 'target_email' = 'gus@example.com', format('FAIL: newest entry %s', log -> 0);
   older := public.admin_activity_log(50, (log -> 2 ->> 'id')::bigint);
   -- (Even the admin reads the log only through admin_activity_log.)
   assert jsonb_array_length(older) = jsonb_array_length(public.admin_activity_log(200)) - 3, 'FAIL: next page';
@@ -355,6 +434,6 @@ end $$;
 reset role;
 
 -- Put the limit back for the other test files.
-update public.plan_limits set daily_limit = 20 where plan = 'free' and kind = 'ai';
+update public.plan_limits set daily_limit = 3 where plan = 'free' and kind = 'ai';
 
 select 'admin_controls_test: all passed' as result;

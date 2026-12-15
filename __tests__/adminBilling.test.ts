@@ -578,8 +578,47 @@ describe('billing settings', () => {
     } as unknown as Stripe.Subscription;
     expect(graceSecondsFor({})).toBe(PAYMENT_GRACE_SECONDS);
     expect(graceSecondsFor({ settings: { ...DEFAULT_BILLING_SETTINGS, graceDays: 7 } })).toBe(7 * DAY);
-    expect(planFromSubscription(pastDue, NOW_S, 7 * DAY)).toEqual({ plan: 'paid', paidUntil: new Date((NOW_S + 7 * DAY) * 1000).toISOString() });
-    expect(planFromSubscription(pastDue, NOW_S, 0)).toEqual({ plan: 'free', paidUntil: null });
+    expect(planFromSubscription(pastDue, NOW_S, new Set(), 7 * DAY)).toEqual({ plan: 'paid', paidUntil: new Date((NOW_S + 7 * DAY) * 1000).toISOString() });
+    expect(planFromSubscription(pastDue, NOW_S, new Set(), 0)).toEqual({ plan: 'free', paidUntil: null });
+    // A Family subscription keeps Family through the grace period, and none means free at once.
+    const familyPastDue = { ...pastDue, items: { data: [{ current_period_end: NOW_S + 30 * DAY, price: { id: 'price_f' } }] } } as unknown as Stripe.Subscription;
+    expect(planFromSubscription(familyPastDue, NOW_S, new Set(['price_f']), 7 * DAY)).toEqual({
+      plan: 'family',
+      paidUntil: new Date((NOW_S + 7 * DAY) * 1000).toISOString(),
+    });
+    expect(planFromSubscription(familyPastDue, NOW_S, new Set(['price_f']), 0)).toEqual({ plan: 'free', paidUntil: null });
+  });
+
+  test('the Family plan can be taken off sale, and checkout refuses it then', async () => {
+    clearPriceCache();
+    const withFamily = (settings: typeof DEFAULT_BILLING_SETTINGS) => {
+      const t = billingDeps(settings);
+      t.d.familyPriceId = 'price_f';
+      t.d.familyYearlyPriceId = 'price_fy';
+      return t;
+    };
+    const on = withFamily(DEFAULT_BILLING_SETTINGS);
+    const offered = await billingOptions(on.d, { id: 'u' });
+    expect(offered.body.family).toMatchObject({ monthly: { available: true }, yearly: { available: true } });
+    expect((await createCheckout(on.d, { id: 'u', email: '' }, 'monthly', 'family')).status).toBe(200);
+    expect(on.created[0].line_items).toEqual([{ price: 'price_f', quantity: 1 }]);
+
+    clearPriceCache();
+    const off = withFamily({ ...DEFAULT_BILLING_SETTINGS, family: false });
+    const none = await billingOptions(off.d, { id: 'u' });
+    expect(none.body.family).toMatchObject({ monthly: { available: false, price: null }, yearly: { available: false, price: null } });
+    // The individual plan is still sold.
+    expect(none.body).toMatchObject({ monthly: { available: true }, yearly: { available: true } });
+    const refused = await createCheckout(off.d, { id: 'u', email: '' }, 'monthly', 'family');
+    expect(refused).toEqual({ status: 400, body: { error: 'The Family plan isn’t available right now.' } });
+    expect(off.created).toHaveLength(0);
+
+    // Monthly off: Family follows the same periods as the individual plan.
+    clearPriceCache();
+    const yearlyOnly = withFamily({ ...DEFAULT_BILLING_SETTINGS, monthly: false });
+    const y = await billingOptions(yearlyOnly.d, { id: 'u' });
+    expect(y.body.family).toMatchObject({ monthly: { available: false }, yearly: { available: true }, preferred: 'yearly' });
+    expect((await createCheckout(yearlyOnly.d, { id: 'u', email: '' }, 'monthly', 'family')).status).toBe(400);
   });
 
   test('the Upgrade card picks an offered plan', () => {
@@ -696,6 +735,7 @@ describe('Revenue and Billing wording', () => {
     expect(
       describeActivity({ action: 'setting', detail: { key: 'billing_options', old: null, new: { monthly: false, yearly: true, preferred: 'yearly', promoCodes: true, graceDays: 7 } } }),
     ).toBe('Selling the plan: monthly plan off, picked first: yearly, promotion codes at checkout on, grace after a failed payment 3 → 7 days');
+    expect(describeActivity({ action: 'setting', detail: { key: 'billing_options', old: null, new: { family: false } } })).toBe('Selling the plan: Family plan off');
     expect(describeActivity({ action: 'promo_create', detail: { code: 'SAVE5', offer: '5.00 usd off on the first payment', max_uses: 100, expires_at: '2027-01-14T12:00:00Z', first_time_only: true } })).toBe(
       'Made promotion code SAVE5: 5.00 usd off on the first payment (up to 100 uses, until Jan 14, 2027, first-time customers only)',
     );

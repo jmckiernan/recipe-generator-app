@@ -46,7 +46,10 @@ function BillingSections() {
   const setup = useLoad(loadBillingSetup);
   // Here, not in the form: it starts again after each save, and its result line stays.
   const sellAct = useAction();
-  const yearlyPriceSet = setup.data ? Boolean(setup.data.setup.yearlyPrice.id) : null;
+  const d = setup.data?.setup;
+  const pricesSet: PricesSet | null = d
+    ? { yearly: Boolean(d.yearlyPrice.id), family: Boolean(d.familyPrice?.id), familyYearly: Boolean(d.familyYearlyPrice?.id) }
+    : null;
   return (
     <>
       {!s.settings || s.error ? (
@@ -55,7 +58,7 @@ function BillingSections() {
         </Card>
       ) : (
         // Keyed by what's saved, so the form starts from it again after each save.
-        <SellingCard key={JSON.stringify(s.settings.billing)} saved={s.settings.billing} yearlyPriceSet={yearlyPriceSet} reload={s.reload} act={sellAct} />
+        <SellingCard key={JSON.stringify(s.settings.billing)} saved={s.settings.billing} pricesSet={pricesSet} reload={s.reload} act={sellAct} />
       )}
       {!setup.data ? (
         <Card>
@@ -74,26 +77,36 @@ function BillingSections() {
 
 // ---------- Selling the plan ----------
 
-function SellingCard({ saved, yearlyPriceSet, reload, act }: { saved: BillingSettings; yearlyPriceSet: boolean | null; reload: () => void; act: Action }) {
+/** Which optional Stripe prices are set on Netlify. */
+interface PricesSet {
+  yearly: boolean;
+  family: boolean;
+  familyYearly: boolean;
+}
+
+/** "monthly and yearly, with monthly picked first", "yearly only", … */
+function offerWords(o: { monthly: boolean; yearly: boolean; preferred: string }): string {
+  if (o.monthly && o.yearly) return `monthly and yearly, with ${o.preferred} picked first`;
+  if (o.yearly) return 'yearly only';
+  return o.monthly ? 'monthly only' : 'not sold';
+}
+
+function SellingCard({ saved, pricesSet, reload, act }: { saved: BillingSettings; pricesSet: PricesSet | null; reload: () => void; act: Action }) {
   const C = useColors();
   const [monthly, setMonthly] = useState(saved.monthly);
   const [yearly, setYearly] = useState(saved.yearly);
+  const [family, setFamily] = useState(saved.family);
   const [preferred, setPreferred] = useState(saved.preferred);
   const [promoCodes, setPromoCodes] = useState(saved.promoCodes);
   const [grace, setGrace] = useState(String(saved.graceDays));
 
   const graceOk = checkWhole(grace, GRACE_DAYS_RANGE);
-  const next: BillingSettings = { monthly, yearly, preferred, promoCodes, graceDays: graceOk.ok ? graceOk.value : saved.graceDays };
+  // Same key order as parseBillingSettings, so an unchanged form compares equal.
+  const next: BillingSettings = { monthly, yearly, family, preferred, promoCodes, graceDays: graceOk.ok ? graceOk.value : saved.graceDays };
   const changed = JSON.stringify(next) !== JSON.stringify(saved) || !graceOk.ok;
-  const offer = offeredPlans(next, yearlyPriceSet ?? false);
-  const offerWords =
-    yearlyPriceSet === null
-      ? '…'
-      : offer.monthly && offer.yearly
-        ? `monthly and yearly, with ${offer.preferred} picked first`
-        : offer.yearly
-          ? 'yearly only'
-          : 'monthly only';
+  const yearlyPriceSet = pricesSet?.yearly ?? null;
+  const individualWords = pricesSet ? offerWords(offeredPlans(next, pricesSet.yearly)) : '…';
+  const familyWords = pricesSet ? offerWords(offeredPlans(next, pricesSet.familyYearly, pricesSet.family && family)) : '…';
 
   const save = () =>
     act.run(async () => {
@@ -106,7 +119,7 @@ function SellingCard({ saved, yearlyPriceSet, reload, act }: { saved: BillingSet
   return (
     <Card>
       <H2>Selling the plan</H2>
-      <Text style={{ color: C.text, fontSize: 15, fontWeight: '600' }}>Plans on sale</Text>
+      <Text style={{ color: C.text, fontSize: 15, fontWeight: '600' }}>Monthly and yearly on sale</Text>
       <Row style={{ flexWrap: 'wrap' }}>
         <Chip label={monthly ? '✓ Monthly' : 'Monthly: off'} active={monthly} onPress={() => setMonthly(!monthly)} />
         <Chip label={yearly ? '✓ Yearly' : 'Yearly: off'} active={yearly} onPress={() => setYearly(!yearly)} />
@@ -123,7 +136,20 @@ function SellingCard({ saved, yearlyPriceSet, reload, act }: { saved: BillingSet
           </Row>
         </>
       ) : null}
-      <Muted>The Plan screen will offer: {offerWords}. If both are off, monthly stays on so there&apos;s always something to buy.</Muted>
+      <Text style={{ color: C.text, fontSize: 15, fontWeight: '600' }}>Family plan</Text>
+      <Row style={{ flexWrap: 'wrap' }}>
+        <Chip label="On sale" active={family} onPress={() => setFamily(true)} />
+        <Chip label="Not sold" active={!family} onPress={() => setFamily(false)} />
+      </Row>
+      {pricesSet && !pricesSet.family ? (
+        <Muted>The Family plan needs STRIPE_PRICE_ID_FAMILY on Netlify (a Family price in Stripe), so it isn&apos;t sold for now.</Muted>
+      ) : (
+        <Muted>Not sold: nobody new can buy it. People already on a Family plan keep it until they cancel.</Muted>
+      )}
+      <Muted>
+        The Plan screen will offer Individual: {individualWords}; Family: {familyWords}. Monthly and yearly apply to both. If both are off, monthly
+        stays on so there&apos;s always something to buy.
+      </Muted>
 
       <Text style={{ color: C.text, fontSize: 15, fontWeight: '600' }}>Promotion codes at checkout</Text>
       <Row style={{ flexWrap: 'wrap' }}>
@@ -322,6 +348,8 @@ function SetupCard({ data }: { data: BillingSetup }) {
     !s.monthlyPrice.id && 'STRIPE_PRICE_ID isn’t set',
     s.monthlyPrice.active === false && 'the monthly price is archived',
     s.yearlyPrice.active === false && 'the yearly price is archived',
+    s.familyPrice?.active === false && 'the Family monthly price is archived',
+    s.familyYearlyPrice?.active === false && 'the Family yearly price is archived',
     s.secretKey.set && w.value === null && !w.note && 'no webhook sends to this site',
     w.value && !w.value.enabled && 'the webhook is turned off in Stripe',
     missing.length > 0 && `the webhook doesn’t send ${missing.join(', ')}`,
@@ -337,6 +365,8 @@ function SetupCard({ data }: { data: BillingSetup }) {
       <Field label="Webhook signing secret">{s.webhookSecret ? '✓ Set' : '✕ Not set'}</Field>
       <Field label="Monthly price">{priceWords(s.monthlyPrice)}</Field>
       <Field label="Yearly price">{priceWords(s.yearlyPrice)}</Field>
+      <Field label="Family monthly">{s.familyPrice?.id ? priceWords(s.familyPrice) : 'Not set (no Family plan)'}</Field>
+      <Field label="Family yearly">{s.familyYearlyPrice?.id ? priceWords(s.familyYearlyPrice) : 'Not set'}</Field>
       <Field label="Webhook">{webhookWords}</Field>
       {w.value ? <Field label="Webhook events">{missing.length ? `✕ Missing: ${missing.join(', ')}` : '✓ Every event the app needs'}</Field> : null}
       <Field label="Trial on Netlify">
@@ -344,7 +374,7 @@ function SetupCard({ data }: { data: BillingSetup }) {
       </Field>
       <Muted>
         Keys live in Netlify → Project configuration → Environment variables. This page only says whether each one is set; it never shows a key. To
-        change a price, make a new price in Stripe and put its id in STRIPE_PRICE_ID (or STRIPE_PRICE_ID_YEARLY), then redeploy.
+        change a price, make a new price in Stripe and put its id in STRIPE_PRICE_ID (or …_YEARLY, …_FAMILY, …_FAMILY_YEARLY), then redeploy.
       </Muted>
       <Button label="Open the Stripe dashboard" kind="secondary" onPress={() => Linking.openURL(dashboard(data.mode))} />
     </Card>

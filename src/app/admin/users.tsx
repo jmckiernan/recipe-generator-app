@@ -1,6 +1,6 @@
 // Admin → People: find an account by part of its email (or its whole id) to help
 // them. Opens on the newest sign-ups. The search runs in the database
-// (admin_find_users in 0013_admin_controls.sql), which only answers the admin.
+// (admin_find_users in 0016_admin_controls.sql), which only answers the admin.
 
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
@@ -12,7 +12,10 @@ import { useLoad } from '../../components/admin/hooks';
 import { Button, Card, H2, Input, Muted, Row, useColors } from '../../components/ui';
 import type { PressState } from '../../components/layout';
 
-const REASON: Record<string, string> = { plan: 'Paid', gift: 'Paid · gift', invite: 'Paid · invite' };
+const REASON: Record<string, string> = { plan: 'Paid', household: 'Family · household', gift: 'Paid · gift', invite: 'Paid · invite' };
+
+/** The short plan word on a row: "Free", "Paid · gift", "Family"… */
+const planWord = (u: UserHit) => (!u.paid_reason ? 'Free' : u.paid_reason === 'plan' && u.plan === 'family' ? 'Family' : REASON[u.paid_reason]);
 
 export default function AdminUsers() {
   return (
@@ -101,7 +104,7 @@ function UserRow({ u, first }: { u: UserHit; first: boolean }) {
         </Text>
       </View>
       <Row style={{ alignItems: 'center' }}>
-        <Text style={{ color: u.paid_reason ? C.primary : C.muted, fontSize: 13, fontWeight: '600' }}>{u.paid_reason ? REASON[u.paid_reason] : 'Free'}</Text>
+        <Text style={{ color: u.paid_reason ? C.primary : C.muted, fontSize: 13, fontWeight: '600' }}>{planWord(u)}</Text>
         <Text style={{ color: C.primary, fontSize: 20 }}>›</Text>
       </Row>
     </Pressable>

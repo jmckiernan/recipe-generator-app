@@ -21,12 +21,17 @@
 //                      and saves AI recipes to the recipe bank as drafts for review
 //                      (server/bank.ts, needs 0007_recipe_bank.sql). It also reads the
 //                      admin's settings: pausing AI and the daily AI spending cap
-//                      (Admin → AI & costs; the cap needs 0013_admin_controls.sql).
+//                      (Admin → AI & costs; the cap needs 0016_admin_controls.sql).
 //                      Server only: mark it secret, never put it in an EXPO_PUBLIC_ variable.
 //                      SUPABASE_SERVICE_ROLE_KEY is read too, as an older name for it.
+//                      Also records what each AI request cost in public.ai_calls
+//                      (needs 0013_ai_calls.sql; Admin → Stats shows the totals).
+//   AI_MODEL_RECIPES, AI_MODEL_READING, AI_MODEL  optional: which Claude model the AI
+//                      features use (default claude-haiku-5-5; see server/aiModels.ts)
 
 import type { Config, Context } from '@netlify/functions';
 import { BODY_LIMIT, handleApi, ROUTES, type Route } from '../../server/core.js';
+import { supabaseAiLedger } from '../../server/aiCost.js';
 import { type ApiContext, supabaseServer } from '../../server/limits.js';
 import { localizeMessage, type Lang } from '../../server/language.js';
 
@@ -49,13 +54,21 @@ async function signedInUser(req: Request): Promise<{ id: string; email: string }
   return user.id ? { id: user.id, email: (user.email ?? '').toLowerCase() } : null;
 }
 
-/** Daily limits and the shared cache, when the secret key is set. */
+/** Daily limits, the shared cache and the AI cost record, when the secret key is set. */
 function apiContext(userId: string): ApiContext {
   const url = Netlify.env.get('SUPABASE_URL');
   const key = Netlify.env.get('SUPABASE_SECRET_KEY') ?? Netlify.env.get('SUPABASE_SERVICE_ROLE_KEY');
   if (!url || !key) return {};
   const sb = supabaseServer(url, key);
-  return { cache: sb.cache, meter: sb.meterFor(userId), featureAccess: sb.featureAccess, settings: sb.settings, aiUsedToday: sb.aiUsedToday };
+  return {
+    cache: sb.cache,
+    meter: sb.meterFor(userId),
+    featureAccess: sb.featureAccess,
+    settings: sb.settings,
+    aiUsedToday: sb.aiUsedToday,
+    aiSpentToday: sb.aiSpentToday,
+    ledger: supabaseAiLedger(url, key, userId),
+  };
 }
 
 export default async (req: Request, context: Context) => {

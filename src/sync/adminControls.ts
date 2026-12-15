@@ -1,23 +1,23 @@
 // What the Admin screens read and change in Supabase. Account actions (find
 // someone, give paid time, reset today's limits, the activity log) go through
-// admin-only database functions (supabase/migrations/0013_admin_controls.sql):
+// admin-only database functions (supabase/migrations/0016_admin_controls.sql):
 // each one checks app_admins itself and writes the activity log in the same step.
 // Settings and daily limits are plain rows the database lets only admins change
-// (0005 and 0013); triggers log those changes too.
+// (0005 and 0016); triggers log those changes too.
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { ActivityEntry, UserDetail, UserHit } from '../domain/adminUsers';
 import { getSupabase } from './supabase';
 import { type SettingRow, supabaseSettingsRemote } from './appSettings';
 
-export const RUN_0013 = 'This needs the newest database update: run supabase/migrations/0013_admin_controls.sql in the Supabase SQL Editor, then try again.';
+export const RUN_0016 = 'This needs the newest database update: run supabase/migrations/0016_admin_controls.sql in the Supabase SQL Editor, then try again.';
 const NOT_ADMIN = "Only the app's admin can do this. Sign in with your admin account.";
 
 const missing = (m: string) => /could not find the (function|table)|does not exist|schema cache/i.test(m);
 
 /** A friendlier message for what Supabase sends back. */
 export function adminError(e: { code?: string; message: string }): Error {
-  if (e.code === 'PGRST202' || e.code === '42883' || e.code === '42P01' || missing(e.message)) return new Error(RUN_0013);
+  if (e.code === 'PGRST202' || e.code === '42883' || e.code === '42P01' || missing(e.message)) return new Error(RUN_0016);
   if (e.code === '42501' || /row-level security|permission denied/i.test(e.message)) return new Error(NOT_ADMIN);
   return new Error(e.message);
 }
@@ -69,13 +69,17 @@ export const saveSetting = (key: string, value: unknown) => supabaseSettingsRemo
 // ---------- Daily limits ----------
 
 export interface PlanLimit {
-  plan: 'free' | 'paid';
+  plan: 'free' | 'paid' | 'family';
   kind: string;
+  /** The limit for the row's period (named before monthly limits existed). */
   daily_limit: number;
+  /** 'day' or 'month' (0014_family_plan.sql); missing before 0014. Saving never changes it. */
+  period?: 'day' | 'month';
 }
 
 export async function loadPlanLimits(): Promise<PlanLimit[]> {
-  const { data, error } = await client().from('plan_limits').select('plan, kind, daily_limit');
+  // '*' so this still works on a database without the period column yet.
+  const { data, error } = await client().from('plan_limits').select('*');
   if (error) throw adminError(error);
   return (data ?? []) as PlanLimit[];
 }
@@ -83,9 +87,10 @@ export async function loadPlanLimits(): Promise<PlanLimit[]> {
 /** The database allows 0 to 100,000. */
 export const DAILY_LIMIT_RANGE = { min: 0, max: 100_000 };
 
-export async function savePlanLimit(limit: PlanLimit): Promise<void> {
-  const { data, error } = await client().from('plan_limits').upsert(limit, { onConflict: 'plan,kind' }).select('plan');
+export async function savePlanLimit({ plan, kind, daily_limit }: PlanLimit): Promise<void> {
+  // Only the number: an existing row keeps its period, a new one starts as a daily limit.
+  const { data, error } = await client().from('plan_limits').upsert({ plan, kind, daily_limit }, { onConflict: 'plan,kind' }).select('plan');
   if (error) throw adminError(error);
-  // Refused by row-level security without an error (a non-admin, or 0013 not run yet).
-  if (!data?.length) throw new Error("Not saved. Check you're signed in as the admin and that 0013_admin_controls.sql has been run in Supabase.");
+  // Refused by row-level security without an error (a non-admin, or 0016 not run yet).
+  if (!data?.length) throw new Error("Not saved. Check you're signed in as the admin and that 0016_admin_controls.sql has been run in Supabase.");
 }

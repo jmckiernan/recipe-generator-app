@@ -1,8 +1,8 @@
 // Admin → People → one account: what you need to help someone (plan and billing,
-// today's usage, invites, household, what admins changed on the account) and the
-// fixes: give paid time, end it, reset today's limits. Every change goes through an
+// usage, invites, household, what admins changed on the account) and the
+// fixes: give paid time, end it, reset their limits. Every change goes through an
 // admin-only database function that also writes the activity log
-// (0013_admin_controls.sql). Nothing here changes Stripe; the Payments card reads
+// (0016_admin_controls.sql). Nothing here changes Stripe; the Payments card reads
 // their recent payments from it (GET /api/admin/payments).
 
 import { useState } from 'react';
@@ -165,6 +165,7 @@ function PlanCard({ d, now }: { d: UserDetail; now: number }) {
     <Card>
       <H2>Plan and billing</H2>
       <Text style={{ color: paid ? C.primary : C.text, fontSize: 16, fontWeight: '600' }}>{line}</Text>
+      <FamilyLine d={d} />
       {b ? (
         <>
           <Field label="Stripe customer">{b.stripe_customer_id}</Field>
@@ -181,8 +182,33 @@ function PlanCard({ d, now }: { d: UserDetail; now: number }) {
       ) : (
         <Muted>Never started a checkout, so there&apos;s nothing in Stripe.</Muted>
       )}
-      {d.plan?.plan === 'paid' && !b ? <Muted>Set to paid in user_plans by hand{d.plan.paid_until ? ` until ${day(d.plan.paid_until)}` : ''}.</Muted> : null}
+      {d.plan && d.plan.plan !== 'free' && !b ? (
+        <Muted>
+          Set to {d.plan.plan} in user_plans by hand{d.plan.paid_until ? ` until ${day(d.plan.paid_until)}` : ''}.
+        </Muted>
+      ) : null}
     </Card>
+  );
+}
+
+/** On a Family plan: who pays, and a way to open the payer's account. */
+function FamilyLine({ d }: { d: UserDetail }) {
+  const st = d.plan_status;
+  if (!st || st.plan !== 'family') return null;
+  if (st.source === 'own') {
+    return <Muted>They pay for a Family plan: up to {st.max_people} people in their household share its features and allowances.</Muted>;
+  }
+  const payer = st.payer;
+  return (
+    <>
+      <Muted>
+        Covered by a Family plan that {st.payer_email ?? 'someone else in their household'} pays for. Billing, refunds and cancelling are on the payer&apos;s
+        account.
+      </Muted>
+      {payer ? (
+        <Button label="Open the payer's account" kind="secondary" onPress={() => router.navigate({ pathname: '/admin/user/[id]', params: { id: payer } })} />
+      ) : null}
+    </>
   );
 }
 
@@ -260,23 +286,35 @@ function UsageCard({ d, reload }: { d: UserDetail; reload: () => void }) {
   const act = useAction();
   const any = rows.some((r) => r.used > 0);
 
+  const shared = rows.some((r) => r.shared);
+  const monthly = rows.some((r) => r.period === 'month');
+
   const reset = async (kind: string | null, label: string) => {
-    if (!(await confirm(`Reset ${label}?`, "Today's count goes back to 0 for this account. Stats keep counting what they used.", 'Reset'))) return;
+    const what = shared
+      ? "The household's shared count goes back to 0 for everyone on the Family plan."
+      : 'The count goes back to 0 for this account.';
+    if (!(await confirm(`Reset ${label}?`, `${what} Stats keep counting what they used.`, 'Reset'))) return;
     await act.run(async () => {
       const r = await resetUsage(d.id, kind);
       reload();
-      return r.cleared.length ? `Reset ${r.cleared.map((c) => `${kindLabel(c.kind)} (${c.used} used)`).join(', ')}.` : 'Nothing was used yet today.';
+      return r.cleared.length ? `Reset ${r.cleared.map((c) => `${kindLabel(c.kind)} (${c.used} used)`).join(', ')}.` : 'Nothing was used yet.';
     });
   };
 
   return (
     <Card>
-      <H2>Today&apos;s usage</H2>
-      <Muted>Counts reset at midnight UTC. Resetting helps someone who hit a limit because of a problem on our side.</Muted>
+      <H2>Usage</H2>
+      <Muted>
+        {monthly
+          ? 'Daily counts reset at midnight UTC; monthly ones on the 1st. '
+          : 'Counts reset at midnight UTC. '}
+        {shared ? 'On a Family plan the household shares one allowance, so these are everyone’s together. ' : ''}
+        Resetting helps someone who hit a limit because of a problem on our side.
+      </Muted>
       {rows.map((r) => (
         <View key={r.kind} style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
           <Text style={{ color: C.text, fontSize: 15 }}>
-            {r.label}: <Text style={{ fontWeight: '700' }}>{r.used}</Text>
+            {r.label} {r.period === 'month' ? 'this month' : 'today'}: <Text style={{ fontWeight: '700' }}>{r.used}</Text>
             {r.limit !== null ? ` of ${r.limit}` : ''}
             {r.reset ? <Text style={{ color: C.muted }}> (+{r.reset} before a reset)</Text> : null}
           </Text>
@@ -284,7 +322,7 @@ function UsageCard({ d, reload }: { d: UserDetail; reload: () => void }) {
         </View>
       ))}
       <Field label="AI requests, 30 days">{String(d.ai_last_30_days)}</Field>
-      {any && <Button label="Reset all of today's limits" kind="secondary" onPress={() => reset(null, "all of today's limits")} disabled={act.busy} />}
+      {any && <Button label="Reset all limits" kind="secondary" onPress={() => reset(null, 'all limits')} disabled={act.busy} />}
       <NoteLine note={act.note} />
     </Card>
   );

@@ -93,7 +93,7 @@ export const en = {
       where: 'Admin → Free & paid',
       how: {
         h1: 'Each costly feature is Free or Paid: AI high-protein versions, AI recipe ideas, AI-written recipes, receipt scanning, food photos, the AI item reader, recipe site search, recipes from videos, and YouTube search. Until you save, only the AI high-protein version is paid.',
-        h2: 'On the free plan, a paid feature shows a lock with "See plans", and the server answers "This is part of the paid plan" without using an AI request. The paid plan, a free trial, paid time you gave someone and a free week from an invite count as paid.',
+        h2: 'On the free plan, a paid feature shows a lock with "See plans", and the server answers "This is part of the paid plan" without using an AI request. The Individual and Family plans (including a Family plan someone in your household pays for), a free trial, paid time you gave someone and a free week from an invite count as paid.',
         h3: 'Saved in Supabase (app_settings, paid_features). The server reads it within a minute; phones within about 30 minutes. Your plan lists the paid-only features under "Go paid".',
       },
       check: {
@@ -122,7 +122,7 @@ export const en = {
       how: {
         h1: 'Tiles for sign-ups (total, last 7 and 30 days), people active today, AI requests and their estimated cost over 30 days, paid vs free accounts, households, and the recipe bank size.',
         h2: 'Two 30-day bar charts: daily active people and AI requests per day. "Active" means at least one AI request or video search that day (from usage_daily).',
-        h3: 'Estimated AI cost is $0.062 a request (EST_AI_COST_PER_REQUEST_USD in server/adminStats.ts: 3,000 tokens in and 2,500 out at the model\'s list price). It shows trends; the Claude Console has the real bill.',
+        h3: 'AI cost is measured per request once the server records it (ai_calls, 0013_ai_calls.sql). Before that it\'s estimated at about $0.0016 a request (EST_AI_COST_PER_REQUEST_USD in server/aiEstimate.ts: 3,000 tokens in and 2,500 out at the default model\'s list price). Either way the Claude Console has the real bill.',
         h4: 'The numbers come from GET /api/admin/stats. The server works out who you are from your login token and checks app_admins itself, so non-admins get "Only the app\'s admin…" (403) even if they call it directly. It only reads, and keeps the answer for 3 minutes.',
         h5: 'A number whose table isn\'t there yet (e.g. subscriptions before 0009_billing.sql) shows "—" with a note instead of breaking the page.',
       },
@@ -137,16 +137,16 @@ export const en = {
       name: 'People: look someone up, give paid time, reset limits',
       where: 'Admin → People',
       how: {
-        h1: 'Search by part of an email or a whole account id; it opens on the newest accounts. Tap someone to see when they joined and last signed in, their plan and why (subscription, trial, time you gave, invite), Stripe status and ids, today\'s usage against their limits, invites, household and what admins changed on the account.',
+        h1: 'Search by part of an email or a whole account id; it opens on the newest accounts. Tap someone to see when they joined and last signed in, their plan and why (subscription, trial, Family plan and who pays for it, time you gave, invite), Stripe status and ids, this period\'s usage against their limits, invites, household and what admins changed on the account.',
         h2: 'Give paid time: 7, 30, 90 days, a year or any number up to 3,650, with an optional note. It adds to time you already gave, unlocks the paid plan without touching Stripe, and can be ended early.',
-        h3: 'Reset today\'s limits clears one kind (AI requests or YouTube searches) or all of them for today. Stats still count what they used.',
+        h3: 'Reset clears one kind (AI requests, YouTube searches or recipe-site searches) or all of them for the current day or month. On a Family plan it resets the household\'s shared allowance. Stats still count what they used.',
         h4: 'Every action runs in the database as an admin-only function and writes the Activity log in the same step.',
       },
       check: {
         c1: 'Open People and search for a test account. Give it 7 days: its line says "Paid · time you gave" and Your plan on that account shows the paid plan.',
         c2: 'End the paid time: it goes back to free. Both show in the Activity log.',
       },
-      needs: 'Migration 0013_admin_controls.sql and an admin account.',
+      needs: 'Migration 0016_admin_controls.sql and an admin account.',
     },
     'admin-revenue': {
       name: 'Revenue: monthly revenue, trials, churn, failed payments',
@@ -179,18 +179,18 @@ export const en = {
       needs: 'STRIPE_SECRET_KEY on Netlify and an admin account.',
     },
     'admin-limits': {
-      name: 'Daily limits and the free trial',
+      name: 'Plan limits and the free trial',
       where: 'Admin → Plans & limits',
       how: {
-        h1: 'How many AI requests and YouTube searches each plan gets a day (0 means none on that plan). The server uses new limits on the next request.',
+        h1: 'How many AI requests and YouTube searches each plan (free, paid and Family) gets a day, and recipe-site searches a month (0 means none on that plan). A Family household shares one allowance. The server uses new limits on the next request.',
         h2: 'The free trial at checkout, in days (0 for none, up to 730). Until you save one, the STRIPE_TRIAL_DAYS setting in Netlify decides; "Use the Netlify setting" goes back to it. Only new checkouts by people who never subscribed get a trial.',
         h3: 'Prices stay in Stripe.',
       },
       check: {
         c1: 'Set the free plan\'s AI requests to 1 and save. On a free account, the second AI request today says the limit is reached.',
-        c2: 'Put it back (20 by default).',
+        c2: 'Put it back (3 by default).',
       },
-      needs: 'Migration 0013_admin_controls.sql and an admin account; the trial also needs billing set up (0009_billing.sql and the Stripe settings).',
+      needs: 'Migrations 0014_family_plan.sql and 0016_admin_controls.sql and an admin account; the trial also needs billing set up (0009_billing.sql and the Stripe settings).',
     },
     'admin-invites': {
       name: 'Invite rules',
@@ -204,21 +204,21 @@ export const en = {
         c1: 'Turn invites off and save. Within a minute, the invite card on Your plan goes away.',
         c2: 'Turn them back on.',
       },
-      needs: 'Migrations 0012_referrals.sql and 0013_admin_controls.sql, and an admin account.',
+      needs: 'Migrations 0012_referrals.sql and 0016_admin_controls.sql, and an admin account.',
     },
     'admin-ai-switch': {
       name: 'Pause AI and the daily spending cap',
       where: 'Admin → AI',
       how: {
         h1: 'Pause AI stops every AI feature for everyone at once, with a message you can write (and a Spanish one). Everything else keeps working and nothing counts against daily limits.',
-        h2: 'The daily spending cap is a dollar amount for the whole app. When today\'s AI requests reach it (about $0.062 each), AI stops until midnight UTC with a message saying so. 0 means no cap.',
+        h2: 'The daily spending cap is a dollar amount for the whole app. When what AI cost today reaches it, AI stops until midnight UTC with a message saying so. The server adds up the measured cost of each request (ai_calls); if it can\'t read that, it counts requests at the estimate (about $0.0016 each). 0 means no cap.',
         h3: 'Both are read by the server within a minute.',
       },
       check: {
         c1: 'Pause AI, wait a minute, and ask Tonight for fresh ideas: you see the pause message. Turn AI back on.',
-        c2: 'Set the cap to $1 on a quiet day: after about 16 AI requests, AI stops for the day. Set it back to 0 or your real cap.',
+        c2: 'When Admin → AI shows more than $1 spent today, set the cap to $1: within a minute the next AI request says AI is stopped for the day. Set it back to 0 or your real cap.',
       },
-      needs: 'Migration 0013_admin_controls.sql, SUPABASE_SECRET_KEY in Netlify, and an admin account.',
+      needs: 'Migrations 0013_ai_calls.sql and 0016_admin_controls.sql, SUPABASE_SECRET_KEY in Netlify, and an admin account.',
     },
     'admin-activity': {
       name: 'Activity log',
@@ -230,7 +230,7 @@ export const en = {
       check: {
         c1: 'Change any setting in Admin and open the Activity log: it\'s at the top.',
       },
-      needs: 'Migration 0013_admin_controls.sql and an admin account.',
+      needs: 'Migration 0016_admin_controls.sql and an admin account.',
     },
     'quick-add': {
       name: 'Quick add',
@@ -943,18 +943,18 @@ export const en = {
       },
     },
     limits: {
-      name: 'Daily limits and the shared cache',
+      name: 'Allowances and the shared cache',
       where: 'Behind the scenes; Recipe videos shows "N of M YouTube searches left today"',
       how: {
-        h1: 'Each signed-in person gets a daily allowance, reset at midnight UTC. Free: 5 YouTube searches and 20 AI requests. Paid: 50 and 200.',
-        h2: 'An AI request is any call to Claude (ideas, receipts, food photos, site search, reading lists, reading recipes). A failed call is given back.',
+        h1: 'Each signed-in person gets an allowance. Free: 3 AI requests a day, 2 recipe-site searches a month, 5 YouTube searches a day. Individual: 15, 10 and 50. Family: 30, 15 and 100, shared by the household. Daily ones reset at midnight UTC, monthly ones on the 1st.',
+        h2: 'An AI request is any call to Claude except searching your sites (ideas, receipts, food photos, reading lists, reading recipes). Searching your sites has its own monthly count because it runs web searches. A failed call is given back.',
         h3: 'YouTube answers are saved in Supabase and shared, so a search anyone already made today is free.',
-        h4: 'Change limits or make someone paid in the SQL Editor (README, "Daily limits"). If Supabase can\'t be reached, requests are allowed.',
+        h4: 'Change limits or make someone paid in the SQL Editor (README, "Allowances"). If Supabase can\'t be reached, requests are allowed.',
       },
       check: {
         c1: 'Search YouTube once: the count of searches left goes down by one.',
       },
-      needs: 'Migration 0004_usage_limits.sql and SUPABASE_SECRET_KEY on Netlify. Without them nothing is limited.',
+      needs: 'Migrations 0004_usage_limits.sql and 0014_family_plan.sql, and SUPABASE_SECRET_KEY on Netlify. Without them nothing is limited.',
     },
     'taste-lists': {
       name: 'Likes, dislikes, allergies, staples',
@@ -1023,15 +1023,15 @@ export const en = {
       where: 'Plan → Cook chip on each dinner  ·  Tonight  ·  Taste & settings → Your turn to cook',
       how: {
         h1: 'Each planned dinner has a "Cook: Anyone" chip. Tap it to pick Anyone (default), Me, a household member, or one of the people you cook for. The cook shows as a small initial.',
-        h2: '"Rotate cooks this week" shares the dinners without a cook between everyone (young children skipped), fewest first, leaving assigned dinners alone.',
+        h2: '"Rotate cooks this week" shares the dinners without a cook between whoever takes turns, fewest first, leaving assigned dinners alone. Tap names above the button to choose who takes turns (saved on this device); until you do, it\'s everyone but young children.',
         h3: 'Tonight shows "Tonight: Sam is cooking …" or "You\'re cooking … tonight" when tonight\'s dinner has a cook.',
-        h4: 'Phones: a reminder the day before, 6 pm by default ("You\'re cooking … tomorrow. Ingredients missing: 2"). Only for dinners assigned to the person signed in on that phone ("Me" when nobody is). Uses its own cook-reminder- ids; other reminders are never touched.',
+        h4: 'Phones: a reminder the day before, 6 pm by default ("You\'re cooking … tomorrow. Ingredients missing: 2"), for dinners assigned to the person signed in on that phone ("Me" when nobody is). People without an account have no phone to remind them, so every phone with "Also remind me when someone without an account is cooking" on (the default) gets "Mia is cooking … tomorrow". Uses its own cook-reminder- ids; other reminders are never touched.',
         h5: 'Saved on the device, so it works without Supabase. In a household, cooks sync live through meal_plan_cooks. If that table doesn\'t exist yet, sync turns itself off quietly for the session and the cooks stay on the device.',
       },
       check: {
         c1: 'Plan a week, tap "Cook: Anyone" on tonight\'s dinner and pick Me. Tonight shows "You\'re cooking … tonight".',
         c2: 'Pick Anyone again: the line goes away.',
-        c3: 'With someone under Household → People you cook for, tap "Rotate cooks this week": dinners are shared out.',
+        c3: 'With a child under Household → People you cook for, tap their name in Who\'s cooking, then "Rotate cooks this week": they get dinners too.',
         c4: 'Phone: assign tomorrow\'s dinner to Me, set the time to one a few minutes ahead, and wait for the reminder.',
       },
       needs: 'To share cooks with the household: migration 0011_meal_plan_cooks.sql (run after 0010). Without it, cooks stay on each device.',
@@ -1086,21 +1086,21 @@ export const en = {
       },
     },
     'paid-plan': {
-      name: 'Your plan and the paid plan',
+      name: 'Your plan: Individual and Family',
       where: 'Taste & settings → Your plan',
       how: {
-        h1: 'Shows your plan (free or paid), today\'s AI requests and YouTube searches against your daily limits, and what paid adds. Limits reset at midnight UTC.',
-        h2: 'On the web, "Upgrade" opens Stripe Checkout for a monthly subscription. Stripe charges the STRIPE_PRICE_ID price; the price shown is read from Stripe (EXPO_PUBLIC_PAID_PLAN_PRICE if it can\'t be).',
+        h1: 'Shows your plan (Free, Individual or Family), this period\'s use against each allowance, and what Individual and Family add. On Family it says who pays and how many of the 6 places are used; the whole household shares one allowance.',
+        h2: 'On the web, "Upgrade" opens Stripe Checkout for a monthly subscription. Stripe charges the STRIPE_PRICE_ID price; the price shown is read from Stripe (EXPO_PUBLIC_PAID_PLAN_PRICE if it can\'t be). With STRIPE_PRICE_ID_FAMILY set, an Individual / Family choice appears; someone their household\'s Family plan already covers sees no Upgrade.',
         h3: 'With STRIPE_PRICE_ID_YEARLY set, a Monthly / Yearly toggle shows the savings ("2 months free"). With STRIPE_TRIAL_DAYS set, people who never subscribed see "Start 7-day free trial" (card required); while trialing, Your plan says "Trial ends …".',
         h4: 'Stripe tells the server when you pay, change, cancel, or a payment fails (a webhook). The server sets your plan in Supabase. A failed payment keeps paid for 3 days while Stripe retries.',
-        h5: 'Paid people get "Manage subscription", Stripe\'s Customer Portal, to cancel or update their card. Cancelling keeps paid until the end of the month already paid for.',
+        h5: 'Paid people get "Manage subscription", Stripe\'s Customer Portal, to change plans, cancel, or update their card. Cancelling keeps paid until the end of the month already paid for.',
         h6: 'Phones show the plan and usage only: the App Store and Google Play don\'t allow selling a subscription in the app through Stripe.',
       },
       check: {
-        c1: 'With Stripe in test mode, sign in on the web, open Your plan, tap Upgrade, and pay with card 4242 4242 4242 4242. Back on Your plan it says "Paid plan" within a minute.',
+        c1: 'With Stripe in test mode, sign in on the web, open Your plan, tap Upgrade, and pay with card 4242 4242 4242 4242. Back on Your plan it says "Individual plan" (or "Family plan") within a minute.',
         c2: 'Tap Manage subscription and cancel. Your plan says "Cancelled. Paid until …".',
       },
-      needs: '{signIn} Migration 0009_billing.sql, and STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, STRIPE_PRICE_ID in Netlify (see the README, "Paid plan with Stripe"). The live site must be public: while Netlify Visitor access (team login) covers production, Stripe\'s webhook gets a 401, so paying never switches anyone to Paid, and only your Netlify team can reach Checkout.',
+      needs: '{signIn} Migration 0009_billing.sql, and STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, STRIPE_PRICE_ID in Netlify (see the README, "Individual and Family plans with Stripe"). The live site must be public: while Netlify Visitor access (team login) covers production, Stripe\'s webhook gets a 401, so paying never switches anyone to Paid, and only your Netlify team can reach Checkout.',
     },
     'invite-friend': {
       name: 'Invite a friend',
@@ -1265,7 +1265,7 @@ export const es: typeof en = {
       where: 'Admin → Free & paid',
       how: {
         h1: 'Cada función costosa es gratis o de pago: versiones altas en proteína con IA, ideas de recetas con IA, recetas escritas con IA, escaneo de tickets, fotos de comida, el lector de artículos con IA, la búsqueda en sitios de recetas, recetas de videos y la búsqueda en YouTube. Hasta que guardes, solo la versión alta en proteína con IA es de pago.',
-        h2: 'En el plan gratis, una función de pago muestra un candado con "Ver planes", y el servidor responde "Esto es parte del plan de pago" sin usar una solicitud de IA. El plan de pago, una prueba gratis, el tiempo de pago que regalaste y una semana gratis por invitación cuentan como de pago.',
+        h2: 'En el plan gratis, una función de pago muestra un candado con "Ver planes", y el servidor responde "Esto es parte del plan de pago" sin usar una solicitud de IA. Los planes Individual y Familiar (también un plan Familiar que paga alguien de tu hogar), una prueba gratis, el tiempo de pago que regalaste y una semana gratis por invitación cuentan como de pago.',
         h3: 'Se guarda en Supabase (app_settings, paid_features). El servidor lo lee en menos de un minuto; los teléfonos, en unos 30 minutos. Tu plan muestra las funciones solo de pago en "Pásate al plan de pago".',
       },
       check: {
@@ -1294,7 +1294,7 @@ export const es: typeof en = {
       how: {
         h1: 'Recuadros con registros (total, últimos 7 y 30 días), personas activas hoy, solicitudes de IA y su costo estimado en 30 días, cuentas de pago vs. gratis, hogares y el tamaño del banco de recetas.',
         h2: 'Dos gráficas de barras de 30 días: personas activas por día y solicitudes de IA por día. "Activa" significa al menos una solicitud de IA o una búsqueda de videos ese día (de usage_daily).',
-        h3: 'El costo estimado de IA es de $0.062 por solicitud (EST_AI_COST_PER_REQUEST_USD en server/adminStats.ts: 3,000 tokens de entrada y 2,500 de salida al precio de lista del modelo). Sirve para ver tendencias; la factura real está en la Claude Console.',
+        h3: 'El costo de IA se mide en cada solicitud cuando el servidor lo registra (ai_calls, 0013_ai_calls.sql). Antes de eso se estima en unos $0.0016 por solicitud (EST_AI_COST_PER_REQUEST_USD en server/aiEstimate.ts: 3,000 tokens de entrada y 2,500 de salida al precio de lista del modelo predeterminado). En cualquier caso, la factura real está en la Claude Console.',
         h4: 'Los números vienen de GET /api/admin/stats. El servidor sabe quién eres por tu token de sesión y revisa app_admins por su cuenta, así que quien no es administrador recibe "Only the app\'s admin…" (403) aunque lo llame directamente. Solo lee, y guarda la respuesta por 3 minutos.',
         h5: 'Un número cuya tabla todavía no existe (p. ej. subscriptions antes de 0009_billing.sql) muestra "—" con una nota en vez de romper la página.',
       },
@@ -1309,16 +1309,16 @@ export const es: typeof en = {
       name: 'Personas: buscar a alguien, regalar tiempo de pago, reiniciar límites',
       where: 'Admin → People',
       how: {
-        h1: 'Busca por parte de un correo o por el id completo de la cuenta; al abrir muestra las cuentas más nuevas. Toca a alguien para ver cuándo se registró y su último inicio de sesión, su plan y por qué (suscripción, prueba, tiempo regalado, invitación), el estado y los ids de Stripe, el uso de hoy frente a sus límites, invitaciones, hogar y lo que los administradores cambiaron en la cuenta.',
+        h1: 'Busca por parte de un correo o por el id completo de la cuenta; al abrir muestra las cuentas más nuevas. Toca a alguien para ver cuándo se registró y su último inicio de sesión, su plan y por qué (suscripción, prueba, plan Familiar y quién lo paga, tiempo regalado, invitación), el estado y los ids de Stripe, el uso del periodo actual frente a sus límites, invitaciones, hogar y lo que los administradores cambiaron en la cuenta.',
         h2: 'Regalar tiempo de pago: 7, 30, 90 días, un año o cualquier número hasta 3,650, con una nota opcional. Se suma al tiempo que ya regalaste, desbloquea el plan de pago sin tocar Stripe y se puede terminar antes.',
-        h3: 'Reiniciar los límites de hoy borra un tipo (solicitudes de IA o búsquedas de YouTube) o todos por hoy. Stats sigue contando lo que usaron.',
+        h3: 'Reiniciar borra un tipo (solicitudes de IA, búsquedas de YouTube o búsquedas en sitios de recetas) o todos, para el día o el mes actual. En un plan Familiar reinicia el límite compartido del hogar. Stats sigue contando lo que usaron.',
         h4: 'Cada acción corre en la base de datos como una función solo para administradores y escribe el registro de actividad en el mismo paso.',
       },
       check: {
         c1: 'Abre People y busca una cuenta de prueba. Regálale 7 días: su línea dice "Paid · time you gave" y Tu plan en esa cuenta muestra el plan de pago.',
         c2: 'Termina el tiempo de pago: vuelve a gratis. Las dos cosas aparecen en el registro de actividad.',
       },
-      needs: 'La migración 0013_admin_controls.sql y una cuenta de administrador.',
+      needs: 'La migración 0016_admin_controls.sql y una cuenta de administrador.',
     },
     'admin-revenue': {
       name: 'Ingresos: ingreso mensual, pruebas, bajas, pagos fallidos',
@@ -1351,18 +1351,18 @@ export const es: typeof en = {
       needs: 'STRIPE_SECRET_KEY en Netlify y una cuenta de administrador.',
     },
     'admin-limits': {
-      name: 'Límites diarios y la prueba gratis',
+      name: 'Límites de los planes y la prueba gratis',
       where: 'Admin → Plans & limits',
       how: {
-        h1: 'Cuántas solicitudes de IA y búsquedas de YouTube tiene cada plan por día (0 significa ninguna en ese plan). El servidor usa los nuevos límites en la siguiente solicitud.',
+        h1: 'Cuántas solicitudes de IA y búsquedas de YouTube tiene cada plan (gratis, de pago y Familiar) por día, y búsquedas en sitios de recetas por mes (0 significa ninguna en ese plan). Un hogar con el plan Familiar comparte un mismo límite. El servidor usa los nuevos límites en la siguiente solicitud.',
         h2: 'La prueba gratis al pagar, en días (0 para ninguna, hasta 730). Hasta que guardes una, decide la configuración STRIPE_TRIAL_DAYS en Netlify; "Use the Netlify setting" vuelve a ella. Solo los pagos nuevos de personas que nunca se suscribieron reciben prueba.',
         h3: 'Los precios se quedan en Stripe.',
       },
       check: {
         c1: 'Pon las solicitudes de IA del plan gratis en 1 y guarda. En una cuenta gratis, la segunda solicitud de IA de hoy dice que se llegó al límite.',
-        c2: 'Devuélvelo (20 por defecto).',
+        c2: 'Devuélvelo (3 por defecto).',
       },
-      needs: 'La migración 0013_admin_controls.sql y una cuenta de administrador; la prueba también necesita los pagos configurados (0009_billing.sql y la configuración de Stripe).',
+      needs: 'Las migraciones 0014_family_plan.sql y 0016_admin_controls.sql y una cuenta de administrador; la prueba también necesita los pagos configurados (0009_billing.sql y la configuración de Stripe).',
     },
     'admin-invites': {
       name: 'Reglas de invitaciones',
@@ -1376,21 +1376,21 @@ export const es: typeof en = {
         c1: 'Desactiva las invitaciones y guarda. En menos de un minuto, la tarjeta de invitación en Tu plan desaparece.',
         c2: 'Vuelve a activarlas.',
       },
-      needs: 'Las migraciones 0012_referrals.sql y 0013_admin_controls.sql, y una cuenta de administrador.',
+      needs: 'Las migraciones 0012_referrals.sql y 0016_admin_controls.sql, y una cuenta de administrador.',
     },
     'admin-ai-switch': {
       name: 'Pausar la IA y el tope de gasto diario',
       where: 'Admin → AI',
       how: {
         h1: 'Pausar la IA detiene todas las funciones de IA para todos a la vez, con un mensaje que puedes escribir (y uno en español). Todo lo demás sigue funcionando y nada cuenta para los límites diarios.',
-        h2: 'El tope de gasto diario es una cantidad en dólares para toda la app. Cuando las solicitudes de IA de hoy llegan a ella (unos $0.062 cada una), la IA se detiene hasta la medianoche UTC con un mensaje que lo dice. 0 significa sin tope.',
+        h2: 'El tope de gasto diario es una cantidad en dólares para toda la app. Cuando lo que costó la IA hoy llega a ella, la IA se detiene hasta la medianoche UTC con un mensaje que lo dice. El servidor suma el costo medido de cada solicitud (ai_calls); si no puede leerlo, cuenta las solicitudes según la estimación (unos $0.0016 cada una). 0 significa sin tope.',
         h3: 'El servidor lee los dos en menos de un minuto.',
       },
       check: {
         c1: 'Pausa la IA, espera un minuto y pide ideas nuevas en Esta noche: ves el mensaje de pausa. Vuelve a activar la IA.',
-        c2: 'Pon el tope en $1 un día tranquilo: después de unas 16 solicitudes de IA, la IA se detiene por hoy. Vuelve a ponerlo en 0 o en tu tope real.',
+        c2: 'Cuando Admin → AI muestre más de $1 gastado hoy, pon el tope en $1: en menos de un minuto, la siguiente solicitud de IA dice que la IA se detuvo por hoy. Vuelve a ponerlo en 0 o en tu tope real.',
       },
-      needs: 'La migración 0013_admin_controls.sql, SUPABASE_SECRET_KEY en Netlify y una cuenta de administrador.',
+      needs: 'Las migraciones 0013_ai_calls.sql y 0016_admin_controls.sql, SUPABASE_SECRET_KEY en Netlify y una cuenta de administrador.',
     },
     'admin-activity': {
       name: 'Registro de actividad',
@@ -1402,7 +1402,7 @@ export const es: typeof en = {
       check: {
         c1: 'Cambia cualquier ajuste en Admin y abre el registro de actividad: está arriba.',
       },
-      needs: 'La migración 0013_admin_controls.sql y una cuenta de administrador.',
+      needs: 'La migración 0016_admin_controls.sql y una cuenta de administrador.',
     },
     'quick-add': {
       name: 'Agregar rápido',
@@ -2115,18 +2115,18 @@ export const es: typeof en = {
       },
     },
     limits: {
-      name: 'Límites diarios y la caché compartida',
+      name: 'Cupos y la caché compartida',
       where: 'Tras bambalinas; Videos de recetas muestra "Te quedan N de M búsquedas de YouTube hoy"',
       how: {
-        h1: 'Cada persona con sesión iniciada tiene un límite diario, que se reinicia a la medianoche UTC. Gratis: 5 búsquedas de YouTube y 20 solicitudes de IA. De pago: 50 y 200.',
-        h2: 'Una solicitud de IA es cualquier llamada a Claude (ideas, tickets, fotos de comida, búsqueda en sitios, leer listas, leer recetas). Si una llamada falla, se te devuelve.',
+        h1: 'Cada persona con sesión iniciada tiene un cupo. Gratis: 3 solicitudes de IA al día, 2 búsquedas en sitios de recetas al mes y 5 búsquedas de YouTube al día. Individual: 15, 10 y 50. Familiar: 30, 15 y 100, compartidas por el hogar. Los diarios se reinician a la medianoche UTC; los mensuales, el día 1.',
+        h2: 'Una solicitud de IA es cualquier llamada a Claude excepto buscar en tus sitios (ideas, tickets, fotos de comida, leer listas, leer recetas). Buscar en tus sitios tiene su propio cupo mensual porque hace búsquedas web. Si una llamada falla, se te devuelve.',
         h3: 'Las respuestas de YouTube se guardan en Supabase y se comparten, así que una búsqueda que alguien ya hizo hoy es gratis.',
-        h4: 'Cambia los límites o haz que alguien sea de pago en el SQL Editor (README, "Daily limits"). Si no se puede llegar a Supabase, las solicitudes se permiten.',
+        h4: 'Cambia los límites o haz que alguien sea de pago en el SQL Editor (README, "Allowances"). Si no se puede llegar a Supabase, las solicitudes se permiten.',
       },
       check: {
         c1: 'Busca en YouTube una vez: el número de búsquedas que te quedan baja en uno.',
       },
-      needs: 'La migración 0004_usage_limits.sql y SUPABASE_SECRET_KEY en Netlify. Sin ellas no hay ningún límite.',
+      needs: 'Las migraciones 0004_usage_limits.sql y 0014_family_plan.sql, y SUPABASE_SECRET_KEY en Netlify. Sin ellas no hay ningún límite.',
     },
     'taste-lists': {
       name: 'Lo que te gusta, lo que no, alergias y lo básico',
@@ -2195,15 +2195,15 @@ export const es: typeof en = {
       where: 'Plan → opción Cocina en cada cena  ·  Esta noche  ·  Gustos y ajustes → Te toca cocinar',
       how: {
         h1: 'Cada cena planeada tiene una opción "Cocina: Cualquiera". Tócala para elegir Cualquiera (predeterminado), Yo, un miembro del hogar o una de las personas para quienes cocinas. Quien cocina aparece como una inicial pequeña.',
-        h2: '"Turnar quién cocina esta semana" reparte las cenas sin cocinero entre todos (sin contar a los niños pequeños), empezando por quien tiene menos, sin tocar las cenas ya asignadas.',
+        h2: '"Turnar quién cocina esta semana" reparte las cenas sin cocinero entre quienes se turnan, empezando por quien tiene menos, sin tocar las cenas ya asignadas. Toca los nombres arriba del botón para elegir quién se turna (se guarda en el dispositivo); mientras no lo hagas, son todos menos los niños pequeños.',
         h3: 'Esta noche muestra "Esta noche cocina Sam …" o "Esta noche cocinas tú …" cuando la cena de hoy tiene quien la cocine.',
-        h4: 'Teléfonos: un recordatorio el día anterior, a las 6 pm por defecto ("Mañana cocinas tú … Faltan 2 ingredientes"). Solo para las cenas asignadas a la persona con sesión en ese teléfono ("Yo" si no hay nadie). Usa sus propios ids cook-reminder-; nunca toca otros recordatorios.',
+        h4: 'Teléfonos: un recordatorio el día anterior, a las 6 pm por defecto ("Mañana cocinas tú … Faltan 2 ingredientes"), para las cenas asignadas a la persona con sesión en ese teléfono ("Yo" si no hay nadie). Las personas sin cuenta no tienen un teléfono que les avise, así que cada teléfono con "Avisarme también cuando cocina alguien sin cuenta" activado (lo predeterminado) recibe "Mañana Mia cocina …". Usa sus propios ids cook-reminder-; nunca toca otros recordatorios.',
         h5: 'Se guarda en el dispositivo, así que funciona sin Supabase. En un hogar, quién cocina se sincroniza en vivo con meal_plan_cooks. Si esa tabla todavía no existe, la sincronización se apaga sola y sin avisar durante la sesión, y los cocineros se quedan en el dispositivo.',
       },
       check: {
         c1: 'Planea una semana, toca "Cocina: Cualquiera" en la cena de hoy y elige Yo. Esta noche muestra "Esta noche cocinas tú …".',
         c2: 'Elige Cualquiera otra vez: la línea desaparece.',
-        c3: 'Con alguien en Hogar → Personas para quienes cocinas, toca "Turnar quién cocina esta semana": las cenas se reparten.',
+        c3: 'Con un niño en Hogar → Personas para quienes cocinas, toca su nombre en Quién cocina y luego "Turnar quién cocina esta semana": también le tocan cenas.',
         c4: 'Teléfono: asígnate la cena de mañana (Yo), pon una hora unos minutos adelante y espera el recordatorio.',
       },
       needs: 'Para compartir quién cocina con el hogar: la migración 0011_meal_plan_cooks.sql (se corre después de la 0010). Sin ella, quién cocina se queda en cada dispositivo.',
@@ -2258,21 +2258,21 @@ export const es: typeof en = {
       },
     },
     'paid-plan': {
-      name: 'Tu plan y el plan de pago',
+      name: 'Tu plan: Individual y Familiar',
       where: 'Gustos y ajustes → Tu plan',
       how: {
-        h1: 'Muestra tu plan (gratis o de pago), las solicitudes de IA y búsquedas de YouTube de hoy contra tus límites diarios, y lo que agrega el plan de pago. Los límites se reinician a la medianoche UTC.',
-        h2: 'En la web, "Mejorar plan" abre Stripe Checkout para una suscripción mensual. Stripe cobra el precio de STRIPE_PRICE_ID; el precio que se muestra se lee de Stripe (EXPO_PUBLIC_PAID_PLAN_PRICE si no se puede).',
+        h1: 'Muestra tu plan (Gratis, Individual o Familiar), el uso de este periodo contra cada cupo, y lo que agregan Individual y Familiar. En Familiar dice quién paga y cuántos de los 6 lugares se usan; todo el hogar comparte un solo cupo.',
+        h2: 'En la web, "Mejorar plan" abre Stripe Checkout para una suscripción mensual. Stripe cobra el precio de STRIPE_PRICE_ID; el precio que se muestra se lee de Stripe (EXPO_PUBLIC_PAID_PLAN_PRICE si no se puede). Con STRIPE_PRICE_ID_FAMILY configurada aparece la opción Individual / Familiar; quien ya está cubierto por el plan Familiar de su hogar no ve "Mejorar plan".',
         h3: 'Con STRIPE_PRICE_ID_YEARLY configurada, un selector Mensual / Anual muestra el ahorro ("2 meses gratis"). Con STRIPE_TRIAL_DAYS configurada, quienes nunca se suscribieron ven "Empieza tu prueba gratis de 7 días" (pide tarjeta); durante la prueba, Tu plan dice "La prueba termina el …".',
         h4: 'Stripe le avisa al servidor cuando pagas, cambias, cancelas o falla un pago (un webhook). El servidor pone tu plan en Supabase. Si falla un pago, el plan de pago se mantiene 3 días mientras Stripe reintenta.',
-        h5: 'Quienes pagan tienen "Administrar suscripción", el Customer Portal de Stripe, para cancelar o actualizar su tarjeta. Al cancelar, el plan de pago sigue hasta el final del mes ya pagado.',
+        h5: 'Quienes pagan tienen "Administrar suscripción", el Customer Portal de Stripe, para cambiar de plan, cancelar o actualizar su tarjeta. Al cancelar, el plan de pago sigue hasta el final del mes ya pagado.',
         h6: 'Los teléfonos solo muestran el plan y el uso: la App Store y Google Play no permiten vender una suscripción dentro de la app con Stripe.',
       },
       check: {
-        c1: 'Con Stripe en modo de prueba, inicia sesión en la web, abre Tu plan, toca Mejorar plan y paga con la tarjeta 4242 4242 4242 4242. De vuelta en Tu plan, en menos de un minuto dice "Plan de pago".',
+        c1: 'Con Stripe en modo de prueba, inicia sesión en la web, abre Tu plan, toca Mejorar plan y paga con la tarjeta 4242 4242 4242 4242. De vuelta en Tu plan, en menos de un minuto dice "Plan Individual" (o "Plan Familiar").',
         c2: 'Toca Administrar suscripción y cancela. Tu plan dice "Cancelada. Pagado hasta el …".',
       },
-      needs: '{signIn} La migración 0009_billing.sql, y STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET y STRIPE_PRICE_ID en Netlify (ver el README, "Paid plan with Stripe"). El sitio en vivo debe ser público: mientras Netlify Visitor access (team login) proteja producción, el webhook de Stripe recibe un 401, así que pagar nunca cambia a nadie al plan de pago, y solo tu equipo de Netlify puede llegar al pago.',
+      needs: '{signIn} La migración 0009_billing.sql, y STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET y STRIPE_PRICE_ID en Netlify (ver el README, "Individual and Family plans with Stripe"). El sitio en vivo debe ser público: mientras Netlify Visitor access (team login) proteja producción, el webhook de Stripe recibe un 401, así que pagar nunca cambia a nadie al plan de pago, y solo tu equipo de Netlify puede llegar al pago.',
     },
     'invite-friend': {
       name: 'Invitar a un amigo',

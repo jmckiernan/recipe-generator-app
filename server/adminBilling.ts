@@ -10,7 +10,7 @@
 //   If that can't be read, nobody is admin.
 // - Keys stay in Netlify. Answers only say whether each one is set, and whether
 //   Stripe is in test or live mode (from the key's prefix).
-// - Promotion code changes are written to the activity log (admin_activity, 0013).
+// - Promotion code changes are written to the activity log (admin_activity, 0016).
 //
 // Everything Stripe-side is passed in, so tests use fakes (no Stripe calls in tests).
 // Prices are not changed here: they stay in Stripe and STRIPE_PRICE_ID(_YEARLY).
@@ -18,7 +18,7 @@
 import type Stripe from 'stripe';
 import { signedInUser } from './auth.js';
 import { isAdmin, type Metric, type Reader, supabaseReader } from './adminStats.js';
-import { HANDLED_EVENTS, type PriceInfo, periodEnd } from './billing.js';
+import { familyPriceIds, HANDLED_EVENTS, type PriceInfo, periodEnd, tierOfSubscription } from './billing.js';
 import { type CacheStore, memoryCache } from './limits.js';
 import { supabaseHeaders } from './supabaseKey.js';
 
@@ -181,8 +181,10 @@ export interface RevenueNumbers {
   unpaid: number;
   /** Still running but set to cancel (at the period end or a date). */
   cancelling: number;
-  /** Running subscriptions (paying, trial or payment trouble) by plan. */
+  /** Running subscriptions (paying, trial or payment trouble) by billing period. */
   plans: Record<PlanPeriod, number>;
+  /** Of those, how many are on the Family plan (a Family price; 0 when there's none). */
+  family: number;
   last30: { started: number; trialsStarted: number; ended: number };
   /** Of the subscriptions paying 30 days ago, how many have ended since. */
   churn: { payingAtStart: number; left: number };
@@ -190,7 +192,12 @@ export interface RevenueNumbers {
   trials90: { ended: number; paid: number; didNotPay: number; waiting: number };
 }
 
-export function revenueNumbers(subs: Stripe.Subscription[], coupons: Map<string, Stripe.Coupon>, now: Date): RevenueNumbers {
+export function revenueNumbers(
+  subs: Stripe.Subscription[],
+  coupons: Map<string, Stripe.Coupon>,
+  now: Date,
+  familyPriceIds: ReadonlySet<string> = new Set(),
+): RevenueNumbers {
   const nowSec = Math.floor(now.getTime() / 1000);
   const d30 = nowSec - 30 * DAY;
   const d90 = nowSec - 90 * DAY;
@@ -203,6 +210,7 @@ export function revenueNumbers(subs: Stripe.Subscription[], coupons: Map<string,
     unpaid: 0,
     cancelling: 0,
     plans: { monthly: 0, yearly: 0, other: 0 },
+    family: 0,
     last30: { started: 0, trialsStarted: 0, ended: 0 },
     churn: { payingAtStart: 0, left: 0 },
     trials90: { ended: 0, paid: 0, didNotPay: 0, waiting: 0 },
@@ -223,6 +231,7 @@ export function revenueNumbers(subs: Stripe.Subscription[], coupons: Map<string,
     if (LIVE.has(sub.status)) {
       if (sub.cancel_at_period_end || sub.cancel_at) n.cancelling++;
       n.plans[bill?.period ?? 'other']++;
+      if (familyPriceIds.size && tierOfSubscription(sub, familyPriceIds) === 'family') n.family++;
     }
 
     if (sub.created >= d30) n.last30.started++;
@@ -417,7 +426,13 @@ async function part<T>(what: string, work: () => Promise<T>): Promise<Metric<T>>
   }
 }
 
-export async function computeRevenue(stripe: AdminStripeApi, reader: Reader, now: Date, mode: StripeMode | null): Promise<Revenue> {
+export async function computeRevenue(
+  stripe: AdminStripeApi,
+  reader: Reader,
+  now: Date,
+  mode: StripeMode | null,
+  familyPriceIds: ReadonlySet<string> = new Set(),
+): Promise<Revenue> {
   const nowSec = Math.floor(now.getTime() / 1000);
   let truncated = false;
   const cut = <T>(r: { items: T[]; truncated: boolean }) => {
@@ -446,7 +461,7 @@ export async function computeRevenue(stripe: AdminStripeApi, reader: Reader, now
   const subsPart = await part('subscriptions', () => subsP);
   const subs = subsPart.value ?? [];
   const numbers: Metric<RevenueNumbers> = subsPart.value
-    ? { value: revenueNumbers(subs, new Map((await couponsP).map((c) => [c.id, c])), now) }
+    ? { value: revenueNumbers(subs, new Map((await couponsP).map((c) => [c.id, c])), now, familyPriceIds) }
     : { value: null, note: subsPart.note };
 
   const collectedPart = await part('payments', async () => collected(await paidP, await refundsP, now));
@@ -493,6 +508,9 @@ export interface StripeSetup {
   webhookSecret: boolean;
   monthlyPrice: PriceCheck;
   yearlyPrice: PriceCheck;
+  /** The Family plan's prices (STRIPE_PRICE_ID_FAMILY, …_YEARLY); id null = not set. */
+  familyPrice: PriceCheck;
+  familyYearlyPrice: PriceCheck;
   /** STRIPE_TRIAL_DAYS (used until a trial is saved under Plans & limits). */
   trialEnvDays: number;
   /** Where Stripe should send events. */
@@ -541,14 +559,18 @@ export interface SetupDeps {
   webhookSecretSet: boolean;
   priceId?: string;
   yearlyPriceId?: string;
+  familyPriceId?: string;
+  familyYearlyPriceId?: string;
   trialEnvDays: number;
   siteUrl?: string;
 }
 
 export async function stripeSetup(stripe: AdminStripeApi | null, d: SetupDeps): Promise<StripeSetup> {
-  const [monthlyPrice, yearlyPrice, webhook] = await Promise.all([
+  const [monthlyPrice, yearlyPrice, familyPrice, familyYearlyPrice, webhook] = await Promise.all([
     checkPrice(stripe, d.priceId),
     checkPrice(stripe, d.yearlyPriceId),
+    checkPrice(stripe, d.familyPriceId),
+    checkPrice(stripe, d.familyYearlyPriceId),
     stripe
       ? part('webhooks', async () => webhookCheck((await listAll((after) => stripe.webhookEndpoints.list({ limit: 100, ...(after ? { starting_after: after } : {}) }), 3)).items))
       : Promise.resolve<Metric<WebhookCheck | null>>({ value: null, note: 'Set STRIPE_SECRET_KEY to check this.' }),
@@ -558,6 +580,8 @@ export async function stripeSetup(stripe: AdminStripeApi | null, d: SetupDeps): 
     webhookSecret: d.webhookSecretSet,
     monthlyPrice,
     yearlyPrice,
+    familyPrice,
+    familyYearlyPrice,
     trialEnvDays: d.trialEnvDays,
     webhookUrl: d.siteUrl ? `${d.siteUrl.replace(/\/$/, '')}${WEBHOOK_PATH}` : null,
     webhook,
@@ -887,7 +911,7 @@ export interface AdminBillingDeps extends SetupDeps {
 
 /** Shared by every request this function instance serves. */
 export const revenueCache = memoryCache(4);
-const REVENUE_KEY = 'admin-revenue-v1';
+const REVENUE_KEY = 'admin-revenue-v2';
 
 const NO_STRIPE: Reply = { status: 503, body: { error: 'Stripe isn’t connected: set STRIPE_SECRET_KEY on Netlify (see README → Payments).' } };
 
@@ -921,7 +945,7 @@ export async function handleAdminBilling(req: Request, action: BillingAction, de
       const hit = (await cache.get(REVENUE_KEY)) as Revenue | undefined;
       if (hit) return { status: 200, body: hit as unknown as Record<string, unknown> };
     }
-    const revenue = await computeRevenue(stripe, reader, now, mode);
+    const revenue = await computeRevenue(stripe, reader, now, mode, familyPriceIds(deps));
     await cache.put(REVENUE_KEY, revenue, REVENUE_CACHE_MS);
     return { status: 200, body: revenue as unknown as Record<string, unknown> };
   }

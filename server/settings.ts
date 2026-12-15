@@ -1,5 +1,5 @@
 // App-wide settings the admin changes in the app, as the server reads them: the
-// rows of Supabase app_settings (migrations 0005 and 0013). The app keeps the same
+// rows of Supabase app_settings (migrations 0005 and 0016). The app keeps the same
 // keys, defaults and reading in src/domain/adminSettings.ts (and src/domain/features.ts);
 // __tests__/adminControls.test.ts checks that the two agree. The server can't import
 // app code.
@@ -123,6 +123,8 @@ export interface BillingSettings {
   monthly: boolean;
   /** Offer the yearly plan (only possible when STRIPE_PRICE_ID_YEARLY is set). */
   yearly: boolean;
+  /** Offer the Family plan (only possible when STRIPE_PRICE_ID_FAMILY is set). Its periods follow monthly / yearly. */
+  family: boolean;
   /** Which plan the Plan screen picks first when both are offered. */
   preferred: OfferedPeriod;
   /** Let people type a promotion code on Stripe's checkout page. */
@@ -131,14 +133,14 @@ export interface BillingSettings {
   graceDays: number;
 }
 
-export const DEFAULT_BILLING_SETTINGS: BillingSettings = { monthly: true, yearly: true, preferred: 'monthly', promoCodes: false, graceDays: 3 };
+export const DEFAULT_BILLING_SETTINGS: BillingSettings = { monthly: true, yearly: true, family: true, preferred: 'monthly', promoCodes: false, graceDays: 3 };
 export const GRACE_DAYS_RANGE: Range = { min: 0, max: 30 };
 
 export function parseBillingSettings(v: unknown): BillingSettings {
   const out = { ...DEFAULT_BILLING_SETTINGS };
   const o = obj(v);
   if (!o) return out;
-  for (const k of ['monthly', 'yearly', 'promoCodes'] as const) {
+  for (const k of ['monthly', 'yearly', 'family', 'promoCodes'] as const) {
     if (typeof o[k] === 'boolean') out[k] = o[k];
   }
   if (o.preferred === 'monthly' || o.preferred === 'yearly') out.preferred = o.preferred;

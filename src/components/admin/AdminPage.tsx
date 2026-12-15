@@ -16,7 +16,7 @@ export const ADMIN_SECTIONS: { href: Href; path: string; label: string; what: st
   { href: '/admin/users', path: '/admin/users', label: 'People', what: 'Find someone, see their plan and usage, give paid time, reset limits.' },
   { href: '/admin/revenue', path: '/admin/revenue', label: 'Revenue', what: 'Monthly revenue, trials, churn, money collected, failed payments and who is cancelling.' },
   { href: '/admin/billing', path: '/admin/billing', label: 'Billing', what: 'Which plans are sold, promotion codes, the grace after a failed payment, and the Stripe setup.' },
-  { href: '/admin/plans', path: '/admin/plans', label: 'Plans & limits', what: 'Daily limits on each plan and the free-trial length.' },
+  { href: '/admin/plans', path: '/admin/plans', label: 'Plans & limits', what: 'Limits on each plan (Family too) and the free-trial length.' },
   { href: '/admin/features', path: '/admin/features', label: 'Free & paid', what: 'Which features need the paid plan.' },
   { href: '/admin/invites', path: '/admin/invites', label: 'Invites', what: 'Turn invites on or off and set the free time and caps.' },
   { href: '/admin/ai', path: '/admin/ai', label: 'AI', what: 'Pause AI features, cap daily AI spending, and when Tonight offers AI ideas.' },

@@ -10,7 +10,7 @@
 //   POST /api/admin/promo             make a promotion code, or turn one on or off (logged)
 // Only for accounts listed in public.app_admins, checked here on every request; everyone
 // else gets 401 / 403. Everything else on the Admin screen talks to Supabase directly: the
-// database checks is_admin() itself (migrations 0005 and 0013).
+// database checks is_admin() itself (migrations 0005 and 0016).
 //
 // Uses the env vars /api and /api/billing already have (Netlify → Project configuration →
 // Environment variables, scope must include Functions):
@@ -59,6 +59,8 @@ export default async (req: Request, context: Context) => {
       webhookSecretSet: Boolean(env('STRIPE_WEBHOOK_SECRET')),
       priceId: env('STRIPE_PRICE_ID'),
       yearlyPriceId: env('STRIPE_PRICE_ID_YEARLY'),
+      familyPriceId: env('STRIPE_PRICE_ID_FAMILY'),
+      familyYearlyPriceId: env('STRIPE_PRICE_ID_FAMILY_YEARLY'),
       trialEnvDays,
       // Netlify sets URL to the site's main address: where Stripe's webhook should point.
       siteUrl: env('URL'),
