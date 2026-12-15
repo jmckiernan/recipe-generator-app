@@ -1,4 +1,4 @@
-// App-wide settings an admin changes from the app (src/app/admin.tsx), stored in
+// App-wide settings an admin changes from the app (src/app/admin/), stored in
 // Supabase `app_settings` (supabase/migrations/0005_app_settings.sql). Every
 // phone keeps a copy so the app works offline, and refreshes it at start and
 // when it comes back to the front, at most every 30 minutes. Only admins can

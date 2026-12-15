@@ -1,7 +1,8 @@
 // Free or paid, so the app can show a lock on features the admin made paid
 // (src/domain/features.ts) before someone taps them. Reads your own rows straight from
-// Supabase (user_plans, and referral_rewards for a free week from an invite), like the
-// Plan screen. Only for showing: the server checks the plan again on every request.
+// Supabase (user_plans, plan_grants for paid time the admin gave, and referral_rewards
+// for a free week from an invite), like the Plan screen. Only for showing: the server
+// checks the plan again on every request.
 
 import { useEffect, useState } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
@@ -26,14 +27,17 @@ export function notePlan(userId: string, plan: PlanName, at = Date.now()): void 
 
 /** Your plan from your own rows. Throws when user_plans can't be read (e.g. migration 0004 not run). */
 export async function loadPlanName(sb: SupabaseClient, userId: string, now = new Date()): Promise<PlanName> {
-  const [plan, reward] = await Promise.all([
+  const [plan, reward, grant] = await Promise.all([
     sb.from('user_plans').select('plan, paid_until').eq('user_id', userId).maybeSingle(),
     // Missing until migration 0012 runs: no free week.
     sb.from('referral_rewards').select('bonus_until').eq('user_id', userId).maybeSingle(),
+    // Missing until migration 0013 runs: no gift.
+    sb.from('plan_grants').select('paid_until').eq('user_id', userId).maybeSingle(),
   ]);
   if (plan.error) throw new Error(plan.error.message);
   const bonusUntil = reward.error ? null : ((reward.data as { bonus_until?: string } | null)?.bonus_until ?? null);
-  return currentPlan(plan.data as UserPlanRow | null, bonusUntil, now);
+  const giftUntil = grant.error ? null : ((grant.data as { paid_until?: string } | null)?.paid_until ?? null);
+  return currentPlan(plan.data as UserPlanRow | null, bonusUntil, now, giftUntil);
 }
 
 function refresh(sb: SupabaseClient, userId: string): void {

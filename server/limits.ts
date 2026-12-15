@@ -5,7 +5,11 @@
 // server uses only the in-memory cache and has no limits.
 
 import { createHash } from 'node:crypto';
-import { DEFAULT_FEATURE_ACCESS, FEATURE_SETTING_KEY, type FeatureAccess, parseFeatureAccess } from './features.js';
+import type { FeatureAccess } from './features.js';
+import { type ServerSettings, SETTINGS_TTL_MS, settingsReader } from './settings.js';
+import { supabaseHeaders } from './supabaseKey.js';
+
+export { supabaseHeaders };
 
 export type QuotaKind = 'youtube_search' | 'ai';
 
@@ -39,6 +43,10 @@ export interface ApiContext {
   fetch?: typeof fetch;
   /** Which features need the paid plan (the admin's choice, server/features.ts). */
   featureAccess?: () => Promise<FeatureAccess>;
+  /** Everything the admin set in the app (server/settings.ts): the AI pause and the daily AI spending cap here. */
+  settings?: () => Promise<ServerSettings>;
+  /** AI requests by everyone today (for the spending cap); undefined if it can't be read. */
+  aiUsedToday?: () => Promise<number | undefined>;
 }
 
 // ---------- In memory (per function instance; short-lived but free) ----------
@@ -67,19 +75,6 @@ export const processCache = memoryCache();
 
 // ---------- Supabase ----------
 
-/**
- * PostgREST headers for a server key. New secret keys (sb_secret_…) go only in
- * `apikey`; sending one as a Bearer token is rejected as an invalid JWT. The
- * legacy service_role key is a JWT, so it goes in both.
- */
-export function supabaseHeaders(key: string): Record<string, string> {
-  return {
-    apikey: key,
-    ...(key.startsWith('eyJ') ? { authorization: `Bearer ${key}` } : {}),
-    'content-type': 'application/json',
-  };
-}
-
 const hashKey = (key: string) => createHash('sha256').update(key).digest('hex');
 
 export interface SupabaseServer {
@@ -87,11 +82,14 @@ export interface SupabaseServer {
   meterFor(userId: string): Meter;
   /** The admin's free / paid choice per feature, kept for a minute; the defaults if it can't be read. */
   featureAccess(): Promise<FeatureAccess>;
+  /** Every admin setting (server/settings.ts), kept for a minute; the defaults if they can't be read. */
+  settings(): Promise<ServerSettings>;
+  /** AI requests by everyone today (ai_requests_today(), migration 0013); undefined if it can't be read. */
+  aiUsedToday(): Promise<number | undefined>;
 }
 
-/** How long the server keeps the admin's free / paid choice before reading it again. */
-export const FEATURE_ACCESS_TTL_MS = 60_000;
-let featureAccessCache: { url: string; until: number; value: FeatureAccess } | undefined;
+/** How long the server keeps the admin's free / paid choice (and the other settings) before reading them again. */
+export const FEATURE_ACCESS_TTL_MS = SETTINGS_TTL_MS;
 
 /**
  * Cache and meter on Supabase. If Supabase can't be reached (or the migration
@@ -153,29 +151,26 @@ export function supabaseServer(url: string, key: string, fetcher: typeof fetch =
     return (await res.json()) as Quota;
   };
 
-  async function featureAccess(): Promise<FeatureAccess> {
-    const now = Date.now();
-    if (featureAccessCache && featureAccessCache.url === url && featureAccessCache.until > now) return featureAccessCache.value;
-    let value: FeatureAccess;
-    let ttl = FEATURE_ACCESS_TTL_MS;
+  const settings = settingsReader(url, key, fetcher);
+
+  async function aiUsedToday(): Promise<number | undefined> {
     try {
-      const res = await call(`app_settings?select=value&key=eq.${FEATURE_SETTING_KEY}`);
-      if (!res.ok) throw new Error(`app_settings read ${res.status}`);
-      const rows = (await res.json()) as { value: unknown }[];
-      value = parseFeatureAccess(rows[0]?.value);
+      const res = await call('rpc/ai_requests_today', { method: 'POST', body: '{}' });
+      if (!res.ok) throw new Error(`ai_requests_today ${res.status}: ${(await res.text()).slice(0, 200)}`);
+      const n = (await res.json()) as unknown;
+      return typeof n === 'number' && Number.isFinite(n) ? n : undefined;
     } catch (e) {
-      // Can't read the choice: the defaults, the same as before the admin saved one; try again soon.
-      console.error('feature access read failed; using the defaults', e);
-      value = { ...DEFAULT_FEATURE_ACCESS };
-      ttl = 10_000;
+      // Can't tell (e.g. migration 0013 not run yet): no cap, like the limits failing open.
+      console.error('AI total read failed; not capping this request', e);
+      return undefined;
     }
-    featureAccessCache = { url, until: now + ttl, value };
-    return value;
   }
 
   return {
     cache,
-    featureAccess,
+    featureAccess: async () => (await settings()).featureAccess,
+    settings,
+    aiUsedToday,
     meterFor(userId) {
       return {
         async take(kind, n = 1) {

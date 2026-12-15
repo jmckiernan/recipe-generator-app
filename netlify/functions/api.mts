@@ -19,7 +19,9 @@
 //                      features, and the shared YouTube cache (run
 //                      supabase/migrations/0004_usage_limits.sql first),
 //                      and saves AI recipes to the recipe bank as drafts for review
-//                      (server/bank.ts, needs 0007_recipe_bank.sql).
+//                      (server/bank.ts, needs 0007_recipe_bank.sql). It also reads the
+//                      admin's settings: pausing AI and the daily AI spending cap
+//                      (Admin → AI & costs; the cap needs 0013_admin_controls.sql).
 //                      Server only: mark it secret, never put it in an EXPO_PUBLIC_ variable.
 //                      SUPABASE_SERVICE_ROLE_KEY is read too, as an older name for it.
 
@@ -53,7 +55,7 @@ function apiContext(userId: string): ApiContext {
   const key = Netlify.env.get('SUPABASE_SECRET_KEY') ?? Netlify.env.get('SUPABASE_SERVICE_ROLE_KEY');
   if (!url || !key) return {};
   const sb = supabaseServer(url, key);
-  return { cache: sb.cache, meter: sb.meterFor(userId), featureAccess: sb.featureAccess };
+  return { cache: sb.cache, meter: sb.meterFor(userId), featureAccess: sb.featureAccess, settings: sb.settings, aiUsedToday: sb.aiUsedToday };
 }
 
 export default async (req: Request, context: Context) => {

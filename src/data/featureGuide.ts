@@ -1,4 +1,4 @@
-// The feature guide on the Admin screen (src/app/admin.tsx): every feature in the
+// The feature guide on the Admin screen (src/app/admin/guide.tsx): every feature in the
 // app, where to find it, how it works, and how to check it yourself.
 // Keep it in step with the app: __tests__/featureGuide.test.ts fails when a
 // screen isn't in the guide or a link points to a screen that doesn't exist.
@@ -49,10 +49,15 @@ const GUIDE: { id: GroupId; features: { id: FeatureId; href?: Href }[] }[] = [
   {
     id: 'admin',
     features: [
-      { id: 'ai-offer', href: '/admin' },
-      { id: 'paid-features', href: '/admin' },
+      { id: 'ai-offer', href: '/admin/ai' },
+      { id: 'paid-features', href: '/admin/features' },
       { id: 'who-is-admin', href: '/profile' },
       { id: 'owner-stats', href: '/admin' },
+      { id: 'admin-people', href: '/admin/users' },
+      { id: 'admin-limits', href: '/admin/plans' },
+      { id: 'admin-invites', href: '/admin/invites' },
+      { id: 'admin-ai-switch', href: '/admin/ai' },
+      { id: 'admin-activity', href: '/admin/activity' },
     ],
   },
   {

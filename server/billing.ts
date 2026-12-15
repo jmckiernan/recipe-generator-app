@@ -11,7 +11,7 @@
 //   same answer (idempotent).
 
 import type Stripe from 'stripe';
-import { supabaseHeaders } from './limits.js';
+import { supabaseHeaders } from './supabaseKey.js';
 
 // ---------- Plan from a subscription (pure) ----------
 
@@ -186,6 +186,16 @@ export function parsePeriod(body: unknown): BillingPeriod | null {
  */
 export function trialEligible(row: CustomerRow | null): boolean {
   return !row?.stripe_subscription_id && !row?.subscription_status;
+}
+
+/**
+ * The free-trial length to offer: the one saved in Admin → Plans & limits
+ * (app_settings 'trial_days', server/settings.ts), or STRIPE_TRIAL_DAYS until
+ * one is saved.
+ */
+export function chooseTrialDays(saved: number | null, envRaw: string | undefined): number {
+  if (saved !== null && Number.isInteger(saved) && saved >= 0) return Math.min(saved, MAX_TRIAL_DAYS);
+  return parseTrialDays(envRaw);
 }
 
 /** The trial this person would get at Checkout, in days (0 = none). */

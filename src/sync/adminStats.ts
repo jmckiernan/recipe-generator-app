@@ -26,10 +26,12 @@ export interface AdminStats {
   signups: Metric<{ total: number; last7: number; last30: number }>;
   daily: Metric<DayStats[]>;
   ai30: Metric<{ requests: number; estCostUsd: number }>;
-  plans: Metric<{ paid: number; free: number; viaInvite?: number }>;
+  plans: Metric<{ paid: number; free: number; viaInvite?: number; viaGift?: number }>;
   subscriptions: Metric<{ customers: number; active: number }>;
   households: Metric<{ households: number; members: number }>;
   recipeBank: Metric<{ total: number; published: number; draft: number }>;
+  /** Settings the server reads from Netlify (none of them secret). Missing on an older server. */
+  serverConfig?: { stripeTrialDays: number };
 }
 
 export async function loadAdminStats(): Promise<AdminStats> {

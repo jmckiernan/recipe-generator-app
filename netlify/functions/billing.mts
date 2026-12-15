@@ -10,16 +10,19 @@
 //   STRIPE_WEBHOOK_SECRET  whsec_… from the webhook endpoint in Stripe
 //   STRIPE_PRICE_ID        price_… of the monthly paid-plan price
 //   STRIPE_PRICE_ID_YEARLY optional: price_… of the yearly price (unset = monthly only)
-//   STRIPE_TRIAL_DAYS      optional: free-trial days for first-time subscribers, e.g. 7 (unset/0 = none)
+//   STRIPE_TRIAL_DAYS      optional: free-trial days for first-time subscribers, e.g. 7 (unset/0 = none).
+//                          Once a trial length is saved in Admin → Plans & limits, that wins.
 //   SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SECRET_KEY  (already set for /api)
 // Needs supabase/migrations/0009_billing.sql.
 
 import type { Config, Context } from '@netlify/functions';
 import Stripe from 'stripe';
 import { signedInUser } from '../../server/auth.js';
+import { settingsReader } from '../../server/settings.js';
 import {
   type BillingDeps,
   billingOptions,
+  chooseTrialDays,
   createCheckout,
   createPortal,
   handleWebhook,
@@ -67,6 +70,9 @@ export default async (req: Request, context: Context) => {
     // Who is paying comes from their Supabase login, never from the request body.
     const user = await signedInUser(req, env('SUPABASE_URL'), env('SUPABASE_ANON_KEY'));
     if (!user) return json({ status: 401, body: { error: 'Sign in (Taste → Household) to upgrade.' } });
+    // The trial length saved in Admin wins over STRIPE_TRIAL_DAYS.
+    const saved = await settingsReader(env('SUPABASE_URL')!, (env('SUPABASE_SECRET_KEY') ?? env('SUPABASE_SERVICE_ROLE_KEY'))!)();
+    d.trialDays = chooseTrialDays(saved.trialDays, env('STRIPE_TRIAL_DAYS'));
     if (action === 'options') return json(await billingOptions(d, user));
     if (action === 'portal') return json(await createPortal(d, user));
     // The app names a period ("monthly" | "yearly"); the price id is picked on the server.

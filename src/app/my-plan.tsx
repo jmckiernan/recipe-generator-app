@@ -15,7 +15,7 @@ import {
   type BillingOptions,
   type BillingPeriod,
   checkoutReturnMessage,
-  effectivePlan,
+  currentPlan,
   formatPrice,
   paidPerks,
   priceLabel,
@@ -26,7 +26,7 @@ import {
 } from '../domain/plan';
 import { Button, useColors, Card, Chip, H2, Muted, Row } from '../components/ui';
 import { Page } from '../components/layout';
-import { bonusLine, type InviteInfo } from '../domain/referral';
+import { bonusLine, longDate, type InviteInfo } from '../domain/referral';
 import { latestRedeemOutcome, loadInvite, onRedeemOutcome } from '../sync/referral';
 import { InviteFriendCard } from '../components/InviteFriendCard';
 import { featureName, paidFeatures } from '../domain/features';
@@ -67,7 +67,7 @@ export default function PlanScreen() {
     loadPlanData(sb, userId)
       .then((d) => {
         // Just upgraded: unlock paid features everywhere now, not in a few minutes.
-        if (effectivePlan(d.plan, new Date()) === 'paid') notePlan(userId, 'paid');
+        if (currentPlan(d.plan, d.bonusUntil, new Date(), d.giftUntil) === 'paid') notePlan(userId, 'paid');
         if (!live) return;
         setData(d);
         setLoadError(undefined);
@@ -115,7 +115,7 @@ export default function PlanScreen() {
       ) : !data ? (
         <Card>{loadError ? <Text style={{ color: C.danger }}>{t('account.plan.loadError', { error: loadError })}</Text> : <ActivityIndicator color={C.primary} />}</Card>
       ) : (
-        <PlanDetails data={data} bonusUntil={invite?.bonusUntil ?? null} />
+        <PlanDetails data={data} bonusUntil={data.bonusUntil ?? invite?.bonusUntil ?? null} />
       )}
       {userId && invite && <InviteFriendCard info={invite} />}
     </Page>
@@ -135,21 +135,31 @@ function PlanDetails({ data, bonusUntil }: { data: PlanData; bonusUntil: string 
   const summary = summarizePlan({ ...data, now, bonusUntil });
   const paid = summary.plan === 'paid';
   const bonus = bonusLine(bonusUntil, now);
+  const badge = summary.trialing
+    ? t('account.plan.badgeTrial')
+    : summary.onGift
+      ? t('account.plan.badgeGift')
+      : summary.onBonus
+        ? t('account.plan.badgeFreeWeek')
+        : t('account.plan.badgeActive');
+  // Paid only through a gift or an invite, with nothing in Stripe: show what paying adds.
+  const freeTimeOnly = (summary.onBonus || summary.onGift) && !summary.canManage;
   return (
     <>
       <Card>
         <Row style={{ justifyContent: 'space-between' }}>
           <H2>{paid ? t('account.plan.paidPlan') : t('account.plan.freePlan')}</H2>
-          {paid && <Text style={{ color: C.primary, fontWeight: '700' }}>{summary.trialing ? t('account.plan.badgeTrial') : summary.onBonus ? t('account.plan.badgeFreeWeek') : t('account.plan.badgeActive')}</Text>}
+          {paid && <Text style={{ color: C.primary, fontWeight: '700' }}>{badge}</Text>}
         </Row>
         {summary.billingNote && <Muted>{summary.billingNote}</Muted>}
+        {summary.giftUntil && <Muted>{t('account.plan.giftLine', { date: longDate(summary.giftUntil) })}</Muted>}
         {bonus && <Muted>{bonus}</Muted>}
         <Muted>{t('account.plan.todayUse')}</Muted>
         {summary.usage.map((u) => (
           <UsageBar key={u.kind} line={u} />
         ))}
       </Card>
-      {paid && !(summary.onBonus && !summary.canManage) ? <ManageCard canManage={summary.canManage} /> : <UpgradeCard perks={perks} />}
+      {paid && !freeTimeOnly ? <ManageCard canManage={summary.canManage} /> : <UpgradeCard perks={perks} />}
     </>
   );
 }

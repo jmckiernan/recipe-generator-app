@@ -16,15 +16,25 @@ export interface PlanData {
   limits: PlanLimitRow[];
   usage: UsageRow[];
   billing: BillingRow | null;
+  /** A free week from an invite runs until then (referral_rewards); null if none or before 0012. */
+  bonusUntil?: string | null;
+  /** Paid time the admin gave runs until then (plan_grants); null if none or before 0013. */
+  giftUntil?: string | null;
 }
 
+const until = (r: { data: unknown; error: unknown }, column: string): string | null =>
+  r.error ? null : (((r.data as Record<string, string | null> | null) ?? {})[column] ?? null);
+
 export async function loadPlanData(sb: SupabaseClient, userId: string, now = new Date()): Promise<PlanData> {
-  const [plan, limits, usage, billing] = await Promise.all([
+  const [plan, limits, usage, billing, reward, grant] = await Promise.all([
     sb.from('user_plans').select('plan, paid_until').eq('user_id', userId).maybeSingle(),
     sb.from('plan_limits').select('plan, kind, daily_limit'),
     sb.from('usage_daily').select('kind, used').eq('user_id', userId).eq('day', utcDay(now)),
     // Missing until migration 0009 runs; treat that as "no subscription".
     sb.from('billing_customers').select('subscription_status, cancel_at_period_end, current_period_end').eq('user_id', userId).maybeSingle(),
+    // Missing until migrations 0012 and 0013 run: no free week, no gift.
+    sb.from('referral_rewards').select('bonus_until').eq('user_id', userId).maybeSingle(),
+    sb.from('plan_grants').select('paid_until').eq('user_id', userId).maybeSingle(),
   ]);
   if (plan.error) throw new Error(plan.error.message);
   return {
@@ -32,6 +42,8 @@ export async function loadPlanData(sb: SupabaseClient, userId: string, now = new
     limits: (limits.data as PlanLimitRow[] | null) ?? [],
     usage: (usage.data as UsageRow[] | null) ?? [],
     billing: billing.error ? null : ((billing.data as BillingRow | null) ?? null),
+    bonusUntil: until(reward, 'bonus_until'),
+    giftUntil: until(grant, 'paid_until'),
   };
 }
 

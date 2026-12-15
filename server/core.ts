@@ -12,6 +12,8 @@ import { type ApiContext, QuotaError, quotaMessage } from './limits.js';
 import { langOf, localizeBody, writeInSpanish, type Lang } from './language.js';
 import { instagramPost, readRecipeText, SocialError, youtubeChannels, youtubeSearch, youtubeVideo } from './social.js';
 import { DEFAULT_FEATURE_ACCESS, featureFor, PAID_ONLY_MESSAGE } from './features.js';
+import { AI_BUDGET_MESSAGE, pauseMessage } from './settings.js';
+import { dailyRequestCap } from './aiCost.js';
 
 let client: Anthropic | undefined;
 function anthropic(): Anthropic {
@@ -767,7 +769,29 @@ async function paidOnly(route: Route, body: unknown, ctx: ApiContext): Promise<{
   return { status: 402, body: { error: PAID_ONLY_MESSAGE, paidOnly: true, feature } };
 }
 
+/**
+ * AI is stopped for everyone (Admin → AI): the admin paused it, or today's
+ * spending cap is used up. Only where the server reads the admin's settings (the
+ * hosted app with the secret key). If the day's total can't be read, AI stays on.
+ */
+async function aiStopped(ctx: ApiContext, lang: Lang): Promise<{ status: number; body: unknown } | undefined> {
+  if (!ctx.settings) return undefined;
+  const s = await ctx.settings();
+  if (s.aiPause.paused) return { status: 503, body: { error: pauseMessage(s.aiPause, lang), aiPaused: true } };
+  const cap = dailyRequestCap(s.aiDailyBudgetUsd);
+  if (cap > 0 && ctx.aiUsedToday) {
+    const used = await ctx.aiUsedToday();
+    if (used !== undefined && used >= cap) return { status: 503, body: { error: AI_BUDGET_MESSAGE, aiBudget: true } };
+  }
+  return undefined;
+}
+
 async function handleInLanguage(route: Route, body: unknown, ctx: ApiContext, lang: Lang): Promise<{ status: number; body: unknown }> {
+  // AI paused, or today's AI budget used up: refused before anything is counted.
+  if (AI_ROUTES.has(route)) {
+    const stopped = await aiStopped(ctx, lang);
+    if (stopped) return stopped;
+  }
   // A paid feature on the free plan: refused before anything is counted.
   const refused = await paidOnly(route, body, ctx);
   if (refused) return refused;

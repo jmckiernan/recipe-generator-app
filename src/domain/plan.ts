@@ -53,6 +53,10 @@ export interface PlanSummary {
   bonusUntil: Date | null;
   /** Paid only because of that free week (user_plans alone says free). */
   onBonus: boolean;
+  /** Paid time the admin gave is running until then (plan_grants, 0013); null if not. */
+  giftUntil: Date | null;
+  /** Paid because of that gift (user_plans alone says free). */
+  onGift: boolean;
 }
 
 /** The kinds the server meters, in display order. Same numbers as the README table. */
@@ -85,14 +89,25 @@ export function effectivePlan(row: UserPlanRow | null | undefined, now: Date): P
   return !row.paid_until || Date.parse(row.paid_until) > now.getTime() ? 'paid' : 'free';
 }
 
+/** The date, if it's in the future. */
+const running = (iso: string | null | undefined, now: Date): Date | null => {
+  const ms = iso ? Date.parse(iso) : NaN;
+  return Number.isFinite(ms) && ms > now.getTime() ? new Date(ms) : null;
+};
+
 /**
- * Free or paid right now: user_plans says paid, or a free week from an invite is running
- * (referral_rewards.bonus_until). The same rule as use_quota() in migration 0012.
+ * Free or paid right now: user_plans says paid, paid time the admin gave is running
+ * (plan_grants.paid_until), or a free week from an invite is (referral_rewards.bonus_until).
+ * The same rule as use_quota() in migration 0013.
  */
-export function currentPlan(row: UserPlanRow | null | undefined, bonusUntil: string | null | undefined, now: Date): PlanName {
+export function currentPlan(
+  row: UserPlanRow | null | undefined,
+  bonusUntil: string | null | undefined,
+  now: Date,
+  giftUntil?: string | null,
+): PlanName {
   if (effectivePlan(row, now) === 'paid') return 'paid';
-  const bonusMs = bonusUntil ? Date.parse(bonusUntil) : NaN;
-  return Number.isFinite(bonusMs) && bonusMs > now.getTime() ? 'paid' : 'free';
+  return running(giftUntil, now) || running(bonusUntil, now) ? 'paid' : 'free';
 }
 
 /** Today in UTC (usage resets at midnight UTC), as YYYY-MM-DD. */
@@ -108,12 +123,15 @@ export function summarizePlan(args: {
   now: Date;
   /** referral_rewards.bonus_until; missing before migration 0012 (= no free week). */
   bonusUntil?: string | null;
+  /** plan_grants.paid_until (paid time the admin gave); missing before migration 0013. */
+  giftUntil?: string | null;
 }): PlanSummary {
-  // Paid = user_plans says paid OR a free week from an invite is running (same rule as use_quota in 0012).
+  // Paid = user_plans says paid, OR paid time the admin gave, OR a free week from an
+  // invite is running (same rule as use_quota in 0013).
   const planned = effectivePlan(args.plan, args.now);
-  const bonusMs = args.bonusUntil ? Date.parse(args.bonusUntil) : NaN;
-  const bonusUntil = Number.isFinite(bonusMs) && bonusMs > args.now.getTime() ? new Date(bonusMs) : null;
-  const plan: PlanName = planned === 'paid' || bonusUntil ? 'paid' : 'free';
+  const bonusUntil = running(args.bonusUntil, args.now);
+  const giftUntil = running(args.giftUntil, args.now);
+  const plan: PlanName = planned === 'paid' || bonusUntil || giftUntil ? 'paid' : 'free';
   const limits = args.limits.length ? args.limits : DEFAULT_LIMITS;
   const limitOf = (p: PlanName, kind: string) => limits.find((l) => l.plan === p && l.kind === kind)?.daily_limit ?? 0;
   const usage = KINDS.map(({ kind, label }) => ({
@@ -135,7 +153,18 @@ export function summarizePlan(args: {
   else if (plan === 'paid' && end && b?.cancel_at_period_end) billingNote = t('account.plan.note.cancelled', { date: shortDate(end) });
   else if (plan === 'paid' && end && (b?.subscription_status === 'active' || b?.subscription_status === 'trialing')) billingNote = t('account.plan.note.renews', { date: shortDate(end) });
 
-  return { plan, paidUntil, usage, canManage: Boolean(b), billingNote, trialing, bonusUntil, onBonus: planned === 'free' && Boolean(bonusUntil) };
+  return {
+    plan,
+    paidUntil,
+    usage,
+    canManage: Boolean(b),
+    billingNote,
+    trialing,
+    bonusUntil,
+    onBonus: planned === 'free' && Boolean(bonusUntil),
+    giftUntil,
+    onGift: planned === 'free' && Boolean(giftUntil),
+  };
 }
 
 /** What paid adds, from the limits, e.g. "200 AI requests a day (free: 20)". */

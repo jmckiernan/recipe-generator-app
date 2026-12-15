@@ -6,10 +6,13 @@
 // Needs SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SECRET_KEY (already set for /api)
 // and supabase/migrations/0012_referrals.sql. Until 0012 is run, redeem answers 503
 // and /me answers 200 { available: false } (the app hides the Invite card).
+// The rules (free days, account age, yearly cap) and the on/off switch come from
+// Admin → Invites (app_settings 'referral_rules', server/settings.ts).
 
 import type { Config, Context } from '@netlify/functions';
 import { signedInUser } from '../../server/auth.js';
 import { NOT_YET, redeemReferral, referralMe, type Reply, supabaseReferralStore } from '../../server/referral.js';
+import { settingsReader } from '../../server/settings.js';
 
 const json = ({ status, body }: Reply) => Response.json(body, { status, headers: { 'cache-control': 'no-store' } });
 const env = (name: string) => Netlify.env.get(name) || undefined;
@@ -25,7 +28,8 @@ export default async (req: Request, context: Context) => {
   const user = await signedInUser(req, url, env('SUPABASE_ANON_KEY'));
   if (!user) return json({ status: 401, body: { error: 'Sign in (Taste → Household) first.' } });
 
-  const deps = { store: supabaseReferralStore(url, serverKey) };
+  const { referral } = await settingsReader(url, serverKey)();
+  const deps = { store: supabaseReferralStore(url, serverKey), rules: referral, paused: !referral.enabled };
   if (action === 'me') return json(await referralMe(deps, user));
   const body: unknown = await req.json().catch(() => ({}));
   return json(await redeemReferral(deps, user, body));

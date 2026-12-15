@@ -614,8 +614,8 @@ on conflict (user_id) do update set plan = 'paid', paid_until = null;
   `STRIPE_PRICE_ID_YEARLY` is set (a Monthly / Yearly toggle shows the savings, e.g.
   "2 months free", from the two Stripe prices). **Manage subscription** opens Stripe's
   Customer Portal to cancel or update the card.
-- **Free trial** (optional, `STRIPE_TRIAL_DAYS`): first-time subscribers see "Start 7-day
-  free trial". A card is required up front (`payment_method_collection: "always"`); the
+- **Free trial** (optional; Admin → Plans & limits, or `STRIPE_TRIAL_DAYS` until you save
+  one there): first-time subscribers see "Start 7-day free trial". A card is required up front (`payment_method_collection: "always"`); the
   first charge is when the trial ends, and cancelling before then costs nothing. Anyone who
   has had a subscription before (recorded on `billing_customers`) gets no second trial.
   A trial counts as paid; Your plan shows "Trial ends <date>".
@@ -676,12 +676,14 @@ through it, **both people get a free week of the paid plan**.
     code is refused;
   - a referrer earns at most **10 free weeks a year**. Past that, the friend still gets
     their week; the referrer doesn't.
-  Change the numbers in `REFERRAL_RULES` (`server/referral.ts`).
+  Change the numbers, or turn invites off, in **Admin → Invites** (the defaults are
+  `REFERRAL_RULES` in `server/referral.ts`).
 - **Free weeks stack** (each starts when the current one ends) and live in
   `referral_rewards.bonus_until`, **not** `user_plans.paid_until`: the Stripe webhook
   rewrites `user_plans`, which would wipe them. "Paid" everywhere means `user_plans` says
-  paid **or** a free week is running: `use_quota()` (daily limits; redefined in 0012), Your
-  plan, and the owner dashboard's Paid / free tile (counted once).
+  paid, paid time the admin gave is running, **or** a free week is: `use_quota()` (daily
+  limits; redefined in 0012 and 0013), Your plan, and the owner dashboard's Paid / free tile
+  (counted once).
 - **Subscribers:** someone already paying through Stripe still gets the week recorded, but
   it overlaps their subscription. Real Stripe credit (a free week added to a subscription)
   is **not** part of this feature.
@@ -757,7 +759,7 @@ Environment variables**:
 | `STRIPE_PRICE_ID` | monthly price id (`price_…`) | Functions scope |
 | `EXPO_PUBLIC_PAID_PLAN_PRICE` | e.g. `$3.99/month` | Public; the price shown on Your plan (if Stripe's price can't be read) |
 | `STRIPE_PRICE_ID_YEARLY` | optional yearly price id (`price_…`) | Functions scope; unset = monthly only |
-| `STRIPE_TRIAL_DAYS` | optional free-trial days, e.g. `7` | Functions scope; unset or `0` = no trial; first-time subscribers only |
+| `STRIPE_TRIAL_DAYS` | optional free-trial days, e.g. `7` | Functions scope; unset or `0` = no trial; first-time subscribers only. A length saved in Admin → Plans & limits wins |
 | `EXPO_PUBLIC_PAID_PLAN_PRICE_YEARLY` | optional, e.g. `$39.90/year` | Public; fallback yearly price label |
 | `INSTACART_API_KEY` | Instacart Developer Platform key (`keys.…`) | **Secret**, Functions scope only. Optional: Instacart list pages (see "Send the list to a delivery service") |
 | `INSTACART_API_URL` | `https://connect.dev.instacart.tools` | Only with a Development key; unset for production |
@@ -845,12 +847,79 @@ the front, at most every 6 hours, signed in or not (`src/sync/bank.ts`).
 
 ## Admin
 
-Settings for everyone who uses the app live in Supabase `app_settings`
-(`0005_app_settings.sql`). Admins change them under Taste → Admin; phones pick changes up
-within about 30 minutes.
+Taste → Admin (or Admin in the sidebar) is the owner's control room. It's in English only,
+and split into sections:
 
-- **Free and paid features**: which features need the paid plan (below).
-- **When to offer AI ideas**: how few good matches make Tonight offer AI ideas (default 3).
+| Section | What you can do |
+|---|---|
+| Overview | Stats (below) and a way into every section |
+| People | Find anyone by email or account id; see their plan, Stripe status, today's usage, invites, household and admin history; give paid time, end it, reset today's limits |
+| Plans & limits | Daily AI requests and YouTube searches on each plan; the free-trial length |
+| Free & paid | Which features need the paid plan (below) |
+| Invites | Turn invite-a-friend on or off; free days, how new a friend's account must be, rewards a year |
+| AI | Pause every AI feature; a daily AI spending cap; when Tonight offers AI ideas |
+| Activity log | Every admin change, who made it and when |
+| Feature guide | Every feature, how it works and how to check it |
+
+Settings for everyone live in Supabase `app_settings` (`0005_app_settings.sql`); the server
+reads them within a minute and phones within about 30 minutes. Prices stay in Stripe.
+
+**Turning on the new sections:** run `supabase/migrations/0013_admin_controls.sql` in the
+**Supabase SQL Editor** (safe to run again; needs 0001–0012). Until then, People, the Activity log and saving
+daily limits say to run it first; the rest works, but changes aren't logged. No new Netlify
+variables.
+
+### People: helping someone
+
+Search by part of an email (or paste an account id); it opens on the newest 25 accounts.
+An account's page shows when they joined and last signed in, whether they're paid and why
+(subscription, Stripe trial, time you gave, invite week), their Stripe customer and
+subscription (with **Open in Stripe** and copy buttons), today's usage against their limits,
+their invite code and who invited them, their household and its members, and what admins
+changed on the account. **Email them** opens your mail app.
+
+- **Give paid time**: 7, 30, 90 days, a year, or any number up to 3,650, with an optional
+  note for the log. It stacks on time you already gave and unlocks the paid plan (features
+  and paid limits) without touching Stripe: someone who also pays is still charged.
+  **End the paid time you gave** stops it now. Gifts live in `plan_grants`, apart from
+  `user_plans`, so the Stripe webhook can't wipe them. Your plan shows "Paid plan ✓ Gift"
+  and "Paid plan on us until <date>".
+- **Reset today's limits** for one kind or all. The used count moves to an `<kind>_reset`
+  row, so the limit starts over while Stats and the spending cap still count it.
+- **End their invite time** ends a running free week from invites.
+- Refunds, cancelling and card changes stay in Stripe's dashboard.
+- Only the admin can read any of this: each lookup and change is a database function that
+  checks `app_admins` first (`admin_find_users`, `admin_user_detail`, `admin_gift_paid`, …
+  in `0013_admin_controls.sql`), and each change writes the activity log in the same step.
+
+### Plans & limits
+
+- **Daily limits**: the `plan_limits` table, free and paid × AI requests and YouTube
+  searches (0 = none on that plan, up to 100,000). The server uses a new limit on the next
+  request.
+- **Free trial**: days before the first payment at Checkout (0 = none, up to 730). Until you
+  save one, `STRIPE_TRIAL_DAYS` in Netlify decides; **Use the Netlify setting** goes back to
+  it. Only new checkouts by people who never subscribed get one.
+
+### Pausing AI and the daily spending cap (Admin → AI)
+
+- **Pause AI** stops every AI request for everyone within a minute (ideas, written recipes,
+  high-protein versions, receipts, food photos, the item reader, site search, video recipes).
+  People see your message, or a standard one; add a Spanish one too, or the standard Spanish
+  message is used. Nothing is sent to the AI and nothing counts against limits. YouTube
+  search and everything else keep working.
+- **Daily spending cap**: whole US dollars a day for the whole app (0 = no cap). The server
+  turns it into requests at the estimated $0.062 each (`server/aiCost.ts`) and, once today's
+  AI requests (UTC, all accounts) reach that, answers with a "back at midnight UTC" message.
+  It's an estimate; set a spend limit in the Claude Console too. If today's total can't be
+  read, AI stays on.
+
+### Activity log
+
+Every change made in Admin (settings, daily limits, paid time given or ended, resets) is
+written by the database itself into `admin_activity`, with who did it and when. Settings
+and limits changed in the SQL Editor are logged too, without a name. Only the admin can read
+it (Admin → Activity log, newest first).
 
 ### Free and paid features
 
@@ -872,8 +941,8 @@ AI high-protein version.
 - **On the free plan, a paid feature** shows a lock with "See plans" in the app, and the
   server answers "This is part of the paid plan" (HTTP 402) without using an AI request.
   Your plan lists the paid-only features under "Go paid".
-- **Who counts as paid**: the paid plan, a Stripe free trial, and a free week from an invite,
-  the same as the daily limits.
+- **Who counts as paid**: the paid plan, a Stripe free trial, paid time you gave (Admin →
+  People) and a free week from an invite, the same as the daily limits.
 - **Changes take effect** on the server within a minute and in the app within about 30
   minutes. Until a phone catches up, the server's message explains the refusal.
 - It needs what the daily limits need (`0004`, and `SUPABASE_SECRET_KEY` on Netlify). The
@@ -894,7 +963,7 @@ select id from auth.users where email = '<your email>'
 on conflict do nothing;
 ```
 
-### Owner dashboard (Admin → Stats)
+### Owner dashboard (Admin → Overview)
 
 The Admin screen opens with Stats: sign-ups (total, last 7 and 30 days), people active
 today, AI requests per day for 30 days with an estimated cost, paid vs free accounts,
@@ -913,7 +982,7 @@ households, and recipe bank size, plus a 30-day chart of daily active people and
   `SUPABASE_SECRET_KEY` (or the older `SUPABASE_SERVICE_ROLE_KEY`), which `/api` already
   needs; they must be scoped to Functions, and the secret key must stay out of any
   `EXPO_PUBLIC_` variable. Without the secret key the route answers 503.
-- **Estimated AI cost:** `EST_AI_COST_PER_REQUEST_USD` in `server/adminStats.ts` = $0.062,
+- **Estimated AI cost:** `EST_AI_COST_PER_REQUEST_USD` in `server/aiCost.ts` = $0.062,
   from an assumed 3,000 input and 2,500 output tokens per request at Claude Opus 5.5 list
   prices ($4 / $20 per million tokens). Change `AI_TOKENS_PER_REQUEST_ESTIMATE` or
   `AI_PRICE_USD_PER_MTOK` if your usage differs; the Claude Console has the real spend.
@@ -944,6 +1013,12 @@ And the recipe bank's rules and checks:
 cd supabase/tests && createdb fc_bank_test && psql -v ON_ERROR_STOP=1 -d fc_bank_test -f auth_stub.sql -f ../migrations/0007_recipe_bank.sql -f recipe_bank_test.sql
 cd supabase/tests && createdb fc_settings_test && psql -v ON_ERROR_STOP=1 -d fc_settings_test -f auth_stub.sql -f ../migrations/0005_app_settings.sql -f app_settings_test.sql
 cd supabase/tests && createdb fc_referral_test && psql -v ON_ERROR_STOP=1 -d fc_referral_test -f auth_stub.sql -f ../migrations/0004_usage_limits.sql -f ../migrations/0012_referrals.sql -f referral_test.sql
+```
+
+And the Admin controls (every migration, then the test):
+
+```bash
+cd supabase/tests && createdb fc_admin_test && psql -v ON_ERROR_STOP=1 -d fc_admin_test -f auth_stub.sql $(for f in ../migrations/00*.sql; do printf -- '-f %s ' "$f"; done) -f admin_controls_test.sql
 ```
 
 ## Shipping to the App Store

@@ -60,6 +60,10 @@ const EXACT: Record<string, string> = {
   'AI features are not enabled for this account.': 'Las funciones de IA no están activadas para esta cuenta.',
   'This is part of the paid plan. See Taste & settings → Your plan.': 'Esto es parte del plan de pago. Mira Gustos y ajustes → Tu plan.',
   'The AI could not rewrite this recipe.': 'La IA no pudo reescribir esta receta.',
+  'AI features are taking a short break. Everything else in FridgeChef still works. Try again a little later.':
+    'Las funciones de IA están en una pausa corta. Todo lo demás en FridgeChef sigue funcionando. Intenta de nuevo un poco más tarde.',
+  "AI features have reached today's limit for the whole app. They start again at midnight UTC; everything else still works.":
+    'Las funciones de IA llegaron al límite de hoy para toda la app. Vuelven a la medianoche (UTC); todo lo demás sigue funcionando.',
   'Request too large': 'La solicitud es demasiado grande',
   'Invalid JSON': 'JSON no válido',
   'Not found': 'No encontrado',

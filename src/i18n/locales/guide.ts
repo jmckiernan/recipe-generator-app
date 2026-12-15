@@ -74,7 +74,7 @@ export const en = {
   features: {
     'ai-offer': {
       name: 'When to offer AI ideas',
-      where: 'Admin → When to offer AI ideas',
+      where: 'Admin → AI → When to offer AI ideas',
       how: {
         h1: 'Tonight suggests recipes from the recipe bank, built-in recipes, and saved recipes first.',
         h2: 'A good match uses at least two of your foods, or something about to expire. When fewer suggestions than this number are good matches, Tonight shows a "✨ Get fresh ideas" card.',
@@ -90,10 +90,10 @@ export const en = {
     },
     'paid-features': {
       name: 'Free and paid features',
-      where: 'Admin → Free and paid features',
+      where: 'Admin → Free & paid',
       how: {
         h1: 'Each costly feature is Free or Paid: AI high-protein versions, AI recipe ideas, AI-written recipes, receipt scanning, food photos, the AI item reader, recipe site search, recipes from videos, and YouTube search. Until you save, only the AI high-protein version is paid.',
-        h2: 'On the free plan, a paid feature shows a lock with "See plans", and the server answers "This is part of the paid plan" without using an AI request. The paid plan, a free trial and a free week from an invite count as paid.',
+        h2: 'On the free plan, a paid feature shows a lock with "See plans", and the server answers "This is part of the paid plan" without using an AI request. The paid plan, a free trial, paid time you gave someone and a free week from an invite count as paid.',
         h3: 'Saved in Supabase (app_settings, paid_features). The server reads it within a minute; phones within about 30 minutes. Your plan lists the paid-only features under "Go paid".',
       },
       check: {
@@ -118,7 +118,7 @@ export const en = {
     },
     'owner-stats': {
       name: 'Owner dashboard (Stats)',
-      where: 'Admin → Stats',
+      where: 'Admin → Overview (Stats)',
       how: {
         h1: 'Tiles for sign-ups (total, last 7 and 30 days), people active today, AI requests and their estimated cost over 30 days, paid vs free accounts, households, and the recipe bank size.',
         h2: 'Two 30-day bar charts: daily active people and AI requests per day. "Active" means at least one AI request or video search that day (from usage_daily).',
@@ -132,6 +132,75 @@ export const en = {
         c3: 'Sign in as a non-admin and open /admin: "Not available", and no numbers are loaded.',
       },
       needs: 'The hosted web app (Netlify) with SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SECRET_KEY set for Functions (already set for /api), migration 0005 and your account in app_admins. Daily numbers need 0004_usage_limits.sql.',
+    },
+    'admin-people': {
+      name: 'People: look someone up, give paid time, reset limits',
+      where: 'Admin → People',
+      how: {
+        h1: 'Search by part of an email or a whole account id; it opens on the newest accounts. Tap someone to see when they joined and last signed in, their plan and why (subscription, trial, time you gave, invite), Stripe status and ids, today\'s usage against their limits, invites, household and what admins changed on the account.',
+        h2: 'Give paid time: 7, 30, 90 days, a year or any number up to 3,650, with an optional note. It adds to time you already gave, unlocks the paid plan without touching Stripe, and can be ended early.',
+        h3: 'Reset today\'s limits clears one kind (AI requests or YouTube searches) or all of them for today. Stats still count what they used.',
+        h4: 'Every action runs in the database as an admin-only function and writes the Activity log in the same step.',
+      },
+      check: {
+        c1: 'Open People and search for a test account. Give it 7 days: its line says "Paid · time you gave" and Your plan on that account shows the paid plan.',
+        c2: 'End the paid time: it goes back to free. Both show in the Activity log.',
+      },
+      needs: 'Migration 0013_admin_controls.sql and an admin account.',
+    },
+    'admin-limits': {
+      name: 'Daily limits and the free trial',
+      where: 'Admin → Plans & limits',
+      how: {
+        h1: 'How many AI requests and YouTube searches each plan gets a day (0 means none on that plan). The server uses new limits on the next request.',
+        h2: 'The free trial at checkout, in days (0 for none, up to 730). Until you save one, the STRIPE_TRIAL_DAYS setting in Netlify decides; "Use the Netlify setting" goes back to it. Only new checkouts by people who never subscribed get a trial.',
+        h3: 'Prices stay in Stripe.',
+      },
+      check: {
+        c1: 'Set the free plan\'s AI requests to 1 and save. On a free account, the second AI request today says the limit is reached.',
+        c2: 'Put it back (20 by default).',
+      },
+      needs: 'Migration 0013_admin_controls.sql and an admin account; the trial also needs billing set up (0009_billing.sql and the Stripe settings).',
+    },
+    'admin-invites': {
+      name: 'Invite rules',
+      where: 'Admin → Invites',
+      how: {
+        h1: 'Turn invite-a-friend on or off, and set the free days each person gets, how new a friend\'s account must be, and how many rewards an inviter can get a year.',
+        h2: 'Off hides the invite card and codes stop working (people see that invites are paused); time already given stays.',
+        h3: 'The server reads the rules within a minute.',
+      },
+      check: {
+        c1: 'Turn invites off and save. Within a minute, the invite card on Your plan goes away.',
+        c2: 'Turn them back on.',
+      },
+      needs: 'Migrations 0012_referrals.sql and 0013_admin_controls.sql, and an admin account.',
+    },
+    'admin-ai-switch': {
+      name: 'Pause AI and the daily spending cap',
+      where: 'Admin → AI',
+      how: {
+        h1: 'Pause AI stops every AI feature for everyone at once, with a message you can write (and a Spanish one). Everything else keeps working and nothing counts against daily limits.',
+        h2: 'The daily spending cap is a dollar amount for the whole app. When today\'s AI requests reach it (about $0.062 each), AI stops until midnight UTC with a message saying so. 0 means no cap.',
+        h3: 'Both are read by the server within a minute.',
+      },
+      check: {
+        c1: 'Pause AI, wait a minute, and ask Tonight for fresh ideas: you see the pause message. Turn AI back on.',
+        c2: 'Set the cap to $1 on a quiet day: after about 16 AI requests, AI stops for the day. Set it back to 0 or your real cap.',
+      },
+      needs: 'Migration 0013_admin_controls.sql, SUPABASE_SECRET_KEY in Netlify, and an admin account.',
+    },
+    'admin-activity': {
+      name: 'Activity log',
+      where: 'Admin → Activity log',
+      how: {
+        h1: 'Every admin change, newest first: settings, daily limits, paid time given or ended, and limit resets, with who did it and when.',
+        h2: 'The database writes it itself, so changes made in the Supabase SQL Editor show up too (without a name).',
+      },
+      check: {
+        c1: 'Change any setting in Admin and open the Activity log: it\'s at the top.',
+      },
+      needs: 'Migration 0013_admin_controls.sql and an admin account.',
     },
     'quick-add': {
       name: 'Quick add',
@@ -1147,7 +1216,7 @@ export const es: typeof en = {
   features: {
     'ai-offer': {
       name: 'Cuándo ofrecer ideas con IA',
-      where: 'Admin → When to offer AI ideas',
+      where: 'Admin → AI → When to offer AI ideas',
       how: {
         h1: 'Esta noche sugiere primero recetas del banco de recetas, recetas incluidas en la app y recetas guardadas.',
         h2: 'Una buena coincidencia usa al menos dos de tus alimentos, o algo que está por vencer. Cuando hay menos buenas coincidencias que este número, Esta noche muestra una tarjeta "✨ Ideas nuevas".',
@@ -1163,10 +1232,10 @@ export const es: typeof en = {
     },
     'paid-features': {
       name: 'Funciones gratis y de pago',
-      where: 'Admin → Free and paid features',
+      where: 'Admin → Free & paid',
       how: {
         h1: 'Cada función costosa es gratis o de pago: versiones altas en proteína con IA, ideas de recetas con IA, recetas escritas con IA, escaneo de tickets, fotos de comida, el lector de artículos con IA, la búsqueda en sitios de recetas, recetas de videos y la búsqueda en YouTube. Hasta que guardes, solo la versión alta en proteína con IA es de pago.',
-        h2: 'En el plan gratis, una función de pago muestra un candado con "Ver planes", y el servidor responde "Esto es parte del plan de pago" sin usar una solicitud de IA. El plan de pago, una prueba gratis y una semana gratis por invitación cuentan como de pago.',
+        h2: 'En el plan gratis, una función de pago muestra un candado con "Ver planes", y el servidor responde "Esto es parte del plan de pago" sin usar una solicitud de IA. El plan de pago, una prueba gratis, el tiempo de pago que regalaste y una semana gratis por invitación cuentan como de pago.',
         h3: 'Se guarda en Supabase (app_settings, paid_features). El servidor lo lee en menos de un minuto; los teléfonos, en unos 30 minutos. Tu plan muestra las funciones solo de pago en "Pásate al plan de pago".',
       },
       check: {
@@ -1191,7 +1260,7 @@ export const es: typeof en = {
     },
     'owner-stats': {
       name: 'Panel del dueño (Stats)',
-      where: 'Admin → Stats',
+      where: 'Admin → Overview (Stats)',
       how: {
         h1: 'Recuadros con registros (total, últimos 7 y 30 días), personas activas hoy, solicitudes de IA y su costo estimado en 30 días, cuentas de pago vs. gratis, hogares y el tamaño del banco de recetas.',
         h2: 'Dos gráficas de barras de 30 días: personas activas por día y solicitudes de IA por día. "Activa" significa al menos una solicitud de IA o una búsqueda de videos ese día (de usage_daily).',
@@ -1205,6 +1274,75 @@ export const es: typeof en = {
         c3: 'Inicia sesión con una cuenta que no es de administrador y abre /admin: "Not available", y no se carga ningún número.',
       },
       needs: 'La app web alojada (Netlify) con SUPABASE_URL, SUPABASE_ANON_KEY y SUPABASE_SECRET_KEY configuradas para Functions (ya lo están para /api), la migración 0005 y tu cuenta en app_admins. Los números por día necesitan 0004_usage_limits.sql.',
+    },
+    'admin-people': {
+      name: 'Personas: buscar a alguien, regalar tiempo de pago, reiniciar límites',
+      where: 'Admin → People',
+      how: {
+        h1: 'Busca por parte de un correo o por el id completo de la cuenta; al abrir muestra las cuentas más nuevas. Toca a alguien para ver cuándo se registró y su último inicio de sesión, su plan y por qué (suscripción, prueba, tiempo regalado, invitación), el estado y los ids de Stripe, el uso de hoy frente a sus límites, invitaciones, hogar y lo que los administradores cambiaron en la cuenta.',
+        h2: 'Regalar tiempo de pago: 7, 30, 90 días, un año o cualquier número hasta 3,650, con una nota opcional. Se suma al tiempo que ya regalaste, desbloquea el plan de pago sin tocar Stripe y se puede terminar antes.',
+        h3: 'Reiniciar los límites de hoy borra un tipo (solicitudes de IA o búsquedas de YouTube) o todos por hoy. Stats sigue contando lo que usaron.',
+        h4: 'Cada acción corre en la base de datos como una función solo para administradores y escribe el registro de actividad en el mismo paso.',
+      },
+      check: {
+        c1: 'Abre People y busca una cuenta de prueba. Regálale 7 días: su línea dice "Paid · time you gave" y Tu plan en esa cuenta muestra el plan de pago.',
+        c2: 'Termina el tiempo de pago: vuelve a gratis. Las dos cosas aparecen en el registro de actividad.',
+      },
+      needs: 'La migración 0013_admin_controls.sql y una cuenta de administrador.',
+    },
+    'admin-limits': {
+      name: 'Límites diarios y la prueba gratis',
+      where: 'Admin → Plans & limits',
+      how: {
+        h1: 'Cuántas solicitudes de IA y búsquedas de YouTube tiene cada plan por día (0 significa ninguna en ese plan). El servidor usa los nuevos límites en la siguiente solicitud.',
+        h2: 'La prueba gratis al pagar, en días (0 para ninguna, hasta 730). Hasta que guardes una, decide la configuración STRIPE_TRIAL_DAYS en Netlify; "Use the Netlify setting" vuelve a ella. Solo los pagos nuevos de personas que nunca se suscribieron reciben prueba.',
+        h3: 'Los precios se quedan en Stripe.',
+      },
+      check: {
+        c1: 'Pon las solicitudes de IA del plan gratis en 1 y guarda. En una cuenta gratis, la segunda solicitud de IA de hoy dice que se llegó al límite.',
+        c2: 'Devuélvelo (20 por defecto).',
+      },
+      needs: 'La migración 0013_admin_controls.sql y una cuenta de administrador; la prueba también necesita los pagos configurados (0009_billing.sql y la configuración de Stripe).',
+    },
+    'admin-invites': {
+      name: 'Reglas de invitaciones',
+      where: 'Admin → Invites',
+      how: {
+        h1: 'Activa o desactiva invitar a un amigo, y elige los días gratis que recibe cada persona, qué tan nueva debe ser la cuenta del amigo y cuántas recompensas puede recibir quien invita al año.',
+        h2: 'Desactivarlas oculta la tarjeta de invitación y los códigos dejan de funcionar (la gente ve que las invitaciones están en pausa); el tiempo ya dado se mantiene.',
+        h3: 'El servidor lee las reglas en menos de un minuto.',
+      },
+      check: {
+        c1: 'Desactiva las invitaciones y guarda. En menos de un minuto, la tarjeta de invitación en Tu plan desaparece.',
+        c2: 'Vuelve a activarlas.',
+      },
+      needs: 'Las migraciones 0012_referrals.sql y 0013_admin_controls.sql, y una cuenta de administrador.',
+    },
+    'admin-ai-switch': {
+      name: 'Pausar la IA y el tope de gasto diario',
+      where: 'Admin → AI',
+      how: {
+        h1: 'Pausar la IA detiene todas las funciones de IA para todos a la vez, con un mensaje que puedes escribir (y uno en español). Todo lo demás sigue funcionando y nada cuenta para los límites diarios.',
+        h2: 'El tope de gasto diario es una cantidad en dólares para toda la app. Cuando las solicitudes de IA de hoy llegan a ella (unos $0.062 cada una), la IA se detiene hasta la medianoche UTC con un mensaje que lo dice. 0 significa sin tope.',
+        h3: 'El servidor lee los dos en menos de un minuto.',
+      },
+      check: {
+        c1: 'Pausa la IA, espera un minuto y pide ideas nuevas en Esta noche: ves el mensaje de pausa. Vuelve a activar la IA.',
+        c2: 'Pon el tope en $1 un día tranquilo: después de unas 16 solicitudes de IA, la IA se detiene por hoy. Vuelve a ponerlo en 0 o en tu tope real.',
+      },
+      needs: 'La migración 0013_admin_controls.sql, SUPABASE_SECRET_KEY en Netlify y una cuenta de administrador.',
+    },
+    'admin-activity': {
+      name: 'Registro de actividad',
+      where: 'Admin → Activity log',
+      how: {
+        h1: 'Cada cambio de administración, del más nuevo al más viejo: ajustes, límites diarios, tiempo de pago regalado o terminado y reinicios de límites, con quién lo hizo y cuándo.',
+        h2: 'La base de datos lo escribe por su cuenta, así que también aparecen los cambios hechos en el SQL Editor de Supabase (sin nombre).',
+      },
+      check: {
+        c1: 'Cambia cualquier ajuste en Admin y abre el registro de actividad: está arriba.',
+      },
+      needs: 'La migración 0013_admin_controls.sql y una cuenta de administrador.',
     },
     'quick-add': {
       name: 'Agregar rápido',
