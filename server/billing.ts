@@ -1,4 +1,6 @@
-// Selling the paid plan with Stripe: Checkout, the Customer Portal, and webhooks.
+// Selling the paid plans with Stripe: Checkout, the Customer Portal, and webhooks.
+// Two paid plans: Individual (user_plans.plan = 'paid') and Family ('family',
+// migration 0014_family_plan.sql), told apart by the subscription's price.
 // Used by netlify/functions/billing.mts. Everything that talks to Stripe or
 // Supabase is passed in, so tests can use fakes (no Stripe calls in tests).
 //
@@ -11,11 +13,15 @@
 //   same answer (idempotent).
 
 import type Stripe from 'stripe';
-import { supabaseHeaders } from './limits.js';
+import { type BillingSettings, DEFAULT_BILLING_SETTINGS } from './settings.js';
+import { supabaseHeaders } from './supabaseKey.js';
 
 // ---------- Plan from a subscription (pure) ----------
 
-export type Plan = 'free' | 'paid';
+export type Plan = 'free' | 'paid' | 'family';
+
+/** What someone buys: the Individual plan or the Family plan. */
+export type Tier = 'individual' | 'family';
 
 export interface PlanUpdate {
   plan: Plan;
@@ -26,8 +32,11 @@ export interface PlanUpdate {
 const DAY = 86_400;
 /** Renewal webhooks can land a little after the period ends; don't flicker to free. */
 export const RENEWAL_SLACK_SECONDS = 1 * DAY;
-/** After a failed payment, keep paid this long while Stripe retries the card. */
-export const PAYMENT_GRACE_SECONDS = 3 * DAY;
+/**
+ * After a failed payment, keep paid this long while Stripe retries the card: the
+ * default, until a grace period is saved in Admin → Billing (app_settings 'billing_options').
+ */
+export const PAYMENT_GRACE_SECONDS = DEFAULT_BILLING_SETTINGS.graceDays * DAY;
 
 const PAID_STATUSES = new Set(['active', 'trialing', 'past_due']);
 export const isPaidStatus = (status: string) => PAID_STATUSES.has(status);
@@ -40,22 +49,36 @@ export function periodEnd(sub: Stripe.Subscription): number | null {
 
 const iso = (seconds: number) => new Date(seconds * 1000).toISOString();
 
+/** Family if any of the subscription's prices is a Family price, else Individual. */
+export function tierOfSubscription(sub: Stripe.Subscription, familyPriceIds: ReadonlySet<string>): Tier {
+  const prices = (sub.items?.data ?? []).map((i) => idOf(i.price as string | { id: string } | null | undefined));
+  return prices.some((id) => id && familyPriceIds.has(id)) ? 'family' : 'individual';
+}
+
 /**
  * What user_plans should say for this subscription.
+ * - The plan is 'family' when it's for a Family price, otherwise 'paid'.
  * - active / trialing: paid until the period ends (plus a day of slack).
  *   Cancelling at period end keeps paid until then.
  * - past_due (a payment failed): paid for a short grace while Stripe retries,
- *   counted from when the event happened, never past the period end.
+ *   counted from when the event happened, never past the period end. 0 = free at once.
  * - anything else (canceled, unpaid, incomplete, paused): free.
  */
-export function planFromSubscription(sub: Stripe.Subscription, eventCreated: number): PlanUpdate {
+export function planFromSubscription(
+  sub: Stripe.Subscription,
+  eventCreated: number,
+  familyPriceIds: ReadonlySet<string> = new Set(),
+  graceSeconds = PAYMENT_GRACE_SECONDS,
+): PlanUpdate {
   const end = periodEnd(sub);
+  const plan: Plan = tierOfSubscription(sub, familyPriceIds) === 'family' ? 'family' : 'paid';
   if (sub.status === 'active' || sub.status === 'trialing') {
-    return { plan: 'paid', paidUntil: end ? iso(end + RENEWAL_SLACK_SECONDS) : null };
+    return { plan, paidUntil: end ? iso(end + RENEWAL_SLACK_SECONDS) : null };
   }
   if (sub.status === 'past_due') {
-    const grace = eventCreated + PAYMENT_GRACE_SECONDS;
-    return { plan: 'paid', paidUntil: iso(end ? Math.min(end + RENEWAL_SLACK_SECONDS, grace) : grace) };
+    if (graceSeconds <= 0) return { plan: 'free', paidUntil: null };
+    const grace = eventCreated + graceSeconds;
+    return { plan, paidUntil: iso(end ? Math.min(end + RENEWAL_SLACK_SECONDS, grace) : grace) };
   }
   return { plan: 'free', paidUntil: null };
 }
@@ -71,11 +94,20 @@ export interface CustomerRow {
   current_period_end?: string | null;
 }
 
+/** Which plan someone is on and why (plan_status() in 0014_family_plan.sql). */
+export interface PlanStatus {
+  plan: Plan;
+  /** own | household (someone in their household pays for Family) | invite | none */
+  source: string;
+}
+
 export interface BillingStore {
   customerFor(userId: string): Promise<CustomerRow | null>;
   userForCustomer(customerId: string): Promise<string | null>;
   saveCustomer(row: CustomerRow): Promise<void>;
   setPlan(userId: string, update: PlanUpdate): Promise<void>;
+  /** Null when it can't be read (e.g. before migration 0014); missing = don't check. */
+  planStatus?(userId: string): Promise<PlanStatus | null>;
 }
 
 /** Errors throw, so a webhook answers 500 and Stripe tries again later. */
@@ -113,6 +145,16 @@ export function supabaseBillingStore(url: string, key: string, fetcher: typeof f
     async setPlan(userId, u) {
       await upsert('user_plans', 'user_id', { user_id: userId, plan: u.plan, paid_until: u.paidUntil, updated_at: new Date().toISOString() });
     },
+    async planStatus(userId) {
+      try {
+        const res = await call('rpc/plan_status', { method: 'POST', body: JSON.stringify({ p_user: userId }) });
+        const r = (await res.json()) as Partial<PlanStatus> | null;
+        return r && typeof r.plan === 'string' && typeof r.source === 'string' ? { plan: r.plan, source: r.source } : null;
+      } catch (e) {
+        console.warn('billing: could not read plan_status (has 0014_family_plan.sql been run?)', e instanceof Error ? e.message : e);
+        return null;
+      }
+    },
   };
 }
 
@@ -131,14 +173,20 @@ export interface StripeApi {
 export interface BillingDeps {
   stripe: StripeApi;
   store: BillingStore;
-  /** STRIPE_PRICE_ID: the monthly price of the paid plan. */
+  /** STRIPE_PRICE_ID: the monthly price of the Individual plan. */
   priceId: string;
-  /** STRIPE_PRICE_ID_YEARLY (optional): the yearly price. Unset = monthly only. */
+  /** STRIPE_PRICE_ID_YEARLY (optional): the Individual plan's yearly price. Unset = monthly only. */
   yearlyPriceId?: string;
+  /** STRIPE_PRICE_ID_FAMILY (optional): the Family plan's monthly price. Unset = no Family plan. */
+  familyPriceId?: string;
+  /** STRIPE_PRICE_ID_FAMILY_YEARLY (optional): the Family plan's yearly price. */
+  familyYearlyPriceId?: string;
   /** STRIPE_TRIAL_DAYS (optional): free-trial length for first-time subscribers. 0 = no trial. */
   trialDays?: number;
   /** The site's address, for Checkout's return links, e.g. https://fridgechef.netlify.app */
   siteUrl: string;
+  /** Admin → Billing: which plans are offered, promotion codes, the grace period. Unset = the defaults. */
+  settings?: BillingSettings;
 }
 
 export interface Reply {
@@ -167,6 +215,27 @@ export function parseTrialDays(raw: string | undefined): number {
   return Math.min(Number(t), MAX_TRIAL_DAYS);
 }
 
+/** The Family plan's price ids, so webhooks can tell a Family subscription from an Individual one. */
+export function familyPriceIds(deps: Pick<BillingDeps, 'familyPriceId' | 'familyYearlyPriceId'>): Set<string> {
+  return new Set([deps.familyPriceId, deps.familyYearlyPriceId].filter((id): id is string => Boolean(id)));
+}
+
+/**
+ * Which plan the app asked for: "individual" or "family". Missing means
+ * Individual (older app versions don't send it); anything else is null.
+ */
+export function parseTier(body: unknown): Tier | null {
+  const tier = body && typeof body === 'object' ? (body as { tier?: unknown }).tier : undefined;
+  if (tier === undefined || tier === null) return 'individual';
+  return tier === 'individual' || tier === 'family' ? tier : null;
+}
+
+/** The price for a plan and period, from the server's settings (never from the app). */
+export function priceFor(deps: BillingDeps, tier: Tier, period: BillingPeriod): string | undefined {
+  if (tier === 'family') return period === 'yearly' ? deps.familyYearlyPriceId : deps.familyPriceId;
+  return period === 'yearly' ? deps.yearlyPriceId : deps.priceId;
+}
+
 /**
  * Which billing period the app asked for. Missing means monthly (older app
  * versions send `{}`); anything else that isn't "monthly"/"yearly" is null.
@@ -188,11 +257,41 @@ export function trialEligible(row: CustomerRow | null): boolean {
   return !row?.stripe_subscription_id && !row?.subscription_status;
 }
 
+/**
+ * The free-trial length to offer: the one saved in Admin → Plans & limits
+ * (app_settings 'trial_days', server/settings.ts), or STRIPE_TRIAL_DAYS until
+ * one is saved.
+ */
+export function chooseTrialDays(saved: number | null, envRaw: string | undefined): number {
+  if (saved !== null && Number.isInteger(saved) && saved >= 0) return Math.min(saved, MAX_TRIAL_DAYS);
+  return parseTrialDays(envRaw);
+}
+
 /** The trial this person would get at Checkout, in days (0 = none). */
 export function trialDaysFor(deps: Pick<BillingDeps, 'trialDays'>, row: CustomerRow | null): number {
   const days = deps.trialDays ?? 0;
   return days > 0 && trialEligible(row) ? days : 0;
 }
+
+/**
+ * Which periods of a plan are on sale (Admin → Billing). Yearly needs its price
+ * and the admin's yes; monthly stays on if nothing else of that plan would be.
+ * The Family plan also needs STRIPE_PRICE_ID_FAMILY and the admin's yes, or
+ * neither period is on sale.
+ */
+export function offeredPeriods(
+  deps: Pick<BillingDeps, 'yearlyPriceId' | 'familyPriceId' | 'familyYearlyPriceId' | 'settings'>,
+  tier: Tier = 'individual',
+): { monthly: boolean; yearly: boolean; preferred: BillingPeriod } {
+  const s = deps.settings ?? DEFAULT_BILLING_SETTINGS;
+  const sold = tier === 'family' ? Boolean(deps.familyPriceId) && s.family : true;
+  const yearly = sold && Boolean(tier === 'family' ? deps.familyYearlyPriceId : deps.yearlyPriceId) && s.yearly;
+  const monthly = sold && (s.monthly || !yearly);
+  return { monthly, yearly, preferred: yearly && (s.preferred === 'yearly' || !monthly) ? 'yearly' : 'monthly' };
+}
+
+/** How long a failed renewal keeps the paid plan, in seconds. */
+export const graceSecondsFor = (deps: Pick<BillingDeps, 'settings'>) => (deps.settings ?? DEFAULT_BILLING_SETTINGS).graceDays * DAY;
 
 /** A price as the Plan screen needs it (amounts in the currency's minor unit, e.g. cents). */
 export interface PriceInfo {
@@ -233,29 +332,59 @@ export async function priceInfo(stripe: StripeApi, id: string, now = Date.now())
  */
 export async function billingOptions(deps: BillingDeps, user: { id: string }): Promise<Reply> {
   const row = await deps.store.customerFor(user.id);
-  const [monthly, yearly] = await Promise.all([
-    priceInfo(deps.stripe, deps.priceId),
-    deps.yearlyPriceId ? priceInfo(deps.stripe, deps.yearlyPriceId) : Promise.resolve(null),
+  const offer = offeredPeriods(deps);
+  const fam = offeredPeriods(deps, 'family');
+  const read = (on: boolean, id: string | undefined) => (on && id ? priceInfo(deps.stripe, id) : Promise.resolve(null));
+  const [monthly, yearly, familyMonthly, familyYearly] = await Promise.all([
+    read(offer.monthly, deps.priceId),
+    read(offer.yearly, deps.yearlyPriceId),
+    read(fam.monthly, deps.familyPriceId),
+    read(fam.yearly, deps.familyYearlyPriceId),
   ]);
   return {
     status: 200,
     body: {
-      monthly: { available: true, price: monthly },
-      yearly: { available: Boolean(deps.yearlyPriceId), price: yearly },
+      monthly: { available: offer.monthly, price: monthly },
+      yearly: { available: offer.yearly, price: yearly },
+      preferred: offer.preferred,
+      // The Family plan, when STRIPE_PRICE_ID_FAMILY is set and Admin → Billing sells it.
+      family: {
+        monthly: { available: fam.monthly, price: familyMonthly },
+        yearly: { available: fam.yearly, price: familyYearly },
+        preferred: fam.preferred,
+      },
       trialDays: trialDaysFor(deps, row),
     },
   };
 }
 
 /** A Checkout Session (subscription mode) for the signed-in person. */
-export async function createCheckout(deps: BillingDeps, user: { id: string; email: string }, period: BillingPeriod | null = 'monthly'): Promise<Reply> {
+export async function createCheckout(
+  deps: BillingDeps,
+  user: { id: string; email: string },
+  period: BillingPeriod | null = 'monthly',
+  tier: Tier | null = 'individual',
+): Promise<Reply> {
   const { stripe, store } = deps;
   if (period === null) return { status: 400, body: { error: 'Choose "monthly" or "yearly".' } };
-  const priceId = period === 'yearly' ? deps.yearlyPriceId : deps.priceId;
-  if (!priceId) return { status: 400, body: { error: 'The yearly plan isn’t available right now. Choose monthly.' } };
+  if (tier === null) return { status: 400, body: { error: 'Choose the Individual or the Family plan.' } };
+  const offer = offeredPeriods(deps, tier);
+  if (tier === 'family' && !offer.monthly && !offer.yearly) return { status: 400, body: { error: 'The Family plan isn’t available right now.' } };
+  const priceId = priceFor(deps, tier, period);
+  if (!priceId || !offer[period]) {
+    return {
+      status: 400,
+      body: { error: period === 'yearly' ? 'The yearly plan isn’t available right now. Choose monthly.' : 'The monthly plan isn’t available right now. Choose yearly.' },
+    };
+  }
   let row = await store.customerFor(user.id);
   if (row?.stripe_subscription_id && row.subscription_status && isPaidStatus(row.subscription_status)) {
     return { status: 409, body: { error: 'You already have the paid plan. Use "Manage subscription" to change it.' } };
+  }
+  // Someone in their household already pays for Family, which covers them: don't charge twice.
+  const status = store.planStatus ? await store.planStatus(user.id) : null;
+  if (status?.source === 'household') {
+    return { status: 409, body: { error: 'Your household’s Family plan already covers you.' } };
   }
   if (!row) {
     const customer = await stripe.customers.create({
@@ -273,7 +402,7 @@ export async function createCheckout(deps: BillingDeps, user: { id: string; emai
     client_reference_id: user.id,
     line_items: [{ price: priceId, quantity: 1 }],
     subscription_data: {
-      metadata: { supabase_user_id: user.id },
+      metadata: { supabase_user_id: user.id, plan: tier },
       ...(trialDays > 0
         ? {
             trial_period_days: trialDays,
@@ -285,6 +414,8 @@ export async function createCheckout(deps: BillingDeps, user: { id: string; emai
     // Card required up front, trial or not (Stripe's default, made explicit). Fewer
     // throwaway sign-ups, and the plan carries on after the trial without asking again.
     ...(trialDays > 0 ? { payment_method_collection: 'always' as const } : {}),
+    // Admin → Billing: a "promotion code" box on Stripe's page (codes are made in Admin or Stripe).
+    ...(deps.settings?.promoCodes ? { allow_promotion_codes: true } : {}),
     success_url: `${site}${PLAN_PAGE}?checkout=success`,
     cancel_url: `${site}${PLAN_PAGE}?checkout=cancelled`,
   });
@@ -366,7 +497,7 @@ export async function applyEvent(deps: BillingDeps, event: Stripe.Event): Promis
     cancel_at_period_end: Boolean(sub.cancel_at_period_end),
     current_period_end: end ? iso(end) : null,
   });
-  const update = planFromSubscription(sub, event.created);
+  const update = planFromSubscription(sub, event.created, familyPriceIds(deps), graceSecondsFor(deps));
   await deps.store.setPlan(userId, update);
   return { status: 200, body: { received: true, plan: update.plan } };
 }

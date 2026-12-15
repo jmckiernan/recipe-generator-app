@@ -9,6 +9,7 @@ import {
   type CollectionInput,
 } from '../src/domain/collections';
 import { categorize } from '../src/domain/shelfLife';
+import { searchCollections } from '../src/domain/search';
 import { BUILTIN_RECIPES, DEFAULT_STAPLES } from '../src/data/recipes';
 import type { InventoryItem, Recipe } from '../src/domain/types';
 
@@ -195,4 +196,34 @@ test('cuisine ids are url-safe', () => {
 test('every collection id is unique', () => {
   const cs = buildCollections({ ...base, recipes: BUILTIN_RECIPES });
   expect(new Set(ids(cs)).size).toBe(cs.length);
+});
+
+test('desserts and baking get their own collections, and search finds them', () => {
+
+  const rule = (id: string) => RULES.find((r) => r.id === id)!.test;
+  const sweet = (title: string, extra: Partial<Recipe> = {}) =>
+    recipe(title, { title, ingredients: [{ name: 'butter', use: 'some' }], ...extra });
+  expect(rule('dessert')(sweet('Fudgy brownies'))).toBe(true);
+  expect(rule('cookies')(sweet('Fudgy brownies'))).toBe(true);
+  expect(rule('cakes')(sweet('Lemon yogurt loaf cake'))).toBe(true);
+  expect(rule('pies')(sweet('Apple crisp'))).toBe(true);
+  expect(rule('breads')(sweet('Rosemary focaccia'))).toBe(true);
+  expect(rule('baking')(sweet('Rosemary focaccia'))).toBe(true);
+  expect(rule('dessert')(sweet('Rosemary focaccia'))).toBe(false);
+  // Savory look-alikes stay dinners.
+  expect(rule('pies')(recipe('Chicken pot pie'))).toBe(false);
+  expect(rule('cakes')(recipe('Crab cakes'))).toBe(false);
+  // "Under 500 calories" is for meals: a 220-kcal slice of banana bread isn't one.
+  const kcal = { kcal: 220, protein: 3, carbs: 37, fat: 7 };
+  expect(rule('under-500')(sweet('Banana bread', { nutrition: kcal }))).toBe(false);
+
+  const desserts = [
+    ...many(MIN_COLLECTION, 'brownies', { title: 'Fudgy brownies', ingredients: [{ name: 'cocoa powder', use: 'some' }] }),
+    ...many(MIN_COLLECTION, 'cake', { title: 'Lemon loaf cake', ingredients: [{ name: 'lemon', use: 'all' }] }),
+  ];
+  const cs = buildCollections({ ...base, recipes: [...BUILTIN_RECIPES, ...desserts] });
+  expect(ids(cs)).toEqual(expect.arrayContaining(['dessert', 'baking', 'cookies', 'cakes']));
+  expect(ids(searchCollections(cs, 'dessert'))).toContain('dessert');
+  expect(ids(searchCollections(cs, 'cookies'))).toEqual(['cookies']);
+  expect(ids(searchCollections(cs, 'baking'))).toContain('baking');
 });

@@ -53,5 +53,6 @@ server/node_modules/
 /recipe-bank/*
 !/recipe-bank/plan.json
 !/recipe-bank/batches.json
+!/recipe-bank/edits.json
 !/recipe-bank/baby-batches.json
 /recipe-bank-*/

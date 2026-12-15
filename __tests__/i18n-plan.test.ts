@@ -6,7 +6,7 @@ import { displayAmount, localizeAmount } from '../src/domain/units';
 import { formatDuration, parseStepTimes } from '../src/domain/cookTimes';
 import { waitAhead, waitPhrase } from '../src/domain/waitTime';
 import { GENERIC_REMINDER, reminderText, summaryLine, timeLabel, weekdayName, weekdayShort, type PlanSummary } from '../src/domain/planReminder';
-import { cookOptions, cookReminderText, tonightLine, type CookMap } from '../src/domain/mealCooks';
+import { cookOptions, cookReminderText, mealLine, mealsReminderText, tonightLine, type CookMap } from '../src/domain/mealCooks';
 import { haveLabel, SWAPS } from '../src/domain/swaps';
 import { makeVariant } from '../src/domain/variants';
 import { costLabel, savingsExplainer } from '../src/domain/cost';
@@ -111,6 +111,23 @@ describe('who cooks', () => {
     expect(tonightLine(map, '2026-12-15', undefined, [], undefined)).toBe('Esta noche: Alguien cocina Soup');
     expect(cookReminderText('Tacos', 2)).toEqual({ title: 'Mañana te toca cocinar', body: 'Mañana cocinas Tacos. Ingredientes que faltan: 2' });
     expect(cookReminderText('Tacos', 0).body).toBe('Mañana cocinas Tacos. Tienes todo lo que necesitas.');
+  });
+
+  test('breakfast and lunch', () => {
+    setLanguage('es');
+    const day: CookMap = {
+      '2026-12-14:breakfast': { date: '2026-12-14', meal: 'breakfast', cook: { kind: 'me' }, recipeTitle: 'Panqueques', updatedAt: '', dirty: false },
+      '2026-12-14:lunch': { date: '2026-12-14', meal: 'lunch', cook: { kind: 'person', id: 'p1' }, recipeTitle: 'Sopa', updatedAt: '', dirty: false },
+    };
+    expect(mealLine(day, '2026-12-14', 'breakfast', undefined, [], undefined)).toBe('Hoy cocinas Panqueques para el desayuno');
+    expect(mealLine(day, '2026-12-14', 'lunch', undefined, [], undefined)).toBe('Comida: Alguien cocina Sopa');
+    expect(mealsReminderText([{ title: 'Chili' }, { meal: 'breakfast', title: 'Panqueques' }], 1).body).toBe(
+      'Mañana cocinas Panqueques para el desayuno y Chili para la cena. Ingredientes que faltan: 1',
+    );
+    expect(summaryLine({ ...summary, meals: true, goingOff: [] })).toBe('5 platos listos con lo que tienes; 4 cosas por comprar');
+    expect(reminderText({ ...summary, meals: true, readyDinners: 1, toBuy: 0, goingOff: [] }).body).toBe(
+      '1 plato listo con lo que tienes. Toca para planear tus platos.',
+    );
   });
 });
 

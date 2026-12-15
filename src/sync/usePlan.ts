@@ -1,13 +1,15 @@
-// Free or paid, so the app can show a lock on features the admin made paid
-// (src/domain/features.ts) before someone taps them. Reads your own rows straight from
-// Supabase (user_plans, and referral_rewards for a free week from an invite), like the
-// Plan screen. Only for showing: the server checks the plan again on every request.
+// Free or paid (Individual or Family), so the app can show a lock on features the admin
+// made paid (src/domain/features.ts) before someone taps them. Reads my_plan() from
+// Supabase, like the Plan screen; before migration 0014, your own rows (user_plans,
+// plan_grants for paid time the admin gave, and referral_rewards for a free week from an
+// invite). Only for showing: the server checks the plan again on every request.
 
 import { useEffect, useState } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useAppData } from '../state';
 import { currentPlan, type PlanName, type UserPlanRow } from '../domain/plan';
 import { featureLocked, type FeatureId } from '../domain/features';
+import { isMyPlan } from './billing';
 import { getSupabase } from './supabase';
 
 /** How long a plan read stays good. Upgrading shows on the Plan screen at once (notePlan). */
@@ -24,16 +26,24 @@ export function notePlan(userId: string, plan: PlanName, at = Date.now()): void 
   if (changed) listeners.forEach((l) => l());
 }
 
-/** Your plan from your own rows. Throws when user_plans can't be read (e.g. migration 0004 not run). */
+/**
+ * Your plan: my_plan() (migration 0014), which also sees a Family plan someone else in your
+ * household pays for. Before 0014, your own rows. Throws when neither can be read.
+ */
 export async function loadPlanName(sb: SupabaseClient, userId: string, now = new Date()): Promise<PlanName> {
-  const [plan, reward] = await Promise.all([
+  const mine = await sb.rpc('my_plan');
+  if (!mine.error && isMyPlan(mine.data)) return mine.data.plan;
+  const [plan, reward, grant] = await Promise.all([
     sb.from('user_plans').select('plan, paid_until').eq('user_id', userId).maybeSingle(),
     // Missing until migration 0012 runs: no free week.
     sb.from('referral_rewards').select('bonus_until').eq('user_id', userId).maybeSingle(),
+    // Missing until migration 0016 runs: no gift.
+    sb.from('plan_grants').select('paid_until').eq('user_id', userId).maybeSingle(),
   ]);
   if (plan.error) throw new Error(plan.error.message);
   const bonusUntil = reward.error ? null : ((reward.data as { bonus_until?: string } | null)?.bonus_until ?? null);
-  return currentPlan(plan.data as UserPlanRow | null, bonusUntil, now);
+  const giftUntil = grant.error ? null : ((grant.data as { paid_until?: string } | null)?.paid_until ?? null);
+  return currentPlan(plan.data as UserPlanRow | null, bonusUntil, now, giftUntil);
 }
 
 function refresh(sb: SupabaseClient, userId: string): void {
@@ -50,7 +60,7 @@ function refresh(sb: SupabaseClient, userId: string): void {
 }
 
 /**
- * 'free' or 'paid'; undefined while loading, when it can't be read, or when the app has
+ * 'free', 'paid' or 'family'; undefined while loading, when it can't be read, or when the app has
  * no accounts (no Supabase: then nothing is locked, and the local server has no plans).
  * Signed out counts as free: the hosted server needs a sign-in for these features anyway.
  */

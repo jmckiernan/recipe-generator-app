@@ -3,6 +3,7 @@
 
 import { BUILTIN_RECIPES } from '../../src/data/recipes';
 import { addRound, countPlan, describeCounts, remaining, slugify, targetsFor, timeBucket, titleKey } from './coverage';
+import { applyChanges, editsBySlug } from './edits';
 import { dishFromAiDraft } from './fromAi';
 import { dollars, type ModelClient, type SetOutcome } from './claude';
 import type { Brief, PlannedDish } from './schema';
@@ -60,6 +61,28 @@ export async function planStep(
   return plan;
 }
 
+/** A simple plan has no share targets: report its mix instead (ingredient counts first). */
+export function simpleCoverageReport(briefs: Brief[], total: number): string {
+  const tally = (key: (b: Brief) => string) => {
+    const m = new Map<string, number>();
+    for (const b of briefs) m.set(key(b), (m.get(key(b)) ?? 0) + 1);
+    return [...m].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  };
+  const pct = (n: number) => `${Math.round((n / Math.max(1, briefs.length)) * 100)}%`;
+  const line = (label: string, rows: [string, number][], showPct = false) =>
+    `${label}: ${rows.map(([k, n]) => `${k} ${n}${showPct ? ` (${pct(n)})` : ''}`).join(', ')}`;
+  const timeLabel: Record<string, string> = { '15': '15 min or less', '30': '16-30 min', '45': '31-45 min', '60+': 'over 45 min' };
+  return [
+    `${briefs.length} of ${total} simple dishes planned`,
+    line('Ingredients that count', tally((b) => `${b.simple!.ingredients.length}-ingredient`).sort((a, b) => parseInt(a[0]) - parseInt(b[0])), true),
+    line('Meal', tally((b) => b.meal), true),
+    line('Main protein', tally((b) => b.protein)),
+    line('Total minutes', tally((b) => timeLabel[timeBucket(b.minutes)])),
+    line('Cuisines', tally((b) => b.cuisine)),
+    `With a brand tip: ${briefs.filter((b) => Object.keys(b.simple!.brands ?? {}).length).length}; with an optional garnish: ${briefs.filter((b) => b.simple!.optional).length}`,
+  ].join('\n');
+}
+
 function summarizeSkips(skips: { why: string }[]): string {
   const counts = new Map<string, number>();
   for (const s of skips) counts.set(s.why, (counts.get(s.why) ?? 0) + 1);
@@ -67,6 +90,7 @@ function summarizeSkips(skips: { why: string }[]): string {
 }
 
 export function coverageReport(briefs: Brief[], total: number): string {
+  if (briefs.length && briefs.every((b) => b.simple)) return simpleCoverageReport(briefs, total);
   const t = targetsFor(total);
   const have = countPlan(briefs);
   const rows = <K extends string>(label: string, target: Record<K, number>, got: Record<K, number>) =>
@@ -147,6 +171,13 @@ export function dishesToSend(store: Store, opts: { retry?: boolean; limit?: numb
   return opts.limit ? out.slice(0, opts.limit) : out;
 }
 
+/** What submit sends: the dishes still to write, only those named (if any), at most limit. */
+export function submitList(toWrite: Brief[], only?: string[], limit?: number): Brief[] {
+  const want = only?.length ? new Set(only) : undefined;
+  const out = want ? toWrite.filter((b) => want.has(b.slug)) : toWrite;
+  return limit ? out.slice(0, limit) : out;
+}
+
 /** Write a few dishes right now (not batched), to check quality before the full run. */
 export async function sampleStep(store: Store, model: ModelClient, briefs: Brief[], log: Log = () => {}): Promise<SetResult[]> {
   const results: SetResult[] = [];
@@ -196,6 +227,9 @@ export async function collectStep(store: Store, model: ModelClient, log: Log = (
     for await (const o of model.batchResults(b.id)) lines.push({ ...o, at: now(), via: 'batch' } as SetOutcome & GeneratedLine);
     store.appendGenerated(lines);
     b.collected = true;
+    // A batch recorded without its dishes would look missing every time and be
+    // downloaded again on every pass; note them now that we know.
+    if (!b.slugs.length) b.slugs = [...new Set(lines.map((l) => l.slug))];
     store.writeBatches(batches);
     collected += lines.length;
     log(`Batch ${b.id}: ${lines.filter((l) => l.ok).length} written, ${lines.filter((l) => !l.ok).length} failed.`);
@@ -212,6 +246,8 @@ export interface BuildSummary {
   rejected: number;
   failed: number;
   notGenerated: number;
+  /** Dishes with hand corrections from edits.json applied. */
+  edited: number;
 }
 
 /** Turn the latest results into bank.jsonl, report.md and review.md. */
@@ -219,12 +255,14 @@ export function buildStep(store: Store): BuildSummary {
   const plan = store.readPlan();
   const briefs = plan?.briefs ?? [];
   const latest = latestBySlug(store.readGenerated());
+  const edits = editsBySlug(store.readEdits());
   const entries: BankEntry[] = [];
   const rejected: { b: Brief; why: string[] }[] = [];
   const failed: { b: Brief; why: string }[] = [];
   const notes: { b: Brief; notes: string[] }[] = [];
   const kept: { b: Brief; r: SetResult }[] = [];
   let notGenerated = 0;
+  let edited = 0;
 
   for (const b of briefs) {
     const l = latest.get(b.slug);
@@ -236,7 +274,21 @@ export function buildStep(store: Store): BuildSummary {
       failed.push({ b, why: l.error });
       continue;
     }
-    const r = validateSet(b, l.set);
+    // Hand corrections apply only to the result they were written against.
+    const mine = edits.get(b.slug) ?? [];
+    const current = mine.filter((e) => e.base === l.at);
+    let set = l.set;
+    try {
+      for (const e of current) set = applyChanges(set, e.changes);
+    } catch (err) {
+      rejected.push({ b, why: [`a hand edit in edits.json doesn't apply: ${(err as Error).message}`] });
+      continue;
+    }
+    if (current.length) edited += 1;
+    const r = validateSet(b, set);
+    if (mine.length > current.length) {
+      r.notes.push(`${mine.length - current.length} hand edit(s) in edits.json left out: they were for an earlier result than the one from ${l.at}`);
+    }
     if (r.rejected.length) rejected.push({ b, why: r.rejected });
     else {
       entries.push(...r.entries);
@@ -255,6 +307,7 @@ export function buildStep(store: Store): BuildSummary {
     rejected: rejected.length,
     failed: failed.length,
     notGenerated,
+    edited,
   };
   const keptBriefs = kept.map((k) => k.b);
   store.writeText(
@@ -267,6 +320,7 @@ export function buildStep(store: Store): BuildSummary {
       `- Rejected by the checks: ${summary.rejected}`,
       `- Failed (no usable reply): ${summary.failed}`,
       `- Not generated yet: ${summary.notGenerated}`,
+      `- Hand-corrected (edits.json): ${summary.edited}`,
       '',
       'Retry rejected and failed dishes with `submit --retry` (or `sample --retry`).',
       '',
@@ -304,7 +358,10 @@ function reviewText(kept: { b: Brief; r: SetResult }[]): string {
       `\`${e.id}\` · ${r.minutes} min (${r.activeMinutes ?? '?'} hands-on) · serves ${r.servings} · ${r.cuisine ?? ''} · ${n ? `${n.kcal} kcal, ${n.protein} g protein, ${n.carbs} g carbs, ${n.fat} g fat` : ''}`,
       `Tags: ${r.tags.join(', ')}`,
       '',
-      ...r.ingredients.map((i) => `- ${i.amount ? `${i.amount} ` : ''}${i.name}${i.optional ? ' (optional)' : ''}`),
+      ...r.ingredients.map(
+        (i) =>
+          `- ${i.amount ? `${i.amount} ` : ''}${i.name}${i.optional ? ' (optional)' : ''}${i.brand ? ` · try ${i.brand}` : ''}${i.contains?.length ? ` · contains ${i.contains.join(', ')}` : ''}`,
+      ),
       '',
       ...r.steps.map((s, idx) => `${idx + 1}. ${s}`),
       '',
@@ -315,7 +372,15 @@ function reviewText(kept: { b: Brief; r: SetResult }[]): string {
     '',
     `${kept.length} recipes. Each is followed by its quick and high-protein versions when it has them.`,
     '',
-    ...kept.map(({ b, r }) => [`## ${b.title}`, '', `${b.meal} · ${b.protein} · ${timeBucket(b.minutes)} min bucket · ${b.idea}`, '', ...r.entries.map(block)].join('\n')),
+    ...kept.map(({ b, r }) =>
+      [
+        `## ${b.title}`,
+        '',
+        `${b.simple ? `${b.simple.ingredients.length} ingredients: ${b.simple.ingredients.join(', ')} · ` : ''}${b.meal} · ${b.protein} · ${timeBucket(b.minutes)} min bucket · ${b.idea}`,
+        '',
+        ...r.entries.map(block),
+      ].join('\n'),
+    ),
   ].join('\n');
 }
 
@@ -334,9 +399,11 @@ export function readBank(store: Store): BankEntry[] {
 export async function loadStep(
   store: Store,
   table: BankTable,
-  opts: { updatePublished?: boolean; origin?: string } = {},
+  opts: { updatePublished?: boolean; origin?: string; slugs?: string[] } = {},
 ): Promise<{ inserted: number; updated: number; skipped: number; replaced: number }> {
-  const entries = readBank(store);
+  // slugs: only these dishes and their versions, leaving every other row alone.
+  const only = opts.slugs?.length ? new Set(opts.slugs) : undefined;
+  const entries = readBank(store).filter((e) => !only || only.has(e.variant_of ?? e.id));
   const status = await table.statuses(entries.map((e) => e.id));
   const origin = opts.origin ?? 'generated';
   // Main recipes first: versions point at them.

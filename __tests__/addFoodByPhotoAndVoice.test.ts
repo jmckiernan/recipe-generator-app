@@ -127,6 +127,16 @@ describe('cleaning the photo reply in the app', () => {
     expect(items.map((i) => i.count)).toEqual([1, 99]);
   });
 
+  it('names half and half the same however the carton spells it', () => {
+    const items = cleanPhotoItems({
+      items: [
+        { name: 'Half & Half', count: 1, amount: '', location: 'fridge' },
+        { name: 'half-and-half', count: 1, amount: '', location: 'fridge' },
+      ],
+    });
+    expect(items).toEqual([{ name: 'half and half', count: 2, amount: '', location: 'fridge' }]);
+  });
+
   it('throws on a malformed reply instead of half-reading it', () => {
     expect(() => cleanPhotoItems({ items: [{ name: 'milk' }] })).toThrow(/unexpected/);
     expect(() => cleanPhotoItems('<html>')).toThrow();
@@ -199,6 +209,15 @@ describe('voice add', () => {
     expect(rows.map((r) => r.location)).toEqual(['freezer', 'pantry']);
   });
 
+  it('puts frozen food in the freezer unless a place was said', () => {
+    const rows = entryRows(voiceEntries('frozen peas, milk and frozen corn in the fridge'));
+    expect(rows.map((r) => [r.name, r.location])).toEqual([
+      ['frozen pea', 'freezer'],
+      ['milk', 'fridge'],
+      ['frozen corn', 'fridge'],
+    ]);
+  });
+
   it('gives review rows the usual place and amount words', () => {
     const rows = entryRows(voiceEntries('half a carton of milk and some rice'));
     expect(rows[0]).toMatchObject({ name: 'milk', amount: 'half', location: homeFor('milk'), keep: true });
@@ -212,6 +231,17 @@ describe('voice add', () => {
 
   it('leaves food words that contain filler words alone', () => {
     expect(voiceEntries('soy sauce and okra').map((x) => x.name)).toEqual(['soy sauce', 'okra']);
+  });
+
+  it('hears half and half as one food', () => {
+    expect(voiceEntries('I just bought half and half and eggs')).toEqual([
+      { name: 'half and half', count: 1, qtyLevel: 'full' },
+      { name: 'egg', count: 1, qtyLevel: 'full' },
+    ]);
+    expect(voiceEntries('We got half & half, coffee and milk').map((x) => x.name)).toEqual(['half and half', 'coffee', 'milk']);
+    expect(voiceEntries('half-and-half in the fridge')).toEqual([{ name: 'half and half', count: 1, qtyLevel: 'full', location: 'fridge' }]);
+    // Milk & cream, so its review row puts it in the fridge.
+    expect(entryRows(voiceEntries('add half and half'))[0]).toMatchObject({ name: 'half and half', location: 'fridge' });
   });
 });
 

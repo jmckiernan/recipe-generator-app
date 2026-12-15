@@ -1,29 +1,40 @@
-// Per-user daily limits and a shared answer cache.
+// Per-user limits and a shared answer cache.
 //
 // The hosted app (netlify/functions/api.mts) backs both with Supabase
-// (migration 0004_usage_limits.sql) using the project's secret key. The local
-// server uses only the in-memory cache and has no limits.
+// (migrations 0004_usage_limits.sql and 0014_family_plan.sql) using the
+// project's secret key. The local server uses only the in-memory cache and has
+// no limits. On a Family plan the whole household shares one allowance.
 
 import { createHash } from 'node:crypto';
-import { DEFAULT_FEATURE_ACCESS, FEATURE_SETTING_KEY, type FeatureAccess, parseFeatureAccess } from './features.js';
+import type { AiLedger } from './aiCost.js';
+import type { FeatureAccess } from './features.js';
+import { type ServerSettings, SETTINGS_TTL_MS, settingsReader } from './settings.js';
+import { supabaseHeaders } from './supabaseKey.js';
 
-export type QuotaKind = 'youtube_search' | 'ai';
+export { supabaseHeaders };
+
+/** ai: per day. site_search (searching your recipe sites, which runs web searches): per month. youtube_search: per day. */
+export type QuotaKind = 'youtube_search' | 'ai' | 'site_search';
 
 export interface Quota {
   allowed: boolean;
-  plan: 'free' | 'paid';
+  plan: 'free' | 'paid' | 'family';
   kind: QuotaKind;
   used: number;
   limit: number;
+  /** Per day or per month (missing before migration 0014: per day). */
+  period?: 'day' | 'month';
+  /** On a Family plan the count is the whole household's. */
+  shared?: boolean;
 }
 
 /** Counts one signed-in person's use of the costly calls. */
 export interface Meter {
-  /** Take `n` if they all fit today; otherwise nothing is taken and `allowed` is false. */
+  /** Take `n` if they all fit in this period; otherwise nothing is taken and `allowed` is false. */
   take(kind: QuotaKind, n?: number): Promise<Quota>;
   /** Give `n` back after a call that failed. */
   refund(kind: QuotaKind, n?: number): Promise<void>;
-  /** Today's use, without taking any. */
+  /** This period's use, without taking any. */
   peek(kind: QuotaKind): Promise<Quota | undefined>;
 }
 
@@ -32,13 +43,21 @@ export interface CacheStore {
   put(key: string, value: unknown, ttlMs: number): Promise<void>;
 }
 
-/** What each request may carry: who is asking (meter), the cache, and fetch (for tests). */
+/** What each request may carry: who is asking (meter), the cache, where AI costs go, and fetch (for tests). */
 export interface ApiContext {
   meter?: Meter;
+  /** Records what each AI request cost (server/aiCost.ts). */
+  ledger?: AiLedger;
   cache?: CacheStore;
   fetch?: typeof fetch;
   /** Which features need the paid plan (the admin's choice, server/features.ts). */
   featureAccess?: () => Promise<FeatureAccess>;
+  /** Everything the admin set in the app (server/settings.ts): the AI pause and the daily AI spending cap here. */
+  settings?: () => Promise<ServerSettings>;
+  /** AI requests by everyone today (for the spending cap); undefined if it can't be read. */
+  aiUsedToday?: () => Promise<number | undefined>;
+  /** Dollars of AI everyone used today, measured; undefined if it can't be read (the cap then counts requests). */
+  aiSpentToday?: () => Promise<number | undefined>;
 }
 
 // ---------- In memory (per function instance; short-lived but free) ----------
@@ -67,19 +86,6 @@ export const processCache = memoryCache();
 
 // ---------- Supabase ----------
 
-/**
- * PostgREST headers for a server key. New secret keys (sb_secret_…) go only in
- * `apikey`; sending one as a Bearer token is rejected as an invalid JWT. The
- * legacy service_role key is a JWT, so it goes in both.
- */
-export function supabaseHeaders(key: string): Record<string, string> {
-  return {
-    apikey: key,
-    ...(key.startsWith('eyJ') ? { authorization: `Bearer ${key}` } : {}),
-    'content-type': 'application/json',
-  };
-}
-
 const hashKey = (key: string) => createHash('sha256').update(key).digest('hex');
 
 export interface SupabaseServer {
@@ -87,11 +93,16 @@ export interface SupabaseServer {
   meterFor(userId: string): Meter;
   /** The admin's free / paid choice per feature, kept for a minute; the defaults if it can't be read. */
   featureAccess(): Promise<FeatureAccess>;
+  /** Every admin setting (server/settings.ts), kept for a minute; the defaults if they can't be read. */
+  settings(): Promise<ServerSettings>;
+  /** AI requests by everyone today (ai_requests_today(), migration 0016); undefined if it can't be read. */
+  aiUsedToday(): Promise<number | undefined>;
+  /** Dollars of AI everyone used today, measured (ai_spend_today(), 0016, over 0013_ai_calls); undefined if it can't be read. */
+  aiSpentToday(): Promise<number | undefined>;
 }
 
-/** How long the server keeps the admin's free / paid choice before reading it again. */
-export const FEATURE_ACCESS_TTL_MS = 60_000;
-let featureAccessCache: { url: string; until: number; value: FeatureAccess } | undefined;
+/** How long the server keeps the admin's free / paid choice (and the other settings) before reading them again. */
+export const FEATURE_ACCESS_TTL_MS = SETTINGS_TTL_MS;
 
 /**
  * Cache and meter on Supabase. If Supabase can't be reached (or the migration
@@ -153,29 +164,44 @@ export function supabaseServer(url: string, key: string, fetcher: typeof fetch =
     return (await res.json()) as Quota;
   };
 
-  async function featureAccess(): Promise<FeatureAccess> {
-    const now = Date.now();
-    if (featureAccessCache && featureAccessCache.url === url && featureAccessCache.until > now) return featureAccessCache.value;
-    let value: FeatureAccess;
-    let ttl = FEATURE_ACCESS_TTL_MS;
+  const settings = settingsReader(url, key, fetcher);
+
+  async function aiUsedToday(): Promise<number | undefined> {
     try {
-      const res = await call(`app_settings?select=value&key=eq.${FEATURE_SETTING_KEY}`);
-      if (!res.ok) throw new Error(`app_settings read ${res.status}`);
-      const rows = (await res.json()) as { value: unknown }[];
-      value = parseFeatureAccess(rows[0]?.value);
+      const res = await call('rpc/ai_requests_today', { method: 'POST', body: '{}' });
+      if (!res.ok) throw new Error(`ai_requests_today ${res.status}: ${(await res.text()).slice(0, 200)}`);
+      const n = (await res.json()) as unknown;
+      return typeof n === 'number' && Number.isFinite(n) ? n : undefined;
     } catch (e) {
-      // Can't read the choice: the defaults, the same as before the admin saved one; try again soon.
-      console.error('feature access read failed; using the defaults', e);
-      value = { ...DEFAULT_FEATURE_ACCESS };
-      ttl = 10_000;
+      // Can't tell (e.g. migration 0016 not run yet): no cap, like the limits failing open.
+      console.error('AI total read failed; not capping this request', e);
+      return undefined;
     }
-    featureAccessCache = { url, until: now + ttl, value };
-    return value;
+  }
+
+  let spendMissingLogged = false;
+  async function aiSpentToday(): Promise<number | undefined> {
+    try {
+      const res = await call('rpc/ai_spend_today', { method: 'POST', body: '{}' });
+      if (!res.ok) throw new Error(`ai_spend_today ${res.status}: ${(await res.text()).slice(0, 200)}`);
+      // null: ai_calls doesn't exist yet (0013_ai_calls.sql not run).
+      const v = (await res.json()) as unknown;
+      const n = typeof v === 'string' ? Number(v) : v;
+      return typeof n === 'number' && Number.isFinite(n) ? n : undefined;
+    } catch (e) {
+      // Not there yet (0016 not run): the spending cap counts requests instead. Say so once.
+      if (!spendMissingLogged) console.warn('AI spend read failed; the spending cap uses the request estimate', e instanceof Error ? e.message : e);
+      spendMissingLogged = true;
+      return undefined;
+    }
   }
 
   return {
     cache,
-    featureAccess,
+    featureAccess: async () => (await settings()).featureAccess,
+    settings,
+    aiUsedToday,
+    aiSpentToday,
     meterFor(userId) {
       return {
         async take(kind, n = 1) {
@@ -212,17 +238,22 @@ export class QuotaError extends Error {
   }
 }
 
-/** Why a request was refused, in plain English. */
+/** Why a request was refused, in plain English (server/language.ts has the Spanish). */
 export function quotaMessage(q: Quota, asked = 1): string {
   const left = Math.max(0, q.limit - q.used);
-  const plan = q.plan === 'paid' ? '' : 'free ';
+  const free = q.plan === 'free' ? 'free ' : '';
+  // Family: one allowance for the whole household.
+  const used = (what: string) => (q.shared ? `Your household has used its ${q.limit} shared ${what}` : `You've used your ${q.limit} ${free}${what}`);
   if (q.kind === 'youtube_search') {
     if (left > 0 && asked > left) {
       return `This search needs ${asked} YouTube searches (one per creator) and you have ${left} left today. Pick fewer creators, or search all of YouTube.`;
     }
-    return `You've used your ${q.limit} ${plan}YouTube searches for today. They reset at midnight UTC. Your creators' latest videos and pasted links still work.`;
+    return `${used('YouTube searches')} for today. They reset at midnight UTC. Your creators' latest videos and pasted links still work.`;
   }
-  return `You've used your ${q.limit} ${plan}AI requests for today. They reset at midnight UTC.`;
+  if (q.kind === 'site_search') {
+    return `${used('recipe-site searches')} for this month. They reset on the 1st (UTC).`;
+  }
+  return `${used('AI requests')} for today. They reset at midnight UTC.`;
 }
 
 /** Throws a QuotaError when `q` was refused. */

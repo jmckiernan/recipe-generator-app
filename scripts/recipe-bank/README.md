@@ -5,7 +5,8 @@ ready-made recipes. For each dish, Claude writes the recipe plus a **20-minute v
 and a **high-protein version**. The app downloads them and serves them without an AI call.
 
 Work happens in `recipe-bank/`. Supabase holds the real bank. The raw results there are
-git-ignored, but commit `plan.json` and `batches.json` after `plan` and `submit`: with them,
+git-ignored, but commit `plan.json` and `batches.json` after `plan` and `submit`, and
+`edits.json` when you correct a recipe by hand: with them,
 a fresh machine can pick up where you left off (see [If the machine is wiped](#if-the-machine-is-wiped)).
 
 ## Before you start
@@ -68,6 +69,14 @@ though a step needs a long wait the minutes leave out ("freeze 24 hours", "refri
 overnight"), plus any `quick` version that should be unpublished. It changes nothing.
 The rule lives in `src/domain/waitTime.ts`, shared with the app.
 
+`retag --desserts` gives published sweets the tags the build now gives them
+(`sweetTags` in `validate.ts`): anything the app counts as a dessert is tagged `dessert`,
+and `baking` when it's a bake by its title that goes in the oven, but never `side`, since
+"Light & healthy" picks up `side`. Add `--dry-run` to list the changes first. Without
+it, the rows are updated in place and stay published, so only run it with the owner's
+go-ahead. It was run once (December 2026): 136 older rows gained `dessert`, 106 lost
+`side` and 32 baked ones gained `baking`.
+
 ## Baby-friendly review (one time)
 
 The app decides what's baby-friendly with its own rules (`src/domain/baby.ts`). This adds a
@@ -89,7 +98,8 @@ npm run bank -- baby --load --yes                  # write the reviews into the 
 Read `recipe-bank/baby-review.md` before loading: every "no" with its reason, then every
 tip. Commit `recipe-bank/baby-batches.json` after `--submit`, as with `batches.json`.
 
-- It uses Claude Opus 5.5 at medium effort (change with `--model` and `--effort`).
+- It uses the default model (`DEFAULT_MODEL` in `claude.ts`) at medium effort (change with
+  `--model` and `--effort`).
 - Only recipes the rules pass are sent: a review can't add the label, so reviewing the rest
   would cost money for nothing.
 - `--load` writes `baby: { ok, tips, tipsEs }` into the recipe of each published row it
@@ -147,6 +157,49 @@ npm run bank -- publish
 `import-ai` adds on top of the plan and doesn't follow the coverage targets: these are
 dishes people actually wanted. Add `--limit N` to take only the oldest N.
 
+## Simple meals
+
+The dishes for the app's Simple meals screen (2, 3 or 4 ingredients) have their own
+folder, `recipe-bank-simple/`, so give every command `--dir recipe-bank-simple`. Their plan
+is written by hand, not with `plan`. Each dish in `recipe-bank-simple/plan.json` has a
+`simple` part next to the usual fields:
+
+```json
+"simple": {
+  "ingredients": ["egg", "garlic and herb cheese spread"],
+  "brands": { "garlic and herb cheese spread": "Boursin" },
+  "optional": "chive"
+}
+```
+
+- `ingredients`: exactly the ones that count, named as on a shopping list. Salt, black
+  pepper, plain cooking oil and water are free and never listed. The app counts the same
+  way (`src/domain/simpleMeals.ts`).
+- `brands` (optional): a brand to suggest. The recipe names the kind of product and keeps
+  the brand as a tip on that ingredient.
+- `optional` (optional): the one garnish the recipe may add.
+
+Simple dishes have their own writing rules (`SIMPLE_RECIPE_SYSTEM` in `prompts.ts`). There's
+no 20-minute version, since they're quick already. A high-protein version must keep the
+count: more of something, or one ingredient swapped. Waits of an hour or more ("chill
+overnight", "freeze 4 hours") stay out of `minutes`, and the app shows them as "10 min +
+chill overnight". `validate.ts` rejects a dish that adds, drops or miscounts an ingredient,
+or adds an optional one the plan didn't offer. The planned title is kept.
+
+```bash
+npm run bank -- coverage --dir recipe-bank-simple     # ingredient counts, meals, brand tips
+npm run bank -- sample --dir recipe-bank-simple --slugs palmiers,boursin-soft-scrambled-eggs --yes
+npm run bank -- submit --dir recipe-bank-simple --yes
+npm run bank -- collect --dir recipe-bank-simple --wait
+npm run bank -- load --dir recipe-bank-simple         # as drafts
+npm run bank -- publish --dir recipe-bank-simple
+```
+
+`publish` without `--ids` publishes every generated draft in the table, whichever folder it
+came from (never `ai-request` drafts). Publish one folder's drafts at a time, or pass
+`--ids`. The first 350 dishes and 56 high-protein versions cost about $11 as batches with
+Claude Opus 5.5.
+
 ## Cost
 
 Each dish is three full recipes (main, 20-minute, high-protein) with nutrition, so 300
@@ -192,9 +245,91 @@ Every recipe is checked before it can reach the bank (`validate.ts`):
 A failing main recipe is rejected; a failing version is dropped and the recipe kept.
 The database checks the shape again when rows are loaded.
 
+## Correcting a recipe by hand
+
+The checks catch what can be counted; reading `review.md` catches the rest: four steaks
+in one skillet, oil heating through ten minutes of prep, a "20-minute" version that takes
+25, ¼ cup of batter per muffin when the batter makes ⅓. Rather than pay to write a dish
+again, write the fix in `recipe-bank/edits.json` (committed). Each entry names the dish,
+the `at` of the result it corrects (from `generated.jsonl`), why, and the changes: replace
+a step, replace text that appears exactly once in the steps, change an ingredient's
+amount, name or package use, add or remove an ingredient or step, set the title, times
+or nutrition, or drop a quick or high-protein version. `edits.ts` has the format.
+
+`build` applies them, then runs every check above on the result, so a fix can't break a
+rule unnoticed. A fix that doesn't apply rejects the dish rather than publish the version
+it was meant to fix, and fixes for an older result are left out (the report says so) when
+a dish is written again. To send fixes to recipes that are already published, run `load
+--update-published --slugs …` for those dishes.
+
 ## Coverage
 
 `coverage.ts` sets the balance as shares of the total, so the same plan shape works for
-300 or 3,000 dishes. Dinners 55%, lunches 25%, breakfasts 15%, sides 5%; chicken 20%,
-seafood 13%, legumes 12%, vegetable dishes 12%, beef 10%, and so on; 20% take 15 minutes
-or less and half take 16 to 30. Change `SHARES` to rebalance.
+300 or 3,000 dishes. Dinners 50%, lunches 22%, breakfasts 14%, desserts 10%, sides 4%;
+chicken 18%, seafood 12%, legumes 11%, sweet 10%, beef 9%, vegetable dishes 8%, and so on;
+20% take 15 minutes or less and half take 16 to 30. Change `SHARES` to rebalance; keep
+`sweet` equal to `dessert`, since every dessert is `sweet`.
+
+### Desserts and baking
+
+Desserts are a meal of their own (`dessert`) with their own protein family (`sweet`), so
+they don't crowd out egg, dairy or vegetable dishes. They're left out of the time balance:
+a pie takes as long as it takes, and counting it would push the planner toward no-bake
+treats to keep weeknight dinners quick. The plan prompt spreads them across
+cookies and bars, cakes, pies and crisps, quick breads and muffins, yeast breads,
+puddings, frozen treats and no-bake treats, and favors what goes soft in the fridge
+(bananas, berries, apples, milk, cream, yogurt). The recipe prompt asks for exact baking
+amounts, the oven temperature, pan size, a bake-time range with a doneness cue, and
+cooling or rising as steps of their own. Batches serve what they make (24 cookies = 24
+servings, up to 48). `validate.ts` drops a `baking` tag when nothing goes in the oven.
+
+The bank planned before desserts existed had none. They were added by growing the plan
+from 562 dishes to 670: 65 desserts (cookies and bars, cakes, pies, cobblers and crisps,
+quick and yeast breads, puddings, frozen and no-bake treats) plus 43 dishes that topped up
+meals that were a little short. Planning cost a few dollars; each round now prints its
+tokens and cost. Growing it again works the same way: raise `--total`, check `coverage`,
+then `sample` and `cost` as above before `submit`:
+
+```bash
+npm run bank -- plan --total 700 --yes
+npm run bank -- coverage
+```
+
+On a machine that didn't write the earlier dishes (a fresh cloud session, say), `cost`
+and `submit` think the whole plan is still unwritten, since `generated.jsonl` isn't
+committed. Name the new dishes with `--slugs` so only those are written (the new slugs
+are the ones not in the plan's previous commit). Dishes already written on this machine
+are still skipped:
+
+```bash
+npm run bank -- submit --slugs new-dish-a,new-dish-b --budget 9 --yes
+```
+
+The 108 dishes added for desserts went this way: a 5-dish sample ($0.49), then the other
+103 as one batch ($4.34). All 108 passed the checks.
+
+The next 200 grew the plan from 670 to 870. Planning cost about $7 this time: every round
+checks new ideas against the whole list of titles, so rounds cost more as the bank grows,
+and a round that runs out of room is retried at half the size. Then a 6-dish sample
+($0.56) and the other 194 as one batch ($10.55, about 5½¢ a dish, as these recipes ran
+longer than the estimate). All 200 passed the checks. Before loading, every recipe and
+version was read through for amounts, missing ingredients, timing and technique. That
+found 9 serious problems: a key lime pie that overflows a standard plate, oil left heating
+through ten minutes of prep, and seven "20-minute" versions that take 23-28. It also found
+about 55 smaller ones, such as understated times, crowded pans and a bagel weight that
+didn't match the dough. 53 dishes were corrected in `edits.json` (124 changes). Two quick
+versions that can't be done in 20 minutes with an oven preheat were dropped. The 200 were
+then loaded and published by name (434 rows), and `load --update-published` sent the
+fixed ingredient names to the 7 dishes already live with broken ones.
+
+To load and publish only new dishes, name them; `publish --ids` takes row ids, which are
+the dish slugs plus their versions (`<slug>-quick`, `<slug>-high-protein`):
+
+```bash
+npm run bank -- load --slugs new-dish-a,new-dish-b
+npm run bank -- publish --ids new-dish-a,new-dish-a-quick,new-dish-b
+```
+
+Desserts and baking share the `dessert` meal in the plan, but only sweets get the
+`dessert` tag: a focaccia or dinner rolls planned there come out as `baking` and `side`,
+so the app doesn't offer them as dessert.

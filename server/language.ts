@@ -60,6 +60,10 @@ const EXACT: Record<string, string> = {
   'AI features are not enabled for this account.': 'Las funciones de IA no están activadas para esta cuenta.',
   'This is part of the paid plan. See Taste & settings → Your plan.': 'Esto es parte del plan de pago. Mira Gustos y ajustes → Tu plan.',
   'The AI could not rewrite this recipe.': 'La IA no pudo reescribir esta receta.',
+  'AI features are taking a short break. Everything else in FridgeChef still works. Try again a little later.':
+    'Las funciones de IA están en una pausa corta. Todo lo demás en FridgeChef sigue funcionando. Intenta de nuevo un poco más tarde.',
+  "AI features have reached today's limit for the whole app. They start again at midnight UTC; everything else still works.":
+    'Las funciones de IA llegaron al límite de hoy para toda la app. Vuelven a la medianoche (UTC); todo lo demás sigue funcionando.',
   'Request too large': 'La solicitud es demasiado grande',
   'Invalid JSON': 'JSON no válido',
   'Not found': 'No encontrado',
@@ -88,6 +92,24 @@ const PATTERNS: [RegExp, (m: RegExpMatchArray) => string][] = [
   [
     /^You've used your (\d+) (free )?AI requests for today\. They reset at midnight UTC\.$/,
     (m) => `Ya usaste tus ${m[1]} solicitudes de IA${m[2] ? ' gratis' : ''} de hoy. Se renuevan a la medianoche (UTC).`,
+  ],
+  [
+    /^You've used your (\d+) (free )?recipe-site searches for this month\. They reset on the 1st \(UTC\)\.$/,
+    (m) => `Ya usaste tus ${m[1]} búsquedas en sitios de recetas${m[2] ? ' gratis' : ''} de este mes. Se renuevan el día 1 (UTC).`,
+  ],
+  // Family plan: one allowance for the whole household.
+  [
+    /^Your household has used its (\d+) shared AI requests for today\. They reset at midnight UTC\.$/,
+    (m) => `Tu hogar ya usó sus ${m[1]} solicitudes de IA compartidas de hoy. Se renuevan a la medianoche (UTC).`,
+  ],
+  [
+    /^Your household has used its (\d+) shared recipe-site searches for this month\. They reset on the 1st \(UTC\)\.$/,
+    (m) => `Tu hogar ya usó sus ${m[1]} búsquedas en sitios de recetas compartidas de este mes. Se renuevan el día 1 (UTC).`,
+  ],
+  [
+    /^Your household has used its (\d+) shared YouTube searches for today\. They reset at midnight UTC\. Your creators' latest videos and pasted links still work\.$/,
+    (m) =>
+      `Tu hogar ya usó sus ${m[1]} búsquedas de YouTube compartidas de hoy. Se renuevan a la medianoche (UTC). Los videos recientes de tus creadores y los enlaces que pegues siguen funcionando.`,
   ],
 ];
 

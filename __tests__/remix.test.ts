@@ -237,6 +237,7 @@ describe('remix recipes', () => {
       expect(b.servings).toBeGreaterThan(0);
     }
     expect(REMIX_RECIPES.length).toBeGreaterThanOrEqual(10);
-    expect(REMIX_RECIPES.length).toBeLessThanOrEqual(15);
+    // Gap fillers only (13 savory, 3 sweet): the bank should carry the rest.
+    expect(REMIX_RECIPES.length).toBeLessThanOrEqual(18);
   });
 });

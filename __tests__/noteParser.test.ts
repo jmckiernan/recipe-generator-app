@@ -1,5 +1,5 @@
 import { parseNote, parseNoteLine, findDate } from '../src/domain/noteParser';
-import { classify, savedGroup } from '../src/domain/taxonomy';
+import { classify, savedGroup, usualPlace } from '../src/domain/taxonomy';
 import { itemMatches } from '../src/domain/inventory';
 
 const today = new Date('2026-12-12T12:00:00');
@@ -72,10 +72,34 @@ describe('reading a line', () => {
   test('numbers that are part of the name', () => {
     expect(line('Four cheese ravioli use or freeze by 12/28/26')).toMatchObject({ name: 'four cheese ravioli', count: 1 });
     expect(line('- 21 seasoning salute', 'pantry').name).toBe('21 seasoning salute');
+    expect(line('7 layer dip')).toMatchObject({ name: '7 layer dip', count: 1 });
+    expect(line('5 spice', 'pantry')).toMatchObject({ name: '5 spice', count: 1 });
+  });
+
+  test('a number before a plural is a count', () => {
+    expect(line('2 onions use soon', 'pantry')).toMatchObject({ name: 'onion', count: 2, useSoon: true });
+    expect(line('3 peppers opened')).toMatchObject({ name: 'pepper', count: 3, opened: true });
+    expect(line('4 cheeses')).toMatchObject({ name: 'cheese', count: 4 });
   });
 
   test('box counts', () => {
     expect(line('Beignet mix, 1 box, 1 lb 12 oz', 'pantry')).toMatchObject({ name: 'beignet mix', count: 1, size: '1 lb 12 oz' });
+  });
+
+  test.each(['half and half opened', 'half & half opened', 'Half-and-Half opened'])('%s: the creamer, not half of something', (text) => {
+    expect(line(text)).toMatchObject({ name: 'half and half', qtyLevel: 'full', opened: true, group: 'milk_cream', location: 'fridge' });
+  });
+
+  test('half and half with its other details', () => {
+    expect(line('Organic half & half 32 oz best by 12/20/26')).toMatchObject({
+      name: 'half and half',
+      size: '32 oz',
+      expiresAt: '2026-12-20',
+      group: 'milk_cream',
+      issues: [],
+    });
+    // How much is left still reads.
+    expect(line('half and half, half left')).toMatchObject({ name: 'half and half', qtyLevel: 'half', group: 'milk_cream' });
   });
 });
 
@@ -135,6 +159,144 @@ describe('food groups', () => {
   });
 });
 
+describe('frozen food', () => {
+  // Filed by what the food is, so frozen peas are still Vegetables and count for recipes
+  // that call for peas. Where it lives is usualPlace's job: the freezer.
+  test.each([
+    ['frozen peas', 'veg'],
+    // The singular name quick add saves.
+    ['frozen pea', 'veg'],
+    ['frozen corn', 'veg'],
+    ['frozen berries', 'berries'],
+    ['frozen berry', 'berries'],
+    ['frozen pizza', 'frozen_meals'],
+    ['frozen shrimp', 'seafood'],
+    ['frozen chicken breasts', 'poultry'],
+    // Leafy greens has no freezer time; frozen greens keep like other frozen vegetables.
+    ['frozen spinach', 'veg'],
+    ['frozen chopped spinach', 'veg'],
+    ['birds eye frozen spinach', 'veg'],
+    ['espinacas congeladas', 'veg'],
+  ])('%s → %s', (name, group) => {
+    expect(classify(name)).toBe(group);
+  });
+
+  test('fresh food keeps its group', () => {
+    expect(classify('spinach')).toBe('leafy');
+    expect(classify('peas')).toBe('veg');
+    expect(classify('pea')).toBe('veg');
+    expect(classify('chícharos')).toBe('veg');
+    expect(classify('pea protein')).toBe('other');
+  });
+
+  const place = (name: string) => usualPlace(name, classify(name));
+
+  test.each([
+    'frozen peas',
+    'frozen pea',
+    'frozen corn',
+    'frozen berries',
+    'frozen pizza',
+    'frozen spinach',
+    'frozen shrimp',
+    'frozen bread',
+    'organic frozen blueberries',
+    // "frozen" after a brand or after the food.
+    'birds eye frozen peas',
+    'great value frozen broccoli',
+    'kirkland frozen blueberry',
+    'chicken thighs frozen',
+    'flash frozen salmon',
+    'chícharos congelados',
+    'espinacas congeladas',
+    'pollo congelado',
+  ])('%s lives in the freezer', (name) => {
+    expect(place(name)).toBe('freezer');
+  });
+
+  test('fresh food, and food sold thawed, keep their usual place', () => {
+    expect(place('peas')).toBe('fridge');
+    expect(place('spinach')).toBe('fridge');
+    expect(place('bread')).toBe('pantry');
+    expect(place('previously frozen salmon')).toBe('fridge');
+    expect(place('previously-frozen shrimp')).toBe('fridge');
+    expect(place('fresh never frozen chicken')).toBe('fridge');
+    expect(place('thawed frozen shrimp')).toBe('fridge');
+    expect(place('frozen shrimp thawed')).toBe('fridge');
+    expect(place('salmón previamente congelado')).toBe('fridge');
+    expect(place('pollo nunca congelado')).toBe('fridge');
+    expect(place('pollo descongelado')).toBe('fridge');
+  });
+
+  test('frozen food still counts for recipes that call for the food', () => {
+    const have = (name: string) => ({ name, group: classify(name) });
+    expect(itemMatches(have('frozen pea'), 'peas')).toBe(true);
+    expect(itemMatches(have('frozen corn'), 'corn')).toBe(true);
+    expect(itemMatches(have('frozen spinach'), 'spinach')).toBe(true);
+    expect(itemMatches(have('frozen berry'), 'berry')).toBe(true);
+    expect(itemMatches(have('frozen shrimp'), 'shrimp')).toBe(true);
+  });
+
+  test('a list puts frozen food in the freezer, unless a heading or the line says where', () => {
+    const items = parseNote('Frozen peas\nMilk\nfrozen corn in the fridge\n\nFridge\nfrozen spinach', { today });
+    expect(items.map((i) => [i.name, i.location])).toEqual([
+      ['frozen pea', 'freezer'],
+      ['milk', 'fridge'],
+      ['frozen corn', 'fridge'],
+      ['frozen spinach', 'fridge'],
+    ]);
+    // Vegetables keep 240 days in the freezer, 7 in the fridge.
+    expect(items[0]).toMatchObject({ group: 'veg', expiresAt: '2027-08-09', expiryEstimated: true });
+    expect(items[3]).toMatchObject({ group: 'veg', expiresAt: '2026-12-19' });
+  });
+});
+
+describe('"cream of" foods', () => {
+  // Recipe lines can come through without "of" ("cream tartar").
+  test.each([
+    ['cream of tartar', 'baking'],
+    ['cream tartar', 'baking'],
+    ['Cream of Tartar', 'baking'],
+    ['cream of wheat', 'breakfast'],
+    ['cream wheat', 'breakfast'],
+    ['cream of coconut', 'canned'],
+    ['cream coconut', 'canned'],
+    ['cream of mushroom soup', 'canned'],
+    ['cream of celery soup', 'canned'],
+    ['cream of mushroom', 'canned'],
+    ['condensed cream of mushroom soup', 'canned'],
+    ['cream mushroom soup', 'canned'],
+    // Not chicken or fish either.
+    ['cream of chicken soup', 'canned'],
+    ['cream chicken soup', 'canned'],
+    ['cream of shrimp soup', 'canned'],
+  ])('%s → %s, not cream', (name, group) => {
+    expect(classify(name)).toBe(group);
+  });
+
+  test.each([
+    ['heavy cream', 'milk_cream'],
+    ['whipping cream', 'milk_cream'],
+    ['heavy whipping cream', 'milk_cream'],
+    ['light cream', 'milk_cream'],
+    ['cream', 'milk_cream'],
+    ['creamer', 'milk_cream'],
+    ['sour cream', 'milk_cream'],
+    ['whipped cream', 'milk_cream'],
+    ['half and half', 'milk_cream'],
+    ['half & half', 'milk_cream'],
+    ['half-and-half', 'milk_cream'],
+    ["half 'n' half", 'milk_cream'],
+    ['cream cheese', 'cheese'],
+    ['ice cream', 'ice_cream'],
+    ['coconut milk', 'canned'],
+    // A soup needs "of" or "soup": this is a chicken dish.
+    ['sour cream chicken', 'poultry'],
+  ])('%s is still %s', (name, group) => {
+    expect(classify(name)).toBe(group);
+  });
+});
+
 describe('groups saved by an older version', () => {
   it('moves flour tortillas saved as Baking to Tortillas', () => {
     expect(savedGroup('baking', 'flour tortilla')).toBe('tortillas');
@@ -147,6 +309,40 @@ describe('groups saved by an older version', () => {
   it('reads the name when nothing usable is saved', () => {
     expect(savedGroup(null, 'flour tortilla')).toBe('tortillas');
     expect(savedGroup('no-such-group', 'cheddar')).toBe('cheese');
+  });
+  it('moves "cream of" foods saved as Milk & cream, Poultry or Seafood', () => {
+    expect(savedGroup('milk_cream', 'cream of tartar')).toBe('baking');
+    expect(savedGroup('milk_cream', 'cream tartar')).toBe('baking');
+    expect(savedGroup('milk_cream', 'cream of wheat')).toBe('breakfast');
+    expect(savedGroup('milk_cream', 'cream of coconut')).toBe('canned');
+    expect(savedGroup('milk_cream', 'cream of mushroom soup')).toBe('canned');
+    expect(savedGroup('poultry', 'cream of chicken soup')).toBe('canned');
+    expect(savedGroup('seafood', 'cream of shrimp soup')).toBe('canned');
+  });
+  it('moves nothing else out of those groups', () => {
+    expect(savedGroup('milk_cream', 'heavy cream')).toBe('milk_cream');
+    // These read as Canned today, but they aren't "cream of" foods: kept where they were saved.
+    expect(savedGroup('milk_cream', 'coconut milk')).toBe('milk_cream');
+    expect(savedGroup('poultry', 'chicken broth')).toBe('poultry');
+  });
+  it('keeps a "cream of" food you filed somewhere else', () => {
+    expect(savedGroup('spices', 'cream of tartar')).toBe('spices');
+  });
+});
+
+describe('"cream of" foods in recipes', () => {
+  const have = (saved: string, name: string) => ({ name, group: savedGroup(saved, name) });
+  it('food saved in the old group still counts for recipes that call for it', () => {
+    expect(itemMatches(have('milk_cream', 'cream of tartar'), 'cream of tartar')).toBe(true);
+    expect(itemMatches(have('milk_cream', 'cream of wheat'), 'cream of wheat')).toBe(true);
+    expect(itemMatches(have('milk_cream', 'cream of coconut'), 'cream of coconut')).toBe(true);
+    expect(itemMatches(have('milk_cream', 'cream of mushroom soup'), 'cream of mushroom soup')).toBe(true);
+    expect(itemMatches(have('poultry', 'cream of chicken soup'), 'cream of chicken soup')).toBe(true);
+  });
+  it('cream of tartar no longer counts as cream; real cream still does', () => {
+    expect(itemMatches(have('milk_cream', 'cream of tartar'), 'cream')).toBe(false);
+    expect(itemMatches({ name: 'cream of tartar' }, 'cream')).toBe(false);
+    expect(itemMatches(have('milk_cream', 'heavy cream'), 'cream')).toBe(true);
   });
 });
 

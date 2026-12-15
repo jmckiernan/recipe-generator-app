@@ -2,7 +2,11 @@
 // high-protein versions, what you have vs need, steps, "I made this" (updates My Food + saves
 // leftovers), and star rating. Your own recipes and ideas can be edited, filled
 // in by the AI, or deleted. Missing ingredients offer swaps from food you have,
-// and "Start cooking" opens cook mode (src/app/cook/[id].tsx).
+// protein powder links to its options on Amazon, and "Start cooking" opens cook
+// mode (src/app/cook/[id].tsx).
+//
+// A drink's id opens the drink page instead (src/components/DrinkDetail.tsx), or,
+// when Drinks is set to hide it, a note saying why.
 
 import { useCallback, useMemo, useState } from 'react';
 import { Image, Linking, Pressable, Text, View } from 'react-native';
@@ -14,7 +18,7 @@ import { findItemFor } from '../../domain/inventory';
 import { cookingChanges } from '../../domain/remix';
 import { isStaple } from '../../domain/matcher';
 import { isInSeasonIngredient } from '../../domain/seasonal';
-import { makeVariant, parseVariantId } from '../../domain/variants';
+import { hasStyles, makeVariant, parseVariantId } from '../../domain/variants';
 import { defaultStyle } from '../../domain/nutrition';
 import { siteName } from '../../domain/recipeImport';
 import { versionLinks } from '../../domain/bankVersions';
@@ -33,7 +37,12 @@ import { CookingForNote } from '../../components/CookingForNote';
 import { batchesFor } from '../../domain/household';
 import { LeftoverIdeas } from '../../components/LeftoverRemix';
 import { nameForAmount } from '../../domain/scale';
+import { isSimpleMeal, simpleBucket } from '../../domain/simpleMeals';
+import { simpleCountLabel } from '../../components/useSimpleMeals';
 import { displayAmount, displayStep, servingsFactor, unitSystemFor } from '../../domain/units';
+import { halfEggs, panNotes, panPlan, weighsIn } from '../../domain/pans';
+import { isBaking, isDessert } from '../../domain/recipeTypes';
+import { bakeKeeping, DOUGH_FREEZER_DAYS, freezesAsDough, keepTime, stored, type Keeping } from '../../domain/bakeKeeping';
 import { isIdea, minutesLabel } from '../../domain/userRecipe';
 import { aiConfigured } from '../../ai/client';
 import { confirm } from '../../components/confirm';
@@ -43,6 +52,9 @@ import { takeMade } from '../../lib/cookSession';
 import { shareRecipe } from '../../lib/shareRecipe';
 import { RecipeNotFound } from '../../components/RecipeNotFound';
 import { GearLinks } from '../../components/GearLinks';
+import { DrinkDetail, DrinkHidden } from '../../components/DrinkDetail';
+import { ProteinPowderLink } from '../../components/ProteinPowderLink';
+import { isProteinPowder } from '../../domain/affiliate';
 import { AiHighProtein } from '../../components/AiHighProtein';
 import { BabyNote } from '../../components/BabyNote';
 import { PaidLock } from '../../components/PaidLock';
@@ -54,6 +66,16 @@ import type { TKey } from '../../i18n';
 const STYLES: Style[] = ['lighter', 'classic', 'hearty'];
 
 export default function RecipeScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const data = useAppData();
+  const drink = data.findDrink(id);
+  if (drink) return <DrinkDetail key={drink.id} recipe={drink} />;
+  const hidden = data.hiddenDrink(id);
+  if (hidden) return <DrinkHidden reason={hidden} />;
+  return <FoodRecipeScreen />;
+}
+
+function FoodRecipeScreen() {
   const { t } = useT();
   const C = useColors();
   const { id, batch, servings: servingsParam, swaps, leftover } = useLocalSearchParams<{
@@ -76,6 +98,9 @@ export default function RecipeScreen() {
   const [stars, setStars] = useState(existing);
   const [step, setStep] = useState<'idle' | 'confirm' | 'leftovers' | 'done'>('idle');
   const [note, setNote] = useState<string>();
+  // A bake's leftovers: kept where they keep, or frozen; and cookie dough frozen for later.
+  const [freezeLeft, setFreezeLeft] = useState(false);
+  const [dough, setDough] = useState(0);
   const [shareNote, setShareNote] = useState<string>();
   // Servings to cook. The batch stepper sets whole batches (2x, 3x... meal prep links arrive with one set);
   // the servings stepper any number. Amounts are scaled for display only (domain/units).
@@ -162,12 +187,37 @@ export default function RecipeScreen() {
     setStep(recipe.kind === 'assembly' ? 'done' : 'leftovers');
   }
 
+  /** "5 days", "3 months". */
+  const keepTimeText = (days: number) => {
+    const k = keepTime(days);
+    return k.unit === 'months' ? t('plan.keep.months', { count: k.count }) : t('plan.keep.days', { count: k.count });
+  };
+  /** "These keep 5 days on the counter in a sealed container, or 3 months in the freezer." */
+  const keepLine = (k: Keeping) => {
+    const time = keepTimeText(k.days);
+    const where = t(`plan.keep.where.${k.where}` as const);
+    if (k.where === 'freezer') return t('plan.keep.keeps', { time, where });
+    if (k.freezerDays > 0) return t('plan.keep.keepsFrozen', { time, where, frozen: keepTimeText(k.freezerDays) });
+    return t('plan.keep.noFreeze', { time, where });
+  };
+
   async function saveLeftovers(n: number) {
     if (!recipe) return;
-    await repo.addLeftovers(db, recipe, n);
+    await repo.addLeftovers(db, recipe, n, { freeze: freezeLeft });
     await data.refresh();
     setStep('done');
-    if (n > 0) setNote(t('plan.recipe.leftoversSaved', { count: n }));
+    if (n <= 0) return;
+    const keeping = bakeKeeping(recipe);
+    if (!keeping) return setNote(t('plan.recipe.leftoversSaved', { count: n }));
+    const kept = stored(keeping, freezeLeft);
+    setNote(t('plan.keep.saved', { count: n, time: keepTimeText(kept.days), where: t(`plan.keep.where.${kept.where}` as const) }));
+  }
+
+  async function saveDough(n: number) {
+    if (!recipe) return;
+    await repo.addFrozenDough(db, recipe, n, t('plan.keep.doughNote'));
+    await data.refresh();
+    setDough(n);
   }
 
   async function rate(n: number) {
@@ -224,6 +274,19 @@ export default function RecipeScreen() {
   const baseServings = recipe.servings ?? 2;
   const servings = wanted;
   const foods = recipe.ingredients.map((i) => i.name);
+  // A bake at another size: which pan, how the time changes, half an egg (domain/pans).
+  const amountOf = (i: { name: string; amount?: string }) => i.amount ?? amountFor(base.id, i.name, baseServings);
+  // Bake by weight (your setting): grams for flour, sugar, butter... in bakes, with a switch right here.
+  const bake = isBaking(recipe) || isDessert(recipe);
+  const keeping = bakeKeeping(recipe);
+  const weigh = weighsIn(recipe, data.profile.bakeByWeight);
+  const eggOpts = { halfEggs: halfEggs(recipe), weigh };
+  async function toggleWeigh() {
+    await repo.saveProfile(db, { ...(await repo.getProfile(db)), bakeByWeight: !data.profile.bakeByWeight });
+    await data.refresh();
+  }
+  const pans = panNotes(recipe, batches, units, amountOf);
+  const bigger = batches > 1 && !panPlan(recipe, batches) ? ` ${t('plan.recipe.biggerBatch')}` : '';
 
   return (
     <Page maxWidth={1100}>
@@ -316,12 +379,17 @@ export default function RecipeScreen() {
           <>
             {recipe.ingredients.length > 0 && !(mine && idea) && (
               <Card>
-                <Segmented
-                  label={t('plan.recipe.versionLabel')}
-                  options={STYLES.map((st) => ({ label: `${t(`plan.recipe.styles.${st}` as TKey)} ≈${variants[st].kcal}`, value: st }))}
-                  value={style}
-                  onChange={setStyle}
-                />
+                {/* Desserts and bakes come as they are: no lighter, hearty or high-protein rules (domain/variants hasStyles). */}
+                {hasStyles(base) ? (
+                  <Segmented
+                    label={t('plan.recipe.versionLabel')}
+                    options={STYLES.map((st) => ({ label: `${t(`plan.recipe.styles.${st}` as TKey)} ≈${variants[st].kcal}`, value: st }))}
+                    value={style}
+                    onChange={setStyle}
+                  />
+                ) : (
+                  <H2>{t('plan.recipe.nutritionTitle')}</H2>
+                )}
                 {offerHp && (
                   <Row>
                     <Chip
@@ -341,7 +409,7 @@ export default function RecipeScreen() {
                 </Text>
                 <Muted>
                   {base.nutrition
-                    ? style === 'classic'
+                    ? style === 'classic' || !hasStyles(base)
                       ? t('plan.recipe.workedOut')
                       : t('plan.recipe.workedOutAdjusted')
                     : t('plan.recipe.roughEstimates')}
@@ -357,6 +425,16 @@ export default function RecipeScreen() {
 
             <Card>
               <H2>{t('plan.recipe.ingredients')}</H2>
+              {isSimpleMeal(recipe) && (
+                <Pressable
+                  onPress={() => router.push({ pathname: '/simple-meals', params: { count: String(simpleBucket(recipe)) } })}
+                  accessibilityRole="link"
+                >
+                  <Muted>
+                    {simpleCountLabel(recipe)} · <Text style={{ color: C.primary }}>{t('plan.recipe.moreSimple')}</Text>
+                  </Muted>
+                </Pressable>
+              )}
               {recipe.ingredients.length === 0 && (
                 <Muted>{mine ? t('plan.recipe.noIngredientsMine') : t('plan.recipe.noIngredients')}</Muted>
               )}
@@ -373,12 +451,17 @@ export default function RecipeScreen() {
                   </Muted>
                 </Pressable>
               )}
+              {recipe.ingredients.length > 0 && bake && (
+                <Row>
+                  <Chip label={t('plan.recipe.weigh')} active={weigh} onPress={toggleWeigh} />
+                </Row>
+              )}
               {recipe.ingredients.map((ing) => {
                 const staple = isStaple(ing.name, data.profile.staples);
                 const swapped = chosen[ing.name];
                 const have = staple || !!findItemFor(data.items, ing.name);
-                const one = ing.amount ?? amountFor(base.id, ing.name, baseServings);
-                const amt = one ? displayAmount(one, ing.name, batches, units) : undefined;
+                const one = amountOf(ing);
+                const amt = one ? displayAmount(one, ing.name, batches, units, eggOpts) : undefined;
                 return (
                   <View key={ing.name} style={{ gap: 4 }}>
                     <Row style={{ justifyContent: 'space-between' }}>
@@ -386,6 +469,7 @@ export default function RecipeScreen() {
                         {have || swapped ? '✓' : '○'}{' '}
                         {amt ? <Text style={{ fontWeight: '600' }}>{amt} </Text> : null}
                         {nameForAmount(amt, ing.name)}
+                        {ing.brand ? <Text style={{ color: C.muted, fontSize: 13 }}>{` (${t('plan.recipe.brandTip', { brand: ing.brand })})`}</Text> : null}
                         {!staple && isInSeasonIngredient(ing.name, today) ? (
                           <Text accessibilityLabel={t('plan.recipe.inSeason')} style={{ fontSize: 12 }}>
                             {' '}🍃
@@ -412,6 +496,7 @@ export default function RecipeScreen() {
                       </Text>
                     </Row>
                     {!have && !ing.optional && <SwapHint name={ing.name} chosen={swapped} options={swapOptions(ing.name, swapCtx)} onPick={pickSwap} />}
+                    {isProteinPowder(ing.name) && <ProteinPowderLink name={ing.name} allergies={data.planningProfile.allergies} />}
                   </View>
                 );
               })}
@@ -445,15 +530,11 @@ export default function RecipeScreen() {
             )}
             <Card>
               <H2>{recipe.kind === 'assembly' ? t('plan.recipe.how') : t('plan.recipe.steps')}</H2>
-              {batches > 1 && Number.isInteger(batches) && (
-                <Muted>{`${t('plan.recipe.batchAmounts', { n: batches })} ${t('plan.recipe.biggerBatch')}`}</Muted>
-              )}
-              {!Number.isInteger(batches) && (
-                <Muted>
-                  {t('plan.recipe.servingsAmounts', { count: wanted })}
-                  {batches > 1 ? ` ${t('plan.recipe.biggerBatch')}` : ''}
-                </Muted>
-              )}
+              {batches > 1 && Number.isInteger(batches) && <Muted>{`${t('plan.recipe.batchAmounts', { n: batches })}${bigger}`}</Muted>}
+              {!Number.isInteger(batches) && <Muted>{`${t('plan.recipe.servingsAmounts', { count: wanted })}${bigger}`}</Muted>}
+              {pans.map((line) => (
+                <Muted key={line}>{line}</Muted>
+              ))}
               {recipe.steps.length === 0 && (
                 <>
                   <Muted>
@@ -482,7 +563,7 @@ export default function RecipeScreen() {
               {recipe.steps.map((st, idx) => (
                 <Text key={idx} style={{ fontSize: 15, color: C.text, lineHeight: 22 }}>
                   {recipe.steps.length > 1 ? `${idx + 1}. ` : ''}
-                  {displayStep(st, batches, foods, units)}
+                  {displayStep(st, batches, foods, units, { weigh })}
                 </Text>
               ))}
             </Card>
@@ -512,13 +593,33 @@ export default function RecipeScreen() {
             {step === 'leftovers' && (
               <Card>
                 <H2>{t('plan.recipe.anyLeftovers')}</H2>
-                <Muted>{t('plan.recipe.leftoversBody')}</Muted>
+                <Muted>{keeping ? keepLine(keeping) : t('plan.recipe.leftoversBody')}</Muted>
+                {keeping && keeping.where !== 'freezer' && keeping.freezerDays > 0 && (
+                  <Row>
+                    <Chip label={t(`plan.keep.stay.${keeping.where}` as const)} active={!freezeLeft} onPress={() => setFreezeLeft(false)} />
+                    <Chip label={t('plan.keep.freeze')} active={freezeLeft} onPress={() => setFreezeLeft(true)} />
+                  </Row>
+                )}
                 <Row>
                   <Chip label={t('plan.recipe.noLeftovers')} onPress={() => saveLeftovers(0)} />
                   {Array.from({ length: Math.min(12, Math.max(4, servings - 1)) }, (_, i) => i + 1).map((n) => (
                     <Chip key={n} label={t('common.servings', { count: n })} onPress={() => saveLeftovers(n)} />
                   ))}
                 </Row>
+                {freezesAsDough(recipe) &&
+                  (dough > 0 ? (
+                    <Text style={{ color: C.primary }}>{t('plan.keep.doughSaved', { count: dough })}</Text>
+                  ) : (
+                    <View style={{ gap: 6 }}>
+                      <Text style={{ color: C.text, fontWeight: '600' }}>{t('plan.keep.doughTitle')}</Text>
+                      <Muted>{t('plan.keep.doughBody', { time: keepTimeText(DOUGH_FREEZER_DAYS) })}</Muted>
+                      <Row>
+                        {[6, 12, 24].map((n) => (
+                          <Chip key={n} label={t('plan.keep.doughBalls', { count: n })} onPress={() => saveDough(n)} />
+                        ))}
+                      </Row>
+                    </View>
+                  ))}
               </Card>
             )}
             {step === 'done' && <Text style={{ color: C.primary, fontWeight: '600' }}>{t('plan.recipe.doneMessage')}</Text>}

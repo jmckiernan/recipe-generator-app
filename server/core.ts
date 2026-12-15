@@ -7,11 +7,15 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { z } from 'zod';
+import { AiTally, type PricedResponse } from './aiCost.js';
+import { aiModelFor, fallbackParams } from './aiModels.js';
 import { saveToBank } from './bank.js';
-import { type ApiContext, QuotaError, quotaMessage } from './limits.js';
+import { type ApiContext, QuotaError, type QuotaKind, quotaMessage } from './limits.js';
 import { langOf, localizeBody, writeInSpanish, type Lang } from './language.js';
 import { instagramPost, readRecipeText, SocialError, youtubeChannels, youtubeSearch, youtubeVideo } from './social.js';
 import { DEFAULT_FEATURE_ACCESS, featureFor, PAID_ONLY_MESSAGE } from './features.js';
+import { AI_BUDGET_MESSAGE, pauseMessage } from './settings.js';
+import { dailyRequestCap } from './aiEstimate.js';
 
 let client: Anthropic | undefined;
 function anthropic(): Anthropic {
@@ -21,6 +25,11 @@ function anthropic(): Anthropic {
   // The hosted app runs in a function that Netlify stops at 60 seconds, so give up
   // at 50 with a clear message rather than retrying past the limit.
   return (client ??= new Anthropic({ timeout: 50_000, maxRetries: 0 }));
+}
+
+/** Runs one Claude call, counting its cost when the request has a tally. */
+function track<T extends PricedResponse>(tally: AiTally | undefined, model: string, call: Promise<T>): Promise<T> {
+  return tally ? tally.track(model, call) : call;
 }
 
 export class HttpError extends Error {
@@ -63,7 +72,7 @@ const RequestSchema = z.object({
   count: z.number().min(1).max(6).default(4),
   /** Foods the user picked: every recipe must use all of them. */
   mustUse: z.array(z.string().max(100)).max(12).optional(),
-  meal: z.enum(['breakfast', 'lunch', 'dinner']).optional(),
+  meal: z.enum(['breakfast', 'lunch', 'dinner', 'dessert']).optional(),
   /** Kinds of recipe wanted, in words, e.g. "a soup or salad; high protein". */
   types: z.string().max(300).optional(),
   /** The user turned on "Protein first": every recipe should reach the protein bar. */
@@ -113,12 +122,12 @@ const RecipeSchema = z.object({
     .describe('per serving, worked out from the ingredient amounts and servings'),
   copycat: z
     .object({
-      restaurant: z.string().describe('the restaurant name as the user wrote it'),
+      restaurant: z.string().describe('the restaurant, coffee shop or bakery name as the user wrote it'),
       dish: z.string().describe('the menu item this imitates'),
-      savingsPerServing: z.number().describe('rough dollars saved per serving versus ordering it'),
+      savingsPerServing: z.number().describe('rough dollars saved per serving versus buying it there'),
     })
     .nullable()
-    .describe('set only when this is a home version of a specific restaurant dish; otherwise null'),
+    .describe('set only when this is a home version of a specific restaurant, coffee shop or bakery item; otherwise null'),
 });
 
 const ResponseSchema = z.object({
@@ -141,7 +150,17 @@ Goals, in order:
 
 Staples (salt, oil, etc.) are assumed on hand; list them as ingredients if used, but they never count toward limits.
 If they list favorite restaurants, make at least one suggestion a cheaper home version of a real menu item from one of them when the filters allow, fill in "copycat", and say which dish in "why". If the extra request asks for a restaurant's dishes, every recipe should be a home version of that restaurant's menu items.
-Keep steps short and practical for a weeknight. Ingredient names must be singular and lowercase so the app can match them to the fridge.`;
+Favorites can be coffee shops and bakeries (Starbucks, Cinnabon, Crumbl, a local bakery). Their copycats are their baked goods and treats (a lemon loaf, a muffin, a cinnamon roll, a cookie), which suit dessert, or breakfast for a muffin or a loaf. At lunch or dinner, copy a restaurant on the list instead, or none. A bakery copycat's savings compare one homemade serving with the shop's price for one (a slice, a muffin, a cookie).
+Keep steps short and practical for a weeknight. Ingredient names must be singular and lowercase so the app can match them to the fridge.
+
+Desserts and baking are as welcome as dinners. When the meal is dessert, or you write something baked or sweet:
+- Tag it "dessert" (and "baking" if it goes in the oven).
+- Baking is chemistry: give exact amounts for flour, sugar, butter, leavening and eggs, and keep the ratios of a recipe known to work. Never "a splash" of baking soda.
+- Say the oven temperature and the pan ("9x13 pan", "12-cup muffin tin", "lined baking sheet"), the bake time as a range, and how to tell it's done ("a toothpick comes out with a few moist crumbs", "edges set, centers soft").
+- Put cooling, chilling and rising in their own step with the time ("cool 1 hour before slicing", "chill the dough 30 minutes").
+- Prefer desserts that use up what's going soft: ripe bananas, berries, apples, milk, cream, yogurt.
+- servings is what it makes: "24 cookies" is 24 servings, a 9x13 pan of bars about 16.
+- "lighter" and "hearty" styles don't apply to desserts: write the classic version.`;
 
 function ideaPrompt(r: RecipeRequest, idea: NonNullable<RecipeRequest['idea']>): string {
   const inv = r.inventory.filter((i) => i.daysLeft >= 0).map((i) => i.name);
@@ -168,7 +187,7 @@ function ideaPrompt(r: RecipeRequest, idea: NonNullable<RecipeRequest['idea']>):
 export function proteinGoal(r: Pick<RecipeRequest, 'meal' | 'types' | 'proteinFirst'>): string {
   if (!r.proteinFirst && !/\bhigh protein\b/.test(r.types ?? '')) return '';
   const grams = r.meal === 'breakfast' || /\bbreakfast\b/.test(r.types ?? '') ? 25 : 30;
-  return `\nProtein: every recipe must give at least ${grams} g of protein a serving (check it in "nutrition"). Get there with the main protein's portion and lean extras that suit the dish (Greek yogurt, cottage cheese, eggs or egg whites, beans, lentils, tofu, edamame), not protein powder unless the dish is a shake, oats or baking. Mention the grams in "why".`;
+  return `\nProtein: every recipe must give at least ${grams} g of protein a serving (check it in "nutrition"). Get there with the main protein's portion and lean extras that suit the dish (Greek yogurt, cottage cheese, eggs or egg whites, beans, lentils, tofu, edamame), not protein powder unless the dish is a shake, oats or baking (and then plant protein powder for anyone who avoids dairy, since most protein powder is whey). Mention the grams in "why".`;
 }
 
 /**
@@ -218,7 +237,9 @@ function userPrompt(r: RecipeRequest): string {
         ? 'Use only what they have (plus staples): no ingredients to buy.'
         : `Each recipe must need EXACTLY ${f.canBuy} non-staple, non-optional ingredient${f.canBuy === 1 ? '' : 's'} they don't have (not fewer): they asked for recipes worth a short shopping trip.`
       : '',
-    r.style === 'lighter'
+    r.meal === 'dessert'
+      ? ''
+      : r.style === 'lighter'
       ? '\nStyle: lighter. Lower-calorie versions: lean proteins, more vegetables, less oil, cheese, and refined carbs, while still satisfying.'
       : r.style === 'hearty'
         ? '\nStyle: hearty. Filling, full-flavored versions with generous protein, suitable for bulking.'
@@ -241,18 +262,21 @@ function userPrompt(r: RecipeRequest): string {
 const SPANISH_RECIPES = `${writeInSpanish('each recipe\'s title, steps and "why", the "why" of tryNext, and copycat.dish')}
 Keep these in English exactly as the schema describes, because the app matches and converts them: ingredient "name" (singular, lowercase, e.g. "onion"), ingredient "amount" (US kitchen units, e.g. "2 cups", "1 tbsp"), "cuisine", "tags", and tryNext "ingredient". copycat.restaurant stays as the user wrote it.`;
 
-async function generate(r: RecipeRequest) {
-  const response = await anthropic().beta.messages.parse({
-    model: 'claude-opus-5-5',
-    max_tokens: 16000,
-    // If a safety classifier declines, the API retries on a fallback model automatically.
-    betas: ['server-side-fallback-2026-07-01'],
-    fallbacks: 'default',
-    system: r.lang === 'es' ? `${SYSTEM}\n\n${SPANISH_RECIPES}` : SYSTEM,
-    // Low effort keeps this well under the hosting time limit, even with a big fridge.
-    output_config: { effort: 'low', format: betaZodOutputFormat(ResponseSchema) },
-    messages: [{ role: 'user', content: userPrompt(r) }],
-  });
+async function generate(r: RecipeRequest, tally?: AiTally) {
+  const { model, effort } = aiModelFor('recipes');
+  const response = await track(
+    tally,
+    model,
+    anthropic().beta.messages.parse({
+      model,
+      max_tokens: 16000,
+      // On Sonnet or Opus, a request a safety check declines is retried on a fallback model.
+      ...fallbackParams(model),
+      system: r.lang === 'es' ? `${SYSTEM}\n\n${SPANISH_RECIPES}` : SYSTEM,
+      output_config: { effort, format: betaZodOutputFormat(ResponseSchema) },
+      messages: [{ role: 'user', content: userPrompt(r) }],
+    }),
+  );
   if (response.stop_reason === 'refusal') {
     throw new HttpError(422, 'The model declined this request. Try rephrasing your extra request.');
   }
@@ -299,7 +323,7 @@ const HIGH_PROTEIN_SYSTEM = `You rewrite home recipes into high-protein versions
 Rules, in order:
 1. Safety: never include an ingredient that conflicts with the user's allergies, including derived ingredients (e.g. dairy → butter, cheese, yogurt, whey; gluten → bread, pasta, soy sauce). If the original has one, replace it with a safe ingredient.
 2. Reach the protein goal: at least the goal's grams of protein a serving, worked out from your ingredient amounts and the servings. Put your per-serving numbers in "nutrition", and check them against the amounts before you answer.
-3. Keep it the same dish: the same cuisine, main flavors and cooking method, a similar time, and the same servings. Add protein with a bigger portion of the main protein, higher-protein swaps (Greek yogurt or cottage cheese for sour cream, mayo or cream; chickpea or lentil pasta; egg whites with whole eggs) and extras that suit the dish (beans, lentils, edamame, tofu, eggs, lean meat or fish). Use protein powder only in shakes, oats, pancakes or baking.
+3. Keep it the same dish: the same cuisine, main flavors and cooking method, a similar time, and the same servings. Add protein with a bigger portion of the main protein, higher-protein swaps (Greek yogurt or cottage cheese for sour cream, mayo or cream; chickpea or lentil pasta; egg whites with whole eggs) and extras that suit the dish (beans, lentils, edamame, tofu, eggs, lean meat or fish). Use protein powder only in shakes, oats, pancakes or baking; with a dairy allergy, name it "plant protein powder" (most protein powder is whey).
 4. Keep it sensible: don't get there by adding a lot of fat or calories; prefer lean protein.
 5. Avoid their dislikes. When an extra is needed, prefer foods they have.
 
@@ -331,18 +355,22 @@ export function highProteinPrompt(r: HighProteinRequest): string {
     .join('\n');
 }
 
-async function rewriteHighProtein(r: HighProteinRequest) {
-  const response = await anthropic().beta.messages.parse({
-    model: 'claude-opus-5-5',
-    max_tokens: 16000,
-    // If a safety classifier declines, the API retries on a fallback model automatically.
-    betas: ['server-side-fallback-2026-07-01'],
-    fallbacks: 'default',
-    system: r.lang === 'es' ? `${HIGH_PROTEIN_SYSTEM}\n\n${SPANISH_REWRITE}` : HIGH_PROTEIN_SYSTEM,
-    // Low effort, like the other recipe calls, keeps it well under the hosting time limit.
-    output_config: { effort: 'low', format: betaZodOutputFormat(HighProteinResponseSchema) },
-    messages: [{ role: 'user', content: highProteinPrompt(r) }],
-  });
+async function rewriteHighProtein(r: HighProteinRequest, tally?: AiTally) {
+  // The same model and effort as the other recipe calls (server/aiModels.ts).
+  const { model, effort } = aiModelFor('recipes');
+  const response = await track(
+    tally,
+    model,
+    anthropic().beta.messages.parse({
+      model,
+      max_tokens: 16000,
+      // On Sonnet or Opus, a request a safety check declines is retried on a fallback model.
+      ...fallbackParams(model),
+      system: r.lang === 'es' ? `${HIGH_PROTEIN_SYSTEM}\n\n${SPANISH_REWRITE}` : HIGH_PROTEIN_SYSTEM,
+      output_config: { effort, format: betaZodOutputFormat(HighProteinResponseSchema) },
+      messages: [{ role: 'user', content: highProteinPrompt(r) }],
+    }),
+  );
   if (response.stop_reason === 'refusal') throw new HttpError(422, 'The AI could not rewrite this recipe.');
   if (!response.parsed_output) {
     throw new HttpError(502, `Could not parse model output (stop_reason: ${response.stop_reason})`);
@@ -372,24 +400,28 @@ Return only food and drink items. Skip bags, taxes, discounts, coupons, deposits
 Expand store abbreviations into plain names ("ORG BNNA" → "banana", "GRND BF 80/20" → "ground beef", "KS EGGS 24CT" → "egg" with count 24).
 Use generic names without brands. If a line is unreadable, leave it out rather than guessing.`;
 
-async function readReceipt(r: z.infer<typeof ReceiptRequestSchema>) {
-  const response = await anthropic().beta.messages.parse({
-    model: 'claude-opus-5-5',
-    max_tokens: 8000,
-    betas: ['server-side-fallback-2026-07-01'],
-    fallbacks: 'default',
-    system: RECEIPT_SYSTEM,
-    output_config: { effort: 'low', format: betaZodOutputFormat(ReceiptSchema) },
-    messages: [
-      {
-        role: 'user',
-        content: [
-          { type: 'image', source: { type: 'base64', media_type: r.mediaType, data: r.imageBase64 } },
-          { type: 'text', text: 'List the food items on this receipt.' },
-        ],
-      },
-    ],
-  });
+async function readReceipt(r: z.infer<typeof ReceiptRequestSchema>, tally?: AiTally) {
+  const { model, effort } = aiModelFor('reading');
+  const response = await track(
+    tally,
+    model,
+    anthropic().beta.messages.parse({
+      model,
+      max_tokens: 8000,
+      ...fallbackParams(model),
+      system: RECEIPT_SYSTEM,
+      output_config: { effort, format: betaZodOutputFormat(ReceiptSchema) },
+      messages: [
+        {
+          role: 'user',
+          content: [
+            { type: 'image', source: { type: 'base64', media_type: r.mediaType, data: r.imageBase64 } },
+            { type: 'text', text: 'List the food items on this receipt.' },
+          ],
+        },
+      ],
+    }),
+  );
   if (response.stop_reason === 'refusal') throw new HttpError(422, 'Could not read this image.');
   if (!response.parsed_output) throw new HttpError(502, 'Could not read the receipt. Try a clearer, flatter photo.');
   return response.parsed_output;
@@ -422,24 +454,28 @@ Give a rough amount only when you can tell (a half-full jar, a nearly empty cart
 Set location from what the photo shows (fridge shelves, a freezer, a pantry shelf); use "unknown" for a grocery haul on a counter.
 Skip non-food (cleaning products, containers you can't see into, appliances). If you can't tell what something is, leave it out rather than guessing.`;
 
-async function readFoodPhoto(r: z.infer<typeof FoodPhotoRequestSchema>) {
-  const response = await anthropic().beta.messages.parse({
-    model: 'claude-opus-5-5',
-    max_tokens: 8000,
-    betas: ['server-side-fallback-2026-07-01'],
-    fallbacks: 'default',
-    system: FOOD_PHOTO_SYSTEM,
-    output_config: { effort: 'low', format: betaZodOutputFormat(FoodPhotoSchema) },
-    messages: [
-      {
-        role: 'user',
-        content: [
-          { type: 'image', source: { type: 'base64', media_type: r.mediaType, data: r.imageBase64 } },
-          { type: 'text', text: 'List the food you can see in this photo.' },
-        ],
-      },
-    ],
-  });
+async function readFoodPhoto(r: z.infer<typeof FoodPhotoRequestSchema>, tally?: AiTally) {
+  const { model, effort } = aiModelFor('reading');
+  const response = await track(
+    tally,
+    model,
+    anthropic().beta.messages.parse({
+      model,
+      max_tokens: 8000,
+      ...fallbackParams(model),
+      system: FOOD_PHOTO_SYSTEM,
+      output_config: { effort, format: betaZodOutputFormat(FoodPhotoSchema) },
+      messages: [
+        {
+          role: 'user',
+          content: [
+            { type: 'image', source: { type: 'base64', media_type: r.mediaType, data: r.imageBase64 } },
+            { type: 'text', text: 'List the food you can see in this photo.' },
+          ],
+        },
+      ],
+    }),
+  );
   if (response.stop_reason === 'refusal') throw new HttpError(422, 'Could not read this image.');
   // Parse strictly: anything that doesn't fit the shape is an error, never half-read.
   const parsed = FoodPhotoSchema.safeParse(response.parsed_output);
@@ -504,8 +540,12 @@ function blockedDomains(err: unknown): string[] {
 
 async function findRecipes(
   r: z.infer<typeof FindRequestSchema>,
+  tally?: AiTally,
 ): Promise<{ recipes: (FoundRecipe & { site: string })[]; blocked: string[] }> {
+  const { model, effort } = aiModelFor('recipes');
   const prompt = [
+    // A search tool works better when the model knows today's date.
+    `Today's date is ${new Date().toISOString().slice(0, 10)}.`,
     `Find up to 5 recipe pages on these sites: ${r.sites.join(', ')}.`,
     `They have: ${r.ingredients.join(', ') || 'a mostly empty fridge'}. Prefer recipes that use several of these, especially the first few (they expire soonest).`,
     `They like: ${r.likes.join(', ') || 'unknown'}.`,
@@ -524,15 +564,19 @@ async function findRecipes(
   for (let turn = 0; turn < 6; turn++) {
     let response: Anthropic.Beta.BetaMessage;
     try {
-      response = await anthropic().beta.messages.create({
-        model: 'claude-opus-5-5',
-        max_tokens: 16000,
-        betas: ['server-side-fallback-2026-07-01'],
-        fallbacks: 'default',
-        output_config: { effort: 'low' },
-        tools: [{ type: 'web_search_20260209', name: 'web_search', max_uses: 5, allowed_domains: sites }, REPORT_TOOL],
-        messages,
-      });
+      response = await track(
+        tally,
+        model,
+        anthropic().beta.messages.create({
+          model,
+          max_tokens: 16000,
+          ...fallbackParams(model),
+          output_config: { effort },
+          // Each search costs 1¢ on top of tokens, whatever the model; max_uses caps it at 5¢ a turn.
+          tools: [{ type: 'web_search_20260209', name: 'web_search', max_uses: 5, allowed_domains: sites }, REPORT_TOOL],
+          messages,
+        }),
+      );
     } catch (err) {
       const bad = blockedDomains(err);
       const remaining = sites.filter((s) => !bad.some((d) => s === d || s.endsWith('.' + d)));
@@ -692,28 +736,32 @@ Dates without a year are the next time that date comes after today. A month and 
 If a date is too garbled to be sure of, leave date empty rather than guessing.
 Ignore store names except as notes. Never invent foods that aren't on the line.`;
 
-async function parseItems(r: z.infer<typeof ParseItemsRequestSchema>) {
-  const response = await anthropic().beta.messages.parse({
-    model: 'claude-opus-5-5',
-    max_tokens: 8000,
-    betas: ['server-side-fallback-2026-07-01'],
-    fallbacks: 'default',
-    system:
-      r.lang === 'es'
-        ? `${PARSE_SYSTEM}\nThe lines may be in Spanish ("dos pimientos", "queso crema, vence el 4 de enero"). Keep each food name in the language it was written in. ${writeInSpanish('"notes"')}`
-        : PARSE_SYSTEM,
-    output_config: { effort: 'low', format: betaZodOutputFormat(ParsedItemsSchema) },
-    messages: [
-      {
-        role: 'user',
-        content: [
-          `Today is ${r.today}.`,
-          `Group ids:\n${r.groups.join('\n')}`,
-          `\nLines:\n${r.lines.map((l, i) => `${i}: ${l}`).join('\n')}`,
-        ].join('\n'),
-      },
-    ],
-  });
+async function parseItems(r: z.infer<typeof ParseItemsRequestSchema>, tally?: AiTally) {
+  const { model, effort } = aiModelFor('reading');
+  const response = await track(
+    tally,
+    model,
+    anthropic().beta.messages.parse({
+      model,
+      max_tokens: 8000,
+      ...fallbackParams(model),
+      system:
+        r.lang === 'es'
+          ? `${PARSE_SYSTEM}\nThe lines may be in Spanish ("dos pimientos", "queso crema, vence el 4 de enero"). Keep each food name in the language it was written in. ${writeInSpanish('"notes"')}`
+          : PARSE_SYSTEM,
+      output_config: { effort, format: betaZodOutputFormat(ParsedItemsSchema) },
+      messages: [
+        {
+          role: 'user',
+          content: [
+            `Today is ${r.today}.`,
+            `Group ids:\n${r.groups.join('\n')}`,
+            `\nLines:\n${r.lines.map((l, i) => `${i}: ${l}`).join('\n')}`,
+          ].join('\n'),
+        },
+      ],
+    }),
+  );
   if (response.stop_reason === 'refusal') throw new HttpError(422, 'Could not read these lines.');
   if (!response.parsed_output) throw new HttpError(502, 'Could not read these lines. Try again.');
   return response.parsed_output;
@@ -766,8 +814,20 @@ export const BODY_LIMIT: Record<Route, number> = {
   'read-recipe-text': 40_000,
 };
 
-/** Routes that call Claude: each one counts against the person's daily AI requests. */
-const AI_ROUTES = new Set<Route>(['recipes', 'high-protein', 'receipt', 'food-photo', 'find-recipes', 'parse-items', 'read-recipe-text']);
+/**
+ * Routes that call Claude, and which allowance each counts against. Searching
+ * your recipe sites runs up to 5 web searches (1¢ each), about ten times the
+ * cost of a normal request, so it has its own monthly allowance (site_search).
+ */
+export const AI_ROUTES: Partial<Record<Route, QuotaKind>> = {
+  recipes: 'ai',
+  'high-protein': 'ai',
+  receipt: 'ai',
+  'food-photo': 'ai',
+  'find-recipes': 'site_search',
+  'parse-items': 'ai',
+  'read-recipe-text': 'ai',
+};
 
 export async function handleApi(route: Route, body: unknown, ctx: ApiContext = {}): Promise<{ status: number; body: unknown }> {
   const lang = langOf(body);
@@ -785,62 +845,98 @@ async function paidOnly(route: Route, body: unknown, ctx: ApiContext): Promise<{
   if (!feature || !ctx.meter) return undefined;
   const access = ctx.featureAccess ? await ctx.featureAccess() : DEFAULT_FEATURE_ACCESS;
   if (access[feature] !== 'paid') return undefined;
+  // Individual and Family (your own or your household's) both count as paid.
   const q = await ctx.meter.peek('ai');
-  if (!q || q.plan === 'paid') return undefined;
+  if (!q || q.plan !== 'free') return undefined;
   return { status: 402, body: { error: PAID_ONLY_MESSAGE, paidOnly: true, feature } };
 }
 
+/**
+ * AI is stopped for everyone (Admin → AI): the admin paused it, or today's
+ * spending cap is used up. Only where the server reads the admin's settings (the
+ * hosted app with the secret key). If the day's total can't be read, AI stays on.
+ */
+async function aiStopped(ctx: ApiContext, lang: Lang): Promise<{ status: number; body: unknown } | undefined> {
+  if (!ctx.settings) return undefined;
+  const s = await ctx.settings();
+  if (s.aiPause.paused) return { status: 503, body: { error: pauseMessage(s.aiPause, lang), aiPaused: true } };
+  const budget = s.aiDailyBudgetUsd;
+  if (!(budget > 0)) return undefined;
+  const capped = { status: 503, body: { error: AI_BUDGET_MESSAGE, aiBudget: true } };
+  // Today's measured spend (ai_calls) when it can be read; otherwise today's AI requests
+  // at the estimated cost of one (server/aiEstimate.ts).
+  const spent = ctx.aiSpentToday ? await ctx.aiSpentToday() : undefined;
+  if (spent !== undefined) return spent >= budget ? capped : undefined;
+  if (ctx.aiUsedToday) {
+    const used = await ctx.aiUsedToday();
+    if (used !== undefined && used >= dailyRequestCap(budget)) return capped;
+  }
+  return undefined;
+}
+
 async function handleInLanguage(route: Route, body: unknown, ctx: ApiContext, lang: Lang): Promise<{ status: number; body: unknown }> {
+  // AI paused, or today's AI budget used up: refused before anything is counted.
+  if (AI_ROUTES[route] !== undefined) {
+    const stopped = await aiStopped(ctx, lang);
+    if (stopped) return stopped;
+  }
   // A paid feature on the free plan: refused before anything is counted.
   const refused = await paidOnly(route, body, ctx);
   if (refused) return refused;
-  // Take one AI request up front; give it back if the call fails.
-  const meter = AI_ROUTES.has(route) ? ctx.meter : undefined;
-  const q = meter ? await meter.take('ai') : undefined;
+  const kind = AI_ROUTES[route];
+  const isAi = kind !== undefined;
+  // Take one from the allowance up front; give it back if the call fails.
+  const meter = kind ? ctx.meter : undefined;
+  const q = meter && kind ? await meter.take(kind) : undefined;
   if (q && !q.allowed) return { status: 429, body: { error: quotaMessage(q), quota: q } };
-  const out = await dispatch(route, body, ctx, lang);
-  if (meter && out.status >= 400) await meter.refund('ai');
+  // Count what the Claude calls behind this request really cost, and keep a record of it.
+  const tally = isAi ? new AiTally() : undefined;
+  const started = Date.now();
+  const out = await dispatch(route, body, ctx, lang, tally);
+  const usage = tally?.summary();
+  if (usage && ctx.ledger) await ctx.ledger.record({ route, status: out.status, durationMs: Date.now() - started, usage });
+  if (meter && kind && out.status >= 400) await meter.refund(kind);
   // Food photos show "N AI requests left today" in the app.
   if (q && route === 'food-photo' && out.status < 400) return { ...out, body: { ...(out.body as object), quota: q } };
   return out;
 }
 
-async function dispatch(route: Route, body: unknown, ctx: ApiContext, lang: Lang): Promise<{ status: number; body: unknown }> {
+async function dispatch(route: Route, body: unknown, ctx: ApiContext, lang: Lang, tally?: AiTally): Promise<{ status: number; body: unknown }> {
   try {
     if (route === 'fetch-recipe') return { status: 200, body: await fetchRecipePage(body) };
     if (route === 'high-protein') {
       const p = HighProteinRequestSchema.safeParse(body);
       if (!p.success) return { status: 400, body: { error: p.error.message } };
-      return { status: 200, body: await rewriteHighProtein(p.data) };
+      return { status: 200, body: await rewriteHighProtein(p.data, tally) };
     }
     if (route === 'youtube-search') return { status: 200, body: await youtubeSearch(body, ctx) };
     if (route === 'youtube-channels') return { status: 200, body: await youtubeChannels(body, ctx) };
     if (route === 'youtube-video') return { status: 200, body: await youtubeVideo(body, ctx) };
     if (route === 'instagram-post') return { status: 200, body: await instagramPost(body, ctx.fetch) };
-    if (route === 'read-recipe-text') return { status: 200, body: await readRecipeText(anthropic(), body) };
+    if (route === 'read-recipe-text') return { status: 200, body: await readRecipeText(anthropic(), body, tally) };
     if (route === 'receipt') {
       const p = ReceiptRequestSchema.safeParse(body);
       if (!p.success) return { status: 400, body: { error: p.error.message } };
-      return { status: 200, body: await readReceipt(p.data) };
+      return { status: 200, body: await readReceipt(p.data, tally) };
     }
     if (route === 'food-photo') {
       const p = FoodPhotoRequestSchema.safeParse(body);
       if (!p.success) return { status: 400, body: { error: p.error.message } };
-      return { status: 200, body: await readFoodPhoto(p.data) };
+      return { status: 200, body: await readFoodPhoto(p.data, tally) };
     }
     if (route === 'parse-items') {
       const p = ParseItemsRequestSchema.safeParse(body);
       if (!p.success) return { status: 400, body: { error: p.error.message } };
-      return { status: 200, body: await parseItems(p.data) };
+      return { status: 200, body: await parseItems(p.data, tally) };
     }
     if (route === 'find-recipes') {
       const p = FindRequestSchema.safeParse(body);
       if (!p.success) return { status: 400, body: { error: p.error.message } };
-      return { status: 200, body: await findRecipes(p.data) };
+      return { status: 200, body: await findRecipes(p.data, tally) };
     }
     const p = RequestSchema.safeParse(body);
     if (!p.success) return { status: 400, body: { error: p.error.message } };
-    const out = await generate(p.data);
+    const out = await generate(p.data, tally);
     // Keep what the AI wrote as recipe bank drafts (only when the server has a service-role key).
     // The bank is in English for now, so Spanish answers aren't kept.
     if (lang !== 'es') await saveToBank(out.recipes);

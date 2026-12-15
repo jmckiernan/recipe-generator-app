@@ -76,7 +76,11 @@ function fakeSupabase(over: Partial<Fake['tables']> = {}): { fake: Fake; fetcher
     let out = rows;
     const p = url.searchParams;
     if (table === 'app_admins') out = rows.filter((r) => `eq.${r.user_id}` === p.get('user_id'));
-    if (table === 'user_plans' && p.get('plan')) out = rows.filter((r) => r.plan === 'paid');
+    if (table === 'user_plans' && p.get('plan')) {
+      const f = p.get('plan')!;
+      const plans = f.startsWith('in.(') ? f.slice(4, -1).split(',') : [f.replace('eq.', '')];
+      out = rows.filter((r) => plans.includes(String(r.plan)));
+    }
     if (table === 'recipe_bank' && p.get('status')) out = rows.filter((r) => `eq.${r.status}` === p.get('status'));
     if (table === 'usage_daily') {
       const from = p.get('day')!.replace('gte.', '');
@@ -123,6 +127,18 @@ describe('GET /api/admin/stats', () => {
     expect((await handleAdminStats(req('admin-token'), deps(fetcher))).status).toBe(403);
   });
 
+  test('Family subscribers count as paying, and are counted on their own too', async () => {
+    const { fetcher } = fakeSupabase({
+      user_plans: [
+        { user_id: ADMIN, plan: 'paid', paid_until: null },
+        { user_id: 'u3', plan: 'family', paid_until: null },
+        { user_id: 'u4', plan: 'free', paid_until: null },
+      ],
+    });
+    const s = (await handleAdminStats(req('admin-token'), deps(fetcher))).body as AdminStats;
+    expect(s.plans.value).toEqual({ paid: 2, free: 2, family: 1 });
+  });
+
   test('503 without the secret key, after checking the login', async () => {
     const { fetcher } = fakeSupabase();
     expect((await handleAdminStats(req('admin-token'), deps(fetcher, { secretKey: undefined }))).status).toBe(503);
@@ -145,6 +161,47 @@ describe('GET /api/admin/stats', () => {
     expect(s.daily.value![0]).toEqual({ day: utc(29), activeUsers: 0, aiRequests: 0, estAiCostUsd: 0 });
     expect(s.ai30.value).toEqual({ requests: 14, estCostUsd: estimateAiCostUsd(14) });
     expect(s.aiCost.perRequestUsd).toBe(EST_AI_COST_PER_REQUEST_USD);
+    // No ai_calls table yet (0013 not run): measured cost is null with a note.
+    expect(s.aiSpend30).toEqual({ value: null, note: expect.stringContaining('ai_calls') });
+  });
+
+  test('measured AI cost from ai_calls: totals, per feature, per model, per person', async () => {
+    const { fake, fetcher } = fakeSupabase({
+      ai_calls: [
+        { user_id: ADMIN, route: 'recipes', models: 'claude-haiku-5-5', cost_usd: 0.003, web_searches: 0, failed_calls: 0, created_at: daysAgo(2) },
+        { user_id: ADMIN, route: 'recipes', models: 'claude-haiku-5-5', cost_usd: '0.005', web_searches: 0, failed_calls: 0, created_at: '2026-12-13T09:00:00Z' },
+        { user_id: PLAIN, route: 'find-recipes', models: 'claude-haiku-5-5', cost_usd: 0.042, web_searches: 4, failed_calls: 1 },
+        { user_id: PLAIN, route: 'receipt', models: 'claude-sonnet-5-5', cost_usd: 0.01, web_searches: 0, failed_calls: 0, created_at: '2026-12-13T00:00:00Z' },
+        { user_id: null, route: 'receipt', models: 'claude-haiku-5-5', cost_usd: 0.001, web_searches: 0, failed_calls: 0 },
+      ],
+    });
+    const s = (await handleAdminStats(req('admin-token'), deps(fetcher))).body as AdminStats;
+    const spend = s.aiSpend30.value!;
+    expect(spend.requests).toBe(5);
+    expect(spend.costUsd).toBeCloseTo(0.061, 9);
+    expect(spend.avgUsd).toBeCloseTo(0.0122, 9);
+    expect(spend.webSearches).toBe(4);
+    expect(spend.failedCalls).toBe(1);
+    // Today (UTC) so far, what the spending cap compares: rows from midnight on.
+    expect(s.aiSpend30.value!.todayUsd).toBeCloseTo(0.015, 9);
+    // The row without a user (account deleted) counts in the totals but not as a person.
+    expect(spend.people).toBe(2);
+    expect(spend.perPersonUsd).toBeCloseTo(0.0305, 9);
+    expect(spend.topPersonUsd).toBeCloseTo(0.052, 9);
+    expect(spend.byRoute.map((r) => [r.route, r.requests])).toEqual([
+      ['find-recipes', 1],
+      ['receipt', 2],
+      ['recipes', 2],
+    ]);
+    expect(spend.byRoute[2].avgUsd).toBeCloseTo(0.004, 9);
+    expect(spend.byModel.map((m) => [m.model, m.requests])).toEqual([
+      ['claude-haiku-5-5', 4],
+      ['claude-sonnet-5-5', 1],
+    ]);
+    // Only the last 30 days, and still read-only.
+    const aiCall = fake.calls.find((c) => c.url.includes('/rest/v1/ai_calls'))!;
+    expect(new URL(aiCall.url).searchParams.get('created_at')).toBe(`gte.${utc(29)}T00:00:00Z`);
+    expect(aiCall.method).toBe('GET');
   });
 
   test('a missing table becomes null with a note, not an error', async () => {
@@ -197,13 +254,15 @@ describe('estimated AI cost', () => {
       (AI_TOKENS_PER_REQUEST_ESTIMATE.input * AI_PRICE_USD_PER_MTOK.input + AI_TOKENS_PER_REQUEST_ESTIMATE.output * AI_PRICE_USD_PER_MTOK.output) /
       1e6;
     expect(EST_AI_COST_PER_REQUEST_USD).toBeCloseTo(expected, 10);
-    expect(EST_AI_COST_PER_REQUEST_USD).toBeCloseTo(0.062, 10);
+    // Claude Haiku 5.5: 3,000 × $0.10 + 2,500 × $0.50 per million tokens.
+    expect(EST_AI_COST_PER_REQUEST_USD).toBeCloseTo(0.00155, 10);
   });
 
   test('rounds to the cent and never goes negative', () => {
     expect(estimateAiCostUsd(0)).toBe(0);
-    expect(estimateAiCostUsd(100)).toBe(6.2);
-    expect(estimateAiCostUsd(7)).toBe(0.43); // 0.434
+    expect(estimateAiCostUsd(1000)).toBe(1.55);
+    expect(estimateAiCostUsd(100, 0.062)).toBe(6.2);
+    expect(estimateAiCostUsd(7, 0.062)).toBe(0.43); // 0.434
     expect(estimateAiCostUsd(-5)).toBe(0);
     expect(estimateAiCostUsd(10, 0.5)).toBe(5);
   });

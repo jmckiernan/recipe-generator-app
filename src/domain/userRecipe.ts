@@ -29,15 +29,21 @@ const AMOUNT = new RegExp(
   'i',
 );
 
+/** Foods with "and" in their name: one food, not two. */
+const AND_FOODS =
+  /\b(?:half and half|mac(?:aroni)? and cheese|sweet and sour|salt and vinegar|cookies and cream|pork and beans|bread and butter)\b/gi;
+
 /** Split an ingredients box into lines: one per line, or comma-separated when it's all on one line. */
 function ingredientLines(text: string): string[] {
   const lines = text
     .split(/\n/)
     .map((l) => l.replace(/^\s*[-•*]\s*/, '').trim())
     .filter(Boolean);
-  // "bread, avocado, pickled onion" typed on one line means three ingredients.
+  // "bread, avocado, pickled onion" typed on one line means three ingredients;
+  // "milk, half and half and eggs" means three too.
   if (lines.length === 1 && lines[0].includes(',')) {
     return lines[0]
+      .replace(AND_FOODS, (food) => food.replace(/\s+and\s+/i, ' & '))
       .split(/,|\band\b/)
       .map((l) => l.trim())
       .filter(Boolean);

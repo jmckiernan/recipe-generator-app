@@ -3,11 +3,11 @@
 // Used for importing lists and for the quick-add box.
 
 import type { Location, QtyLevel } from './types';
-import { normalizeName } from './normalize';
+import { holdHalfAndHalf, nameHalfAndHalf, normalizeName } from './normalize';
 import { spanishName } from './spanishFood';
 import { getLanguage, t as tr } from '../i18n';
 import { addDays, toISODate } from './shelfLife';
-import { classify, GROUPS, groupDays, type GroupId } from './taxonomy';
+import { classify, GROUPS, groupDays, usualPlace, type GroupId } from './taxonomy';
 
 export type DateKind = 'best-by' | 'use-by' | 'sell-by' | 'packed' | 'estimated';
 
@@ -98,6 +98,8 @@ const BRANDS: [RegExp, string][] = [
   [/\bstarbucks\b/i, 'Starbucks'],
   [/\b(?<!-)a2\b/i, 'a2'],
 ];
+/** Brands that are shops: said on their own, they tell where a food came from, never which food. */
+const STORES = new Set(['Costco', "Trader Joe's", 'Whole Foods', 'Kirkland']);
 
 /** Words that describe packaging or marketing, not the food. */
 const FILLER =
@@ -241,6 +243,23 @@ export function findDate(text: string, today: Date): DateHit | undefined {
   return undefined;
 }
 
+/**
+ * Written-out dates anywhere in `text`, as [start, end) spans: the forms findDate reads
+ * that can hold a comma ("January 4, 2027", "4 de enero, 2027", "June, 2027"), with or
+ * without a year ("Jan 4th"). A comma inside one is part of the date, not a break
+ * between two foods.
+ */
+export function writtenDates(text: string): { start: number; end: number }[] {
+  const year = '(?:[\\s,.:/-]*(?:de\\s+)?\\d{4}\\b)?';
+  const re = new RegExp(
+    `\\b${MONTH}\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?\\b${year}` + // January 4, 2027
+      `|\\b\\d{1,2}(?:st|nd|rd|th)?\\s+(?:de\\s+)?${MONTH}\\b${year}` + // 4 de enero de 2027
+      `|\\b${MONTH}\\.?,?\\s+(?:de\\s+)?\\d{4}\\b`, // June, 2027
+    'gi',
+  );
+  return [...text.matchAll(re)].map((m) => ({ start: m.index, end: m.index + m[0].length }));
+}
+
 // ---------- Expiry ----------
 
 export function computeExpiry(args: {
@@ -364,7 +383,9 @@ export function parseNoteLine(rawLine: string, opts: { location?: Location; toda
   // Titles like "Fridge chef list" or "Groceries" are not food.
   if (/^[\w' ]{0,30}\b(list|inventory|groceries|grocery list|notes?)\s*:?$/i.test(raw)) return null;
   const issues: string[] = [];
-  let t = ` ${raw} `;
+  // Half and half is a food, not half of one ("half and half opened"): held as one word
+  // while amounts are read, named again below.
+  let t = ` ${holdHalfAndHalf(raw)} `;
   for (const [re, to] of FIXES) t = t.replace(re, to);
 
   // Notes to self ("already showing some frostbite so should probably be used soon").
@@ -512,9 +533,9 @@ export function parseNoteLine(rawLine: string, opts: { location?: Location; toda
     count = num(containers[1]);
     t = t.replace(containers[0], ' ');
   }
-  // Leading count: "10 sweet Hawaiian rolls", "Two Philadelphia …", "1.5 blocks …"
+  // Leading count: "10 sweet Hawaiian rolls", "Two Philadelphia …", "1.5 blocks …", "2 onions"
   // Not a count when the number is part of the name: "four cheese ravioli", "21 seasoning salute".
-  const lead = new RegExp(`^\\s*${NUM}\\s+(?!%|seasoning|spice|cheese|bean|grain|layer|berry|pepper|onion|alarm|minute)`, 'i').exec(t);
+  const lead = new RegExp(`^\\s*${NUM}\\s+(?!%|(?:seasoning|spice|cheese|bean|grain|layer|berry|pepper|onion|alarm|minute)\\b)`, 'i').exec(t);
   if (count === undefined && lead && !/^\s*\d{3,}/.test(t)) {
     const n = num(lead[1]);
     if (n > 0 && n <= 100) {
@@ -549,6 +570,7 @@ export function parseNoteLine(rawLine: string, opts: { location?: Location; toda
   // Name.
   t = t.replace(/,?\s*\b(italy|mexico|spain|france|greece|japan|thailand|india|china|korea)\s*$/i, ' ');
   t = t.replace(/\b(microwavable|microwaveable|steamable|ready to eat|family size|value pack|bulk)\b/gi, ' ');
+  t = nameHalfAndHalf(t);
   // Classify on the wording as written (plurals, "cans", "pouches" are useful clues).
   const classText = t.replace(/[^a-zA-Z0-9'&\-\s]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
   let name = t
@@ -579,8 +601,7 @@ export function parseNoteLine(rawLine: string, opts: { location?: Location; toda
 
   const fromText = classify(classText);
   const group = fromText !== 'other' ? fromText : classify(name);
-  const g = GROUPS[group];
-  const where: Location = location ?? g.home;
+  const where: Location = location ?? usualPlace(name, group);
   const { expiresAt, estimated } = computeExpiry({ group, location: where, opened, printedDate, kind: dateKind, today });
   if (markedExpired && !printedDate) {
     // "expired" with no date: already past.
@@ -593,6 +614,18 @@ export function parseNoteLine(rawLine: string, opts: { location?: Location; toda
     raw, name, brand, count: finalCount, qtyLevel, size, opened, location: where, group,
     printedDate, dateKind, expiresAt, expiryEstimated: estimated, notes, useSoon: useSoon || undefined, issues,
   };
+}
+
+/**
+ * True when `text` names no food, only things about one: a date ("best by Jan 4"), opened,
+ * use soon, how much is left, a size or count, or the shop it came from. Quick add uses it
+ * to keep "cream cheese, opened, best by Jan 4" as one food. A brand on its own ("Chobani")
+ * still names a food.
+ */
+export function onlyDetails(text: string, opts: { today?: Date } = {}): boolean {
+  const item = parseNoteLine(text, opts);
+  if (!item?.issues.includes(tr('food.notes.noName'))) return false;
+  return !item.brand || STORES.has(item.brand);
 }
 
 // ---------- Whole notes ----------

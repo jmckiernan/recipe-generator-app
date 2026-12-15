@@ -6,14 +6,16 @@
 //   import-ai [--limit N]                        add dishes people asked the app's AI for (free)
 //   sample    [--count 3 | --slugs a,b] [--retry] --yes
 //                                                write a few dishes now, to check quality
-//   submit    [--limit N] [--retry] [--budget 25] --yes
-//                                                send the rest as a batch (half price);
+//   submit    [--limit N | --slugs a,b] [--retry] [--budget 25] --yes
+//                                                send the rest (or these dishes again) as a batch (half price);
 //                                                --budget refuses if it could go over
 //   collect   [--wait]                           fetch finished batches, rebuild the outputs
 //   build                                        rebuild bank.jsonl / report.md / review.md
-//   load      [--update-published]               put bank.jsonl in Supabase as drafts
+//   load      [--update-published] [--slugs a,b] put bank.jsonl in Supabase as drafts
+//                                                (--slugs: only those dishes and their versions)
 //   publish   [--ids a,b]                        publish drafts so phones download them
 //   retag     --dry-run [--json out.json]        list published rows that are wrongly 'quick' (reads only)
+//   retag     --desserts [--dry-run]             tag published sweets 'dessert' (and 'baking'), not 'side'
 //   baby                                         the one-time Baby-friendly review (baby.ts): what it
 //                                                would review and cost. Then, one at a time:
 //             --sample 10 --yes                  review a few now, to read them and measure the cost
@@ -29,10 +31,10 @@
 // SUPABASE_URL and SUPABASE_SECRET_KEY (import-ai, load, publish, retag and baby only).
 
 import { anthropicClient, BUDGET_MARGIN, budgetCheck, DEFAULT_MODEL, estimateCost, estimateUsd, type Effort } from './claude';
-import { coverageReport, buildStep, DEFAULT_PLAN_ROUND, collectStep, dishesToSend, importAiStep, loadStep, planStep, publishStep, sampleStep, spending, submitStep } from './run';
+import { coverageReport, buildStep, DEFAULT_PLAN_ROUND, collectStep, dishesToSend, importAiStep, loadStep, planStep, publishStep, sampleStep, spending, submitList, submitStep } from './run';
 import { fileStore } from './store';
 import { supabaseBabyTable, supabaseBankTable } from './supabase';
-import { formatReport, readPublished, retagReport } from './retag';
+import { applySweetRetags, formatReport, formatSweetRetags, readPublished, retagReport, sweetRetags } from './retag';
 import {
   anthropicBabyClient,
   babyCollectStep,
@@ -135,7 +137,8 @@ async function main() {
       return;
     }
     case 'submit': {
-      const briefs = dishesToSend(store, { retry: flags.retry === true, limit: flags.limit ? num(flags.limit, 0) : undefined });
+      const slugs = list(flags.slugs);
+      const briefs = dishesToSend(store, { retry: flags.retry === true, slugs, limit: flags.limit ? num(flags.limit, 0) : undefined });
       if (!briefs.length) return log('Nothing to send: every planned dish is written or waiting in a batch.');
       const s = spending(store, model ?? DEFAULT_MODEL);
       if (typeof flags.budget === 'string') {
@@ -171,16 +174,16 @@ async function main() {
       }
       log(spent());
       const s = buildStep(store);
-      log(`\nKept ${s.kept} recipes (+${s.quick} quick, +${s.highProtein} high-protein). Rejected ${s.rejected}, failed ${s.failed}, not generated ${s.notGenerated}. See report.md.`);
+      log(`\nKept ${s.kept} recipes (+${s.quick} quick, +${s.highProtein} high-protein). Rejected ${s.rejected}, failed ${s.failed}, not generated ${s.notGenerated}${s.edited ? `, ${s.edited} hand-corrected` : ''}. See report.md.`);
       return;
     }
     case 'build': {
       const s = buildStep(store);
-      log(`Kept ${s.kept} recipes (+${s.quick} quick, +${s.highProtein} high-protein). Rejected ${s.rejected}, failed ${s.failed}, not generated ${s.notGenerated}. See report.md.`);
+      log(`Kept ${s.kept} recipes (+${s.quick} quick, +${s.highProtein} high-protein). Rejected ${s.rejected}, failed ${s.failed}, not generated ${s.notGenerated}${s.edited ? `, ${s.edited} hand-corrected` : ''}. See report.md.`);
       return;
     }
     case 'load': {
-      const r = await loadStep(store, supabaseBankTable(), { updatePublished: flags['update-published'] === true });
+      const r = await loadStep(store, supabaseBankTable(), { updatePublished: flags['update-published'] === true, slugs: list(flags.slugs) });
       log(
         `Added ${r.inserted} drafts, updated ${r.updated}, left ${r.skipped} published rows alone` +
           `${r.replaced ? `, replaced ${r.replaced} AI-request drafts` : ''}. Run \`publish\` when you're happy with them.`,
@@ -202,6 +205,16 @@ async function main() {
       return;
     }
     case 'retag': {
+      if (flags.desserts === true) {
+        // Writes to published rows unless --dry-run: run it only with the owner's go-ahead.
+        const list = sweetRetags(await readPublished());
+        const dryRun = flags['dry-run'] === true;
+        log(formatSweetRetags(list, dryRun));
+        if (dryRun || !list.length) return;
+        const n = await applySweetRetags(supabaseBankTable(), list);
+        log(`Retagged ${n} published recipes. Phones pick them up on their next check (within 6 hours).`);
+        return;
+      }
       // Read-only on purpose: changing published rows needs the owner's go-ahead.
       if (flags['dry-run'] !== true) {
         log('retag only has a dry run for now: add --dry-run. It reads the published bank and changes nothing.');

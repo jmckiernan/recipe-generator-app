@@ -74,7 +74,7 @@ export const en = {
   features: {
     'ai-offer': {
       name: 'When to offer AI ideas',
-      where: 'Admin → When to offer AI ideas',
+      where: 'Admin → AI → When to offer AI ideas',
       how: {
         h1: 'Tonight suggests recipes from the recipe bank, built-in recipes, and saved recipes first.',
         h2: 'A good match uses at least two of your foods, or something about to expire. When fewer suggestions than this number are good matches, Tonight shows a "✨ Get fresh ideas" card.',
@@ -90,10 +90,10 @@ export const en = {
     },
     'paid-features': {
       name: 'Free and paid features',
-      where: 'Admin → Free and paid features',
+      where: 'Admin → Free & paid',
       how: {
         h1: 'Each costly feature is Free or Paid: AI high-protein versions, AI recipe ideas, AI-written recipes, receipt scanning, food photos, the AI item reader, recipe site search, recipes from videos, and YouTube search. Until you save, only the AI high-protein version is paid.',
-        h2: 'On the free plan, a paid feature shows a lock with "See plans", and the server answers "This is part of the paid plan" without using an AI request. The paid plan, a free trial and a free week from an invite count as paid.',
+        h2: 'On the free plan, a paid feature shows a lock with "See plans", and the server answers "This is part of the paid plan" without using an AI request. The Individual and Family plans (including a Family plan someone in your household pays for), a free trial, paid time you gave someone and a free week from an invite count as paid.',
         h3: 'Saved in Supabase (app_settings, paid_features). The server reads it within a minute; phones within about 30 minutes. Your plan lists the paid-only features under "Go paid".',
       },
       check: {
@@ -118,11 +118,11 @@ export const en = {
     },
     'owner-stats': {
       name: 'Owner dashboard (Stats)',
-      where: 'Admin → Stats',
+      where: 'Admin → Overview (Stats)',
       how: {
         h1: 'Tiles for sign-ups (total, last 7 and 30 days), people active today, AI requests and their estimated cost over 30 days, paid vs free accounts, households, and the recipe bank size.',
         h2: 'Two 30-day bar charts: daily active people and AI requests per day. "Active" means at least one AI request or video search that day (from usage_daily).',
-        h3: 'Estimated AI cost is $0.062 a request (EST_AI_COST_PER_REQUEST_USD in server/adminStats.ts: 3,000 tokens in and 2,500 out at the model\'s list price). It shows trends; the Claude Console has the real bill.',
+        h3: 'AI cost is measured per request once the server records it (ai_calls, 0013_ai_calls.sql). Before that it\'s estimated at about $0.0016 a request (EST_AI_COST_PER_REQUEST_USD in server/aiEstimate.ts: 3,000 tokens in and 2,500 out at the default model\'s list price). Either way the Claude Console has the real bill.',
         h4: 'The numbers come from GET /api/admin/stats. The server works out who you are from your login token and checks app_admins itself, so non-admins get "Only the app\'s admin…" (403) even if they call it directly. It only reads, and keeps the answer for 3 minutes.',
         h5: 'A number whose table isn\'t there yet (e.g. subscriptions before 0009_billing.sql) shows "—" with a note instead of breaking the page.',
       },
@@ -132,6 +132,105 @@ export const en = {
         c3: 'Sign in as a non-admin and open /admin: "Not available", and no numbers are loaded.',
       },
       needs: 'The hosted web app (Netlify) with SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SECRET_KEY set for Functions (already set for /api), migration 0005 and your account in app_admins. Daily numbers need 0004_usage_limits.sql.',
+    },
+    'admin-people': {
+      name: 'People: look someone up, give paid time, reset limits',
+      where: 'Admin → People',
+      how: {
+        h1: 'Search by part of an email or a whole account id; it opens on the newest accounts. Tap someone to see when they joined and last signed in, their plan and why (subscription, trial, Family plan and who pays for it, time you gave, invite), Stripe status and ids, this period\'s usage against their limits, invites, household and what admins changed on the account.',
+        h2: 'Give paid time: 7, 30, 90 days, a year or any number up to 3,650, with an optional note. It adds to time you already gave, unlocks the paid plan without touching Stripe, and can be ended early.',
+        h3: 'Reset clears one kind (AI requests, YouTube searches or recipe-site searches) or all of them for the current day or month. On a Family plan it resets the household\'s shared allowance. Stats still count what they used.',
+        h4: 'Every action runs in the database as an admin-only function and writes the Activity log in the same step.',
+      },
+      check: {
+        c1: 'Open People and search for a test account. Give it 7 days: its line says "Paid · time you gave" and Your plan on that account shows the paid plan.',
+        c2: 'End the paid time: it goes back to free. Both show in the Activity log.',
+      },
+      needs: 'Migration 0016_admin_controls.sql and an admin account.',
+    },
+    'admin-revenue': {
+      name: 'Revenue: monthly revenue, trials, churn, failed payments',
+      where: 'Admin → Revenue',
+      how: {
+        h1: 'Read from Stripe by the server: monthly recurring revenue (active and past-due subscriptions after discounts, yearly as a twelfth), how many are paying, on a trial, having payment trouble or set to cancel, and monthly vs yearly.',
+        h2: 'The last 30 days: money collected and refunded, new subscriptions and free trials, subscriptions that ended, churn (of those paying 30 days ago, how many ended) and how free trials from the last 90 days turned out.',
+        h3: 'Money collected by month for six months, the renewals that failed (amount, tries, next try, a link to the invoice and to the person in Admin) and who is set to cancel.',
+        h4: 'The server keeps the numbers for 2 minutes; Refresh asks Stripe again. Test mode says so at the top.',
+      },
+      check: {
+        c1: 'With Stripe in test mode, subscribe a test account with card 4242 4242 4242 4242: Paying and monthly revenue go up after Refresh.',
+        c2: 'Use card 4000 0000 0000 0341 on a test subscription and advance it in Stripe: the failed renewal shows under Payments that failed.',
+      },
+      needs: 'STRIPE_SECRET_KEY on Netlify and an admin account.',
+    },
+    'admin-billing': {
+      name: 'Billing: plans on sale, promotion codes, grace period, Stripe setup',
+      where: 'Admin → Billing',
+      how: {
+        h1: 'Choose which plans are sold (monthly, yearly or both; yearly needs STRIPE_PRICE_ID_YEARLY) and which one the Plan screen picks first. Checkout refuses a plan that is turned off.',
+        h2: 'Promotion codes: turn the code box on Stripe\'s checkout page on or off, make codes (percent or amount off, once, for some months or always, with optional use limit, expiry and first-time-only) and turn codes off. Every change goes in the Activity log.',
+        h3: 'Grace period: how many days (0 to 30) people keep the paid plan after a renewal payment fails, while Stripe retries the card.',
+        h4: 'Stripe setup: whether each key is set (never the key itself), test or live mode, the prices, and whether the webhook sends every event the app needs. Prices are not changed here.',
+      },
+      check: {
+        c1: 'Turn promotion codes on, make a code for 100% off the first payment and open Upgrade on a test account: Stripe\'s page has the code box and the code works.',
+        c2: 'Turn the monthly plan off (with a yearly price set): the Plan screen offers yearly only.',
+      },
+      needs: 'STRIPE_SECRET_KEY on Netlify and an admin account.',
+    },
+    'admin-limits': {
+      name: 'Plan limits and the free trial',
+      where: 'Admin → Plans & limits',
+      how: {
+        h1: 'How many AI requests and YouTube searches each plan (free, paid and Family) gets a day, and recipe-site searches a month (0 means none on that plan). A Family household shares one allowance. The server uses new limits on the next request.',
+        h2: 'The free trial at checkout, in days (0 for none, up to 730). Until you save one, the STRIPE_TRIAL_DAYS setting in Netlify decides; "Use the Netlify setting" goes back to it. Only new checkouts by people who never subscribed get a trial.',
+        h3: 'Prices stay in Stripe.',
+      },
+      check: {
+        c1: 'Set the free plan\'s AI requests to 1 and save. On a free account, the second AI request today says the limit is reached.',
+        c2: 'Put it back (3 by default).',
+      },
+      needs: 'Migrations 0014_family_plan.sql and 0016_admin_controls.sql and an admin account; the trial also needs billing set up (0009_billing.sql and the Stripe settings).',
+    },
+    'admin-invites': {
+      name: 'Invite rules',
+      where: 'Admin → Invites',
+      how: {
+        h1: 'Turn invite-a-friend on or off, and set the free days each person gets, how new a friend\'s account must be, and how many rewards an inviter can get a year.',
+        h2: 'Off hides the invite card and codes stop working (people see that invites are paused); time already given stays.',
+        h3: 'The server reads the rules within a minute.',
+      },
+      check: {
+        c1: 'Turn invites off and save. Within a minute, the invite card on Your plan goes away.',
+        c2: 'Turn them back on.',
+      },
+      needs: 'Migrations 0012_referrals.sql and 0016_admin_controls.sql, and an admin account.',
+    },
+    'admin-ai-switch': {
+      name: 'Pause AI and the daily spending cap',
+      where: 'Admin → AI',
+      how: {
+        h1: 'Pause AI stops every AI feature for everyone at once, with a message you can write (and a Spanish one). Everything else keeps working and nothing counts against daily limits.',
+        h2: 'The daily spending cap is a dollar amount for the whole app. When what AI cost today reaches it, AI stops until midnight UTC with a message saying so. The server adds up the measured cost of each request (ai_calls); if it can\'t read that, it counts requests at the estimate (about $0.0016 each). 0 means no cap.',
+        h3: 'Both are read by the server within a minute.',
+      },
+      check: {
+        c1: 'Pause AI, wait a minute, and ask Tonight for fresh ideas: you see the pause message. Turn AI back on.',
+        c2: 'When Admin → AI shows more than $1 spent today, set the cap to $1: within a minute the next AI request says AI is stopped for the day. Set it back to 0 or your real cap.',
+      },
+      needs: 'Migrations 0013_ai_calls.sql and 0016_admin_controls.sql, SUPABASE_SECRET_KEY in Netlify, and an admin account.',
+    },
+    'admin-activity': {
+      name: 'Activity log',
+      where: 'Admin → Activity log',
+      how: {
+        h1: 'Every admin change, newest first: settings (including what\'s sold), daily limits, paid time given or ended, limit resets and promotion codes, with who did it and when.',
+        h2: 'The database writes it itself, so changes made in the Supabase SQL Editor show up too (without a name).',
+      },
+      check: {
+        c1: 'Change any setting in Admin and open the Activity log: it\'s at the top.',
+      },
+      needs: 'Migration 0016_admin_controls.sql and an admin account.',
     },
     'quick-add': {
       name: 'Quick add',
@@ -286,17 +385,19 @@ export const en = {
       name: 'Leftover remix',
       where: 'Tonight → Or turn it into…  ·  Recipe → I made this → Ideas for your leftovers',
       how: {
-        h1: 'Turns a leftover into a new dish: leftover roast chicken → chicken fried rice or quesadillas, leftover chili → chili mac or loaded baked potatoes.',
-        h2: 'Works out what the leftover can stand in for from the recipe it came from (its main protein, rice, pasta, potatoes and beans) plus a short list of dish types (chili, roast chicken, rice dishes, pulled pork, roasted vegetables...). Soups, salads and sandwiches are left alone.',
-        h3: 'Then finds built-in, bank, and saved recipes where the leftover covers one or more ingredients, ranked by how little else you\'d need. 2-3 ideas per leftover, never the same dish again.',
-        h4: 'Allergies of whoever you\'re cooking for are never relaxed: no ideas with an allergen, and none at all if the leftover itself has one. Dishes with a disliked ingredient are skipped.',
-        h5: 'Opening an idea and tapping "I made this" uses up the leftover (about one serving per serving of the new dish) instead of fridge food.',
-        h6: '13 built-in remix recipes (tagged remix) fill gaps the recipe bank doesn\'t cover.',
+        h1: 'Turns a leftover into a new dish: leftover roast chicken → chicken fried rice or quesadillas, leftover chili → chili mac or loaded baked potatoes. Bakes too: leftover cake → trifle or cake truffles, cookies → ice cream sandwiches, bread, banana bread or cinnamon rolls → bread pudding or French toast, plain rice → rice pudding.',
+        h2: 'Works out what the leftover can stand in for from the recipe it came from (its main protein, rice, pasta, potatoes and beans) plus a short list of dish types (chili, roast chicken, rice dishes, pulled pork, roasted vegetables...). Soups, salads and sandwiches are left alone. A bake stays whole: cake stands in for cake, cookies for cookies, and a loaf, rolls, croissants, muffins or donuts for bread (not pita, garlic bread or a gluten-free loaf).',
+        h3: 'A sweet leftover only goes into something sweet (a dessert, French toast, pancakes), and a savory one never goes into a dessert: no rice pudding from chicken fried rice, no strata from banana bread. Plain rice and plain bread go either way.',
+        h4: 'Then finds built-in, bank, and saved recipes where the leftover covers one or more ingredients, ranked by how little else you\'d need. 2-3 ideas per leftover, never the same dish again.',
+        h5: 'Allergies of whoever you\'re cooking for are never relaxed: no ideas with an allergen, and none at all if the leftover itself has one. Dishes with a disliked ingredient are skipped.',
+        h6: 'Opening an idea and tapping "I made this" uses up the leftover (about one serving per serving of the new dish) instead of fridge food.',
+        h7: '16 built-in remix recipes (tagged remix) fill gaps the recipe bank doesn\'t cover, 3 of them sweet: trifle, cake truffles and ice cream sandwiches. Bread pudding, French toast and strata come from the bank.',
       },
       check: {
         c1: 'Make a recipe with chicken (e.g. Chicken stir-fry) and save 2 servings of leftovers. With rice and eggs in My Food, Tonight shows "Or turn it into…" with Chicken fried rice.',
         c2: 'Tap it, then "I made this": the confirm list shows the leftover used up.',
         c3: 'Set an egg allergy (Taste) and check Chicken fried rice is gone from the ideas.',
+        c4: 'Bake Thick chocolate chip cookies (Crumbl-style) and save 4 servings of leftovers. With ice cream in My Food, "Or turn it into…" shows Ice cream sandwiches from leftover cookies, and no savory dishes.',
       },
     },
     'share-kitchen': {
@@ -360,9 +461,13 @@ export const en = {
       how: {
         h1: 'Lists food inside your warning window (Taste → Expiring-soon reminder).',
         h2: '"Freeze it" shows for fridge food that freezes well and is about to turn (meat, fish...), not leafy greens, eggs, or sauces. It moves the item to the freezer with a new date.',
+        h3: 'Bread, muffins and pastries on the counter get "Freeze it" too.',
+        h4: 'Bakes keep on their own clock (src/domain/bakeKeeping.ts). After "I made this" on a bake or dessert, "Any leftovers?" says how long it keeps and where: cookies 5 days on the counter, banana bread 4, muffins 3, cheesecake 5 in the fridge, cream pies and puddings 3 (and they don\'t freeze). "❄️ Freeze them" saves them to the freezer instead (most bakes 3 months, cheesecake 2). On drop-cookie recipes, "Froze some dough for later?" saves dough balls to the freezer for 3 months, with how to bake them from frozen.',
+        h5: 'Under "Eat your leftovers first", a bake about to go shows "Freeze it", on its own freezer clock.',
       },
       check: {
         c1: 'Add "ground beef" to the fridge. It shows here with "Freeze it". Tap it: it moves to the freezer.',
+        c2: 'On Chocolate chip cookies tap "I made this", then Confirm. "Any leftovers?" says they keep 5 days on the counter, or 3 months in the freezer. Tap "12 balls" under "Froze some dough for later?", then "6 servings". My Food shows the cookies in the pantry for 5 days and the dough in the freezer for 3 months.',
       },
     },
     'seasonal-picks': {
@@ -450,11 +555,13 @@ export const en = {
         h2: 'Home cost comes from a built-in table of rough US grocery prices (src/domain/cost.ts), with a fallback by food group. No live prices, no paid calls. Every figure is labeled ≈ as an estimate.',
         h3: 'Takeout defaults to ≈$15 a serving (60% of that for no-recipe meals like sandwiches). Copycat recipes use their own "about $N cheaper" figure. Change the takeout price on Taste & settings → Your goal.',
         h4: 'Recipe pages show "≈$2.40 a serving · ≈$9.60 for 4"; My recipes shows the per-serving cost. The Food report adds dollars wasted on tossed food.',
+        h5: 'Baking staples are in the table too: flour, sugar, butter, eggs, chocolate chips, cocoa, vanilla, heavy cream, cream cheese, condensed milk and more, priced by the amount ("2¼ cups", "4 (8-oz) packages", "1 cup + 2 tbsp"). Salt and water count as free.',
       },
       check: {
         c1: 'Make a recipe with "I made this". The Money saved card appears on Tonight.',
         c2: 'Change the takeout price on Taste & settings: the figure changes.',
         c3: 'Mark an item Tossed: the Food report shows a "wasted" dollar figure.',
+        c4: 'Open Chocolate chip cookies: about $0.20 a cookie. Open Original cheesecake (Cheesecake Factory-style): about $1.50 a slice.',
       },
     },
     'budget-mode': {
@@ -525,12 +632,16 @@ export const en = {
         h3: 'Oven temperatures in steps convert: "350°F" → "175°C" (nearest 5 °C), "200°C" → "400°F" (nearest 25 °F). Food temperatures ("165°F inside") convert to the degree.',
         h4: 'Servings: the batch stepper still does 2x, 3x...; next to it a servings stepper picks any number (1 to 48), including fewer than the recipe makes. Amounts round to things you can measure: ¼, ⅓, ½ cups, half tablespoons, whole eggs, cloves and slices, 5 or 10 g steps. "To taste", "a handful" and the like stay as written.',
         h5: 'Display only: the saved recipe never changes, and matching recipes against My Food uses the original ingredients. "I made this" takes servings ÷ recipe servings times the usual amount out of My Food.',
+        h6: 'Bakes: at another size, the steps card and cook mode say which pan to use and how the time changes, from the pan in the recipe\'s steps (src/domain/pans.ts). Brownies doubled go from an 8x8 into a 9x13 at about the usual time; a loaf doubled is two loaves; muffins count cups and tins; cookies bake in more rounds; layer cakes stay in layers; pies only multiply. Eggs in a bake keep the half (1½ eggs) with a note on measuring half an egg.',
+        h7: 'Bake by weight: under Units, "Bake by weight (grams)", or the "⚖️ Grams for baking" switch on any bake or dessert. Its ingredients, steps and cook mode then show grams for flour, sugars, butter, cocoa, oats, nuts, chocolate and other foods with a steady weight per cup (from King Arthur\'s weight chart), and every oz or lb. Liquids, eggs and teaspoons stay as they are; savory recipes don\'t change.',
       },
       check: {
         c1: 'Taste & settings → Units → Metric. Open a recipe with cups of flour or sugar: they show in grams, milk in ml. A step with "350°F" says "175°C".',
         c2: 'Switch back to US: the recipe reads exactly as written.',
         c3: 'On a 4-serving recipe tap the Servings + twice (6 servings): 2 eggs become 3, ⅓ cup becomes ½ cup. Tap "Start cooking": the checklist matches.',
         c4: 'Tap Servings − down to 1: amounts shrink and round (¼ tsp, 1 egg), and "to taste" stays.',
+        c5: 'Open Fudgy cocoa brownies and set a 2x batch: above the steps, "Pan: use a 9x13-inch pan instead of an 8x8-inch pan." Open banana bread and halve the servings: two mini loaf pans, start checking at about half the time, and ½ egg with how to measure it.',
+        c6: 'On Fudgy cocoa brownies tap "⚖️ Grams for baking": butter shows 115 g, sugar 200 g, cocoa 28 g, flour 63 g; the eggs, vanilla and teaspoons don\'t change. Tap "Start cooking": the checklist shows the same grams.',
       },
     },
     'dark-mode': {
@@ -623,6 +734,24 @@ export const en = {
         c4: 'On Tonight, under Search recipes → Browse by appliance, pick Ninja Creami with the search box empty: Creami recipes show even if none fit tonight\'s filters, with "See all … in Collections".',
       },
     },
+    'simple-meals': {
+      name: 'Simple meals',
+      where: 'Tonight → Simple meals, or Collections → Simple meals (sidebar: Simple meals)',
+      how: {
+        h1: 'Every recipe made from only 2, 3 or 4 ingredients, including the recipe bank\'s set written for this. Salt, black pepper, plain cooking oil and water are free; everything else counts, butter, sugar, flour, soy sauce and spices included. Optional garnishes don\'t count (src/domain/simpleMeals.ts).',
+        h2: 'Filter by number of ingredients (Any, 2, 3, 4; a 1-ingredient dish goes with the 2s) and kind of dish (Breakfast, Lunch & dinner, Snacks & sides, Sweets), each with its count. The filters stay in the address, so Back from a recipe keeps them.',
+        h3: '"You can make now" uses My Food, with your staples counted as had. "Worth picking up" names the one thing that finishes the most meals you\'re one thing away from. "+ List" adds what a meal is missing.',
+        h4: 'Ingredients name the kind of product, with a brand as a tip: "garlic and herb cheese spread (e.g. Boursin)". Brand names and other spellings in My Food match too: Boursin, SPAM, Nutella, scallions for green onion, za\'atar.',
+        h5: 'Allergens that packaged foods hide (pesto, curry roux, chili crisp, tsuyu, kimchi…) count for the allergy filter everywhere. Meals with an allergen for whoever you\'re cooking for are left out.',
+        h6: 'The recipe page of any 2-4 ingredient dish says "3 ingredients + salt, pepper and oil" and links back here.',
+      },
+      check: {
+        c1: 'Open Simple meals and tap 2: only 2-ingredient dishes show, and the kind chips count 2-ingredient dishes.',
+        c2: 'With eggs in My Food, egg dishes that need one more thing show under "One thing away"; "+ List" puts that thing on the shopping list.',
+        c3: 'Add a tree-nut allergy in Taste: dishes with pesto disappear.',
+        c4: 'Open a 3-ingredient dish: under Ingredients it says "3 ingredients + …", and "More simple meals ›" opens this screen on 3.',
+      },
+    },
     collections: {
       name: 'Collections',
       where: 'Sidebar → Collections (phone: Taste & settings → Collections, or My recipes → Browse collections)',
@@ -685,14 +814,30 @@ export const en = {
       needs: 'Public pages need SUPABASE_URL and SUPABASE_ANON_KEY on Netlify (Functions scope), and published recipes. Phones link to EXPO_PUBLIC_SITE_URL (default https://fridgechef-0791.netlify.app). The live site must be public: while Netlify Visitor access (team login) covers production, anyone outside your Netlify team, and search engines, get a login page instead of the recipe.',
     },
     copycats: {
-      name: 'Restaurant copycats',
-      where: 'Taste & settings → Favorite restaurants',
+      name: 'Restaurant and bakery copycats',
+      where: 'Taste & settings → Favorite restaurants & bakeries',
       how: {
         h1: 'Built-in cheaper homemade versions of dishes from Chipotle, Panera, Chick-fil-A, Taco Bell, Panda Express, and Starbucks.',
-        h2: 'Restaurants in your favorites rank higher and show the savings per serving. For other restaurants, the AI can make home versions of their menu.',
+        h2: "Coffee-shop and bakery treats too: Starbucks lemon and pumpkin loaves, Panera blueberry muffins, Cinnabon rolls, Crumbl cookies, Magnolia Bakery banana pudding, Cheesecake Factory cheesecake, and Auntie Anne's pretzels. All of them are in the Copycats collection.",
+        h3: 'Places in your favorites rank higher and show the savings per serving against their price. For a bakery, "Get copycat ideas" asks the AI for desserts; for other restaurants, the AI makes home versions of their menu.',
       },
       check: {
         c1: 'Add Chipotle to favorites. A Chipotle-style recipe shows on Tonight (if you have its foods) with savings.',
+        c2: 'Add Cinnabon. At Dessert on Tonight, the Cinnabon-style rolls show "saves about $4/serving" (if you have their foods).',
+      },
+    },
+    drinks: {
+      name: 'Drinks',
+      where: 'Taste & settings → Drinks (off by default); then Tonight → Drinks (sidebar: Drinks)',
+      how: {
+        h1: 'Off unless you turn it on, and kept on this device only. The phone app has zero-proof drinks only. On the web, "All drinks" adds about 50 classic cocktails after asking your age (21 or older in the US, the legal drinking age elsewhere).',
+        h2: 'Drinks never show up in Tonight\'s suggestions, the week plan, search or collections. Spirits, wine and beer go in a Bar section of My Food, and restock never suggests them.',
+        h3: 'The Drinks screen lists what you can make now, what\'s one thing away, and the one thing to buy that opens up the most drinks (never alcohol). It knows brands ("Cointreau" is orange liqueur), mixers that are the same thing (club soda, seltzer) and what you can make (simple syrup from sugar, lime juice from limes).',
+        h4: 'A drink\'s page shows bar measures (oz, or ml at 30 ml to the ounce), the glass and the garnish, and, for a cocktail, about how many US standard drinks it is. A drink only counts as zero-proof when nothing in it is alcohol: no bitters, no "non-alcoholic" beer or wine, no cocktail name.',
+      },
+      check: {
+        c1: 'Turn on Drinks in Taste & settings: Drinks shows on Tonight. Add limes, sugar, mint and soda water to My Food: Lime & mint fizz is under Make now.',
+        c2: 'On the web, choose All drinks and answer the age question: cocktails show, each with a link to its zero-proof version. In the phone app the setting offers only Off and Zero-proof drinks.',
       },
     },
     'week-plan': {
@@ -703,10 +848,13 @@ export const en = {
         h2: 'Choose how much you\'re willing to buy per dinner, a weeknight time limit, and the kinds of dinners. Only dinners are planned: no breakfast dishes, sides or desserts. Turn on "Breakfast for dinner" for one breakfast night a week.',
         h3: 'Swap a night, take a night off, or re-plan. "To buy this week" adds everything to the shopping list. "Won\'t get used in time" lists food the plan doesn\'t use before it expires.',
         h4: 'Dinners stay put; what you need and what\'s expiring update as your food changes.',
+        h5: 'Meals: Breakfast · Lunch · Dinner. Dinner only is the default; turn on Breakfast or Lunch (or turn Dinner off) and each day plans those too, breakfast first, so the same eggs aren\'t counted twice. Breakfasts take up to 25 minutes and lunches up to 30. High protein, vegetarian and light apply to every meal; the other kinds, "Made with" and "Breakfast for dinner" to dinner. Each meal can be swapped, skipped and given a cook. "Leftovers for lunch" cooks dinner double and makes the next day\'s lunch its leftovers (not salads, sandwiches or tacos, which don\'t keep).',
       },
       check: {
         c1: 'Tap "Plan my week": 7 nights appear. Tap Swap on one: it changes.',
         c2: 'Turn on "Breakfast for dinner": one night shows "🍳 Breakfast for dinner".',
+        c3: 'Turn on Breakfast and Lunch: each day shows a breakfast, a lunch and a dinner, and "To buy this week" covers them all.',
+        c4: 'Turn on "Leftovers for lunch": lunches show "Leftovers: …" from the night before, and those dinners say to cook a double batch.',
       },
     },
     'meal-prep': {
@@ -860,18 +1008,18 @@ export const en = {
       },
     },
     limits: {
-      name: 'Daily limits and the shared cache',
+      name: 'Allowances and the shared cache',
       where: 'Behind the scenes; Recipe videos shows "N of M YouTube searches left today"',
       how: {
-        h1: 'Each signed-in person gets a daily allowance, reset at midnight UTC. Free: 5 YouTube searches and 20 AI requests. Paid: 50 and 200.',
-        h2: 'An AI request is any call to Claude (ideas, receipts, food photos, site search, reading lists, reading recipes). A failed call is given back.',
+        h1: 'Each signed-in person gets an allowance. Free: 3 AI requests a day, 2 recipe-site searches a month, 5 YouTube searches a day. Individual: 15, 10 and 50. Family: 30, 15 and 100, shared by the household. Daily ones reset at midnight UTC, monthly ones on the 1st.',
+        h2: 'An AI request is any call to Claude except searching your sites (ideas, receipts, food photos, reading lists, reading recipes). Searching your sites has its own monthly count because it runs web searches. A failed call is given back.',
         h3: 'YouTube answers are saved in Supabase and shared, so a search anyone already made today is free.',
-        h4: 'Change limits or make someone paid in the SQL Editor (README, "Daily limits"). If Supabase can\'t be reached, requests are allowed.',
+        h4: 'Change limits or make someone paid in the SQL Editor (README, "Allowances"). If Supabase can\'t be reached, requests are allowed.',
       },
       check: {
         c1: 'Search YouTube once: the count of searches left goes down by one.',
       },
-      needs: 'Migration 0004_usage_limits.sql and SUPABASE_SECRET_KEY on Netlify. Without them nothing is limited.',
+      needs: 'Migrations 0004_usage_limits.sql and 0014_family_plan.sql, and SUPABASE_SECRET_KEY on Netlify. Without them nothing is limited.',
     },
     'taste-lists': {
       name: 'Likes, dislikes, allergies, staples',
@@ -937,21 +1085,21 @@ export const en = {
     },
     'whos-cooking': {
       name: 'Who\'s cooking tonight',
-      where: 'Plan → Cook chip on each dinner  ·  Tonight  ·  Taste & settings → Your turn to cook',
+      where: 'Plan → Cook chip on each meal  ·  Tonight  ·  Taste & settings → Your turn to cook',
       how: {
-        h1: 'Each planned dinner has a "Cook: Anyone" chip. Tap it to pick Anyone (default), Me, a household member, or one of the people you cook for. The cook shows as a small initial.',
-        h2: '"Rotate cooks this week" shares the dinners without a cook between everyone (young children skipped), fewest first, leaving assigned dinners alone.',
-        h3: 'Tonight shows "Tonight: Sam is cooking …" or "You\'re cooking … tonight" when tonight\'s dinner has a cook.',
-        h4: 'Phones: a reminder the day before, 6 pm by default ("You\'re cooking … tomorrow. Ingredients missing: 2"). Only for dinners assigned to the person signed in on that phone ("Me" when nobody is). Uses its own cook-reminder- ids; other reminders are never touched.',
-        h5: 'Saved on the device, so it works without Supabase. In a household, cooks sync live through meal_plan_cooks. If that table doesn\'t exist yet, sync turns itself off quietly for the session and the cooks stay on the device.',
+        h1: 'Each planned meal (dinner, and breakfast and lunch when the plan has them) has a "Cook: Anyone" chip. Tap it to pick Anyone (default), Me, a household member, or one of the people you cook for. The cook shows as a small initial. Leftover lunches have nothing to cook, so no chip.',
+        h2: '"Rotate cooks this week" shares the meals without a cook between whoever takes turns: fewest of that meal first, then fewest meals in all, leaving assigned meals alone. Tap names above the button to choose who takes turns (saved on this device); until you do, it\'s everyone but young children.',
+        h3: 'Tonight shows "Tonight: Sam is cooking …" or "You\'re cooking … tonight" when tonight\'s dinner has a cook, and "Breakfast: …" / "Lunch: …" lines for the meals still ahead today.',
+        h4: 'Phones: a reminder the day before, 6 pm by default ("You\'re cooking … tomorrow. Ingredients missing: 2"), one per day that names every meal you\'re cooking, for meals assigned to the person signed in on that phone ("Me" when nobody is). People without an account have no phone to remind them, so every phone with "Also remind me when someone without an account is cooking" on (the default) also gets "Mia is cooking … tomorrow", one per day for each of them. Uses its own cook-reminder- ids; other reminders are never touched.',
+        h5: 'Saved on the device, so it works without Supabase. In a household, dinner cooks sync live through meal_plan_cooks, breakfast and lunch cooks through meal_plan_daytime_cooks. If a table doesn\'t exist yet, its sync turns itself off quietly for the session and those cooks stay on the device.',
       },
       check: {
         c1: 'Plan a week, tap "Cook: Anyone" on tonight\'s dinner and pick Me. Tonight shows "You\'re cooking … tonight".',
         c2: 'Pick Anyone again: the line goes away.',
-        c3: 'With someone under Household → People you cook for, tap "Rotate cooks this week": dinners are shared out.',
+        c3: 'With a child under Household → People you cook for, tap their name in Who\'s cooking, then "Rotate cooks this week": they get dinners too.',
         c4: 'Phone: assign tomorrow\'s dinner to Me, set the time to one a few minutes ahead, and wait for the reminder.',
       },
-      needs: 'To share cooks with the household: migration 0011_meal_plan_cooks.sql (run after 0010). Without it, cooks stay on each device.',
+      needs: 'To share cooks with the household: migration 0011_meal_plan_cooks.sql (run after 0010), and 0015_meal_plan_daytime_cooks.sql for breakfast and lunch cooks. Without them, cooks stay on each device.',
     },
     'sign-in': {
       name: 'Sign in',
@@ -1003,21 +1151,21 @@ export const en = {
       },
     },
     'paid-plan': {
-      name: 'Your plan and the paid plan',
+      name: 'Your plan: Individual and Family',
       where: 'Taste & settings → Your plan',
       how: {
-        h1: 'Shows your plan (free or paid), today\'s AI requests and YouTube searches against your daily limits, and what paid adds. Limits reset at midnight UTC.',
-        h2: 'On the web, "Upgrade" opens Stripe Checkout for a monthly subscription. Stripe charges the STRIPE_PRICE_ID price; the price shown is read from Stripe (EXPO_PUBLIC_PAID_PLAN_PRICE if it can\'t be).',
+        h1: 'Shows your plan (Free, Individual or Family), this period\'s use against each allowance, and what Individual and Family add. On Family it says who pays and how many of the 6 places are used; the whole household shares one allowance.',
+        h2: 'On the web, "Upgrade" opens Stripe Checkout for a monthly subscription. Stripe charges the STRIPE_PRICE_ID price; the price shown is read from Stripe (EXPO_PUBLIC_PAID_PLAN_PRICE if it can\'t be). With STRIPE_PRICE_ID_FAMILY set, an Individual / Family choice appears; someone their household\'s Family plan already covers sees no Upgrade.',
         h3: 'With STRIPE_PRICE_ID_YEARLY set, a Monthly / Yearly toggle shows the savings ("2 months free"). With STRIPE_TRIAL_DAYS set, people who never subscribed see "Start 7-day free trial" (card required); while trialing, Your plan says "Trial ends …".',
         h4: 'Stripe tells the server when you pay, change, cancel, or a payment fails (a webhook). The server sets your plan in Supabase. A failed payment keeps paid for 3 days while Stripe retries.',
-        h5: 'Paid people get "Manage subscription", Stripe\'s Customer Portal, to cancel or update their card. Cancelling keeps paid until the end of the month already paid for.',
+        h5: 'Paid people get "Manage subscription", Stripe\'s Customer Portal, to change plans, cancel, or update their card. Cancelling keeps paid until the end of the month already paid for.',
         h6: 'Phones show the plan and usage only: the App Store and Google Play don\'t allow selling a subscription in the app through Stripe.',
       },
       check: {
-        c1: 'With Stripe in test mode, sign in on the web, open Your plan, tap Upgrade, and pay with card 4242 4242 4242 4242. Back on Your plan it says "Paid plan" within a minute.',
+        c1: 'With Stripe in test mode, sign in on the web, open Your plan, tap Upgrade, and pay with card 4242 4242 4242 4242. Back on Your plan it says "Individual plan" (or "Family plan") within a minute.',
         c2: 'Tap Manage subscription and cancel. Your plan says "Cancelled. Paid until …".',
       },
-      needs: '{signIn} Migration 0009_billing.sql, and STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, STRIPE_PRICE_ID in Netlify (see the README, "Paid plan with Stripe"). The live site must be public: while Netlify Visitor access (team login) covers production, Stripe\'s webhook gets a 401, so paying never switches anyone to Paid, and only your Netlify team can reach Checkout.',
+      needs: '{signIn} Migration 0009_billing.sql, and STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, STRIPE_PRICE_ID in Netlify (see the README, "Individual and Family plans with Stripe"). The live site must be public: while Netlify Visitor access (team login) covers production, Stripe\'s webhook gets a 401, so paying never switches anyone to Paid, and only your Netlify team can reach Checkout.',
     },
     'invite-friend': {
       name: 'Invite a friend',
@@ -1163,7 +1311,7 @@ export const es: typeof en = {
   features: {
     'ai-offer': {
       name: 'Cuándo ofrecer ideas con IA',
-      where: 'Admin → When to offer AI ideas',
+      where: 'Admin → AI → When to offer AI ideas',
       how: {
         h1: 'Esta noche sugiere primero recetas del banco de recetas, recetas incluidas en la app y recetas guardadas.',
         h2: 'Una buena coincidencia usa al menos dos de tus alimentos, o algo que está por vencer. Cuando hay menos buenas coincidencias que este número, Esta noche muestra una tarjeta "✨ Ideas nuevas".',
@@ -1179,10 +1327,10 @@ export const es: typeof en = {
     },
     'paid-features': {
       name: 'Funciones gratis y de pago',
-      where: 'Admin → Free and paid features',
+      where: 'Admin → Free & paid',
       how: {
         h1: 'Cada función costosa es gratis o de pago: versiones altas en proteína con IA, ideas de recetas con IA, recetas escritas con IA, escaneo de tickets, fotos de comida, el lector de artículos con IA, la búsqueda en sitios de recetas, recetas de videos y la búsqueda en YouTube. Hasta que guardes, solo la versión alta en proteína con IA es de pago.',
-        h2: 'En el plan gratis, una función de pago muestra un candado con "Ver planes", y el servidor responde "Esto es parte del plan de pago" sin usar una solicitud de IA. El plan de pago, una prueba gratis y una semana gratis por invitación cuentan como de pago.',
+        h2: 'En el plan gratis, una función de pago muestra un candado con "Ver planes", y el servidor responde "Esto es parte del plan de pago" sin usar una solicitud de IA. Los planes Individual y Familiar (también un plan Familiar que paga alguien de tu hogar), una prueba gratis, el tiempo de pago que regalaste y una semana gratis por invitación cuentan como de pago.',
         h3: 'Se guarda en Supabase (app_settings, paid_features). El servidor lo lee en menos de un minuto; los teléfonos, en unos 30 minutos. Tu plan muestra las funciones solo de pago en "Pásate al plan de pago".',
       },
       check: {
@@ -1207,11 +1355,11 @@ export const es: typeof en = {
     },
     'owner-stats': {
       name: 'Panel del dueño (Stats)',
-      where: 'Admin → Stats',
+      where: 'Admin → Overview (Stats)',
       how: {
         h1: 'Recuadros con registros (total, últimos 7 y 30 días), personas activas hoy, solicitudes de IA y su costo estimado en 30 días, cuentas de pago vs. gratis, hogares y el tamaño del banco de recetas.',
         h2: 'Dos gráficas de barras de 30 días: personas activas por día y solicitudes de IA por día. "Activa" significa al menos una solicitud de IA o una búsqueda de videos ese día (de usage_daily).',
-        h3: 'El costo estimado de IA es de $0.062 por solicitud (EST_AI_COST_PER_REQUEST_USD en server/adminStats.ts: 3,000 tokens de entrada y 2,500 de salida al precio de lista del modelo). Sirve para ver tendencias; la factura real está en la Claude Console.',
+        h3: 'El costo de IA se mide en cada solicitud cuando el servidor lo registra (ai_calls, 0013_ai_calls.sql). Antes de eso se estima en unos $0.0016 por solicitud (EST_AI_COST_PER_REQUEST_USD en server/aiEstimate.ts: 3,000 tokens de entrada y 2,500 de salida al precio de lista del modelo predeterminado). En cualquier caso, la factura real está en la Claude Console.',
         h4: 'Los números vienen de GET /api/admin/stats. El servidor sabe quién eres por tu token de sesión y revisa app_admins por su cuenta, así que quien no es administrador recibe "Only the app\'s admin…" (403) aunque lo llame directamente. Solo lee, y guarda la respuesta por 3 minutos.',
         h5: 'Un número cuya tabla todavía no existe (p. ej. subscriptions antes de 0009_billing.sql) muestra "—" con una nota en vez de romper la página.',
       },
@@ -1221,6 +1369,105 @@ export const es: typeof en = {
         c3: 'Inicia sesión con una cuenta que no es de administrador y abre /admin: "Not available", y no se carga ningún número.',
       },
       needs: 'La app web alojada (Netlify) con SUPABASE_URL, SUPABASE_ANON_KEY y SUPABASE_SECRET_KEY configuradas para Functions (ya lo están para /api), la migración 0005 y tu cuenta en app_admins. Los números por día necesitan 0004_usage_limits.sql.',
+    },
+    'admin-people': {
+      name: 'Personas: buscar a alguien, regalar tiempo de pago, reiniciar límites',
+      where: 'Admin → People',
+      how: {
+        h1: 'Busca por parte de un correo o por el id completo de la cuenta; al abrir muestra las cuentas más nuevas. Toca a alguien para ver cuándo se registró y su último inicio de sesión, su plan y por qué (suscripción, prueba, plan Familiar y quién lo paga, tiempo regalado, invitación), el estado y los ids de Stripe, el uso del periodo actual frente a sus límites, invitaciones, hogar y lo que los administradores cambiaron en la cuenta.',
+        h2: 'Regalar tiempo de pago: 7, 30, 90 días, un año o cualquier número hasta 3,650, con una nota opcional. Se suma al tiempo que ya regalaste, desbloquea el plan de pago sin tocar Stripe y se puede terminar antes.',
+        h3: 'Reiniciar borra un tipo (solicitudes de IA, búsquedas de YouTube o búsquedas en sitios de recetas) o todos, para el día o el mes actual. En un plan Familiar reinicia el límite compartido del hogar. Stats sigue contando lo que usaron.',
+        h4: 'Cada acción corre en la base de datos como una función solo para administradores y escribe el registro de actividad en el mismo paso.',
+      },
+      check: {
+        c1: 'Abre People y busca una cuenta de prueba. Regálale 7 días: su línea dice "Paid · time you gave" y Tu plan en esa cuenta muestra el plan de pago.',
+        c2: 'Termina el tiempo de pago: vuelve a gratis. Las dos cosas aparecen en el registro de actividad.',
+      },
+      needs: 'La migración 0016_admin_controls.sql y una cuenta de administrador.',
+    },
+    'admin-revenue': {
+      name: 'Ingresos: ingreso mensual, pruebas, bajas, pagos fallidos',
+      where: 'Admin → Revenue',
+      how: {
+        h1: 'El servidor lo lee de Stripe: el ingreso mensual recurrente (suscripciones activas y con pago atrasado, después de descuentos; la anual cuenta como una doceava parte), cuántas pagan, están en prueba, tienen problemas de pago o se van a cancelar, y mensual frente a anual.',
+        h2: 'Los últimos 30 días: dinero cobrado y reembolsado, suscripciones y pruebas gratis nuevas, suscripciones que terminaron, la tasa de bajas (de las que pagaban hace 30 días, cuántas terminaron) y cómo salieron las pruebas gratis de los últimos 90 días.',
+        h3: 'El dinero cobrado por mes durante seis meses, las renovaciones que fallaron (monto, intentos, próximo intento, un enlace a la factura y a la persona en Admin) y quién se va a cancelar.',
+        h4: 'El servidor guarda los números 2 minutos; Refresh vuelve a preguntar a Stripe. Arriba dice si está en modo de prueba.',
+      },
+      check: {
+        c1: 'Con Stripe en modo de prueba, suscribe una cuenta de prueba con la tarjeta 4242 4242 4242 4242: Paying y el ingreso mensual suben después de Refresh.',
+        c2: 'Usa la tarjeta 4000 0000 0000 0341 en una suscripción de prueba y adelántala en Stripe: la renovación fallida aparece en Payments that failed.',
+      },
+      needs: 'STRIPE_SECRET_KEY en Netlify y una cuenta de administrador.',
+    },
+    'admin-billing': {
+      name: 'Cobros: planes a la venta, códigos promocionales, periodo de gracia, configuración de Stripe',
+      where: 'Admin → Billing',
+      how: {
+        h1: 'Elige qué planes se venden (mensual, anual o los dos; el anual necesita STRIPE_PRICE_ID_YEARLY) y cuál elige primero la pantalla del plan. El pago rechaza un plan que está apagado.',
+        h2: 'Códigos promocionales: activa o apaga la casilla de código en la página de pago de Stripe, crea códigos (porcentaje o monto de descuento, una vez, por unos meses o siempre, con límite de usos, vencimiento y solo para primeros clientes opcionales) y apágalos. Cada cambio queda en el registro de actividad.',
+        h3: 'Periodo de gracia: cuántos días (0 a 30) se conserva el plan de pago después de que falla el pago de una renovación, mientras Stripe vuelve a intentar con la tarjeta.',
+        h4: 'Configuración de Stripe: si cada clave está puesta (nunca la clave), modo de prueba o real, los precios y si el webhook envía todos los eventos que la app necesita. Aquí no se cambian los precios.',
+      },
+      check: {
+        c1: 'Activa los códigos promocionales, crea un código de 100% en el primer pago y abre Mejorar en una cuenta de prueba: la página de Stripe tiene la casilla del código y el código funciona.',
+        c2: 'Apaga el plan mensual (con un precio anual puesto): la pantalla del plan ofrece solo el anual.',
+      },
+      needs: 'STRIPE_SECRET_KEY en Netlify y una cuenta de administrador.',
+    },
+    'admin-limits': {
+      name: 'Límites de los planes y la prueba gratis',
+      where: 'Admin → Plans & limits',
+      how: {
+        h1: 'Cuántas solicitudes de IA y búsquedas de YouTube tiene cada plan (gratis, de pago y Familiar) por día, y búsquedas en sitios de recetas por mes (0 significa ninguna en ese plan). Un hogar con el plan Familiar comparte un mismo límite. El servidor usa los nuevos límites en la siguiente solicitud.',
+        h2: 'La prueba gratis al pagar, en días (0 para ninguna, hasta 730). Hasta que guardes una, decide la configuración STRIPE_TRIAL_DAYS en Netlify; "Use the Netlify setting" vuelve a ella. Solo los pagos nuevos de personas que nunca se suscribieron reciben prueba.',
+        h3: 'Los precios se quedan en Stripe.',
+      },
+      check: {
+        c1: 'Pon las solicitudes de IA del plan gratis en 1 y guarda. En una cuenta gratis, la segunda solicitud de IA de hoy dice que se llegó al límite.',
+        c2: 'Devuélvelo (3 por defecto).',
+      },
+      needs: 'Las migraciones 0014_family_plan.sql y 0016_admin_controls.sql y una cuenta de administrador; la prueba también necesita los pagos configurados (0009_billing.sql y la configuración de Stripe).',
+    },
+    'admin-invites': {
+      name: 'Reglas de invitaciones',
+      where: 'Admin → Invites',
+      how: {
+        h1: 'Activa o desactiva invitar a un amigo, y elige los días gratis que recibe cada persona, qué tan nueva debe ser la cuenta del amigo y cuántas recompensas puede recibir quien invita al año.',
+        h2: 'Desactivarlas oculta la tarjeta de invitación y los códigos dejan de funcionar (la gente ve que las invitaciones están en pausa); el tiempo ya dado se mantiene.',
+        h3: 'El servidor lee las reglas en menos de un minuto.',
+      },
+      check: {
+        c1: 'Desactiva las invitaciones y guarda. En menos de un minuto, la tarjeta de invitación en Tu plan desaparece.',
+        c2: 'Vuelve a activarlas.',
+      },
+      needs: 'Las migraciones 0012_referrals.sql y 0016_admin_controls.sql, y una cuenta de administrador.',
+    },
+    'admin-ai-switch': {
+      name: 'Pausar la IA y el tope de gasto diario',
+      where: 'Admin → AI',
+      how: {
+        h1: 'Pausar la IA detiene todas las funciones de IA para todos a la vez, con un mensaje que puedes escribir (y uno en español). Todo lo demás sigue funcionando y nada cuenta para los límites diarios.',
+        h2: 'El tope de gasto diario es una cantidad en dólares para toda la app. Cuando lo que costó la IA hoy llega a ella, la IA se detiene hasta la medianoche UTC con un mensaje que lo dice. El servidor suma el costo medido de cada solicitud (ai_calls); si no puede leerlo, cuenta las solicitudes según la estimación (unos $0.0016 cada una). 0 significa sin tope.',
+        h3: 'El servidor lee los dos en menos de un minuto.',
+      },
+      check: {
+        c1: 'Pausa la IA, espera un minuto y pide ideas nuevas en Esta noche: ves el mensaje de pausa. Vuelve a activar la IA.',
+        c2: 'Cuando Admin → AI muestre más de $1 gastado hoy, pon el tope en $1: en menos de un minuto, la siguiente solicitud de IA dice que la IA se detuvo por hoy. Vuelve a ponerlo en 0 o en tu tope real.',
+      },
+      needs: 'Las migraciones 0013_ai_calls.sql y 0016_admin_controls.sql, SUPABASE_SECRET_KEY en Netlify y una cuenta de administrador.',
+    },
+    'admin-activity': {
+      name: 'Registro de actividad',
+      where: 'Admin → Activity log',
+      how: {
+        h1: 'Cada cambio de administración, del más nuevo al más viejo: ajustes (incluido lo que se vende), límites diarios, tiempo de pago regalado o terminado, reinicios de límites y códigos promocionales, con quién lo hizo y cuándo.',
+        h2: 'La base de datos lo escribe por su cuenta, así que también aparecen los cambios hechos en el SQL Editor de Supabase (sin nombre).',
+      },
+      check: {
+        c1: 'Cambia cualquier ajuste en Admin y abre el registro de actividad: está arriba.',
+      },
+      needs: 'La migración 0016_admin_controls.sql y una cuenta de administrador.',
     },
     'quick-add': {
       name: 'Agregar rápido',
@@ -1375,17 +1622,19 @@ export const es: typeof en = {
       name: 'Dale otra vida a tus sobras',
       where: 'Esta noche → O conviértelo en…  ·  Receta → Lo cociné → Ideas para tus sobras',
       how: {
-        h1: 'Convierte unas sobras en un platillo nuevo: pollo rostizado que sobró → arroz frito con pollo o quesadillas; chili que sobró → chili mac o papas al horno cargadas.',
-        h2: 'Deduce qué puede reemplazar la sobra a partir de la receta de la que salió (su proteína principal, arroz, pasta, papas y frijoles) más una lista corta de tipos de platillo (chili, pollo rostizado, platillos de arroz, cerdo deshebrado, verduras asadas...). Las sopas, ensaladas y sándwiches se dejan como están.',
-        h3: 'Luego busca recetas incluidas, del banco y guardadas donde la sobra cubre uno o más ingredientes, ordenadas por lo poco que te faltaría. De 2 a 3 ideas por sobra, nunca el mismo platillo otra vez.',
-        h4: 'Las alergias de quienes van a comer nunca se relajan: ninguna idea con un alérgeno, y ninguna en absoluto si la sobra misma tiene uno. Se saltan los platillos con un ingrediente que no te gusta.',
-        h5: 'Si abres una idea y tocas "Lo cociné", se usa la sobra (más o menos una porción por cada porción del platillo nuevo) en vez de comida del refri.',
-        h6: '13 recetas para sobras incluidas en la app (etiqueta remix) cubren lo que el banco de recetas no tiene.',
+        h1: 'Convierte unas sobras en un platillo nuevo: pollo rostizado que sobró → arroz frito con pollo o quesadillas; chili que sobró → chili mac o papas al horno cargadas. También lo horneado: pastel que sobró → trifle o trufas de pastel; galletas → sándwiches de helado; pan, pan de plátano o rollos de canela → budín de pan o pan francés; arroz blanco → arroz con leche.',
+        h2: 'Deduce qué puede reemplazar la sobra a partir de la receta de la que salió (su proteína principal, arroz, pasta, papas y frijoles) más una lista corta de tipos de platillo (chili, pollo rostizado, platillos de arroz, cerdo deshebrado, verduras asadas...). Las sopas, ensaladas y sándwiches se dejan como están. Lo horneado se queda entero: el pastel reemplaza pastel, las galletas, galletas, y un pan, bolillos, cuernitos, muffins o donas reemplazan pan (no pan pita, pan de ajo ni pan sin gluten).',
+        h3: 'Una sobra dulce solo va en algo dulce (un postre, pan francés, hot cakes), y una salada nunca va en un postre: nada de arroz con leche con arroz frito con pollo ni de strata con pan de plátano. El arroz blanco y el pan simple sirven para ambos.',
+        h4: 'Luego busca recetas incluidas, del banco y guardadas donde la sobra cubre uno o más ingredientes, ordenadas por lo poco que te faltaría. De 2 a 3 ideas por sobra, nunca el mismo platillo otra vez.',
+        h5: 'Las alergias de quienes van a comer nunca se relajan: ninguna idea con un alérgeno, y ninguna en absoluto si la sobra misma tiene uno. Se saltan los platillos con un ingrediente que no te gusta.',
+        h6: 'Si abres una idea y tocas "Lo cociné", se usa la sobra (más o menos una porción por cada porción del platillo nuevo) en vez de comida del refri.',
+        h7: '16 recetas para sobras incluidas en la app (etiqueta remix) cubren lo que el banco de recetas no tiene, 3 de ellas dulces: trifle, trufas de pastel y sándwiches de helado. El budín de pan, el pan francés y la strata vienen del banco.',
       },
       check: {
         c1: 'Cocina una receta con pollo (p. ej. Chicken stir-fry) y guarda 2 porciones de sobras. Con arroz y huevos en Mi comida, Esta noche muestra "O conviértelo en…" con Chicken fried rice.',
         c2: 'Tócalo y luego "Lo cociné": la lista para confirmar muestra la sobra como usada.',
         c3: 'Pon una alergia al huevo (Gustos) y revisa que Chicken fried rice ya no esté entre las ideas.',
+        c4: 'Hornea Thick chocolate chip cookies (Crumbl-style) y guarda 4 porciones de sobras. Con helado en Mi comida, "O conviértelo en…" muestra Ice cream sandwiches from leftover cookies, y ningún platillo salado.',
       },
     },
     'share-kitchen': {
@@ -1449,9 +1698,13 @@ export const es: typeof en = {
       how: {
         h1: 'Muestra la comida que entra en tu margen de aviso (Gustos → Aviso de por vencer).',
         h2: '"Congélalo" aparece para comida del refri que se congela bien y está por echarse a perder (carne, pescado...), no para hojas verdes, huevos ni salsas. Pasa el artículo al congelador con una fecha nueva.',
+        h3: 'El pan, los muffins y la bollería a temperatura ambiente también muestran "Congélalo".',
+        h4: 'Los horneados se conservan a su propio ritmo (src/domain/bakeKeeping.ts). Después de "Lo cociné" en un horneado o postre, "¿Sobró algo?" dice cuánto dura y dónde: las galletas 5 días a temperatura ambiente, el pan de plátano 4, los muffins 3, el pay de queso 5 en el refri, los pays de crema y los pudines 3 (y no se congelan). "❄️ Al congelador" las guarda en el congelador (la mayoría de los horneados 3 meses, el pay de queso 2). En las recetas de galletas, "¿Congelaste masa para después?" guarda bolitas de masa en el congelador por 3 meses, con cómo hornearlas congeladas.',
+        h5: 'En "Primero acábate tus sobras", un horneado por echarse a perder muestra "Congélalo", con su propio tiempo en el congelador.',
       },
       check: {
         c1: 'Agrega "carne molida" al refri. Aparece aquí con "Congélalo". Tócalo: pasa al congelador.',
+        c2: 'En Chocolate chip cookies toca "Lo cociné" y luego Confirmar. "¿Sobró algo?" dice que se conservan 5 días a temperatura ambiente, o 3 meses en el congelador. Toca "12 bolitas" en "¿Congelaste masa para después?" y luego "6 porciones". En Mi comida aparecen las galletas en la despensa por 5 días y la masa en el congelador por 3 meses.',
       },
     },
     'seasonal-picks': {
@@ -1539,11 +1792,13 @@ export const es: typeof en = {
         h2: 'El costo en casa sale de una tabla incluida de precios aproximados del súper en EE. UU. (src/domain/cost.ts), con un respaldo por grupo de alimentos. Sin precios en vivo ni llamadas de pago. Cada cifra lleva ≈ porque es una estimación.',
         h3: 'La comida para llevar se calcula en ≈$15 por porción (60% de eso para comidas sin receta, como sándwiches). Las recetas que imitan a un restaurante usan su propia cifra de "como $N más barato". Cambia el precio de la comida para llevar en Gustos y ajustes → Tu meta.',
         h4: 'Las páginas de receta muestran "≈$2.40 por porción · ≈$9.60 por 4"; Mis recetas muestra el costo por porción. El Reporte de comida agrega el dinero desperdiciado en comida tirada.',
+        h5: 'Los básicos de repostería también están en la tabla: harina, azúcar, mantequilla, huevos, chispas de chocolate, cacao, vainilla, crema para batir, queso crema, leche condensada y más, con precio según la cantidad ("2¼ tazas", "4 paquetes de 8 oz", "1 taza + 2 cdas"). La sal y el agua cuentan como gratis.',
       },
       check: {
         c1: 'Cocina una receta con "Lo cociné". La tarjeta de dinero ahorrado aparece en Esta noche.',
         c2: 'Cambia el precio de la comida para llevar en Gustos y ajustes: la cifra cambia.',
         c3: 'Marca un artículo como Tirado: el Reporte de comida muestra una cifra en dólares "desperdiciada".',
+        c4: 'Abre Chocolate chip cookies: como $0.20 por galleta. Abre Original cheesecake (Cheesecake Factory-style): como $1.50 por rebanada.',
       },
     },
     'budget-mode': {
@@ -1614,12 +1869,16 @@ export const es: typeof en = {
         h3: 'Las temperaturas del horno en los pasos se convierten: "350°F" → "175°C" (al múltiplo de 5 °C más cercano), "200°C" → "400°F" (al múltiplo de 25 °F más cercano). Las temperaturas de la comida ("165°F por dentro") se convierten al grado.',
         h4: 'Porciones: el selector de tanda sigue haciendo 2x, 3x...; a su lado, un selector de porciones elige cualquier número (de 1 a 48), incluso menos de lo que rinde la receta. Las cantidades se redondean a algo que puedas medir: ¼, ⅓, ½ taza, media cucharada, huevos, dientes y rebanadas enteros, pasos de 5 o 10 g. "Al gusto", "un puñado" y similares se quedan como están.',
         h5: 'Solo cambia lo que se muestra: la receta guardada nunca cambia, y la comparación con Mi comida usa los ingredientes originales. "Lo cociné" descuenta de Mi comida la cantidad habitual multiplicada por porciones ÷ porciones de la receta.',
+        h6: 'Horneados: en otro tamaño, la tarjeta de pasos y el modo cocina dicen qué molde usar y cómo cambia el tiempo, según el molde de los pasos de la receta (src/domain/pans.ts). Los brownies al doble pasan de un molde de 8x8 a uno de 9x13 con más o menos el tiempo de siempre; un pan de molde al doble son dos panes; los muffins cuentan cavidades y moldes; las galletas se hornean en más tandas; los pasteles de capas siguen en capas; los pays solo se multiplican. Los huevos de un horneado conservan la mitad (1½ huevos), con una nota para medir medio huevo.',
+        h7: 'Hornear por peso: en Unidades, "Hornear por peso (gramos)", o el botón "⚖️ Gramos para hornear" en cualquier horneado o postre. Sus ingredientes, pasos y el modo cocina muestran entonces en gramos la harina, los azúcares, la mantequilla, el cacao, la avena, las nueces, el chocolate y otros alimentos con un peso estable por taza (de la tabla de pesos de King Arthur), y cualquier oz o lb. Los líquidos, los huevos y las cucharaditas se quedan como están; las recetas saladas no cambian.',
       },
       check: {
         c1: 'Gustos y ajustes → Unidades → Métricas. Abre una receta con tazas de harina o azúcar: aparecen en gramos, y la leche en ml. Un paso con "350°F" dice "175°C".',
         c2: 'Vuelve a EE. UU.: la receta se lee exactamente como está escrita.',
         c3: 'En una receta de 4 porciones toca dos veces el + de Porciones (6 porciones): 2 huevos pasan a 3, ⅓ de taza pasa a ½ taza. Toca "Empezar a cocinar": la lista coincide.',
         c4: 'Toca el − de Porciones hasta 1: las cantidades se reducen y se redondean (¼ cdita, 1 huevo), y "al gusto" se queda igual.',
+        c5: 'Abre Fudgy cocoa brownies y elige una tanda de 2x: arriba de los pasos, "Molde: usa un molde de 9x13 pulgadas en lugar de un molde de 8x8 pulgadas." Abre el pan de plátano y baja a la mitad de porciones: dos moldes mini, empieza a revisar a la mitad del tiempo, y ½ huevo con cómo medirlo.',
+        c6: 'En Fudgy cocoa brownies toca "⚖️ Gramos para hornear": la mantequilla aparece en 115 g, el azúcar en 200 g, el cacao en 28 g y la harina en 63 g; los huevos, la vainilla y las cucharaditas no cambian. Toca "Empezar a cocinar": la lista muestra los mismos gramos.',
       },
     },
     'dark-mode': {
@@ -1712,6 +1971,24 @@ export const es: typeof en = {
         c4: 'En Esta noche, en Buscar recetas → Buscar por aparato, elige Ninja Creami con el buscador vacío: aparecen recetas de Creami aunque ninguna encaje con los filtros de esta noche, con "Ver los … resultados en Colecciones".',
       },
     },
+    'simple-meals': {
+      name: 'Comidas sencillas',
+      where: 'Esta noche → Comidas sencillas, o Colecciones → Comidas sencillas (barra lateral: Comidas sencillas)',
+      how: {
+        h1: 'Todas las recetas con solo 2, 3 o 4 ingredientes, incluida la colección del banco de recetas escrita para esto. La sal, la pimienta negra, el aceite común y el agua no cuentan; todo lo demás sí, incluidos la mantequilla, el azúcar, la harina, la salsa de soya y las especias. Las guarniciones opcionales no cuentan (src/domain/simpleMeals.ts).',
+        h2: 'Filtra por número de ingredientes (Cualquiera, 2, 3, 4; un platillo de 1 ingrediente va con los de 2) y tipo de platillo (Desayuno, Comida y cena, Botanas y guarniciones, Dulces), cada uno con su número. Los filtros quedan en la dirección, así que Atrás desde una receta los conserva.',
+        h3: '"Puedes preparar ya" usa Mi comida y cuenta tus básicos como que los tienes. "Vale la pena comprar" muestra la cosa que completa más comidas a las que les falta una. "+ Lista" agrega lo que le falta a una comida.',
+        h4: 'Los ingredientes dicen el tipo de producto, con una marca como sugerencia: "queso untable de ajo y finas hierbas (p. ej. Boursin)". Las marcas y otras formas de escribir en Mi comida también coinciden: Boursin, SPAM, Nutella, scallions por cebollín, za\'atar.',
+        h5: 'Los alérgenos que esconden los alimentos empacados (pesto, roux de curry, chili crisp, tsuyu, kimchi…) cuentan para el filtro de alergias en toda la app. Se omiten las comidas con un alérgeno para quienes van a comer.',
+        h6: 'La página de cualquier receta de 2 a 4 ingredientes dice "3 ingredientes + sal, pimienta y aceite" y enlaza de vuelta aquí.',
+      },
+      check: {
+        c1: 'Abre Comidas sencillas y toca 2: solo aparecen platillos de 2 ingredientes, y las opciones de tipo cuentan los de 2 ingredientes.',
+        c2: 'Con huevos en Mi comida, los platillos de huevo a los que les falta una cosa aparecen en "Te falta una cosa"; "+ Lista" pone esa cosa en la lista de compras.',
+        c3: 'Agrega una alergia a las nueces en Gustos: desaparecen los platillos con pesto.',
+        c4: 'Abre un platillo de 3 ingredientes: bajo Ingredientes dice "3 ingredientes + …", y "Más comidas sencillas ›" abre esta pantalla en 3.',
+      },
+    },
     collections: {
       name: 'Colecciones',
       where: 'Barra lateral → Colecciones (teléfono: Gustos y ajustes → Colecciones, o Mis recetas → Ver colecciones)',
@@ -1774,14 +2051,30 @@ export const es: typeof en = {
       needs: 'Las páginas públicas necesitan SUPABASE_URL y SUPABASE_ANON_KEY en Netlify (alcance Functions) y recetas publicadas. Los teléfonos enlazan a EXPO_PUBLIC_SITE_URL (por defecto https://fridgechef-0791.netlify.app). El sitio en vivo debe ser público: mientras Netlify Visitor access (team login) proteja producción, quien no esté en tu equipo de Netlify, y los buscadores, ven una página de inicio de sesión en lugar de la receta.',
     },
     copycats: {
-      name: 'Imitaciones de restaurantes',
-      where: 'Gustos y ajustes → Restaurantes favoritos',
+      name: 'Imitaciones de restaurantes y panaderías',
+      where: 'Gustos y ajustes → Restaurantes y panaderías favoritos',
       how: {
         h1: 'Versiones caseras y más baratas, incluidas en la app, de platillos de Chipotle, Panera, Chick-fil-A, Taco Bell, Panda Express y Starbucks.',
-        h2: 'Los restaurantes de tus favoritos suben en la lista y muestran el ahorro por porción. Para otros restaurantes, la IA puede hacer versiones caseras de su menú.',
+        h2: 'También antojos de cafetería y panadería: los panqués de limón y de calabaza de Starbucks, los muffins de mora azul de Panera, los rollos de Cinnabon, las galletas de Crumbl, el pudín de plátano de Magnolia Bakery, el pay de queso de The Cheesecake Factory y los pretzels de Auntie Anne\'s. Todos están en la colección Versiones caseras.',
+        h3: 'Los lugares de tus favoritos suben en la lista y muestran el ahorro por porción frente a su precio. Para una panadería, "Ideas de versiones caseras" le pide postres a la IA; para otros restaurantes, la IA hace versiones caseras de su menú.',
       },
       check: {
         c1: 'Agrega Chipotle a tus favoritos. Una receta estilo Chipotle aparece en Esta noche (si tienes sus ingredientes) con el ahorro.',
+        c2: 'Agrega Cinnabon. En Postre, en Esta noche, los rollos estilo Cinnabon muestran "ahorras unos $4 por porción" (si tienes sus ingredientes).',
+      },
+    },
+    drinks: {
+      name: 'Bebidas',
+      where: 'Gustos y ajustes → Bebidas (desactivado de inicio); luego Esta noche → Bebidas (barra lateral: Bebidas)',
+      how: {
+        h1: 'Desactivado a menos que lo actives, y se guarda solo en este dispositivo. La app del teléfono solo tiene bebidas sin alcohol. En la web, "Todas las bebidas" agrega unos 50 cócteles clásicos después de preguntar tu edad (21 años o más en EE. UU.; la edad legal para beber en otros lugares).',
+        h2: 'Las bebidas nunca aparecen en las sugerencias de Esta noche, el plan de la semana, la búsqueda ni las colecciones. Los destilados, el vino y la cerveza van en una sección Bar de Mi comida, y las sugerencias para reponer nunca los incluyen.',
+        h3: 'La pantalla Bebidas muestra lo que puedes preparar ya, lo que está a una cosa de distancia y la única cosa que conviene comprar para preparar más bebidas (nunca alcohol). Reconoce marcas ("Cointreau" es licor de naranja), mezcladores que son lo mismo (agua mineral, agua con gas) y lo que puedes preparar tú (jarabe simple con azúcar, jugo de limón con limones).',
+        h4: 'La página de una bebida muestra medidas de bar (oz, o ml a 30 ml por onza), el vaso y la decoración y, en un cóctel, aproximadamente cuántos tragos estándar de EE. UU. tiene. Una bebida solo cuenta como sin alcohol cuando nada en ella es alcohol: ni amargos, ni cerveza o vino "sin alcohol", ni nombre de cóctel.',
+      },
+      check: {
+        c1: 'Activa Bebidas en Gustos y ajustes: Bebidas aparece en Esta noche. Agrega limones, azúcar, menta y agua mineral a Mi comida: Lime & mint fizz aparece en Prepáralas ya.',
+        c2: 'En la web, elige Todas las bebidas y responde la pregunta de la edad: aparecen los cócteles, cada uno con un enlace a su versión sin alcohol. En la app del teléfono el ajuste solo ofrece Desactivado y Bebidas sin alcohol.',
       },
     },
     'week-plan': {
@@ -1792,10 +2085,13 @@ export const es: typeof en = {
         h2: 'Elige cuánto estás dispuesto a comprar por cena, un límite de tiempo entre semana y los tipos de cena. Solo se planean cenas: nada de desayunos, guarniciones ni postres. Activa "Desayuno para cenar" para tener una noche de desayuno a la semana.',
         h3: 'Cambia una noche, toma una noche libre o vuelve a planear. "Para comprar esta semana" agrega todo a la lista de compras. "No se va a usar a tiempo" muestra la comida que el plan no usa antes de que venza.',
         h4: 'Las cenas no se mueven; lo que te falta y lo que está por vencer se actualizan cuando cambia tu comida.',
+        h5: 'Comidas del día: Desayuno · Comida · Cena. Por defecto solo la cena; activa Desayuno o Comida (o apaga la Cena) y cada día planea también esos platos, empezando por el desayuno, para no contar dos veces los mismos huevos. El desayuno tarda hasta 25 minutos y la comida hasta 30. Alto en proteína, vegetariano y ligero se aplican a todo el día; los demás tipos, "Hecho con" y "Desayuno para cenar", a la cena. Cada plato se puede cambiar, saltar y asignar a alguien. "Sobras para la comida" cocina la cena doble y la comida del día siguiente son sus sobras (no ensaladas, sándwiches ni tacos, que no aguantan).',
       },
       check: {
         c1: 'Toca "Planear mi semana": aparecen 7 noches. Toca Cambiar en una: cambia.',
         c2: 'Activa "Desayuno para cenar": una noche muestra "🍳 Desayuno para cenar".',
+        c3: 'Activa Desayuno y Comida: cada día muestra un desayuno, una comida y una cena, y "Para comprar esta semana" los incluye todos.',
+        c4: 'Activa "Sobras para la comida": las comidas muestran "Sobras: …" de la noche anterior, y esas cenas dicen que se cocine el doble.',
       },
     },
     'meal-prep': {
@@ -1949,18 +2245,18 @@ export const es: typeof en = {
       },
     },
     limits: {
-      name: 'Límites diarios y la caché compartida',
+      name: 'Cupos y la caché compartida',
       where: 'Tras bambalinas; Videos de recetas muestra "Te quedan N de M búsquedas de YouTube hoy"',
       how: {
-        h1: 'Cada persona con sesión iniciada tiene un límite diario, que se reinicia a la medianoche UTC. Gratis: 5 búsquedas de YouTube y 20 solicitudes de IA. De pago: 50 y 200.',
-        h2: 'Una solicitud de IA es cualquier llamada a Claude (ideas, tickets, fotos de comida, búsqueda en sitios, leer listas, leer recetas). Si una llamada falla, se te devuelve.',
+        h1: 'Cada persona con sesión iniciada tiene un cupo. Gratis: 3 solicitudes de IA al día, 2 búsquedas en sitios de recetas al mes y 5 búsquedas de YouTube al día. Individual: 15, 10 y 50. Familiar: 30, 15 y 100, compartidas por el hogar. Los diarios se reinician a la medianoche UTC; los mensuales, el día 1.',
+        h2: 'Una solicitud de IA es cualquier llamada a Claude excepto buscar en tus sitios (ideas, tickets, fotos de comida, leer listas, leer recetas). Buscar en tus sitios tiene su propio cupo mensual porque hace búsquedas web. Si una llamada falla, se te devuelve.',
         h3: 'Las respuestas de YouTube se guardan en Supabase y se comparten, así que una búsqueda que alguien ya hizo hoy es gratis.',
-        h4: 'Cambia los límites o haz que alguien sea de pago en el SQL Editor (README, "Daily limits"). Si no se puede llegar a Supabase, las solicitudes se permiten.',
+        h4: 'Cambia los límites o haz que alguien sea de pago en el SQL Editor (README, "Allowances"). Si no se puede llegar a Supabase, las solicitudes se permiten.',
       },
       check: {
         c1: 'Busca en YouTube una vez: el número de búsquedas que te quedan baja en uno.',
       },
-      needs: 'La migración 0004_usage_limits.sql y SUPABASE_SECRET_KEY en Netlify. Sin ellas no hay ningún límite.',
+      needs: 'Las migraciones 0004_usage_limits.sql y 0014_family_plan.sql, y SUPABASE_SECRET_KEY en Netlify. Sin ellas no hay ningún límite.',
     },
     'taste-lists': {
       name: 'Lo que te gusta, lo que no, alergias y lo básico',
@@ -2026,21 +2322,21 @@ export const es: typeof en = {
     },
     'whos-cooking': {
       name: 'Quién cocina esta noche',
-      where: 'Plan → opción Cocina en cada cena  ·  Esta noche  ·  Gustos y ajustes → Te toca cocinar',
+      where: 'Plan → opción Cocina en cada plato  ·  Esta noche  ·  Gustos y ajustes → Te toca cocinar',
       how: {
-        h1: 'Cada cena planeada tiene una opción "Cocina: Cualquiera". Tócala para elegir Cualquiera (predeterminado), Yo, un miembro del hogar o una de las personas para quienes cocinas. Quien cocina aparece como una inicial pequeña.',
-        h2: '"Turnar quién cocina esta semana" reparte las cenas sin cocinero entre todos (sin contar a los niños pequeños), empezando por quien tiene menos, sin tocar las cenas ya asignadas.',
-        h3: 'Esta noche muestra "Esta noche cocina Sam …" o "Esta noche cocinas tú …" cuando la cena de hoy tiene quien la cocine.',
-        h4: 'Teléfonos: un recordatorio el día anterior, a las 6 pm por defecto ("Mañana cocinas tú … Faltan 2 ingredientes"). Solo para las cenas asignadas a la persona con sesión en ese teléfono ("Yo" si no hay nadie). Usa sus propios ids cook-reminder-; nunca toca otros recordatorios.',
-        h5: 'Se guarda en el dispositivo, así que funciona sin Supabase. En un hogar, quién cocina se sincroniza en vivo con meal_plan_cooks. Si esa tabla todavía no existe, la sincronización se apaga sola y sin avisar durante la sesión, y los cocineros se quedan en el dispositivo.',
+        h1: 'Cada plato planeado (la cena, y el desayuno y la comida cuando el plan los tiene) tiene una opción "Cocina: Cualquiera". Tócala para elegir Cualquiera (predeterminado), Yo, un miembro del hogar o una de las personas para quienes cocinas. Quien cocina aparece como una inicial pequeña. Las comidas de sobras no se cocinan, así que no la tienen.',
+        h2: '"Turnar quién cocina esta semana" reparte los platos sin cocinero entre quienes se turnan: primero quien menos ha hecho ese plato del día, luego quien menos ha cocinado en total, sin tocar los ya asignados. Toca los nombres arriba del botón para elegir quién se turna (se guarda en el dispositivo); mientras no lo hagas, son todos menos los niños pequeños.',
+        h3: 'Esta noche muestra "Esta noche cocina Sam …" o "Esta noche cocinas tú …" cuando la cena de hoy tiene quien la cocine, y líneas "Desayuno: …" / "Comida: …" para los platos que aún quedan hoy.',
+        h4: 'Teléfonos: un recordatorio el día anterior, a las 6 pm por defecto ("Mañana cocinas tú … Faltan 2 ingredientes"), uno por día con todos los platos que te tocan, para los platos asignados a la persona con sesión en ese teléfono ("Yo" si no hay nadie). Las personas sin cuenta no tienen un teléfono que les avise, así que cada teléfono con "Avisarme también cuando cocina alguien sin cuenta" activado (lo predeterminado) también recibe "Mañana Mia cocina …", uno por día para cada una. Usa sus propios ids cook-reminder-; nunca toca otros recordatorios.',
+        h5: 'Se guarda en el dispositivo, así que funciona sin Supabase. En un hogar, quién cocina la cena se sincroniza en vivo con meal_plan_cooks, y el desayuno y la comida con meal_plan_daytime_cooks. Si una tabla todavía no existe, su sincronización se apaga sola y sin avisar durante la sesión, y esos cocineros se quedan en el dispositivo.',
       },
       check: {
         c1: 'Planea una semana, toca "Cocina: Cualquiera" en la cena de hoy y elige Yo. Esta noche muestra "Esta noche cocinas tú …".',
         c2: 'Elige Cualquiera otra vez: la línea desaparece.',
-        c3: 'Con alguien en Hogar → Personas para quienes cocinas, toca "Turnar quién cocina esta semana": las cenas se reparten.',
+        c3: 'Con un niño en Hogar → Personas para quienes cocinas, toca su nombre en Quién cocina y luego "Turnar quién cocina esta semana": también le tocan cenas.',
         c4: 'Teléfono: asígnate la cena de mañana (Yo), pon una hora unos minutos adelante y espera el recordatorio.',
       },
-      needs: 'Para compartir quién cocina con el hogar: la migración 0011_meal_plan_cooks.sql (se corre después de la 0010). Sin ella, quién cocina se queda en cada dispositivo.',
+      needs: 'Para compartir quién cocina con el hogar: la migración 0011_meal_plan_cooks.sql (se corre después de la 0010), y la 0015_meal_plan_daytime_cooks.sql para el desayuno y la comida. Sin ellas, quién cocina se queda en cada dispositivo.',
     },
     'sign-in': {
       name: 'Iniciar sesión',
@@ -2092,21 +2388,21 @@ export const es: typeof en = {
       },
     },
     'paid-plan': {
-      name: 'Tu plan y el plan de pago',
+      name: 'Tu plan: Individual y Familiar',
       where: 'Gustos y ajustes → Tu plan',
       how: {
-        h1: 'Muestra tu plan (gratis o de pago), las solicitudes de IA y búsquedas de YouTube de hoy contra tus límites diarios, y lo que agrega el plan de pago. Los límites se reinician a la medianoche UTC.',
-        h2: 'En la web, "Mejorar plan" abre Stripe Checkout para una suscripción mensual. Stripe cobra el precio de STRIPE_PRICE_ID; el precio que se muestra se lee de Stripe (EXPO_PUBLIC_PAID_PLAN_PRICE si no se puede).',
+        h1: 'Muestra tu plan (Gratis, Individual o Familiar), el uso de este periodo contra cada cupo, y lo que agregan Individual y Familiar. En Familiar dice quién paga y cuántos de los 6 lugares se usan; todo el hogar comparte un solo cupo.',
+        h2: 'En la web, "Mejorar plan" abre Stripe Checkout para una suscripción mensual. Stripe cobra el precio de STRIPE_PRICE_ID; el precio que se muestra se lee de Stripe (EXPO_PUBLIC_PAID_PLAN_PRICE si no se puede). Con STRIPE_PRICE_ID_FAMILY configurada aparece la opción Individual / Familiar; quien ya está cubierto por el plan Familiar de su hogar no ve "Mejorar plan".',
         h3: 'Con STRIPE_PRICE_ID_YEARLY configurada, un selector Mensual / Anual muestra el ahorro ("2 meses gratis"). Con STRIPE_TRIAL_DAYS configurada, quienes nunca se suscribieron ven "Empieza tu prueba gratis de 7 días" (pide tarjeta); durante la prueba, Tu plan dice "La prueba termina el …".',
         h4: 'Stripe le avisa al servidor cuando pagas, cambias, cancelas o falla un pago (un webhook). El servidor pone tu plan en Supabase. Si falla un pago, el plan de pago se mantiene 3 días mientras Stripe reintenta.',
-        h5: 'Quienes pagan tienen "Administrar suscripción", el Customer Portal de Stripe, para cancelar o actualizar su tarjeta. Al cancelar, el plan de pago sigue hasta el final del mes ya pagado.',
+        h5: 'Quienes pagan tienen "Administrar suscripción", el Customer Portal de Stripe, para cambiar de plan, cancelar o actualizar su tarjeta. Al cancelar, el plan de pago sigue hasta el final del mes ya pagado.',
         h6: 'Los teléfonos solo muestran el plan y el uso: la App Store y Google Play no permiten vender una suscripción dentro de la app con Stripe.',
       },
       check: {
-        c1: 'Con Stripe en modo de prueba, inicia sesión en la web, abre Tu plan, toca Mejorar plan y paga con la tarjeta 4242 4242 4242 4242. De vuelta en Tu plan, en menos de un minuto dice "Plan de pago".',
+        c1: 'Con Stripe en modo de prueba, inicia sesión en la web, abre Tu plan, toca Mejorar plan y paga con la tarjeta 4242 4242 4242 4242. De vuelta en Tu plan, en menos de un minuto dice "Plan Individual" (o "Plan Familiar").',
         c2: 'Toca Administrar suscripción y cancela. Tu plan dice "Cancelada. Pagado hasta el …".',
       },
-      needs: '{signIn} La migración 0009_billing.sql, y STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET y STRIPE_PRICE_ID en Netlify (ver el README, "Paid plan with Stripe"). El sitio en vivo debe ser público: mientras Netlify Visitor access (team login) proteja producción, el webhook de Stripe recibe un 401, así que pagar nunca cambia a nadie al plan de pago, y solo tu equipo de Netlify puede llegar al pago.',
+      needs: '{signIn} La migración 0009_billing.sql, y STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET y STRIPE_PRICE_ID en Netlify (ver el README, "Individual and Family plans with Stripe"). El sitio en vivo debe ser público: mientras Netlify Visitor access (team login) proteja producción, el webhook de Stripe recibe un 401, así que pagar nunca cambia a nadie al plan de pago, y solo tu equipo de Netlify puede llegar al pago.',
     },
     'invite-friend': {
       name: 'Invitar a un amigo',

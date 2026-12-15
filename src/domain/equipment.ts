@@ -36,7 +36,9 @@ export interface Equipment {
   query: string;
   /** Most kitchens have one: ticked to start with in "My kitchen gear". */
   common?: boolean;
-  /** Hand-picked Amazon product (10-character ASIN). Filled in by the owner; empty for now. */
+  /** For making drinks: listed in "My kitchen gear" only when drinks are on. */
+  bar?: boolean;
+  /** Hand-picked Amazon product (10-character ASIN): a well-rated, mid-priced pick per tool (December 2026). Null falls back to a search. */
   amazonAsin?: string | null;
   /** Hand-picked Walmart product (the number in walmart.com/ip/.../<id>). Filled in by the owner; empty for now. */
   walmartItemId?: string | null;
@@ -50,7 +52,8 @@ export const EQUIPMENT: Equipment[] = [
     patterns: [/\bair[ -]?fr(y|ier|yer|ied|ying)\b/],
     titlePatterns: [/\bair[ -]?fr(y|ier|yer|ied|ying)\b/],
     query: 'air fryer 6 quart',
-    amazonAsin: null,
+    // Cosori TurboBlaze Air Fryer 6 Qt
+    amazonAsin: 'B0C33CHG99',
     walmartItemId: null,
   },
   {
@@ -64,7 +67,8 @@ export const EQUIPMENT: Equipment[] = [
     ],
     titlePatterns: [/\bslow[ -]cook(er|ed)?\b/, /\bcrock[ -]?pot\b/],
     query: 'slow cooker 6 quart',
-    amazonAsin: null,
+    // Crock-Pot Oval Manual Slow Cooker 7-Quart
+    amazonAsin: 'B003OAJGJO',
     walmartItemId: null,
   },
   {
@@ -83,7 +87,8 @@ export const EQUIPMENT: Equipment[] = [
     ],
     titlePatterns: [/\binstant pot\b/, /\bpressure[ -]cook(er|ed)?\b/],
     query: 'electric pressure cooker 6 quart',
-    amazonAsin: null,
+    // Instant Pot Duo 6 Qt 7-in-1 Electric Pressure Cooker
+    amazonAsin: 'B00FLYWNYQ',
     walmartItemId: null,
   },
   {
@@ -91,7 +96,8 @@ export const EQUIPMENT: Equipment[] = [
     label: 'Rice cooker',
     patterns: [/\brice cooker\b/],
     query: 'rice cooker',
-    amazonAsin: null,
+    // Aroma 20-cup digital rice cooker
+    amazonAsin: 'B0055FSN0Y',
     walmartItemId: null,
   },
   {
@@ -101,7 +107,8 @@ export const EQUIPMENT: Equipment[] = [
     patterns: [/(?<!immersion |stick |hand )\bblender\b/],
     titlePatterns: [/(?<!immersion |stick |hand )\bblender\b/, /\bsmoothies?\b/],
     query: 'countertop blender',
-    amazonAsin: null,
+    // Ninja Professional Blender
+    amazonAsin: 'B00NGV4506',
     walmartItemId: null,
   },
   {
@@ -112,7 +119,8 @@ export const EQUIPMENT: Equipment[] = [
     patterns: [/\bhigh[ -]?(?:speed|powered|power) blenders?\b/, /\bvitamix(?: blenders?)?\b/],
     titlePatterns: [/\bhigh[ -]?(?:speed|powered|power) blender\b/, /\bvitamix\b/],
     query: 'Vitamix blender',
-    amazonAsin: null,
+    // Vitamix VX1 blender
+    amazonAsin: 'B0G6FR8V9Y',
     walmartItemId: null,
   },
   {
@@ -120,7 +128,8 @@ export const EQUIPMENT: Equipment[] = [
     label: 'Immersion blender',
     patterns: [/\b(immersion|stick|hand) blender\b/],
     query: 'immersion blender',
-    amazonAsin: null,
+    // KitchenAid Variable Speed Corded Hand Blender
+    amazonAsin: 'B0BWNXZWHJ',
     walmartItemId: null,
   },
   {
@@ -128,7 +137,8 @@ export const EQUIPMENT: Equipment[] = [
     label: 'Food processor',
     patterns: [/\bfood processor\b/],
     query: 'food processor 8 cup',
-    amazonAsin: null,
+    // Ninja Professional Plus Food Processor
+    amazonAsin: 'B089TP3K77',
     walmartItemId: null,
   },
   {
@@ -136,7 +146,8 @@ export const EQUIPMENT: Equipment[] = [
     label: 'Stand mixer',
     patterns: [/\bstand mixer\b/],
     query: 'stand mixer',
-    amazonAsin: null,
+    // KitchenAid Classic Series 4.5 Quart Tilt-Head Stand Mixer K45SS
+    amazonAsin: 'B003OXNBYC',
     walmartItemId: null,
   },
   {
@@ -144,7 +155,8 @@ export const EQUIPMENT: Equipment[] = [
     label: 'Hand mixer',
     patterns: [/\b(hand|electric) mixer\b/],
     query: 'electric hand mixer',
-    amazonAsin: null,
+    // KitchenAid 5 Ultra Power Speed Hand Mixer
+    amazonAsin: 'B0CFYX3946',
     walmartItemId: null,
   },
   {
@@ -153,7 +165,8 @@ export const EQUIPMENT: Equipment[] = [
     patterns: [/\bwaffle (iron|maker)\b/],
     titlePatterns: [/\bwaffles?\b/],
     query: 'waffle maker',
-    amazonAsin: null,
+    // Cuisinart Waffle Maker
+    amazonAsin: 'B00006JKZN',
     walmartItemId: null,
   },
   {
@@ -161,7 +174,8 @@ export const EQUIPMENT: Equipment[] = [
     label: 'Panini press',
     patterns: [/\b(panini|sandwich) (press|maker|grill)\b/],
     query: 'panini press',
-    amazonAsin: null,
+    // Hamilton Beach Electric Panini Press Grill with Locking Lid
+    amazonAsin: 'B00E134JJ0',
     walmartItemId: null,
   },
   {
@@ -169,7 +183,8 @@ export const EQUIPMENT: Equipment[] = [
     label: 'Deep fryer',
     patterns: [/\b(deep|electric) fryer\b/],
     query: 'electric deep fryer',
-    amazonAsin: null,
+    // Hamilton Beach 4.5 Liter Professional Style Electric Deep Fryer
+    amazonAsin: 'B00PXAZTKI',
     walmartItemId: null,
   },
   {
@@ -178,7 +193,8 @@ export const EQUIPMENT: Equipment[] = [
     patterns: [/\bsous[ -]vide\b/],
     titlePatterns: [/\bsous[ -]vide\b/],
     query: 'sous vide immersion circulator',
-    amazonAsin: null,
+    // Inkbird WIFI Sous Vide Cooker ISV-100W
+    amazonAsin: 'B07RNWJZNR',
     walmartItemId: null,
   },
   {
@@ -186,7 +202,8 @@ export const EQUIPMENT: Equipment[] = [
     label: 'Ice cream maker',
     patterns: [/\bice[ -]cream (maker|machine)\b/],
     query: 'ice cream maker',
-    amazonAsin: null,
+    // Cuisinart 1.5-Quart Ice Cream Maker
+    amazonAsin: 'B003KYSLMW',
     walmartItemId: null,
   },
   {
@@ -196,7 +213,8 @@ export const EQUIPMENT: Equipment[] = [
     patterns: [/\b(?:ninja )?creami\b/],
     titlePatterns: [/\b(?:ninja )?creami\b/],
     query: 'Ninja Creami',
-    amazonAsin: null,
+    // Ninja CREAMi 7-in-1 Ice Cream Maker
+    amazonAsin: 'B09QV24FFZ',
     walmartItemId: null,
   },
   {
@@ -205,7 +223,8 @@ export const EQUIPMENT: Equipment[] = [
     patterns: [/\bbread (?:machine|maker)s?\b/],
     titlePatterns: [/\bbread (?:machine|maker)\b/],
     query: 'bread machine',
-    amazonAsin: null,
+    // Elite Gourmet 2 Lb Automatic Bread Maker
+    amazonAsin: 'B08BSP4GL1',
     walmartItemId: null,
   },
   {
@@ -214,7 +233,8 @@ export const EQUIPMENT: Equipment[] = [
     patterns: [/\b(?:food )?dehydrators?\b/],
     titlePatterns: [/\bdehydrator\b/],
     query: 'food dehydrator',
-    amazonAsin: null,
+    // Cosori Food Dehydrator
+    amazonAsin: 'B09GFVL7QX',
     walmartItemId: null,
   },
   {
@@ -224,7 +244,8 @@ export const EQUIPMENT: Equipment[] = [
     patterns: [/\btoaster[ -]ovens?\b/],
     titlePatterns: [/\btoaster[ -]oven\b/],
     query: 'toaster oven',
-    amazonAsin: null,
+    // Hamilton Beach Easy Reach 6 Slice Countertop Convection Toaster Oven
+    amazonAsin: 'B07D1KQ9HF',
     walmartItemId: null,
   },
   {
@@ -237,7 +258,8 @@ export const EQUIPMENT: Equipment[] = [
       /\bgrill grates?\b/,
     ],
     query: 'gas grill',
-    amazonAsin: null,
+    // Weber Spirit E-310 Gas Grill
+    amazonAsin: 'B0DPH6NNTB',
     walmartItemId: null,
   },
   {
@@ -247,7 +269,8 @@ export const EQUIPMENT: Equipment[] = [
     patterns: [/\bsmokers?\b/, /\bpellet (?:grill|smoker)s?\b/, /\btraeger\b/],
     titlePatterns: [/\bsmoker\b/, /\bpellet[ -]grill(?:ed)?\b/, /\btraeger\b/],
     query: 'pellet grill smoker',
-    amazonAsin: null,
+    // Pit Boss 500 FB2 pellet grill and smoker
+    amazonAsin: 'B0D7D9PJZ7',
     walmartItemId: null,
   },
   {
@@ -257,7 +280,8 @@ export const EQUIPMENT: Equipment[] = [
     patterns: [/\b(?:flat[ -]?top|outdoor) griddles?\b/, /\bblackstone(?: griddles?)?\b/],
     titlePatterns: [/\bflat[ -]?top griddle\b/, /\bblackstone\b/],
     query: 'outdoor flat top griddle',
-    amazonAsin: null,
+    // Blackstone 1517 Original 28" Omnivore Griddle
+    amazonAsin: 'B009971BM6',
     walmartItemId: null,
   },
   {
@@ -266,7 +290,8 @@ export const EQUIPMENT: Equipment[] = [
     patterns: [/\b(?:outdoor |wood[ -]fired )?pizza ovens?\b/, /\booni\b/],
     titlePatterns: [/\bpizza oven\b/, /\booni\b/],
     query: 'outdoor pizza oven',
-    amazonAsin: null,
+    // Ninja Artisan Pizza Oven
+    amazonAsin: 'B0DWTFBFWT',
     walmartItemId: null,
   },
   // Pans and bakeware
@@ -275,7 +300,8 @@ export const EQUIPMENT: Equipment[] = [
     label: 'Cast iron skillet',
     patterns: [/\bcast[ -]iron (skillet|pan|frying pan)\b/],
     query: 'cast iron skillet 12 inch',
-    amazonAsin: null,
+    // Lodge Pre-Seasoned Cast Iron Skillet
+    amazonAsin: 'B00006JSUB',
     walmartItemId: null,
   },
   {
@@ -283,7 +309,8 @@ export const EQUIPMENT: Equipment[] = [
     label: 'Dutch oven',
     patterns: [/\bdutch oven\b/],
     query: 'enameled dutch oven 6 quart',
-    amazonAsin: null,
+    // Amazon Basics Enameled Cast Iron Dutch Oven Pot With Lid
+    amazonAsin: 'B073Q9WV8S',
     walmartItemId: null,
   },
   {
@@ -291,7 +318,8 @@ export const EQUIPMENT: Equipment[] = [
     label: 'Wok',
     patterns: [/\bwok\b/],
     query: 'carbon steel wok 14 inch',
-    amazonAsin: null,
+    // Souped Up Recipes 12.5" carbon steel wok
+    amazonAsin: 'B07RJ39JVL',
     walmartItemId: null,
   },
   {
@@ -299,7 +327,8 @@ export const EQUIPMENT: Equipment[] = [
     label: 'Grill pan',
     patterns: [/\bgrill pan\b/],
     query: 'cast iron grill pan',
-    amazonAsin: null,
+    // Lodge Square Cast Iron Grill Pan
+    amazonAsin: 'B0000CF66W',
     walmartItemId: null,
   },
   {
@@ -307,7 +336,8 @@ export const EQUIPMENT: Equipment[] = [
     label: 'Griddle',
     patterns: [/\bgriddle\b(?! (2|two) sandwiches)/],
     query: 'nonstick griddle pan',
-    amazonAsin: null,
+    // Lodge 10.5 inch round cast iron griddle
+    amazonAsin: 'B00008GKDN',
     walmartItemId: null,
   },
   {
@@ -317,7 +347,8 @@ export const EQUIPMENT: Equipment[] = [
     titlePatterns: [/\bsheet[ -]pan\b/],
     query: 'half sheet pan aluminum',
     common: true,
-    amazonAsin: null,
+    // Nordic Ware Naturals half sheet (2-pack)
+    amazonAsin: 'B0049C2S32',
     walmartItemId: null,
   },
   {
@@ -326,7 +357,8 @@ export const EQUIPMENT: Equipment[] = [
     patterns: [/\b(9 ?x ?13|13 ?x ?9|9-by-13|9 by 13)(-inch)?\b/],
     query: '9x13 glass baking dish',
     common: true,
-    amazonAsin: null,
+    // Pyrex Basics 3 Quart Glass Oblong Baking Dish
+    amazonAsin: 'B00FN3M480',
     walmartItemId: null,
   },
   {
@@ -335,7 +367,8 @@ export const EQUIPMENT: Equipment[] = [
     patterns: [/\b(8 ?x ?8|9 ?x ?9)(-inch)?\b/, /\b(8|9)-inch square\b/],
     query: '8x8 baking dish',
     common: true,
-    amazonAsin: null,
+    // Pyrex 8x8 Deep Glass Baking Dish with Plastic Lid
+    amazonAsin: 'B0BSKH345T',
     walmartItemId: null,
   },
   {
@@ -343,7 +376,8 @@ export const EQUIPMENT: Equipment[] = [
     label: 'Loaf pan',
     patterns: [/\bloaf pan\b/, /\b9 ?x ?5(-inch)? (loaf )?pan\b/],
     query: 'loaf pan 9x5',
-    amazonAsin: null,
+    // USA Pan 1145LF Bakeware Aluminized Steel 1.25 Lb Loaf Pan
+    amazonAsin: 'B002UNMZOO',
     walmartItemId: null,
   },
   {
@@ -351,7 +385,8 @@ export const EQUIPMENT: Equipment[] = [
     label: 'Muffin tin',
     patterns: [/\b(muffin|cupcake) (tin|pan|cups?)\b/],
     query: 'muffin pan 12 cup',
-    amazonAsin: null,
+    // Wilton Gold Non-Stick Muffin Pan
+    amazonAsin: 'B001K26ZPG',
     walmartItemId: null,
   },
   {
@@ -359,7 +394,8 @@ export const EQUIPMENT: Equipment[] = [
     label: 'Pie dish',
     patterns: [/\bpie (dish|plate|pan)\b/],
     query: 'glass pie dish 9 inch',
-    amazonAsin: null,
+    // Pyrex 209 9" glass pie plate
+    amazonAsin: 'B007ZHHBG2',
     walmartItemId: null,
   },
   {
@@ -367,7 +403,8 @@ export const EQUIPMENT: Equipment[] = [
     label: 'Round cake pan',
     patterns: [/\b(round )?cake pans?\b/],
     query: 'round cake pan 9 inch',
-    amazonAsin: null,
+    // Nordic Ware Naturals Round Cake Pan
+    amazonAsin: 'B000F5K3M0',
     walmartItemId: null,
   },
   {
@@ -375,7 +412,8 @@ export const EQUIPMENT: Equipment[] = [
     label: 'Springform pan',
     patterns: [/\bspringform\b/],
     query: 'springform pan 9 inch',
-    amazonAsin: null,
+    // Nordic Ware Springform
+    amazonAsin: 'B000237FSA',
     walmartItemId: null,
   },
   {
@@ -383,7 +421,8 @@ export const EQUIPMENT: Equipment[] = [
     label: 'Bundt pan',
     patterns: [/\bbundt\b/],
     query: 'bundt pan',
-    amazonAsin: null,
+    // Nordic Ware Original Bundt Pan
+    amazonAsin: 'B09HSQWB4D',
     walmartItemId: null,
   },
   {
@@ -391,7 +430,8 @@ export const EQUIPMENT: Equipment[] = [
     label: 'Ramekins',
     patterns: [/\bramekins?\b/],
     query: 'ramekins 8 oz set',
-    amazonAsin: null,
+    // DOWAN 8 oz Ceramic Ramekins Set of 6
+    amazonAsin: 'B081N57T3D',
     walmartItemId: null,
   },
   {
@@ -399,7 +439,8 @@ export const EQUIPMENT: Equipment[] = [
     label: 'Roasting pan',
     patterns: [/\broasting pan\b/],
     query: 'roasting pan with rack',
-    amazonAsin: null,
+    // Circulon Total Bakeware Nonstick Roaster
+    amazonAsin: 'B00GP3XLYI',
     walmartItemId: null,
   },
   {
@@ -407,7 +448,8 @@ export const EQUIPMENT: Equipment[] = [
     label: 'Pizza stone',
     patterns: [/\bpizza (stone|steel)\b/, /\bbaking (stone|steel)\b/],
     query: 'pizza stone',
-    amazonAsin: null,
+    // Old Stone Round Pizza Stone
+    amazonAsin: 'B07ZV3NPR7',
     walmartItemId: null,
   },
   // Tools
@@ -416,7 +458,8 @@ export const EQUIPMENT: Equipment[] = [
     label: 'Kitchen scale',
     patterns: [/\b(kitchen|digital|food) scale\b/],
     query: 'digital kitchen scale',
-    amazonAsin: null,
+    // Etekcity Food Kitchen Scale
+    amazonAsin: 'B0113UZJE2',
     walmartItemId: null,
   },
   {
@@ -426,7 +469,8 @@ export const EQUIPMENT: Equipment[] = [
     // (cut one open), so only a thermometer the recipe is built around counts.
     patterns: [/\b(meat|probe|leave-in|oven-safe) thermometer\b/],
     query: 'instant read meat thermometer',
-    amazonAsin: null,
+    // ThermoPro TP19H instant-read thermometer
+    amazonAsin: 'B07XXSYLL8',
     walmartItemId: null,
   },
   {
@@ -434,7 +478,8 @@ export const EQUIPMENT: Equipment[] = [
     label: 'Candy / deep-fry thermometer',
     patterns: [/\b(candy|deep-fry|deep fry|frying|clip-on|sugar) thermometer\b/],
     query: 'candy deep fry thermometer',
-    amazonAsin: null,
+    // Taylor Candy and Deep Fry Thermometer Pan Clip 12-Inch Stainless Steel
+    amazonAsin: 'B00004XSC9',
     walmartItemId: null,
   },
   {
@@ -442,7 +487,8 @@ export const EQUIPMENT: Equipment[] = [
     label: 'Mandoline',
     patterns: [/\bmandoline\b/],
     query: 'mandoline slicer',
-    amazonAsin: null,
+    // OXO Good Grips Handheld Mandoline Slicer
+    amazonAsin: 'B000YDO2LG',
     walmartItemId: null,
   },
   {
@@ -450,7 +496,8 @@ export const EQUIPMENT: Equipment[] = [
     label: 'Spiralizer',
     patterns: [/\bspiralizer\b/, /\bspiralize\b/],
     query: 'vegetable spiralizer',
-    amazonAsin: null,
+    // Brieftons 7-blade countertop spiralizer
+    amazonAsin: 'B077H84K13',
     walmartItemId: null,
   },
   {
@@ -458,7 +505,8 @@ export const EQUIPMENT: Equipment[] = [
     label: 'Skewers',
     patterns: [/\b(wooden |metal |bamboo )?skewers?\b(?! inserted| comes| into the (center|middle))/],
     query: 'metal skewers',
-    amazonAsin: null,
+    // 17" flat stainless steel skewers, 12-pack
+    amazonAsin: 'B07TCDPXSX',
     walmartItemId: null,
   },
   {
@@ -466,7 +514,8 @@ export const EQUIPMENT: Equipment[] = [
     label: 'Steamer basket',
     patterns: [/\b(steamer basket|bamboo steamer|steamer insert)\b/],
     query: 'steamer basket stainless',
-    amazonAsin: null,
+    // SAYFINE Vegetable Steamer Basket
+    amazonAsin: 'B091XP3VZ7',
     walmartItemId: null,
   },
   {
@@ -474,7 +523,8 @@ export const EQUIPMENT: Equipment[] = [
     label: 'Mortar and pestle',
     patterns: [/\bmortar and pestle\b/, /\bmolcajete\b/],
     query: 'mortar and pestle',
-    amazonAsin: null,
+    // ChefSofi Mortar and Pestle Set
+    amazonAsin: 'B01HXWT40E',
     walmartItemId: null,
   },
   {
@@ -482,7 +532,8 @@ export const EQUIPMENT: Equipment[] = [
     label: 'Spice grinder',
     patterns: [/\b(spice|coffee) grinder\b/],
     query: 'electric spice grinder',
-    amazonAsin: null,
+    // BLACK+DECKER One-Touch coffee and spice grinder
+    amazonAsin: 'B07Z8G97PY',
     walmartItemId: null,
   },
   {
@@ -490,7 +541,8 @@ export const EQUIPMENT: Equipment[] = [
     label: 'Tortilla press',
     patterns: [/\btortilla press\b/],
     query: 'tortilla press',
-    amazonAsin: null,
+    // Victoria Cast Iron Tortilla Press
+    amazonAsin: 'B00HWEIKZO',
     walmartItemId: null,
   },
   {
@@ -498,7 +550,8 @@ export const EQUIPMENT: Equipment[] = [
     label: 'Rolling pin',
     patterns: [/\brolling pin\b/],
     query: 'rolling pin',
-    amazonAsin: null,
+    // muso wood Sapele French Rolling Pin for Baking
+    amazonAsin: 'B0895LNS7N',
     walmartItemId: null,
   },
   {
@@ -506,7 +559,8 @@ export const EQUIPMENT: Equipment[] = [
     label: 'Pasta machine',
     patterns: [/\bpasta (machine|roller|maker)\b/],
     query: 'pasta maker machine',
-    amazonAsin: null,
+    // Marcato Atlas 150 Manual Pasta Maker Machine
+    amazonAsin: 'B0009U5OSO',
     walmartItemId: null,
   },
   {
@@ -514,7 +568,71 @@ export const EQUIPMENT: Equipment[] = [
     label: 'Kitchen torch',
     patterns: [/\b(kitchen|culinary|blow|cooking) torch\b/],
     query: 'kitchen torch',
-    amazonAsin: null,
+    // Kollea Culinary Torch
+    amazonAsin: 'B08B86SJNW',
+    walmartItemId: null,
+  },
+
+  // Drinks. A jar with a tight lid stands in for a shaker, a measuring spoon for a jigger,
+  // a wooden spoon for a muddler: the drink steps say so.
+  {
+    id: 'bar-shaker',
+    label: 'Shaker',
+    patterns: [/\b(cocktail|drink|drinks|boston|cobbler|bar) shaker\b/, /\bshaker tins?\b/, /\bin a shaker\b/],
+    query: 'drink shaker',
+    bar: true,
+    // OXO Steel Cocktail Shaker with Strainer, 24 oz
+    amazonAsin: 'B07JW89TC3',
+    walmartItemId: null,
+  },
+  {
+    id: 'jigger',
+    label: 'Jigger',
+    patterns: [/\bjigger\b/],
+    query: 'jigger measuring cup',
+    bar: true,
+    // OXO Steel Angled Measuring Jigger
+    amazonAsin: 'B00B6LUAPW',
+    walmartItemId: null,
+  },
+  {
+    id: 'muddler',
+    label: 'Muddler',
+    patterns: [/\bmuddler\b/],
+    query: 'muddler',
+    bar: true,
+    // OXO Steel Muddler
+    amazonAsin: 'B003AIKP0O',
+    walmartItemId: null,
+  },
+  {
+    id: 'mixing-glass',
+    label: 'Mixing glass',
+    patterns: [/\bmixing glass\b/],
+    query: 'mixing glass',
+    bar: true,
+    // Hiware 24 oz Crystal Mixing Glass
+    amazonAsin: 'B07MKMGLZR',
+    walmartItemId: null,
+  },
+  {
+    id: 'bar-spoon',
+    label: 'Bar spoon',
+    patterns: [/\bbar ?spoon\b/],
+    query: 'bar spoon',
+    bar: true,
+    // Barfly Teardrop Bar Spoon, 30 cm
+    amazonAsin: 'B074HNXRXH',
+    walmartItemId: null,
+  },
+  {
+    id: 'hawthorne-strainer',
+    label: 'Hawthorne strainer',
+    patterns: [/\b(hawthorne|cocktail|julep|bar) strainer\b/],
+    query: 'hawthorne strainer',
+    bar: true,
+    // OXO Steel Cocktail Strainer
+    amazonAsin: 'B0000DAQ93',
     walmartItemId: null,
   },
 ];

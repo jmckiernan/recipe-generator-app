@@ -19,6 +19,7 @@ import { buildCollections, MIN_COLLECTION, RULES } from '../src/domain/collectio
 import { countedIngredients } from '../src/domain/matcher';
 import { violatesAllergies } from '../src/domain/taste';
 import { BUILTIN_RECIPES, DEFAULT_STAPLES } from '../src/data/recipes';
+import { BUILTIN_DRINKS } from '../src/data/drinks';
 import { STORE_MEALS } from '../src/data/storeMeals';
 import { setLanguage } from '../src/i18n';
 import { buildUserRecipe, draftFrom } from '../src/domain/userRecipe';
@@ -356,11 +357,40 @@ describe('baby-friendly: real recipes', () => {
     'remix-buffalo-chicken-wraps',
     'remix-rice-pudding',
     'remix-bbq-pork-sweet-potatoes',
+    // Desserts and bakes: sweets and added sugar (and honey in the bark).
+    'bake-apple-crisp',
+    'bake-banana-bread',
+    'bake-blueberry-muffins',
+    'bake-chocolate-chip-cookies',
+    'bake-chocolate-mug-cake',
+    'bake-cocoa-brownies',
+    'bake-frozen-yogurt-bark',
+    'bake-lemon-yogurt-cake',
+    'bake-strawberry-shortcake',
+    'copycat-banana-pudding',
+    'copycat-blueberry-muffins',
+    'copycat-chocolate-chip-cookies',
+    'copycat-cinnamon-rolls',
+    'copycat-cinnamon-sugar-pretzels',
+    'copycat-lemon-loaf',
+    'copycat-original-cheesecake',
+    'copycat-pumpkin-loaf',
+    'remix-cake-trifle',
+    'remix-cake-truffles',
+    'remix-cookie-ice-cream-sandwiches',
   ];
 
   test('the built-in recipes', () => {
     const no = BUILTIN_RECIPES.filter((r) => !isBabyFriendly(r)).map((r) => r.id);
     expect(no.sort()).toEqual([...NOT_FOR_BABIES].sort());
+  });
+
+  test('drinks never are: juice and sweet drinks aren\'t for babies', () => {
+    // Orange juice with grenadine passes every food rule; the drink block decides it.
+    expect(BUILTIN_DRINKS.length).toBeGreaterThan(0);
+    expect(BUILTIN_DRINKS.filter((r) => isBabyFriendly(r)).map((r) => r.id)).toEqual([]);
+    const juice = BUILTIN_DRINKS.find((r) => r.id === 'zp-orange-sunrise')!;
+    expect(babyCheck(juice).reasons.map((x) => x.id)).toEqual(['drink']);
   });
 
   test('most 2- and 3-ingredient recipes qualify', () => {

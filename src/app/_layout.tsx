@@ -16,6 +16,7 @@ import { LanguageProvider, useT } from '../i18n/LanguageProvider';
 import { rescheduleNudges } from '../notifications';
 import { ThemeProvider } from '../components/useTheme';
 import { NavigationTheme, ThemedStatusBar, ThemePrefSync } from '../components/ThemeChrome';
+import { ADMIN_SCREENS } from '../components/admin/screens';
 
 function Shell({ children }: { children: React.ReactNode }) {
   const C = useColors();
@@ -56,9 +57,12 @@ function AppStack() {
       <Stack.Screen name="import-list" options={{ title: t('nav.stack.importList') }} />
       <Stack.Screen name="cook-with" options={{ title: t('nav.stack.cookWith') }} />
       <Stack.Screen name="report" options={{ title: t('nav.stack.foodReport') }} />
-      {/* i18n-ignore: the Admin screen stays English */}
-      <Stack.Screen name="admin" options={{ title: 'Admin' }} />
+      {ADMIN_SCREENS.map((a) => (
+        <Stack.Screen key={a.name} name={a.name} options={{ title: a.title }} />
+      ))}
       <Stack.Screen name="store-meals" options={{ title: t('nav.stack.storeMeals') }} />
+      <Stack.Screen name="simple-meals" options={{ title: t('nav.stack.simpleMeals') }} />
+      <Stack.Screen name="drinks" options={{ title: t('nav.stack.drinks') }} />
       <Stack.Screen name="collections" options={{ title: t('nav.stack.collections') }} />
       <Stack.Screen name="my-plan" options={{ title: t('nav.stack.yourPlan') }} />
       <Stack.Screen name="setup" options={{ title: t('nav.stack.getStarted') }} />

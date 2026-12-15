@@ -47,7 +47,8 @@ const FIELDS_KEY = 'bank_fields';
 /**
  * Bump when the app starts keeping a recipe field it used to drop (BankRecipe strips
  * fields it doesn't know). The next check then downloads the whole bank once, so rows
- * already on the phone get the field too. 2: the baby-friendly review (recipe.baby).
+ * already on the phone get the field too. 2: the baby-friendly review (recipe.baby), and
+ * the ingredients' `contains` and `brand`, added before this number existed.
  */
 export const BANK_FIELDS = 2;
 
@@ -56,6 +57,9 @@ const Ingredient = z.object({
   use: z.enum(['all', 'half', 'some']),
   optional: z.boolean().optional(),
   amount: z.string().optional(),
+  // What a packaged product hides ("pesto" → pine nut): the allergy filter reads it.
+  contains: z.array(z.string()).optional(),
+  brand: z.string().optional(),
 });
 
 const BankRecipe = z.object({

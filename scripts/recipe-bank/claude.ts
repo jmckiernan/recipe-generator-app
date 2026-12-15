@@ -7,7 +7,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { GeneratedSetSchema, PlanRoundSchema, type Brief, type GeneratedSet, type PlannedDish } from './schema';
-import { PLAN_SYSTEM, RECIPE_SYSTEM, planPrompt, recipePrompt } from './prompts';
+import { PLAN_SYSTEM, planPrompt, recipePrompt, systemFor } from './prompts';
 import type { Targets } from './coverage';
 
 export const DEFAULT_MODEL = 'claude-opus-5-5';
@@ -62,9 +62,23 @@ function readSet(slug: string, msg: Pick<Anthropic.Message, 'content' | 'stop_re
   } catch {
     return { slug, ok: false, error: 'reply was not JSON', retry: true };
   }
-  const parsed = GeneratedSetSchema.safeParse(json);
+  const parsed = GeneratedSetSchema.safeParse(withContains(json));
   if (!parsed.success) return { slug, ok: false, error: `reply didn't match the recipe shape: ${parsed.error.issues[0]?.message ?? ''}`, retry: true };
   return { slug, ok: true, set: parsed.data };
+}
+
+/**
+ * Replies from before ingredients had `contains` (a batch downloaded again on a new
+ * machine) read as containing nothing extra, so they still parse.
+ */
+function withContains(json: unknown): unknown {
+  if (!json || typeof json !== 'object') return json;
+  for (const part of ['recipe', 'quick', 'highProtein']) {
+    const r = (json as Record<string, { ingredients?: unknown } | null | undefined>)[part];
+    if (!r || !Array.isArray(r.ingredients)) continue;
+    for (const ing of r.ingredients) if (ing && typeof ing === 'object' && !('contains' in ing)) (ing as { contains: string[] }).contains = [];
+  }
+  return json;
 }
 
 export function anthropicClient(opts: { model?: string; effort?: Effort } = {}): ModelClient {
@@ -74,7 +88,9 @@ export function anthropicClient(opts: { model?: string; effort?: Effort } = {}):
 
   return {
     async planRound(args) {
-      const response = await client.beta.messages.parse({
+      // Streaming: the SDK refuses a non-streaming request with this much room
+      // ("may take longer than 10 minutes"). The final message is parsed the same way.
+      const stream = client.beta.messages.stream({
         model,
         // Room for the thinking plus a round of dishes; a round that still runs
         // out is retried smaller by planStep.
@@ -85,6 +101,11 @@ export function anthropicClient(opts: { model?: string; effort?: Effort } = {}):
         output_config: { effort: 'medium', format: betaZodOutputFormat(PlanRoundSchema) },
         messages: [{ role: 'user', content: planPrompt(args) }],
       });
+      const response = await stream.finalMessage();
+      // What the round cost, so a planning run's spend is visible (recipe calls are logged in generated.jsonl).
+      const { input_tokens: input, output_tokens: output } = response.usage;
+      const usd = dollars({ input, output }, response.model ?? model, false);
+      console.log(`  (round used ${input} input / ${output} output tokens${usd === undefined ? '' : `, about $${usd.toFixed(2)}`})`);
       if (response.stop_reason === 'refusal') throw new Error('Planning request was declined by a safety check.');
       if (!response.parsed_output) throw new Error(`Couldn't read the plan (stop_reason: ${response.stop_reason}).`);
       return response.parsed_output.dishes;
@@ -97,7 +118,7 @@ export function anthropicClient(opts: { model?: string; effort?: Effort } = {}):
         max_tokens: RECIPE_MAX_TOKENS,
         betas: ['server-side-fallback-2026-07-01'],
         fallbacks: 'default',
-        system: RECIPE_SYSTEM,
+        system: systemFor(brief),
         output_config: { effort, format: betaZodOutputFormat(GeneratedSetSchema) },
         messages: [{ role: 'user', content: recipePrompt(brief) }],
       });
@@ -113,7 +134,7 @@ export function anthropicClient(opts: { model?: string; effort?: Effort } = {}):
           params: {
             model,
             max_tokens: RECIPE_MAX_TOKENS,
-            system: RECIPE_SYSTEM,
+            system: systemFor(b),
             output_config: { effort, format },
             messages: [{ role: 'user', content: recipePrompt(b) }],
           },

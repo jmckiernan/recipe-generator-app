@@ -59,6 +59,8 @@ export type BabyReasonId =
   | 'rawLeaves'
   /** The one-time review of the bank said no. */
   | 'review'
+  /** A drink, not a dish: babies under 1 shouldn't have juice, and no one under 2 sweet drinks. */
+  | 'drink'
   /** No ingredients to go by. */
   | 'unknown';
 
@@ -616,6 +618,8 @@ function runChecks(r: Recipe, full: boolean): Found {
   const f: Found = { reasons: [], tips: new Map(), allergens: new Set() };
   const done = () => !full && f.reasons.length > 0;
   if (r.baby?.ok === false) addReason(f, 'review', 'review');
+  // Drinks have their own page and stay out of food lists; this is about family meals.
+  if (r.drink) addReason(f, 'drink', 'drink');
   if (!r.ingredients.length) addReason(f, 'unknown', '');
   if (done()) return f;
 

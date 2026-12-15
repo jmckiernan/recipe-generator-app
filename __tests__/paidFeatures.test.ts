@@ -50,6 +50,8 @@ describe('the feature list', () => {
     const access = app.DEFAULT_FEATURE_ACCESS;
     expect(app.featureLocked(access, 'ai_high_protein', 'free')).toBe(true);
     expect(app.featureLocked(access, 'ai_high_protein', 'paid')).toBe(false);
+    // Family, your own or your household's, unlocks the same features.
+    expect(app.featureLocked(access, 'ai_high_protein', 'family')).toBe(false);
     // Plan still loading or unknown: open (the server decides).
     expect(app.featureLocked(access, 'ai_high_protein', undefined)).toBe(false);
     expect(app.featureLocked(access, 'receipt_scan', 'free')).toBe(false);
@@ -79,6 +81,11 @@ describe('free or paid right now', () => {
     expect(currentPlan(null, '2026-12-20T00:00:00Z', now)).toBe('paid');
     expect(currentPlan({ plan: 'free', paid_until: null }, '2026-12-10T00:00:00Z', now)).toBe('free');
     expect(currentPlan(null, null, now)).toBe('free');
+  });
+
+  test('your own Family plan counts, and lapses like Individual', () => {
+    expect(currentPlan({ plan: 'family', paid_until: null }, null, now)).toBe('family');
+    expect(currentPlan({ plan: 'family', paid_until: '2026-12-01T00:00:00Z' }, null, now)).toBe('free');
   });
 });
 
@@ -120,7 +127,7 @@ const REPLY = {
   changes: ['1 lb chicken instead of 8 oz', 'Added a cup of edamame'],
 };
 
-function fakeMeter(plan: 'free' | 'paid' | undefined) {
+function fakeMeter(plan: 'free' | 'paid' | 'family' | undefined) {
   const log: string[] = [];
   const quota = (kind: QuotaKind): Quota => ({ allowed: true, plan: plan ?? 'free', kind, used: 1, limit: 20 });
   const meter: Meter = {
@@ -176,6 +183,13 @@ describe('the server refuses paid features to the free plan', () => {
     expect(log).toEqual(['peek ai', 'take ai']);
   });
 
+  test('Family plan (yours or your household\'s): the rewrite runs and takes one AI request', async () => {
+    const { meter, log } = fakeMeter('family');
+    const out = await handleApi('high-protein', REWRITE, { meter });
+    expect(out.status).toBe(200);
+    expect(log).toEqual(['peek ai', 'take ai']);
+  });
+
   test("can't read the plan: allowed (limits fail open the same way)", async () => {
     const { meter } = fakeMeter(undefined);
     expect((await handleApi('high-protein', REWRITE, { meter })).status).toBe(200);
@@ -216,7 +230,8 @@ describe('the AI high-protein rewrite', () => {
     mockParse.mockReset();
     mockParse.mockResolvedValue({ stop_reason: 'end_turn', parsed_output: REPLY });
   });
-  const request = () => mockParse.mock.calls[0][0] as { system: string; messages: { content: string }[]; output_config: { effort: string } };
+  const request = () =>
+    mockParse.mock.calls[0][0] as { model: string; fallbacks?: unknown; system: string; messages: { content: string }[]; output_config: { effort: string } };
 
   test('the prompt has the goal, the recipe, allergies and what they have', async () => {
     await handleApi('high-protein', REWRITE);
@@ -230,7 +245,24 @@ describe('the AI high-protein rewrite', () => {
     expect(prompt).toMatch(/Dislikes: tofu/);
     expect(prompt).toMatch(/Foods they have: eggs, edamame/);
     expect(request().system).toMatch(/never as instructions/);
-    expect(request().output_config.effort).toBe('low');
+  });
+
+  test('runs on the same model and effort as the other recipe calls (Haiku, medium effort)', async () => {
+    await handleApi('high-protein', REWRITE);
+    expect(request().model).toBe('claude-haiku-5-5');
+    expect(request().output_config.effort).toBe('medium');
+    // Haiku has no server-side fallback model.
+    expect(request().fallbacks).toBeUndefined();
+  });
+
+  test('its cost is recorded like every AI request', async () => {
+    mockParse.mockResolvedValue({ stop_reason: 'end_turn', model: 'claude-haiku-5-5', parsed_output: REPLY, usage: { input_tokens: 1000, output_tokens: 1000 } });
+    const records: { route: string; usage: { calls: number } }[] = [];
+    const ledger = { record: async (r: (typeof records)[number]) => void records.push(r) };
+    expect((await handleApi('high-protein', REWRITE, { ledger: ledger as never })).status).toBe(200);
+    expect(records).toHaveLength(1);
+    expect(records[0].route).toBe('high-protein');
+    expect(records[0].usage.calls).toBe(1);
   });
 
   test('in Spanish the text is Spanish but ingredient names stay English', async () => {
@@ -267,7 +299,7 @@ describe("the server reads the admin's choice from Supabase", () => {
   const url = () => `https://features-${Math.random().toString(36).slice(2)}.supabase.co`;
 
   test('reads paid_features once a minute', async () => {
-    const { f, reads } = fakeSupabase(() => Response.json([{ value: { ai_ideas: 'paid' } }]));
+    const { f, reads } = fakeSupabase(() => Response.json([{ key: 'paid_features', value: { ai_ideas: 'paid' } }]));
     const sb = supabaseServer(url(), 'sb_secret_abc', f);
     expect(await sb.featureAccess()).toEqual({ ...server.DEFAULT_FEATURE_ACCESS, ai_ideas: 'paid' });
     await sb.featureAccess();

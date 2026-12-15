@@ -122,6 +122,24 @@ describe('themes', () => {
     expect(themeMatch(recipe('cc', 'Carrot cake', ['carrot']), DEC)).toBe('holiday-baking');
     expect(themeMatch(recipe('x', 'Lentil dinner', ['lentil'], ['stew']), DEC)).toBe('winter-comfort');
   });
+
+  test('a pot pie is soup-and-stew weather, not holiday baking', () => {
+    expect(themeMatch(recipe('pp', 'Chicken pot pie', ['chicken']), DEC)).toBe('winter-comfort');
+    expect(themeMatch(recipe('cr', 'Crab cakes', ['crab']), DEC)).toBeUndefined();
+    expect(themeMatch(recipe('fu', 'Peppermint fudge', ['chocolate chip']), DEC)).toBe('holiday-baking');
+  });
+
+  test('fall baking from September until holiday baking takes over', () => {
+    const OCT = new Date('2026-10-15T12:00:00');
+    expect(themesFor(new Date('2026-09-01T12:00:00'))).toEqual(['fall-baking']);
+    expect(themesFor(new Date('2026-11-19T12:00:00'))).toEqual(['fall-baking', 'winter-comfort']);
+    expect(themesFor(new Date('2026-11-20T12:00:00'))).toEqual(['holiday-baking', 'winter-comfort']);
+    expect(themeMatch(recipe('ac', 'Apple crisp', ['apple']), OCT)).toBe('fall-baking');
+    expect(themeMatch(recipe('pm', 'Pumpkin mousse', ['pumpkin']), OCT)).toBe('fall-baking');
+    // Pumpkin soup is a soup: no theme in October, but its pumpkin is still in season.
+    expect(themeMatch(recipe('ps', 'Pumpkin soup', ['pumpkin']), OCT)).toBeUndefined();
+    expect(seasonalInfo(recipe('ps', 'Pumpkin soup', ['pumpkin']), OCT).produce).toEqual(['pumpkin']);
+  });
 });
 
 describe('scoring', () => {
