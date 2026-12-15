@@ -281,19 +281,22 @@ describe('baby-friendly: a little plain chili powder', () => {
       .reasons.filter((x) => x.id === 'spicy')
       .map((x) => x.food);
 
-  test(`up to ${SMALL_CHILI_TSP_PER_SERVING} tsp a serving stays in, with the tip to set the baby's portion aside first`, () => {
+  test(`less than ${SMALL_CHILI_TSP_PER_SERVING} tsp a serving stays in, with the tip to set the baby's portion aside first`, () => {
     expect(babyCheck(tacos())).toMatchObject({ ok: true, reasons: [] });
     expect(foodsFor(tacos(), 'setAsideChili')).toEqual(['chili powder']);
     expect(isBabyFriendly(tacos())).toBe(true);
-    // 2 tsp for 4 is the most.
-    expect(isBabyFriendly(only({}, ing('chili powder', '2 tsp')))).toBe(true);
+    // Strictly less than ½ tsp a serving: 1½ tsp for 4 stays in; 2 tsp for 4 (exactly ½) doesn't.
+    expect(isBabyFriendly(only({}, ing('chili powder', '1½ tsp')))).toBe(true);
+    expect(hot(only({}, ing('chili powder', '2 tsp')))).toEqual(['chili powder']);
+    expect(hot(only({ servings: 2 }, ing('chili powder', '1 tsp')))).toEqual(['chili powder']);
     expect(hot(only({}, ing('chili powder', '1 tbsp')))).toEqual(['chili powder']);
     expect(hot(only({ servings: 2 }, ing('chili powder', '1½ tsp')))).toEqual(['chili powder']);
-    // All of it together: two teaspoons twice is four.
-    expect(isBabyFriendly(tacos({}, ing('chili powder', '1 tsp')))).toBe(true);
-    expect(hot(tacos({}, ing('chili powder', '2 tsp')))).toEqual(['chili powder']);
-    // A weight reads at 2.5 g a teaspoon: 5 g for 4 is 2 teaspoons.
-    expect(isBabyFriendly(only({}, ing('chili powder', '5 g')))).toBe(true);
+    // All of it together: the tacos' 1 tsp and ½ tsp more is 1½ for 4; 1 tsp more is 2 (½ a serving, too much).
+    expect(isBabyFriendly(tacos({}, ing('chili powder', '½ tsp')))).toBe(true);
+    expect(hot(tacos({}, ing('chili powder', '1 tsp')))).toEqual(['chili powder']);
+    // A weight reads at 2.5 g a teaspoon: 4 g for 4 is 1.6 teaspoons, 5 g is 2 (too much).
+    expect(isBabyFriendly(only({}, ing('chili powder', '4 g')))).toBe(true);
+    expect(isBabyFriendly(only({}, ing('chili powder', '5 g')))).toBe(false);
     expect(isBabyFriendly(only({}, ing('chili powder', '6 g')))).toBe(false);
     // An amount it doesn't give can't be told.
     expect(hot(only({}, ing('chili powder', 'to taste')))).toEqual(['chili powder']);
