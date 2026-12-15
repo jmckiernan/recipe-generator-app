@@ -146,6 +146,25 @@ describe('wheat foods as the recipe bank names them', () => {
   });
 });
 
+describe('more wheat flatbreads', () => {
+  // No recipe in the bank names one yet, but a recipe or a fridge can.
+  test('chapati, paratha, puri, bhatura, lavash and mantou, under their usual spellings', () => {
+    const foods = [
+      'chapati', 'chapatis', 'chapatti', 'chapathi', 'paratha', 'aloo parathas', 'parantha', 'kerala parotta', 'puri', 'puris', 'poori',
+      'pani puri', 'sev puri', 'bhelpuri', 'bhatura', 'chole bhature', 'lavash', 'lavosh crackers', 'mantou', 'Mantou buns',
+    ];
+    expect(missed('gluten', foods)).toEqual([]);
+    expect(missed('wheat', foods)).toEqual([]);
+  });
+
+  test('not purified water or purée', () => {
+    const foods = ['purified water', 'Purified Water', 'agua purificada', 'tomato purée', 'pumpkin puree', 'gluten-free chapati'];
+    expect(flagged('gluten', foods)).toEqual([]);
+    // Purified water isn't puri, even typed as an allergy.
+    expect(flagged('puri', ['purified water', 'pani puri'])).toEqual(['pani puri']);
+  });
+});
+
 describe('food made with a safe look-alike still counts for what else is in it', () => {
   test('the rest of the name is still checked', () => {
     // Peanut butter cups are milk chocolate; butternut squash soup usually has cream;
