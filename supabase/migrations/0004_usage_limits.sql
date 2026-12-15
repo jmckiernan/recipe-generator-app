@@ -64,6 +64,8 @@ revoke all on public.plan_limits, public.user_plans, public.usage_daily, public.
 grant select on public.plan_limits, public.user_plans, public.usage_daily to authenticated;
 grant select, insert, update, delete on public.plan_limits, public.user_plans, public.usage_daily, public.api_cache to service_role;
 
+-- 0012_referrals.sql and then 0014_family_plan.sql replace this version: if you run
+-- this file again, run those two again after it.
 -- Use, refund, or just look at today's (UTC) allowance in one step.
 --   p_amount > 0  take that many if they all fit (all or nothing)
 --   p_amount < 0  give that many back (after a call that failed)

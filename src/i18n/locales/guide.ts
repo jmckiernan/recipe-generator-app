@@ -93,7 +93,7 @@ export const en = {
       where: 'Admin → Free and paid features',
       how: {
         h1: 'Each costly feature is Free or Paid: AI high-protein versions, AI recipe ideas, AI-written recipes, receipt scanning, food photos, the AI item reader, recipe site search, recipes from videos, and YouTube search. Until you save, only the AI high-protein version is paid.',
-        h2: 'On the free plan, a paid feature shows a lock with "See plans", and the server answers "This is part of the paid plan" without using an AI request. The paid plan, a free trial and a free week from an invite count as paid.',
+        h2: 'On the free plan, a paid feature shows a lock with "See plans", and the server answers "This is part of the paid plan" without using an AI request. The Individual and Family plans (including a Family plan someone in your household pays for), a free trial and a free week from an invite count as paid.',
         h3: 'Saved in Supabase (app_settings, paid_features). The server reads it within a minute; phones within about 30 minutes. Your plan lists the paid-only features under "Go paid".',
       },
       check: {
@@ -844,18 +844,18 @@ export const en = {
       },
     },
     limits: {
-      name: 'Daily limits and the shared cache',
+      name: 'Allowances and the shared cache',
       where: 'Behind the scenes; Recipe videos shows "N of M YouTube searches left today"',
       how: {
-        h1: 'Each signed-in person gets a daily allowance, reset at midnight UTC. Free: 5 YouTube searches and 20 AI requests. Paid: 50 and 200.',
-        h2: 'An AI request is any call to Claude (ideas, receipts, food photos, site search, reading lists, reading recipes). A failed call is given back.',
+        h1: 'Each signed-in person gets an allowance. Free: 3 AI requests a day, 2 recipe-site searches a month, 5 YouTube searches a day. Individual: 15, 10 and 50. Family: 30, 15 and 100, shared by the household. Daily ones reset at midnight UTC, monthly ones on the 1st.',
+        h2: 'An AI request is any call to Claude except searching your sites (ideas, receipts, food photos, reading lists, reading recipes). Searching your sites has its own monthly count because it runs web searches. A failed call is given back.',
         h3: 'YouTube answers are saved in Supabase and shared, so a search anyone already made today is free.',
-        h4: 'Change limits or make someone paid in the SQL Editor (README, "Daily limits"). If Supabase can\'t be reached, requests are allowed.',
+        h4: 'Change limits or make someone paid in the SQL Editor (README, "Allowances"). If Supabase can\'t be reached, requests are allowed.',
       },
       check: {
         c1: 'Search YouTube once: the count of searches left goes down by one.',
       },
-      needs: 'Migration 0004_usage_limits.sql and SUPABASE_SECRET_KEY on Netlify. Without them nothing is limited.',
+      needs: 'Migrations 0004_usage_limits.sql and 0014_family_plan.sql, and SUPABASE_SECRET_KEY on Netlify. Without them nothing is limited.',
     },
     'taste-lists': {
       name: 'Likes, dislikes, allergies, staples',
@@ -987,21 +987,21 @@ export const en = {
       },
     },
     'paid-plan': {
-      name: 'Your plan and the paid plan',
+      name: 'Your plan: Individual and Family',
       where: 'Taste & settings → Your plan',
       how: {
-        h1: 'Shows your plan (free or paid), today\'s AI requests and YouTube searches against your daily limits, and what paid adds. Limits reset at midnight UTC.',
-        h2: 'On the web, "Upgrade" opens Stripe Checkout for a monthly subscription. Stripe charges the STRIPE_PRICE_ID price; the price shown is read from Stripe (EXPO_PUBLIC_PAID_PLAN_PRICE if it can\'t be).',
+        h1: 'Shows your plan (Free, Individual or Family), this period\'s use against each allowance, and what Individual and Family add. On Family it says who pays and how many of the 6 places are used; the whole household shares one allowance.',
+        h2: 'On the web, "Upgrade" opens Stripe Checkout for a monthly subscription. Stripe charges the STRIPE_PRICE_ID price; the price shown is read from Stripe (EXPO_PUBLIC_PAID_PLAN_PRICE if it can\'t be). With STRIPE_PRICE_ID_FAMILY set, an Individual / Family choice appears; someone their household\'s Family plan already covers sees no Upgrade.',
         h3: 'With STRIPE_PRICE_ID_YEARLY set, a Monthly / Yearly toggle shows the savings ("2 months free"). With STRIPE_TRIAL_DAYS set, people who never subscribed see "Start 7-day free trial" (card required); while trialing, Your plan says "Trial ends …".',
         h4: 'Stripe tells the server when you pay, change, cancel, or a payment fails (a webhook). The server sets your plan in Supabase. A failed payment keeps paid for 3 days while Stripe retries.',
-        h5: 'Paid people get "Manage subscription", Stripe\'s Customer Portal, to cancel or update their card. Cancelling keeps paid until the end of the month already paid for.',
+        h5: 'Paid people get "Manage subscription", Stripe\'s Customer Portal, to change plans, cancel, or update their card. Cancelling keeps paid until the end of the month already paid for.',
         h6: 'Phones show the plan and usage only: the App Store and Google Play don\'t allow selling a subscription in the app through Stripe.',
       },
       check: {
-        c1: 'With Stripe in test mode, sign in on the web, open Your plan, tap Upgrade, and pay with card 4242 4242 4242 4242. Back on Your plan it says "Paid plan" within a minute.',
+        c1: 'With Stripe in test mode, sign in on the web, open Your plan, tap Upgrade, and pay with card 4242 4242 4242 4242. Back on Your plan it says "Individual plan" (or "Family plan") within a minute.',
         c2: 'Tap Manage subscription and cancel. Your plan says "Cancelled. Paid until …".',
       },
-      needs: '{signIn} Migration 0009_billing.sql, and STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, STRIPE_PRICE_ID in Netlify (see the README, "Paid plan with Stripe"). The live site must be public: while Netlify Visitor access (team login) covers production, Stripe\'s webhook gets a 401, so paying never switches anyone to Paid, and only your Netlify team can reach Checkout.',
+      needs: '{signIn} Migration 0009_billing.sql, and STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, STRIPE_PRICE_ID in Netlify (see the README, "Individual and Family plans with Stripe"). The live site must be public: while Netlify Visitor access (team login) covers production, Stripe\'s webhook gets a 401, so paying never switches anyone to Paid, and only your Netlify team can reach Checkout.',
     },
     'invite-friend': {
       name: 'Invite a friend',
@@ -1166,7 +1166,7 @@ export const es: typeof en = {
       where: 'Admin → Free and paid features',
       how: {
         h1: 'Cada función costosa es gratis o de pago: versiones altas en proteína con IA, ideas de recetas con IA, recetas escritas con IA, escaneo de tickets, fotos de comida, el lector de artículos con IA, la búsqueda en sitios de recetas, recetas de videos y la búsqueda en YouTube. Hasta que guardes, solo la versión alta en proteína con IA es de pago.',
-        h2: 'En el plan gratis, una función de pago muestra un candado con "Ver planes", y el servidor responde "Esto es parte del plan de pago" sin usar una solicitud de IA. El plan de pago, una prueba gratis y una semana gratis por invitación cuentan como de pago.',
+        h2: 'En el plan gratis, una función de pago muestra un candado con "Ver planes", y el servidor responde "Esto es parte del plan de pago" sin usar una solicitud de IA. Los planes Individual y Familiar (también un plan Familiar que paga alguien de tu hogar), una prueba gratis y una semana gratis por invitación cuentan como de pago.',
         h3: 'Se guarda en Supabase (app_settings, paid_features). El servidor lo lee en menos de un minuto; los teléfonos, en unos 30 minutos. Tu plan muestra las funciones solo de pago en "Pásate al plan de pago".',
       },
       check: {
@@ -1917,18 +1917,18 @@ export const es: typeof en = {
       },
     },
     limits: {
-      name: 'Límites diarios y la caché compartida',
+      name: 'Cupos y la caché compartida',
       where: 'Tras bambalinas; Videos de recetas muestra "Te quedan N de M búsquedas de YouTube hoy"',
       how: {
-        h1: 'Cada persona con sesión iniciada tiene un límite diario, que se reinicia a la medianoche UTC. Gratis: 5 búsquedas de YouTube y 20 solicitudes de IA. De pago: 50 y 200.',
-        h2: 'Una solicitud de IA es cualquier llamada a Claude (ideas, tickets, fotos de comida, búsqueda en sitios, leer listas, leer recetas). Si una llamada falla, se te devuelve.',
+        h1: 'Cada persona con sesión iniciada tiene un cupo. Gratis: 3 solicitudes de IA al día, 2 búsquedas en sitios de recetas al mes y 5 búsquedas de YouTube al día. Individual: 15, 10 y 50. Familiar: 30, 15 y 100, compartidas por el hogar. Los diarios se reinician a la medianoche UTC; los mensuales, el día 1.',
+        h2: 'Una solicitud de IA es cualquier llamada a Claude excepto buscar en tus sitios (ideas, tickets, fotos de comida, leer listas, leer recetas). Buscar en tus sitios tiene su propio cupo mensual porque hace búsquedas web. Si una llamada falla, se te devuelve.',
         h3: 'Las respuestas de YouTube se guardan en Supabase y se comparten, así que una búsqueda que alguien ya hizo hoy es gratis.',
-        h4: 'Cambia los límites o haz que alguien sea de pago en el SQL Editor (README, "Daily limits"). Si no se puede llegar a Supabase, las solicitudes se permiten.',
+        h4: 'Cambia los límites o haz que alguien sea de pago en el SQL Editor (README, "Allowances"). Si no se puede llegar a Supabase, las solicitudes se permiten.',
       },
       check: {
         c1: 'Busca en YouTube una vez: el número de búsquedas que te quedan baja en uno.',
       },
-      needs: 'La migración 0004_usage_limits.sql y SUPABASE_SECRET_KEY en Netlify. Sin ellas no hay ningún límite.',
+      needs: 'Las migraciones 0004_usage_limits.sql y 0014_family_plan.sql, y SUPABASE_SECRET_KEY en Netlify. Sin ellas no hay ningún límite.',
     },
     'taste-lists': {
       name: 'Lo que te gusta, lo que no, alergias y lo básico',
@@ -2060,21 +2060,21 @@ export const es: typeof en = {
       },
     },
     'paid-plan': {
-      name: 'Tu plan y el plan de pago',
+      name: 'Tu plan: Individual y Familiar',
       where: 'Gustos y ajustes → Tu plan',
       how: {
-        h1: 'Muestra tu plan (gratis o de pago), las solicitudes de IA y búsquedas de YouTube de hoy contra tus límites diarios, y lo que agrega el plan de pago. Los límites se reinician a la medianoche UTC.',
-        h2: 'En la web, "Mejorar plan" abre Stripe Checkout para una suscripción mensual. Stripe cobra el precio de STRIPE_PRICE_ID; el precio que se muestra se lee de Stripe (EXPO_PUBLIC_PAID_PLAN_PRICE si no se puede).',
+        h1: 'Muestra tu plan (Gratis, Individual o Familiar), el uso de este periodo contra cada cupo, y lo que agregan Individual y Familiar. En Familiar dice quién paga y cuántos de los 6 lugares se usan; todo el hogar comparte un solo cupo.',
+        h2: 'En la web, "Mejorar plan" abre Stripe Checkout para una suscripción mensual. Stripe cobra el precio de STRIPE_PRICE_ID; el precio que se muestra se lee de Stripe (EXPO_PUBLIC_PAID_PLAN_PRICE si no se puede). Con STRIPE_PRICE_ID_FAMILY configurada aparece la opción Individual / Familiar; quien ya está cubierto por el plan Familiar de su hogar no ve "Mejorar plan".',
         h3: 'Con STRIPE_PRICE_ID_YEARLY configurada, un selector Mensual / Anual muestra el ahorro ("2 meses gratis"). Con STRIPE_TRIAL_DAYS configurada, quienes nunca se suscribieron ven "Empieza tu prueba gratis de 7 días" (pide tarjeta); durante la prueba, Tu plan dice "La prueba termina el …".',
         h4: 'Stripe le avisa al servidor cuando pagas, cambias, cancelas o falla un pago (un webhook). El servidor pone tu plan en Supabase. Si falla un pago, el plan de pago se mantiene 3 días mientras Stripe reintenta.',
-        h5: 'Quienes pagan tienen "Administrar suscripción", el Customer Portal de Stripe, para cancelar o actualizar su tarjeta. Al cancelar, el plan de pago sigue hasta el final del mes ya pagado.',
+        h5: 'Quienes pagan tienen "Administrar suscripción", el Customer Portal de Stripe, para cambiar de plan, cancelar o actualizar su tarjeta. Al cancelar, el plan de pago sigue hasta el final del mes ya pagado.',
         h6: 'Los teléfonos solo muestran el plan y el uso: la App Store y Google Play no permiten vender una suscripción dentro de la app con Stripe.',
       },
       check: {
-        c1: 'Con Stripe en modo de prueba, inicia sesión en la web, abre Tu plan, toca Mejorar plan y paga con la tarjeta 4242 4242 4242 4242. De vuelta en Tu plan, en menos de un minuto dice "Plan de pago".',
+        c1: 'Con Stripe en modo de prueba, inicia sesión en la web, abre Tu plan, toca Mejorar plan y paga con la tarjeta 4242 4242 4242 4242. De vuelta en Tu plan, en menos de un minuto dice "Plan Individual" (o "Plan Familiar").',
         c2: 'Toca Administrar suscripción y cancela. Tu plan dice "Cancelada. Pagado hasta el …".',
       },
-      needs: '{signIn} La migración 0009_billing.sql, y STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET y STRIPE_PRICE_ID en Netlify (ver el README, "Paid plan with Stripe"). El sitio en vivo debe ser público: mientras Netlify Visitor access (team login) proteja producción, el webhook de Stripe recibe un 401, así que pagar nunca cambia a nadie al plan de pago, y solo tu equipo de Netlify puede llegar al pago.',
+      needs: '{signIn} La migración 0009_billing.sql, y STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET y STRIPE_PRICE_ID en Netlify (ver el README, "Individual and Family plans with Stripe"). El sitio en vivo debe ser público: mientras Netlify Visitor access (team login) proteja producción, el webhook de Stripe recibe un 401, así que pagar nunca cambia a nadie al plan de pago, y solo tu equipo de Netlify puede llegar al pago.',
     },
     'invite-friend': {
       name: 'Invitar a un amigo',
