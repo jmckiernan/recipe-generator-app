@@ -6,7 +6,7 @@
 // had cooks), a breakfast or lunch by "date:meal" (slotKey). They live on this device
 // first (src/db/mealCooks.ts) and, in a household, sync through Supabase
 // (src/sync/cookSync.ts): dinners in meal_plan_cooks (0011_meal_plan_cooks.sql),
-// breakfasts and lunches in meal_plan_daytime_cooks (0013_meal_plan_daytime_cooks.sql).
+// breakfasts and lunches in meal_plan_daytime_cooks (0015_meal_plan_daytime_cooks.sql).
 
 import type { Member, Person } from './household';
 import type { MealId } from './recipeTypes';
@@ -442,7 +442,7 @@ export function diffCookReminders(scheduled: ScheduledReminder[], desired: CookR
   return { cancel, schedule: desired.filter((d) => !keep.has(d.id)) };
 }
 
-// ---------- Sync (meal_plan_cooks 0011, meal_plan_daytime_cooks 0013) ----------
+// ---------- Sync (meal_plan_cooks 0011, meal_plan_daytime_cooks 0015) ----------
 
 /**
  * A row of public.meal_plan_cooks (dinners; no meal column) or
@@ -531,7 +531,7 @@ export function markClean(map: CookMap, sent: { date: string; meal?: MealId; upd
 }
 
 /**
- * The household database hasn't run 0011 (or 0013) yet: PostgREST answers 404 with PGRST205
+ * The household database hasn't run 0011 (or 0015) yet: PostgREST answers 404 with PGRST205
  * ("Could not find the table … in the schema cache"), or Postgres says 42P01.
  */
 export function isMissingTable(err: { code?: string | null; message?: string | null; status?: number | null } | null | undefined): boolean {

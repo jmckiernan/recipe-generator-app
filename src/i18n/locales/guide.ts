@@ -938,7 +938,7 @@ export const en = {
         c3: 'With a child under Household → People you cook for, tap their name in Who\'s cooking, then "Rotate cooks this week": they get dinners too.',
         c4: 'Phone: assign tomorrow\'s dinner to Me, set the time to one a few minutes ahead, and wait for the reminder.',
       },
-      needs: 'To share cooks with the household: migration 0011_meal_plan_cooks.sql (run after 0010), and 0013_meal_plan_daytime_cooks.sql for breakfast and lunch cooks. Without them, cooks stay on each device.',
+      needs: 'To share cooks with the household: migration 0011_meal_plan_cooks.sql (run after 0010), and 0015_meal_plan_daytime_cooks.sql for breakfast and lunch cooks. Without them, cooks stay on each device.',
     },
     'sign-in': {
       name: 'Sign in',
@@ -2014,7 +2014,7 @@ export const es: typeof en = {
         c3: 'Con un niño en Hogar → Personas para quienes cocinas, toca su nombre en Quién cocina y luego "Turnar quién cocina esta semana": también le tocan cenas.',
         c4: 'Teléfono: asígnate la cena de mañana (Yo), pon una hora unos minutos adelante y espera el recordatorio.',
       },
-      needs: 'Para compartir quién cocina con el hogar: la migración 0011_meal_plan_cooks.sql (se corre después de la 0010), y la 0013_meal_plan_daytime_cooks.sql para el desayuno y la comida. Sin ellas, quién cocina se queda en cada dispositivo.',
+      needs: 'Para compartir quién cocina con el hogar: la migración 0011_meal_plan_cooks.sql (se corre después de la 0010), y la 0015_meal_plan_daytime_cooks.sql para el desayuno y la comida. Sin ellas, quién cocina se queda en cada dispositivo.',
     },
     'sign-in': {
       name: 'Iniciar sesión',

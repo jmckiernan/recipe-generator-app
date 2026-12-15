@@ -2,7 +2,7 @@
 // - dinners: public.meal_plan_cooks (migration 0011_meal_plan_cooks.sql), one row a
 //   night, as before breakfast and lunch had cooks, so older versions of the app keep
 //   working with it;
-// - breakfasts and lunches: public.meal_plan_daytime_cooks (0013_meal_plan_daytime_cooks.sql),
+// - breakfasts and lunches: public.meal_plan_daytime_cooks (0015_meal_plan_daytime_cooks.sql),
 //   one row a day and meal.
 // Each lane uploads its own assignments and pulls from its own cursor.
 //
@@ -35,7 +35,7 @@ export interface CookStoreState {
   householdId?: string;
 }
 
-/** Which table a sync round works with: dinners (0011) or breakfasts and lunches (0013). */
+/** Which table a sync round works with: dinners (0011) or breakfasts and lunches (0015). */
 export type CookLane = 'dinner' | 'daytime';
 
 const LANES: Record<CookLane, { table: string; onConflict: string; migration: string; what: string }> = {
@@ -43,7 +43,7 @@ const LANES: Record<CookLane, { table: string; onConflict: string; migration: st
   daytime: {
     table: 'meal_plan_daytime_cooks',
     onConflict: 'household_id,plan_date,meal',
-    migration: '0013_meal_plan_daytime_cooks.sql',
+    migration: '0015_meal_plan_daytime_cooks.sql',
     what: 'breakfast and lunch cooks',
   },
 };
@@ -74,7 +74,7 @@ function backOff(cursor: string): string {
 export interface CookSyncResult {
   pushed: number;
   changed: number;
-  /** The lane's table doesn't exist yet (0011 or 0013 not run). */
+  /** The lane's table doesn't exist yet (0011 or 0015 not run). */
   missing: boolean;
 }
 

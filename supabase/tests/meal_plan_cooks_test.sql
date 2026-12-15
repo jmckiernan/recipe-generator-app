@@ -1,6 +1,6 @@
--- Cook assignment checks: dinners (0011) and breakfasts and lunches (0013). Run after auth_stub.sql and the migrations:
+-- Cook assignment checks: dinners (0011) and breakfasts and lunches (0015). Run after auth_stub.sql and the migrations:
 --   psql -v ON_ERROR_STOP=1 -f auth_stub.sql -f ../migrations/0001_household.sql \
---     -f ../migrations/0011_meal_plan_cooks.sql -f ../migrations/0013_meal_plan_daytime_cooks.sql -f meal_plan_cooks_test.sql
+--     -f ../migrations/0011_meal_plan_cooks.sql -f ../migrations/0015_meal_plan_daytime_cooks.sql -f meal_plan_cooks_test.sql
 \set A '''aaaaaaaa-0000-0000-0000-000000000001'''
 \set B '''bbbbbbbb-0000-0000-0000-000000000002'''
 \set C '''cccccccc-0000-0000-0000-000000000003'''

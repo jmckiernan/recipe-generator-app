@@ -149,7 +149,7 @@ export function useMealCooks(): MealCooks {
 /**
  * One per table and app session: once a table is found missing, its sync stays off until
  * the app restarts (web: until the tab closes). Dinners and breakfasts/lunches are apart,
- * so a household that ran 0011 but not 0013 still shares its dinner cooks.
+ * so a household that ran 0011 but not 0015 still shares its dinner cooks.
  */
 const runners: Record<CookLane, ReturnType<typeof cookSyncRunner>> = {
   dinner: cookSyncRunner(undefined, sessionMemo()),

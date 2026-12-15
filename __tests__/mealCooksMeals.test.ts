@@ -307,7 +307,7 @@ describe('two tables: dinners and breakfasts/lunches', () => {
     expect((await syncCooks(phone, d.remote, 'h2', ME)).pushed).toBe(1);
   });
 
-  test('without 0013 the dinners still sync; breakfasts and lunches wait on the phone', async () => {
+  test('without 0015 the dinners still sync; breakfasts and lunches wait on the phone', async () => {
     const logs: string[] = [];
     const missing: CookRemote = {
       upsert: async () => {
@@ -326,7 +326,7 @@ describe('two tables: dinners and breakfasts/lunches', () => {
     expect((await dayRunner.run(phone, missing, 'h1', ME))?.missing).toBe(true);
     expect(dayRunner.disabled).toBe(true);
     expect(logs).toEqual([
-      '[cooks] meal_plan_daytime_cooks table not found (run 0013_meal_plan_daytime_cooks.sql); keeping breakfast and lunch cooks on this device.',
+      '[cooks] meal_plan_daytime_cooks table not found (run 0015_meal_plan_daytime_cooks.sql); keeping breakfast and lunch cooks on this device.',
     ]);
     const d = dinners();
     expect(await dinnerRunner.run(phone, d.remote, 'h1', ME)).toMatchObject({ pushed: 1, missing: false });

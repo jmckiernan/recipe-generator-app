@@ -320,7 +320,7 @@ Likes, ratings, nutrition, and the week plan stay personal.
    each later file in `supabase/migrations/`, by number (`0002_…`, `0003_…`, `0004_usage_limits.sql`,
    `0005_app_settings.sql`, `0006_shopping_store.sql`, `0007_recipe_bank.sql`,
    `0008_bookmarks.sql` for the shared Want to cook list, … `0010_household_people.sql`,
-   `0011_meal_plan_cooks.sql` for shared cooks, … `0013_meal_plan_daytime_cooks.sql` for
+   `0011_meal_plan_cooks.sql` for shared cooks, … `0015_meal_plan_daytime_cooks.sql` for
    breakfast and lunch cooks). Each is safe to run again.
    Until a file is run, the app keeps that kind of data on the phone and shares it once
    the table exists.
@@ -396,7 +396,7 @@ Give each meal on the week plan a cook, and the cook gets a reminder the day bef
 - **Works on one device without Supabase**: assignments are saved on the device.
 - **In a household** the cooks are shared live once the household database has the tables:
   run **`supabase/migrations/0011_meal_plan_cooks.sql` after `0010_household_people.sql`**, and
-  **`0013_meal_plan_daytime_cooks.sql`** for breakfast and lunch cooks, in the Supabase SQL
+  **`0015_meal_plan_daytime_cooks.sql`** for breakfast and lunch cooks, in the Supabase SQL
   Editor (paste the whole file, Run; safe to run again). Dinners stay in `meal_plan_cooks`,
   unchanged, so older versions of the app keep working; breakfasts and lunches have their own
   table, `meal_plan_daytime_cooks`. Until a table exists the app notices, quietly stops trying
@@ -1073,7 +1073,7 @@ cd supabase/tests && createdb fc_bank_test && psql -v ON_ERROR_STOP=1 -d fc_bank
 cd supabase/tests && createdb fc_settings_test && psql -v ON_ERROR_STOP=1 -d fc_settings_test -f auth_stub.sql -f ../migrations/0005_app_settings.sql -f app_settings_test.sql
 cd supabase/tests && createdb fc_referral_test && psql -v ON_ERROR_STOP=1 -d fc_referral_test -f auth_stub.sql -f ../migrations/0004_usage_limits.sql -f ../migrations/0012_referrals.sql -f referral_test.sql
 cd supabase/tests && createdb fc_family_test && psql -v ON_ERROR_STOP=1 -d fc_family_test -f auth_stub.sql -f ../migrations/0001_household.sql -f ../migrations/0004_usage_limits.sql -f ../migrations/0012_referrals.sql -f ../migrations/0014_family_plan.sql -f family_test.sql
-cd supabase/tests && createdb fc_cooks_test && psql -v ON_ERROR_STOP=1 -d fc_cooks_test -f auth_stub.sql -f ../migrations/0001_household.sql -f ../migrations/0011_meal_plan_cooks.sql -f ../migrations/0013_meal_plan_daytime_cooks.sql -f meal_plan_cooks_test.sql
+cd supabase/tests && createdb fc_cooks_test && psql -v ON_ERROR_STOP=1 -d fc_cooks_test -f auth_stub.sql -f ../migrations/0001_household.sql -f ../migrations/0011_meal_plan_cooks.sql -f ../migrations/0015_meal_plan_daytime_cooks.sql -f meal_plan_cooks_test.sql
 ```
 
 ## Shipping to the App Store
