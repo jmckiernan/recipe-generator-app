@@ -96,6 +96,8 @@ function coreNameNow(name: string): string {
   // Spanish names match as the English food they mean ("pimientos rojos" → "bell pepper").
   const english = englishFood(name);
   if (english) name = english;
+  // One food, two spellings: "half-and-half" is "half and half".
+  name = name.replace(/\bhalf-and-half\b/gi, 'half and half');
   const words = normalizeName(name)
     .split(' ')
     .filter((w) => !DESCRIPTORS.has(w));
@@ -120,6 +122,10 @@ const COMPOUNDS = new Set([
   'sour cream',
   'ice cream',
   'cream cheese',
+  // Not cream: "cream of tartar" is for baking, "cream of wheat" is a cereal.
+  'cream of tartar',
+  'cream of coconut',
+  'cream of wheat',
   'coconut milk',
   'almond milk',
   'oat milk',

@@ -1,4 +1,5 @@
-// "Get the gear" links at the bottom of a recipe (Amazon first, Walmart second).
+// "Get the gear" links at the bottom of a recipe (Amazon first, Walmart second), and
+// protein powder options on Amazon from a recipe's ingredients (see the end).
 //
 // Hand-picked products first: a tool's curated Amazon ASIN or Walmart item id in
 // domain/equipment.ts. Without one, a store search for the tool's query.
@@ -10,6 +11,7 @@
 
 import type { Equipment } from './equipment';
 import { walmartAffiliateFrom, type WalmartAffiliate } from './delivery';
+import { isAllergen } from './taste';
 import { t as tr } from '../i18n';
 
 export interface AffiliateIds {
@@ -86,6 +88,42 @@ export function storeRegionOk(locale: string | undefined): boolean {
 
 export const AMAZON_DISCLOSURE = 'As an Amazon Associate we earn from qualifying purchases.';
 export const AFFILIATE_NOTE = 'FridgeChef may earn a small commission from store links, at no extra cost to you.';
+
+// ---------- Protein powder: the options on Amazon ----------
+// Every recipe with protein powder links to it from its ingredient list: an Amazon search
+// for that powder ("vanilla whey protein powder"), to see the options. Never a link to
+// something you're allergic to: plant protein powder instead (most protein powder is
+// whey), or no link at all.
+
+const PROTEIN_POWDER = /\bprotein powders?\b|\b(?:whey|casein) protein\b/;
+const PLANT_PROTEIN_POWDER = 'plant protein powder';
+// Most protein powder is whey or casein, both milk; plant protein says so. Spelled out
+// here as well, so a milk allergy never gets a link to whey, whatever the allergen lists say.
+const PLANT_POWDER = /\b(?:pea|soy|rice|hemp|pumpkin seed|plant|plant[- ]based) protein\b/;
+const MILK = ['milk', 'whey', 'casein', 'lactose'];
+
+const allergic = (powder: string, allergies: string[]): boolean =>
+  isAllergen(powder, allergies) || (!PLANT_POWDER.test(powder) && MILK.some((m) => isAllergen(m, allergies)));
+
+/** "protein powder", "vanilla whey protein powder", "whey protein"; not "protein bar" or "high-protein bread". */
+export function isProteinPowder(name: string): boolean {
+  return PROTEIN_POWDER.test(name.toLowerCase());
+}
+
+export interface ProteinPowderLink {
+  url: string;
+  /** The search is for plant protein: the recipe's own, or in place of a powder you're allergic to. */
+  plant: boolean;
+}
+
+/** Amazon's options for this protein powder. Undefined when it isn't protein powder, or every choice is an allergen. */
+export function proteinPowderLink(name: string, allergies: string[], amazonTag?: string): ProteinPowderLink | undefined {
+  if (!isProteinPowder(name)) return undefined;
+  const query = name.toLowerCase().replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!allergic(query, allergies)) return { url: amazonUrl({ query }, amazonTag), plant: PLANT_POWDER.test(query) };
+  if (!allergic(PLANT_PROTEIN_POWDER, allergies)) return { url: amazonUrl({ query: PLANT_PROTEIN_POWDER }, amazonTag), plant: true };
+  return undefined;
+}
 
 /** The disclosures in the app's language (the constants above are the English wording). */
 export const amazonDisclosure = (): string => tr('tonight.gear.amazonDisclosure');

@@ -26,7 +26,12 @@ and Claude for fresh recipe ideas.
 - **Ingredient swaps:** a missing ingredient suggests a swap from food you have ("Out of
   buttermilk? Use milk + lemon"), never one with an allergen or something you dislike.
 - **Star ratings, likes, dislikes:** these shape the ranking. **Allergies** are a hard filter,
-  and groups like dairy, gluten, and nuts are expanded to the foods that contain them.
+  and groups like dairy, gluten, and nuts are expanded to the foods that contain them, under
+  their other names too (ghee, orzo, prawns, miso, hummus). Food that only sounds like an
+  allergen doesn't count: butternut squash and coconut milk aren't dairy, eggplant isn't egg,
+  and buckwheat isn't wheat. "Gluten-free" clears a food for a gluten allergy but not a wheat
+  allergy (it can be made with wheat starch); "vegan" clears it for dairy and egg. The lists
+  are in `src/domain/taste.ts`.
 - **Staples** (salt, oil, ...) are assumed on hand and don't count toward ingredient limits.
 - **Nightly reminder** at a time you choose, listing food within your X-day window.
 - **Weekly plan reminder** (off by default; Taste & settings): "Plan next week: 5 dinners ready
@@ -97,7 +102,10 @@ and Claude for fresh recipe ideas.
 - **Recipes from your favorite sites** ("Find recipes on your sites" on Tonight):
   - Import any recipe by pasting its link. Most recipe sites publish structured recipe
     data. The app saves a summary (ingredients matched against your fridge, steps,
-    time, servings) and always links back to the original.
+    time, servings) and always links back to the original. Ingredient lines, there and in
+    recipes you add, keep the food's whole name ("hot sauce", "whole milk", "cream of
+    tartar") and drop amounts, prep and serving notes ("2 cups hot water" is water);
+    "chicken or vegetable broth" is read as chicken broth.
   - Add favorite sites on the Taste tab. **Search my sites for me** uses Claude web
     search, limited to only those sites, to find recipes that use what's expiring.
     Results are checked so every link really points to one of your sites. There are also
@@ -255,8 +263,9 @@ the recipe's versions, `src/domain/proteinVersion.ts`):
 
 1. Half again as much of the dish's own protein, with the new amount written out.
 2. Swaps that add protein: Greek yogurt for sour cream or mayo, chickpea pasta for pasta.
-3. Add-ins that suit the dish: egg whites or cottage cheese in eggs, Greek yogurt in oats,
-   edamame in a stir-fry, beans in soups and chili, an egg on a rice bowl.
+3. Add-ins that suit the dish: egg whites or cottage cheese in eggs, Greek yogurt or protein
+   powder in oats, edamame in a stir-fry, beans in soups and chili, an egg on a rice bowl.
+   Most protein powder is whey, so with a dairy allergy it's plant protein powder instead.
 
 It never adds an allergen or a dislike, and a swap never sends you shopping: if you have the
 original and not the swap, it's a tip instead. Sides and desserts get none, and the chip only
@@ -536,6 +545,17 @@ Amazon Fresh isn't used: groceries still go through Send to… (Instacart, Walma
 A tool with an id links to that product; one without links to a store search for its
 `query` (e.g. "cast iron skillet 12 inch"). Ids that don't look right are ignored.
 
+**Protein powder options.** Every recipe with protein powder links to it under the
+ingredient: **Protein powder options on Amazon**, an Amazon search for that powder
+("vanilla protein powder"), with the disclosure right below. Same rules as the gear links:
+US only, the tracking id above, `rel="sponsored noopener"`, every plan. It never links to
+something you're allergic to. Most protein powder is whey or casein, so with a dairy
+allergy it's **Plant protein powder options on Amazon** instead (a recipe's own pea or
+plant protein stays as it is); with no safe choice, there's no link. That covers the 49
+bank recipes with protein powder, the high-protein versions that add it, and AI or your
+own recipes. The public recipe page (`/r/<id>`) doesn't have it: it's cached and served
+the same to everyone, so it can't keep to US only.
+
 ## Recipe search, "Made with" and the gear wishlist (new)
 
 **Search.** Collections has one search box at the top; Tonight and Week plan have a small
@@ -552,13 +572,17 @@ it works offline, and each recipe is read once and cached (by object and by id, 
 refreshed copy of the bank isn't re-read). A search over the ~2,200 bank recipes takes a few
 milliseconds; the first index takes a fraction of a second.
 
-**Made with.** A "Made with…" chip opens a sheet of the appliances that have recipes, each
+**Made with.** A "Made with…" chip opens a dialog (centered, like the app's other dialogs) of the appliances that have recipes, each
 with its count ("Ninja Creami · 15"), most first; picks show as removable chips and mean
 "any of these". On Collections the top few are also chips in the row, and it combines with
 search and the No-cook / No-bake / Microwave chips. On Tonight and Week plan it sits next to
 "Kind of recipe". On Tonight, picking a tool you haven't marked as yours wins over "Only
 recipes I have the gear for" (a note says so). Week plan re-plans the nights ahead, and a
-night that can't use the tool says so. Collections also gets a set per appliance with 8+
+night that can't use the tool says so. Tonight's picker only counts tonight's ideas, so its
+dialog also links to every recipe by appliance on Collections. The **Search recipes** box on
+Tonight and Week plan has its own "Browse by appliance" picker over every recipe (not
+narrowed by meal, time, shopping or kind of recipe): the top 5 show, with a link to all of
+them on Collections. Collections also gets a set per appliance with 8+
 recipes (Air fryer, Instant Pot, Slow cooker, Vitamix & high-speed blender, Ninja Creami,
 Food processor, Sous vide, Flat-top griddle, Waffle iron, Stand mixer, Smoker, Pizza oven,
 Rice cooker, Toaster oven, Bread machine, Dehydrator). Never for pans and bakeware.

@@ -351,6 +351,7 @@ export default function Tonight() {
           onChange={setMadeWith}
           counts={gearChoices}
           emptyNote={tr('tonight.madeWith.noneTonight')}
+          browseAll
           note={
             notOwned.length
               ? tr('tonight.madeWith.overridesGear', { tools: joinList(notOwned.map(gearLabel)), filter: tr('tonight.filters.gearOnly') })

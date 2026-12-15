@@ -297,6 +297,8 @@ export const en = {
     viewOnWalmartA11y: 'View {tool} on Walmart',
     amazonDisclosure: 'As an Amazon Associate we earn from qualifying purchases.',
     affiliateNote: 'FridgeChef may earn a small commission from store links, at no extra cost to you.',
+    proteinPowderOptions: 'Protein powder options on Amazon',
+    plantProteinPowderOptions: 'Plant protein powder options on Amazon',
     saveForLater: 'Save for later',
     saved: 'Saved',
     saveForLaterA11y: 'Save {tool} to your gear wishlist',
@@ -318,6 +320,7 @@ export const en = {
     done: 'Done',
     clear: 'Clear',
     overridesGear: 'Showing {tools} recipes too: picking it here wins over “{filter}”.',
+    browseAll: 'Browse every recipe by appliance ›',
   },
   equipment: {
     airFryer: 'Air fryer',
@@ -742,6 +745,8 @@ export const es: typeof en = {
     viewOnWalmartA11y: 'Ver {tool} en Walmart',
     amazonDisclosure: 'Como Afiliado de Amazon, ganamos con las compras que califican.',
     affiliateNote: 'FridgeChef puede ganar una pequeña comisión por los enlaces a tiendas, sin costo extra para ti.',
+    proteinPowderOptions: 'Opciones de proteína en polvo en Amazon',
+    plantProteinPowderOptions: 'Opciones de proteína vegetal en polvo en Amazon',
     saveForLater: 'Guardar para después',
     saved: 'Guardado',
     saveForLaterA11y: 'Guardar {tool} en tu lista de utensilios deseados',
@@ -763,6 +768,7 @@ export const es: typeof en = {
     done: 'Listo',
     clear: 'Borrar',
     overridesGear: 'También se muestran recetas con {tools}: elegirlo aquí gana sobre “{filter}”.',
+    browseAll: 'Ver todas las recetas por aparato ›',
   },
   equipment: {
     airFryer: 'Freidora de aire',
