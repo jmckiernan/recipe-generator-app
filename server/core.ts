@@ -9,7 +9,8 @@ import { z } from 'zod';
 import { AiTally, type PricedResponse } from './aiCost.js';
 import { type AiModelChoice, aiModelFor, fallbackParams } from './aiModels.js';
 import { saveToBank } from './bank.js';
-import { type ApiContext, QuotaError, type QuotaKind, quotaMessage } from './limits.js';
+import { type ApiContext, type CacheStore, processCache, QuotaError, type QuotaKind, quotaMessage } from './limits.js';
+import { aiBlockedOf, allBlockedMessage, braveFindRecipes, rememberAiBlocked, SiteSearchError } from './siteSearch.js';
 import { langOf, localizeBody, writeInSpanish, type Lang } from './language.js';
 import { instagramPost, readRecipeText, SocialError, youtubeChannels, youtubeSearch, youtubeVideo } from './social.js';
 import {
@@ -549,17 +550,29 @@ function blockedDomains(err: unknown): string[] {
   return Array.from(m[1].matchAll(/['"]([^'"]+)['"]/g), (x) => x[1].toLowerCase().replace(/^www\./, ''));
 }
 
+/**
+ * Claude's web search on the person's sites. Sites that block Anthropic's crawler are
+ * left out before searching (server/siteSearch.ts) and reported as `blocked`; one the
+ * API refuses anyway is remembered for next time.
+ */
 async function findRecipes(
   r: z.infer<typeof FindRequestSchema>,
+  cache: CacheStore,
   tally?: AiTally,
   pick: AiModelChoice = aiModelFor('recipes'),
-): Promise<{ recipes: (FoundRecipe & { site: string })[]; blocked: string[] }> {
+): Promise<{ recipes: (FoundRecipe & { site: string })[]; blocked: string[]; engine: 'ai' }> {
   const { model, effort } = pick;
+  const blocked = await aiBlockedOf(r.sites, cache);
+  let sites = r.sites.filter((s) => !blocked.includes(s));
+  if (sites.length === 0) throw new HttpError(422, allBlockedMessage(blocked));
+  const foods = r.ingredients;
   const prompt = [
     // A search tool works better when the model knows today's date.
     `Today's date is ${new Date().toISOString().slice(0, 10)}.`,
-    `Find up to 5 recipe pages on these sites: ${r.sites.join(', ')}.`,
-    `They have: ${r.ingredients.join(', ') || 'a mostly empty fridge'}. Prefer recipes that use several of these, especially the first few (they expire soonest).`,
+    `Find up to 6 recipe pages on these sites: ${sites.join(', ')}.`,
+    foods.length > 1
+      ? `They want to use up: ${foods.join(', ')} (the first ones expire soonest). These may not go together in one dish, so search for each food on its own (and for foods that do go well together, both at once). A recipe that uses just one of them is fine. Try to cover each food.`
+      : `They want to use up: ${foods[0] ?? 'anything; their fridge is mostly empty'}.`,
     `They like: ${r.likes.join(', ') || 'unknown'}.`,
     `Allergies (never include recipes that need these): ${r.allergies.join(', ') || 'none'}.`,
     r.request ? `Their request: ${r.request}` : '',
@@ -569,8 +582,6 @@ async function findRecipes(
     .filter(Boolean)
     .join('\n');
 
-  let sites = r.sites;
-  const blocked: string[] = [];
   const messages: Anthropic.Beta.BetaMessageParam[] = [{ role: 'user', content: prompt }];
 
   for (let turn = 0; turn < 6; turn++) {
@@ -593,13 +604,10 @@ async function findRecipes(
       const bad = blockedDomains(err);
       const remaining = sites.filter((s) => !bad.some((d) => s === d || s.endsWith('.' + d)));
       if (bad.length === 0 || remaining.length === sites.length) throw err;
-      blocked.push(...sites.filter((s) => !remaining.includes(s)));
-      if (remaining.length === 0) {
-        throw new HttpError(
-          422,
-          `${blocked.join(', ')} ${blocked.length === 1 ? "doesn't" : "don't"} allow AI search. Use the link below to search it yourself, or add another site.`,
-        );
-      }
+      const refused = sites.filter((s) => !remaining.includes(s));
+      blocked.push(...refused);
+      await rememberAiBlocked(refused, cache);
+      if (remaining.length === 0) throw new HttpError(422, allBlockedMessage(blocked));
       sites = remaining;
       turn--; // rejected before it started, so it doesn't count as a turn
       continue;
@@ -623,7 +631,7 @@ async function findRecipes(
           return site && x.url.startsWith('https://') ? { ...x, site } : null;
         })
         .filter((x): x is FoundRecipe & { site: string } => x !== null);
-      return { recipes, blocked };
+      return { recipes, blocked, engine: 'ai' };
     }
     if (response.stop_reason === 'pause_turn') {
       // Long server-side search: send the turn back and the server resumes it.
@@ -834,6 +842,8 @@ export const BODY_LIMIT: Record<Route, number> = {
  * Routes that call Claude, and which allowance each counts against. Searching
  * your recipe sites runs up to 5 web searches (1¢ each), about ten times the
  * cost of a normal request, so it has its own monthly allowance (site_search).
+ * With Brave Search instead (server/siteSearch.ts), each tap is still one from that
+ * allowance: it's billed per search too.
  */
 export const AI_ROUTES: Partial<Record<Route, QuotaKind>> = {
   recipes: 'ai',
@@ -995,7 +1005,14 @@ async function dispatch(
     if (route === 'find-recipes') {
       const p = FindRequestSchema.safeParse(body);
       if (!p.success) return { status: 400, body: { error: p.error.message } };
-      return { status: 200, body: await findRecipes(p.data, tally, pick) };
+      const cache = ctx.cache ?? processCache;
+      // Brave Search when the admin picked it and the server has its key; otherwise Claude's web search.
+      const braveKey = process.env.BRAVE_SEARCH_API_KEY;
+      const engine = ctx.settings ? (await ctx.settings()).siteSearchEngine : 'ai';
+      if (engine === 'brave' && braveKey) {
+        return { status: 200, body: await braveFindRecipes(p.data, braveKey, { cache, fetch: ctx.fetch }) };
+      }
+      return { status: 200, body: await findRecipes(p.data, cache, tally, pick) };
     }
     const p = RequestSchema.safeParse(body);
     if (!p.success) return { status: 400, body: { error: p.error.message } };
@@ -1006,7 +1023,7 @@ async function dispatch(
     return { status: 200, body: out };
   } catch (err) {
     if (err instanceof QuotaError) return { status: 429, body: { error: err.message, quota: err.quota } };
-    if (err instanceof HttpError || err instanceof SocialError) return { status: err.status, body: { error: err.message } };
+    if (err instanceof HttpError || err instanceof SocialError || err instanceof SiteSearchError) return { status: err.status, body: { error: err.message } };
     if (err instanceof Anthropic.APIConnectionTimeoutError) {
       return { status: 504, body: { error: 'The AI took too long to answer. Try again, or ask for something simpler.' } };
     }

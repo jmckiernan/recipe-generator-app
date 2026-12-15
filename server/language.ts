@@ -50,6 +50,9 @@ const EXACT: Record<string, string> = {
   'YouTube could not find that.': 'YouTube no encontró eso.',
   'YouTube search is not set up on the server yet (YOUTUBE_API_KEY is missing).': 'La búsqueda en YouTube todavía no está configurada en el servidor (falta YOUTUBE_API_KEY).',
   'Could not reach YouTube.': 'No se pudo conectar con YouTube.',
+  'Could not reach Brave Search.': 'No se pudo conectar con Brave Search.',
+  "The server's Brave Search key is invalid.": 'La clave de Brave Search del servidor no es válida.',
+  'Brave Search is busy or out of searches for now. Try again later.': 'Brave Search está ocupado o se quedó sin búsquedas por ahora. Intenta más tarde.',
   'Type something to search for.': 'Escribe algo para buscar.',
   'Type a channel name, @handle, or link.': 'Escribe el nombre de un canal, su @usuario o un enlace.',
   'That is not a YouTube video link.': 'Ese no es un enlace de un video de YouTube.',
@@ -83,10 +86,11 @@ const PATTERNS: [RegExp, (m: RegExpMatchArray) => string][] = [
   [/^YouTube error (\d+)$/, (m) => `Error de YouTube ${m[1]}`],
   [/^The site answered (\d+)\.$/, (m) => `El sitio respondió ${m[1]}.`],
   [
-    /^(.+) (doesn't|don't) allow AI search\. Use the link below to search it yourself, or add another site\.$/,
+    /^(.+) (doesn't|don't) allow AI search\. Use the links to search (it|them) yourself, or add another site\.$/,
     (m) =>
-      `${m[1]} no ${m[2] === "doesn't" ? 'permite' : 'permiten'} búsquedas con IA. Usa el enlace de abajo para buscar tú mismo o agrega otro sitio.`,
+      `${m[1]} no ${m[2] === "doesn't" ? 'permite' : 'permiten'} búsquedas con IA. Usa los enlaces para buscar tú mismo o agrega otro sitio.`,
   ],
+  [/^Brave Search error (\d+)$/, (m) => `Error de Brave Search ${m[1]}`],
   [
     /^This search needs (\d+) YouTube searches \(one per creator\) and you have (\d+) left today\. Pick fewer creators, or search all of YouTube\.$/,
     (m) =>

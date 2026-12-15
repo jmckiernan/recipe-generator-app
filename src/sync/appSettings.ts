@@ -28,6 +28,7 @@ import {
   type ShopLinks,
   type UpgradeNote,
 } from '../domain/content';
+import { DEFAULT_SITE_SEARCH_ENGINE, parseSiteSearchEngine, SITE_SEARCH_ENGINE_KEY, type SiteSearchEngine } from '../domain/sites';
 import type { Db } from './localStore';
 import { getSetting, setSetting } from './bank';
 
@@ -42,6 +43,8 @@ export interface AppSettings {
   announcement: Announcement;
   upgradeNote: UpgradeNote;
   shopLinks: ShopLinks;
+  /** How "Search my sites for me" searches (src/domain/sites.ts). The server reads the same row. */
+  siteSearchEngine: SiteSearchEngine;
 }
 
 export const DEFAULT_APP_SETTINGS: AppSettings = {
@@ -51,6 +54,7 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   announcement: DEFAULT_ANNOUNCEMENT,
   upgradeNote: DEFAULT_UPGRADE_NOTE,
   shopLinks: DEFAULT_SHOP_LINKS,
+  siteSearchEngine: DEFAULT_SITE_SEARCH_ENGINE,
 };
 
 /**
@@ -62,6 +66,7 @@ export const SETTING_KEYS = {
   aiOfferMinGoodMatches: 'ai_offer_min_good_matches',
   featureAccess: 'paid_features',
   featureSwitches: 'feature_switches',
+  siteSearchEngine: SITE_SEARCH_ENGINE_KEY,
   ...CONTENT_KEYS,
 } as const;
 export const AI_OFFER_RANGE = { min: 0, max: 20 };
@@ -88,6 +93,7 @@ export function parseAppSettings(rows: SettingRow[]): AppSettings {
   out.announcement = parseAnnouncement(rows.find((r) => r.key === SETTING_KEYS.announcement)?.value);
   out.upgradeNote = parseUpgradeNote(rows.find((r) => r.key === SETTING_KEYS.upgradeNote)?.value);
   out.shopLinks = parseShopLinks(rows.find((r) => r.key === SETTING_KEYS.shopLinks)?.value);
+  out.siteSearchEngine = parseSiteSearchEngine(rows.find((r) => r.key === SETTING_KEYS.siteSearchEngine)?.value);
   return out;
 }
 
@@ -103,6 +109,7 @@ export async function loadAppSettings(db: Db): Promise<AppSettings> {
       { key: SETTING_KEYS.announcement, value: saved.announcement },
       { key: SETTING_KEYS.upgradeNote, value: saved.upgradeNote },
       { key: SETTING_KEYS.shopLinks, value: saved.shopLinks },
+      { key: SETTING_KEYS.siteSearchEngine, value: saved.siteSearchEngine },
     ]);
   } catch {
     return { ...DEFAULT_APP_SETTINGS };
@@ -157,6 +164,13 @@ export async function saveFeatureSwitches(db: Db, remote: SettingsRemote, switch
   const clean = parseFeatureSwitches(switches);
   await remote.save(SETTING_KEYS.featureSwitches, clean);
   await saveLocalAppSettings(db, { ...(await loadAppSettings(db)), featureSwitches: clean });
+}
+
+/** Save how "Search my sites for me" searches, for everyone; then keep it locally too. */
+export async function saveSiteSearchEngine(db: Db, remote: SettingsRemote, engine: SiteSearchEngine): Promise<void> {
+  const clean = parseSiteSearchEngine(engine);
+  await remote.save(SETTING_KEYS.siteSearchEngine, clean);
+  await saveLocalAppSettings(db, { ...(await loadAppSettings(db)), siteSearchEngine: clean });
 }
 
 /**

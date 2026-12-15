@@ -8,6 +8,8 @@
 // Endpoints (all POST, JSON): /recipes, /high-protein, /receipt, /find-recipes, /fetch-recipe, /parse-items,
 // /youtube-search, /youtube-channels, /youtube-video, /instagram-post, /read-recipe-text
 // YOUTUBE_API_KEY turns on the YouTube routes.
+// "Find on your sites" uses Claude's web search here; Brave Search (BRAVE_SEARCH_API_KEY)
+// is picked under Admin → Features, which only the hosted app reads (server/siteSearch.ts).
 // AI_MODEL_RECIPES / AI_MODEL_READING pick the Claude model (default claude-haiku-5-5;
 // see aiModels.ts). Each AI request prints a line with its tokens and cost.
 

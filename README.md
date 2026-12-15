@@ -128,10 +128,18 @@ and Claude for fresh recipe ideas.
     recipes you add, keep the food's whole name ("hot sauce", "whole milk", "cream of
     tartar") and drop amounts, prep and serving notes ("2 cups hot water" is water);
     "chicken or vegetable broth" is read as chicken broth.
-  - Add favorite sites on the Taste tab. **Search my sites for me** uses Claude web
-    search, limited to only those sites, to find recipes that use what's expiring.
-    Results are checked so every link really points to one of your sites. There are also
-    plain search links for each site, which work without AI.
+  - Add favorite sites on the Taste tab. Each site's own search comes first, as plain
+    links that work without AI: with two or more foods picked, a row for each food and one
+    for all of them together.
+  - **Search my sites for me** uses Claude web search, limited to only those sites, to
+    find recipes that use what's expiring; foods that don't go together are searched one
+    at a time. Results are checked so every link really points to one of your sites.
+  - Many big recipe sites (allrecipes.com, seriouseats.com, bonappetit.com, epicurious.com
+    and more) block AI search. The app knows them (`server/siteSearch.ts`), says so as
+    soon as you add one, and leaves them out of the search, so there's no wait to find out.
+    The suggested sites all allow it. An admin can switch to the paid **Brave Search** API
+    instead (Admin → Features → Recipe site search, with `BRAVE_SEARCH_API_KEY` on the
+    server), which searches every site.
 - **Nutrition:** calories, protein, carbs, and fat per serving for every recipe and
   version: the recipe's own numbers when it has them, else an estimate (protein foods by
   their amounts, see [High protein](#high-protein-new)).
@@ -1199,6 +1207,7 @@ Environment variables**:
 | `ANTHROPIC_API_KEY` | your Claude API key | **Secret**, Functions scope only |
 | `ALLOWED_EMAILS` | optional, comma-separated | Only these accounts can use AI |
 | `YOUTUBE_API_KEY` | YouTube Data API v3 key | **Secret**, Functions scope only. Turns on recipe-video search |
+| `BRAVE_SEARCH_API_KEY` | optional, paid: Brave Search API key | **Secret**, Functions scope only. Used by "Find on your sites" only once Admin → Features → Recipe site search is set to Brave Search |
 | `SUPABASE_SECRET_KEY` | Supabase secret key (`sb_secret_…`) | **Secret**, Functions scope only. Turns on daily limits, the shared cache (see above) and the AI cost record (see "What AI costs") |
 | `AI_MODEL_RECIPES` | optional, e.g. `claude-sonnet-5-5` | Functions scope. Model for recipe ideas and site search; default `claude-haiku-5-5` |
 | `AI_MODEL_READING` | optional, e.g. `claude-sonnet-5-5` | Functions scope. Model for receipts, food photos, lists and video captions; default `claude-haiku-5-5` |
