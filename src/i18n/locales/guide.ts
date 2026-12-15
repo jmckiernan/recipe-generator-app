@@ -1334,10 +1334,11 @@ export const en = {
       how: {
         h1: 'The same app runs as a website. Data lives in the browser and, once signed in, in Supabase.',
         h2: 'On wide screens (900 px and up) a sidebar replaces the bottom tabs, with multiple columns. Phones keep the mobile layout.',
-        h3: 'If another tab still holds the data, the app retries and then says which tabs to close. After an update, an old tab offers "Reload".',
+        h3: 'It works in several tabs at once: the first tab holds the data and the others use it through that tab. A change in one tab shows in the others, and if the first tab closes, another takes over. After an update, a tab with the old version offers "Use FridgeChef here" or "Reload".',
       },
       check: {
         c1: 'Open the site on a computer: the sidebar shows. Narrow the window: bottom tabs come back.',
+        c2: 'Open My Food in one tab and a recipe in another: both work. Add a food in one: it shows in the other. Close the first tab: the second keeps working.',
       },
     },
     spanish: {
@@ -2688,10 +2689,11 @@ export const es: typeof en = {
       how: {
         h1: 'La misma app funciona como sitio web. Los datos viven en el navegador y, con sesión iniciada, en Supabase.',
         h2: 'En pantallas anchas (900 px o más), una barra lateral reemplaza las pestañas de abajo, con varias columnas. Los teléfonos conservan el diseño móvil.',
-        h3: 'Si otra pestaña todavía tiene los datos, la app reintenta y luego te dice qué pestañas cerrar. Después de una actualización, una pestaña vieja ofrece "Recargar".',
+        h3: 'Funciona en varias pestañas a la vez: la primera pestaña tiene los datos y las demás los usan a través de ella. Un cambio en una pestaña se ve en las demás, y si la primera se cierra, otra toma su lugar. Después de una actualización, una pestaña con la versión vieja ofrece "Usar FridgeChef aquí" o "Recargar".',
       },
       check: {
         c1: 'Abre el sitio en una computadora: aparece la barra lateral. Haz la ventana angosta: vuelven las pestañas de abajo.',
+        c2: 'Abre Mi comida en una pestaña y una receta en otra: las dos funcionan. Agrega un alimento en una: aparece en la otra. Cierra la primera pestaña: la segunda sigue funcionando.',
       },
     },
     spanish: {

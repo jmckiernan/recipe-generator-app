@@ -5,7 +5,7 @@
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Link, router } from 'expo-router';
-import { useSQLiteContext } from 'expo-sqlite';
+import { useSQLiteContext } from '../db/context';
 import { useAppData } from '../state';
 import { setMark } from '../db/repo';
 import { cookLaterList, missingLabel, type CookLaterEntry } from '../domain/bookmarks';

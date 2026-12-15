@@ -3,7 +3,7 @@
 // this device only, in the profile. The phone app offers Off and On (zero-proof); a
 // saved "all" counts as zero-proof there (effectiveDrinks in src/domain/drinks.ts).
 
-import { useSQLiteContext } from 'expo-sqlite';
+import { useSQLiteContext } from '../db/context';
 import { useAppData } from '../state';
 import { getProfile, saveProfile } from '../db/repo';
 import { regionOf } from '../domain/drinks';

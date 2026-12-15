@@ -2,7 +2,7 @@
 // Kept on this device only, in the profile (like the weekly plan reminder).
 
 import { Text } from 'react-native';
-import { useSQLiteContext } from 'expo-sqlite';
+import { useSQLiteContext } from '../db/context';
 import { useAppData } from '../state';
 import { getProfile, saveProfile } from '../db/repo';
 import { budgetOf, WEEKLY_BUDGET_CHOICES, type BudgetSettings as Settings } from '../domain/budget';

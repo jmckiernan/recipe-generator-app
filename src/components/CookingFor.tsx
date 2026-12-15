@@ -4,7 +4,7 @@
 
 import { Text } from 'react-native';
 import { Link } from 'expo-router';
-import { useSQLiteContext } from 'expo-sqlite';
+import { useSQLiteContext } from '../db/context';
 import { useAppData } from '../state';
 import { getProfile, saveProfile } from '../db/repo';
 import { otherEaters, planTable } from '../domain/household';

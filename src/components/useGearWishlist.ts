@@ -2,7 +2,7 @@
 // device. Never synced: the household shares the shopping list, not this.
 
 import { useCallback, useState } from 'react';
-import { useSQLiteContext } from 'expo-sqlite';
+import { useSQLiteContext } from '../db/context';
 import { useAppData } from '../state';
 import { getProfile, saveProfile } from '../db/repo';
 import { cleanWishlist, gotGear, isWished, removeWish, toggleWish, type GearWish } from '../domain/gearWishlist';

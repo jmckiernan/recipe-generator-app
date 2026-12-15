@@ -8,7 +8,7 @@
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { useSQLiteContext } from 'expo-sqlite';
+import { useSQLiteContext } from '../../db/context';
 import { useAppData } from '../../state';
 import { getSupabase } from '../../sync/supabase';
 import { saveFeatureAccess, saveFeatureSwitches, saveSiteSearchEngine, supabaseSettingsRemote } from '../../sync/appSettings';

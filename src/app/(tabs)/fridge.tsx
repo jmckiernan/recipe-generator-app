@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { useSQLiteContext } from 'expo-sqlite';
+import { useSQLiteContext } from '../../db/context';
 import { useAppData } from '../../state';
 import { findDate } from '../../domain/noteParser';
 import { addFoodText } from '../../lib/addFoodText';

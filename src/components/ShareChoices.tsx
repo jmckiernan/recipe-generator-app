@@ -2,7 +2,7 @@
 // settings and on the Household screen (so you can choose before joining, too).
 
 import { Switch, Text, View } from 'react-native';
-import { useSQLiteContext } from 'expo-sqlite';
+import { useSQLiteContext } from '../db/context';
 import { useAppData } from '../state';
 import { getProfile, saveProfile } from '../db/repo';
 import { SHARE_OPTIONS, shareSettings, type ShareKey } from '../domain/sharing';

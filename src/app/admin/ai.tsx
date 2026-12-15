@@ -7,7 +7,7 @@
 
 import { useState } from 'react';
 import { Text, View } from 'react-native';
-import { useSQLiteContext } from 'expo-sqlite';
+import { useSQLiteContext } from '../../db/context';
 import { useAppData } from '../../state';
 import { getSupabase } from '../../sync/supabase';
 import { AI_OFFER_RANGE, DEFAULT_APP_SETTINGS, saveAiOfferMin, supabaseSettingsRemote } from '../../sync/appSettings';

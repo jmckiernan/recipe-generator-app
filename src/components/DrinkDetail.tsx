@@ -9,7 +9,7 @@
 import { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Stack, router } from 'expo-router';
-import { useSQLiteContext } from 'expo-sqlite';
+import { useSQLiteContext } from '../db/context';
 import { useAppData } from '../state';
 import type { Recipe } from '../domain/types';
 import { barAmount, cocktailsFor, drinkHave, drinkStrength, glassLabel, isZeroProof, methodLabel, oneDecimal, splitAmount } from '../domain/drinks';

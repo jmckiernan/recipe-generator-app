@@ -3,7 +3,7 @@
 // spicy recipes lower (domain/household planTable). In a household, members see
 // both next to your name. People without an account have theirs on Household.
 
-import { useSQLiteContext } from 'expo-sqlite';
+import { useSQLiteContext } from '../db/context';
 import { useAppData } from '../state';
 import { getProfile, saveProfile } from '../db/repo';
 import type { PortionSize } from '../domain/household';

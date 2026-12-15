@@ -5,7 +5,7 @@
 import { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Link } from 'expo-router';
-import { useSQLiteContext } from 'expo-sqlite';
+import { useSQLiteContext } from '../db/context';
 import { useAppData } from '../state';
 import { planMealPrep } from '../domain/mealPrep';
 import { addedByYou, MEAL_PREP_ID } from '../domain/mealPrepCollection';

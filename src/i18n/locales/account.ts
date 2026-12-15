@@ -14,10 +14,11 @@ export const en = {
     reloadPage: 'Reload the page',
   },
   tabs: {
-    movedTitle: 'FridgeChef moved to another tab',
     elsewhereTitle: 'FridgeChef is open in another tab',
-    body: 'Your kitchen data can only be open in one tab at a time. Use it here instead (the other tab will pause), or close this tab.',
+    body: "That tab can't share your kitchen data with this one, probably because it has an older version of FridgeChef. Use FridgeChef here: the other tab reloads with the new version, and then both work.",
     useHere: 'Use FridgeChef here',
+    outdatedBody: 'Another tab has the new version of FridgeChef. Reload this tab to keep using FridgeChef in both.',
+    lost: 'Not saved: the other FridgeChef tab closed just then. Try again.',
   },
   badge: {
     checkIt: 'check it',
@@ -630,10 +631,11 @@ export const es: typeof en = {
     reloadPage: 'Recargar la página',
   },
   tabs: {
-    movedTitle: 'FridgeChef se pasó a otra pestaña',
     elsewhereTitle: 'FridgeChef está abierto en otra pestaña',
-    body: 'Los datos de tu cocina solo pueden estar abiertos en una pestaña a la vez. Usa FridgeChef aquí (la otra pestaña se pausará) o cierra esta pestaña.',
+    body: 'Esa pestaña no puede compartir los datos de tu cocina con esta, probablemente porque tiene una versión anterior de FridgeChef. Usa FridgeChef aquí: la otra pestaña se recarga con la versión nueva y luego funcionan las dos.',
     useHere: 'Usar FridgeChef aquí',
+    outdatedBody: 'Otra pestaña tiene la versión nueva de FridgeChef. Recarga esta pestaña para seguir usando FridgeChef en las dos.',
+    lost: 'No se guardó: la otra pestaña de FridgeChef se cerró justo en ese momento. Inténtalo de nuevo.',
   },
   badge: {
     checkIt: 'revísalo',

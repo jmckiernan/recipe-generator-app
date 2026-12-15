@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Pressable, Text } from 'react-native';
 import { Link } from 'expo-router';
-import { useSQLiteContext } from 'expo-sqlite';
+import { useSQLiteContext } from '../../db/context';
 import { useAppData } from '../../state';
 import { useIsAdmin } from '../../sync/useIsAdmin';
 import type { Goal, Profile } from '../../domain/types';

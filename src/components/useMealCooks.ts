@@ -5,7 +5,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, Platform } from 'react-native';
-import { useSQLiteContext } from 'expo-sqlite';
+import { useSQLiteContext } from '../db/context';
 import { useAppData } from '../state';
 import { cookListeners, loadCooks, saveCooks, updateCooks } from '../db/mealCooks';
 import { getProfile, saveProfile } from '../db/repo';

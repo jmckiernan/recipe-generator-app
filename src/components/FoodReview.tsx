@@ -4,7 +4,7 @@
 
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { useSQLiteContext } from 'expo-sqlite';
+import { useSQLiteContext } from '../db/context';
 import { useAppData } from '../state';
 import { rowsToNewFoods, type ReviewRow } from '../domain/foodReview';
 import type { Location } from '../domain/types';
