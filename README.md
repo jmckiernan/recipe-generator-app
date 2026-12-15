@@ -486,7 +486,13 @@ Likes, ratings, nutrition, and the week plan stay personal.
   day): adults by size, since a 6'5", 250 lb adult eats far more than a 110 lb one —
   smaller adult 0.75 (≈1,500), adult 1, larger adult 1.25 (≈2,500), very large adult 1.5
   (≈3,000+) — and kids by age: teen 1.25, child 0.6, small child 0.4
-  (`src/domain/household.ts`). Sharing the adult sizes needs
+  (`src/domain/household.ts`). **Not sure? Work it out** under the sizes suggests one from
+  height, weight, age, sex (optional), how active and the goal (maintain, lose or gain):
+  Mifflin-St Jeor resting calories × activity (1.2 / 1.375 / 1.55 / 1.725), 500 a day less to
+  lose or more to gain, never under 1,200, then the nearest size
+  (`src/domain/portionEstimate.ts`). Feet, inches and pounds or centimeters and kilograms, by
+  your units; on Your portion the goal starts from Your goal. Nothing typed there is saved.
+  Sharing the adult sizes needs
   `supabase/migrations/0021_adult_portions.sql`; until it runs they reach the household as
   "Adult".
 - Each household's data is private, enforced by Supabase row-level security
