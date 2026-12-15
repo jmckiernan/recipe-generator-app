@@ -214,12 +214,20 @@ export function isAllergen(ingredient: string, allergies: string[]): boolean {
 export function violatesAllergies(recipe: Recipe, allergies: string[]): boolean {
   if (allergies.length === 0) return false;
   const hasAllergen = allergenCheck(allergies);
-  // Packaged products also list what they contain ("pesto" → pine nut, parmesan), and
-  // common ones are known by name even when a recipe doesn't say (domain/packagedAllergens).
-  return recipe.ingredients.some(
-    (ing) => hasAllergen(ing.name) || (ing.contains ?? []).some(hasAllergen) || hiddenAllergens(ing.name).some(hasAllergen),
-  );
+  return recipe.ingredients.some((ing) => holdsAllergen(ing, hasAllergen));
 }
+
+/** The ingredients of a recipe that hold an allergen, by name, for saying which ones. */
+export function allergenIngredients(recipe: Recipe, allergies: string[]): string[] {
+  if (allergies.length === 0) return [];
+  const hasAllergen = allergenCheck(allergies);
+  return recipe.ingredients.filter((ing) => holdsAllergen(ing, hasAllergen)).map((ing) => ing.name);
+}
+
+// Packaged products also list what they contain ("pesto" → pine nut, parmesan), and
+// common ones are known by name even when a recipe doesn't say (domain/packagedAllergens).
+const holdsAllergen = (ing: Recipe['ingredients'][number], hasAllergen: (name: string) => boolean) =>
+  hasAllergen(ing.name) || (ing.contains ?? []).some(hasAllergen) || hiddenAllergens(ing.name).some(hasAllergen);
 
 /**
  * "Does this food name conflict with these allergies?", remembered per set of allergies

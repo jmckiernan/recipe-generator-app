@@ -1,7 +1,8 @@
 // Allergies as people type them (src/domain/taste.ts): in the plural, by another name for
 // the allergen, or with words around it. Each still blocks every food that has it.
 
-import { isAllergen } from '../src/domain/taste';
+import { allergenIngredients, isAllergen, violatesAllergies } from '../src/domain/taste';
+import type { Recipe } from '../src/domain/types';
 import { hiddenAllergens } from '../src/domain/packagedAllergens';
 
 /** [food, allergy, blocked?] for each case, so a failure names the case. */
@@ -135,4 +136,17 @@ test('a longer food you type counts inside other words, but not in foods that on
   ];
   expect(blocked(hidden)).toEqual(all(hidden, true));
   expect(blocked(kept)).toEqual(all(kept, false));
+});
+
+test('a recipe says which of its ingredients hold an allergen', () => {
+  const ingredients = ['bread', 'cheddar', 'butter', 'pesto', 'tomato'].map((name) => ({ name, use: 'some' as const }));
+  const r = { id: 'x', title: 'Grilled cheese', minutes: 10, kind: 'assembly', tags: [], steps: [], ingredients } as unknown as Recipe;
+  // Pesto is made with parmesan (packaged allergens).
+  expect(allergenIngredients(r, ['dairy'])).toEqual(['cheddar', 'butter', 'pesto']);
+  expect(allergenIngredients(r, ['shellfish'])).toEqual([]);
+  expect(allergenIngredients(r, [])).toEqual([]);
+  // The same test as the filter's.
+  for (const a of [['dairy'], ['gluten'], ['shellfish'], ['pine nuts'], ['tomatoes']]) {
+    expect(allergenIngredients(r, a).length > 0).toBe(violatesAllergies(r, a));
+  }
 });

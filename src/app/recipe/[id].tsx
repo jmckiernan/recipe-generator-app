@@ -61,7 +61,8 @@ import { BabyNote } from '../../components/BabyNote';
 import { PaidLock } from '../../components/PaidLock';
 import { useFeatureLocked } from '../../sync/usePlan';
 import { useT } from '../../i18n/LanguageProvider';
-import type { TKey } from '../../i18n';
+import { joinList, type TKey } from '../../i18n';
+import { allergenIngredients } from '../../domain/taste';
 
 /** Versions, in order; labels are under plan.recipe.styles. High protein is a chip beside them. */
 const STYLES: Style[] = ['lighter', 'classic', 'hearty'];
@@ -290,6 +291,9 @@ function FoodRecipeScreen() {
   const bigger = batches > 1 && !panPlan(recipe, batches) ? ` ${t('plan.recipe.biggerBatch')}` : '';
   // Only a web link opens: a recipe can come from a household member.
   const sourceLink = webLink(base.sourceUrl);
+  // Opened from a saved list, a link or Back: say which ingredients hold an allergen for
+  // whoever you're cooking for. A swap you pick that takes it out clears it.
+  const withAllergens = allergenIngredients(recipe, data.planningProfile.allergies);
 
   return (
     <Page maxWidth={1100}>
@@ -310,6 +314,9 @@ function FoodRecipeScreen() {
           .filter(Boolean)
           .join(' · ')}
       </Muted>
+      {withAllergens.length > 0 && (
+        <Text style={{ color: C.danger, fontWeight: '600' }}>{t('plan.recipe.allergens', { items: joinList(withAllergens) })}</Text>
+      )}
       <RecipeCost recipe={recipe} servings={servings} />
       <CookingForNote recipe={recipe} servings={servings} />
       {links.length > 0 && (
