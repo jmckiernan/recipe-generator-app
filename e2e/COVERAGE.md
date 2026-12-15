@@ -1,0 +1,288 @@
+# E2E coverage matrix
+
+What the Playwright suite drives, where, and what it doesn't. Checked against be47024.
+
+**Status:**
+- **✓** covered, passing.
+- **✗ E2E-0xx** covered by a test that fails today because of that finding. The test calls `bug('E2E-0xx')`, which is `test.fail()`; see FINDINGS.md.
+- **~** partly covered (the note says what's missing).
+- **–** not covered (the note says why).
+
+**Projects** (`playwright.config.ts`):
+
+| Project | What runs | Tests |
+|---|---|---|
+| `logic` | Pure domain code from `src/domain`, no browser (`e2e/logic`) | 158 |
+| `mobile` | Every UI and API test, 390×844, English (`e2e/tests`, all but `@full`) | 289 |
+| `desktop` | Tests tagged `@desktop`, 1280×800 sidebar layout | 52 |
+| `es` | Tests tagged `@es`, phone, `es-MX` browser | 48 |
+| `full` | Tests tagged `@full`, only with `E2E_FULL=1` (`npm run e2e:full`) | 20 |
+
+Every browser test fails on:
+- an uncaught error or unhandled rejection;
+- a console error or warning;
+- a failed request;
+- any request to the live Supabase project.
+
+The only exceptions are `KNOWN_NOISE` in `e2e/support/fixtures.ts` (E2E-020), and messages a test provokes on purpose, which it allows with `allow(re)` and a comment saying why.
+
+Fixed settings:
+- Time zone: America/New_York.
+- Date: tests that depend on it fix the clock with `page.clock.setFixedTime`; the plan, dates and Who's cooking tests do.
+
+---
+
+## 1. App shell, navigation, deep links (`navigation`, `smoke`)
+
+| Workflow / state | Spec › test | Projects | Status |
+|---|---|---|---|
+| First launch opens setup; Skip lands on Tonight | smoke › first launch… | mobile, desktop, es | ✓ |
+| README quick-add line fills My Food and survives a reload | smoke | mobile | ✓ |
+| Every route by URL draws its screen: the tab screens, `/recipe/<id>`, meal prep, scan, import, videos, household, recipes, new-recipe, import-list, cook-with, report, all 11 admin pages, store-meals, simple-meals, drinks, collections, my-plan, setup, `/i/<code>` | navigation › routes by URL (33 tests) | mobile, desktop, es | ✓ |
+| `/cook/<id>` opens cook mode, and Exit leaves it; `/cook/<bad id>` says not found and Back works | navigation | mobile | ✓ |
+| `/recipe/<id>` for unknown, emoji, `<b>`, quoted, `../..`, Arabic and very long ids: waits, then says not found with a way to Tonight | navigation (6 tests) | mobile | ✓ / ✗ E2E-023 (leaving an emoji URL crashes) |
+| Unknown route: an in-app not-found screen | navigation | mobile, es | ✗ E2E-006 |
+| Each tab opens its screen and keeps its place; sidebar entries on wide screens | navigation › getting around | mobile, desktop | ✓ |
+| Stack screens opened from Taste go back to Taste; header back button names its target | navigation | mobile | ✓ / ✗ E2E-022 |
+| A stack screen opened by URL in a new tab has a way back | navigation | mobile | ✗ E2E-005 |
+| Wide screens: headings and tab titles | navigation | desktop | ✗ E2E-021 |
+| Tab buttons named once, without emoji | navigation | mobile | ✗ E2E-024 |
+| Chips, tabs and sidebar say which one is chosen; steppers say when they can't go further | navigation, settings | mobile, desktop | ✗ E2E-051 |
+| Resizing across 900 px switches tab bar ⇄ sidebar | navigation | mobile | ✓ |
+| Deep-link parameters: `?ask=` (runs once, signed in), `?servings=` / `?batch=` (clamped), `?count=` / `?kind=` on Simple meals (odd values ignored), `?q=` on Collections, `?checkout=success/cancelled` on My plan, `/i/<code>` | ai, settings, library, allergies, billing | mobile | ✓ |
+
+## 2. First-run setup
+
+| Workflow | Spec | Status |
+|---|---|---|
+| Skip setup | smoke | ✓ |
+| Several allergies chosen in setup (dairy + shellfish + peanuts chips), then every surface checked | allergies › several allergies at once… | ✓ |
+| Staples step, Add food step, Back between steps, "Run setup again" | – | – Not driven (time). Their results are covered through Taste (allergies) and My Food (quick add). |
+
+## 3. My Food (`food`, `data-safety`, `smoke`, `offline`)
+
+| Workflow / input | Spec | Status |
+|---|---|---|
+| Add stays off for empty and whitespace-only text | food | ✓ (mobile, es) |
+| Quick add: 21 inputs (lists, "and", case, spaces, emoji, "2 dozen", Spanish, Arabic, ghee, eggplant, decimals with `.` and `,`, ½, 1/2, 1 1/2, negative, "½ dozen", "a dozen and a half", "use by tomorrow", `<b>`) | food › quick add | ✓ / ✗ E2E-030 |
+| Script tags shown as text, never run | food | ✓ |
+| Very long names | food | ✗ E2E-033 |
+| The same food twice in one go | food | ✗ E2E-031 |
+| Double-click Add | food | ✗ E2E-034 |
+| Enter adds; the chosen place is used (Freezer) | food | ✓ |
+| Pasting a multi-line list | food | ✗ E2E-032 (mobile, es) |
+| Used it, Tossed, Delete stay off after a reload; move to freezer pushes the date out; search by part of a name, and no match | food › changing food | ✓ |
+| Dates: "use by Jan 9", "best by 1/20" with a fixed clock | food › dates | ✓ |
+| A date just before New Year | food › dates | ✗ E2E-047 |
+| Food added just before a reload is kept | data-safety | ✓ (mobile, es) |
+| Food added while the first launch is still saving the recipe bank | data-safety | ✗ E2E-045 |
+| Used up / tossed survive a reload | data-safety | ✓ |
+| Works with no connection | offline | ✓ |
+| Select → Cook with these → `/cook-with?ids=` → Dinner | allergies (sweep) | ✓ |
+| Share what's in my kitchen, edit an item's amount/date/place by hand, group by place, Running low | – | – Not driven (time). |
+
+## 4. Tonight (`ai`, `allergies`, `settings`, `offline`)
+
+| Workflow / state | Spec | Status |
+|---|---|---|
+| Empty kitchen (seasonal picks) vs stocked | allergies (each sweep checks both) | ✓ |
+| Search box: top matches, Enter → Collections `?q=` | allergies, offline | ✓ |
+| "Get fresh ideas" (AI) signed in: ideas show and use one of the day's requests | ai | ✓ (mobile, desktop, es) |
+| AI signed out: asks you to sign in, nothing sent | ai | ✓ |
+| Free plan's 3 a day: the 4th is refused, not counted, and Your plan shows 3 of 3 | ai | ✓ |
+| Every failure of the Claude API (10 kinds) and of our server (13 kinds), each followed by a working retry | ai (23 tests) | ✓ / ✗ E2E-038, 039, 041 |
+| Network failure while asking; the error shows once | ai | ✓ / ✗ E2E-040 |
+| "Thinking…" state; a double click sends one request | ai | ✓ |
+| Typed request is sent; odd text is safe | ai | ✓ |
+| AI ideas the app drops (all had an allergen) are explained | ai | ✗ E2E-042 |
+| Admin controls reach Tonight: Pause AI (with the Spanish message in Spanish), default message, spending cap reached / not reached, AI made paid → lock with a way to plans, paid account keeps it | ai › admin controls reach the app | ✓ (mobile, es) |
+| A dislike ranks dishes with that food lower (dinner) | settings | ✓ |
+| Filters (meal, time, ingredient count, Buy up to N, kind of recipe, Made with…), Lighter/Classic/Hearty on Tonight, leftovers, Want to cook card | – | ~ Each is on screen during the allergy sweeps (no allergen may show), but their own effect isn't checked. |
+
+## 5. Recipe page and cook mode (`settings`, `navigation`, `offline`, `library`)
+
+| Workflow | Spec | Status |
+|---|---|---|
+| Servings stepper: scales amounts (¼ → ½ cup), stays at 1 or more | settings | ✓ |
+| `?servings=` 100 → 48; 0, -3, abc → 2; 2.6 → 3; `?batch=99` → 24 | settings | ✓ |
+| US ⇄ metric amounts and oven temperature (425°F ⇄ 220°C) | settings | ✓ |
+| Version a recipe opens with: goal Cut → Lighter, Bulk → Hearty, Maintain → Classic | settings | ✓ |
+| Protein first: opens a not-yet-high-protein recipe at its high-protein version; high-protein dishes stay Classic | settings | ✓ |
+| "Add N missing to shopping list" (recipe, drink, store meal, simple meal) | offline, library | ✓ |
+| Allergen notice on a saved recipe with an allergen | allergies | ✗ E2E-053 |
+| Cook mode open / Exit | navigation | ✓ |
+| Rate, favorite, Want to cook, notes, "I made this", share, swaps, AI high-protein rewrite in the UI, cook mode steps and timers | – | – Not driven (time). The high-protein route is covered at the API (§12). |
+
+## 6. Week plan (`plan`), daytime plans, Who's cooking
+
+All plan tests run with the clock fixed at Wed 2027-03-10 15:00 UTC.
+
+| Workflow / state | Spec | Status |
+|---|---|---|
+| "Plan my week" waits for food, and says so | plan | ✓ (mobile, desktop, es) |
+| Dinners for 7 nights, kept after a reload | plan | ✓ (mobile, desktop) |
+| The last meal left on stays on; leftovers for lunch needs lunch and dinner; meal-times text | plan | ✓ |
+| Breakfast + lunch + dinner with leftovers: "Leftovers: X" is the night before's dinner, cooked double; kept after a reload | plan | ✓ |
+| Swap, skip, plan this meal, night off, plan this night; kept after a reload | plan | ✓ |
+| Turning lunch off drops lunches and double batches; on again brings them back | plan | ✓ |
+| Re-plan starts over with the same meals | plan | ✓ |
+| Two days later the past days are gone ("Today" is Friday's); a week later it offers a new plan with the same meals | plan | ✓ |
+| To buy this week goes on the list once ("Up to 3") | plan | ✓ |
+| Who's cooking: a person you cook for can be picked ("Cook: Mia"), kept after a reload, and the other household member sees it within 20 s | plan › who's cooking | ✓ |
+| The plan never shows an allergen | allergies (sweep) | ✓ |
+
+## 7. Library: Simple meals, Drinks, Store meals, Collections, Meal prep (`library`, `allergies`)
+
+| Workflow | Spec | Status |
+|---|---|---|
+| Simple meals: the count chips add up (50 = 16 + 25 + 9), and each kind and count filter shows only its dishes | library | ✓ (mobile, desktop, es) |
+| Simple meals: filters stay after opening a dish and coming back; odd `?count=`/`?kind=` ignored | library | ✓ |
+| Simple meals with food: makeable now, "Worth picking up" unlock → + List → list → the dish becomes ready | library | ✓ |
+| Drinks off by default; turning them on in Taste | library | ✓ (mobile, desktop, es) |
+| Zero-proof: make now, one away ("Just need grenadine"), no cocktails, a cocktail link says "Not shown here", add missing → list | library | ✓ |
+| All drinks asks your age: No keeps zero-proof, Yes adds cocktails, never as an unlock, Zero-proof filter, kept after a reload | library | ✓ |
+| Drinks never show as food (Tonight, search, collections, plan) | library | ✓ |
+| A dairy allergy hides drinks with milk or cream | library | ✓ |
+| Store meals: "I shop here" → "✓", "+ List (n)" adds under that store, kept, list shows the store | library | ✓ |
+| Store meals for every store, Collections, Meal prep, Simple meals with each allergy | allergies (sweep) | ✓ |
+| Opened by address: no allergen even for a moment | allergies | ✗ E2E-052 |
+
+## 8. Shopping list
+
+| Workflow | Spec | Status |
+|---|---|---|
+| Items arrive from a recipe, a drink, a simple meal's unlock, a store meal (under the store), and the plan's To buy (once) | library, plan, offline | ✓ |
+| Typed items (with budget mode: the budget bar "of $100") | settings | ✓ |
+| Check off, clear checked, move to My Food, Running low, Send to (Walmart, Instacart, Copy, Share) | – | – Not driven (time). The Instacart/Walmart fakes exist in the harness (`control.social`). |
+
+## 9. Taste & settings (`settings`, `allergies`)
+
+| Setting | Spec | Status |
+|---|---|---|
+| Language: Spanish at once and after a reload, on other screens; Automatic follows the browser; English chosen in a Spanish browser | settings | ✓ (mobile, desktop, es) |
+| Appearance: Dark at once and after a reload; System follows the browser's light/dark | settings | ✓ |
+| Units: Metric / US | settings | ✓ |
+| Goal: Cut / Bulk / Maintain | settings | ✓ |
+| Protein first | settings | ✓ |
+| Budget mode on/off, weekly budget, Cheap eats | settings | ✓ |
+| Allergies typed and by group, with other names and sound-alikes | allergies, ai, logic | ✓ / ✗ E2E-043, 044, 048 |
+| Dislikes (ranking) | settings | ✓ |
+| Cooking for: a person with an allergy brings it along; removing a person asks first | allergies | ✓ / ✗ E2E-035 |
+| Drinks: Off / Zero-proof / All drinks | library | ✓ |
+| Likes, staples, restaurants, sites, creators, kitchen gear, reminders, takeout cost, protein target, weigh when baking | – | – Not driven (time). |
+
+## 10. Accounts, households, sync (`household`, `offline`, `plan`, `data-safety`)
+
+| Workflow / state | Spec | Status |
+|---|---|---|
+| Email code sign-in, kept after a reload, sign out | household | ✓ (mobile, desktop, es) |
+| Wrong code; a second code right away (throttled) explains the wait; malformed email; "Use a different email" | household | ✓ |
+| Create with a blank name ("Our kitchen"), 6-character code, kept after a reload | household | ✓ (mobile, es) |
+| Names capped at 40 / 60 | household | ✓ |
+| Join: wrong code; right code in any case and with a dash | household | ✓ |
+| Food added on one device shows on the other without a reload, both ways | household | ✓ |
+| Create during the first launch's recipe bank save | household | ✗ E2E-037 |
+| Leave asks first (the last one out deletes everything shared) | household | ✗ E2E-035 |
+| Share invite without the Web Share API | household | ✗ E2E-036 |
+| Owner and member: cook assignments sync | plan | ✓ |
+| Offline in a household: nothing lost, the next change uploads it | offline | ✓ (mobile, desktop) |
+| Offline in a household: uploads when the connection comes back | offline | ✗ E2E-054 |
+| Two tabs: the second asks before taking over; each can take the data back | data-safety | ✓ |
+| Sharing toggles, people's portions, "your turn" rotation, joining a second household, sessions expiring mid-use | – | ~ Token refresh runs in the plan tests (a fixed clock ahead of the session makes supabase-js refresh at once); the rest isn't driven. |
+
+## 11. Plans, billing, invites (`billing`, `ai`)
+
+| Workflow / state | Spec | Status |
+|---|---|---|
+| Signed out: My plan asks you to sign in, links to Household | billing | ✓ |
+| Free → Yearly → Start 7-day free trial → fake Stripe Checkout → Back: "cancelled", still free, no subscription | billing | ✓ (mobile, desktop) |
+| … → Pay: webhook through the real billing code, "Individual plan · ✓ Free trial", yearly price | billing | ✓ |
+| Manage subscription → portal → Cancel: free again, and no second trial ("Upgrade") | billing | ✓ |
+| Stripe down: a message, and Upgrade works once it's back | billing | ✓ (mobile, es) |
+| Stripe down, in Spanish | billing | ✗ E2E-055 (English message) |
+| Invite a friend: link on My plan; the friend opens it signed out, signs up, and gets a free week; the host gets one too ("1 free week earned"); a second use and your own link are refused | billing | ✓ (mobile, es) |
+| A broken invite link says so and still opens the app | billing | ✓ |
+| Free-plan AI quota; paid-only features (lock, 402) | ai | ✓ |
+| Family plan checkout, gift time, invite caps per year, past_due | – | ~ Family and gifts are covered from the admin side (admin › an account); the rest isn't driven. |
+
+## 12. AI routes: every route's error shapes (`ai-routes`, `ai`)
+
+Each of the 7 AI routes is called with a valid request from a paid account: recipes, high-protein, receipt, food-photo, find-recipes, parse-items and read-recipe-text.
+
+For each route, the tests check:
+- a success, which counts against the allowance;
+- the AI declining: a 422 with words for that screen, not counted;
+- each failure of the Claude API: 429, 500, 529, timeout, dropped connection, text that isn't JSON, empty text, and JSON of the wrong shape (find-recipes only for the first five; its answer is a tool call). Each must give a message a person understands, no raw programming text, and the request back.
+
+67 tests. ✓ / ✗ E2E-039 (7), E2E-041 (32). Tonight's screen shows the same messages for /api/recipes (ai.spec).
+
+Not covered: the non-AI outside routes (fetch-recipe, youtube-search, youtube-channels, youtube-video, instagram-post). The harness can fake their sites (`control.site`, `control.social`), but no test drives them (time).
+
+## 13. Allergies: a hard filter (`allergies`, `ai`, `logic`)
+
+| Surface / case | Spec | Status |
+|---|---|---|
+| Dairy, peanuts, shellfish, eggs and gluten, each on its own, on these surfaces: Tonight (empty and stocked), Tonight's search, Collections' search, Simple meals, Collections, Meal prep, Store meals at every store, Cook with (dinner) and the week plan | allergies (5 sweeps) | ✓ |
+| Several allergies at once, chosen in setup | allergies | ✓ |
+| Every other group (tree nuts, nuts, fish, soy, sesame, wheat) and the Spanish names (lácteos, mariscos, cacahuate, huevo, pescado, soya, ajonjolí, trigo, frutos secos), the same sweep | allergies `@full` (15) | ✓ |
+| The 5 main groups on a wide screen | allergies `@full` (5) | ✓ |
+| A screen opened by its address, watched with a MutationObserver from the first paint | allergies | ✗ E2E-052 |
+| Saved recipes (Liked, Favorites, the recipe page) say they have an allergen | allergies | ✗ E2E-053 |
+| A person you cook for brings their allergy; removing them asks first | allergies | ✓ / ✗ E2E-035 |
+| Typed "milk"; plurals ("almonds", "cashews"); "shrimp" vs prawns | allergies, ai | ✗ E2E-044, E2E-043 |
+| AI ideas: an idea with an allergen is never shown, even when the AI ignores the rule; other names (ghee, paneer, orzo, couscous, prawns, miso, hummus, mayonnaise, satay, anchovies) are hidden; sound-alikes (butternut squash, coconut milk, eggplant, buckwheat, nutmeg) still show; all ideas unsafe → Tonight says so | ai › allergies and AI (17) | ✓ / ✗ E2E-042 (all ideas unsafe) |
+| Drinks with milk or cream under a dairy allergy | library | ✓ |
+| Pure logic: groups, Spanish names, free-from labels, typed allergies (35 rows), whole-food matching, seeded random properties, the hard filter over the whole library (6 seeded kitchens × every group) | logic › allergy, hardFilter | ✓ / ✗ E2E-043, 044, 048 |
+
+## 14. States, persistence, time
+
+| Case | Spec | Status |
+|---|---|---|
+| Signed out / signed in / admin / not admin / household owner and member / free, trial, paid, free week | household, admin, billing, ai, plan | ✓ |
+| Offline: My Food, Tonight, search, a recipe, the list; AI says it can't reach the AI; everything kept after reconnecting and reloading | offline | ✓ (mobile, desktop) |
+| Reload after writes: food, settings (language, appearance, drinks, store), plan, cook assignment, sign-in, household | food, settings, library, plan, household, data-safety | ✓ |
+| Two tabs | data-safety | ✓ |
+| Fixed clocks: days away, expired across New Year, the plan two days and a week later | food, plan | ✓ / ✗ E2E-047 |
+| Time zones other than America/New_York, DST changes | – | ~ The logic tests for dates take the date as an argument; the UI runs in one zone. |
+
+## 15. Admin (`admin`)
+
+| Workflow | Status |
+|---|---|
+| Signed out: asks to sign in, shows nothing else (mobile, desktop) | ✓ |
+| Not the admin: "Not available", and the database refuses too | ✓ |
+| Overview stats, opens every section (mobile, desktop) | ✓ |
+| People: newest first, search by part of an email, odd searches, no match | ✓ |
+| An account: give paid time (number checks) and end it, shown in the log; reset today's AI requests; unknown or non-id account | ✓ |
+| Plans & limits: a bad number is refused with where it is; a good one is saved | ✓ |
+| Free & paid: making AI ideas paid is saved for the server | ✓ |
+| Free & paid and "When to offer AI ideas" opened directly | ✗ E2E-050 |
+| AI: pause asks first and shows the state; the cap checks its number | ✓ |
+| Invites: a bad number is refused; turning invites off is saved | ✓ |
+| Billing and Revenue load from (fake) Stripe (mobile, desktop) | ✓ |
+| Activity log: empty, then lists a change with who made it | ✓ |
+
+## 16. Pure logic (`logic` project, no browser)
+
+| File | What | Tests |
+|---|---|---|
+| `allergy.spec.ts` | Groups, Spanish names, free-from labels, typed allergies (with E2E-043/044/048 rows), whole-food matching, recipes, seeded random properties | 67 |
+| `hardFilter.spec.ts` | Every built-in recipe that passes an allergy names none of its obvious foods (an independent word list); every group hides some recipes, never all; 6 seeded random kitchens × every allergy group: Tonight's suggestions, the week plan (dinners, breakfasts, lunches, treat), list suggestions and unlocks break no allergy | 8 |
+| `foodText.spec.ts` | Quick add (36 inputs, with E2E-030/031/033/046 rows), amounts and units (E2E-049), dates on food (E2E-047), money, limits and restocking | 55 |
+| `simpleMeals.spec.ts` | What counts as free food (19 rows); optional and free not counted; 8 seeded kitchens: sections add up, counts and kinds sum, missing items consistent, unlocks ≥ 2 and in "one away", no allergen, filters partition | 28 |
+
+`e2e/logic/seeded.ts` is the seeded random generator. A failing seed is printed, so it can be replayed.
+
+---
+
+## Not covered, and why
+
+- **Native builds (iOS/Android).** The suite runs the web export. Native-only paths aren't exercised: camera and barcode scanning, the share sheet, notifications, "manage on the web" notices, SQLite on device.
+- **Scan.** Barcode (needs a camera), receipt photo, food photo: the screen opens. The receipt and food-photo routes are covered at the API (§12).
+- **Web recipes and videos.** Find on my sites, fetch a recipe page, YouTube and Instagram: the screens open, find-recipes is covered at the API. The page-fetching and social routes aren't driven.
+- **Import a list, Food report, New recipe, Meal prep's own workflow, cook mode steps and timers, recipe actions** (rate, favorite, notes, I made this, swaps, share). Not driven (time). Their screens open by URL and from the sidebar.
+- **Shopping list actions** (check off, clear, move to My Food, Send to…) and **Running low**. Not driven (time).
+- **Taste settings without a visible effect elsewhere**: likes, staples, restaurants, sites, creators, gear, reminders, takeout cost, protein target, weigh when baking. Not driven.
+- **Setup's other steps.** Not driven.
+- **Real outside services** (Claude, Stripe, Supabase, Netlify, YouTube, Instagram, Instacart, Open Food Facts). Always faked: the suite is hermetic by design.
+- **Visual regressions, performance, and a full accessibility audit.** Not in scope. Accessibility findings came from what the tests needed to find (E2E-021, 022, 024, 051).

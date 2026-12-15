@@ -1,0 +1,222 @@
+// Taste & settings that change what other screens show: language, appearance, units, your
+// goal, protein first, budget mode, and servings on a recipe. Each is checked where it takes
+// effect, and after a reload (they're kept on this device).
+
+import type { Locator, Page } from '@playwright/test';
+import { translate, type TKey, type TParams } from '../../src/i18n/core';
+import { recipeHasFood } from '../../src/domain/taste';
+import { bug, expect, test } from '../support/fixtures';
+import type { App } from '../support/app';
+import { KNOWN_RECIPES, titlesShown } from '../support/recipes';
+
+const es = (key: TKey, params?: TParams) => translate('es', key, params);
+
+/**
+ * Press the chip `label` in the Taste & settings card that has the text `card`, and wait until
+ * it's saved: the chip turns "on" only after the save, and chips don't say they're on (E2E-051),
+ * so wait for its colour to change, or, when the change rewrites the card (the language), for
+ * `done` to show.
+ */
+async function setting(app: App, card: string, label: string, done?: Locator) {
+  await app.nav('taste');
+  const { page } = app;
+  const box = page
+    .locator('div')
+    .filter({ has: page.getByText(card, { exact: true }) })
+    .filter({ has: page.getByRole('button', { name: label, exact: true }) })
+    .last();
+  const chip = box.getByRole('button', { name: label, exact: true });
+  await chip.scrollIntoViewIfNeeded();
+  const colour = () => chip.evaluate((e) => getComputedStyle(e).backgroundColor);
+  const before = await colour();
+  await chip.click();
+  if (done) await expect(done, `${label} is saved`).toBeVisible();
+  else await expect.poll(colour, `${label} is saved`).not.toBe(before);
+}
+
+/** How light the screen's background is in the middle of the page: 0 black … 1 white. */
+async function lightness(page: Page): Promise<number> {
+  return page.evaluate(() => {
+    let el = document.elementFromPoint(20, window.innerHeight / 2) as HTMLElement | null;
+    while (el) {
+      const m = /rgba?\((\d+), (\d+), (\d+)(?:, ([\d.]+))?\)/.exec(getComputedStyle(el).backgroundColor);
+      if (m && (m[4] === undefined || Number(m[4]) > 0.5)) return (0.2126 * +m[1] + 0.7152 * +m[2] + 0.0722 * +m[3]) / 255;
+      el = el.parentElement;
+    }
+    return 1;
+  });
+}
+
+/** "Lighter ≈320" → 320, from a recipe's version chips. */
+async function kcalOf(page: Page, version: string): Promise<number> {
+  const label = await page.getByRole('button', { name: new RegExp(`^${version} ≈\\d+$`) }).innerText();
+  return Number(/≈(\d+)/.exec(label)![1]);
+}
+
+/** The "Per serving ≈ 560 kcal · 43 g protein …" line, as numbers. */
+async function perServing(page: Page): Promise<{ kcal: number; protein: number }> {
+  const line = await page.getByText(/^Per serving ≈ \d+ kcal · \d+ g protein/).innerText();
+  const m = /≈ (\d+) kcal · (\d+) g protein/.exec(line)!;
+  return { kcal: Number(m[1]), protein: Number(m[2]) };
+}
+
+test.describe('settings', () => {
+  test('Spanish switches at once and after a reload; Automatic goes back to the browser\'s language @desktop', async ({ app, page, t }) => {
+    await app.start();
+    await setting(app, t('lang.setting'), t('lang.spanish'), page.getByText(es('account.profile.unitsTitle')));
+    await app.reload();
+    await expect(page.getByText(es('account.profile.unitsTitle'))).toBeVisible();
+    await app.open('/plan');
+    await expect(page.getByText(es('plan.week.startHeading'))).toBeVisible();
+    await setting(app, es('lang.setting'), es('lang.automatic'), page.getByText(t('account.profile.unitsTitle')));
+  });
+
+  test('Spanish chosen in an English browser, and English in a Spanish one @es', async ({ app, page, lang }) => {
+    const other = lang === 'es' ? 'en' : 'es';
+    const tr = (key: TKey) => translate(lang, key);
+    const to = (key: TKey) => translate(other, key);
+    await app.start();
+    await setting(app, tr('lang.setting'), tr(other === 'es' ? 'lang.spanish' : 'lang.english'), page.getByText(to('account.profile.unitsTitle')));
+    await app.reload();
+    await expect(page.getByText(to('account.profile.unitsTitle'))).toBeVisible();
+  });
+
+  test('Dark appearance: dark at once and after a reload; System follows the browser', async ({ app, page, t }) => {
+    await app.start();
+    await page.emulateMedia({ colorScheme: 'light' });
+    await app.nav('taste');
+    expect(await lightness(page)).toBeGreaterThan(0.8);
+    await setting(app, t('account.appearance.title'), t('account.appearance.dark'));
+    await expect.poll(() => lightness(page)).toBeLessThan(0.3);
+    await app.reload();
+    await expect.poll(() => lightness(page)).toBeLessThan(0.3);
+    await setting(app, t('account.appearance.title'), t('account.appearance.system'));
+    await expect.poll(() => lightness(page)).toBeGreaterThan(0.8);
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await expect.poll(() => lightness(page)).toBeLessThan(0.3);
+  });
+
+  test('Metric converts a recipe\'s amounts and oven temperature; US converts back', async ({ app, page, t }) => {
+    await app.start('/recipe/roasted-broccoli-parm');
+    await expect(page.getByText('¼ cup grated parmesan')).toBeVisible();
+    await expect(page.getByText(/roast at 425°F/)).toBeVisible();
+    await setting(app, t('account.profile.unitsTitle'), t('account.profile.unitsMetric'));
+    await app.open('/recipe/roasted-broccoli-parm');
+    await expect(page.getByText('25 g grated parmesan')).toBeVisible();
+    await expect(page.getByText(/roast at 220°C/)).toBeVisible();
+    await setting(app, t('account.profile.unitsTitle'), t('account.profile.unitsUs'));
+    await app.open('/recipe/roasted-broccoli-parm');
+    await expect(page.getByText('¼ cup grated parmesan')).toBeVisible();
+  });
+
+  test('your goal picks the version a recipe opens with', async ({ app, page, t }) => {
+    await app.start('/recipe/chicken-stir-fry');
+    const [lighter, classic, hearty] = [await kcalOf(page, 'Lighter'), await kcalOf(page, 'Classic'), await kcalOf(page, 'Hearty')];
+    expect(lighter).toBeLessThan(classic);
+    expect(hearty).toBeGreaterThan(classic);
+    expect((await perServing(page)).kcal).toBe(classic);
+    for (const [goal, kcal] of [
+      [t('account.profile.goalCut'), lighter],
+      [t('account.profile.goalBulk'), hearty],
+      [t('account.profile.goalMaintain'), classic],
+    ] as const) {
+      await setting(app, t('account.profile.goalTitle'), goal);
+      await app.open('/recipe/chicken-stir-fry');
+      await expect.poll(async () => (await perServing(page)).kcal, goal).toBe(kcal);
+    }
+  });
+
+  test('protein first opens a recipe that isn\'t high-protein yet at its high-protein version', async ({ app, page, t }) => {
+    await app.start('/recipe/caramelized-onion-pasta');
+    const chip = page.getByRole('button', { name: /^High protein · \d+ g$/ });
+    const grams = Number(/(\d+) g$/.exec(await chip.innerText())![1]);
+    expect((await perServing(page)).protein).toBeLessThan(grams);
+    await app.nav('taste');
+    const box = page
+      .locator('div')
+      .filter({ has: page.getByText(t('account.profile.proteinFirst'), { exact: true }) })
+      .filter({ has: page.getByRole('button', { name: t('common.on'), exact: true }) })
+      .last();
+    const on = box.getByRole('button', { name: t('common.on'), exact: true });
+    const before = await on.evaluate((e) => getComputedStyle(e).backgroundColor);
+    await on.click();
+    await expect.poll(() => on.evaluate((e) => getComputedStyle(e).backgroundColor)).not.toBe(before);
+    await app.open('/recipe/caramelized-onion-pasta');
+    await expect.poll(async () => (await perServing(page)).protein).toBe(grams);
+    // A dish that is high-protein already opens as it is.
+    await app.open('/recipe/chicken-stir-fry');
+    await expect.poll(async () => (await perServing(page)).kcal).toBe(await kcalOf(page, 'Classic'));
+  });
+
+  test('a dislike moves dishes with that food down Tonight\'s list (it ranks, it doesn\'t hide)', async ({ app, page, t }) => {
+    // Tonight starts on the meal for the time of day; dinner has the most dishes to rank.
+    const dinner = page.getByRole('button', { name: t('common.dinner'), exact: true });
+    await app.start();
+    await app.addFood('chicken, rice, broccoli, 6 eggs, pasta, cheese, 3 tomatoes, 2 onions, garlic, spinach, potatoes, black beans, tortillas, bread');
+    await app.nav('tonight');
+    await dinner.click();
+    await expect.poll(async () => (await titlesShown(page)).length).toBeGreaterThan(3);
+    const [top] = await titlesShown(page);
+    const recipe = KNOWN_RECIPES.find((r) => r.title === top)!;
+    const food = recipe.ingredients.find((i) => !i.optional)!.name;
+    await app.addTaste('dislikes', food);
+    await app.nav('tonight');
+    await dinner.click();
+    await expect.poll(async () => (await titlesShown(page))[0], `Tonight's first dish after disliking ${food}`).not.toBe(top);
+    const [now] = await titlesShown(page);
+    const first = KNOWN_RECIPES.find((r) => r.title === now)!;
+    expect(recipeHasFood(first, food), `${now} has ${food}`).toBe(false);
+  });
+
+  test('budget mode: a weekly budget shows on the shopping list, and Cheap eats on My recipes', async ({ app, page, t }) => {
+    await app.start();
+    await setting(app, t('account.budget.title'), t('common.on'));
+    await setting(app, t('account.budget.title'), '$100');
+    await expect(page.getByText(t('account.budget.withBudget', { budget: '$100' }))).toBeVisible();
+    await app.nav('list');
+    await page.getByPlaceholder(t('food.list.addPlaceholder')).fill('chicken, rice, broccoli');
+    await page.getByPlaceholder(t('food.list.addPlaceholder')).press('Enter');
+    await expect(page.getByTestId('budget-bar').first()).toContainText('of $100');
+    await app.open('/recipes');
+    await expect(app.button(t('library.recipes.cheapEats'))).toBeVisible();
+    await setting(app, t('account.budget.title'), t('common.off'));
+    await app.nav('list');
+    await expect(page.getByTestId('budget-bar')).toHaveCount(0);
+  });
+
+  test('servings on a recipe scale its amounts, stay at 1 or more, and odd ?servings= values are kept sane', async ({ app, page, t }) => {
+    await app.start('/recipe/roasted-broccoli-parm');
+    await expect(page.getByText('2 servings', { exact: true })).toBeVisible();
+    const more = page.getByRole('button', { name: t('plan.batch.more'), exact: true });
+    const fewer = page.getByRole('button', { name: t('plan.batch.fewer'), exact: true });
+    await more.click();
+    await more.click();
+    await expect(page.getByText('4 servings', { exact: true })).toBeVisible();
+    await expect(page.getByText('½ cup grated parmesan')).toBeVisible();
+    for (let i = 0; i < 3; i++) await fewer.click();
+    await expect(page.getByText('1 serving', { exact: true })).toBeVisible();
+    await fewer.click();
+    await expect(page.getByText('1 serving', { exact: true })).toBeVisible();
+    for (const [q, want] of [
+      ['servings=100', '48 servings'],
+      ['servings=0', '2 servings'],
+      ['servings=-3', '2 servings'],
+      ['servings=abc', '2 servings'],
+      ['servings=2.6', '3 servings'],
+      ['batch=99', '24 servings'],
+    ]) {
+      await app.open(`/recipe/roasted-broccoli-parm?${q}`);
+      await expect(page.getByText(want, { exact: true }), q).toBeVisible();
+    }
+  });
+
+  test('the servings buttons say when they can\'t go further', async ({ app, page, t }) => {
+    bug('E2E-051');
+    await app.start('/recipe/roasted-broccoli-parm?servings=1');
+    await expect(page.getByText('1 serving', { exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: t('plan.batch.fewer'), exact: true })).toBeDisabled({ timeout: 2_000 });
+    await app.open('/recipe/roasted-broccoli-parm?servings=48');
+    await expect(page.getByText('48 servings', { exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: t('plan.batch.more'), exact: true })).toBeDisabled({ timeout: 2_000 });
+  });
+});
