@@ -3,7 +3,7 @@
 // Used for importing lists and for the quick-add box.
 
 import type { Location, QtyLevel } from './types';
-import { normalizeName } from './normalize';
+import { holdHalfAndHalf, nameHalfAndHalf, normalizeName } from './normalize';
 import { spanishName } from './spanishFood';
 import { getLanguage, t as tr } from '../i18n';
 import { addDays, toISODate } from './shelfLife';
@@ -383,7 +383,9 @@ export function parseNoteLine(rawLine: string, opts: { location?: Location; toda
   // Titles like "Fridge chef list" or "Groceries" are not food.
   if (/^[\w' ]{0,30}\b(list|inventory|groceries|grocery list|notes?)\s*:?$/i.test(raw)) return null;
   const issues: string[] = [];
-  let t = ` ${raw} `;
+  // Half and half is a food, not half of one ("half and half opened"): held as one word
+  // while amounts are read, named again below.
+  let t = ` ${holdHalfAndHalf(raw)} `;
   for (const [re, to] of FIXES) t = t.replace(re, to);
 
   // Notes to self ("already showing some frostbite so should probably be used soon").
@@ -568,6 +570,7 @@ export function parseNoteLine(rawLine: string, opts: { location?: Location; toda
   // Name.
   t = t.replace(/,?\s*\b(italy|mexico|spain|france|greece|japan|thailand|india|china|korea)\s*$/i, ' ');
   t = t.replace(/\b(microwavable|microwaveable|steamable|ready to eat|family size|value pack|bulk)\b/gi, ' ');
+  t = nameHalfAndHalf(t);
   // Classify on the wording as written (plurals, "cans", "pouches" are useful clues).
   const classText = t.replace(/[^a-zA-Z0-9'&\-\s]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
   let name = t
