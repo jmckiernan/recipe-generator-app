@@ -3,7 +3,7 @@
 // fake Claude and a fake Supabase table.
 
 import { addRound, apportion, countPlan, slugify, targetsFor, timeBucket, titleKey } from '../scripts/recipe-bank/coverage';
-import { checkRecipe, deriveTags, methodTags, matchMainProtein, validateSet } from '../scripts/recipe-bank/validate';
+import { checkRecipe, deriveTags, methodTags, matchMainProtein, sweetTags, validateSet } from '../scripts/recipe-bank/validate';
 import { dollars, estimateCost, outcomeFromMessage, type BatchInfo, type ModelClient, type SetOutcome } from '../scripts/recipe-bank/claude';
 import { buildStep, collectStep, dishesToSend, importAiStep, loadStep, planStep, publishStep, readBank, sampleStep, spending, submitList, submitStep } from '../scripts/recipe-bank/run';
 import { memoryStore } from '../scripts/recipe-bank/store';
@@ -11,10 +11,11 @@ import { applyChanges, EditsFileSchema } from '../scripts/recipe-bank/edits';
 import { allPages, apikeyOnly, type BankStatus, type BankTable } from '../scripts/recipe-bank/supabase';
 import { MEALS, PROTEINS, type Brief, type GeneratedRecipe, type GeneratedSet, type PlannedDish } from '../scripts/recipe-bank/schema';
 import { parseBankRecipe } from '../src/sync/bank';
+import type { Recipe } from '../src/domain/types';
 import { dishFromAiDraft, guessMeal, guessProtein, type AiDraft } from '../scripts/recipe-bank/fromAi';
 import { BUILTIN_RECIPES } from '../src/data/recipes';
 import { PLAN_SYSTEM, RECIPE_SYSTEM } from '../scripts/recipe-bank/prompts';
-import { formatReport, retagReport, type BankRow } from '../scripts/recipe-bank/retag';
+import { applySweetRetags, formatReport, formatSweetRetags, retagReport, sweetRetags, type BankRow } from '../scripts/recipe-bank/retag';
 
 const recipe = (over: Partial<GeneratedRecipe> = {}): GeneratedRecipe => ({
   title: 'Chicken stir-fry',
@@ -762,6 +763,92 @@ describe('retag dry run', () => {
     expect(rep.under20Before).toBe(4);
     expect(rep.under20After).toBe(1);
     expect(formatReport(rep)).toMatch(/Dry run: nothing was changed/);
+  });
+});
+
+describe('sweets say so in their tags', () => {
+  const sweet = (title: string, tags: string[], steps: string[]): Recipe => ({
+    id: title,
+    title,
+    minutes: 30,
+    kind: 'recipe',
+    tags,
+    ingredients: [{ name: 'flour', use: 'some' }],
+    steps,
+    source: 'bank',
+  });
+  const OVEN = ['Heat the oven to 350°F.', 'Bake 25 minutes.'];
+
+  test('desserts get dessert (and baking when baked), and lose side', () => {
+    expect(sweetTags(sweet('Banana bread', ['breakfast', 'vegetarian'], OVEN))).toEqual(['baking', 'breakfast', 'dessert', 'vegetarian']);
+    expect(sweetTags(sweet('No-Bake Oreo cheesecake', ['no-bake', 'side'], ['Press the crust.', 'Chill 4 hours.']))).toEqual(['dessert', 'no-bake']);
+    expect(sweetTags(sweet('Ninja Creami mango sorbet', ['quick', 'side'], ['Blend.', 'Freeze 24 hours, then spin.']))).toEqual(['dessert', 'quick']);
+    // Microwaved, not baked.
+    expect(sweetTags(sweet('Mug chocolate lava cake', ['microwave', 'side'], ['Microwave 70 seconds.']))).toEqual(['dessert', 'microwave']);
+  });
+
+  test("a mention of something baked doesn't make a bake", () => {
+    const curd = sweet('Stovetop lemon curd', ['dessert'], ['Whisk over low heat until thick.', 'Spoon it into a baked tart shell.']);
+    expect(sweetTags(curd)).toEqual(['dessert']);
+  });
+
+  test('savory dishes are left alone', () => {
+    const cups = sweet('20-minute green chile relleno muffin cups', ['breakfast', 'quick'], OVEN);
+    expect(sweetTags(cups)).toBe(cups.tags);
+    const sides = sweet('Honey roasted carrots', ['side'], ['Roast in the oven at 425°F.']);
+    expect(sweetTags(sides)).toBe(sides.tags);
+  });
+
+  test('the build tags sweets the model left untagged', () => {
+    const muffins = recipe({
+      title: 'Blueberry muffins',
+      tags: ['breakfast'],
+      mainProtein: '',
+      servings: 12,
+      ingredients: [
+        { name: 'flour', use: 'some', optional: false, amount: '2 cups' },
+        { name: 'blueberries', use: 'all', optional: false, amount: '1½ cups' },
+      ],
+      steps: ['Heat the oven to 375°F.', 'Mix the flour and blueberries, then bake 20 minutes.'],
+      nutrition: { kcal: 200, protein: 4, carbs: 32, fat: 6 },
+    });
+    const r = validateSet(brief({ slug: 'blueberry-muffins', title: 'Blueberry muffins', meal: 'breakfast', protein: 'sweet' }), { recipe: muffins });
+    expect(r.rejected).toEqual([]);
+    expect(r.entries[0].recipe.tags).toEqual(expect.arrayContaining(['baking', 'breakfast', 'dessert']));
+  });
+
+  test('retag --desserts lists only rows that change, and writes them back published', async () => {
+    const row = (id: string, title: string, tags: string[], steps: string[]): BankRow => ({
+      id,
+      variant_of: null,
+      variant: null,
+      tags,
+      minutes: 30,
+      recipe: sweet(title, tags, steps),
+    });
+    const rows = [
+      row('banana-bread', 'Banana bread', ['breakfast'], OVEN),
+      row('oreo', 'No-Bake Oreo cheesecake', ['no-bake', 'side'], ['Chill 4 hours.']),
+      row('done', 'Chocolate chip cookies', ['baking', 'dessert'], OVEN),
+      row('stir-fry', 'Chicken stir-fry', ['dinner'], ['Stir-fry.']),
+    ];
+    const list = sweetRetags(rows);
+    expect(list.map((x) => [x.id, x.after])).toEqual([
+      ['banana-bread', ['baking', 'breakfast', 'dessert']],
+      ['oreo', ['dessert', 'no-bake']],
+    ]);
+    const text = formatSweetRetags(list, true);
+    expect(text).toMatch(/Sweets to retag: 2/);
+    expect(text).toMatch(/\+dessert 2, \+baking 1, -side 1/);
+    expect(text).toMatch(/oreo \| No-Bake Oreo cheesecake \| \+dessert -side/);
+    expect(text).toMatch(/Dry run: nothing was changed/);
+
+    const table = fakeTable();
+    for (const r of rows) table.rows.set(r.id, { status: 'published', variant_of: null, recipe: r.recipe, origin: 'bank' });
+    expect(await applySweetRetags(table, list)).toBe(2);
+    expect((table.rows.get('oreo')!.recipe as Recipe).tags).toEqual(['dessert', 'no-bake']);
+    expect(table.rows.get('oreo')!.status).toBe('published');
+    expect(table.rows.get('done')!.recipe).toBe(rows[2].recipe);
   });
 });
 

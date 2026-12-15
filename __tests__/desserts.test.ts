@@ -78,6 +78,13 @@ describe('desserts', () => {
     expect(fitsMeal(r(title), 'dinner')).toBe(true);
   });
 
+  test('savory muffin cups are breakfast, not dessert', () => {
+    for (const title of ['20-minute green chile relleno muffin cups', 'Chorizo and potato muffin cups']) {
+      expect(isDessert(r(title, ['breakfast']))).toBe(false);
+      expect(fitsMeal(r(title, ['breakfast']), 'breakfast')).toBe(true);
+    }
+  });
+
   test('a flavor named after a bake is not that bake', () => {
     expect(kinds(r('Cookies and cream ice cream'))).toEqual(['dessert']);
     expect(kinds(r('Strawberry cheesecake ice cream'))).toEqual(['dessert']);

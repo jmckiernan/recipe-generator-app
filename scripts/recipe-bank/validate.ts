@@ -5,7 +5,7 @@
 import { ingredientMatches, normalizeName } from '../../src/domain/normalize';
 import type { Recipe } from '../../src/domain/types';
 import { DEFAULT_STAPLES } from '../../src/data/recipes';
-import { HIGH_PROTEIN_GRAMS } from '../../src/domain/recipeTypes';
+import { HIGH_PROTEIN_GRAMS, isBaking, isDessert } from '../../src/domain/recipeTypes';
 import { waitAhead, waitPhrase } from '../../src/domain/waitTime';
 import type { Brief, GeneratedRecipe, GeneratedSet } from './schema';
 
@@ -124,6 +124,7 @@ const NOT_COOKING =
 const CHILL = /\b(chill\w*|refrigerat\w*|fridge|freez\w*|set(s)? (up|firm)|firm up)\b/;
 // Into the oven (or a toaster oven, or a bread machine): what "baking" promises.
 const OVEN = /\b(oven|bake[sd]?|baking|bread machine)\b/;
+const ovenBaked = (steps: string[]) => OVEN.test(steps.join(' ').toLowerCase().replace(NOT_COOKING, ' '));
 
 /**
  * "no-cook", "no-bake" and "microwave", only when the steps bear them out.
@@ -167,12 +168,29 @@ export function deriveTags(r: GeneratedRecipe, meal: Brief['meal'] | undefined):
   for (const t of methodTags(r)) tags.add(t);
   for (const t of ['no-cook', 'no-bake', 'microwave']) if (!methodTags(r).includes(t)) tags.delete(t);
   // "baking" only when something goes in the oven: a no-bake dessert never is.
-  if (tags.has('no-bake') || !OVEN.test(r.steps.join(' ').toLowerCase().replace(NOT_COOKING, ' '))) tags.delete('baking');
+  if (tags.has('no-bake') || !ovenBaked(r.steps)) tags.delete('baking');
+  return [...tags].sort();
+}
+
+/**
+ * Sweets say so in their tags. Whatever the app counts as a dessert (domain/recipeTypes,
+ * mostly by its title) is tagged 'dessert', but never 'side': "Light & healthy" picks up
+ * 'side', and a no-bake cheesecake isn't that. 'baking' is added for a bake by its title
+ * (muffins, cookies, a crisp) that goes in the oven, not for any mention of one: "spoon the
+ * curd into a baked tart shell" doesn't make lemon curd a bake. Older bank rows were tagged
+ * 'side'; `retag --desserts` brings them in line.
+ */
+export function sweetTags(r: Recipe): string[] {
+  if (!isDessert(r)) return r.tags;
+  const tags = new Set(r.tags);
+  tags.add('dessert');
+  tags.delete('side');
+  if (!tags.has('no-bake') && isBaking(r) && ovenBaked(r.steps)) tags.add('baking');
   return [...tags].sort();
 }
 
 function toRecipe(id: string, r: GeneratedRecipe, meal: Brief['meal'] | undefined): Recipe {
-  return {
+  const recipe: Recipe = {
     id,
     title: r.title.trim(),
     minutes: r.minutes,
@@ -192,6 +210,7 @@ function toRecipe(id: string, r: GeneratedRecipe, meal: Brief['meal'] | undefine
     nutrition: r.nutrition,
     source: 'bank',
   };
+  return { ...recipe, tags: sweetTags(recipe) };
 }
 
 /** Check a whole set (main recipe + versions) and build its rows. */

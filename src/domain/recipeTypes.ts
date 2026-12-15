@@ -96,7 +96,7 @@ const SAVORY_LOOKALIKES = new RegExp(
 
 /** Words that make a dish savory, whatever else the title says ("tomato tart", "cheddar scones", "truffle fries"). */
 const SAVORY =
-  /\b(chicken|beef|pork|turkey|sausage|bacon|ham|prosciutto|lamb|steak|meat|salmon|tuna|crab|fish|shrimp|prawn|pizza|quiche|tomato(es)?|onions?|leeks?|mushrooms?|spinach|kale|broccoli|cheddar|parmesan|gruy[eè]re|feta|goat cheese|garlic|jalape[nñ]os?|kimchi|pesto|savou?ry|herbs?|fries|risotto|pasta|noodles?|soup|curry|tacos?|burritos?|burgers?|stir[- ]fry)\b/;
+  /\b(chicken|beef|pork|turkey|sausage|bacon|ham|prosciutto|lamb|steak|meat|salmon|tuna|crab|fish|shrimp|prawn|pizza|quiche|tomato(es)?|onions?|leeks?|mushrooms?|spinach|kale|broccoli|cheddar|parmesan|gruy[eè]re|feta|goat cheese|garlic|jalape[nñ]os?|green chiles?|rellenos?|chorizo|kimchi|pesto|savou?ry|herbs?|fries|risotto|pasta|noodles?|soup|curry|tacos?|burritos?|burgers?|stir[- ]fry)\b/;
 
 /** Fruit crisps, crumbles and cobblers ("crisp" alone is just as often a description). */
 const FRUIT_DESSERT =

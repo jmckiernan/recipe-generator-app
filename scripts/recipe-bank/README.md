@@ -69,6 +69,14 @@ though a step needs a long wait the minutes leave out ("freeze 24 hours", "refri
 overnight"), plus any `quick` version that should be unpublished. It changes nothing.
 The rule lives in `src/domain/waitTime.ts`, shared with the app.
 
+`retag --desserts` gives published sweets the tags the build now gives them
+(`sweetTags` in `validate.ts`): anything the app counts as a dessert is tagged `dessert`,
+and `baking` when it's a bake by its title that goes in the oven, but never `side`, since
+"Light & healthy" picks up `side`. Add `--dry-run` to list the changes first. Without
+it, the rows are updated in place and stay published, so only run it with the owner's
+go-ahead. It was run once (December 2026): 136 older rows gained `dessert`, 106 lost
+`side` and 32 baked ones gained `baking`.
+
 ## Choosing a model (compare before the full run)
 
 Plan once, then write the same few dishes with each model into separate folders and

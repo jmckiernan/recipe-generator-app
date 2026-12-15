@@ -44,9 +44,13 @@ In rough priority order.
    published too: 434 rows, each checked live against the local bank and parsed as the
    app reads it. The 7 published dishes whose ingredient names had lost their accents
    ("gruy re", "za atar") were updated with the fixed names.
-2. **Retag the published bank.** Bank no-bake desserts and Creami pints are tagged `side`.
-   The classifier already treats them as desserts, but a one-time `retag` pass adding
-   `dessert` (and `baking` where it applies) makes the data say so too.
+2. **Retag the published bank.** Done: `retag --desserts` tagged the 136 published sweets
+   that lacked it `dessert` (32 baked ones also `baking`) and took `side` off the 106
+   no-bake desserts, Creami pints and mug cakes that carried it, so they no longer show
+   under "Light & healthy" unless tagged `healthy` themselves (110 did before, 30 now).
+   The build applies the same rule (`sweetTags`), so a reload can't undo it. One savory
+   dish the classifier had counted as a dessert ("green chile relleno muffin cups") was
+   fixed in the classifier instead of being tagged.
 3. **Bakery copycats.** The copycat feature works for restaurants; add coffee shops and bakeries
    (lemon loaf, blueberry muffins, cinnamon rolls) with "savings per serving" against the
    bakery price.

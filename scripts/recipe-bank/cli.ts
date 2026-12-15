@@ -16,6 +16,7 @@
 //                                                (--slugs: only those dishes and their versions)
 //   publish   [--ids a,b]                        publish drafts so phones download them
 //   retag     --dry-run [--json out.json]        list published rows that are wrongly 'quick' (reads only)
+//   retag     --desserts [--dry-run]             tag published sweets 'dessert' (and 'baking'), not 'side'
 //
 // Shared options: --dir recipe-bank  --model claude-opus-5-5  --effort high
 // Paid commands only print what they would do unless you add --yes.
@@ -27,7 +28,7 @@ import { anthropicClient, BUDGET_MARGIN, DEFAULT_MODEL, estimateCost, estimateUs
 import { coverageReport, buildStep, DEFAULT_PLAN_ROUND, collectStep, dishesToSend, importAiStep, loadStep, planStep, publishStep, sampleStep, spending, submitList, submitStep } from './run';
 import { fileStore } from './store';
 import { supabaseBankTable } from './supabase';
-import { formatReport, readPublished, retagReport } from './retag';
+import { applySweetRetags, formatReport, formatSweetRetags, readPublished, retagReport, sweetRetags } from './retag';
 import { writeFileSync } from 'node:fs';
 
 function parseArgs(argv: string[]): { cmd: string; flags: Record<string, string | true> } {
@@ -185,6 +186,16 @@ async function main() {
       return;
     }
     case 'retag': {
+      if (flags.desserts === true) {
+        // Writes to published rows unless --dry-run: run it only with the owner's go-ahead.
+        const list = sweetRetags(await readPublished());
+        const dryRun = flags['dry-run'] === true;
+        log(formatSweetRetags(list, dryRun));
+        if (dryRun || !list.length) return;
+        const n = await applySweetRetags(supabaseBankTable(), list);
+        log(`Retagged ${n} published recipes. Phones pick them up on their next check (within 6 hours).`);
+        return;
+      }
       // Read-only on purpose: changing published rows needs the owner's go-ahead.
       if (flags['dry-run'] !== true) {
         log('retag only has a dry run for now: add --dry-run. It reads the published bank and changes nothing.');
