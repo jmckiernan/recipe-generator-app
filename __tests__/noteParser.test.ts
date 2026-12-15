@@ -135,6 +135,49 @@ describe('food groups', () => {
   });
 });
 
+describe('"cream of" foods', () => {
+  // Recipe lines can come through without "of" ("cream tartar").
+  test.each([
+    ['cream of tartar', 'baking'],
+    ['cream tartar', 'baking'],
+    ['Cream of Tartar', 'baking'],
+    ['cream of wheat', 'breakfast'],
+    ['cream wheat', 'breakfast'],
+    ['cream of coconut', 'canned'],
+    ['cream coconut', 'canned'],
+    ['cream of mushroom soup', 'canned'],
+    ['cream of celery soup', 'canned'],
+    ['cream of mushroom', 'canned'],
+    ['condensed cream of mushroom soup', 'canned'],
+    ['cream mushroom soup', 'canned'],
+    // Not chicken or fish either.
+    ['cream of chicken soup', 'canned'],
+    ['cream chicken soup', 'canned'],
+    ['cream of shrimp soup', 'canned'],
+  ])('%s → %s, not cream', (name, group) => {
+    expect(classify(name)).toBe(group);
+  });
+
+  test.each([
+    ['heavy cream', 'milk_cream'],
+    ['whipping cream', 'milk_cream'],
+    ['heavy whipping cream', 'milk_cream'],
+    ['light cream', 'milk_cream'],
+    ['cream', 'milk_cream'],
+    ['creamer', 'milk_cream'],
+    ['sour cream', 'milk_cream'],
+    ['whipped cream', 'milk_cream'],
+    ['half and half', 'milk_cream'],
+    ['cream cheese', 'cheese'],
+    ['ice cream', 'ice_cream'],
+    ['coconut milk', 'canned'],
+    // A soup needs "of" or "soup": this is a chicken dish.
+    ['sour cream chicken', 'poultry'],
+  ])('%s is still %s', (name, group) => {
+    expect(classify(name)).toBe(group);
+  });
+});
+
 describe('groups saved by an older version', () => {
   it('moves flour tortillas saved as Baking to Tortillas', () => {
     expect(savedGroup('baking', 'flour tortilla')).toBe('tortillas');

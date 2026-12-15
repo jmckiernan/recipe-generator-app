@@ -188,6 +188,20 @@ export const GROUPS: Record<GroupId, Group> = {
 };
 
 /**
+ * "Cream of" foods aren't cream: cream of tartar is for baking, cream of wheat is a
+ * hot cereal, and cream of coconut and the condensed soups come in cans. Nor is
+ * "cream of chicken soup" chicken, so these go ahead of the meat rules too.
+ * Recipe lines can come through without "of" ("cream tartar"). Soups need "of" or
+ * "soup", so "sour cream chicken" stays chicken.
+ */
+const CREAM_OF: [RegExp, GroupId][] = [
+  [/\bcream (?:of )?tartar\b/, 'baking'],
+  [/\bcream (?:of )?wheat\b/, 'breakfast'],
+  [/\bcream (?:of )?coconut\b/, 'canned'],
+  [/\bcream of (?:mushroom|chicken|celery|potato)\b|\bcream (?:of )?[a-z]+ soups?\b/, 'canned'],
+];
+
+/**
  * Keyword rules, most specific first. The first rule whose pattern matches the
  * (lowercased) name wins. Order matters: "ice cream sandwich" is ice cream, not
  * a sandwich; "peanut butter" is a nut butter, not butter.
@@ -196,6 +210,7 @@ const RULES: [RegExp, GroupId][] = [
   [/\b(leftover|meal prep)\b/, 'leftovers'],
   [/\b(pedialyte|baby food|baby .*pouch|pouches|toddler|formula|teether)\b/, 'kids'],
   [/\b(ice cream|gelato|sorbet|popsicle|ice pop|freezer pop|frozen yogurt)\b/, 'ice_cream'],
+  ...CREAM_OF,
   [/\b(oatmeal|oats|cereal|granola|muesli|grits)\b/, 'breakfast'],
   [/\bextract\b/, 'extracts'],
   [/\b(cocoa powder|cacao powder)\b/, 'baking'],
