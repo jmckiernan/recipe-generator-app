@@ -35,8 +35,11 @@ export default function ImportScreen() {
     const rest = items.filter((i) => i.category !== 'leftovers' && !isStaple(i.name, profile.staples)).map((i) => i.name);
     return Array.from(new Set([...exp, ...rest])).slice(0, 8);
   }, [items, profile]);
-  const [picked, setPicked] = useState<string[]>([]);
-  const query = picked.length ? picked : terms.slice(0, 2);
+  // Until you tap a chip, the two that expire soonest. After that, just what you picked:
+  // unpicking the last one leaves none, rather than turning those two back on.
+  // A pick whose food is gone has no chip to unpick, so it drops out.
+  const [picked, setPicked] = useState<string[] | null>(null);
+  const query = picked ? picked.filter((x) => terms.includes(x)) : terms.slice(0, 2);
 
   async function searchSites() {
     setSearching(true);
