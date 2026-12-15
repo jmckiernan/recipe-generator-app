@@ -205,6 +205,7 @@ All plan tests run with the clock fixed at Wed 2027-03-10 15:00 UTC.
 | Stripe down: a message, and Upgrade works once it's back | billing | ✓ (mobile, es) |
 | Stripe down, in Spanish | billing | ✓ (was E2E-055) |
 | Invite a friend: link on My plan; the friend opens it signed out, signs up, and gets a free week; the host gets one too ("1 free week earned"); a second use and your own link are refused | billing | ✓ (mobile, es) |
+| An invite the server applies after My plan has loaded (held 3.5 s): My plan loads the plan again and shows the free week, not "Free plan" | billing | ✓ (mobile, es) |
 | A broken invite link says so and still opens the app | billing | ✓ |
 | Free-plan AI quota; paid-only features (lock, 402) | ai | ✓ |
 | Family plan checkout, gift time, invite caps per year, past_due | – | ~ Family and gifts are covered from the admin side (admin › an account); the rest isn't driven. |

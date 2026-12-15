@@ -110,6 +110,29 @@ test.describe('invite a friend', () => {
     await expect(page.getByText(t('account.redeem.own_code'))).toBeVisible();
   });
 
+  test('an invite applied after My plan has loaded shows its free week there @es', async ({ app, page, newDevice, t, control }) => {
+    // Was: My plan read the plan once, so an invite applied a moment later showed its
+    // free-week line under "Free plan", with the free allowances, until you came back.
+    // Opening My plan cuts off the app's first try; the server still applies it, and the
+    // second try is told it's already applied.
+    await app.injectSession('host@example.com');
+    await app.start('/my-plan');
+    const link = await page.getByText(/\/i\/[A-Za-z0-9-]+$/).first().innerText();
+
+    const friend = await newDevice();
+    await friend.page.goto(new URL(link).pathname);
+    await expect(friend.page.getByText(t('account.invitePage.saved'))).toBeVisible();
+    await friend.button(t('account.invitePage.signUp')).click();
+    await expect(friend.page).toHaveURL(/\/household$/);
+    // The database takes 3.5 seconds to apply each try, so My plan loads first.
+    await control.gate('^rpc/redeem_referral', '^(?!)', 0, 3_500);
+    await friend.signIn('friend@example.com');
+    await friend.open('/my-plan');
+    await expect(friend.page.getByText(t('account.plan.freePlan'), { exact: true })).toBeVisible();
+    await expect(friend.page.getByText(t('account.plan.badgeFreeWeek'), { exact: true })).toBeVisible({ timeout: 15_000 });
+    await expect(friend.page.getByText(t('account.plan.freePlan'), { exact: true })).toHaveCount(0);
+  });
+
   test('a broken invite link says so and still opens the app', async ({ app, page, t }) => {
     await app.start('/i/%20');
     await expect(page.getByText(t('account.invitePage.badTitle'))).toBeVisible();

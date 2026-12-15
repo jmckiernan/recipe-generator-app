@@ -93,7 +93,9 @@ export default function PlanScreen() {
     return () => {
       live = false;
     };
-  }, [userId, tick]);
+    // inviteNote: an invite applied after sign-in (InviteRedeemer) can land after this
+    // loaded; its free week changes the plan, so load it again.
+  }, [userId, tick, inviteNote]);
 
   // Back from Checkout: the webhook may land a few seconds after us, so check again.
   useEffect(() => {
