@@ -1,16 +1,17 @@
-// Under "Favorite restaurants": what FridgeChef does with each one, so you can
-// tell it's being used. Built-in and saved copycat recipes count; for any
-// restaurant, the AI can make home versions of its menu.
+// Under "Favorite restaurants & bakeries": what FridgeChef does with each one, so
+// you can tell it's being used. Built-in and saved copycat recipes count; for any
+// restaurant or bakery, the AI can make home versions of its menu.
 import { Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useAppData } from '../state';
 import { isFavoriteRestaurant } from '../domain/matcher';
+import { copycatIdeasLink } from '../domain/copycats';
 import { BUILTIN_RECIPES } from '../data/recipes';
 import { aiConfigured } from '../ai/client';
 import { useT } from '../i18n/LanguageProvider';
 import { useColors, Chip, Muted, Row } from './ui';
 
-/** Restaurants we have built-in copycat recipes for. */
+/** Restaurants, coffee shops and bakeries we have built-in copycat recipes for. */
 export const KNOWN_RESTAURANTS = Array.from(
   new Set(BUILTIN_RECIPES.map((r) => r.copycat?.restaurant).filter((x): x is string => !!x)),
 ).sort();
@@ -46,12 +47,8 @@ export function RestaurantStatus({ onAdd, onRemove }: { onAdd: (name: string) =>
               <Row>
                 <Chip
                   label={t('tonight.restaurants.getIdeas')}
-                  onPress={() =>
-                    router.navigate({
-                      pathname: '/',
-                      params: { ask: `Cheaper home versions of popular dishes from ${name}`, buy: '3' },
-                    })
-                  }
+                  // A bakery's ideas open at Dessert, so the AI isn't asked for its treats "for dinner".
+                  onPress={() => router.navigate({ pathname: '/', params: { ...copycatIdeasLink(name, allRecipes) } })}
                 />
               </Row>
             )}

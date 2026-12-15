@@ -113,12 +113,12 @@ const RecipeSchema = z.object({
     .describe('per serving, worked out from the ingredient amounts and servings'),
   copycat: z
     .object({
-      restaurant: z.string().describe('the restaurant name as the user wrote it'),
+      restaurant: z.string().describe('the restaurant, coffee shop or bakery name as the user wrote it'),
       dish: z.string().describe('the menu item this imitates'),
-      savingsPerServing: z.number().describe('rough dollars saved per serving versus ordering it'),
+      savingsPerServing: z.number().describe('rough dollars saved per serving versus buying it there'),
     })
     .nullable()
-    .describe('set only when this is a home version of a specific restaurant dish; otherwise null'),
+    .describe('set only when this is a home version of a specific restaurant, coffee shop or bakery item; otherwise null'),
 });
 
 const ResponseSchema = z.object({
@@ -141,6 +141,7 @@ Goals, in order:
 
 Staples (salt, oil, etc.) are assumed on hand; list them as ingredients if used, but they never count toward limits.
 If they list favorite restaurants, make at least one suggestion a cheaper home version of a real menu item from one of them when the filters allow, fill in "copycat", and say which dish in "why". If the extra request asks for a restaurant's dishes, every recipe should be a home version of that restaurant's menu items.
+Favorites can be coffee shops and bakeries (Starbucks, Cinnabon, Crumbl, a local bakery). Their copycats are their baked goods and treats (a lemon loaf, a muffin, a cinnamon roll, a cookie), which suit dessert, or breakfast for a muffin or a loaf. At lunch or dinner, copy a restaurant on the list instead, or none. A bakery copycat's savings compare one homemade serving with the shop's price for one (a slice, a muffin, a cookie).
 Keep steps short and practical for a weeknight. Ingredient names must be singular and lowercase so the app can match them to the fridge.
 
 Desserts and baking are as welcome as dinners. When the meal is dessert, or you write something baked or sweet:

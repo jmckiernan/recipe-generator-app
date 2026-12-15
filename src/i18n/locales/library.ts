@@ -21,6 +21,7 @@ export const en = {
       noCook: { title: 'No-cook', blurb: 'No stove, no oven: just chop, mix and serve' },
       noBake: { title: 'No-bake desserts', blurb: 'Sweet things that set in the fridge, not the oven' },
       microwave: { title: 'Microwave meals', blurb: 'Made start to finish in the microwave' },
+      copycats: { title: 'Copycats', blurb: 'Restaurant and bakery favorites made at home, for less' },
     },
     gear: {
       airFryer: { title: 'Air fryer', blurb: 'Crispy without a pot of oil' },
@@ -346,6 +347,7 @@ export const es: typeof en = {
       noCook: { title: 'Sin cocinar', blurb: 'Sin estufa ni horno: solo picar, mezclar y servir' },
       noBake: { title: 'Postres sin horno', blurb: 'Dulces que cuajan en el refri, no en el horno' },
       microwave: { title: 'En el microondas', blurb: 'Hechas de principio a fin en el microondas' },
+      copycats: { title: 'Versiones caseras', blurb: 'Tus favoritos de restaurantes y panaderías hechos en casa, por menos' },
     },
     gear: {
       airFryer: { title: 'Freidora de aire', blurb: 'Crujiente sin una olla de aceite' },

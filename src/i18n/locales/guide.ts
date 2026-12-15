@@ -667,14 +667,16 @@ export const en = {
       needs: 'Public pages need SUPABASE_URL and SUPABASE_ANON_KEY on Netlify (Functions scope), and published recipes. Phones link to EXPO_PUBLIC_SITE_URL (default https://fridgechef-0791.netlify.app). The live site must be public: while Netlify Visitor access (team login) covers production, anyone outside your Netlify team, and search engines, get a login page instead of the recipe.',
     },
     copycats: {
-      name: 'Restaurant copycats',
-      where: 'Taste & settings → Favorite restaurants',
+      name: 'Restaurant and bakery copycats',
+      where: 'Taste & settings → Favorite restaurants & bakeries',
       how: {
         h1: 'Built-in cheaper homemade versions of dishes from Chipotle, Panera, Chick-fil-A, Taco Bell, Panda Express, and Starbucks.',
-        h2: 'Restaurants in your favorites rank higher and show the savings per serving. For other restaurants, the AI can make home versions of their menu.',
+        h2: "Coffee-shop and bakery treats too: Starbucks lemon and pumpkin loaves, Panera blueberry muffins, Cinnabon rolls, Crumbl cookies, Magnolia Bakery banana pudding, Cheesecake Factory cheesecake, and Auntie Anne's pretzels. All of them are in the Copycats collection.",
+        h3: 'Places in your favorites rank higher and show the savings per serving against their price. For a bakery, "Get copycat ideas" asks the AI for desserts; for other restaurants, the AI makes home versions of their menu.',
       },
       check: {
         c1: 'Add Chipotle to favorites. A Chipotle-style recipe shows on Tonight (if you have its foods) with savings.',
+        c2: 'Add Cinnabon. At Dessert on Tonight, the Cinnabon-style rolls show "saves about $4/serving" (if you have their foods).',
       },
     },
     'week-plan': {
@@ -1738,14 +1740,16 @@ export const es: typeof en = {
       needs: 'Las páginas públicas necesitan SUPABASE_URL y SUPABASE_ANON_KEY en Netlify (alcance Functions) y recetas publicadas. Los teléfonos enlazan a EXPO_PUBLIC_SITE_URL (por defecto https://fridgechef-0791.netlify.app). El sitio en vivo debe ser público: mientras Netlify Visitor access (team login) proteja producción, quien no esté en tu equipo de Netlify, y los buscadores, ven una página de inicio de sesión en lugar de la receta.',
     },
     copycats: {
-      name: 'Imitaciones de restaurantes',
-      where: 'Gustos y ajustes → Restaurantes favoritos',
+      name: 'Imitaciones de restaurantes y panaderías',
+      where: 'Gustos y ajustes → Restaurantes y panaderías favoritos',
       how: {
         h1: 'Versiones caseras y más baratas, incluidas en la app, de platillos de Chipotle, Panera, Chick-fil-A, Taco Bell, Panda Express y Starbucks.',
-        h2: 'Los restaurantes de tus favoritos suben en la lista y muestran el ahorro por porción. Para otros restaurantes, la IA puede hacer versiones caseras de su menú.',
+        h2: 'También antojos de cafetería y panadería: los panqués de limón y de calabaza de Starbucks, los muffins de mora azul de Panera, los rollos de Cinnabon, las galletas de Crumbl, el pudín de plátano de Magnolia Bakery, el pay de queso de The Cheesecake Factory y los pretzels de Auntie Anne\'s. Todos están en la colección Versiones caseras.',
+        h3: 'Los lugares de tus favoritos suben en la lista y muestran el ahorro por porción frente a su precio. Para una panadería, "Ideas de versiones caseras" le pide postres a la IA; para otros restaurantes, la IA hace versiones caseras de su menú.',
       },
       check: {
         c1: 'Agrega Chipotle a tus favoritos. Una receta estilo Chipotle aparece en Esta noche (si tienes sus ingredientes) con el ahorro.',
+        c2: 'Agrega Cinnabon. En Postre, en Esta noche, los rollos estilo Cinnabon muestran "ahorras unos $4 por porción" (si tienes sus ingredientes).',
       },
     },
     'week-plan': {

@@ -1753,6 +1753,20 @@ exports[`golden ranking (en) suggest: 3 ingredients 1`] = `
   },
   {
     "have": [
+      "lemon",
+      "egg",
+    ],
+    "id": "copycat-lemon-loaf",
+    "missing": [],
+    "reasons": [
+      "You have everything",
+      "Matches what you like",
+    ],
+    "score": 20.666666666666664,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "tomato",
     ],
     "id": "caprese",
@@ -3323,6 +3337,20 @@ exports[`golden ranking (en) suggest: budget mode 1`] = `
   },
   {
     "have": [
+      "lemon",
+      "egg",
+    ],
+    "id": "copycat-lemon-loaf",
+    "missing": [],
+    "reasons": [
+      "You have everything",
+      "Matches what you like",
+    ],
+    "score": 20.666666666666664,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "chicken",
     ],
     "id": "copycat-chicken-sandwich",
@@ -3804,6 +3832,22 @@ exports[`golden ranking (en) suggest: budget mode 1`] = `
   },
   {
     "have": [
+      "egg",
+      "milk",
+    ],
+    "id": "copycat-blueberry-muffins",
+    "missing": [
+      "blueberry",
+      "sour cream",
+    ],
+    "reasons": [
+      "Just grab blueberry and sour cream",
+    ],
+    "score": 6.366666666666666,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "cucumber",
       "baby spinach",
     ],
@@ -3854,6 +3898,21 @@ exports[`golden ranking (en) suggest: budget mode 1`] = `
       "Matches what you like",
     ],
     "score": 4.891666666666667,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "egg",
+    ],
+    "id": "copycat-chocolate-chip-cookies",
+    "missing": [
+      "cornstarch",
+      "chocolate chip",
+    ],
+    "reasons": [
+      "Just grab cornstarch and chocolate chip",
+    ],
+    "score": 3.965,
     "usesExpiring": [],
   },
   {
@@ -4421,6 +4480,20 @@ exports[`golden ranking (en) suggest: have everything 1`] = `
       "Ready in 15 min",
     ],
     "score": 22,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "lemon",
+      "egg",
+    ],
+    "id": "copycat-lemon-loaf",
+    "missing": [],
+    "reasons": [
+      "You have everything",
+      "Matches what you like",
+    ],
+    "score": 20.666666666666664,
     "usesExpiring": [],
   },
   {
@@ -5542,6 +5615,19 @@ exports[`golden ranking (en) suggest: no allergies or table 1`] = `
   },
   {
     "have": [
+      "lemon",
+      "egg",
+    ],
+    "id": "copycat-lemon-loaf",
+    "missing": [],
+    "reasons": [
+      "You have everything",
+    ],
+    "score": 14.666666666666666,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "milk",
       "heavy cream",
     ],
@@ -6013,6 +6099,20 @@ exports[`golden ranking (en) suggest: three days on 1`] = `
     "usesExpiring": [
       "milk",
     ],
+  },
+  {
+    "have": [
+      "lemon",
+      "egg",
+    ],
+    "id": "copycat-lemon-loaf",
+    "missing": [],
+    "reasons": [
+      "You have everything",
+      "Matches what you like",
+    ],
+    "score": 20.666666666666664,
+    "usesExpiring": [],
   },
   {
     "have": [
@@ -6721,6 +6821,20 @@ exports[`golden ranking (en) suggest: tonight 1`] = `
       "Ready in 15 min",
     ],
     "score": 22,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "lemon",
+      "egg",
+    ],
+    "id": "copycat-lemon-loaf",
+    "missing": [],
+    "reasons": [
+      "You have everything",
+      "Matches what you like",
+    ],
+    "score": 20.666666666666664,
     "usesExpiring": [],
   },
   {
@@ -9148,6 +9262,20 @@ exports[`golden ranking (es) suggest: 3 ingredients 1`] = `
   },
   {
     "have": [
+      "lemon",
+      "egg",
+    ],
+    "id": "copycat-lemon-loaf",
+    "missing": [],
+    "reasons": [
+      "Tienes todo",
+      "Va con tus gustos",
+    ],
+    "score": 20.666666666666664,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "tomato",
     ],
     "id": "caprese",
@@ -10718,6 +10846,20 @@ exports[`golden ranking (es) suggest: budget mode 1`] = `
   },
   {
     "have": [
+      "lemon",
+      "egg",
+    ],
+    "id": "copycat-lemon-loaf",
+    "missing": [],
+    "reasons": [
+      "Tienes todo",
+      "Va con tus gustos",
+    ],
+    "score": 20.666666666666664,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "chicken",
     ],
     "id": "copycat-chicken-sandwich",
@@ -11199,6 +11341,22 @@ exports[`golden ranking (es) suggest: budget mode 1`] = `
   },
   {
     "have": [
+      "egg",
+      "milk",
+    ],
+    "id": "copycat-blueberry-muffins",
+    "missing": [
+      "blueberry",
+      "sour cream",
+    ],
+    "reasons": [
+      "Solo te falta: blueberry y sour cream",
+    ],
+    "score": 6.366666666666666,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "cucumber",
       "baby spinach",
     ],
@@ -11249,6 +11407,21 @@ exports[`golden ranking (es) suggest: budget mode 1`] = `
       "Va con tus gustos",
     ],
     "score": 4.891666666666667,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "egg",
+    ],
+    "id": "copycat-chocolate-chip-cookies",
+    "missing": [
+      "cornstarch",
+      "chocolate chip",
+    ],
+    "reasons": [
+      "Solo te falta: cornstarch y chocolate chip",
+    ],
+    "score": 3.965,
     "usesExpiring": [],
   },
   {
@@ -11816,6 +11989,20 @@ exports[`golden ranking (es) suggest: have everything 1`] = `
       "Listo en 15 min",
     ],
     "score": 22,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "lemon",
+      "egg",
+    ],
+    "id": "copycat-lemon-loaf",
+    "missing": [],
+    "reasons": [
+      "Tienes todo",
+      "Va con tus gustos",
+    ],
+    "score": 20.666666666666664,
     "usesExpiring": [],
   },
   {
@@ -12937,6 +13124,19 @@ exports[`golden ranking (es) suggest: no allergies or table 1`] = `
   },
   {
     "have": [
+      "lemon",
+      "egg",
+    ],
+    "id": "copycat-lemon-loaf",
+    "missing": [],
+    "reasons": [
+      "Tienes todo",
+    ],
+    "score": 14.666666666666666,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "milk",
       "heavy cream",
     ],
@@ -13408,6 +13608,20 @@ exports[`golden ranking (es) suggest: three days on 1`] = `
     "usesExpiring": [
       "milk",
     ],
+  },
+  {
+    "have": [
+      "lemon",
+      "egg",
+    ],
+    "id": "copycat-lemon-loaf",
+    "missing": [],
+    "reasons": [
+      "Tienes todo",
+      "Va con tus gustos",
+    ],
+    "score": 20.666666666666664,
+    "usesExpiring": [],
   },
   {
     "have": [
@@ -14116,6 +14330,20 @@ exports[`golden ranking (es) suggest: tonight 1`] = `
       "Listo en 15 min",
     ],
     "score": 22,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "lemon",
+      "egg",
+    ],
+    "id": "copycat-lemon-loaf",
+    "missing": [],
+    "reasons": [
+      "Tienes todo",
+      "Va con tus gustos",
+    ],
+    "score": 20.666666666666664,
     "usesExpiring": [],
   },
   {

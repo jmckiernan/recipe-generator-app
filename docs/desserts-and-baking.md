@@ -51,9 +51,25 @@ In rough priority order.
    The build applies the same rule (`sweetTags`), so a reload can't undo it. One savory
    dish the classifier had counted as a dessert ("green chile relleno muffin cups") was
    fixed in the classifier instead of being tagged.
-3. **Bakery copycats.** The copycat feature works for restaurants; add coffee shops and bakeries
-   (lemon loaf, blueberry muffins, cinnamon rolls) with "savings per serving" against the
-   bakery price.
+3. **Bakery copycats.** Done: 8 built-in copycats in `src/data/bakeryCopycats.ts`. Each
+   saves about the listed amount per serving against the shop's in-store price for one:
+   Starbucks iced lemon loaf ($3) and pumpkin loaf ($3), Panera blueberry muffin ($3),
+   Cinnabon Classic Roll ($4), Crumbl chocolate chip cookie ($3), Magnolia Bakery banana
+   pudding ($4), Cheesecake Factory Original cheesecake ($8), and Auntie Anne's cinnamon
+   sugar pretzel ($4).
+   - Favorites are now "Favorite restaurants & bakeries", and each new bakery shows up as a
+     quick-add chip.
+   - A favorite bakery ranks its copycats higher at Dessert, with the saving as the reason.
+   - "Get copycat ideas" for a bakery opens Tonight at Dessert and asks for its baked goods
+     and treats (`src/domain/copycats.ts`). A place counts as a bakery when all its copycats
+     in the app are desserts, or, with none, when its name says so ("… Bakery", "Donuts").
+     Starbucks and Panera have savory copycats too, so they stay restaurants.
+   - A new "Copycats" collection gathers the restaurant and bakery copycats.
+   - The AI prompt knows that bakery copycats are treats for dessert (or breakfast), and that
+     their savings compare one homemade serving with one from the shop.
+   - The recipe card now reads "Homemade take on the {dish} from {place}", so names like
+     "Auntie Anne's" don't become "Auntie Anne's's".
+   Bank recipes still can't carry a copycat; the generator would need a field for it.
 4. **Dessert leftover remixes.** Stale bread → bread pudding or French toast; overripe bananas
    → banana bread (Sweet ways to use it up covers fresh food, not leftovers); leftover rice →
    rice pudding; cake scraps → trifle. Extend `src/domain/remix.ts` stand-ins.

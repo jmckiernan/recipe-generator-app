@@ -264,6 +264,18 @@ export const RULES: Rule[] = [
     // Built for the microwave (tag or title). "Microwave to reheat" in a step doesn't count.
     test: typeTest('microwave'),
   },
+  {
+    id: 'copycats',
+    get title() {
+      return t('library.collections.rules.copycats.title');
+    },
+    get blurb() {
+      return t('library.collections.rules.copycats.blurb');
+    },
+    icon: '🏷️',
+    // Restaurant and bakery copycats: built in, and AI ideas you saved.
+    test: (r) => !!r.copycat,
+  },
 ];
 
 /**

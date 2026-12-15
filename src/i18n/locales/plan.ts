@@ -109,7 +109,7 @@ export const en = {
     markSaved: 'Saved to Want to cook in My recipes.',
     markLiked: 'Liked. This helps build your taste profile.',
     fullRecipeOn: 'Full recipe on {site} ↗',
-    copycat: "Homemade take on {restaurant}'s {dish}. About ${savings} cheaper per serving.",
+    copycat: 'Homemade take on the {dish} from {restaurant}. About ${savings} cheaper per serving.',
     storeMeal: {
       one: 'A {store} meal: {count} thing from the store plus what you add. Stores change what they carry, so check the shelf, and check the label for allergens.',
       other: 'A {store} meal: {count} things from the store plus what you add. Stores change what they carry, so check the shelf, and check the label for allergens.',
@@ -231,7 +231,7 @@ export const en = {
     explainer:
       'Each meal you log with “I made this” counts as one serving. Its home cost is estimated from typical US grocery prices ' +
       'for the ingredients (optional ones left out). We compare it with a takeout meal at {takeout} ' +
-      '({quick} for quick no-recipe meals, {bakery} for desserts and baking, like a bakery treat), or with the restaurant\'s price ' +
+      '({quick} for quick no-recipe meals, {bakery} for desserts and baking, like a bakery treat), or with the restaurant\'s or bakery\'s price ' +
       'for copycat recipes. These are rough estimates, not your receipts.',
   },
   notFound: {
@@ -677,8 +677,8 @@ export const es: typeof en = {
     explainer:
       'Cada comida que registras con “Lo cociné” cuenta como una porción. Su costo en casa se estima con precios típicos del súper en EE. UU. ' +
       'para los ingredientes (sin contar los opcionales). Lo comparamos con una comida para llevar de {takeout} ' +
-      '({quick} para comidas rápidas sin receta, {bakery} para postres y horneados, como en una panadería), o con el precio del restaurante ' +
-      'en las recetas estilo restaurante. Son estimaciones aproximadas, no tus tickets.',
+      '({quick} para comidas rápidas sin receta, {bakery} para postres y horneados, como en una panadería), o con el precio del restaurante o la panadería ' +
+      'en las recetas que los imitan. Son estimaciones aproximadas, no tus tickets.',
   },
   notFound: {
     loading: 'Cargando receta…',

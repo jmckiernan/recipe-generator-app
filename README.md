@@ -50,9 +50,11 @@ and Claude for fresh recipe ideas.
   - Hearty doubles the protein and adds toppings.
   - It never adds an allergen. It never sends you shopping for a swap: if you have the
     original ingredient, it keeps it and suggests a smaller portion.
-- **Restaurant copycats:** cheaper homemade takes on dishes from Chipotle, Panera,
-  Chick-fil-A, Taco Bell, Panda Express, and Starbucks. When a restaurant is in your
-  favorites, they rank higher and show the savings per serving.
+- **Restaurant and bakery copycats:** cheaper homemade takes on dishes from Chipotle,
+  Panera, Chick-fil-A, Taco Bell, Panda Express, and Starbucks, and on treats from
+  Starbucks, Panera, Cinnabon, Crumbl, Magnolia Bakery, The Cheesecake Factory, and
+  Auntie Anne's. When a restaurant or bakery is in your favorites, they rank higher and
+  show the savings per serving. The "Copycats" collection gathers them all.
 - **Leftovers:** after "I made this," say how many servings are left. Tonight shows
   "Eat your leftovers first" with a 4-day expiry and an "Ate one" button. Leftovers never
   count as raw ingredients.
@@ -1003,6 +1005,6 @@ you own. Deploy `server/` somewhere public (Fly.io, Render, or similar) first, a
 - Daily nutrition that also counts leftovers and snacks, and uses packaged-food nutrition
   from barcodes.
 - An App Store build: icon, splash screen, onboarding, and a privacy policy.
-- Desserts and baking, Phase 2: fill the bank with desserts, bakery copycats, dessert
-  leftover remixes, baking prices, pan-size scaling and weights. See
+- Desserts and baking, Phase 2: dessert leftover remixes, baking prices, pan-size
+  scaling and weights. See
   [docs/desserts-and-baking.md](docs/desserts-and-baking.md).
