@@ -231,8 +231,8 @@ function allergenCheck(allergies: string[]): (name: string) => boolean {
   if (!check) {
     const terms = allergies.map((a) => a.toLowerCase().trim()).filter(Boolean);
     // An allergy group ("dairy", "milk"; in Spanish "lácteos") stands for its words; anything
-    // else for itself, in the singular too.
-    const lists = terms.map((typed) => {
+    // else for itself, in the singular too. Several in one ("peanuts and tree nuts") each count.
+    const lists = terms.flatMap(allergyParts).map((typed) => {
       const a = allergyName(typed);
       const group = groupOf(a);
       return {
@@ -301,15 +301,30 @@ function allergyName(typed: string): string {
   const name = typed
     .replace(/^(?:(?:an? )?(?:allerg(?:y|ies|ic)|intoleran(?:ce|t)|sensitiv(?:e|ity)) (?:to|of) |no )/, '')
     .replace(/^(?:al[eé]rgi(?:a|c[oa])|intoleran(?:cia|te)|sensibilidad) (?:a la |a los |a las |al |a |de la |del |de )|^sin /, '')
+    // What's left of "… y a las nueces" once the allergies in it are apart.
+    .replace(/^(?:a la |a los |a las |al |a )/, '')
     .replace(/[\s-]+(?:allerg(?:y|ies)|intoleran(?:ce|t)|sensitivity|free)$/, '')
     .trim();
   return name || typed;
 }
 
+/**
+ * An allergy typed with others in it ("peanuts and tree nuts", "dairy/eggs", "gluten y
+ * lácteos"): the whole and each part. Half and half is one food.
+ */
+function allergyParts(typed: string): string[] {
+  if (normalizeName(typed) === 'half and half') return [typed];
+  const parts = typed
+    .split(/\s+(?:and|or|plus|y|o)\s+|\s*[/;&+]\s*/)
+    .map((p) => p.trim())
+    .filter((p) => p.length >= 2);
+  return parts.length > 1 ? [typed, ...parts] : [typed];
+}
+
 /** The allergy group an allergy names, in English or Spanish ("milk", "lácteos", "tree-nut", "celiac"), if any. */
 function groupOf(name: string): string | undefined {
   if (ALLERGEN_GROUPS[name]) return name;
-  const key = fold(name).replace(/['’]/g, '').replace(/[-_/]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const key = fold(name).replace(/['’]/g, '').replace(/[^a-z\s]+/g, ' ').replace(/\s+/g, ' ').trim();
   if (ALLERGEN_GROUPS[key]) return key;
   return GROUP_NAMES[key] ?? SPANISH_ALLERGEN_GROUPS[key];
 }

@@ -57,6 +57,19 @@ test('the words people put around an allergy', () => {
     ['shrimp', 'an allergy to shellfish'], ['egg', 'allergy to eggs'], ['cheese', 'lactose intolerance'], ['cheese', 'lactose intolerant'],
     ['bread', 'gluten-free'], ['bread', 'gluten free'], ['cheese', 'dairy-free'], ['almond', 'nut-free'], ['walnut', 'no nuts'],
     ['maní', 'alergia al maní'], ['cacahuate', 'alérgico a los cacahuates'], ['queso', 'intolerancia a la lactosa'], ['pan', 'sin gluten'],
+    ['peanut', 'peanuts.'], ['cheese', '(dairy)'],
+  ];
+  expect(blocked(cases)).toEqual(all(cases, true));
+});
+
+test('several allergies typed as one', () => {
+  const cases: [string, string][] = [
+    ['peanut', 'peanuts and tree nuts'], ['almond', 'peanuts and tree nuts'], ['cheese', 'dairy & eggs'], ['mayo', 'dairy & eggs'],
+    ['butter', 'milk/eggs'], ['meringue', 'milk/eggs'], ['almond milk', 'peanuts and almonds'], ['satay', 'peanuts and almonds'],
+    ['shrimp', 'allergic to shellfish or fish'], ['salmon', 'allergic to shellfish or fish'], ['pan', 'gluten y lácteos'], ['queso', 'gluten y lácteos'],
+    ['maní', 'alergia al maní y a las nueces'], ['nuez', 'alergia al maní y a las nueces'],
+    // Half and half is one food, however it's written.
+    ['half-and-half', 'half & half'], ['half and half', 'half and half'],
   ];
   expect(blocked(cases)).toEqual(all(cases, true));
 });
