@@ -228,6 +228,62 @@ describe('invite codes', () => {
   });
 });
 
+describe('food report details', () => {
+  it('shares where tossed food was, its date, how much was left and why', async () => {
+    const server = fakeServer();
+    const a = await phone();
+    const b = await phone();
+    await repo.addItem(a.db, { name: 'spinach', location: 'fridge', count: 1, qtyLevel: 'half', expiresAt: '2026-11-20', opened: true });
+    const spinach = (await repo.listItems(a.db))[0];
+    const uid = await repo.removeItem(a.db, spinach, 'tossed');
+    await repo.setTossReason(a.db, [uid], 'forgot');
+    await syncOnce(a.local, server, HH);
+    await syncOnce(b.local, server, HH);
+    const entry = { name: 'spinach', outcome: 'tossed', location: 'fridge', opened: true, expiresAt: '2026-11-20', count: 1, qtyLevel: 'half', reason: 'forgot' };
+    expect(await repo.wasteLog(a.db)).toEqual([expect.objectContaining(entry)]);
+    expect(await repo.wasteLog(b.db)).toEqual([expect.objectContaining(entry)]);
+
+    // B changes the answer; A gets it.
+    const uidB = (await b.db.getFirstAsync<{ uid: string }>('SELECT uid FROM waste_log'))!.uid;
+    expect(uidB).toBe(uid);
+    await repo.setTossReason(b.db, [uid], 'went-bad');
+    await syncOnce(b.local, server, HH);
+    await syncOnce(a.local, server, HH);
+    expect((await repo.wasteLog(a.db))[0].reason).toBe('went-bad');
+  });
+
+  it('a reason only goes on tossed food', async () => {
+    const a = await phone();
+    await repo.addItem(a.db, { name: 'milk' });
+    const uid = await repo.removeItem(a.db, (await repo.listItems(a.db))[0], 'used');
+    await repo.setTossReason(a.db, [uid], 'forgot');
+    expect((await repo.wasteLog(a.db))[0].reason).toBeUndefined();
+  });
+
+  it('keeps them on the phone when the household database has no columns for them', async () => {
+    const server = fakeServer();
+    const a = await phone();
+    await repo.addItem(a.db, { name: 'milk', location: 'fridge', expiresAt: '2026-11-20' });
+    await repo.removeItem(a.db, (await repo.listItems(a.db))[0], 'tossed');
+    const upsert = server.upsert.bind(server);
+    // A server without 0021: it stores the row without the details.
+    server.upsert = (t, rows) =>
+      upsert(
+        t,
+        t === 'waste_log' ? rows.map(({ location: _l, opened: _o, expires_at: _e, count: _c, qty_level: _q, reason: _r, ...r }) => r) : rows,
+      );
+    await syncOnce(a.local, server, HH);
+    await syncOnce(a.local, server, HH);
+    expect([...server.tables.waste_log.values()][0]).not.toHaveProperty('location');
+    expect(await repo.wasteLog(a.db)).toEqual([expect.objectContaining({ name: 'milk', location: 'fridge', expiresAt: '2026-11-20' })]);
+
+    // Another phone gets the entry without details.
+    const b = await phone();
+    await syncOnce(b.local, server, HH);
+    expect(await repo.wasteLog(b.db)).toEqual([{ name: 'milk', outcome: 'tossed', loggedAt: expect.any(String) }]);
+  });
+});
+
 describe('household database not updated yet', () => {
   it('skips a table the server does not have and uploads it later', async () => {
     const server = fakeServer();

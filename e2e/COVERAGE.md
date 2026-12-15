@@ -76,6 +76,8 @@ Fixed settings:
 | Used it, Tossed, Delete stay off after a reload; move to freezer pushes the date out; search by part of a name, and no match | food › changing food | ✓ |
 | Dates: "use by Jan 9", "best by 1/20" with a fixed clock | food › dates | ✓ |
 | A date just before New Year | food › dates | ✓ (was E2E-047) |
+| After Tossed, "What happened?": a reason, Skip; the Food report's Why food gets tossed (past/before its date, where it was, how much was left, what you said), by kind of food, and History | food › Food report | ✓ (mobile, desktop, es) |
+| Food report's Use these soon: food near its date only, and Find recipes that use them opens Cook with these | food › Food report | ✓ |
 | Food added just before a reload is kept | data-safety | ✓ (mobile, es) |
 | Food added while the first launch is still saving the recipe bank | data-safety | ✓ (was E2E-045) |
 | Used up / tossed survive a reload | data-safety | ✓ |
@@ -300,7 +302,7 @@ Switches reaching the app and the server are in §4 and §12: a feature switched
 - **Native builds (iOS/Android).** The suite runs the web export. Native-only paths aren't exercised: camera and barcode scanning, the share sheet, notifications, "manage on the web" notices, SQLite on device.
 - **Scan.** Barcode (needs a camera), receipt photo, food photo: the screen opens. The receipt and food-photo routes are covered at the API (§12).
 - **Web recipes and videos.** Find on my sites, fetch a recipe page, YouTube and Instagram: the screens open, Find on my sites' food chips are driven (§7), and find-recipes is covered at the API. The search itself, page-fetching and social routes aren't driven.
-- **Import a list, Food report, New recipe, Meal prep's own workflow, cook mode steps and timers, recipe actions** (rate, favorite, notes, I made this, swaps, share). Not driven (time). Their screens open by URL and from the sidebar.
+- **Import a list, the rest of the Food report** (trend, money, cooking, tips: unit-tested in `__tests__/insights.test.ts`), **New recipe, Meal prep's own workflow, cook mode steps and timers, recipe actions** (rate, favorite, notes, I made this, swaps, share). Not driven (time). Their screens open by URL and from the sidebar.
 - **Shopping list actions** (check off, clear, move to My Food, Send to…) and **Running low**. Not driven (time).
 - **Taste settings without a visible effect elsewhere**: likes, staples, restaurants, sites, creators, gear, reminders, takeout cost, protein target, weigh when baking. Not driven.
 - **Setup's other steps.** Not driven.

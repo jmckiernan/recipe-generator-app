@@ -181,3 +181,60 @@ test.describe('dates', () => {
     await expect(page.getByRole('button', { name: rowNamed('bread') })).toContainText('check it', { timeout: 3_000 });
   });
 });
+
+test.describe('Food report', () => {
+  test.beforeEach(async ({ app }) => {
+    await app.start('/fridge');
+  });
+
+  test('after Tossed, an optional "what happened?" goes on the report @desktop @es', async ({ app, page, t }) => {
+    await app.addFood('spinach, milk');
+    await expect(app.foodRows()).toHaveCount(2);
+    const ask = (name: string) => page.getByText(t('food.fridge.tossedWhyOne', { name }));
+
+    await page.getByRole('button', { name: rowNamed('spinach') }).click();
+    await app.button(t('food.fridge.tossed')).click();
+    await expect(ask('spinach')).toBeVisible();
+    await app.button(t('food.reasons.forgot')).click();
+    await expect(page.getByText(t('food.fridge.tossedWhyThanks'))).toBeVisible();
+    await expect(page.getByText(t('food.fridge.tossedWhyThanks'))).toBeHidden();
+
+    // Skip closes it and records no reason.
+    await page.getByRole('button', { name: rowNamed('milk') }).click();
+    await app.button(t('food.fridge.tossed')).click();
+    await expect(ask('milk')).toBeVisible();
+    await app.button(t('food.fridge.tossedWhyClose')).click();
+    await expect(ask('milk')).toBeHidden();
+
+    await app.open('/report');
+    await expect(page.getByText(t('food.report.why'), { exact: true })).toBeVisible();
+    // Both were dated days ahead, both were in the fridge, and neither had been used.
+    await expect(page.getByText(t('food.report.beforeDate', { count: 2 }), { exact: true })).toBeVisible();
+    await expect(page.getByText(t('food.report.placeCount', { count: 2, place: t('food.placesLower.fridge') }), { exact: true })).toBeVisible();
+    await expect(page.getByText(t('food.report.allLeft', { count: 2 }), { exact: true })).toBeVisible();
+    await expect(page.getByText(`${t('food.reasons.forgot')}\u00a01`, { exact: true })).toBeVisible();
+    // History: the answer next to spinach, nothing extra next to milk.
+    const note = (extra: string) => new RegExp(`^${t('food.report.outcome.tossed')}${extra} · [^·]+$`);
+    await expect(page.getByText(note(` · ${t('food.reasons.forgot')}`))).toHaveCount(1);
+    await expect(page.getByText(note(''))).toHaveCount(1);
+    // What you toss, by kind of food.
+    await expect(page.getByText(t('food.report.byKind'), { exact: true })).toBeVisible();
+    await expect(page.getByText(t('food.report.byKindRow', { count: 1, percent: 50 }), { exact: true })).toHaveCount(2);
+    // A tie: no "Dairy is 50% of what you toss".
+    for (const section of ['dairy', 'vegetables'] as const) {
+      await expect(page.getByText(t('food.report.byKindLead', { section: t(`groups.sections.${section}`), percent: 50 }))).toHaveCount(0);
+    }
+  });
+
+  test('Use these soon lists food near its date and finds recipes for it', async ({ app, page, t }) => {
+    await app.addFood('chicken use by tomorrow, rice');
+    await expect(app.foodRows()).toHaveCount(2);
+    await app.open('/report');
+    await expect(page.getByText(t('food.report.useSoon'), { exact: true })).toBeVisible();
+    // (My food's rows stay in the page on its hidden tab: look at the report only.)
+    await expect(app.live(page.getByText('chicken', { exact: true }))).toBeVisible();
+    await expect(app.live(page.getByText('rice', { exact: true }))).toHaveCount(0);
+    await app.button(t('food.report.findRecipes')).click();
+    await expect(page).toHaveURL(/\/cook-with\?ids=\d+$/);
+  });
+});

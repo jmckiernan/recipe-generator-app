@@ -168,6 +168,13 @@ export function supabaseRemote(sb: SupabaseClient): RemoteStore {
         fail(retry.error);
         return;
       }
+      // Household database not updated for the Food report details yet (0021 not run): send the basics.
+      if (error && table === 'waste_log' && /column|schema cache/i.test(error.message)) {
+        const basic = clean.map(({ location: _l, opened: _o, expires_at: _e, count: _c, qty_level: _q, reason: _r, ...r }) => r);
+        const retry = await sb.from(table).upsert(basic, { onConflict });
+        fail(retry.error);
+        return;
+      }
       // Household database not updated for store meals yet (0006_shopping_store not run): send the list without stores.
       if (error && table === 'shopping' && /column|schema cache/i.test(error.message)) {
         const basic = clean.map(({ store: _st, ...r }) => r);
