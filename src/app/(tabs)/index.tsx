@@ -12,6 +12,7 @@ import { expiringItems, suggest, unlockSuggestions } from '../../domain/matcher'
 import { adjacentSuggestions, buildTaste } from '../../domain/taste';
 import { minutesLabel } from '../../domain/userRecipe';
 import { shouldSuggestFreezing } from '../../domain/shelfLife';
+import { suggestFreezingBake } from '../../domain/bakeKeeping';
 import type { Filters, Recipe, Style, Suggestion } from '../../domain/types';
 import { budgetModeOn, cheapestFirst, perServingLabel } from '../../domain/budget';
 import { proteinFirstOn, proteinLabel } from '../../domain/protein';
@@ -278,6 +279,18 @@ export default function Tonight() {
                 await data.refresh();
               }}
             />
+            {/* A bake about to go: cookies and muffins freeze for 3 months (not cream pies). */}
+            {suggestFreezingBake(i, profile.expiryWarnDays) && (
+              <Pressable
+                accessibilityRole="button"
+                onPress={async () => {
+                  await freezeItem(db, i);
+                  await data.refresh();
+                }}
+              >
+                <Text style={{ color: C.primary, fontWeight: '600' }}>{tr('tonight.screen.freezeIt')}</Text>
+              </Pressable>
+            )}
             <ExpiryBadge expiresAt={i.expiresAt} />
           </Row>
         </Row>
@@ -317,7 +330,8 @@ export default function Tonight() {
         <Row key={i.id} style={{ justifyContent: 'space-between' }}>
           <Text style={{ fontSize: 15, color: C.text, flexShrink: 1 }}>{i.name}</Text>
           <Row>
-            {shouldSuggestFreezing(i.category, i.location, i.expiresAt, profile.expiryWarnDays) && (
+            {/* Bakes freeze from the counter too (cookies, muffins), but not cream pies or custards. */}
+            {(suggestFreezingBake(i, profile.expiryWarnDays) ?? shouldSuggestFreezing(i.category, i.location, i.expiresAt, profile.expiryWarnDays)) && (
               <Pressable
                 onPress={async () => {
                   await freezeItem(db, i);

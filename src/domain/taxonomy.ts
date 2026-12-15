@@ -237,6 +237,11 @@ const RULES: [RegExp, GroupId][] = [
   [/\b(leftover|meal prep)\b/, 'leftovers'],
   [/\b(pedialyte|baby food|baby .*pouch|pouches|toddler|formula|teether)\b/, 'kids'],
   [/\b(ice cream|gelato|sorbet|popsicle|ice pop|freezer pop|frozen yogurt)\b/, 'ice_cream'],
+  // Raw cookie dough keeps days in the fridge, not a year with the chocolate ("peanut butter
+  // cookie dough" isn't a nut butter either). Dough bites and bars are sweets, further down.
+  [/\bcookie dough\b(?! (bites?|balls?|truffles?|dip|bars?|fudge|brownies?|cups?|cheesecake))/, 'other'],
+  // Muffins are pastries ("cinnamon muffins" aren't a spice); English muffins are bread, egg muffins a meal.
+  [/^(?!.*\b(english|eggs?|sausage|bacon|ham)\b).*\bmuffins?\b(?! (mix|pans?|tins?|liners?|cups?))/, 'pastries'],
   ...CREAM_OF,
   [/\b(oatmeal|oats|cereal|granola|muesli|grits)\b/, 'breakfast'],
   [/\bextract\b/, 'extracts'],

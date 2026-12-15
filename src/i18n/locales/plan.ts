@@ -305,6 +305,31 @@ export const en = {
     },
     halfEgg: 'Eggs: for half an egg, beat 1 egg and use half of it (about 1½ tbsp).',
   },
+  /** How a bake's leftovers keep: on the recipe page after "I made this". */
+  keep: {
+    where: {
+      pantry: 'on the counter in a sealed container',
+      fridge: 'in the fridge, covered',
+      freezer: 'in the freezer',
+    },
+    days: { one: '{count} day', other: '{count} days' },
+    months: { one: '{count} month', other: '{count} months' },
+    keeps: 'These keep {time} {where}.',
+    keepsFrozen: 'These keep {time} {where}, or {frozen} in the freezer.',
+    noFreeze: "These keep {time} {where}. They don't freeze well.",
+    stay: { pantry: 'On the counter', fridge: 'In the fridge', freezer: 'In the freezer' },
+    freeze: '❄️ Freeze them',
+    saved: {
+      one: "Saved {count} serving, good for {time} {where}. It'll show up on Tonight before it goes.",
+      other: "Saved {count} servings, good for {time} {where}. They'll show up on Tonight before they go.",
+    },
+    doughTitle: 'Froze some dough for later?',
+    doughBody:
+      'Scoop balls onto a lined tray, freeze them until firm, then bag them. They keep {time}. Bake them from frozen at the same temperature, 1 to 2 minutes longer.',
+    doughBalls: { one: '{count} ball', other: '{count} balls' },
+    doughSaved: { one: 'Saved {count} ball of dough in the freezer.', other: 'Saved {count} balls of dough in the freezer.' },
+    doughNote: 'Bake from frozen at the same temperature, 1 to 2 minutes longer.',
+  },
   cost: {
     perServing: '💵 {each} a serving (estimated grocery cost)',
     perServingTotal: '💵 {each} a serving · {total} for {count} (estimated grocery cost)',
@@ -846,6 +871,30 @@ export const es: typeof en = {
       perRound: 'Tiempo: cada tanda lleva el tiempo de siempre.',
     },
     halfEgg: 'Huevos: para medio huevo, bate 1 huevo y usa la mitad (como 1½ cdas).',
+  },
+  keep: {
+    where: {
+      pantry: 'a temperatura ambiente, en un recipiente cerrado',
+      fridge: 'en el refri, en un recipiente tapado',
+      freezer: 'en el congelador',
+    },
+    days: { one: '{count} día', other: '{count} días' },
+    months: { one: '{count} mes', other: '{count} meses' },
+    keeps: 'Se conservan {time} {where}.',
+    keepsFrozen: 'Se conservan {time} {where}, o {frozen} en el congelador.',
+    noFreeze: 'Se conservan {time} {where}. No se congelan bien.',
+    stay: { pantry: 'A temperatura ambiente', fridge: 'En el refri', freezer: 'En el congelador' },
+    freeze: '❄️ Al congelador',
+    saved: {
+      one: 'Guardaste {count} porción, que se conserva {time} {where}. Aparecerá en Esta noche antes de que se eche a perder.',
+      other: 'Guardaste {count} porciones, que se conservan {time} {where}. Aparecerán en Esta noche antes de que se echen a perder.',
+    },
+    doughTitle: '¿Congelaste masa para después?',
+    doughBody:
+      'Forma bolitas sobre una charola forrada, congélalas hasta que estén firmes y pásalas a una bolsa. Se conservan {time}. Hornéalas congeladas a la misma temperatura, 1 o 2 minutos más.',
+    doughBalls: { one: '{count} bolita', other: '{count} bolitas' },
+    doughSaved: { one: 'Guardaste {count} bolita de masa en el congelador.', other: 'Guardaste {count} bolitas de masa en el congelador.' },
+    doughNote: 'Hornéala congelada a la misma temperatura, 1 o 2 minutos más.',
   },
   cost: {
     perServing: '💵 {each} por porción (costo estimado del súper)',

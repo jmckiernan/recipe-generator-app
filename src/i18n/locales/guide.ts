@@ -362,9 +362,13 @@ export const en = {
       how: {
         h1: 'Lists food inside your warning window (Taste → Expiring-soon reminder).',
         h2: '"Freeze it" shows for fridge food that freezes well and is about to turn (meat, fish...), not leafy greens, eggs, or sauces. It moves the item to the freezer with a new date.',
+        h3: 'Bread, muffins and pastries on the counter get "Freeze it" too.',
+        h4: 'Bakes keep on their own clock (src/domain/bakeKeeping.ts). After "I made this" on a bake or dessert, "Any leftovers?" says how long it keeps and where: cookies 5 days on the counter, banana bread 4, muffins 3, cheesecake 5 in the fridge, cream pies and puddings 3 (and they don\'t freeze). "❄️ Freeze them" saves them to the freezer instead (most bakes 3 months, cheesecake 2). On drop-cookie recipes, "Froze some dough for later?" saves dough balls to the freezer for 3 months, with how to bake them from frozen.',
+        h5: 'Under "Eat your leftovers first", a bake about to go shows "Freeze it", on its own freezer clock.',
       },
       check: {
         c1: 'Add "ground beef" to the fridge. It shows here with "Freeze it". Tap it: it moves to the freezer.',
+        c2: 'On Chocolate chip cookies tap "I made this", then Confirm. "Any leftovers?" says they keep 5 days on the counter, or 3 months in the freezer. Tap "12 balls" under "Froze some dough for later?", then "6 servings". My Food shows the cookies in the pantry for 5 days and the dough in the freezer for 3 months.',
       },
     },
     'seasonal-picks': {
@@ -1480,9 +1484,13 @@ export const es: typeof en = {
       how: {
         h1: 'Muestra la comida que entra en tu margen de aviso (Gustos → Aviso de por vencer).',
         h2: '"Congélalo" aparece para comida del refri que se congela bien y está por echarse a perder (carne, pescado...), no para hojas verdes, huevos ni salsas. Pasa el artículo al congelador con una fecha nueva.',
+        h3: 'El pan, los muffins y la bollería a temperatura ambiente también muestran "Congélalo".',
+        h4: 'Los horneados se conservan a su propio ritmo (src/domain/bakeKeeping.ts). Después de "Lo cociné" en un horneado o postre, "¿Sobró algo?" dice cuánto dura y dónde: las galletas 5 días a temperatura ambiente, el pan de plátano 4, los muffins 3, el pay de queso 5 en el refri, los pays de crema y los pudines 3 (y no se congelan). "❄️ Al congelador" las guarda en el congelador (la mayoría de los horneados 3 meses, el pay de queso 2). En las recetas de galletas, "¿Congelaste masa para después?" guarda bolitas de masa en el congelador por 3 meses, con cómo hornearlas congeladas.',
+        h5: 'En "Primero acábate tus sobras", un horneado por echarse a perder muestra "Congélalo", con su propio tiempo en el congelador.',
       },
       check: {
         c1: 'Agrega "carne molida" al refri. Aparece aquí con "Congélalo". Tócalo: pasa al congelador.',
+        c2: 'En Chocolate chip cookies toca "Lo cociné" y luego Confirmar. "¿Sobró algo?" dice que se conservan 5 días a temperatura ambiente, o 3 meses en el congelador. Toca "12 bolitas" en "¿Congelaste masa para después?" y luego "6 porciones". En Mi comida aparecen las galletas en la despensa por 5 días y la masa en el congelador por 3 meses.',
       },
     },
     'seasonal-picks': {

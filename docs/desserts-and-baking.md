@@ -156,9 +156,31 @@ In rough priority order.
    chopped walnuts now shows 55 g instead of 120 ml; across the bank's 23,102 amounts, 124
    metric amounts changed this way, and no US amount changed with the setting off.
    Tests: "bake by weight" in `__tests__/units.test.ts`.
-8. **Shelf life for baked goods.** "Saved leftovers" of a bake should expire on the bake's
-   clock (cookies 5 days at room temperature, banana bread 4 days, cheesecake 5 days in the
-   fridge), and "Freeze it" should offer freezing cookie dough and muffins.
+8. **Shelf life for baked goods.** Done. A bake's saved leftovers keep on the bake's own
+   clock (`bakeKeeping` in `src/domain/bakeKeeping.ts`), read from the title the way the
+   dish types are (the last form word wins, so "Brownie cheesecake" is cheesecake):
+   - On the counter, sealed: cookies 5 days, brownies and bars 4, banana bread and other
+     quick breads 4, muffins 3, cakes 3, yeast bread 3, scones and biscuits 2, shortbread
+     and biscotti 14, fudge and bark 7.
+   - In the fridge: cheesecake 5, lemon bars 4, fruit pies, crisps and cobblers 4, pumpkin
+     and pecan pies 4, cream pies, puddings, tiramisu and shortcake 3, truffles and energy
+     bites 7, sauces and curds 7.
+   - Cream cheese, mascarpone or ricotta in the title or the (non-optional) ingredients moves
+     a counter bake to the fridge for 5 days; whipped cream for 3, and then it isn't frozen.
+   - In the freezer: most bakes 3 months, cheesecake and pumpkin pie 2; ice cream and frozen
+     bark stay frozen. Cream pies, custards, puddings and whipped-cream desserts don't freeze.
+   - Savory bakes keep like bread only when they are bread (focaccia, cheddar biscuits);
+     sausage muffins, egg cups and pot pies keep on the usual leftovers clock.
+   Days are for best quality, on the short side of FoodSafety.gov's storage chart, the
+   PastryWiz storage chart and Sally's Baking Addiction's make-ahead guide.
+   After "I made this", "Any leftovers?" says how long they keep, with "❄️ Freeze them" to
+   save them to the freezer instead; drop-cookie recipes add "Froze some dough for later?"
+   (6, 12 or 24 balls, 3 months, with how to bake them from frozen in the item's notes).
+   On Tonight, a bake about to go shows "Freeze it" in "Eat your leftovers first", from the
+   counter too, and Freeze it uses the bake's freezer time. Bread, muffins and pastries on
+   the counter get "Freeze it" in "Use these up soon". My Food now files "cookie dough" as
+   Other (it was Chocolate & sweets, a year in the pantry) and muffins as Pastries.
+   Tests: `__tests__/bakeKeeping.test.ts`.
 9. **Dessert in meal prep and household.** Let the meal-prep planner add a make-ahead dessert,
    and let "Who's cooking" assign the weekly treat.
 10. **Analytics.** Track the Dessert meal, the treat chip and the sweet card in the owner
@@ -174,3 +196,9 @@ In rough priority order.
 - The weekly treat is one per plan. Households that bake twice a week will want a count.
 - Sweet ways to use it up only considers desserts that are in the app already; it doesn't ask
   the AI. A "Bake something with my bananas" shortcut to AI ideas would close that.
+- Cookie dough saved before shelf life for bakes keeps its old filing (Chocolate & sweets, a
+  year in the pantry); only dough added since files as Other. The refile repair keeps an
+  item's location, so it would only shorten that to 180 days in the pantry. Moving it to the
+  fridge by hand fixes it.
+- Dinner leftovers still don't get "Freeze it" on Tonight; only bakes do. Offering it for any
+  leftover a day from its date is a small change in "Eat your leftovers first".
