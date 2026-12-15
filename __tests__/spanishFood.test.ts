@@ -36,6 +36,9 @@ describe('Spanish food names', () => {
     expect(englishFood('fresas congeladas')).toBe('strawberry');
     expect(englishFood('queso manchego')).toBe('manchego cheese');
     expect(englishFood('aceite de oliva')).toBe('olive oil');
+    // With or without the accent: serrano ham, not serrano peppers.
+    expect(englishFood('jamón serrano')).toBe('serrano ham');
+    expect(englishFood('jamon serrano')).toBe('serrano ham');
   });
   test('English stays English, even words spelled the same', () => {
     for (const n of ['onion', 'lima beans', 'tortilla chips', 'salmon', 'banana', 'pasta', 'red onion']) expect(spanishName(n)).toBeUndefined();
@@ -61,6 +64,7 @@ describe('Spanish food names', () => {
     expect(ingredientMatches('queso crema', 'cheese')).toBe(false);
     expect(ingredientMatches('leche de coco', 'milk')).toBe(false);
     expect(ingredientMatches('cebolla', 'garlic')).toBe(false);
+    expect(ingredientMatches('jamon serrano', 'serrano pepper')).toBe(false);
   });
   test('go in the right group', () => {
     expect(classify('pechuga de pollo')).toBe('poultry');

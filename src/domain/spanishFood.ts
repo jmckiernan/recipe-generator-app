@@ -457,8 +457,11 @@ const INDEX = new Map<string, string>(Object.keys(SPANISH_FOODS).map((k) => [fol
 const FOLDED_DESCRIPTORS = new Set([...DESCRIPTORS].map(fold));
 // Spanish connectors: "pechuga sin piel", "frijoles de lata".
 const ES_GLUE = new Set(['de', 'del', 'la', 'el', 'con', 'sin', 'para']);
-/** Head nouns that are only Spanish, so "queso manchego" or "pollo rostizado" read as Spanish. */
-const SPANISH_HEADS = new Set(['queso', 'pollo', 'carne', 'chile', 'frijol', 'frijoles', 'leche', 'jugo', 'aceite', 'vinagre', 'galleta', 'galletas', 'pescado', 'cerdo', 'res', 'cebolla', 'cebollas', 'pimiento', 'pimientos', 'arroz', 'huevo', 'huevos', 'pan', 'crema', 'caldo', 'vino', 'cerveza', 'ron', 'ginebra', 'vermut', 'licor', 'jerez', 'sidra']);
+/**
+ * Head nouns that are only Spanish, so "queso manchego" or "pollo rostizado" read as Spanish,
+ * typed with or without accents: "jamon serrano" is serrano ham, not serrano peppers.
+ */
+const SPANISH_HEADS = new Set(['queso', 'pollo', 'carne', 'chile', 'frijol', 'frijoles', 'leche', 'jugo', 'aceite', 'vinagre', 'galleta', 'galletas', 'pescado', 'cerdo', 'res', 'cebolla', 'cebollas', 'pimiento', 'pimientos', 'arroz', 'huevo', 'huevos', 'pan', 'crema', 'caldo', 'vino', 'cerveza', 'ron', 'ginebra', 'vermut', 'licor', 'jerez', 'sidra', 'jamon']);
 
 /** Singular candidates for one Spanish word, most likely first ("limones" → limon, limone). */
 function singulars(w: string): string[] {

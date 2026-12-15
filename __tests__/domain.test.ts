@@ -316,6 +316,28 @@ describe('a whole food covers its parts and forms', () => {
   });
 });
 
+describe('a food named with its kind word', () => {
+  it('is the same food with or without the kind word, both ways', () => {
+    for (const [a, b] of [['vanilla', 'vanilla extract'], ['vanilla', 'pure vanilla extract'], ['worcestershire', 'worcestershire sauce'], ['panko', 'panko breadcrumbs'], ['marinara', 'jarred marinara sauce'], ['hoisin', 'hoisin sauce'], ['romaine', 'romaine lettuce'], ['cayenne', 'cayenne pepper'], ['jalapeños', 'jalapeno peppers'], ['pita', 'pita bread'], ['sourdough', 'sourdough bread'], ['brioche', 'brioche loaf'], ['ranch', 'ranch dressing'], ['graham', 'graham crackers'], ['udon', 'udon noodles'], ['pecorino', 'pecorino romano']]) {
+      expect([a, b, ingredientMatches(a, b), ingredientMatches(b, a)]).toEqual([a, b, true, true]);
+    }
+    expect(ingredientIs('cayenne', 'cayenne pepper')).toBe(true);
+    expect(itemMatches({ name: 'worcestershire' }, 'worcestershire sauce')).toBe(true);
+    expect(itemMatches({ name: 'vanilla' }, 'pure vanilla extract')).toBe(true);
+  });
+  it('a bare name does not promise a shape: buns, rolls and beans stay one way', () => {
+    // A judgment call: "brioche" may be a loaf and "vanilla" the extract. Brioche buns are still brioche.
+    for (const [a, b] of [['brioche', 'brioche buns'], ['ciabatta', 'ciabatta rolls'], ['vanilla', 'vanilla beans']]) {
+      expect([a, b, ingredientMatches(a, b), ingredientMatches(b, a)]).toEqual([a, b, false, true]);
+    }
+  });
+  it('does not cover another food named after it', () => {
+    for (const [have, recipe] of [['banana', 'banana peppers'], ['butter', 'butter lettuce'], ['vanilla', 'vanilla ice cream'], ['ranch', 'ranch seasoning'], ['teriyaki', 'teriyaki chicken'], ['pita', 'pita chips'], ['sourdough', 'sourdough starter'], ['graham', 'graham flour'], ['serrano ham', 'serrano peppers'], ['jamon serrano', 'serrano peppers'], ['jamón serrano', 'serrano peppers']]) {
+      expect([have, recipe, ingredientMatches(have, recipe)]).toEqual([have, recipe, false]);
+    }
+  });
+});
+
 describe('staples', () => {
   const covered = (name: string, staples = DEFAULT_STAPLES) => staplesCover(staples, name);
 
@@ -340,6 +362,16 @@ describe('staples', () => {
       expect([name, covered(name, mine)]).toEqual([name, true]);
     }
     for (const name of ['egg noodles', 'garlic bread', 'chili garlic sauce', 'rice noodles', 'rice paper', 'microwave jasmine rice', 'smoked paprika', 'pickled red onion', 'onion powder']) {
+      expect([name, covered(name, mine)]).toEqual([name, false]);
+    }
+  });
+
+  it('cover a food named with its kind word', () => {
+    const mine = ['vanilla', 'worcestershire', 'cayenne'];
+    for (const name of ['vanilla extract', 'pure vanilla extract', 'worcestershire sauce', 'cayenne pepper', 'ground cayenne pepper']) {
+      expect([name, covered(name, mine)]).toEqual([name, true]);
+    }
+    for (const name of ['vanilla beans', 'vanilla ice cream', 'black pepper']) {
       expect([name, covered(name, mine)]).toEqual([name, false]);
     }
   });
