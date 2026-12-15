@@ -328,7 +328,7 @@ export const en = {
       how: {
         h1: 'Time: 15, 30, 45 minutes, or Any. Ingredients: 2, 3, or Any.',
         h2: 'Shopping: Only what I have, or Buy up to 1, 2, or 3. With buying on, suggestions are grouped by how many things you\'d buy, most first, so you see what the extra item unlocks.',
-        h3: 'Meal: Breakfast, Lunch, Dinner or Any. It starts on the time of day (breakfast before 11 am, lunch before 3 pm, then dinner); tap Breakfast in the evening for breakfast for dinner. Kind of recipe: high protein, vegetarian, light & healthy, comfort food, soup & stew, salad, pasta & noodles, bowl, sandwich/wrap/taco, seafood, and how it\'s made: No-cook, No-bake, Microwave (the same rules as those Collections). "Made with…" next to it picks recipes by appliance (see Recipe search).',
+        h3: 'Meal: Breakfast, Lunch, Dinner or Any. It starts on the time of day (breakfast before 11 am, lunch before 3 pm, then dinner); tap Breakfast in the evening for breakfast for dinner. Kind of recipe: high protein, vegetarian, light & healthy, comfort food, baby-friendly, soup & stew, salad, pasta & noodles, bowl, sandwich/wrap/taco, seafood, and how it\'s made: No-cook, No-bake, Microwave (the same rules as those Collections). "Made with…" next to it picks recipes by appliance (see Recipe search).',
         h4: 'With a time limit, a recipe-bank dish is swapped for its 20-minute version if it has one. With High protein, for its high-protein version.',
         h5: 'Once your kitchen gear is set, an "Only recipes I have the gear for" chip hides recipes that need gear you don\'t have (see Kitchen gear filter).',
         h6: 'Time includes long waits a recipe needs before you can eat, of an hour or more, when its minutes leave them out: freeze, chill, soak, rise, marinate. A 10-minute ice cream that freezes for 24 hours shows "10 min + freeze 24 h", isn\'t quick, and drops out of a 15-minute filter. When the wait is overnight or 6 hours or more, its Tonight card says "Start the day before: freeze 24 h" in place of "Ready in 10 min" (src/domain/waitTime.ts).',
@@ -563,6 +563,22 @@ export const en = {
       },
       needs: '{ai}',
     },
+    'baby-friendly': {
+      name: 'Baby-friendly',
+      where: 'Tonight and Week plan → Kind of recipe → Baby-friendly  ·  Collections → Baby-friendly  ·  a recipe → Baby-friendly note',
+      how: {
+        h1: 'Dishes a family can share with a baby 6 months or older who already eats solids. One set of rules for babies and toddlers: the strictest, so it covers both (src/domain/baby.ts).',
+        h2: 'Never: honey, hot chili or hot sauce, alcohol or caffeine, whole nuts, popcorn and other choking hazards, raw fish or raw-egg sauces, fish high in mercury, desserts, more than a teaspoon a serving of sugar or salty sauce, salty processed meat, or a salad of raw leaves. Mild spices are fine.',
+        h3: 'Small changes are fine and show as tips in the recipe\'s Baby-friendly note: set the baby\'s portion aside before salting, leave off the chili flakes, quarter the grapes, shred the chicken. The note lists common allergens (egg, dairy, peanut…) instead of ruling them out.',
+        h4: 'Search finds it too ("baby", "toddler", "baby-led weaning", "bebé"), and the Baby-friendly collection puts the simplest dishes first.',
+        h5: 'Recipe-bank dishes can also carry a one-time review by Claude: its "no" takes the label off, its "yes" still has to pass the rules, and it can add tips. Your own recipes and AI ideas are checked by the rules alone; editing a recipe drops its review.',
+      },
+      check: {
+        c1: 'On Tonight, pick Baby-friendly under Kind of recipe: no honey, spicy or dessert recipes show.',
+        c2: 'Open one of them: the Baby-friendly note shows under the ingredients. Tap "Show tips for the baby" for the tips and the allergens.',
+        c3: 'In Collections, search "toddler": the Baby-friendly set and its recipes come up.',
+      },
+    },
     'ingredient-swaps': {
       name: 'Ingredient swaps',
       where: 'Recipe page → Ingredients (under anything you need)',
@@ -611,7 +627,7 @@ export const en = {
       name: 'Collections',
       where: 'Sidebar → Collections (phone: Taste & settings → Collections, or My recipes → Browse collections)',
       how: {
-        h1: 'Recipe-bank dishes, built-in recipes, and your saved recipes grouped into sets: Weeknight in 20, One-pot & sheet-pan, High-protein, Vegetarian, Breakfast & brunch, Comfort food, Under 500 calories, No-cook, No-bake desserts, Microwave meals, and each cuisine with at least 12 dishes.',
+        h1: 'Recipe-bank dishes, built-in recipes, and your saved recipes grouped into sets: Weeknight in 20, One-pot & sheet-pan, High-protein, Vegetarian, Baby-friendly, Breakfast & brunch, Comfort food, Under 500 calories, No-cook, No-bake desserts, Microwave meals, and each cuisine with at least 12 dishes.',
         h2: 'No-cook, No-bake desserts and Microwave meals go by the bank recipe\'s tags (no-cook, no-bake, microwave), then the title ("No-Cook …", "No-Bake …", "Microwave …", "Mug …"). A recipe that only says "microwave to reheat" isn\'t a microwave meal. The same three are chips under "Kind of recipe" on Tonight and Week plan.',
         h3: 'Every set is a rule over the recipe\'s own fields (minutes, tags, cuisine, nutrition, ingredients), not a hand-picked list, so new bank recipes land in the right sets by themselves (src/domain/collections.ts). Sets with fewer than 8 recipes are skipped.',
         h4: '"Uses what\'s expiring" shows up when at least 3 recipes use food from My Food that expires soon. "New this week" lists bank recipes added or changed in the last 7 days, but is skipped when that\'s most of the bank (right after a first download).',
@@ -1401,7 +1417,7 @@ export const es: typeof en = {
       how: {
         h1: 'Tiempo: 15, 30, 45 minutos, o Cualquiera. Ingredientes: 2, 3, o Cualquiera.',
         h2: 'Compras: Lo que tengo, o Hasta 1, 2 o 3. Si permites comprar, las sugerencias se agrupan según cuántas cosas comprarías, de más a menos, para que veas qué te abre ese artículo extra.',
-        h3: 'Comida: Desayuno, Comida, Cena o Cualquiera. Empieza según la hora (desayuno antes de las 11, comida antes de las 3 de la tarde, luego cena); toca Desayuno en la noche para desayunar de cena. Tipo de receta: alto en proteína, vegetariano, ligero y saludable, reconfortante, sopa y guisado, ensalada, pasta y fideos, bowl, sándwich, wrap y taco, mariscos, y cómo se prepara: Sin cocinar, Sin horno, Microondas (las mismas reglas que esas Colecciones). "Hecho con…", al lado, elige recetas por aparato (ver Búsqueda de recetas).',
+        h3: 'Comida: Desayuno, Comida, Cena o Cualquiera. Empieza según la hora (desayuno antes de las 11, comida antes de las 3 de la tarde, luego cena); toca Desayuno en la noche para desayunar de cena. Tipo de receta: alto en proteína, vegetariano, ligero y saludable, reconfortante, apto para bebés, sopa y guisado, ensalada, pasta y fideos, bowl, sándwich, wrap y taco, mariscos, y cómo se prepara: Sin cocinar, Sin horno, Microondas (las mismas reglas que esas Colecciones). "Hecho con…", al lado, elige recetas por aparato (ver Búsqueda de recetas).',
         h4: 'Con un límite de tiempo, un platillo del banco de recetas se cambia por su versión de 20 minutos si la tiene. Con Alta en proteína, por su versión alta en proteína.',
         h5: 'Cuando ya marcaste tus utensilios de cocina, el chip "Solo recetas con mis utensilios" oculta las recetas que piden utensilios que no tienes (ver Filtro de utensilios).',
         h6: 'El tiempo incluye las esperas largas que necesita una receta antes de poder comer, de una hora o más, cuando sus minutos no las cuentan: congelar, refrigerar, remojar, leudar, marinar. Un helado de 10 minutos que se congela 24 horas muestra "10 min + congelar 24 h", no cuenta como rápido y sale del filtro de 15 minutos. Si la espera es de toda la noche o de 6 horas o más, su tarjeta en Esta noche dice "Empieza un día antes: congelar 24 h" en lugar de "Listo en 10 min" (src/domain/waitTime.ts).',
@@ -1636,6 +1652,22 @@ export const es: typeof en = {
       },
       needs: '{ai}',
     },
+    'baby-friendly': {
+      name: 'Apto para bebés',
+      where: 'Esta noche y Plan de la semana → Tipo de receta → Apto para bebés  ·  Colecciones → Aptas para bebés  ·  una receta → nota Apto para bebés',
+      how: {
+        h1: 'Platos que una familia puede compartir con un bebé de 6 meses o más que ya come sólidos. Un solo conjunto de reglas para bebés y niños pequeños: el más estricto, así que sirve para los dos (src/domain/baby.ts).',
+        h2: 'Nunca: miel, chile o salsa picante, alcohol o cafeína, nueces enteras, palomitas y otros riesgos de atragantamiento, pescado crudo o salsas con huevo crudo, pescado con mucho mercurio, postres, más de una cucharadita por porción de azúcar o de salsa salada, carnes procesadas saladas, ni ensaladas de hojas crudas. Las especias suaves están bien.',
+        h3: 'Los cambios pequeños están bien y salen como consejos en la nota Apto para bebés de la receta: aparta la porción del bebé antes de salar, deja fuera las hojuelas de chile, corta las uvas en cuartos, deshebra el pollo. La nota menciona los alérgenos comunes (huevo, lácteos, cacahuate…) en vez de descartarlos.',
+        h4: 'La búsqueda también lo encuentra ("bebé", "para bebés", "alimentación complementaria", "baby"), y la colección Aptas para bebés pone primero los platos más sencillos.',
+        h5: 'Los platos del banco de recetas también pueden llevar una revisión única de Claude: su "no" quita la etiqueta, su "sí" igual tiene que pasar las reglas, y puede agregar consejos. Tus propias recetas y las ideas de IA se revisan solo con las reglas; editar una receta quita su revisión.',
+      },
+      check: {
+        c1: 'En Esta noche, elige Apto para bebés en Tipo de receta: no salen recetas con miel, picantes ni postres.',
+        c2: 'Abre una de ellas: la nota Apto para bebés aparece debajo de los ingredientes. Toca "Ver consejos para el bebé" para ver los consejos y los alérgenos.',
+        c3: 'En Colecciones, busca "bebé": salen la colección Aptas para bebés y sus recetas.',
+      },
+    },
     'ingredient-swaps': {
       name: 'Cambios de ingredientes',
       where: 'Página de la receta → Ingredientes (debajo de lo que te falta)',
@@ -1684,7 +1716,7 @@ export const es: typeof en = {
       name: 'Colecciones',
       where: 'Barra lateral → Colecciones (teléfono: Gustos y ajustes → Colecciones, o Mis recetas → Ver colecciones)',
       how: {
-        h1: 'Platillos del banco de recetas, recetas incluidas y tus recetas guardadas, agrupados en colecciones: Entre semana en 20, En una olla y en charola, Alta en proteína, Vegetariana, Desayuno y brunch, Comida reconfortante, Menos de 500 calorías, Sin cocinar, Postres sin horno, Comidas en microondas, y cada cocina con al menos 12 platillos.',
+        h1: 'Platillos del banco de recetas, recetas incluidas y tus recetas guardadas, agrupados en colecciones: Entre semana en 20, En una olla y en charola, Alta en proteína, Vegetariana, Aptas para bebés, Desayuno y brunch, Comida reconfortante, Menos de 500 calorías, Sin cocinar, Postres sin horno, Comidas en microondas, y cada cocina con al menos 12 platillos.',
         h2: 'Sin cocinar, Postres sin horno y Comidas en microondas se basan en las etiquetas de la receta del banco (no-cook, no-bake, microwave), y luego en el título ("No-Cook …", "No-Bake …", "Microwave …", "Mug …"). Una receta que solo dice "calienta en el microondas" no es una comida de microondas. Las mismas tres son opciones en "Tipo de receta" en Esta noche y en el Plan de la semana.',
         h3: 'Cada colección es una regla sobre los datos de la receta (minutos, etiquetas, cocina, nutrición, ingredientes), no una lista hecha a mano, así que las recetas nuevas del banco caen solas en las colecciones correctas (src/domain/collections.ts). Las colecciones con menos de 8 recetas se omiten.',
         h4: '"Usa lo que está por vencer" aparece cuando al menos 3 recetas usan comida de Mi comida que vence pronto. "Nuevo esta semana" muestra recetas del banco agregadas o cambiadas en los últimos 7 días, pero se omite cuando son casi todo el banco (justo después de la primera descarga).',

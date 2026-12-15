@@ -10,12 +10,14 @@
 //   the high-speed blender, "creami" the Ninja Creami, "instant pot" the pressure cooker,
 //   "crock-pot" the slow cooker, "blackstone" the flat-top griddle, "kitchenaid" the
 //   stand mixer. Every tool's own name (English and Spanish) works too.
-// - Kinds of recipe become a type term: "no cook", "no-bake", "microwave", "vegetarian"…
+// - Kinds of recipe become a type term: "no cook", "no-bake", "microwave", "vegetarian",
+//   "baby" or "toddler" (Baby-friendly)… Foods sold as "baby" stay plain words:
+//   "baby spinach", "baby back ribs", "espinacas baby".
 // - Whatever's left is plain words. Each word has to start a word somewhere in the
 //   recipe (title, ingredients, cuisine, tags): "chick" finds chicken, "tacos" finds taco.
 // A recipe matches when every term matches. A gear or type term also matches when its
 // words are in the recipe's text, so "microwave" still finds "Microwave Mug Cake" even
-// if the type rule missed it.
+// if the type rule missed it. Not Baby-friendly: only its rules decide that.
 //
 // Speed: each recipe is read once (gear needs, kinds, normalized text) and cached by
 // object and by id, so a fresh copy of the bank after a refresh doesn't redo the work.
@@ -24,6 +26,7 @@
 import type { Recipe } from './types';
 import { COMMON_GEAR, EQUIPMENT, gearNeeds } from './equipment';
 import { RECIPE_TYPES, type RecipeTypeId } from './recipeTypes';
+import { BABY_FOODS, BABY_FOODS_ES } from './baby';
 import { DICTIONARIES } from '../i18n';
 
 /**
@@ -93,7 +96,36 @@ const TYPE_ALIASES: Partial<Record<RecipeTypeId, string[]>> = {
   microwave: ['microwave', 'microwaved', 'microondas', 'mug cake', 'mug'],
   'high-protein': ['high protein', 'protein', 'proteina'],
   vegetarian: ['vegetarian', 'veggie', 'meatless', 'vegetariano', 'vegetariana'],
+  'baby-friendly': [
+    'baby',
+    'babies',
+    'baby friendly',
+    'baby safe',
+    'baby food',
+    'baby led weaning',
+    'baby led',
+    'blw',
+    'infant',
+    'infants',
+    'toddler',
+    'toddlers',
+    'bebe',
+    'bebes',
+    'para bebes',
+    'apto para bebes',
+    'alimentacion complementaria',
+  ],
 };
+
+/**
+ * Kinds that only their rule decides. Baby-friendly is about safety: "Baby back ribs"
+ * or a "baby-friendly" title with honey in it mustn't match on its words.
+ */
+const RULE_ONLY = new Set<RecipeTypeId>(['baby-friendly']);
+
+/** "baby spinach", "espinacas baby": a food, not the Baby-friendly kind. Glued into one token while kinds are read. */
+const BABY_FOOD = new RegExp(String.raw`(?:^| )(?:baby (?:${BABY_FOODS})|(?:${BABY_FOODS_ES}) baby)(?= |$)`, 'g');
+const GLUE = '\u0001';
 
 /** Words that say nothing about the recipe: "recipes with chicken", "made in the air fryer". */
 const STOP = new Set([
@@ -176,7 +208,7 @@ export interface ParsedQuery {
 
 /** Split a query into gear, kinds of recipe and plain words. "vitamix soup" → gear high-speed-blender + type soup. */
 export function parseQuery(query: string): ParsedQuery {
-  let rest = ` ${normalizeText(query)} `;
+  let rest = ` ${normalizeText(query).replace(BABY_FOOD, (m) => m.replace(/(?!^) /g, GLUE))} `;
   const gear: string[] = [];
   const types: RecipeTypeId[] = [];
   const phrases: Record<string, string> = {};
@@ -191,7 +223,7 @@ export function parseQuery(query: string): ParsedQuery {
   }
   const words = rest
     .trim()
-    .split(' ')
+    .split(/[ \u0001]/)
     .filter((w) => w && !STOP.has(w));
   return { gear, types, words, phrases };
 }
@@ -212,9 +244,21 @@ interface Indexed {
 const byObject = new WeakMap<Recipe, Indexed>();
 const byId = new Map<string, { sig: string; entry: Indexed }>();
 
-/** What decides a recipe's entry: same id and same text = same entry. */
+/**
+ * What decides a recipe's entry: same id and same text = same entry. Amounts, servings
+ * and the bank's baby review count too: Baby-friendly goes by how much sugar or soy sauce.
+ */
 function signature(r: Recipe): string {
-  return [r.title, r.cuisine ?? '', r.tags.join(','), r.ingredients.map((i) => i.name).join(','), (r.steps ?? []).join('|'), r.kind].join('\n');
+  return [
+    r.title,
+    r.cuisine ?? '',
+    r.tags.join(','),
+    r.ingredients.map((i) => `${i.name}|${i.amount ?? ''}|${i.optional ? 1 : 0}`).join(','),
+    (r.steps ?? []).join('|'),
+    r.kind,
+    r.servings ?? '',
+    r.baby ? (r.baby.ok ? 'y' : 'n') : '',
+  ].join('\n');
 }
 
 function indexOne(r: Recipe): Indexed {
@@ -350,7 +394,7 @@ export function searchRecipes(recipes: Recipe[], query: string, opts: SearchOpti
     if (!ok) continue;
     for (const id of q.types) {
       if (e.types.has(id)) score += 4;
-      else if (phraseInText(e, q.phrases[`type:${id}`])) score += 3;
+      else if (!RULE_ONLY.has(id) && phraseInText(e, q.phrases[`type:${id}`])) score += 3;
       else {
         ok = false;
         break;

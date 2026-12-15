@@ -274,6 +274,65 @@ Protein first and the rule-based version are saved in the profile on this device
 migration, no Supabase writes (`__tests__/highProtein.test.ts`,
 `__tests__/proteinServer.test.ts`, `__tests__/paidFeatures.test.ts`).
 
+## Baby-friendly (new)
+
+Baby-friendly dishes are ones a family can cook and share with a **baby 6 months or older
+who already eats solids**. It's one set of rules for babies and toddlers: the strictest one,
+so it covers toddlers too. The rules read the recipe's ingredients, amounts, title and steps
+(`src/domain/baby.ts`). A dish is not baby-friendly if it has:
+
+- honey (botulism risk under 12 months), even cooked;
+- heat: chili, jalapeño, hot sauce, curry paste… (mild spices and herbs are fine);
+- something a baby can choke on that can't be cut or mashed: whole nuts and seeds,
+  popcorn, hot dogs, candy, chips;
+- something that stays raw: sushi, ceviche, carpaccio, or raw-egg sauces like
+  hollandaise or carbonara;
+- fish high in mercury (swordfish, shark, king mackerel…);
+- alcohol or caffeine;
+- dessert or sweets, or more than a teaspoon a serving of added sugar or syrup;
+- salty processed food (bacon, ham, sausage, deli meat, pickles…), or more than a
+  teaspoon a serving of soy sauce, fish sauce, miso, olives or capers;
+- a salad of raw leaves, which babies can't chew.
+
+When the rules can't tell, they say no.
+
+**Small changes are fine.** They become tips in the recipe's "Baby-friendly" note, under the
+ingredients (`src/components/BabyNote.tsx`). Examples: set the baby's portion aside before
+salting, leave off the optional chili flakes, quarter the grapes, shred the chicken, grate or
+cook raw carrots. Something only served on top ("for serving", "to garnish") can stay off
+the baby's plate, so it's a tip, not a no. **Common allergens** (egg, dairy, peanut, tree
+nuts, sesame, wheat, soy, fish, shellfish) don't count against a dish: pediatricians suggest
+offering them early, one new food at a time, so the note lists them instead. The note ends:
+"Cut food into small, soft pieces your baby can handle. Ask your pediatrician if you're
+unsure."
+
+Where it shows:
+
+- "Baby-friendly" under "Kind of recipe" on Tonight and Week plan. It narrows like
+  Vegetarian: with other diets picked, a dish has to be all of them.
+- The Baby-friendly collection, simplest dishes first: fewest ingredients (staples don't
+  count), then quickest, after your table preferences as in other sets. It's also a chip
+  on Collections.
+- Search: "baby", "babies", "toddler", "baby-led weaning", "BLW", "bebé", "para bebés",
+  "alimentación complementaria". Search only uses the rules for this, never a recipe that
+  happens to mention a baby. "Baby spinach" and "baby carrots" are still just food.
+- AI ideas with Baby-friendly picked are told the rules (`babyGoal` in `server/core.ts`),
+  and the rules check what comes back.
+
+**The bank's one-time review.** Recipe-bank dishes can also carry a review by Claude
+(`recipe.baby`, from `npm run bank -- baby`; see `scripts/recipe-bank/README.md`). It reads
+each published recipe the rules pass, as a pediatric dietitian would. A "no" there takes
+the label off, and a "yes" still has to pass the rules: AI proposes, rules check. It can add
+up to three tips of its own in English and Spanish. Phones that downloaded the bank before
+this field existed download it once more, in the background (`BANK_FIELDS` in
+`src/sync/bank.ts`). Your own recipes are checked by the rules alone, and editing a recipe
+drops its review.
+
+Sources: CDC, "Foods and Drinks to Avoid or Limit" (honey, added sugars, salt, choking
+hazards); the American Academy of Pediatrics on HealthyChildren.org (choking hazards,
+starting allergens early); FDA/EPA advice about eating fish (mercury). Tests:
+`__tests__/baby.test.ts`, `__tests__/bankBaby.test.ts`.
+
 ## Shared household (new)
 
 A household can share **My Food, the shopping list, saved recipes, food history, and the

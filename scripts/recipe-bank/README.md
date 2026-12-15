@@ -11,7 +11,7 @@ a fresh machine can pick up where you left off (see [If the machine is wiped](#i
 ## Before you start
 
 - Claude: `ant auth login`, or set `ANTHROPIC_API_KEY`.
-- Supabase (only for `import-ai`, `load` and `publish`): set `SUPABASE_URL` and
+- Supabase (only for `import-ai`, `load`, `publish`, `retag` and `baby`): set `SUPABASE_URL` and
   `SUPABASE_SECRET_KEY` (`SUPABASE_SERVICE_ROLE_KEY` works too). For the key, use either a secret key (`sb_secret_…`, under
   Project Settings → API Keys) or the legacy `service_role` key (same page, legacy tab).
   It can write anything in the database: keep it on your machine or server, never in the app.
@@ -67,6 +67,43 @@ left alone (add `--update-published` to send edits to phones).
 though a step needs a long wait the minutes leave out ("freeze 24 hours", "refrigerate
 overnight"), plus any `quick` version that should be unpublished. It changes nothing.
 The rule lives in `src/domain/waitTime.ts`, shared with the app.
+
+## Baby-friendly review (one time)
+
+The app decides what's baby-friendly with its own rules (`src/domain/baby.ts`). This adds a
+one-time review by Claude of every published recipe the rules pass (about 1,150 of 3,200),
+read the way a pediatric dietitian would (`baby.ts`). In the app, a "no" takes the
+Baby-friendly label off that recipe, and a "yes" still has to pass the rules. Up to three
+tips for the baby's portion, in English and Spanish, show in the recipe's note. The reason
+for each answer stays here, in `baby-review.md`.
+
+```bash
+npm run bank -- baby                               # what it would review and cost (reads only)
+npm run bank -- baby --sample 10 --yes             # review 10 now, spread through the bank
+npm run bank -- baby --submit --budget 15 --yes    # the rest as one batch, at half price
+npm run bank -- baby --collect --wait
+npm run bank -- baby --load                        # what it would write (reads only)
+npm run bank -- baby --load --yes                  # write the reviews into the published recipes
+```
+
+Read `recipe-bank/baby-review.md` before loading: every "no" with its reason, then every
+tip. Commit `recipe-bank/baby-batches.json` after `--submit`, as with `batches.json`.
+
+- It uses Claude Opus 5.5 at medium effort (change with `--model` and `--effort`).
+- Only recipes the rules pass are sent: a review can't add the label, so reviewing the rest
+  would cost money for nothing.
+- `--load` writes `baby: { ok, tips, tipsEs }` into the recipe of each published row it
+  reviewed. It skips a recipe whose ingredients, amounts or steps changed after its review,
+  and a row edited after `--load` read it. Phones get the reviews on their next check.
+  The next `--submit` reviews the changed recipes again.
+- Run it again after publishing new recipes: it only sends recipes without a review.
+  `load --update-published` replaces a whole recipe, review included, so an edited recipe
+  gets reviewed again.
+- `--retry` resends recipes whose last review failed; `--ids a,b` picks recipes.
+
+Cost: before a sample, the estimate assumes 2,000 input and 1,500 output tokens a review,
+about $22 for all 1,150 as a batch. After a sample, every estimate uses the tokens the
+sample really used, and `--budget` refuses a batch that could go over (with 20% extra).
 
 ## Choosing a model (compare before the full run)
 

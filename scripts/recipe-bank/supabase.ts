@@ -5,6 +5,7 @@
 import { createClient } from '@supabase/supabase-js';
 import type { BankEntry } from './validate';
 import type { AiDraft } from './fromAi';
+import type { BabyTable } from './baby';
 
 export type BankStatus = 'draft' | 'published' | 'retired';
 
@@ -57,17 +58,45 @@ export async function allPages<T>(page: (from: number, to: number) => Page<T>, s
   }
 }
 
-export function supabaseBankTable(): BankTable {
+/** A Supabase client with the service key, from SUPABASE_URL and SUPABASE_SECRET_KEY. */
+function bankClient() {
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_SECRET_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) throw new Error('Set SUPABASE_URL and SUPABASE_SECRET_KEY (Supabase → Project Settings → API Keys).');
-  const sb = createClient(url, key, {
+  return createClient(url, key, {
     auth: { persistSession: false, autoRefreshToken: false },
     global: { fetch: apikeyOnly(key) },
   });
-  const fail = (e: { message: string } | null) => {
-    if (e) throw new Error(e.message);
+}
+
+const fail = (e: { message: string } | null) => {
+  if (e) throw new Error(e.message);
+};
+
+/**
+ * Writes Baby-friendly reviews (baby.ts) into published recipes. Only a row that is
+ * still published and hasn't changed since it was read is written; anything else
+ * is left alone and reported. The update stamps updated_at, so phones re-download it.
+ */
+export function supabaseBabyTable(): BabyTable {
+  const sb = bankClient();
+  return {
+    async setBaby(w) {
+      const { data, error } = await sb
+        .from('recipe_bank')
+        .update({ recipe: w.recipe })
+        .eq('id', w.id)
+        .eq('status', 'published')
+        .eq('updated_at', w.updatedAt)
+        .select('id');
+      fail(error);
+      return (data?.length ?? 0) > 0;
+    },
   };
+}
+
+export function supabaseBankTable(): BankTable {
+  const sb = bankClient();
   return {
     async statuses(ids) {
       const out = new Map<string, BankStatus>();

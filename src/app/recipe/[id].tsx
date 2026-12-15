@@ -44,6 +44,7 @@ import { shareRecipe } from '../../lib/shareRecipe';
 import { RecipeNotFound } from '../../components/RecipeNotFound';
 import { GearLinks } from '../../components/GearLinks';
 import { AiHighProtein } from '../../components/AiHighProtein';
+import { BabyNote } from '../../components/BabyNote';
 import { PaidLock } from '../../components/PaidLock';
 import { useFeatureLocked } from '../../sync/usePlan';
 import { useT } from '../../i18n/LanguageProvider';
@@ -418,6 +419,9 @@ export default function RecipeScreen() {
                 <Button label={t('plan.recipe.addMissing', { count: missing.length })} kind="secondary" onPress={addMissing} />
               )}
             </Card>
+
+            {/* Baby-friendly dishes: what to change for the baby's portion (domain/baby.ts). */}
+            {cooking && recipe.ingredients.length > 0 && <BabyNote recipe={cooking} />}
 
             {base.addOns && base.addOns.length > 0 && (
               <Card>

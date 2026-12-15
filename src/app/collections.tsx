@@ -152,8 +152,8 @@ function FullList({ c, initialSort }: { c: Collection; initialSort: CollectionSo
   );
 }
 
-/** The kind-of-recipe chips on Collections: the cooking methods. */
-const METHOD_TYPES: RecipeTypeId[] = ['no-cook', 'no-bake', 'microwave'];
+/** The kind-of-recipe chips on Collections: who it's for, then the cooking methods. */
+const CHIP_TYPES: RecipeTypeId[] = ['baby-friendly', 'no-cook', 'no-bake', 'microwave'];
 
 const listParam = (v: string | undefined) => (v ? v.split(',').map((x) => x.trim()).filter(Boolean) : []);
 
@@ -252,7 +252,7 @@ export default function Collections() {
   // Search and filters. Kept in the address so Back from a recipe keeps them.
   const [query, setQuery] = useState(params.q ?? '');
   const [gear, setGear] = useState<string[]>(() => cleanGear(listParam(params.gear)) ?? []);
-  const [types, setTypes] = useState<RecipeTypeId[]>(() => listParam(params.type).filter((x): x is RecipeTypeId => METHOD_TYPES.includes(x as RecipeTypeId)));
+  const [types, setTypes] = useState<RecipeTypeId[]>(() => listParam(params.type).filter((x): x is RecipeTypeId => CHIP_TYPES.includes(x as RecipeTypeId)));
   const search = useRecipeSearch(query, { gear, types });
   const { searched } = search;
   const searching = search.active;
@@ -309,7 +309,7 @@ export default function Collections() {
       <View style={{ gap: 6 }}>
         <Text style={st.filterLabel}>{t('tonight.recipeTypes.label')}</Text>
         <Row style={{ gap: 6 }}>
-          {METHOD_TYPES.map((id) => (
+          {CHIP_TYPES.map((id) => (
             <Chip key={id} label={recipeTypeLabel(id)} active={types.includes(id)} onPress={() => toggleType(id)} />
           ))}
         </Row>

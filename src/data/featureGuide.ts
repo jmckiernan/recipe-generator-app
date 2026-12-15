@@ -99,6 +99,7 @@ const GUIDE: { id: GroupId; features: { id: FeatureId; href?: Href }[] }[] = [
       { id: 'units-scaling', href: '/profile' },
       { id: 'dark-mode', href: '/profile' },
       { id: 'high-protein', href: '/profile' },
+      { id: 'baby-friendly', href: '/collections' },
       { id: 'ingredient-swaps' },
       { id: 'my-recipes', href: '/recipes' },
       { id: 'collections', href: '/collections' },
