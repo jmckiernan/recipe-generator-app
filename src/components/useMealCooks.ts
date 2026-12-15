@@ -28,7 +28,7 @@ import {
   type ReminderNight,
 } from '../domain/mealCooks';
 import { planMeals, planWeek, slotsOf } from '../domain/weekPlan';
-import type { MealId } from '../domain/recipeTypes';
+import type { DayMeal } from '../domain/recipeTypes';
 import { toISODate } from '../domain/shelfLife';
 import { rescheduleCookReminders } from '../notifications';
 import { getSupabase } from '../sync/supabase';
@@ -63,10 +63,10 @@ export interface MealCooks {
   options: CookOption[];
   myUserId?: string;
   /** The picker option for a meal's cook (that night's dinner unless `meal` says otherwise), or null for Anyone. */
-  cookOf: (date: string, meal?: MealId) => CookOption | null;
+  cookOf: (date: string, meal?: DayMeal) => CookOption | null;
   setCook: (night: PlanNight, cook: CookRef | null) => Promise<void>;
   /** Back to Anyone for these meals (a meal turned off, or a lunch that's now leftovers). */
-  clearCooks: (slots: { date: string; meal?: MealId }[]) => Promise<void>;
+  clearCooks: (slots: { date: string; meal?: DayMeal }[]) => Promise<void>;
   /** Does "Rotate cooks" include this person? Your choice on this device, else everyone but young children. */
   takesTurns: (o: CookOption) => boolean;
   /** Put someone in or out of the rotation (saved on this device). */
@@ -89,7 +89,7 @@ export function useMealCooks(): MealCooks {
   const cooks = useMemo(() => map ?? {}, [map]);
 
   const cookOf = useCallback(
-    (date: string, meal?: MealId) => {
+    (date: string, meal?: DayMeal) => {
       const a = cooks[slotKey(date, meal)];
       return a?.cook ? optionFor(a.cook, options, myUserId, a.cookName) : null;
     },
@@ -108,7 +108,7 @@ export function useMealCooks(): MealCooks {
   );
 
   const clearCooks = useCallback(
-    async (slots: { date: string; meal?: MealId }[]) => {
+    async (slots: { date: string; meal?: DayMeal }[]) => {
       if (!slots.some((s) => cooks[slotKey(s.date, s.meal)]?.cook)) return;
       await updateCooks(db, (m) => slots.reduce((acc, s) => setCookIn(acc, s, null), m));
     },

@@ -4,7 +4,7 @@
 import type { InventoryItem, Location, QtyLevel, Recipe, UseAmount } from './types';
 import { classify, GROUPS, type GroupId } from './taxonomy';
 import { t } from '../i18n';
-import { ingredientMatches, matchName } from './normalize';
+import { ingredientMatches, matchName, wholeFood } from './normalize';
 import { daysUntil } from './shelfLife';
 
 const LEVEL_VALUE: Record<QtyLevel, number> = { full: 1, half: 0.5, little: 0.25 };
@@ -43,8 +43,11 @@ export function itemMatches(item: Pick<InventoryItem, 'name' | 'group'>, ingredi
   if (matchName(item.name) === matchName(ingredientName)) return true;
   const gi = (item.group && item.group in GROUPS ? item.group : classify(item.name)) as GroupId;
   const gr = classify(ingredientName);
-  if (gi === 'other' || gr === 'other' || gi === gr) return true;
-  return GROUPS[gi].section === GROUPS[gr].section;
+  if (gi === 'other' || gr === 'other' || gi === gr || GROUPS[gi].section === GROUPS[gr].section) return true;
+  // A part is checked as the food it comes from: lemons count for "lemon juice", though
+  // bottled lemon juice is filed with condiments.
+  const whole = wholeFood(ingredientName);
+  return whole !== '' && itemMatches(item, whole);
 }
 
 export function findItemFor(

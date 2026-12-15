@@ -11,9 +11,11 @@
 //                                                --budget refuses if it could go over
 //   collect   [--wait]                           fetch finished batches, rebuild the outputs
 //   build                                        rebuild bank.jsonl / report.md / review.md
-//   load      [--update-published]               put bank.jsonl in Supabase as drafts
+//   load      [--update-published] [--slugs a,b] put bank.jsonl in Supabase as drafts
+//                                                (--slugs: only those dishes and their versions)
 //   publish   [--ids a,b]                        publish drafts so phones download them
 //   retag     --dry-run [--json out.json]        list published rows that are wrongly 'quick' (reads only)
+//   retag     --desserts [--dry-run]             tag published sweets 'dessert' (and 'baking'), not 'side'
 //
 // Shared options: --dir recipe-bank  --model claude-opus-5-5  --effort high
 // Paid commands only print what they would do unless you add --yes.
@@ -22,10 +24,10 @@
 // SUPABASE_URL and SUPABASE_SECRET_KEY (import-ai, load and publish only).
 
 import { anthropicClient, BUDGET_MARGIN, DEFAULT_MODEL, estimateCost, estimateUsd, type Effort } from './claude';
-import { coverageReport, buildStep, DEFAULT_PLAN_ROUND, collectStep, dishesToSend, importAiStep, loadStep, planStep, publishStep, sampleStep, spending, submitStep } from './run';
+import { coverageReport, buildStep, DEFAULT_PLAN_ROUND, collectStep, dishesToSend, importAiStep, loadStep, planStep, publishStep, sampleStep, spending, submitList, submitStep } from './run';
 import { fileStore } from './store';
 import { supabaseBankTable } from './supabase';
-import { formatReport, readPublished, retagReport } from './retag';
+import { applySweetRetags, formatReport, formatSweetRetags, readPublished, retagReport, sweetRetags } from './retag';
 import { writeFileSync } from 'node:fs';
 
 function parseArgs(argv: string[]): { cmd: string; flags: Record<string, string | true> } {
@@ -150,16 +152,16 @@ async function main() {
       }
       log(spent());
       const s = buildStep(store);
-      log(`\nKept ${s.kept} recipes (+${s.quick} quick, +${s.highProtein} high-protein). Rejected ${s.rejected}, failed ${s.failed}, not generated ${s.notGenerated}. See report.md.`);
+      log(`\nKept ${s.kept} recipes (+${s.quick} quick, +${s.highProtein} high-protein). Rejected ${s.rejected}, failed ${s.failed}, not generated ${s.notGenerated}${s.edited ? `, ${s.edited} hand-corrected` : ''}. See report.md.`);
       return;
     }
     case 'build': {
       const s = buildStep(store);
-      log(`Kept ${s.kept} recipes (+${s.quick} quick, +${s.highProtein} high-protein). Rejected ${s.rejected}, failed ${s.failed}, not generated ${s.notGenerated}. See report.md.`);
+      log(`Kept ${s.kept} recipes (+${s.quick} quick, +${s.highProtein} high-protein). Rejected ${s.rejected}, failed ${s.failed}, not generated ${s.notGenerated}${s.edited ? `, ${s.edited} hand-corrected` : ''}. See report.md.`);
       return;
     }
     case 'load': {
-      const r = await loadStep(store, supabaseBankTable(), { updatePublished: flags['update-published'] === true });
+      const r = await loadStep(store, supabaseBankTable(), { updatePublished: flags['update-published'] === true, slugs: list(flags.slugs) });
       log(
         `Added ${r.inserted} drafts, updated ${r.updated}, left ${r.skipped} published rows alone` +
           `${r.replaced ? `, replaced ${r.replaced} AI-request drafts` : ''}. Run \`publish\` when you're happy with them.`,
@@ -181,6 +183,16 @@ async function main() {
       return;
     }
     case 'retag': {
+      if (flags.desserts === true) {
+        // Writes to published rows unless --dry-run: run it only with the owner's go-ahead.
+        const list = sweetRetags(await readPublished());
+        const dryRun = flags['dry-run'] === true;
+        log(formatSweetRetags(list, dryRun));
+        if (dryRun || !list.length) return;
+        const n = await applySweetRetags(supabaseBankTable(), list);
+        log(`Retagged ${n} published recipes. Phones pick them up on their next check (within 6 hours).`);
+        return;
+      }
       // Read-only on purpose: changing published rows needs the owner's go-ahead.
       if (flags['dry-run'] !== true) {
         log('retag only has a dry run for now: add --dry-run. It reads the published bank and changes nothing.');

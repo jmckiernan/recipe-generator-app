@@ -6,7 +6,7 @@
 
 import type { InventoryItem, Profile, Rating, Recipe } from './types';
 import { planMeals, planWeek, type MealSlots, type WeekPlanOptions } from './weekPlan';
-import type { MealId } from './recipeTypes';
+import type { DayMeal } from './recipeTypes';
 import { addDays, toISODate } from './shelfLife';
 import type { BankVersions } from './bankVersions';
 import { t, type TKey } from '../i18n';
@@ -38,7 +38,7 @@ export interface SavedPlan {
   fixed: Record<string, string>;
   types?: WeekPlanOptions['types'];
   /** Meals planned each day (missing: dinner only). */
-  meals?: MealId[];
+  meals?: DayMeal[];
   breakfast?: MealSlots;
   lunch?: MealSlots;
   leftoverLunch?: boolean;

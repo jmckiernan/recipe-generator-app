@@ -60,6 +60,7 @@ function AppStack() {
       <Stack.Screen name="admin" options={{ title: 'Admin' }} />
       <Stack.Screen name="store-meals" options={{ title: t('nav.stack.storeMeals') }} />
       <Stack.Screen name="simple-meals" options={{ title: t('nav.stack.simpleMeals') }} />
+      <Stack.Screen name="drinks" options={{ title: t('nav.stack.drinks') }} />
       <Stack.Screen name="collections" options={{ title: t('nav.stack.collections') }} />
       <Stack.Screen name="my-plan" options={{ title: t('nav.stack.yourPlan') }} />
       <Stack.Screen name="setup" options={{ title: t('nav.stack.getStarted') }} />

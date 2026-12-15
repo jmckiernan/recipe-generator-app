@@ -4,6 +4,9 @@
 // in by the AI, or deleted. Missing ingredients offer swaps from food you have,
 // protein powder links to its options on Amazon, and "Start cooking" opens cook
 // mode (src/app/cook/[id].tsx).
+//
+// A drink's id opens the drink page instead (src/components/DrinkDetail.tsx), or,
+// when Drinks is set to hide it, a note saying why.
 
 import { useCallback, useMemo, useState } from 'react';
 import { Image, Linking, Pressable, Text, View } from 'react-native';
@@ -15,7 +18,7 @@ import { findItemFor } from '../../domain/inventory';
 import { cookingChanges } from '../../domain/remix';
 import { isStaple } from '../../domain/matcher';
 import { isInSeasonIngredient } from '../../domain/seasonal';
-import { makeVariant, parseVariantId } from '../../domain/variants';
+import { hasStyles, makeVariant, parseVariantId } from '../../domain/variants';
 import { defaultStyle } from '../../domain/nutrition';
 import { siteName } from '../../domain/recipeImport';
 import { versionLinks } from '../../domain/bankVersions';
@@ -37,6 +40,8 @@ import { nameForAmount } from '../../domain/scale';
 import { isSimpleMeal, simpleBucket } from '../../domain/simpleMeals';
 import { simpleCountLabel } from '../../components/useSimpleMeals';
 import { displayAmount, displayStep, servingsFactor, unitSystemFor } from '../../domain/units';
+import { halfEggs, panNotes, panPlan, weighsIn } from '../../domain/pans';
+import { isBaking, isDessert } from '../../domain/recipeTypes';
 import { isIdea, minutesLabel } from '../../domain/userRecipe';
 import { aiConfigured } from '../../ai/client';
 import { confirm } from '../../components/confirm';
@@ -46,6 +51,7 @@ import { takeMade } from '../../lib/cookSession';
 import { shareRecipe } from '../../lib/shareRecipe';
 import { RecipeNotFound } from '../../components/RecipeNotFound';
 import { GearLinks } from '../../components/GearLinks';
+import { DrinkDetail, DrinkHidden } from '../../components/DrinkDetail';
 import { ProteinPowderLink } from '../../components/ProteinPowderLink';
 import { isProteinPowder } from '../../domain/affiliate';
 import { AiHighProtein } from '../../components/AiHighProtein';
@@ -58,6 +64,16 @@ import type { TKey } from '../../i18n';
 const STYLES: Style[] = ['lighter', 'classic', 'hearty'];
 
 export default function RecipeScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const data = useAppData();
+  const drink = data.findDrink(id);
+  if (drink) return <DrinkDetail key={drink.id} recipe={drink} />;
+  const hidden = data.hiddenDrink(id);
+  if (hidden) return <DrinkHidden reason={hidden} />;
+  return <FoodRecipeScreen />;
+}
+
+function FoodRecipeScreen() {
   const { t } = useT();
   const C = useColors();
   const { id, batch, servings: servingsParam, swaps, leftover } = useLocalSearchParams<{
@@ -228,6 +244,18 @@ export default function RecipeScreen() {
   const baseServings = recipe.servings ?? 2;
   const servings = wanted;
   const foods = recipe.ingredients.map((i) => i.name);
+  // A bake at another size: which pan, how the time changes, half an egg (domain/pans).
+  const amountOf = (i: { name: string; amount?: string }) => i.amount ?? amountFor(base.id, i.name, baseServings);
+  // Bake by weight (your setting): grams for flour, sugar, butter... in bakes, with a switch right here.
+  const bake = isBaking(recipe) || isDessert(recipe);
+  const weigh = weighsIn(recipe, data.profile.bakeByWeight);
+  const eggOpts = { halfEggs: halfEggs(recipe), weigh };
+  async function toggleWeigh() {
+    await repo.saveProfile(db, { ...(await repo.getProfile(db)), bakeByWeight: !data.profile.bakeByWeight });
+    await data.refresh();
+  }
+  const pans = panNotes(recipe, batches, units, amountOf);
+  const bigger = batches > 1 && !panPlan(recipe, batches) ? ` ${t('plan.recipe.biggerBatch')}` : '';
 
   return (
     <Page maxWidth={1100}>
@@ -320,12 +348,17 @@ export default function RecipeScreen() {
           <>
             {recipe.ingredients.length > 0 && !(mine && idea) && (
               <Card>
-                <Segmented
-                  label={t('plan.recipe.versionLabel')}
-                  options={STYLES.map((st) => ({ label: `${t(`plan.recipe.styles.${st}` as TKey)} ≈${variants[st].kcal}`, value: st }))}
-                  value={style}
-                  onChange={setStyle}
-                />
+                {/* Desserts and bakes come as they are: no lighter, hearty or high-protein rules (domain/variants hasStyles). */}
+                {hasStyles(base) ? (
+                  <Segmented
+                    label={t('plan.recipe.versionLabel')}
+                    options={STYLES.map((st) => ({ label: `${t(`plan.recipe.styles.${st}` as TKey)} ≈${variants[st].kcal}`, value: st }))}
+                    value={style}
+                    onChange={setStyle}
+                  />
+                ) : (
+                  <H2>{t('plan.recipe.nutritionTitle')}</H2>
+                )}
                 {offerHp && (
                   <Row>
                     <Chip
@@ -345,7 +378,7 @@ export default function RecipeScreen() {
                 </Text>
                 <Muted>
                   {base.nutrition
-                    ? style === 'classic'
+                    ? style === 'classic' || !hasStyles(base)
                       ? t('plan.recipe.workedOut')
                       : t('plan.recipe.workedOutAdjusted')
                     : t('plan.recipe.roughEstimates')}
@@ -387,12 +420,17 @@ export default function RecipeScreen() {
                   </Muted>
                 </Pressable>
               )}
+              {recipe.ingredients.length > 0 && bake && (
+                <Row>
+                  <Chip label={t('plan.recipe.weigh')} active={weigh} onPress={toggleWeigh} />
+                </Row>
+              )}
               {recipe.ingredients.map((ing) => {
                 const staple = isStaple(ing.name, data.profile.staples);
                 const swapped = chosen[ing.name];
                 const have = staple || !!findItemFor(data.items, ing.name);
-                const one = ing.amount ?? amountFor(base.id, ing.name, baseServings);
-                const amt = one ? displayAmount(one, ing.name, batches, units) : undefined;
+                const one = amountOf(ing);
+                const amt = one ? displayAmount(one, ing.name, batches, units, eggOpts) : undefined;
                 return (
                   <View key={ing.name} style={{ gap: 4 }}>
                     <Row style={{ justifyContent: 'space-between' }}>
@@ -458,15 +496,11 @@ export default function RecipeScreen() {
             )}
             <Card>
               <H2>{recipe.kind === 'assembly' ? t('plan.recipe.how') : t('plan.recipe.steps')}</H2>
-              {batches > 1 && Number.isInteger(batches) && (
-                <Muted>{`${t('plan.recipe.batchAmounts', { n: batches })} ${t('plan.recipe.biggerBatch')}`}</Muted>
-              )}
-              {!Number.isInteger(batches) && (
-                <Muted>
-                  {t('plan.recipe.servingsAmounts', { count: wanted })}
-                  {batches > 1 ? ` ${t('plan.recipe.biggerBatch')}` : ''}
-                </Muted>
-              )}
+              {batches > 1 && Number.isInteger(batches) && <Muted>{`${t('plan.recipe.batchAmounts', { n: batches })}${bigger}`}</Muted>}
+              {!Number.isInteger(batches) && <Muted>{`${t('plan.recipe.servingsAmounts', { count: wanted })}${bigger}`}</Muted>}
+              {pans.map((line) => (
+                <Muted key={line}>{line}</Muted>
+              ))}
               {recipe.steps.length === 0 && (
                 <>
                   <Muted>
@@ -495,7 +529,7 @@ export default function RecipeScreen() {
               {recipe.steps.map((st, idx) => (
                 <Text key={idx} style={{ fontSize: 15, color: C.text, lineHeight: 22 }}>
                   {recipe.steps.length > 1 ? `${idx + 1}. ` : ''}
-                  {displayStep(st, batches, foods, units)}
+                  {displayStep(st, batches, foods, units, { weigh })}
                 </Text>
               ))}
             </Card>

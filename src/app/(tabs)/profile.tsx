@@ -19,11 +19,14 @@ import { STORES } from '../../data/storeMeals';
 import { ShareChoices } from '../../components/ShareChoices';
 import { sharingSummary } from '../../domain/sharing';
 import { DEFAULT_TAKEOUT } from '../../domain/cost';
+import { BAKING_STAPLES } from '../../domain/firstRun';
+import { isStaple } from '../../domain/matcher';
 import { PlanReminderSettings } from '../../components/PlanReminderSettings';
 import { CookReminderSettings } from '../../components/CookReminderSettings';
 import { BudgetSettings } from '../../components/BudgetSettings';
 import { unitSystemFor, unitSystemForLocale, deviceLocale, type UnitSystem } from '../../domain/units';
 import { GearPicker } from '../../components/GearPicker';
+import { DrinksSettings } from '../../components/DrinksSettings';
 import { useT } from '../../i18n/LanguageProvider';
 import type { Lang, TKey } from '../../i18n';
 import { useTheme } from '../../components/useTheme';
@@ -92,6 +95,9 @@ export default function ProfileScreen() {
     favoriteRestaurants: '',
     favoriteSites: '',
   });
+
+  // Baking basics not yet in your staples (brown sugar is covered by "sugar", and so on).
+  const missingBaking = BAKING_STAPLES.filter((b) => !isStaple(b, p.staples));
 
   // Merge into the latest saved profile, so quick taps in a row don't overwrite each other.
   async function persist(patch: Partial<Profile>) {
@@ -294,6 +300,12 @@ export default function ProfileScreen() {
                     />
                     <Chip label={t('common.add')} onPress={() => addTo(sec.key)} />
                   </Row>
+                  {sec.key === 'staples' && missingBaking.length > 0 && (
+                    <Row>
+                      <Chip label={t('account.profile.addBakingBasics')} onPress={() => addTo('staples', missingBaking.join(', '))} />
+                      <Muted>{missingBaking.join(', ')}</Muted>
+                    </Row>
+                  )}
                   {sec.key === 'favoriteRestaurants' && (
                     <RestaurantStatus
                       onAdd={(name) => addTo('favoriteRestaurants', name)}
@@ -383,6 +395,10 @@ export default function ProfileScreen() {
                 {!p.units && (
                   <Muted>{t('account.profile.unitsFromDevice', { system: unitSystemForLocale(deviceLocale()) === 'metric' ? t('account.profile.metric') : t('account.profile.us') })}</Muted>
                 )}
+                <Row>
+                  <Chip label={t('account.profile.weigh')} active={!!p.bakeByWeight} onPress={() => persist({ bakeByWeight: !p.bakeByWeight })} />
+                </Row>
+                <Muted>{t('account.profile.weighHint')}</Muted>
               </Card>
             ),
           },
@@ -438,6 +454,7 @@ export default function ProfileScreen() {
               </Card>
             ),
           },
+          { key: 'drinks', weight: 2.5, node: <DrinksSettings /> },
           {
             key: 'reminders',
             weight: 4.5,

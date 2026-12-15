@@ -1,5 +1,5 @@
 import { parseNote, parseNoteLine, findDate } from '../src/domain/noteParser';
-import { classify, keptFrozen, savedGroup } from '../src/domain/taxonomy';
+import { classify, savedGroup, usualPlace } from '../src/domain/taxonomy';
 import { itemMatches } from '../src/domain/inventory';
 
 const today = new Date('2026-12-12T12:00:00');
@@ -87,46 +87,6 @@ describe('reading a line', () => {
   });
 });
 
-describe('food bought frozen', () => {
-  const read = (t: string, location?: 'fridge' | 'freezer' | 'pantry') => parseNoteLine(t, { location, today })!;
-
-  test.each([
-    ['frozen peas', 'frozen pea', 'veg', '2027-08-09'],
-    ['frozen shrimp', 'frozen shrimp', 'seafood', '2027-06-10'],
-    // Leafy greens have freezer time now, so frozen spinach isn't given 5 days.
-    ['frozen spinach', 'frozen spinach', 'leafy', '2027-08-09'],
-    ['camarones congelados', 'camarón congelado', 'seafood', '2027-06-10'],
-  ])('%s goes in the freezer', (text, name, group, expiresAt) => {
-    expect(read(text)).toMatchObject({ name, group, location: 'freezer', expiresAt });
-  });
-
-  test('without "frozen", food stays in its usual place', () => {
-    expect(read('peas')).toMatchObject({ group: 'veg', location: 'fridge' });
-    expect(read('shrimp').location).toBe('fridge');
-  });
-
-  test('a place written or picked wins', () => {
-    expect(read('frozen peas in the fridge').location).toBe('fridge');
-    expect(read('frozen peas', 'fridge').location).toBe('fridge');
-  });
-
-  test('thawed food is back in the fridge', () => {
-    expect(read('thawed frozen shrimp')).toMatchObject({ group: 'seafood', location: 'fridge' });
-  });
-
-  test.each([
-    ['frozen peas', true],
-    ['Frozen Pizza', true],
-    ['fresas congeladas', true],
-    ['unfrozen peas', false],
-    ['congelador', false],
-    ['defrosted frozen chicken', false],
-    ['pollo descongelado', false],
-  ])('keptFrozen(%s) is %s', (text, frozen) => {
-    expect(keptFrozen(text)).toBe(frozen);
-  });
-});
-
 describe('a whole note', () => {
   const note = `Fridge chef list
 
@@ -178,17 +138,86 @@ describe('food groups', () => {
     ['flour tortilla chips', 'chips'],
     ['flour', 'baking'],
     ['almond flour', 'baking'],
-    // Quick add saves "peas" as "pea".
-    ['pea', 'veg'],
+  ])('%s → %s', (name, group) => {
+    expect(classify(name)).toBe(group);
+  });
+});
+
+describe('frozen food', () => {
+  // Filed by what the food is, so frozen peas are still Vegetables and count for recipes
+  // that call for peas. Where it lives is usualPlace's job: the freezer.
+  test.each([
+    ['frozen peas', 'veg'],
+    // The singular name quick add saves.
     ['frozen pea', 'veg'],
-    ['snow pea', 'veg'],
-    ['guisantes', 'veg'],
+    ['frozen corn', 'veg'],
+    ['frozen berries', 'berries'],
+    ['frozen berry', 'berries'],
+    ['frozen pizza', 'frozen_meals'],
+    ['frozen shrimp', 'seafood'],
+    ['frozen chicken breasts', 'poultry'],
+    // Leafy greens has no freezer time; frozen greens keep like other frozen vegetables.
+    ['frozen spinach', 'veg'],
+    ['frozen chopped spinach', 'veg'],
+    ['espinacas congeladas', 'veg'],
   ])('%s → %s', (name, group) => {
     expect(classify(name)).toBe(group);
   });
 
-  test('pea protein is not a vegetable', () => {
-    expect(classify('pea protein powder')).not.toBe('veg');
+  test('fresh food keeps its group', () => {
+    expect(classify('spinach')).toBe('leafy');
+    expect(classify('peas')).toBe('veg');
+    expect(classify('pea')).toBe('veg');
+    expect(classify('chícharos')).toBe('veg');
+    expect(classify('pea protein')).toBe('other');
+  });
+
+  const place = (name: string) => usualPlace(name, classify(name));
+
+  test.each([
+    'frozen peas',
+    'frozen pea',
+    'frozen corn',
+    'frozen berries',
+    'frozen pizza',
+    'frozen spinach',
+    'frozen shrimp',
+    'frozen bread',
+    'organic frozen blueberries',
+    'chícharos congelados',
+    'espinacas congeladas',
+  ])('%s lives in the freezer', (name) => {
+    expect(place(name)).toBe('freezer');
+  });
+
+  test('fresh food, and food sold thawed, keep their usual place', () => {
+    expect(place('peas')).toBe('fridge');
+    expect(place('spinach')).toBe('fridge');
+    expect(place('bread')).toBe('pantry');
+    expect(place('previously frozen salmon')).toBe('fridge');
+    expect(place('salmón previamente congelado')).toBe('fridge');
+  });
+
+  test('frozen food still counts for recipes that call for the food', () => {
+    const have = (name: string) => ({ name, group: classify(name) });
+    expect(itemMatches(have('frozen pea'), 'peas')).toBe(true);
+    expect(itemMatches(have('frozen corn'), 'corn')).toBe(true);
+    expect(itemMatches(have('frozen spinach'), 'spinach')).toBe(true);
+    expect(itemMatches(have('frozen berry'), 'berry')).toBe(true);
+    expect(itemMatches(have('frozen shrimp'), 'shrimp')).toBe(true);
+  });
+
+  test('a list puts frozen food in the freezer, unless a heading or the line says where', () => {
+    const items = parseNote('Frozen peas\nMilk\nfrozen corn in the fridge\n\nFridge\nfrozen spinach', { today });
+    expect(items.map((i) => [i.name, i.location])).toEqual([
+      ['frozen pea', 'freezer'],
+      ['milk', 'fridge'],
+      ['frozen corn', 'fridge'],
+      ['frozen spinach', 'fridge'],
+    ]);
+    // Vegetables keep 240 days in the freezer, 7 in the fridge.
+    expect(items[0]).toMatchObject({ group: 'veg', expiresAt: '2027-08-09', expiryEstimated: true });
+    expect(items[3]).toMatchObject({ group: 'veg', expiresAt: '2026-12-19' });
   });
 });
 

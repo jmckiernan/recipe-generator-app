@@ -401,6 +401,24 @@ export const SPANISH_FOODS: Record<string, string> = {
   'vino blanco': 'white wine',
   'vino tinto': 'red wine',
   cerveza: 'beer',
+  // Not beer, or not in the Bar: root beer is a soda (cerveza de jengibre reads word by word),
+  // and beer without the alcohol goes with the drinks (it still has gluten).
+  'cerveza de raíz': 'root beer',
+  'cerveza sin alcohol': 'non-alcoholic beer',
+  // Sidra is alcoholic (Spain's, and Mexico's sparkling sidra), unlike US apple cider.
+  sidra: 'hard cider',
+  'vino espumoso': 'sparkling wine',
+  champaña: 'champagne',
+  champán: 'champagne',
+  jerez: 'sherry',
+  oporto: 'port',
+  vermut: 'vermouth',
+  vermú: 'vermouth',
+  licor: 'liqueur',
+  ron: 'rum',
+  ginebra: 'gin',
+  coñac: 'cognac',
+  'amargo de angostura': 'angostura bitters',
   helado: 'ice cream',
   palomita: 'popcorn',
   'palomitas de maíz': 'popcorn',
@@ -427,7 +445,7 @@ const FOLDED_DESCRIPTORS = new Set([...DESCRIPTORS].map(fold));
 // Spanish connectors: "pechuga sin piel", "frijoles de lata".
 const ES_GLUE = new Set(['de', 'del', 'la', 'el', 'con', 'sin', 'para']);
 /** Head nouns that are only Spanish, so "queso manchego" or "pollo rostizado" read as Spanish. */
-const SPANISH_HEADS = new Set(['queso', 'pollo', 'carne', 'chile', 'frijol', 'frijoles', 'leche', 'jugo', 'aceite', 'vinagre', 'galleta', 'galletas', 'pescado', 'cerdo', 'res', 'cebolla', 'cebollas', 'pimiento', 'pimientos', 'arroz', 'huevo', 'huevos', 'pan', 'crema', 'caldo']);
+const SPANISH_HEADS = new Set(['queso', 'pollo', 'carne', 'chile', 'frijol', 'frijoles', 'leche', 'jugo', 'aceite', 'vinagre', 'galleta', 'galletas', 'pescado', 'cerdo', 'res', 'cebolla', 'cebollas', 'pimiento', 'pimientos', 'arroz', 'huevo', 'huevos', 'pan', 'crema', 'caldo', 'vino', 'cerveza', 'ron', 'ginebra', 'vermut', 'licor', 'jerez', 'sidra']);
 
 /** Singular candidates for one Spanish word, most likely first ("limones" → limon, limone). */
 function singulars(w: string): string[] {

@@ -11,6 +11,7 @@ import { onList } from './shopping';
 import { findItemFor } from './inventory';
 import { isAllergen } from './taste';
 import { toISODate } from './shelfLife';
+import { classify, GROUPS } from './taxonomy';
 import { t } from '../i18n';
 
 /** Fewest dates (purchases, or times it was used up) before we guess an interval. */
@@ -171,7 +172,8 @@ export function inGoodSupply(inventory: InventoryItem[], name: string, today: Da
 /**
  * Foods that are due to run out soon, soonest first. Leaves out anything on
  * the list, in good supply in My Food, dismissed (until it's bought again),
- * marked "never", an allergen, or a leftover. Something not bought for more
+ * marked "never", an allergen, a leftover, or alcohol (the app never nudges anyone
+ * to buy more of it). Something not bought for more
  * than three of its usual intervals is treated as no longer bought.
  */
 export function restockSuggestions(args: {
@@ -190,7 +192,7 @@ export function restockSuggestions(args: {
   const out: RestockSuggestion[] = [];
 
   for (const h of history) {
-    if (never.has(h.key) || h.name.startsWith('leftover')) continue;
+    if (never.has(h.key) || h.name.startsWith('leftover') || GROUPS[classify(h.name)].section === 'bar') continue;
     const fromBought = estimateInterval(h.bought);
     const fromUsed = fromBought ? undefined : estimateInterval(h.usedUp);
     const est = fromBought ?? fromUsed;

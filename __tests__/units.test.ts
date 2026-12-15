@@ -14,6 +14,8 @@ import {
   unitSystemForLocale,
 } from '../src/domain/units';
 import { cookChecklist, cookSteps } from '../src/domain/cookMode';
+import { weighsIn } from '../src/domain/pans';
+import { isBaking, isDessert } from '../src/domain/recipeTypes';
 import { changesForCooking } from '../src/domain/inventory';
 import { suggest } from '../src/domain/matcher';
 import { cookingChanges } from '../src/domain/remix';
@@ -373,5 +375,63 @@ describe('matching against My Food uses the original amounts', () => {
     expect(cookingChanges(fridge, recipe, DEFAULT_STAPLES, BUILTIN_RECIPES, TODAY, factor)).toEqual(
       changesForCooking(fridge, recipe, DEFAULT_STAPLES, TODAY, factor),
     );
+  });
+});
+
+describe('bake by weight', () => {
+  const grams = (amount: string, food: string, factor = 1, system: 'us' | 'metric' = 'us') => displayAmount(amount, food, factor, system, { weigh: true });
+
+  test('weighable foods in grams, whatever the unit system', () => {
+    expect(grams('1½ cups', 'all-purpose flour')).toBe('190 g');
+    expect(grams('1½ cups', 'all-purpose flour', 1, 'metric')).toBe('190 g');
+    expect(grams('¾ cup packed', 'brown sugar')).toBe('160 g packed');
+    expect(grams('⅔ cup', 'cocoa powder')).toBe('57 g');
+    expect(grams('1 cup chopped', 'walnuts')).toBe('115 g chopped');
+    expect(grams('1 cup (2 sticks), melted', 'butter')).toBe('225 g (2 sticks), melted');
+  });
+
+  test('to the gram under 100 g, never kilograms', () => {
+    expect(grams('2 tbsp', 'butter')).toBe('28 g');
+    expect(grams('2-3 tbsp', 'sugar')).toBe('25-38 g');
+    expect(grams('6 cups', 'bread flour', 2)).toBe('1560 g');
+  });
+
+  test('every weight in grams', () => {
+    expect(grams('8 oz', 'cream cheese')).toBe('225 g');
+    expect(grams('4 oz', 'bittersweet chocolate')).toBe('115 g');
+    expect(grams('250 g', 'mascarpone')).toBe('250 g');
+  });
+
+  test('liquids, eggs, teaspoons and can sizes stay as they are', () => {
+    expect(grams('1 cup', 'milk')).toBe('1 cup');
+    expect(grams('1 cup', 'milk', 1, 'metric')).toBe('240 ml');
+    expect(grams('2 large', 'egg')).toBe('2 large');
+    expect(grams('1 tsp', 'sugar')).toBe('1 tsp');
+    expect(grams('1 (14-oz) can', 'sweetened condensed milk')).toBe('1 (14-oz) can');
+  });
+
+  test('step text too', () => {
+    expect(displayStep('Whisk 1 cup of the sugar with 2 tbsp cocoa powder and ½ cup milk.', 1, ['sugar', 'cocoa powder', 'milk'], 'us', { weigh: true })).toBe(
+      'Whisk 200 g of the sugar with 11 g cocoa powder and ½ cup milk.',
+    );
+  });
+
+  test('baking foods have their own weight per cup', () => {
+    expect(metric('1 cup', 'almond flour')).toBe('95 g');
+    expect(metric('1 cup', 'chickpea flour')).toBe('85 g');
+    expect(metric('½ cup', 'dried cranberries')).toBe('55 g');
+    expect(metric('1 cup', 'graham cracker crumbs')).toBe('100 g');
+    expect(densityFor('almond milk')).toBeUndefined();
+    expect(densityFor('peanut butter')).toBe(258);
+  });
+
+  test('only in bakes, and only when you turn it on', () => {
+    const brownies = BUILTIN_RECIPES.find((r) => r.id === 'bake-cocoa-brownies')!;
+    const savory = BUILTIN_RECIPES.find((r) => !isBaking(r) && !isDessert(r))!;
+    expect(weighsIn(brownies, true)).toBe(true);
+    expect(weighsIn(brownies, undefined)).toBe(false);
+    expect(weighsIn(savory, true)).toBe(false);
+    const sugar = cookChecklist(brownies, 1, {}, () => undefined, 'us', true).find((c) => c.key === 'sugar');
+    expect(sugar?.label).toBe('200 g sugar');
   });
 });
