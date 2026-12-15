@@ -401,6 +401,8 @@ export const SPANISH_FOODS: Record<string, string> = {
   'vino blanco': 'white wine',
   'vino tinto': 'red wine',
   cerveza: 'beer',
+  'cerveza de jengibre': 'ginger beer',
+  'cerveza de raíz': 'root beer',
   // Sidra is alcoholic (Spain's, and Mexico's sparkling sidra), unlike US apple cider.
   sidra: 'hard cider',
   'vino espumoso': 'sparkling wine',

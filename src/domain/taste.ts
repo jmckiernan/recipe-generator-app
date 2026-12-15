@@ -449,6 +449,8 @@ const safe = (...patterns: RegExp[]) => new RegExp(patterns.map((p) => p.source)
 const NUT_BUTTER = /(?:\b(?:creamy|crunchy|smooth|chunky) )?\b(?:peanut|almond|cashew|pistachio|hazelnut|walnut|pecan|macadamia|sunflower(?: seed)?|pumpkin seed|seed|nut|soy ?nut|cocoa|cacao|apple|pumpkin|cookie) butters?$/;
 const PLANT_MILK = /\b(?:coconut|almond|oat|soy|soya|rice|cashew|hemp|pea|flax(?:seed)?|macadamia|hazelnut|pistachio|walnut|nut)(?: milk)? (?:milk|cream|creamer|yogurt|yoghurt)s?$|\bcream of coconut$/;
 const CREAM = [PLANT_MILK, NUT_BUTTER, /\bcream of tartar\b/, /\bcream sodas?$/];
+// Ginger, root and birch beer are soft drinks, also in Spanish ("cerveza de raíz" is root beer).
+const SODA_BEER = [/\b(?:ginger|root|birch) ?beers?\b/, /\bcervezas? de (?:jengibre|raiz)\b/];
 const GF_FLOUR = /\b(?:almond|coconut|(?:brown |sweet |white |glutinous )?rice|chickpea|garbanzo(?: bean)?|tapioca|cassava|potato|sorghum|teff|millet|corn|buckwheat|quinoa|amaranth|arrowroot|banana|lupin|hazelnut|cashew|pistachio|walnut|pecan|peanut|tiger ?nut|sunflower(?: seed)?|flax(?:seed)?|lentil|chestnut|plantain) ?flours?$/;
 
 /**
@@ -482,7 +484,8 @@ const NOT_ALLERGEN: Record<string, RegExp | undefined> = {
   cake: safe(/\brice cakes?$/),
   malt: safe(/\bmalt(?:odextrin|ose|itol)\b/),
   rye: safe(/\b(?:air ?)?fryers?\b/),
-  beer: safe(/\b(?:ginger|root|birch) ?beers?\b/),
+  beer: safe(...SODA_BEER),
+  cerveza: safe(...SODA_BEER),
   // Nuts: peanuts are legumes and coconut isn't a tree nut.
   nuts: safe(/\b(?:dough|do|coco|pea|ground)nuts\b/, /\bwater chestnuts\b/),
   'nut butter': safe(/\b(?:pea|ground|coco)nut butters?\b/),

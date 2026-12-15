@@ -66,9 +66,10 @@ describe('look-alikes: foods named after an allergen they do not have', () => {
       ['leche de almendra', 'dairy'], ['leche de avena', 'dairy'],
       ['peanut butter', 'lácteos'], ['cream of tartar', 'lácteos'], ['leche de coco', 'lácteos'], ['Biscoff', 'lácteos'],
       ['eggplant', 'huevo'], ['berenjena', 'huevos'], ['oyster mushrooms', 'mariscos'],
-      // Spanish names whose English name is already clear: corn tortillas, pumpkin seeds, tomato paste.
+      // Spanish names whose English name is already clear: corn tortillas, pumpkin seeds, tomato paste,
+      // ginger beer and root beer.
       ['tortillas de maíz', 'gluten'], ['tortilla de maíz', 'trigo'], ['pepitas', 'gluten'], ['pepita', 'trigo'],
-      ['pasta de tomate', 'gluten'], ['pasta de tomate', 'trigo'],
+      ['pasta de tomate', 'gluten'], ['pasta de tomate', 'trigo'], ['cerveza de jengibre', 'gluten'], ['cerveza de raíz', 'trigo'],
     ];
     expect(flags(cases)).toEqual(all(cases, false));
   });
@@ -92,7 +93,8 @@ describe('foods that keep their flag', () => {
       ['Worcestershire sauce', 'fish'], ['egg noodles', 'egg'], ['mayonnaise', 'egg'], ['huevo', 'huevo'],
       ['ajonjolí', 'sesame'], ['sésamo', 'sesame'], ['semillas de sésamo', 'sesame'], ['mantequilla de maní', 'peanuts'],
       ['salsa de soja', 'soy'], ['tortilla de harina', 'gluten'], ['pita', 'gluten'], ['pita chips', 'trigo'], ['pasta', 'gluten'],
-      ['pasta de trigo', 'gluten'],
+      ['pasta de trigo', 'gluten'], ['cerveza', 'gluten'], ['1 lata de cerveza', 'gluten'], ['una cerveza oscura', 'trigo'],
+      ['cerveza sin alcohol', 'gluten'], ['cerveza de trigo', 'gluten'],
     ];
     expect(flags(cases)).toEqual(all(cases, true));
   });
@@ -122,6 +124,7 @@ describe('foods that keep their flag', () => {
     const notFlagged: [string, string][] = [
       ['coconut milk', 'milk'], ['peanut butter', 'butter'], ['cream of tartar', 'cream'], ['cream of tartar', 'crema'],
       ['eggplant', 'egg'], ['oyster mushrooms', 'oyster'], ['oyster mushrooms', 'oysters'], ['pepitas', 'pita'],
+      ['ginger beer', 'cerveza'], ['cerveza de raíz', 'cerveza'],
     ];
     const flagged: [string, string][] = [
       ['buttermilk', 'milk'], ['brown butter', 'butter'], ['ice cream', 'cream'], ['crema', 'crema'], ['egg noodles', 'egg'],
