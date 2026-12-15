@@ -22,6 +22,11 @@ describe('Spanish food names', () => {
     expect(normalizeName('Pechugas de pollo')).toBe('pechuga de pollo');
     expect(normalizeName('tomates frescos')).toBe('tomate fresco');
     expect(normalizeName('jalapeños')).toBe('jalapeño');
+    // English names with an accent or apostrophe keep the word whole.
+    expect(normalizeName('Gruyère cheese')).toBe('gruyere cheese');
+    expect(normalizeName('sazón seasoning')).toBe('sazon seasoning');
+    expect(normalizeName("za'atar")).toBe('zaatar');
+    expect(normalizeName('pickled jalapeños')).toBe('pickled jalapeno');
   });
   test('mean the English food', () => {
     expect(englishFood('pimientos rojos')).toBe('red bell pepper');

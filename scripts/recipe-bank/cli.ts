@@ -154,12 +154,12 @@ async function main() {
       }
       log(spent());
       const s = buildStep(store);
-      log(`\nKept ${s.kept} recipes (+${s.quick} quick, +${s.highProtein} high-protein). Rejected ${s.rejected}, failed ${s.failed}, not generated ${s.notGenerated}. See report.md.`);
+      log(`\nKept ${s.kept} recipes (+${s.quick} quick, +${s.highProtein} high-protein). Rejected ${s.rejected}, failed ${s.failed}, not generated ${s.notGenerated}${s.edited ? `, ${s.edited} hand-corrected` : ''}. See report.md.`);
       return;
     }
     case 'build': {
       const s = buildStep(store);
-      log(`Kept ${s.kept} recipes (+${s.quick} quick, +${s.highProtein} high-protein). Rejected ${s.rejected}, failed ${s.failed}, not generated ${s.notGenerated}. See report.md.`);
+      log(`Kept ${s.kept} recipes (+${s.quick} quick, +${s.highProtein} high-protein). Rejected ${s.rejected}, failed ${s.failed}, not generated ${s.notGenerated}${s.edited ? `, ${s.edited} hand-corrected` : ''}. See report.md.`);
       return;
     }
     case 'load': {

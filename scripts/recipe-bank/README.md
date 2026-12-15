@@ -5,7 +5,8 @@ ready-made recipes. For each dish, Claude writes the recipe plus a **20-minute v
 and a **high-protein version**. The app downloads them and serves them without an AI call.
 
 Work happens in `recipe-bank/`. Supabase holds the real bank. The raw results there are
-git-ignored, but commit `plan.json` and `batches.json` after `plan` and `submit`: with them,
+git-ignored, but commit `plan.json` and `batches.json` after `plan` and `submit`, and
+`edits.json` when you correct a recipe by hand: with them,
 a fresh machine can pick up where you left off (see [If the machine is wiped](#if-the-machine-is-wiped)).
 
 ## Before you start
@@ -155,6 +156,23 @@ Every recipe is checked before it can reach the bank (`validate.ts`):
 A failing main recipe is rejected; a failing version is dropped and the recipe kept.
 The database checks the shape again when rows are loaded.
 
+## Correcting a recipe by hand
+
+The checks catch what can be counted; reading `review.md` catches the rest: four steaks
+in one skillet, oil heating through ten minutes of prep, a "20-minute" version that takes
+25, ¼ cup of batter per muffin when the batter makes ⅓. Rather than pay to write a dish
+again, write the fix in `recipe-bank/edits.json` (committed). Each entry names the dish,
+the `at` of the result it corrects (from `generated.jsonl`), why, and the changes: replace
+a step, replace text that appears exactly once in the steps, change an ingredient's
+amount, name or package use, add or remove an ingredient or step, set the title, times
+or nutrition, or drop a quick or high-protein version. `edits.ts` has the format.
+
+`build` applies them, then runs every check above on the result, so a fix can't break a
+rule unnoticed. A fix that doesn't apply rejects the dish rather than publish the version
+it was meant to fix, and fixes for an older result are left out (the report says so) when
+a dish is written again. To send fixes to recipes that are already published, run `load
+--update-published --slugs …` for those dishes.
+
 ## Coverage
 
 `coverage.ts` sets the balance as shares of the total, so the same plan shape works for
@@ -205,8 +223,13 @@ The next 200 grew the plan from 670 to 870. Planning cost about $7 this time: ev
 checks new ideas against the whole list of titles, so rounds cost more as the bank grows,
 and a round that runs out of room is retried at half the size. Then a 6-dish sample
 ($0.56) and the other 194 as one batch ($10.55, about 5½¢ a dish, as these recipes ran
-longer than the estimate). All 200 passed the checks. Before loading, they were read
-through, a recipe at a time, for amounts, missing ingredients, timing and technique.
+longer than the estimate). All 200 passed the checks. Before loading, every recipe and
+version was read through for amounts, missing ingredients, timing and technique. That
+found 9 serious problems: a key lime pie that overflows a standard plate, oil left heating
+through ten minutes of prep, and seven "20-minute" versions that take 23-28. It also found
+about 55 smaller ones, such as understated times, crowded pans and a bagel weight that
+didn't match the dough. 53 dishes were corrected in `edits.json` (124 changes). Two quick
+versions that can't be done in 20 minutes with an oven preheat were dropped.
 
 To load and publish only new dishes, name them; `publish --ids` takes row ids, which are
 the dish slugs plus their versions (`<slug>-quick`, `<slug>-high-protein`):

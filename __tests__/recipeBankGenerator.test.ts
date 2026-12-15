@@ -7,6 +7,7 @@ import { checkRecipe, deriveTags, methodTags, matchMainProtein, validateSet } fr
 import { dollars, estimateCost, outcomeFromMessage, type BatchInfo, type ModelClient, type SetOutcome } from '../scripts/recipe-bank/claude';
 import { buildStep, collectStep, dishesToSend, importAiStep, loadStep, planStep, publishStep, readBank, sampleStep, spending, submitList, submitStep } from '../scripts/recipe-bank/run';
 import { memoryStore } from '../scripts/recipe-bank/store';
+import { applyChanges, EditsFileSchema } from '../scripts/recipe-bank/edits';
 import { allPages, apikeyOnly, type BankStatus, type BankTable } from '../scripts/recipe-bank/supabase';
 import { MEALS, PROTEINS, type Brief, type GeneratedRecipe, type GeneratedSet, type PlannedDish } from '../scripts/recipe-bank/schema';
 import { parseBankRecipe } from '../src/sync/bank';
@@ -507,6 +508,74 @@ describe('generator flow', () => {
     expect(guessMeal(['Brunch', 'quick'])).toBe('breakfast');
     expect(guessMeal(['side'])).toBe('side');
     expect(guessMeal([])).toBe('dinner');
+  });
+});
+
+describe('hand corrections (edits.json)', () => {
+  const at = '2026-12-14T20:00:00.000Z';
+  const written = (store: ReturnType<typeof memoryStore>, set: GeneratedSet = goodSet()) => {
+    store.writePlan({ total: 1, briefs: [brief()] });
+    store.appendGenerated([{ slug: 'chicken-stir-fry', ok: true, set, at, via: 'sample' }]);
+  };
+  const main = (store: ReturnType<typeof memoryStore>) => readBankRows(store).find((e) => e.id === 'chicken-stir-fry')!.recipe;
+  const readBankRows = (store: ReturnType<typeof memoryStore>) => readBank(store);
+
+  test('changes steps, ingredients and fields, and can drop a version', () => {
+    const out = applyChanges(goodSet(), [
+      { version: 'recipe', step: 1, text: 'Slice the chicken thigh thin and the bell pepper into strips.' },
+      { version: 'recipe', replace: 'until 165°F', with: 'in two batches until 165°F ($ stays a dollar)' },
+      { version: 'recipe', ingredient: 'soy sauce', amount: '2 tbsp' },
+      { version: 'recipe', add: { name: 'garlic', use: 'some', optional: false, amount: '2 cloves' }, after: 'bell peppers' },
+      { version: 'recipe', ingredient: 'green onion', remove: true },
+      { version: 'recipe', fields: { minutes: 35, activeMinutes: 25 } },
+      { version: 'recipe', insertStep: 3, text: 'Serve over rice.' },
+      { version: 'recipe', insertStep: 4, text: 'Gone again.' },
+      { version: 'recipe', removeStep: 4 },
+      { version: 'quick', drop: true },
+    ]);
+    expect(out.recipe.steps).toEqual([
+      'Slice the chicken thigh thin and the bell pepper into strips.',
+      'Stir-fry the chicken over high heat in two batches until 165°F ($ stays a dollar), add the peppers and soy sauce.',
+      'Serve over rice.',
+    ]);
+    expect(out.recipe.ingredients.map((i) => `${i.amount} ${i.name}`)).toEqual(['1½ lb chicken thigh', '2 bell peppers', '2 cloves garlic', '2 tbsp soy sauce']);
+    expect(out.recipe).toMatchObject({ minutes: 35, activeMinutes: 25 });
+    expect(out.quick).toBeNull();
+    expect(goodSet().quick).not.toBeNull(); // the written set is left alone
+  });
+
+  test("a change that can't apply says which and why", () => {
+    expect(() => applyChanges(goodSet(), [{ version: 'recipe', step: 9, text: 'x' }])).toThrow(/change 1 \(recipe\): step 9 doesn't exist/);
+    expect(() => applyChanges(goodSet(), [{ version: 'recipe', replace: 'the', with: 'a' }])).toThrow(/3 times, not once/);
+    expect(() => applyChanges(goodSet(), [{ version: 'recipe', ingredient: 'tofu', amount: '1 lb' }])).toThrow(/no ingredient named "tofu"/);
+    expect(() => applyChanges({ ...goodSet(), quick: null }, [{ version: 'quick', step: 1, text: 'x' }])).toThrow(/no quick version/);
+    expect(EditsFileSchema.safeParse([{ slug: 'a', base: at, why: 'x', changes: [{ version: 'recipe', step: 1 }] }]).success).toBe(false);
+  });
+
+  test('build applies edits made against the current result, and runs the checks on the result', () => {
+    const store = memoryStore();
+    written(store);
+    store.edits.push({ slug: 'chicken-stir-fry', base: at, why: 'more soy', changes: [{ version: 'recipe', ingredient: 'soy sauce', amount: '¼ cup' }] });
+    expect(buildStep(store)).toMatchObject({ kept: 1, edited: 1 });
+    expect(main(store).ingredients.find((i) => i.name === 'soy sauce')?.amount).toBe('¼ cup');
+    expect(store.files['report.md']).toMatch(/Hand-corrected \(edits.json\): 1/);
+
+    // An edit that breaks a check is caught like anything Claude wrote.
+    store.edits.push({ slug: 'chicken-stir-fry', base: at, why: 'oops', changes: [{ version: 'recipe', fields: { nutrition: { kcal: 100, protein: 35, carbs: 20, fat: 20 } } }] });
+    expect(buildStep(store)).toMatchObject({ kept: 0, rejected: 1 });
+  });
+
+  test("an edit that doesn't apply rejects the dish; one for an older result is left out", () => {
+    const store = memoryStore();
+    written(store);
+    store.edits.push({ slug: 'chicken-stir-fry', base: at, why: 'typo', changes: [{ version: 'recipe', replace: 'not in the steps', with: 'x' }] });
+    expect(buildStep(store)).toMatchObject({ kept: 0, rejected: 1, edited: 0 });
+    expect(store.files['report.md']).toMatch(/a hand edit in edits.json doesn't apply: change 1 \(recipe\)/);
+
+    // Written again since: the old edit no longer applies, and the report says so.
+    store.appendGenerated([{ slug: 'chicken-stir-fry', ok: true, set: goodSet(), at: '2026-12-15T09:00:00.000Z', via: 'sample' }]);
+    expect(buildStep(store)).toMatchObject({ kept: 1, edited: 0 });
+    expect(store.files['report.md']).toMatch(/1 hand edit\(s\) in edits.json left out/);
   });
 });
 

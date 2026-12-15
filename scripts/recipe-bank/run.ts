@@ -3,6 +3,7 @@
 
 import { BUILTIN_RECIPES } from '../../src/data/recipes';
 import { addRound, countPlan, describeCounts, remaining, slugify, targetsFor, timeBucket, titleKey } from './coverage';
+import { applyChanges, editsBySlug } from './edits';
 import { dishFromAiDraft } from './fromAi';
 import { dollars, type ModelClient, type SetOutcome } from './claude';
 import type { Brief, PlannedDish } from './schema';
@@ -222,6 +223,8 @@ export interface BuildSummary {
   rejected: number;
   failed: number;
   notGenerated: number;
+  /** Dishes with hand corrections from edits.json applied. */
+  edited: number;
 }
 
 /** Turn the latest results into bank.jsonl, report.md and review.md. */
@@ -229,12 +232,14 @@ export function buildStep(store: Store): BuildSummary {
   const plan = store.readPlan();
   const briefs = plan?.briefs ?? [];
   const latest = latestBySlug(store.readGenerated());
+  const edits = editsBySlug(store.readEdits());
   const entries: BankEntry[] = [];
   const rejected: { b: Brief; why: string[] }[] = [];
   const failed: { b: Brief; why: string }[] = [];
   const notes: { b: Brief; notes: string[] }[] = [];
   const kept: { b: Brief; r: SetResult }[] = [];
   let notGenerated = 0;
+  let edited = 0;
 
   for (const b of briefs) {
     const l = latest.get(b.slug);
@@ -246,7 +251,21 @@ export function buildStep(store: Store): BuildSummary {
       failed.push({ b, why: l.error });
       continue;
     }
-    const r = validateSet(b, l.set);
+    // Hand corrections apply only to the result they were written against.
+    const mine = edits.get(b.slug) ?? [];
+    const current = mine.filter((e) => e.base === l.at);
+    let set = l.set;
+    try {
+      for (const e of current) set = applyChanges(set, e.changes);
+    } catch (err) {
+      rejected.push({ b, why: [`a hand edit in edits.json doesn't apply: ${(err as Error).message}`] });
+      continue;
+    }
+    if (current.length) edited += 1;
+    const r = validateSet(b, set);
+    if (mine.length > current.length) {
+      r.notes.push(`${mine.length - current.length} hand edit(s) in edits.json left out: they were for an earlier result than the one from ${l.at}`);
+    }
     if (r.rejected.length) rejected.push({ b, why: r.rejected });
     else {
       entries.push(...r.entries);
@@ -265,6 +284,7 @@ export function buildStep(store: Store): BuildSummary {
     rejected: rejected.length,
     failed: failed.length,
     notGenerated,
+    edited,
   };
   const keptBriefs = kept.map((k) => k.b);
   store.writeText(
@@ -277,6 +297,7 @@ export function buildStep(store: Store): BuildSummary {
       `- Rejected by the checks: ${summary.rejected}`,
       `- Failed (no usable reply): ${summary.failed}`,
       `- Not generated yet: ${summary.notGenerated}`,
+      `- Hand-corrected (edits.json): ${summary.edited}`,
       '',
       'Retry rejected and failed dishes with `submit --retry` (or `sample --retry`).',
       '',

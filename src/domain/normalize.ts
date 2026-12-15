@@ -57,6 +57,11 @@ function normalizeNameNow(raw: string): string {
   if (es) return es;
   const cleaned = raw
     .toLowerCase()
+    // Accents and apostrophes fold instead of splitting the word: "Gruyère" → "gruyere" and
+    // "za'atar" → "zaatar", not "gruy re" and "za atar" (which is also what the app shows).
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/['’]/g, '')
     .replace(/[^a-z\s-]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();

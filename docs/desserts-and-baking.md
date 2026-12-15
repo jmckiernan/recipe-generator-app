@@ -39,9 +39,10 @@ In rough priority order.
 1. **Fill the bank with desserts.** Done: 108 new dishes (63 desserts, 2 savory bakes,
    43 others) are published, 178 rows with their quick and high-protein versions, so the
    dessert chips and collections now have bank recipes behind them. A further 200 dishes
-   (21 desserts, 24 baked, the rest everyday meals) are written and read through for
-   mistakes. They wait for the owner's go-ahead to `load --slugs …` and `publish --ids …`,
-   since both write to the production bank.
+   (21 desserts, 24 baked, the rest everyday meals) are written, read through, and
+   corrected where the reading found mistakes (`recipe-bank/edits.json`). They wait for
+   the owner's go-ahead to `load --slugs …` and `publish --ids …`, since both write to
+   the production bank.
 2. **Retag the published bank.** Bank no-bake desserts and Creami pints are tagged `side`.
    The classifier already treats them as desserts, but a one-time `retag` pass adding
    `dessert` (and `baking` where it applies) makes the data say so too.
