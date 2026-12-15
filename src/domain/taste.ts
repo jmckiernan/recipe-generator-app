@@ -378,6 +378,7 @@ const GROUP_NAMES: Record<string, string> = {
   lactose: 'dairy',
   casein: 'dairy',
   whey: 'dairy',
+  'wheat flour': 'wheat',
   celiac: 'gluten',
   coeliac: 'gluten',
   'celiac disease': 'gluten',

@@ -18,6 +18,8 @@ test('a food typed in the plural blocks it in the singular too', () => {
     ['clam juice', 'clams'], ['mussel broth', 'mussels'], ['shrimp paste', 'shrimps'],
     ['strawberry jam', 'strawberries'], ['strawberry', 'strawberries'], ['tomato sauce', 'tomatoes'], ['peach yogurt', 'peaches'],
     ['mango salsa', 'mangoes'], ['oat milk', 'oats'], ['split peas', 'peas'], ['pea protein powder', 'peas'], ['green bean', 'beans'],
+    ['chickpea flour', 'chickpeas'], ['lentil soup', 'lentils'], ['orange juice', 'oranges'], ['onion powder', 'onions'], ['peach jam', 'peaches'],
+    ['cashew cream', 'cashews'], ['clam chowder', 'clams'],
     // In Spanish, and through the English name.
     ['leche de almendra', 'almendras'], ['almond flour', 'almendras'], ['camarón', 'camarones'], ['shrimp', 'camarones'],
   ];
@@ -40,10 +42,11 @@ test('other names for an allergy group block the whole group', () => {
     ['shrimp', 'seafood'], ['salmon', 'seafood'], ['crab', 'crustaceans'], ['clam', 'molluscs'], ['squid', 'mollusks'], ['shrimp', 'shell fish'],
     ['almond', 'tree nut'], ['almond', 'tree-nuts'], ['almond', 'nut'], ['cashew', 'nut'], ['peanut', 'nut'],
     ['hummus', 'sesame seeds'], ['tahini', 'sesame seeds'], ['tofu', 'soybeans'], ['tofu', 'soybean'], ['miso', 'soya'],
-    ['bread', 'celiac'], ['pasta', 'coeliac'], ['bread', 'celiac disease'], ['meringue', 'egg whites'], ['mayo', 'egg yolk'],
+    ['bread', 'celiac'], ['pasta', 'coeliac'], ['bread', 'celiac disease'], ['bread', 'wheat flour'], ['pasta', 'wheat flour'],
+    ['meringue', 'egg whites'], ['mayo', 'egg yolk'],
     // In Spanish.
     ['cheese', 'leche'], ['queso', 'lactosa'], ['pan', 'celíaco'], ['calamar', 'moluscos'], ['salmón', 'pescados y mariscos'],
-    ['tahini', 'semillas de sésamo'],
+    ['tahini', 'semillas de sésamo'], ['trigo', 'gluten'], ['trigo', 'wheat'], ['cebada', 'gluten'], ['centeno', 'trigo'],
   ];
   expect(blocked(cases)).toEqual(all(cases, true));
 });
@@ -76,6 +79,7 @@ test('foods that only look like the allergy stay', () => {
     ['almond milk', 'milk'], ['coconut milk', 'milk'], ['oat milk', 'milk'], ['peanut butter', 'milk'], ['cocoa butter', 'milk'],
     ['butternut squash', 'milk'], ['pea protein powder', 'milk'], ['leche de coco', 'leche'], ['leche de almendra', 'lactosa'],
     ['eggplant', 'egg whites'], ['buckwheat', 'celiac'], ['corn tortillas', 'celiac'], ['rice noodles', 'coeliac'], ['rice', 'gluten free'],
+    ['trigo sarraceno', 'gluten'], ['alforfón', 'trigo'],
     // Peanuts aren't tree nuts; coconut, nutmeg, doughnuts and water chestnuts aren't nuts.
     ['peanut', 'tree nut'], ['coconut', 'nut'], ['nutmeg', 'nut'], ['nuez moscada', 'nueces'], ['doughnut', 'nut'], ['water chestnuts', 'nut'],
     ['oyster mushrooms', 'molluscs'], ['crab apples', 'crustaceans'], ['crab apples', 'crabs'], ['oyster crackers', 'oysters'],
