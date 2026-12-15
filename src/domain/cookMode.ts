@@ -4,6 +4,7 @@ import type { Recipe } from './types';
 import { nameForAmount, scaleAmount, scaleStepText } from './scale';
 import { swapFoods, type ChosenSwaps } from './swaps';
 import { displayAmount, displayStep, type UnitSystem } from './units';
+import { halfEggs } from './pans';
 import { t } from '../i18n';
 
 export interface CookStep {
@@ -49,9 +50,11 @@ export function cookChecklist(
   /** Show amounts in this unit system, rounded for any number of servings (domain/units). */
   system?: UnitSystem,
 ): ChecklistItem[] {
+  // A bake keeps half an egg (domain/pans): 1½ eggs, not 2.
+  const opts = { halfEggs: halfEggs(recipe) };
   return recipe.ingredients.map((ing) => {
     const one = ing.amount ?? amountOf(ing.name);
-    const amt = one ? (system ? displayAmount(one, ing.name, batches, system) : scaleAmount(one, batches)) : undefined;
+    const amt = one ? (system ? displayAmount(one, ing.name, batches, system, opts) : scaleAmount(one, batches)) : undefined;
     const label = `${amt ? `${amt} ` : ''}${nameForAmount(amt, ing.name)}`;
     const sw = chosen[ing.name];
     return {

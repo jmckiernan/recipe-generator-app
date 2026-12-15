@@ -34,6 +34,7 @@ import { batchesFor } from '../../domain/household';
 import { LeftoverIdeas } from '../../components/LeftoverRemix';
 import { nameForAmount } from '../../domain/scale';
 import { displayAmount, displayStep, servingsFactor, unitSystemFor } from '../../domain/units';
+import { halfEggs, panNotes, panPlan } from '../../domain/pans';
 import { isIdea, minutesLabel } from '../../domain/userRecipe';
 import { aiConfigured } from '../../ai/client';
 import { confirm } from '../../components/confirm';
@@ -223,6 +224,11 @@ export default function RecipeScreen() {
   const baseServings = recipe.servings ?? 2;
   const servings = wanted;
   const foods = recipe.ingredients.map((i) => i.name);
+  // A bake at another size: which pan, how the time changes, half an egg (domain/pans).
+  const amountOf = (i: { name: string; amount?: string }) => i.amount ?? amountFor(base.id, i.name, baseServings);
+  const eggOpts = { halfEggs: halfEggs(recipe) };
+  const pans = panNotes(recipe, batches, units, amountOf);
+  const bigger = batches > 1 && !panPlan(recipe, batches) ? ` ${t('plan.recipe.biggerBatch')}` : '';
 
   return (
     <Page maxWidth={1100}>
@@ -381,8 +387,8 @@ export default function RecipeScreen() {
                 const staple = isStaple(ing.name, data.profile.staples);
                 const swapped = chosen[ing.name];
                 const have = staple || !!findItemFor(data.items, ing.name);
-                const one = ing.amount ?? amountFor(base.id, ing.name, baseServings);
-                const amt = one ? displayAmount(one, ing.name, batches, units) : undefined;
+                const one = amountOf(ing);
+                const amt = one ? displayAmount(one, ing.name, batches, units, eggOpts) : undefined;
                 return (
                   <View key={ing.name} style={{ gap: 4 }}>
                     <Row style={{ justifyContent: 'space-between' }}>
@@ -446,15 +452,11 @@ export default function RecipeScreen() {
             )}
             <Card>
               <H2>{recipe.kind === 'assembly' ? t('plan.recipe.how') : t('plan.recipe.steps')}</H2>
-              {batches > 1 && Number.isInteger(batches) && (
-                <Muted>{`${t('plan.recipe.batchAmounts', { n: batches })} ${t('plan.recipe.biggerBatch')}`}</Muted>
-              )}
-              {!Number.isInteger(batches) && (
-                <Muted>
-                  {t('plan.recipe.servingsAmounts', { count: wanted })}
-                  {batches > 1 ? ` ${t('plan.recipe.biggerBatch')}` : ''}
-                </Muted>
-              )}
+              {batches > 1 && Number.isInteger(batches) && <Muted>{`${t('plan.recipe.batchAmounts', { n: batches })}${bigger}`}</Muted>}
+              {!Number.isInteger(batches) && <Muted>{`${t('plan.recipe.servingsAmounts', { count: wanted })}${bigger}`}</Muted>}
+              {pans.map((line) => (
+                <Muted key={line}>{line}</Muted>
+              ))}
               {recipe.steps.length === 0 && (
                 <>
                   <Muted>

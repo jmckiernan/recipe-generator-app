@@ -117,9 +117,28 @@ In rough priority order.
    cost plus its saving stays at or below the shop's price, now checked by a test. In the
    golden snapshots, only budget mode moved: recipes that need chocolate chips or cocoa
    bought dropped a few places, and the top 26 didn't change.
-6. **Baking-aware scaling.** Scaling a cake should suggest a pan (8x8 → 9x13 for 2x) and warn
-   that bake time changes, rather than scaling eggs to 1.5. `src/domain/scale.ts` plus a
-   pan-size table.
+6. **Baking-aware scaling.** Done. `src/domain/pans.ts` reads the recipe's pan from its steps
+   ("Grease a 9 x 13 inch baking dish", "two 9-inch round cake pans", "6 (6-oz) ramekins",
+   "a rimmed baking sheet") against a table of 27 common pans: squares, rectangles, rounds,
+   springforms, oven skillets, loaves, Bundts, pies, sheet pans, muffin tins and ramekins.
+   It finds a pan in 120 of the 154 sweet recipes; the rest are stovetop, no-bake, mug or
+   blender desserts. A skillet only counts when the dish bakes, so stir-fries and bananas
+   foster get nothing. When the batch changes by 10% or more, the steps card and cook mode
+   say which pan to use and how the time changes:
+   - Flat pans compare by area, so the batter stays about as deep: brownies doubled go from
+     an 8x8 into a 9x13 at about the usual time; a 9x13 halved goes into an 8x8. A pan that
+     is a bit small says it needs longer; a bit big, start checking early.
+   - Loaves and Bundts compare by volume: a loaf doubled is two loaves, halved two mini
+     loaves that bake much faster.
+   - Muffins and ramekins count cups ("fill about 24 muffin cups: 2 tins, or one tin in 2
+     rounds").
+   - Cookies, biscuits and other pieces on a sheet need more rounds, not a bigger pan.
+     Spread bakes (sheet cake, bark, focaccia, granola, sheet-pan dinners) compare by area.
+   - Layer cakes stay in layers (four 9-inch rounds, or two 6-inch). Pies only multiply.
+   - No-bakes get the pan but no time.
+   Eggs in a bake keep the half ("1½ eggs", with how to measure half an egg) instead of
+   rounding to 2, unless the only egg is a wash. Everything else still rounds to whole eggs.
+   Pan sizes show in inches or cm with the unit setting. Tests: `__tests__/pans.test.ts`.
 7. **Weights.** Bakers want grams. A "weights" toggle next to US/metric, with per-ingredient
    cup weights for flour, sugars, butter, cocoa and oats.
 8. **Shelf life for baked goods.** "Saved leftovers" of a bake should expire on the bake's

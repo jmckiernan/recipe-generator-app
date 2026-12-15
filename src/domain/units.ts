@@ -6,6 +6,7 @@
 //   displayAmount('1½ cups', 'flour', 1, 'metric')   → '190 g'
 //   displayAmount('2 cups', 'milk', 1, 'metric')     → '475 ml'
 //   displayAmount('2', 'egg', 1.25, 'us')            → '3'        (whole eggs)
+//   displayAmount('3', 'egg', 0.5, 'us', { halfEggs: true }) → '1½' (bakes: beat one, use half)
 //   convertTemperatures('Bake at 350°F', 'metric')   → 'Bake at 175°C'
 //
 // Volume ↔ volume and weight ↔ weight always convert. Volume ↔ weight only for
@@ -319,11 +320,13 @@ interface RewriteOpts {
   food?: string;
   /** Scale and round plain counts ("2 eggs"). Off for step text, which scaleStepText already did. */
   counts: boolean;
+  /** Eggs to the nearest half, for bakes: "1½" (beat one and use half), not 2. */
+  halfEggs?: boolean;
 }
 
 /** The single text pass behind displayAmount and step conversion. */
 function rewrite(text: string, opts: RewriteOpts): string {
-  const { factor, system, food, counts } = opts;
+  const { factor, system, food, counts, halfEggs } = opts;
   // A weight is already given ("2 cups shredded (8 oz)"): don't also turn the cups into grams.
   const hasWeight = /\d\s*(?:oz|ounces?|lbs?|pounds?|g|grams?|kg)\b/i.test(text.replace(/fl\.?\s?oz|fluid\s+ounces?/gi, ''));
   return text.replace(QTY_RE, (m, pre: string, a: string, dash: string | undefined, b: string | undefined, hy: string | undefined, sp: string, word: string | undefined, offset: number, whole: string) => {
@@ -364,7 +367,8 @@ function rewrite(text: string, opts: RewriteOpts): string {
     const nextWord = word && ADJ.has(word.toLowerCase()) ? after.match(/^\s*([A-Za-z]+)/)?.[1] : word;
     const counted = nextWord && isCountWord(nextWord) ? nextWord : food?.split(' ').pop();
     const isWhole = isWholeWord(counted);
-    const rounded = values.map((v) => roundCount(v * factor, isWhole));
+    const half = halfEggs && !!counted && singular(counted.toLowerCase()) === 'egg';
+    const rounded = values.map((v) => (half ? Math.max(0.5, nearest(v * factor, 0.5)) : roundCount(v * factor, isWhole)));
     return `${pre}${fmtRange(rounded, dash, formatQty)}${sp}${word ?? ''}`;
   });
 }
@@ -398,9 +402,9 @@ function scaleArticleCount(text: string, factor: number): string {
  * in your unit system, rounded to amounts you can measure.
  * "to taste", "a handful" and other amounts without a number come back as is.
  */
-export function displayAmount(amount: string, food: string, factor: number, system: UnitSystem): string {
+export function displayAmount(amount: string, food: string, factor: number, system: UnitSystem, opts: { halfEggs?: boolean } = {}): string {
   if (!amount || !/\d|[½⅓⅔¼¾⅛⅜⅝⅞]/.test(amount)) return localizeAmount(amount);
-  const out = scaleArticleCount(rewrite(amount, { factor, system, food, counts: true }), factor);
+  const out = scaleArticleCount(rewrite(amount, { factor, system, food, counts: true, halfEggs: opts.halfEggs }), factor);
   return localizeAmount(out === amount ? amount : fixPlurals(out));
 }
 

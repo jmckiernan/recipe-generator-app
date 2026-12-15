@@ -529,12 +529,14 @@ export const en = {
         h3: 'Oven temperatures in steps convert: "350°F" → "175°C" (nearest 5 °C), "200°C" → "400°F" (nearest 25 °F). Food temperatures ("165°F inside") convert to the degree.',
         h4: 'Servings: the batch stepper still does 2x, 3x...; next to it a servings stepper picks any number (1 to 48), including fewer than the recipe makes. Amounts round to things you can measure: ¼, ⅓, ½ cups, half tablespoons, whole eggs, cloves and slices, 5 or 10 g steps. "To taste", "a handful" and the like stay as written.',
         h5: 'Display only: the saved recipe never changes, and matching recipes against My Food uses the original ingredients. "I made this" takes servings ÷ recipe servings times the usual amount out of My Food.',
+        h6: 'Bakes: at another size, the steps card and cook mode say which pan to use and how the time changes, from the pan in the recipe\'s steps (src/domain/pans.ts). Brownies doubled go from an 8x8 into a 9x13 at about the usual time; a loaf doubled is two loaves; muffins count cups and tins; cookies bake in more rounds; layer cakes stay in layers; pies only multiply. Eggs in a bake keep the half (1½ eggs) with a note on measuring half an egg.',
       },
       check: {
         c1: 'Taste & settings → Units → Metric. Open a recipe with cups of flour or sugar: they show in grams, milk in ml. A step with "350°F" says "175°C".',
         c2: 'Switch back to US: the recipe reads exactly as written.',
         c3: 'On a 4-serving recipe tap the Servings + twice (6 servings): 2 eggs become 3, ⅓ cup becomes ½ cup. Tap "Start cooking": the checklist matches.',
         c4: 'Tap Servings − down to 1: amounts shrink and round (¼ tsp, 1 egg), and "to taste" stays.',
+        c5: 'Open Fudgy cocoa brownies and set a 2x batch: above the steps, "Pan: use a 9x13-inch pan instead of an 8x8-inch pan." Open banana bread and halve the servings: two mini loaf pans, start checking at about half the time, and ½ egg with how to measure it.',
       },
     },
     'dark-mode': {
@@ -1606,12 +1608,14 @@ export const es: typeof en = {
         h3: 'Las temperaturas del horno en los pasos se convierten: "350°F" → "175°C" (al múltiplo de 5 °C más cercano), "200°C" → "400°F" (al múltiplo de 25 °F más cercano). Las temperaturas de la comida ("165°F por dentro") se convierten al grado.',
         h4: 'Porciones: el selector de tanda sigue haciendo 2x, 3x...; a su lado, un selector de porciones elige cualquier número (de 1 a 48), incluso menos de lo que rinde la receta. Las cantidades se redondean a algo que puedas medir: ¼, ⅓, ½ taza, media cucharada, huevos, dientes y rebanadas enteros, pasos de 5 o 10 g. "Al gusto", "un puñado" y similares se quedan como están.',
         h5: 'Solo cambia lo que se muestra: la receta guardada nunca cambia, y la comparación con Mi comida usa los ingredientes originales. "Lo cociné" descuenta de Mi comida la cantidad habitual multiplicada por porciones ÷ porciones de la receta.',
+        h6: 'Horneados: en otro tamaño, la tarjeta de pasos y el modo cocina dicen qué molde usar y cómo cambia el tiempo, según el molde de los pasos de la receta (src/domain/pans.ts). Los brownies al doble pasan de un molde de 8x8 a uno de 9x13 con más o menos el tiempo de siempre; un pan de molde al doble son dos panes; los muffins cuentan cavidades y moldes; las galletas se hornean en más tandas; los pasteles de capas siguen en capas; los pays solo se multiplican. Los huevos de un horneado conservan la mitad (1½ huevos), con una nota para medir medio huevo.',
       },
       check: {
         c1: 'Gustos y ajustes → Unidades → Métricas. Abre una receta con tazas de harina o azúcar: aparecen en gramos, y la leche en ml. Un paso con "350°F" dice "175°C".',
         c2: 'Vuelve a EE. UU.: la receta se lee exactamente como está escrita.',
         c3: 'En una receta de 4 porciones toca dos veces el + de Porciones (6 porciones): 2 huevos pasan a 3, ⅓ de taza pasa a ½ taza. Toca "Empezar a cocinar": la lista coincide.',
         c4: 'Toca el − de Porciones hasta 1: las cantidades se reducen y se redondean (¼ cdita, 1 huevo), y "al gusto" se queda igual.',
+        c5: 'Abre Fudgy cocoa brownies y elige una tanda de 2x: arriba de los pasos, "Molde: usa un molde de 9x13 pulgadas en lugar de un molde de 8x8 pulgadas." Abre el pan de plátano y baja a la mitad de porciones: dos moldes mini, empieza a revisar a la mitad del tiempo, y ½ huevo con cómo medirlo.',
       },
     },
     'dark-mode': {
