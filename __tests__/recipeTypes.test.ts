@@ -92,6 +92,40 @@ describe('recipe types', () => {
   });
 });
 
+describe('meat and fish from cuisines around the world', () => {
+  // An untagged recipe is vegetarian unless an ingredient names meat or fish, so these
+  // have to be known: a curry goat or a saltfish breakfast is never vegetarian.
+  const dish = (...names: string[]): Recipe => ({
+    id: names.join('-'),
+    title: 'Dish',
+    minutes: 30,
+    kind: 'recipe',
+    tags: [],
+    ingredients: names.map((name) => ({ name, use: 'some' as const })),
+    steps: [],
+  });
+  const vegetarian = (r: Recipe) => ids(r).includes('vegetarian');
+  const seafood = (r: Recipe) => ids(r).includes('seafood');
+
+  test('meats', () => {
+    for (const meat of ['goat meat', 'mutton', 'beef oxtail', 'rabbit', 'chicken liver', 'merguez', 'linguica', 'boerewors', 'sucuk', 'weisswurst']) {
+      expect([meat, vegetarian(dish(meat, 'onion'))]).toEqual([meat, false]);
+    }
+  });
+
+  test('fish and shrimp pastes', () => {
+    for (const fish of ['saltfish', 'stockfish', 'bacalao', 'kingfish', 'conch', 'belacan', 'prahok', 'bagoong']) {
+      expect([fish, vegetarian(dish(fish, 'onion')), seafood(dish(fish))]).toEqual([fish, false, true]);
+    }
+  });
+
+  test('foods that only sound like them', () => {
+    for (const food of ['goat cheese', "goat's milk", 'quail egg', 'gooseberry', 'conchiglie', 'kidney bean']) {
+      expect([food, vegetarian(dish(food, 'onion'))]).toEqual([food, true]);
+    }
+  });
+});
+
 describe('week plan kinds', () => {
   test('prefers the picked kind, then fills the rest with other dinners', () => {
     const { planWeek } = require('../src/domain/weekPlan');

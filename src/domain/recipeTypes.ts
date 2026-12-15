@@ -39,10 +39,10 @@ type Group = 'meal' | 'diet' | 'dish' | 'method';
 
 /** Meat in an ingredient name. Shared with the recipe bank generator's vegetarian tag (scripts/recipe-bank/validate.ts). */
 export const MEAT =
-  /\b(chicken|beef|steak|turkey|pork|ham|bacon|sausage|chorizo|pepperoni|salami|prosciutto|lamb|meatball|ground meat|hot dog|pancetta|guanciale|lardons?|mortadella|soppressata|capicola|coppa|speck|bresaola|nduja|kielbasa|andouille|bratwurst|pastrami|brisket|spam|luncheon meat|lunch meat|deli meat|cold cuts|chicharrons?|chicharrones|pork rinds?|duck|veal|venison|bison|lard|suet|tallow|schmaltz)\b/;
+  /\b(chicken|beef|steak|turkey|pork|ham|bacon|sausage|chorizo|pepperoni|salami|prosciutto|lamb|meatball|ground meat|hot dog|pancetta|guanciale|lardons?|mortadella|soppressata|capicola|coppa|speck|bresaola|nduja|kielbasa|andouille|bratwurst|pastrami|brisket|spam|luncheon meat|lunch meat|deli meat|cold cuts|chicharrons?|chicharrones|pork rinds?|duck|veal|venison|bison|lard|suet|tallow|schmaltz|goat(?!(?:'s)? (?:cheese|milk|yogurt|butter|feta|kefir))|mutton|oxtails?|rabbit|goose|quail(?! eggs?)|cornish hens?|guinea fowl|tripe|gizzards?|livers?|\w*wurst|frankfurters?|wieners?|longaniza|lingui[cç]a|chouri[cç]o|morcilla|jam[oó]n|cecina|tocino|sucuk|sujuk|merguez|biltong|boerewors|pastirma|basturma|kabanos[y]?|lap cheong|salo)\b/;
 /** Fish and shellfish in an ingredient name (not "oyster mushroom"). Shared with the generator's seafood tag. */
 export const FISH =
-  /\b(shrimp|prawn|salmon|tuna|fish|cod|tilapia|halibut|crab|lobster|scallop|clam|mussel|anchov|sardine|oyster(?! mushroom)|squid|calamari|octopus|crawfish|crayfish|langoustine|trout|mackerel|haddock|pollock|snapper|swordfish|mahi|catfish|herring|bonito|branzino|sea bass|flounder|lox|caviar)\w*/;
+  /\b(shrimp|prawn|salmon|tuna|fish|cod|tilapia|halibut|crab|lobster|scallop|clam|mussel|anchov|sardine|oyster(?! mushroom)|squid|calamari|octopus|crawfish|crayfish|langoustine|trout|mackerel|haddock|pollock|snapper|swordfish|mahi|catfish|herring|bonito|branzino|sea bass|flounder|lox|caviar|saltfish|stockfish|whitefish|monkfish|kingfish|rockfish|cuttlefish|bacalao|bacalhau|kipper|eel|sprat|hake|grouper|barramundi|bream|conch(?![ai])|cockle|whelk|abalone|sea urchin|belacan|bagoong|terasi|trassi|prahok|padaek|ngapi)\w*/;
 
 /** Protein a serving needs to count as high protein. */
 export const HIGH_PROTEIN_GRAMS = 30;

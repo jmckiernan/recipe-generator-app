@@ -42,7 +42,7 @@ export { HIGH_PROTEIN_GRAMS };
 /** Not vegetarian, though neither meat nor a fish dish: gelatin, and sauces made from fish. */
 const NOT_VEGETARIAN = /\b(gelatin|marshmallows?|worcestershire|bonito|dashi|fish sauce|anchovy paste|oyster sauce|shrimp paste)\b/;
 /** A fish or shellfish name that's only a seasoning (fish sauce, oyster sauce): not a seafood dish. */
-const SEASONING = /\b(sauce|paste|powder|stock|broth|dashi|flakes?|seasoning)\b/;
+const SEASONING = /\b(sauce|paste|powder|stock|broth|dashi|flakes?|seasoning|belacan|bagoong|terasi|trassi|prahok|padaek|ngapi)\b/;
 const ANIMAL =
   /\b(eggs?|milk|butter|buttermilk|cheese|cream|yogurt|honey|mayo|mayonnaise|aioli|parmesan|pecorino|mozzarella|burrata|cheddar|feta|ricotta|ghee|mascarpone|paneer|halloumi|labneh|kefir|skyr|queso|cotija|crema|gruyere|brie|camembert|gouda|provolone|manchego|asiago|fontina|gorgonzola|havarti|boursin|whey|gelato|custard|meringue)\b/;
 

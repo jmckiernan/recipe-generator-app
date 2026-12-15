@@ -664,12 +664,16 @@ const FISH = [
   'kipper', 'imitation crab', 'surimi', 'kamaboko', 'furikake', 'unagi',
   // Hake, eel and corvina by their Spanish names: "hake" and "eel" would take in milkshakes and orange peel.
   'merluza', 'anguila', 'corvina',
+  // Fermented fish pastes of Southeast Asia (Cambodian prahok, Lao padaek, Burmese ngapi), and Filipino bagoong.
+  'prahok', 'padaek', 'ngapi', 'bagoong',
 ];
 
 // Crustaceans and molluscs.
 const SHELLFISH = [
   'shellfish', 'shrimp', 'prawn', 'crab', 'lobster', 'crayfish', 'crawfish', 'langoustine', 'langostino', 'scampi', 'krill', 'scallop',
   'clam', 'mussel', 'oyster', 'squid', 'calamari', 'octopus', 'cuttlefish', 'abalone', 'cockle', 'whelk', 'conch',
+  // Shrimp pastes: Malaysian belacan, Indonesian terasi, and Filipino bagoong alamang.
+  'belacan', 'terasi', 'trassi', 'bagoong',
 ];
 
 const SOY = [
