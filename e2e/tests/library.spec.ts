@@ -255,3 +255,33 @@ test.describe('store meals', () => {
     await expect(page.getByText('Costco').first()).toBeVisible();
   });
 });
+
+test.describe('web recipes', () => {
+  // Was: with one food picked, unpicking it turned the two soonest-to-expire foods back on,
+  // so the chip next to it lit up instead of the one you pressed going off.
+  test('find on my sites: each food chip turns only itself on and off, down to none @es', async ({ app, page, t }) => {
+    await app.start();
+    await app.addFood('blackberries, blueberries, carrots');
+    await app.open('/import');
+    await app.button(`+ allrecipes.com`).click();
+    const blackberry = app.button('blackberry');
+    const blueberry = app.button('blueberry');
+    const carrot = app.button('carrot');
+    const on = async (want: { blackberry: boolean; blueberry: boolean; carrot: boolean }) => {
+      await expect(blackberry).toHaveAttribute('aria-pressed', String(want.blackberry));
+      await expect(blueberry).toHaveAttribute('aria-pressed', String(want.blueberry));
+      await expect(carrot).toHaveAttribute('aria-pressed', String(want.carrot));
+    };
+    // Quick add keeps one of each ("blackberry"). To start with: the two that expire soonest.
+    await on({ blackberry: true, blueberry: true, carrot: false });
+    await blueberry.click();
+    await on({ blackberry: true, blueberry: false, carrot: false });
+    await blackberry.click();
+    await on({ blackberry: false, blueberry: false, carrot: false });
+    await expect(page.getByText(t('library.importScreen.using', { terms: t('library.importScreen.anything') }))).toBeVisible();
+    await carrot.click();
+    await on({ blackberry: false, blueberry: false, carrot: true });
+    await blackberry.click();
+    await on({ blackberry: true, blueberry: false, carrot: true });
+  });
+});
