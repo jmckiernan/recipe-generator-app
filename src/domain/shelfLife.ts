@@ -3,6 +3,7 @@
 
 import type { Category, Location } from './types';
 import { coreName } from './normalize';
+import { spanishDish } from './taxonomy';
 
 /** Days until "use it up" for each category, by storage location. */
 const SHELF_DAYS: Record<Category, Record<Location, number>> = {
@@ -48,7 +49,8 @@ const KEYWORDS: [RegExp, Category][] = [
 export function categorize(name: string): Category {
   // Check before descriptors are stripped: coreName drops the word "leftover".
   if (/\b(leftover|meal prep)\b/.test(name.toLowerCase())) return 'leftovers';
-  const n = coreName(name);
+  // A dish named in Spanish keeps as the dish: "pastel de zanahoria" isn't carrots.
+  const n = spanishDish(name) ?? coreName(name);
   for (const [re, cat] of KEYWORDS) if (re.test(n)) return cat;
   return 'other';
 }

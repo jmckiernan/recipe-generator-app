@@ -303,7 +303,7 @@ const SPECS: Spec[] = [
   },
   {
     cat: 'raw',
-    src: String.raw`raw (?:eggs?|egg yolks?|yolks?|milk)|unpasteuri[sz]ed|sushi grade|sashimi grade|cookie dough|caesar dressing|aioli|hollandaise|bearnaise|homemade mayo(?:nnaise)?|eggnog|egg nog|tartare|carpaccio|gravlax|sashimi`,
+    src: String.raw`raw (?:eggs?|egg yolks?|yolks?|milk)|unpasteuri[sz]ed|sushi grade|sashimi grade|cookie dough|caesar (?:dressing|salad)|aioli|hollandaise|bearnaise|homemade mayo(?:nnaise)?|eggnog|egg nog|tartare|carpaccio|gravlax|sashimi`,
     // "Leche bronca" is raw milk in Mexico.
     es: String.raw`(?:huevos?|yemas?|claras?) crud[oa]s?|leche cruda|leche bronca|sin pasteurizar|no pasteurizad[oa]s?|masa cruda|mayonesa casera|alioli|ali oli|leche de tigre`,
   },
