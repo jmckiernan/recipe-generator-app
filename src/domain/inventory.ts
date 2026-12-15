@@ -14,6 +14,14 @@ export function totalAmount(item: Pick<InventoryItem, 'count' | 'qtyLevel'>): nu
   return Math.max(0, item.count - 1) + LEVEL_VALUE[item.qtyLevel];
 }
 
+/** Days ahead that count as "use soon": My food's Expiring soon list and the Food report. */
+export const SOON_DAYS = 3;
+
+/** Near its date (within SOON_DAYS, or past it), or marked Use soon. */
+export function isUseSoon(item: Pick<InventoryItem, 'useSoon' | 'expiresAt'>, today: Date = new Date()): boolean {
+  return !!item.useSoon || daysUntil(item.expiresAt, today) <= SOON_DAYS;
+}
+
 /** Turn a numeric amount back into count + level. Returns null when used up. */
 export function fromAmount(total: number): { count: number; qtyLevel: QtyLevel } | null {
   if (total <= 0.1) return null;

@@ -15,6 +15,7 @@ import {
   savingsExplainer,
   UNKNOWN_HOME_COST,
   wasteCost,
+  amountCost,
 } from '../src/domain/cost';
 import { BUILTIN_RECIPES as RECIPES } from '../src/data/recipes';
 import type { Recipe, RecipeIngredient } from '../src/domain/types';
@@ -282,17 +283,31 @@ describe('savings vs takeout', () => {
 });
 
 describe('waste cost', () => {
-  it('adds up tossed food only, overall and in the last 30 days', () => {
+  it('adds up tossed food only, overall, this month and last month', () => {
     const today = new Date('2026-12-12T12:00:00Z');
     const w = wasteCost(
       [
         { name: 'chicken', outcome: 'tossed', loggedAt: '2026-12-01T10:00:00Z' },
+        { name: 'chicken', outcome: 'tossed', loggedAt: '2026-11-15T10:00:00Z', count: 1, qtyLevel: 'half' },
         { name: 'spinach', outcome: 'tossed', loggedAt: '2026-10-01T10:00:00Z' },
         { name: 'milk', outcome: 'used', loggedAt: '2026-12-02T10:00:00Z' },
       ],
       today,
     );
-    expect(w.total).toBeCloseTo(6 + 3.5);
-    expect(w.last30).toBeCloseTo(6);
+    expect(w.total).toBeCloseTo(6 + 3 + 3.5);
+    expect(w.month).toBeCloseTo(6);
+    expect(w.lastMonth).toBeCloseTo(3);
+  });
+});
+
+describe('amount cost', () => {
+  it('prices what was left: packs, or pieces for counted foods', () => {
+    expect(amountCost('chicken')).toBeCloseTo(6); // one typical pack, as before
+    expect(amountCost('chicken', 1, 'half')).toBeCloseTo(3);
+    expect(amountCost('chicken', 1, 'little')).toBeCloseTo(1.5);
+    expect(amountCost('chicken', 2)).toBeCloseTo(12);
+    expect(amountCost('egg', 12)).toBeCloseTo(3); // a dozen eggs, by the egg
+    expect(amountCost('egg', 2)).toBeCloseTo(1); // never less than one pack
+    expect(amountCost('onion', 3)).toBeCloseTo(3);
   });
 });

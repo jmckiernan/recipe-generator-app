@@ -14,6 +14,7 @@ import type {
   StoreId,
 } from '../domain/types';
 import type { InventoryChange } from '../domain/inventory';
+import { TOSS_REASONS, type CookEvent, type LogEvent, type TossReason } from '../domain/insights';
 import { addDays, categorize, defaultLocation, estimateExpiry, toISODate } from '../domain/shelfLife';
 import { bakeKeeping, doughName, DOUGH_FREEZER_DAYS, freezerDaysFor, stored } from '../domain/bakeKeeping';
 import { DEFAULT_STAPLES } from '../data/recipes';
@@ -245,21 +246,50 @@ export async function freezeItem(db: SQLiteDatabase, item: InventoryItem): Promi
   );
 }
 
+/**
+ * Finish or toss an item. The log keeps where it was, whether it was open, its date
+ * and how much was left, for the Food report. Returns the log entry's id (for the
+ * optional "why was it tossed?" answer).
+ */
 export async function removeItem(
   db: SQLiteDatabase,
   item: Pick<InventoryItem, 'id' | 'name'>,
   outcome: 'used' | 'tossed',
-): Promise<void> {
+): Promise<string> {
+  let uid = '';
   await inTransaction(db, async (tx) => {
+    const row = await tx.getFirstAsync<{ location: string; opened: number | null; expires_at: string; count: number; qty_level: string }>(
+      'SELECT location, opened, expires_at, count, qty_level FROM items WHERE id = ?',
+      item.id,
+    );
+    uid = (await tx.getFirstAsync<{ uid: string }>(`SELECT ${UUID_SQL} AS uid`))!.uid;
     // Soft delete so the removal can sync to the rest of the household.
     await tx.runAsync('UPDATE items SET deleted = 1, dirty = 1, updated_at = ? WHERE id = ?', now(), item.id);
     await tx.runAsync(
-      `INSERT INTO waste_log (uid, name, outcome, logged_at, updated_at, dirty) VALUES (${UUID_SQL}, ?, ?, ?, ?, 1)`,
+      `INSERT INTO waste_log (uid, name, outcome, logged_at, updated_at, dirty, location, opened, expires_at, count, qty_level)
+       VALUES (?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?)`,
+      uid,
       item.name,
       outcome,
       new Date().toISOString(),
       now(),
+      row?.location ?? null,
+      row?.opened ?? null,
+      row?.expires_at || null,
+      row?.count ?? null,
+      row?.qty_level ?? null,
     );
+  });
+  return uid;
+}
+
+/** Say why food was tossed (or take the answer back with null). Shared like the rest of the log. */
+export async function setTossReason(db: SQLiteDatabase, uids: string[], reason: TossReason | null): Promise<void> {
+  const t = now();
+  await inTransaction(db, async (tx) => {
+    for (const uid of uids) {
+      await tx.runAsync("UPDATE waste_log SET reason = ?, dirty = 1, updated_at = ? WHERE uid = ? AND outcome = 'tossed'", reason, t, uid);
+    }
   });
 }
 
@@ -290,30 +320,45 @@ export async function openItem(db: SQLiteDatabase, item: InventoryItem, today: D
   }
 }
 
-export interface LogEntry {
-  name: string;
-  outcome: 'used' | 'tossed';
-  loggedAt: string;
-}
+export type LogEntry = LogEvent;
+
+const LOCATIONS: readonly string[] = ['fridge', 'freezer', 'pantry'];
+const LEVELS: readonly string[] = ['full', 'half', 'little'];
 
 export async function wasteLog(db: SQLiteDatabase): Promise<LogEntry[]> {
-  const rows = await db.getAllAsync<{ name: string; outcome: string; logged_at: string }>(
-    "SELECT name, outcome, logged_at FROM waste_log WHERE deleted = 0 AND outcome IN ('used', 'tossed') ORDER BY logged_at DESC",
+  const rows = await db.getAllAsync<{
+    name: string;
+    outcome: string;
+    logged_at: string;
+    location: string | null;
+    opened: number | null;
+    expires_at: string | null;
+    count: number | null;
+    qty_level: string | null;
+    reason: string | null;
+  }>(
+    `SELECT name, outcome, logged_at, location, opened, expires_at, count, qty_level, reason FROM waste_log
+     WHERE deleted = 0 AND outcome IN ('used', 'tossed') ORDER BY logged_at DESC`,
   );
-  return rows.map((r) => ({ name: r.name, outcome: r.outcome as LogEntry['outcome'], loggedAt: r.logged_at }));
+  return rows.map((r) => {
+    const e: LogEntry = { name: r.name, outcome: r.outcome as LogEntry['outcome'], loggedAt: r.logged_at };
+    if (r.location && LOCATIONS.includes(r.location)) e.location = r.location as Location;
+    if (r.opened !== null) e.opened = r.opened === 1;
+    if (r.expires_at) e.expiresAt = r.expires_at;
+    if (r.count !== null && r.count > 0) e.count = r.count;
+    if (r.qty_level && LEVELS.includes(r.qty_level)) e.qtyLevel = r.qty_level as QtyLevel;
+    if (r.reason && (TOSS_REASONS as string[]).includes(r.reason)) e.reason = r.reason as TossReason;
+    return e;
+  });
 }
 
-export interface CookEntry {
-  recipeId: string;
-  title: string;
-  cookedAt: string;
-}
+export type CookEntry = CookEvent;
 
 export async function cookLog(db: SQLiteDatabase): Promise<CookEntry[]> {
-  const rows = await db.getAllAsync<{ recipe_id: string; title: string; cooked_at: string }>(
-    'SELECT recipe_id, title, cooked_at FROM cook_log ORDER BY cooked_at DESC',
+  const rows = await db.getAllAsync<{ recipe_id: string; title: string; cooked_at: string; kcal: number; protein: number }>(
+    'SELECT recipe_id, title, cooked_at, kcal, protein FROM cook_log ORDER BY cooked_at DESC',
   );
-  return rows.map((r) => ({ recipeId: r.recipe_id, title: r.title, cookedAt: r.cooked_at }));
+  return rows.map((r) => ({ recipeId: r.recipe_id, title: r.title, cookedAt: r.cooked_at, kcal: r.kcal, protein: r.protein }));
 }
 
 export async function applyChanges(db: SQLiteDatabase, changes: InventoryChange[]): Promise<void> {

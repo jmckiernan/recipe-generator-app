@@ -172,6 +172,15 @@ export async function ensureSchema(db: SchemaDb): Promise<void> {
     };
     // v7: store meals.
     await addColumn('shopping', 'store', 'TEXT');
+    // The Food report: the item as it was when it was finished or tossed (where it was,
+    // open or sealed, its date, how much was left), and why it was tossed if someone said.
+    // Older entries leave these empty.
+    await addColumn('waste_log', 'location', 'TEXT');
+    await addColumn('waste_log', 'opened', 'INTEGER');
+    await addColumn('waste_log', 'expires_at', 'TEXT');
+    await addColumn('waste_log', 'count', 'INTEGER');
+    await addColumn('waste_log', 'qty_level', 'TEXT');
+    await addColumn('waste_log', 'reason', 'TEXT');
     // v8: bookmarks and likes.
     await tx.execAsync(`
       CREATE TABLE IF NOT EXISTS recipe_marks (

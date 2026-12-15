@@ -1,7 +1,7 @@
 // "My Food": quick add + inventory grouped by food section (or by place),
 // with anything expiring soon pinned to the top.
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
@@ -10,9 +10,10 @@ import { findDate } from '../../domain/noteParser';
 import { addFoodText } from '../../lib/addFoodText';
 import { TYPED_MAX } from '../../domain/typedAmount';
 import { classify, GROUPS, SECTIONS, type GroupId } from '../../domain/taxonomy';
-import { describeAmount, amountAfterUse, placeLabel, placeWord } from '../../domain/inventory';
+import { describeAmount, amountAfterUse, isUseSoon, placeLabel, placeWord } from '../../domain/inventory';
 import type { InventoryItem, Location, QtyLevel } from '../../domain/types';
 import * as repo from '../../db/repo';
+import { reasonLabel, TOSS_REASONS, type TossReason } from '../../domain/insights';
 import { ensurePermission } from '../../notifications';
 import { FridgeIcon } from '../../components/FridgeIcon';
 import { Button, useColors, Card, Chip, ExpiryBadge, H2, Input, Muted, Row } from '../../components/ui';
@@ -21,7 +22,6 @@ import { AnnouncementBanner } from '../../components/AnnouncementBanner';
 import { confirm } from '../../components/confirm';
 import { shareOrCopy } from '../../lib/shareText';
 import { useVoiceAdd } from '../../components/VoiceAdd';
-import { daysUntil } from '../../domain/shelfLife';
 import { useT } from '../../i18n/LanguageProvider';
 import { makeStyles } from '../../components/useTheme';
 
@@ -35,7 +35,6 @@ const LOC_ICON: Record<Location, React.ReactNode> = {
   freezer: '❄️',
   pantry: '🥫',
 };
-const SOON_DAYS = 3;
 
 /** What the date means, in words for the list: dateKind → key in food.printed / food.fromDate. */
 const KIND_KEY: Record<string, 'bestBy' | 'useBy' | 'sellBy' | 'packed'> = { 'best-by': 'bestBy', 'use-by': 'useBy', 'sell-by': 'sellBy', packed: 'packed' };
@@ -49,7 +48,7 @@ function readDate(t: string): string | undefined {
 const matchesSearch = (i: InventoryItem, q: string) =>
   [i.name, i.brand ?? '', i.notes ?? '', GROUPS[groupId(i)].label, placeLabel(i.location)].some((s) => s.toLowerCase().includes(q));
 
-const isSoon = (i: InventoryItem) => i.useSoon || daysUntil(i.expiresAt) <= SOON_DAYS;
+const isSoon = (i: InventoryItem) => isUseSoon(i);
 const groupId = (i: InventoryItem) => ((i.group && i.group in GROUPS ? i.group : 'other') as GroupId);
 
 export default function Fridge() {
@@ -67,6 +66,18 @@ export default function Fridge() {
   const [query, setQuery] = useState('');
   const [picked, setPicked] = useState<Set<number>>(new Set());
   const [shareNote, setShareNote] = useState<string>();
+  // After Tossed: an optional "what happened?" for the Food report. Answering or skipping closes it.
+  const [tossed, setTossed] = useState<{ uids: string[]; name?: string; count: number; answered?: boolean } | null>(null);
+  useEffect(() => {
+    if (!tossed?.answered) return;
+    const timer = setTimeout(() => setTossed(null), 2500);
+    return () => clearTimeout(timer);
+  }, [tossed]);
+  async function answerTossed(reason: TossReason) {
+    if (!tossed) return;
+    await repo.setTossReason(db, tossed.uids, reason);
+    setTossed({ ...tossed, answered: true });
+  }
   const foodCols = useMainColumns(340, 260);
   const wide = useWide();
 
@@ -100,7 +111,9 @@ export default function Fridge() {
     if (action === 'delete' && !(await confirm(t('food.fridge.deleteTitle', { items: plural(chosen.length) }), t('food.fridge.deleteBody'), t('common.delete'))))
       return;
     if (action === 'used' || action === 'tossed') {
-      for (const i of chosen) await repo.removeItem(db, i, action);
+      const uids: string[] = [];
+      for (const i of chosen) uids.push(await repo.removeItem(db, i, action));
+      if (action === 'tossed') setTossed({ uids, count: chosen.length, name: chosen.length === 1 ? chosen[0].name : undefined });
     } else if (action === 'delete') {
       await repo.deleteItems(db, chosen.map((i) => i.id));
     } else if (action === 'soon') {
@@ -192,6 +205,7 @@ export default function Fridge() {
       selecting={selecting}
       picked={picked.has(i.id)}
       onToggle={() => (selecting ? togglePick(i.id) : setOpen(open === i.id ? null : i.id))}
+      onTossed={(uid) => setTossed({ uids: [uid], count: 1, name: i.name })}
     />
   );
   const header = (title: React.ReactNode, list: InventoryItem[]) => (
@@ -305,7 +319,7 @@ export default function Fridge() {
           ),
         }))}
       />
-      {selecting && <View style={{ height: wide ? 90 : 150 }} />}
+      {(selecting || tossed) && <View style={{ height: wide ? 90 : 150 }} />}
       {!wide && !selecting && <Button label={t('food.fridge.report')} kind="secondary" onPress={() => router.push('/report')} />}
       {items.length > 0 && !selecting && <Button label={t('food.fridge.share')} kind="secondary" onPress={() => void shareKitchen()} />}
       {shareNote && !selecting && <Text style={{ color: C.primary, fontSize: 14 }}>{shareNote}</Text>}
@@ -341,6 +355,28 @@ export default function Fridge() {
           </Row>
         </View>
       )}
+      {tossed && !selecting && (
+        <View style={[f.bar, wide && f.barWide]} accessibilityLiveRegion="polite">
+          {tossed.answered ? (
+            <Text style={{ color: C.text, fontWeight: '600', fontSize: 15 }}>{t('food.fridge.tossedWhyThanks')}</Text>
+          ) : (
+            <>
+              <View style={{ gap: 2, flexShrink: 1 }}>
+                <Text style={{ color: C.text, fontWeight: '700', fontSize: 15 }}>
+                  {tossed.name ? t('food.fridge.tossedWhyOne', { name: tossed.name }) : t('food.fridge.tossedWhyMany', { count: tossed.count })}
+                </Text>
+                <Muted>{t('food.fridge.tossedWhyHint')}</Muted>
+              </View>
+              <Row>
+                {TOSS_REASONS.map((r) => (
+                  <Chip key={r} label={reasonLabel(r)} onPress={() => void answerTossed(r)} />
+                ))}
+                <Chip label={t('food.fridge.tossedWhyClose')} onPress={() => setTossed(null)} />
+              </Row>
+            </>
+          )}
+        </View>
+      )}
     </View>
   );
 }
@@ -373,6 +409,7 @@ function ItemRow({
   showPlace,
   selecting,
   picked,
+  onTossed,
 }: {
   item: InventoryItem;
   open: boolean;
@@ -380,6 +417,8 @@ function ItemRow({
   showPlace: boolean;
   selecting: boolean;
   picked: boolean;
+  /** Tossed: the log entry, for the optional "what happened?". */
+  onTossed: (uid: string) => void;
 }) {
   const { t } = useT();
   const f2 = useEditStyles();
@@ -396,7 +435,8 @@ function ItemRow({
     await refresh();
   }
   async function toss() {
-    await repo.removeItem(db, item, 'tossed');
+    const uid = await repo.removeItem(db, item, 'tossed');
+    onTossed(uid);
     await refresh();
   }
   async function del() {

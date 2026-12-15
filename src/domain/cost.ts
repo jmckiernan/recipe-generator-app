@@ -2,11 +2,12 @@
 // and what tossed food cost. Every figure here is an estimate from a static
 // table of typical US grocery prices; there are no live price lookups.
 
-import type { Recipe, RecipeIngredient, UseAmount } from './types';
+import type { QtyLevel, Recipe, RecipeIngredient, UseAmount } from './types';
 import { coreName, own } from './normalize';
 import { classify, type GroupId } from './taxonomy';
 import { isBaking, isDessert } from './recipeTypes';
-import type { CookEvent, LogEvent } from './insights';
+import { monthsAgo, type CookEvent, type LogEvent } from './insights';
+import { totalAmount } from './inventory';
 import { t } from '../i18n';
 
 type Unit = 'lb' | 'oz' | 'cup' | 'tbsp' | 'tsp' | 'each';
@@ -344,6 +345,20 @@ export function itemCost(name: string): number {
   return p ? p.typical * p.price : GROUP_COST[classify(name)];
 }
 
+/**
+ * Rough value of an amount of a food: `count` of it, the last one full, half or a little
+ * (as on My food). Foods priced by the piece (eggs, onions) count pieces once there are
+ * several, never less than one pack; everything else counts packs. No count: one full pack.
+ */
+export function amountCost(name: string, count = 1, level: QtyLevel = 'full'): number {
+  const n = Math.max(1, Math.round(count));
+  const amount = totalAmount({ count: n, qtyLevel: level });
+  const pack = itemCost(name);
+  const p = priceFor(name);
+  if (p && p.unit === 'each' && n > 1) return Math.max(pack, p.price * amount);
+  return pack * amount;
+}
+
 const roundTo = (n: number, step: number) => Number((Math.round(n / step + 1e-9) * step).toFixed(2));
 
 /** Estimated grocery cost of the whole recipe. Optional ingredients aren't counted. */
@@ -446,21 +461,26 @@ export function moneySaved(args: {
 
 export interface WasteCost {
   total: number;
-  last30: number;
+  /** This calendar month and the one before, local time (the same months as Money saved). */
+  month: number;
+  lastMonth: number;
 }
 
-/** Rough cost of food marked Tossed: one typical pack per tossed item. */
+/**
+ * Rough cost of food marked Tossed, by how much of it was left. Entries from before
+ * the log saved the amount count as one typical pack.
+ */
 export function wasteCost(log: LogEvent[], today: Date = new Date()): WasteCost {
-  const since = new Date(today.getTime() - 30 * 86_400_000).toISOString();
-  let total = 0;
-  let last30 = 0;
+  const out: WasteCost = { total: 0, month: 0, lastMonth: 0 };
   for (const e of log) {
     if (e.outcome !== 'tossed') continue;
-    const cost = itemCost(e.name);
-    total += cost;
-    if (e.loggedAt >= since) last30 += cost;
+    const cost = amountCost(e.name, e.count, e.qtyLevel);
+    out.total += cost;
+    const ago = monthsAgo(e.loggedAt, today);
+    if (ago === 0) out.month += cost;
+    else if (ago === 1) out.lastMonth += cost;
   }
-  return { total, last30 };
+  return out;
 }
 
 /** The "how this is worked out" note shown with money figures. */
