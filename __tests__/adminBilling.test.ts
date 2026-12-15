@@ -610,7 +610,7 @@ describe('billing settings', () => {
     // The individual plan is still sold.
     expect(none.body).toMatchObject({ monthly: { available: true }, yearly: { available: true } });
     const refused = await createCheckout(off.d, { id: 'u', email: '' }, 'monthly', 'family');
-    expect(refused).toEqual({ status: 400, body: { error: 'The Family plan isn’t available right now.' } });
+    expect(refused).toEqual({ status: 400, body: { error: 'The Family plan isn’t available right now.', code: 'family_unavailable' } });
     expect(off.created).toHaveLength(0);
 
     // Monthly off: Family follows the same periods as the individual plan.

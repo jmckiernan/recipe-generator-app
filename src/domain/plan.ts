@@ -4,7 +4,7 @@
 // (migration 0004), billing_customers (0009), and my_plan() (0014), which also
 // covers people whose household pays for Family.
 
-import { localeTag, t, type TKey } from '../i18n';
+import { getLanguage, localeTag, t, type TKey } from '../i18n';
 
 /** paid = the Individual plan. family = the Family plan, one allowance shared by the household. */
 export type PlanName = 'free' | 'paid' | 'family';
@@ -409,4 +409,32 @@ export function upgradeLabel(trialDays: number, period: BillingPeriod, tier: Tie
   if (tier === 'family') return period === 'yearly' ? t('account.plan.getFamilyYearly') : t('account.plan.getFamily');
   return period === 'yearly' ? t('account.plan.upgradeYearly') : t('account.plan.upgrade');
 
+}
+
+/** Why the server refused a payment request (server/billing.ts BILLING_ERRORS). */
+export const BILLING_ERRORS = [
+  'choose_period',
+  'choose_tier',
+  'family_unavailable',
+  'yearly_unavailable',
+  'monthly_unavailable',
+  'already_paid',
+  'household_covers',
+  'no_checkout_link',
+  'no_subscription',
+  'not_set_up',
+  'sign_in',
+  'failed',
+] as const;
+
+/**
+ * What to show when the server refuses: its reason in the app's language, by code. A reason
+ * this app doesn't know yet shows the server's own words in English, and in Spanish says
+ * payments aren't available.
+ */
+export function refusalMessage(status: number, body: { error?: unknown; code?: unknown }): string {
+  const code = BILLING_ERRORS.find((c) => c === body.code);
+  if (code) return t(`account.billingErrors.${code}`);
+  if (getLanguage() === 'en' && typeof body.error === 'string' && body.error) return body.error;
+  return t('account.errors.paymentsUnavailable', { status });
 }

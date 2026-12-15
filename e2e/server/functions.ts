@@ -162,17 +162,17 @@ const billingHandler: Handler = async (req, context) => {
   const action = context.params.action;
   if (!['checkout', 'portal', 'options', 'webhook'].includes(action)) return json({ status: 404, body: { error: 'Not found' } });
   const d = deps();
-  if (!d) return json({ status: 503, body: { error: 'Payments are not set up yet.' } });
+  if (!d) return json(billing.refusal(503, 'not_set_up'));
   try {
     const saved = await settingsReader(env('SUPABASE_URL')!, (env('SUPABASE_SECRET_KEY') ?? env('SUPABASE_SERVICE_ROLE_KEY'))!)();
     d.settings = saved.billing;
     if (action === 'webhook') {
       const secret = env('STRIPE_WEBHOOK_SECRET');
-      if (!secret) return json({ status: 503, body: { error: 'Payments are not set up yet.' } });
+      if (!secret) return json(billing.refusal(503, 'not_set_up'));
       return json(await billing.handleWebhook(d, await req.text(), req.headers.get('stripe-signature'), secret));
     }
     const user = await signedInUser(req, env('SUPABASE_URL'), env('SUPABASE_ANON_KEY'));
-    if (!user) return json({ status: 401, body: { error: 'Sign in (Taste → Household) to upgrade.' } });
+    if (!user) return json(billing.refusal(401, 'sign_in'));
     d.trialDays = billing.chooseTrialDays(saved.trialDays, env('STRIPE_TRIAL_DAYS'));
     if (action === 'options') return json(await billing.billingOptions(d, user));
     if (action === 'portal') return json(await billing.createPortal(d, user));
@@ -180,7 +180,7 @@ const billingHandler: Handler = async (req, context) => {
     return json(await billing.createCheckout(d, user, billing.parsePeriod(body), billing.parseTier(body)));
   } catch (e) {
     console.error(`billing ${action} failed`, e);
-    return json({ status: 500, body: { error: 'Something went wrong with payments. Try again in a minute.' } });
+    return json(billing.refusal(500, 'failed'));
   }
 };
 

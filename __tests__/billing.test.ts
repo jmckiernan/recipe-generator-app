@@ -479,7 +479,7 @@ describe('family plan', () => {
 
   it('refuses Family when it is not set up, and an unknown plan', async () => {
     const t = setup();
-    expect(await createCheckout(t.deps, user, 'monthly', 'family')).toEqual({ status: 400, body: { error: 'The Family plan isn’t available right now.' } });
+    expect(await createCheckout(t.deps, user, 'monthly', 'family')).toEqual({ status: 400, body: { error: 'The Family plan isn’t available right now.', code: 'family_unavailable' } });
     expect((await createCheckout(t.deps, user, 'monthly', null)).status).toBe(400);
     const noYearly = setup([], undefined, { familyPriceId: 'price_family' });
     expect((await createCheckout(noYearly.deps, user, 'yearly', 'family')).status).toBe(400);
@@ -489,7 +489,7 @@ describe('family plan', () => {
   it('does not charge someone their household already covers', async () => {
     const t = setup([], undefined, family);
     t.store.planStatus = async () => ({ plan: 'family', source: 'household' });
-    expect(await createCheckout(t.deps, user, 'monthly', 'family')).toEqual({ status: 409, body: { error: 'Your household’s Family plan already covers you.' } });
+    expect(await createCheckout(t.deps, user, 'monthly', 'family')).toEqual({ status: 409, body: { error: 'Your household’s Family plan already covers you.', code: 'household_covers' } });
     expect((await createCheckout(t.deps, user, 'monthly', 'individual')).status).toBe(409);
     expect(t.calls.checkout).toHaveLength(0);
     // Their own plan, or a status that can't be read (before 0014), doesn't block.

@@ -194,6 +194,29 @@ export interface Reply {
   body: Record<string, unknown>;
 }
 
+/**
+ * Why a payment request was refused, by code. The app shows each in its own language
+ * (account.billingErrors in src/i18n/locales/account.ts); the English is for older apps.
+ */
+export const BILLING_ERRORS = {
+  choose_period: 'Choose "monthly" or "yearly".',
+  choose_tier: 'Choose the Individual or the Family plan.',
+  family_unavailable: 'The Family plan isn’t available right now.',
+  yearly_unavailable: 'The yearly plan isn’t available right now. Choose monthly.',
+  monthly_unavailable: 'The monthly plan isn’t available right now. Choose yearly.',
+  already_paid: 'You already have the paid plan. Use "Manage subscription" to change it.',
+  household_covers: 'Your household’s Family plan already covers you.',
+  no_checkout_link: 'Stripe did not return a checkout link.',
+  no_subscription: 'No subscription found for this account.',
+  not_set_up: 'Payments are not set up yet.',
+  sign_in: 'Sign in (Taste → Household) to upgrade.',
+  failed: 'Something went wrong with payments. Try again in a minute.',
+} as const;
+export type BillingError = keyof typeof BILLING_ERRORS;
+
+/** A refused request: its code, and the message in English. */
+export const refusal = (status: number, code: BillingError): Reply => ({ status, body: { error: BILLING_ERRORS[code], code } });
+
 const PLAN_PAGE = '/my-plan';
 const idOf = (x: string | { id: string } | null | undefined) => (typeof x === 'string' ? x : (x?.id ?? null));
 
@@ -366,25 +389,20 @@ export async function createCheckout(
   tier: Tier | null = 'individual',
 ): Promise<Reply> {
   const { stripe, store } = deps;
-  if (period === null) return { status: 400, body: { error: 'Choose "monthly" or "yearly".' } };
-  if (tier === null) return { status: 400, body: { error: 'Choose the Individual or the Family plan.' } };
+  if (period === null) return refusal(400, 'choose_period');
+  if (tier === null) return refusal(400, 'choose_tier');
   const offer = offeredPeriods(deps, tier);
-  if (tier === 'family' && !offer.monthly && !offer.yearly) return { status: 400, body: { error: 'The Family plan isn’t available right now.' } };
+  if (tier === 'family' && !offer.monthly && !offer.yearly) return refusal(400, 'family_unavailable');
   const priceId = priceFor(deps, tier, period);
-  if (!priceId || !offer[period]) {
-    return {
-      status: 400,
-      body: { error: period === 'yearly' ? 'The yearly plan isn’t available right now. Choose monthly.' : 'The monthly plan isn’t available right now. Choose yearly.' },
-    };
-  }
+  if (!priceId || !offer[period]) return refusal(400, period === 'yearly' ? 'yearly_unavailable' : 'monthly_unavailable');
   let row = await store.customerFor(user.id);
   if (row?.stripe_subscription_id && row.subscription_status && isPaidStatus(row.subscription_status)) {
-    return { status: 409, body: { error: 'You already have the paid plan. Use "Manage subscription" to change it.' } };
+    return refusal(409, 'already_paid');
   }
   // Someone in their household already pays for Family, which covers them: don't charge twice.
   const status = store.planStatus ? await store.planStatus(user.id) : null;
   if (status?.source === 'household') {
-    return { status: 409, body: { error: 'Your household’s Family plan already covers you.' } };
+    return refusal(409, 'household_covers');
   }
   if (!row) {
     const customer = await stripe.customers.create({
@@ -419,14 +437,14 @@ export async function createCheckout(
     success_url: `${site}${PLAN_PAGE}?checkout=success`,
     cancel_url: `${site}${PLAN_PAGE}?checkout=cancelled`,
   });
-  if (!session.url) return { status: 502, body: { error: 'Stripe did not return a checkout link.' } };
+  if (!session.url) return refusal(502, 'no_checkout_link');
   return { status: 200, body: { url: session.url } };
 }
 
 /** A Customer Portal link, to cancel or update the card. */
 export async function createPortal(deps: BillingDeps, user: { id: string }): Promise<Reply> {
   const row = await deps.store.customerFor(user.id);
-  if (!row) return { status: 404, body: { error: 'No subscription found for this account.' } };
+  if (!row) return refusal(404, 'no_subscription');
   const session = await deps.stripe.billingPortal.sessions.create({
     customer: row.stripe_customer_id,
     return_url: `${deps.siteUrl.replace(/\/$/, '')}${PLAN_PAGE}`,
