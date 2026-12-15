@@ -6,7 +6,7 @@
 // this device: it's never in the store groups, the grocery share text or the household list.
 
 import { useMemo, useRef, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Platform, Pressable, Text, View } from 'react-native';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData } from '../../state';
 import { listSuggestions } from '../../domain/shopping';
@@ -14,6 +14,7 @@ import { groupByStore } from '../../domain/storeMeals';
 import { storeName } from '../../data/storeMeals';
 import type { StoreId } from '../../domain/types';
 import { parseQuickAdd } from '../../domain/quickAdd';
+import { TYPED_MAX } from '../../domain/typedAmount';
 import * as repo from '../../db/repo';
 import { Button, useColors, Card, Chip, H2, Input, Muted, Row } from '../../components/ui';
 import { Columns, Page } from '../../components/layout';
@@ -111,7 +112,12 @@ export default function ShoppingList() {
                   placeholder={t('food.list.addPlaceholder')}
                   onSubmitEditing={addTyped}
                   returnKeyType="done"
-                  style={{ flex: 1 }}
+                  // A pasted list keeps one item per line; Enter still adds.
+                  multiline
+                  blurOnSubmit
+                  numberOfLines={Platform.OS === 'web' ? 1 : undefined}
+                  maxLength={TYPED_MAX}
+                  style={{ flex: 1, maxHeight: 120 }}
                 />
                 <Chip label={t('common.add')} onPress={addTyped} />
               </Row>

@@ -2,12 +2,13 @@
 // with anything expiring soon pinned to the top.
 
 import { useRef, useState } from 'react';
-import { Pressable, Share, Text, View } from 'react-native';
+import { Platform, Pressable, Share, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData } from '../../state';
 import { findDate } from '../../domain/noteParser';
 import { addFoodText } from '../../lib/addFoodText';
+import { TYPED_MAX } from '../../domain/typedAmount';
 import { classify, GROUPS, SECTIONS, type GroupId } from '../../domain/taxonomy';
 import { describeAmount, amountAfterUse, placeLabel, placeWord } from '../../domain/inventory';
 import type { InventoryItem, Location, QtyLevel } from '../../domain/types';
@@ -140,8 +141,13 @@ export default function Fridge() {
           placeholder={t('food.fridge.addPlaceholder')}
           returnKeyType="done"
           onSubmitEditing={add}
-          multiline={false}
-          style={{ flex: 1, minWidth: 0 }}
+          // Several lines, so a pasted list keeps one food per line; Enter still adds
+          // (Shift+Enter starts a new line on the web).
+          multiline
+          blurOnSubmit
+          numberOfLines={Platform.OS === 'web' ? 1 : undefined}
+          maxLength={TYPED_MAX}
+          style={{ flex: 1, minWidth: 0, maxHeight: 120 }}
         />
         {voice.button}
       </Row>
