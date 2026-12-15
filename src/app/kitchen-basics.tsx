@@ -1,7 +1,7 @@
 // Kitchen basics: the everyday things every kitchen needs (domain/kitchenBasics), grouped,
 // with one hand-picked product each. For someone setting up a first kitchen, or buying a
 // gift. Each item: View on Amazon / or Walmart (US only, rel="sponsored", one disclosure
-// line) and "☆ Save for later" (List tab → Kitchen gear). Special tools you've ticked in
+// line, hidden when Admin → Content turns gear links off) and "☆ Save for later" (List tab → Kitchen gear). Special tools you've ticked in
 // My kitchen gear (once it's set) show "✓ In your gear". Opened from Taste → My kitchen gear.
 
 import { Text, View } from 'react-native';
@@ -10,11 +10,11 @@ import { gearLabel } from '../domain/equipment';
 import { ALL_AT_ONCE, kitchenBasicsGroups, type BasicsGroupId } from '../domain/kitchenBasics';
 import { affiliateNote, amazonDisclosure, gearLinks, storeRegionOk } from '../domain/affiliate';
 import { deviceLocale } from '../domain/units';
-import { AFFILIATE_IDS } from '../lib/affiliateConfig';
 import { useT } from '../i18n/LanguageProvider';
 import type { TKey } from '../i18n';
 import { SaveForLater, StoreLink } from '../components/GearLinks';
 import { useGearWishlist } from '../components/useGearWishlist';
+import { useShopLinks } from '../components/useShopLinks';
 import { Masonry, Page, useGridColumns, useWide } from '../components/layout';
 import { Card, H2, Muted, Row, useColors } from '../components/ui';
 
@@ -30,7 +30,9 @@ export default function KitchenBasics() {
   const wish = useGearWishlist();
   const cols = useGridColumns(1, 2);
   const wide = useWide();
-  const stores = storeRegionOk(deviceLocale());
+  // Admin → Content can switch gear links off and set the affiliate ids.
+  const shop = useShopLinks();
+  const stores = shop.gear && storeRegionOk(deviceLocale());
   // Only gear you've actually set: before that, nothing shows as yours.
   const owned = new Set(profile.gear ?? []);
   const groups = kitchenBasicsGroups();
@@ -49,7 +51,7 @@ export default function KitchenBasics() {
               {NOTES[g.id] && <Muted>{t(NOTES[g.id]!)}</Muted>}
               {g.tools.map((tool) => {
                 const name = gearLabel(tool.id);
-                const links = gearLinks(tool, AFFILIATE_IDS);
+                const links = gearLinks(tool, shop.ids);
                 const have = !tool.basic && owned.has(tool.id);
                 return (
                   <View
