@@ -40,7 +40,7 @@ const FREE: [FreeFood, RegExp][] = [
   ['salt', /^(?:(?:kosher|sea|flaky|flaky sea|fine|fine sea|coarse|coarse sea|coarse kosher|table|maldon)\s+)?salt(?:\s+flake)?$|^salt and (?:black )?pepper$/],
   // Not "bell pepper", "red pepper flake", "white pepper" or "pepper jack": only black pepper.
   ['pepper', /^(?:(?:fresh(?:ly)?\s+)?(?:ground|cracked|coarsely ground|coarsely cracked|coarse)\s+)?(?:black\s+)?pepper(?:corn)?$/],
-  ['oil', new RegExp(`^(?:${OIL_KIND}\\s+)?oil(?:\\s+spray)?$|^(?:nonstick\\s+)?cooking spray$`)],
+  ['oil', new RegExp(`^(?:${OIL_KIND}\\s+)?oil(?:\\s+(?:cooking\\s+)?spray)?$|^(?:nonstick\\s+)?cooking spray$`)],
   // "Reserved pasta water" too, but not sparkling, coconut or tonic water.
   ['water', /^(?:(?:cold|ice|ice-cold|hot|warm|boiling|filtered|tap|salted|reserved|starchy)\s+)*(?:pasta\s+)?(?:cooking\s+)?water$|^ice(?: cube)?$/],
 ];

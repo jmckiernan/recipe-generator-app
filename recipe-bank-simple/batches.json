@@ -344,6 +344,45 @@
       "old-bay-peel-and-eat-shrimp",
       "bacon-wrapped-pork-tenderloin"
     ],
+    "collected": true
+  },
+  {
+    "id": "msgbatch_01FGr6Cg4cuWp82P3Hx2Kkh4",
+    "createdAt": "2026-12-15T02:13:11.040Z",
+    "slugs": [
+      "strawberry-kefir-overnight-oats",
+      "bircher-muesli",
+      "pickle-brined-chicken",
+      "mojo-pork-tenderloin",
+      "galbi",
+      "homemade-pita",
+      "quick-dill-pickles",
+      "french-onion-dip",
+      "ramen-eggs",
+      "olive-oil-fudge",
+      "dark-chocolate-truffles",
+      "chocolate-wafer-icebox-cake",
+      "no-churn-cookie-butter-ice-cream",
+      "chocolate-pots-de-creme",
+      "rocky-road",
+      "matcha-white-chocolate-truffles",
+      "vanilla-creme-brulee",
+      "feta-brine-chicken",
+      "cochinita-pibil",
+      "candy-grapes",
+      "greek-yogurt-chocolate-mousse",
+      "tahini-halva",
+      "fluffy-lemon-mousse",
+      "strawberry-yogurt-clusters",
+      "coconut-ice",
+      "haupia",
+      "mango-kulfi",
+      "kalakand",
+      "chocolate-ganache-tart",
+      "buttermilk-brined-roast-chicken",
+      "italian-dressing-grilled-chicken",
+      "miso-black-cod"
+    ],
     "collected": false
   }
 ]

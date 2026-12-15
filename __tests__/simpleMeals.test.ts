@@ -14,6 +14,11 @@ import {
   type SimpleInput,
 } from '../src/domain/simpleMeals';
 import { hiddenAllergens } from '../src/domain/packagedAllergens';
+import { aliasFood } from '../src/domain/foodAliases';
+import { ingredientMatches, matchName } from '../src/domain/normalize';
+import { itemMatches } from '../src/domain/inventory';
+import { classify } from '../src/domain/taxonomy';
+import { matchesTypes } from '../src/domain/recipeTypes';
 import { isAllergen, violatesAllergies } from '../src/domain/taste';
 import { isSide } from '../src/domain/recipeTypes';
 import { parseBankRecipe } from '../src/sync/bank';
@@ -60,7 +65,7 @@ const base: Omit<SimpleInput, 'recipes'> = { inventory: [], staples: DEFAULT_STA
 
 describe('the honest count', () => {
   test('only salt, pepper, plain cooking oil and water are free', () => {
-    for (const n of ['salt', 'kosher salt', 'flaky sea salt', 'sea salt flakes', 'salt and pepper', 'black pepper', 'freshly ground black pepper', 'fresh ground black pepper', 'black peppercorns', 'pepper', 'olive oil', 'extra-virgin olive oil', 'vegetable oil', 'neutral oil', 'olive oil spray', 'cooking spray', 'water', 'ice water', 'reserved pasta water', 'ice cubes']) {
+    for (const n of ['salt', 'kosher salt', 'flaky sea salt', 'sea salt flakes', 'salt and pepper', 'black pepper', 'freshly ground black pepper', 'fresh ground black pepper', 'black peppercorns', 'pepper', 'olive oil', 'extra-virgin olive oil', 'vegetable oil', 'neutral oil', 'olive oil spray', 'olive oil cooking spray', 'avocado oil cooking spray', 'cooking spray', 'water', 'ice water', 'reserved pasta water', 'ice cubes']) {
       expect([n, freeFood(n)]).toEqual([n, expect.any(String)]);
     }
     for (const n of ['butter', 'sugar', 'flour', 'soy sauce', 'garlic', 'bell pepper', 'red pepper flake', 'white pepper', 'pepper jack', 'sesame oil', 'chili oil', 'coconut oil', 'truffle oil', 'peanut oil', 'sparkling water', 'coconut water', 'tonic water', 'garlic salt', 'celery salt', 'smoked salt']) {
@@ -156,6 +161,13 @@ describe('the Simple meals screen', () => {
     expect(v.unlocks.some((u) => u.name === 'pesto')).toBe(false);
   });
 
+  test('two spellings of one food are one thing to buy, named the short way', () => {
+    const toast = recipe('scallion-toast', ['bread', 'scallions'], { title: 'Scallion toast' });
+    const eggs2 = recipe('green-onion-eggs', ['egg', 'green onion'], { title: 'Green onion eggs' });
+    const v = simpleMealsView({ ...base, recipes: [toast, eggs2], inventory: [item('bread'), item('egg')] });
+    expect(v.unlocks.map((u) => [u.name, u.recipes.length])).toEqual([['scallions', 2]]);
+  });
+
   test('filters by count and kind, and counts each for the chips', () => {
     const v = simpleMealsView({ ...base, recipes: all, count: 2 });
     expect(v.total).toBe(3);
@@ -183,7 +195,62 @@ describe('the Simple meals screen', () => {
   });
 });
 
+describe('brand names and other spellings', () => {
+  test('a brand or another spelling finds the product type', () => {
+    expect(aliasFood('Boursin')).toBe('garlic and herb cheese spread');
+    expect(aliasFood('SPAM')).toBe('canned luncheon meat');
+    expect(aliasFood('Nutella')).toBe('chocolate hazelnut spread');
+    expect(aliasFood('scallions')).toBe('green onion');
+    expect(aliasFood("za'atar")).toBe('zaatar');
+    expect(aliasFood('Kewpie mayo')).toBe('kewpie mayonnaise');
+    expect(aliasFood('banana')).toBeUndefined();
+  });
+
+  test('the pantry and the recipe match across them', () => {
+    expect(ingredientMatches('Boursin', 'garlic and herb cheese spread')).toBe(true);
+    expect(ingredientMatches('scallions', 'green onion')).toBe(true);
+    expect(ingredientMatches('spring onions', 'green onion')).toBe(true);
+    expect(ingredientMatches('Spam', 'canned luncheon meat')).toBe(true);
+    expect(ingredientMatches('heavy whipping cream', 'heavy cream')).toBe(true);
+    expect(ingredientMatches('Old Bay', 'seafood seasoning')).toBe(true);
+    expect(matchName('Parmigiano-Reggiano')).toBe(matchName('parmesan'));
+  });
+
+  test('only matching sees the alias: shelf life and aisle keep the name you gave', () => {
+    expect(classify('Old Bay')).not.toBe(classify('shrimp'));
+    expect(categorize('Old Bay')).not.toBe(categorize('shrimp'));
+  });
+
+  test('the same food by name matches, whatever aisle each spelling files under', () => {
+    expect(itemMatches(item('tortilla chips'), 'tortilla chip')).toBe(true);
+    expect(itemMatches(item('egg noodles'), 'egg noodle')).toBe(true);
+  });
+
+  test("the eggs you have give a recipe its egg yolks", () => {
+    expect(ingredientMatches('eggs', 'egg yolk')).toBe(true);
+    expect(ingredientMatches('large eggs', 'egg yolk')).toBe(true);
+    expect(ingredientMatches('egg roll wrapper', 'egg yolk')).toBe(false);
+  });
+
+  test('luncheon meat and pork rinds are meat; cookie butter and marshmallow creme have their aisles', () => {
+    expect(matchesTypes(recipe('spam-fries', ['canned luncheon meat', 'sriracha mayo']), ['vegetarian'])).toBe(false);
+    expect(matchesTypes(recipe('nachos', ['chicharron', 'salsa']), ['vegetarian'])).toBe(false);
+    expect(matchesTypes(recipe('chips', ['tortilla chip', 'salsa']), ['vegetarian'])).toBe(true);
+    expect(classify('cookie butter')).toBe(classify('peanut butter'));
+    expect(classify('marshmallow creme')).toBe(classify('strawberry jam'));
+  });
+});
+
 describe('allergens packaged foods hide', () => {
+  test('sauces, spice mixes and spreads', () => {
+    expect(hiddenAllergens('tsuyu')).toEqual(expect.arrayContaining(['soy', 'wheat flour', 'fish']));
+    expect(hiddenAllergens('japanese curry roux')).toEqual(expect.arrayContaining(['wheat flour', 'soy', 'milk']));
+    expect(hiddenAllergens('mole paste')).toEqual(expect.arrayContaining(['peanut', 'sesame']));
+    expect(hiddenAllergens('suya spice')).toEqual(['peanut']);
+    expect(hiddenAllergens('kaya')).toEqual(['egg']);
+    expect(hiddenAllergens('guacamole')).toEqual([]);
+  });
+
   test('known products', () => {
     expect(hiddenAllergens('basil pesto')).toEqual(expect.arrayContaining(['pine nut', 'milk']));
     expect(hiddenAllergens('frozen puff pastry')).toEqual(expect.arrayContaining(['wheat flour', 'milk']));

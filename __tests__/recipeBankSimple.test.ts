@@ -2,7 +2,7 @@
 // count it holds the writer to, the versions it keeps, and the tags, allergens and
 // brand tips it stores on each row.
 
-import { checkSimple, deriveTags, validateSet } from '../scripts/recipe-bank/validate';
+import { checkSimple, deriveTags, highProteinTitle, tidyAmount, validateSet } from '../scripts/recipe-bank/validate';
 import { outcomeFromMessage } from '../scripts/recipe-bank/claude';
 import { RECIPE_SYSTEM, SIMPLE_RECIPE_SYSTEM, recipePrompt, systemFor } from '../scripts/recipe-bank/prompts';
 import { coverageReport } from '../scripts/recipe-bank/run';
@@ -169,7 +169,50 @@ describe('rows', () => {
   });
 });
 
+describe('limits and tidying', () => {
+  test('a batch of candy or snacks can serve up to 48; a dinner cannot', () => {
+    const fudge = pasta({ servings: 24, nutrition: { kcal: 120, protein: 1, carbs: 14, fat: 7 } }); // 4 + 56 + 63
+    expect(validateSet(brief(spec(), { meal: 'dessert' }), set({ recipe: fudge })).rejected).toEqual([]);
+    expect(validateSet(brief(spec(), { meal: 'snack' }), set({ recipe: fudge })).rejected).toEqual([]);
+    expect(validateSet(brief(spec(), { meal: 'dinner' }), set({ recipe: fudge })).rejected.join(' | ')).toMatch(/servings 24 is not realistic/);
+  });
+
+  test('a side of pickles can be very light; a dinner cannot', () => {
+    const light = pasta({ nutrition: { kcal: 16, protein: 0, carbs: 4, fat: 0 } });
+    expect(validateSet(brief(spec(), { meal: 'side' }), set({ recipe: light })).rejected).toEqual([]);
+    expect(validateSet(brief(spec(), { meal: 'dinner' }), set({ recipe: light })).rejected.join(' | ')).toMatch(/16 kcal per serving is not realistic/);
+  });
+
+  test('the planned title wins over the writer\'s capitals', () => {
+    const [main, hp] = validateSet(brief(), set({ recipe: pasta({ title: 'Pesto Spaghetti' }), highProtein: hpPasta({ title: 'High-Protein Pesto Spaghetti' }) })).entries;
+    expect(main.recipe.title).toBe('Pesto spaghetti');
+    expect(hp.recipe.title).toBe('High-protein pesto spaghetti');
+  });
+
+  test('high-protein titles keep names capitalized', () => {
+    expect(highProteinTitle('Salmon ochazuke')).toBe('High-protein salmon ochazuke');
+    expect(highProteinTitle('Boursin pasta')).toBe('High-protein Boursin pasta');
+    expect(highProteinTitle('Greek yogurt bark')).toBe('High-protein Greek yogurt bark');
+  });
+
+  test('an amount never repeats the ingredient name', () => {
+    expect(tidyAmount('1 cup kosher salt', 'salt')).toBe('1 cup kosher');
+    expect(tidyAmount('2 cups chicken broth', 'chicken broth')).toBe('2 cups');
+    expect(tidyAmount('6 large eggs', 'egg')).toBe('6 large');
+    expect(tidyAmount('a pinch of salt', 'salt')).toBe('a pinch of');
+    expect(tidyAmount('1 lb', 'shrimp')).toBe('1 lb');
+    expect(tidyAmount('to taste', 'salt')).toBe('to taste');
+    expect(tidyAmount('salt', 'salt')).toBeUndefined();
+    expect(tidyAmount('  ', 'salt')).toBeUndefined();
+  });
+});
+
 describe('prompts', () => {
+  test('long waits stay out of minutes, so the app can show them', () => {
+    expect(SIMPLE_RECIPE_SYSTEM).toMatch(/stays out of minutes/);
+    expect(SIMPLE_RECIPE_SYSTEM).toMatch(/"up to"/);
+  });
+
   test('simple dishes get their own rules and their exact ingredients', () => {
     expect(systemFor(brief())).toBe(SIMPLE_RECIPE_SYSTEM);
     expect(systemFor({ ...brief(), simple: undefined })).toBe(RECIPE_SYSTEM);

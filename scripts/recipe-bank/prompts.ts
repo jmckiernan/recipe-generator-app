@@ -100,8 +100,9 @@ All the usual FridgeChef rules apply:
 - Put the amount in "amount" in US kitchen units, for the stated servings, with the cut, size or form when it matters ("6 bone-in, skin-on", "4 thick slices", "1 lb thinly sliced"). The amount never repeats the ingredient's name. "use" says how much of one typical package or unit the recipe uses: all, half, or some.
 - contains: for a packaged or prepared ingredient, the allergens most brands have that its name doesn't show: "wheat flour", "milk", "egg", "soy", "sesame", "peanut", the tree nut by name ("pine nut", "cashew", "almond", "hazelnut"), "coconut", "fish", "shrimp". When brands differ, include it. Leave it empty for whole foods and when the name already shows it.
 - Steps: short and practical, usually 2 to 5. Each step names the ingredients it uses, with times and heat levels ("medium-high, 5-6 minutes, until browned").
-- minutes is honest total time including preheating, oven, simmer and resting time; activeMinutes is the hands-on part.
-- Any wait for freezing, chilling, setting, soaking, marinating or rising goes in a step with its duration ("freeze until firm, at least 4 hours").
+- minutes is honest total time from start to plate, including preheating, oven, simmer and resting time; activeMinutes is the hands-on part.
+- A wait of an hour or more for chilling, freezing, setting, soaking, marinating, brining, curing or rising stays out of minutes: give it a step with its shortest duration ("refrigerate at least 8 hours or overnight", "freeze until firm, at least 4 hours"). The app adds it to the time ("10 min + chill overnight") and reminds the cook to start ahead. Shorter waits count in minutes.
+- Write an optional longer wait with "up to" ("chill at least 2 hours, up to overnight"), so it doesn't read as required.
 - servings: 1 to 4 for meals (usually 2); a batch of cookies, candy or snacks can serve more (the number of pieces or portions).
 - nutrition is per serving, worked out from the ingredient amounts and servings. Calories must match the macros (protein and carbs 4 kcal/g, fat 9 kcal/g).
 - mainProtein is the main protein's ingredient name exactly as listed, or "" if there isn't one.

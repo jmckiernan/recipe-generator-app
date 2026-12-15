@@ -50,8 +50,12 @@ const STAPLES = new Set([...DEFAULT_STAPLES, 'water', 'black pepper', 'kosher sa
 const MAX_SERVINGS = 16;
 const MAX_BATCH_SERVINGS = 48;
 
+/** Fewest calories per serving: a pickle or a light side can be very low. */
+const MIN_KCAL = 30;
+const MIN_KCAL_SIDE = 5;
+
 /** Problems with one recipe. Empty means it's fine. */
-export function checkRecipe(r: GeneratedRecipe, maxServings = MAX_SERVINGS): string[] {
+export function checkRecipe(r: GeneratedRecipe, maxServings = MAX_SERVINGS, minKcal = MIN_KCAL): string[] {
   const p: string[] = [];
   if (!r.title.trim()) p.push('no title');
   if (!(r.minutes > 0 && r.minutes <= 600)) p.push(`minutes ${r.minutes} is not realistic`);
@@ -70,7 +74,7 @@ export function checkRecipe(r: GeneratedRecipe, maxServings = MAX_SERVINGS): str
   if ([kcal, protein, carbs, fat].some((n) => !(n >= 0))) p.push('nutrition has a negative or missing number');
   else {
     const fromMacros = protein * 4 + carbs * 4 + fat * 9;
-    if (kcal < 30 || kcal > 2000) p.push(`${kcal} kcal per serving is not realistic`);
+    if (kcal < minKcal || kcal > 2000) p.push(`${kcal} kcal per serving is not realistic`);
     else if (Math.abs(fromMacros - kcal) > Math.max(60, kcal * 0.2)) {
       p.push(`calories (${kcal}) don't match the macros (${Math.round(fromMacros)} from protein/carbs/fat)`);
     }
@@ -310,7 +314,8 @@ export function validateSet(brief: Brief, set: GeneratedSet): SetResult {
   const spec = brief.simple;
   // Simple snacks and sweets may count pieces (24 squares of fudge), as their prompt allows.
   const maxServings = spec && (brief.meal === 'snack' || brief.meal === 'dessert') ? MAX_BATCH_SERVINGS : MAX_SERVINGS;
-  const rejected = [...checkRecipe(set.recipe, maxServings), ...(spec ? checkSimple(spec, set.recipe) : [])];
+  const minKcal = spec && (brief.meal === 'side' || brief.meal === 'snack') ? MIN_KCAL_SIDE : MIN_KCAL;
+  const rejected = [...checkRecipe(set.recipe, maxServings, minKcal), ...(spec ? checkSimple(spec, set.recipe) : [])];
   if (rejected.length) return { slug, entries: [], rejected, notes };
 
   // A simple dish keeps its planned title: the plan checked it against the library, and it's sentence case.
@@ -338,7 +343,7 @@ export function validateSet(brief: Brief, set: GeneratedSet): SetResult {
 
   if (set.highProtein) {
     const h = set.highProtein;
-    const p = checkRecipe(h, maxServings);
+    const p = checkRecipe(h, maxServings, minKcal);
     const need = Math.max(set.recipe.nutrition.protein * HP_MIN_RATIO, set.recipe.nutrition.protein + HP_MIN_GRAMS);
     if (h.nutrition.protein < need) {
       p.push(`high-protein version has ${h.nutrition.protein} g protein vs ${set.recipe.nutrition.protein} g (needs ${Math.ceil(need)} g)`);
