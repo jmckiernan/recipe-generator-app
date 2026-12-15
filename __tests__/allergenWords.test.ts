@@ -278,3 +278,22 @@ describe('allergy groups typed another way', () => {
     expect(isAllergen('butter', ['to string'])).toBe(false);
   });
 });
+
+describe('mac and cheese and bread and butter pickles: more spellings', () => {
+  test('mac and cheese is wheat too, also boxed; mace is not', () => {
+    const cases: [string, string][] = [
+      ['mac and cheese', 'wheat'], ['Mac & Cheese', 'wheat'], ["mac 'n' cheese", 'wheat'], ['mac n cheese', 'wheat'],
+      ['boxed mac and cheese', 'gluten'], ['boxed mac and cheese', 'wheat'],
+    ];
+    expect(flags(cases)).toEqual(all(cases, true));
+    expect(isAllergen('ground mace', ['wheat'])).toBe(false);
+  });
+
+  test('bread and butter pickles under more spellings and cuts', () => {
+    const cases: [string, string][] = [
+      ['bread & butter pickles', 'wheat'], ['bread-and-butter pickle chips', 'dairy'], ["bread 'n butter pickles", 'gluten'],
+      ["bread n' butter pickles", 'dairy'], ['bread and butter pickle slices', 'dairy'], ['bread and butter pickle relish', 'gluten'],
+    ];
+    expect(flags(cases)).toEqual(all(cases, false));
+  });
+});
