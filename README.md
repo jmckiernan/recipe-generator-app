@@ -799,7 +799,9 @@ monthly ones on the 1st (UTC):
 - **Family**: the person who pays and the first 5 others to join their household share one
   allowance, counted on the payer's row. However many people join, a family can't cost more
   than that one allowance.
-- A failed call is given back.
+- A request that fails before the AI does any work (a bad request, a page that won't load,
+  the AI service busy) is given back. Once the AI has answered, or run out of time while
+  answering, the request counts even if its answer couldn't be used, because it was paid for.
 - Each plan stays profitable even if every request is used, counting 0.5¢ per AI request and
   5¢ per site search (both above what they really cost on Haiku; see "What AI costs"):
   Individual at most about $2.75 a month against $3.20 after Stripe's fee on the yearly

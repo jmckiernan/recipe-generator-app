@@ -5,7 +5,6 @@
 // sent to the app.
 
 import Anthropic from '@anthropic-ai/sdk';
-import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { z } from 'zod';
 import { AiTally, type PricedResponse } from './aiCost.js';
 import { aiModelFor, fallbackParams } from './aiModels.js';
@@ -16,6 +15,7 @@ import { instagramPost, readRecipeText, SocialError, youtubeChannels, youtubeSea
 import { DEFAULT_FEATURE_ACCESS, featureFor, PAID_ONLY_MESSAGE } from './features.js';
 import { AI_BUDGET_MESSAGE, pauseMessage } from './settings.js';
 import { dailyRequestCap } from './aiEstimate.js';
+import { outputFormat } from './structuredOutput.js';
 
 let client: Anthropic | undefined;
 function anthropic(): Anthropic {
@@ -250,7 +250,7 @@ async function generate(r: RecipeRequest, tally?: AiTally) {
       // On Sonnet or Opus, a request a safety check declines is retried on a fallback model.
       ...fallbackParams(model),
       system: r.lang === 'es' ? `${SYSTEM}\n\n${SPANISH_RECIPES}` : SYSTEM,
-      output_config: { effort, format: betaZodOutputFormat(ResponseSchema) },
+      output_config: { effort, format: outputFormat(ResponseSchema) },
       messages: [{ role: 'user', content: userPrompt(r) }],
     }),
   );
@@ -344,7 +344,7 @@ async function rewriteHighProtein(r: HighProteinRequest, tally?: AiTally) {
       // On Sonnet or Opus, a request a safety check declines is retried on a fallback model.
       ...fallbackParams(model),
       system: r.lang === 'es' ? `${HIGH_PROTEIN_SYSTEM}\n\n${SPANISH_REWRITE}` : HIGH_PROTEIN_SYSTEM,
-      output_config: { effort, format: betaZodOutputFormat(HighProteinResponseSchema) },
+      output_config: { effort, format: outputFormat(HighProteinResponseSchema) },
       messages: [{ role: 'user', content: highProteinPrompt(r) }],
     }),
   );
@@ -387,7 +387,7 @@ async function readReceipt(r: z.infer<typeof ReceiptRequestSchema>, tally?: AiTa
       max_tokens: 8000,
       ...fallbackParams(model),
       system: RECEIPT_SYSTEM,
-      output_config: { effort, format: betaZodOutputFormat(ReceiptSchema) },
+      output_config: { effort, format: outputFormat(ReceiptSchema) },
       messages: [
         {
           role: 'user',
@@ -441,7 +441,7 @@ async function readFoodPhoto(r: z.infer<typeof FoodPhotoRequestSchema>, tally?: 
       max_tokens: 8000,
       ...fallbackParams(model),
       system: FOOD_PHOTO_SYSTEM,
-      output_config: { effort, format: betaZodOutputFormat(FoodPhotoSchema) },
+      output_config: { effort, format: outputFormat(FoodPhotoSchema) },
       messages: [
         {
           role: 'user',
@@ -726,7 +726,7 @@ async function parseItems(r: z.infer<typeof ParseItemsRequestSchema>, tally?: Ai
         r.lang === 'es'
           ? `${PARSE_SYSTEM}\nThe lines may be in Spanish ("dos pimientos", "queso crema, vence el 4 de enero"). Keep each food name in the language it was written in. ${writeInSpanish('"notes"')}`
           : PARSE_SYSTEM,
-      output_config: { effort, format: betaZodOutputFormat(ParsedItemsSchema) },
+      output_config: { effort, format: outputFormat(ParsedItemsSchema) },
       messages: [
         {
           role: 'user',
@@ -862,7 +862,8 @@ async function handleInLanguage(route: Route, body: unknown, ctx: ApiContext, la
   if (refused) return refused;
   const kind = AI_ROUTES[route];
   const isAi = kind !== undefined;
-  // Take one from the allowance up front; give it back if the call fails.
+  // Take one from the allowance up front; give it back if the request fails before
+  // Claude does any paid work for it.
   const meter = kind ? ctx.meter : undefined;
   const q = meter && kind ? await meter.take(kind) : undefined;
   if (q && !q.allowed) return { status: 429, body: { error: quotaMessage(q), quota: q } };
@@ -872,7 +873,9 @@ async function handleInLanguage(route: Route, body: unknown, ctx: ApiContext, la
   const out = await dispatch(route, body, ctx, lang, tally);
   const usage = tally?.summary();
   if (usage && ctx.ledger) await ctx.ledger.record({ route, status: out.status, durationMs: Date.now() - started, usage });
-  if (meter && kind && out.status >= 400) await meter.refund(kind);
+  // Once Claude has answered (or timed out mid-answer) the call is paid for, so the
+  // request counts even if its answer couldn't be used.
+  if (meter && kind && out.status >= 400 && !tally?.mayHaveCost()) await meter.refund(kind);
   // Food photos show "N AI requests left today" in the app.
   if (q && route === 'food-photo' && out.status < 400) return { ...out, body: { ...(out.body as object), quota: q } };
   return out;
