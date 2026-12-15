@@ -12,10 +12,18 @@ import { instacartListUrl, instacartReady } from '../sync/delivery';
 import { useShopLinks } from './useShopLinks';
 import { Button, useColors, H2, Muted, Row } from './ui';
 import { useT } from '../i18n/LanguageProvider';
+import { storeClick } from '../domain/analytics';
+import { track } from '../lib/analytics';
 
 // Instacart's own button colors (their brand, the same in light and dark mode) and approved wording, for when the API is on.
 const IC_BG = '#003D29';
 const IC_FG = '#FAF1E5';
+
+/** Opens a grocery store link and counts it (store_link_clicked, placement grocery_list). */
+function openStore(url: string) {
+  track('store_link_clicked', storeClick(url, 'grocery_list'));
+  return Linking.openURL(url).catch(() => undefined);
+}
 
 export function SendToDelivery({ items, shareText, skipped }: { items: DeliveryItem[]; shareText: string; skipped: number }) {
   const { t } = useT();
@@ -58,13 +66,13 @@ export function SendToDelivery({ items, shareText, skipped }: { items: DeliveryI
       setBusy(false);
       if (url) {
         setMade({ text, url });
-        await Linking.openURL(url).catch(() => undefined);
+        await openStore(url);
         return;
       }
     }
     // Not set up (or it failed): copy the list, then open Instacart to paste it.
     await copy(t('food.delivery.instacartCopied'));
-    await Linking.openURL(INSTACART_HOME).catch(() => undefined);
+    await openStore(INSTACART_HOME);
   }
 
   if (!open) return <Button label={t('food.delivery.sendTo')} kind="secondary" onPress={() => setOpen(true)} />;
@@ -97,7 +105,7 @@ export function SendToDelivery({ items, shareText, skipped }: { items: DeliveryI
         <Button label={t('food.delivery.instacartCopy')} kind="secondary" onPress={instacart} />
       ) : null}
       {listUrl && (
-        <Pressable onPress={() => Linking.openURL(listUrl)}>
+        <Pressable onPress={() => openStore(listUrl)}>
           <Text style={{ color: C.primary, fontWeight: '600' }}>{t('food.delivery.openInstacart')}</Text>
         </Pressable>
       )}
@@ -106,7 +114,7 @@ export function SendToDelivery({ items, shareText, skipped }: { items: DeliveryI
       {showWalmart && shop.walmartGrocery && (
         <View style={{ gap: 6 }}>
           {links.map((l) => (
-            <Pressable key={l.label} accessibilityRole="link" onPress={() => Linking.openURL(l.url)}>
+            <Pressable key={l.label} accessibilityRole="link" onPress={() => openStore(l.url)}>
               <Text style={{ color: C.primary, fontSize: 15 }}>{t('food.delivery.searchWalmart', { item: l.label })}</Text>
             </Pressable>
           ))}

@@ -1,8 +1,9 @@
-// Which features need the paid plan. The admin picks Free or Paid for each one under
-// Admin → Free and paid features; the choice is saved for everyone in Supabase
-// app_settings ('paid_features', src/sync/appSettings.ts) and the server refuses a paid
-// feature to someone on the free plan (server/features.ts keeps the same list; a test
-// checks that the two agree). The app only shows the lock: it never decides who pays.
+// Which features need the paid plan, and which are switched off or open to testers only.
+// The admin picks Free or Paid for each one under Admin → Features; the
+// choice is saved for everyone in Supabase app_settings ('paid_features',
+// src/sync/appSettings.ts) and the server refuses a paid feature to someone on the free
+// plan (server/features.ts keeps the same list; a test checks that the two agree). The
+// app only shows the lock: it never decides who pays.
 //
 // Every feature here costs money each time it runs (Claude, or YouTube's search quota).
 
@@ -78,4 +79,66 @@ export function featureName(id: FeatureId): string {
  */
 export function featureLocked(access: FeatureAccess, id: FeatureId, plan: 'free' | 'paid' | 'family' | undefined): boolean {
   return access[id] === 'paid' && plan === 'free';
+}
+
+// ---------- On, testers only, or off ----------
+//
+// The admin can also switch a feature off for everyone, or open it to testers only
+// (accounts marked as testers under Admin → People, and admins), whatever their plan.
+// Saved in app_settings 'feature_switches'; server/features.ts reads the same row and
+// refuses the feature. Someone can also be blocked from every one of these features.
+
+export type Switch = 'on' | 'testers' | 'off';
+export type FeatureSwitches = Record<FeatureId, Switch>;
+
+export const DEFAULT_FEATURE_SWITCHES: FeatureSwitches = {
+  ai_high_protein: 'on',
+  ai_ideas: 'on',
+  ai_recipe: 'on',
+  receipt_scan: 'on',
+  food_photo: 'on',
+  item_reader: 'on',
+  site_search: 'on',
+  video_recipe: 'on',
+  youtube_search: 'on',
+};
+
+const isSwitch = (v: unknown): v is Switch => v === 'on' || v === 'testers' || v === 'off';
+
+/** The saved switches, read defensively: anything missing or unknown stays on. */
+export function parseFeatureSwitches(value: unknown): FeatureSwitches {
+  const out = { ...DEFAULT_FEATURE_SWITCHES };
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return out;
+  for (const id of FEATURE_IDS) {
+    const v = (value as Record<string, unknown>)[id];
+    if (isSwitch(v)) out[id] = v;
+  }
+  return out;
+}
+
+/** The admin's switches on your own account (my_account_flags(), migration 0019). */
+export interface AccountFlags {
+  tester: boolean;
+  aiBlocked: boolean;
+}
+
+/** Why a feature is shut for you: switched off, blocked on your account, testers only, or paid. */
+export type FeatureBlock = 'off' | 'blocked' | 'testers' | 'paid';
+
+/**
+ * Why this feature is shut for you, or undefined when it's open. In the order the server
+ * checks. A testers-only feature stays shut until you're known to be a tester; a paid one
+ * stays open until you're known to be on the free plan.
+ */
+export function featureBlock(
+  access: FeatureAccess,
+  switches: FeatureSwitches,
+  id: FeatureId,
+  plan: 'free' | 'paid' | 'family' | undefined,
+  flags: AccountFlags | undefined,
+): FeatureBlock | undefined {
+  if (switches[id] === 'off') return 'off';
+  if (flags?.aiBlocked) return 'blocked';
+  if (switches[id] === 'testers') return flags?.tester ? undefined : 'testers';
+  return featureLocked(access, id, plan) ? 'paid' : undefined;
 }

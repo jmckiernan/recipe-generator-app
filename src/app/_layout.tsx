@@ -13,6 +13,10 @@ import { TabGuard } from '../components/TabGuard';
 import { ReminderSync } from '../components/usePlanReminder';
 import { CookSync } from '../components/useMealCooks';
 import { InviteRedeemer } from '../components/InviteRedeemer';
+import { ActiveCounter } from '../components/ActiveCounter';
+import { AnalyticsSync } from '../components/AnalyticsSync';
+import { startAnalytics } from '../lib/analytics';
+import { createClient as createAnalyticsClient } from '../lib/analytics/client';
 import { LanguageProvider, useT } from '../i18n/LanguageProvider';
 import type { TKey } from '../i18n/core';
 import { rescheduleNudges } from '../notifications';
@@ -32,6 +36,9 @@ const TAB_TITLE: Record<string, TKey> = {
   list: 'nav.tabs.list',
   profile: 'nav.tabs.taste',
 };
+
+// Before anything renders, so the first page view and where the visitor came from count.
+startAnalytics(createAnalyticsClient);
 
 function Shell({ children }: { children: React.ReactNode }) {
   const C = useColors();
@@ -281,6 +288,8 @@ export default function RootLayout() {
                   <CookSync />
                   <InviteRedeemer />
                   <DocumentTitle />
+                  <ActiveCounter />
+                  <AnalyticsSync />
                   <Shell>
                     <AppStack />
                   </Shell>

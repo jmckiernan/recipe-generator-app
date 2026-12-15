@@ -7,7 +7,7 @@ import { getSupabase } from './supabase';
 
 const AI_URL = process.env.EXPO_PUBLIC_AI_URL;
 
-async function adminRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
+export async function adminRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
   if (!AI_URL) throw new Error('This needs the hosted web app (EXPO_PUBLIC_AI_URL).');
   const token = (await getSupabase()?.auth.getSession())?.data.session?.access_token;
   if (!token) throw new Error('Sign in first (Taste → Household).');

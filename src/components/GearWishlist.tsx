@@ -70,8 +70,21 @@ export function GearWishlist() {
             <Row style={{ gap: 10 }}>
               {stores && (
                 <>
-                  <StoreLink url={links.amazon} label={t('tonight.gear.viewOnAmazon')} primary a11y={t('tonight.gear.viewOnAmazonA11y', { tool: name.toLowerCase() })} />
-                  <StoreLink url={links.walmart} label={t('tonight.gear.orWalmart')} a11y={t('tonight.gear.viewOnWalmartA11y', { tool: name.toLowerCase() })} />
+                  <StoreLink
+                    url={links.amazon}
+                    label={t('tonight.gear.viewOnAmazon')}
+                    primary
+                    a11y={t('tonight.gear.viewOnAmazonA11y', { tool: name.toLowerCase() })}
+                    placement="gear_wishlist"
+                    item={tool.id}
+                  />
+                  <StoreLink
+                    url={links.walmart}
+                    label={t('tonight.gear.orWalmart')}
+                    a11y={t('tonight.gear.viewOnWalmartA11y', { tool: name.toLowerCase() })}
+                    placement="gear_wishlist"
+                    item={tool.id}
+                  />
                 </>
               )}
               <Chip label={t('food.gearWishlist.gotIt')} onPress={() => gotIt(w.id)} />

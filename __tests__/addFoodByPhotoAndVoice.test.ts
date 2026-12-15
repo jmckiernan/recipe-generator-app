@@ -4,6 +4,10 @@
 import { cleanPhotoItems, entryRows, homeFor, photoRows, qtyFromAmount, rowsToNewFoods } from '../src/domain/foodReview';
 import { cleanSpoken, voiceEntries } from '../src/domain/voiceAdd';
 import { aiRequestsLeft } from '../src/domain/quota';
+import { daysUntil } from '../src/domain/shelfLife';
+import { migrate } from '../src/db/schema';
+import * as repo from '../src/db/repo';
+import { nodeDb } from './support/nodeDb';
 import type { Meter, Quota } from '../server/limits';
 
 const mockParse = jest.fn();
@@ -239,6 +243,65 @@ describe('voice add', () => {
     expect(entryRows(voiceEntries('salmon, previously frozen')).map((r) => [r.name, r.location])).toEqual([['salmon previously frozen', 'fridge']]);
     // "Frozen" alone names no food.
     expect(voiceEntries('frozen')).toEqual([]);
+  });
+
+  it('keeps "thawed" said after a food with that food, as its note, and puts it in the fridge', () => {
+    expect(voiceEntries('ground beef, thawed')).toEqual([{ name: 'ground beef', count: 1, qtyLevel: 'full', location: 'fridge', notes: 'thawed' }]);
+    const heard = (text: string) => voiceEntries(text).map((e) => [e.name, e.location, e.notes]);
+    expect(heard('ground beef, thawed, and milk')).toEqual([
+      ['ground beef', 'fridge', 'thawed'],
+      ['milk', undefined, undefined],
+    ]);
+    // Said before the food, or with it.
+    expect(heard('thawed, ground beef')).toEqual([['ground beef', 'fridge', 'thawed']]);
+    expect(heard('thawed ground beef')).toEqual([['ground beef', 'fridge', 'thawed']]);
+    expect(heard('chicken, defrosted')).toEqual([['chicken', 'fridge', 'defrosted']]);
+    expect(heard('two chicken breasts, thawed out')).toEqual([['chicken breast', 'fridge', 'thawed out']]);
+    expect(heard('salmon thawing in the fridge')).toEqual([['salmon', 'fridge', 'thawing']]);
+    // Spanish.
+    expect(heard('compré carne molida, descongelada')).toEqual([['carne molida', 'fridge', 'descongelada']]);
+    expect(heard('pollo descongelado y leche')).toEqual([
+      ['pollo', 'fridge', 'descongelado'],
+      ['leche', undefined, undefined],
+    ]);
+    // A thaw word alone names no food.
+    expect(voiceEntries('thawed')).toEqual([]);
+  });
+
+  it('puts thawed food in the fridge even when it was bought frozen, unless a place was said', () => {
+    const rows = (text: string) => entryRows(voiceEntries(text)).map((r) => [r.name, r.location]);
+    expect(rows('frozen chicken, thawed')).toEqual([['frozen chicken', 'fridge']]);
+    expect(rows('chicken thighs, frozen, thawed')).toEqual([['frozen chicken thigh', 'fridge']]);
+    // Usually in the freezer, as a frozen meal, though the name doesn't say frozen.
+    expect(homeFor('pot pie')).toBe('freezer');
+    expect(rows('pot pie, thawed')).toEqual([['pot pie', 'fridge']]);
+    expect(rows('ground beef, thawed, in the freezer')).toEqual([['ground beef', 'freezer']]);
+  });
+
+  it('keeps a place said after a comma with its food', () => {
+    expect(voiceEntries('ice cream, in the freezer')).toEqual([{ name: 'ice cream', count: 1, qtyLevel: 'full', location: 'freezer' }]);
+    expect(voiceEntries('pollo, descongelado, en el refri')).toEqual([
+      { name: 'pollo', count: 1, qtyLevel: 'full', location: 'fridge', notes: 'descongelado' },
+    ]);
+    // A place alone names no food.
+    expect(voiceEntries('in the freezer')).toEqual([]);
+  });
+
+  it('adds spoken thawed food with its note, and fridge days', async () => {
+    const rows = entryRows(voiceEntries('ground beef, thawed, and milk'));
+    expect(rows.map((r) => r.notes)).toEqual(['thawed', undefined]);
+    const foods = rowsToNewFoods(rows);
+    expect(foods[0]).toEqual({ name: 'ground beef', count: 1, qtyLevel: 'full', location: 'fridge', notes: 'thawed' });
+    // Saved the way the review step saves.
+    const db = nodeDb();
+    await migrate(db);
+    for (const f of foods) await repo.addItem(db, f);
+    const items = await repo.listItems(db);
+    expect(items.map((i) => i.name).sort()).toEqual(['ground beef', 'milk']);
+    const beef = items.find((i) => i.name === 'ground beef')!;
+    expect(beef).toMatchObject({ location: 'fridge', group: 'beef_pork', notes: 'thawed' });
+    expect(daysUntil(beef.expiresAt)).toBe(3);
+    expect(items.find((i) => i.name === 'milk')?.notes).toBeUndefined();
   });
 
   it('gives review rows the usual place and amount words', () => {

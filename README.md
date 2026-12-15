@@ -462,7 +462,7 @@ Likes, ratings, nutrition, and the week plan stay personal.
 - **Sign in** with a 6-digit code emailed to you (Taste → Household). No password needed.
 - **Create** a household, or **join** one with a 6-character invite code like `K7Q-2MX`.
   Food already on your phone is added to the household. After 10 wrong codes in an hour,
-  joining waits until the hour is up (`0018_household_join_guard.sql`).
+  joining waits until the hour is up (`0020_household_join_guard.sql`).
 - **Works offline:** changes are saved on the phone and sync when you're back online. If two
   people edit the same item, the change that reaches the server last wins.
 - **Cooking for** (on Tonight): **Everyone** avoids every member's allergies, **Just me**
@@ -484,9 +484,9 @@ Likes, ratings, nutrition, and the week plan stay personal.
    `0005_app_settings.sql`, `0006_shopping_store.sql`, `0007_recipe_bank.sql`,
    `0008_bookmarks.sql` for the shared Want to cook list, … `0010_household_people.sql`,
    `0011_meal_plan_cooks.sql` for shared cooks, … `0015_meal_plan_daytime_cooks.sql` for
-   breakfast and lunch cooks, `0018_household_join_guard.sql` for invite codes). Each is safe
+   breakfast and lunch cooks, `0020_household_join_guard.sql` for invite codes). Each is safe
    to run again, except that running `0014_family_plan.sql` again puts the plan limits back
-   to its numbers. Run `0018_household_join_guard.sql` only once the app version that comes
+   to its numbers. Run `0020_household_join_guard.sql` only once the app version that comes
    with it is live: it answers a wrong invite code in a way older versions don't expect.
    Until a file is run, the app keeps that kind of data on the phone and shares it once
    the table exists.
@@ -785,6 +785,8 @@ Amazon Fresh isn't used: groceries still go through Send to… (Instacart, Walma
 - **Walmart:** the same three `EXPO_PUBLIC_WALMART_AFFILIATE_*` ids as the grocery links
   (above), read in one place (`src/lib/affiliateConfig.ts`).
 - With no ids set, the links still work, just untagged.
+- Every click on these links is counted, by store, placement and item (see "Analytics with
+  PostHog").
 
 **Hand-picked products.** Each tool in `src/domain/equipment.ts` has `amazonAsin` and
 `walmartItemId`, both `null` for now. To recommend a specific product, fill them in:
@@ -806,6 +808,87 @@ plant protein stays as it is); with no safe choice, there's no link. That covers
 bank recipes with protein powder, the high-protein versions that add it, and AI or your
 own recipes. The public recipe page (`/r/<id>`) doesn't have it: it's cached and served
 the same to everyone, so it can't keep to US only.
+
+## Analytics with PostHog (new)
+
+[PostHog](https://posthog.com) shows how people use the app: visitors and where they came
+from, page views, clicks, funnels, retention, and on the web session replays and heatmaps.
+It's off until the build has a project key, and always off in development
+(`npx expo start`), so your own testing never counts.
+
+**Turn it on.**
+1. Sign up at posthog.com and create a project. Pick US Cloud unless most of your users are
+   in the EU (the region can't be changed later).
+2. Copy the project's token from its settings. It starts with `phc_` and is public: it can
+   only send events, not read them.
+3. In Netlify's environment variables, set `EXPO_PUBLIC_POSTHOG_API_KEY` to it (for an EU
+   project, also `EXPO_PUBLIC_POSTHOG_HOST=https://eu.i.posthog.com`), then redeploy. For
+   phone builds, put the same lines in `.env.local`.
+4. In PostHog's project settings, turn on Session replay and Heatmaps if you want them.
+   Autocapture (clicks on the web) is on by default.
+
+**Store link clicks.** Every tap on a link to an outside store sends `store_link_clicked`.
+The links still go straight to amazon.com, walmart.com and instacart.com: nothing is
+redirected through FridgeChef.
+
+| Property | Values |
+|---|---|
+| `store` | `amazon`, `walmart`, `instacart` |
+| `placement` | `recipe_gear` (bottom of a recipe), `gear_wishlist`, `kitchen_basics`, `protein_powder`, `grocery_list` (Send to… on the shopping list) |
+| `destination` | `product` (a hand-picked product), `search`, `list` (an Instacart list page), `home` |
+| `tagged` | `true` when the link carries your affiliate id |
+| `item` | the gear item, e.g. `slow-cooker` (gear links only) |
+| `recipe_id` | the recipe the link was shown on (recipe gear and protein powder) |
+
+To see them: PostHog → Product analytics → new insight → Trends, event
+`store_link_clicked`, broken down by `store` (or `placement` or `item`), by week.
+
+*When to join Amazon Associates:* Amazon closes an application that doesn't make 3
+qualifying sales within 180 days of applying, and your own orders don't count. As a rough
+guide (not Amazon's figure), if a few percent of clicks become orders, about 100 Amazon
+clicks over six months (15–20 a month) gives a good chance. Once you have the tracking id,
+set it as described in "Kitchen gear and affiliate links"; `tagged` is `true` from then on.
+The same numbers show whether the Walmart links get enough use to be worth joining
+Walmart's program.
+
+**Other events.**
+- Page views on every route change (web); screen views on phones, grouped by route
+  (`/recipe/[id]`), plus app opened and backgrounded.
+- `recipe_ideas_generated`: `count`, `style`, `meal`, `typed_request` (they typed what
+  they're in the mood for), `food_count`.
+- `recipe_shared`: `recipe_id`, `how` (`share_sheet` or `copied`).
+- `checkout_started`: `period`, `tier`.
+- On the web, PostHog's autocapture records clicks with no code.
+
+To add an event, add it to `AnalyticsEvents` in `src/domain/analytics.ts` and call
+`track()` from `src/lib/analytics`.
+
+PostHog is separate from Admin → Stats' own counts (the Desserts and baking card's
+`feature_use` table). Those stay in Supabase and keep working with or without PostHog.
+
+**Privacy.**
+- Signed-in people are known by their account id only, never their email. Signing out
+  starts a new anonymous visitor. Anonymous visitors don't get a person profile.
+- Email addresses are removed from every event and from session replay text. What's typed
+  into fields is never recorded.
+- In web session replays, all text is hidden on Taste & settings, Household and the setup
+  screens (allergies, likes, household names, the invite code): pages with
+  `<Page replayPrivate>`, or any element whose `testID` starts with `replay-private`.
+- Other screens' text is recorded as shown, including food lists, shopping lists, recipes
+  and household first names where they appear (e.g. "Cooking for"). The app's masking
+  settings override PostHog's project "Privacy and masking" setting, so to hide more, mark
+  it here rather than in PostHog.
+- Nothing is sent from admin pages, or while an admin account is signed in (from the moment
+  the app knows; the first page view of a visit can still count).
+- Session replay on phones is off: it needs a development build and PostHog's native plugin.
+- Before the App Store release, the privacy policy and the App Store privacy questions must
+  mention analytics (usage data, linked to the account id, not used for advertising). If
+  many visitors are in the EU, add a cookie banner or turn on PostHog's cookieless mode.
+
+Code: `src/domain/analytics.ts` (events and scrubbing, tested in
+`__tests__/analytics.test.ts`), `src/lib/analytics/` (`client.web.ts` is posthog-js,
+`client.ts` is posthog-react-native), `src/components/AnalyticsSync.tsx` (sign-in, screens,
+the admin pause).
 
 ## Recipe search, "Made with" and the gear wishlist (new)
 
@@ -1122,6 +1205,8 @@ Environment variables**:
 | `INSTACART_API_KEY` | Instacart Developer Platform key (`keys.…`) | **Secret**, Functions scope only. Optional: Instacart list pages (see "Send the list to a delivery service") |
 | `INSTACART_API_URL` | `https://connect.dev.instacart.tools` | Only with a Development key; unset for production |
 | `EXPO_PUBLIC_WALMART_AFFILIATE_ID`, `…_AD_ID`, `…_CAMPAIGN_ID` | Impact publisher, ad and campaign ids | Optional, public. Walmart affiliate links |
+| `EXPO_PUBLIC_POSTHOG_API_KEY` | PostHog project token (`phc_…`) | Optional, public. Turns on analytics (see "Analytics with PostHog") |
+| `EXPO_PUBLIC_POSTHOG_HOST` | `https://eu.i.posthog.com` | Only for an EU Cloud PostHog project; default US |
 | `EXPO_PUBLIC_SITE_URL` | optional, e.g. `https://fridgechef-0791.netlify.app` | Public; where links shared from phones point. The web uses its own address |
 
 To test the production build locally: `npx expo export --platform web`, then serve `dist/`.
@@ -1171,6 +1256,8 @@ cost. Only models listed in `MODEL_PRICES` (`server/aiCost.ts`) are accepted, so
 request can be priced. `AI_EFFORT_RECIPES` / `AI_EFFORT_READING` (`low`, `medium`, `high`)
 change the effort. On Sonnet or Opus, a request a safety check declines is retried on a
 fallback model; Haiku has no fallback, so the app shows its usual "couldn't read this" message.
+Admin → AI can also pick the model and effort for each AI feature on its own; a pick there
+wins over these settings (see "Pausing AI and the daily spending cap").
 
 **Cost tracking.** Every AI request's real cost is worked out from the token counts Claude
 sends back with each answer, at list prices, plus 1¢ per web search (`server/aiCost.ts`).
@@ -1191,6 +1278,7 @@ src/data/storeMeals.ts  Store meals: Trader Joe's, Costco, Aldi, Target, Walmart
 src/data/drinks.ts   Zero-proof drinks; cocktails are in cocktails.web.ts (web build only)
 src/db/              SQLite schema, migrations, and data access
 src/ai/client.ts     Calls the AI server
+src/lib/analytics/    PostHog analytics (events and scrubbing: src/domain/analytics.ts)
 src/notifications.ts Nightly "use it up" and weekly "plan next week" reminders
 src/sync/            Household sync: Supabase client, sign-in, sync engine, realtime
 supabase/            Database tables + security rules (migrations/) and their tests (tests/)
@@ -1241,20 +1329,22 @@ and split into sections:
 | Section | What you can do |
 |---|---|
 | Overview | Stats (below) and a way into every section |
-| People | Find anyone by email or account id; see their plan (Family and who pays included), Stripe status, payments, this period's usage, invites, household and admin history; give paid time, end it, reset their limits |
+| People | Find anyone by email or account id; see their plan (Family and who pays included), Stripe status, payments, this period's usage, invites, household and admin history; give paid time, end it, reset their limits; make them a tester, block them from AI, delete the account |
 | Revenue | Monthly recurring revenue, who pays, trials, churn, money collected by month, failed payments, who's set to cancel |
 | Billing | Which plans are on sale (monthly, yearly, Family) and which is picked first, promotion codes, grace after a failed payment, and a check of the Stripe setup |
 | Plans & limits | AI requests and YouTube searches a day, and recipe-site searches a month, on the free, paid and Family plans; the free-trial length |
-| Free & paid | Which features need the paid plan (below) |
+| Features | Switch each costly feature on, to testers only, or off; which need the paid plan; who the testers are (below) |
 | Invites | Turn invite-a-friend on or off; free days, how new a friend's account must be, rewards a year |
-| AI | Pause every AI feature (or, for maintenance, every online feature); a daily AI spending cap; when Tonight offers AI ideas |
+| AI | Pause every AI feature (or, for maintenance, every online feature); a daily AI spending cap; the Claude model and effort for each AI feature; when Tonight offers AI ideas |
 | Content | An announcement banner for everyone, a note on the Upgrade card, the shop links and their affiliate ids |
 | Recipe bank | Counts and search; read, publish, retire, bring back or delete draft recipes; fix a recipe in a form or as JSON |
-| Activity log | Every admin change (promotion codes and recipe bank changes included), who made it and when |
+| Activity log | Every admin change (promotion codes, recipe bank changes, testers, AI blocks and deleted accounts included), who made it and when |
 | Feature guide | Every feature, how it works and how to check it |
 
 Settings for everyone live in Supabase `app_settings` (`0005_app_settings.sql`); the server
-reads them within a minute and phones within about 30 minutes. Prices stay in Stripe.
+reads them within a minute; apps that are open pick them up within seconds (Supabase
+Realtime, `0019_admin_accounts.sql`) and others when they next open or come back to the
+front (at most every 5 minutes while open). Prices stay in Stripe.
 
 **Turning on the new sections:** run `supabase/migrations/0016_admin_controls.sql` in the
 **Supabase SQL Editor** (safe to run again; needs 0001–0014, so run `0013_ai_calls.sql` and
@@ -1266,6 +1356,13 @@ logged. No new Netlify variables.
 
 **The Recipe bank section** needs `supabase/migrations/0017_admin_recipe_bank.sql` too (after
 0007 and 0016; safe to run again). Until then it says to run it, and drafts stay hidden.
+
+**Testers, blocking AI, deleting accounts, and open apps hearing about changes** need
+`supabase/migrations/0019_admin_accounts.sql` (after 0016; safe to run again). It adds the
+`account_flags` table and its admin-only functions, `delete_account_prepare()` for the server,
+and puts `app_settings` in Supabase Realtime. Until it's run, the Access and Delete cards say
+to run it, nobody is a tester or blocked, and apps pick changes up at their regular check.
+Switching features on or off and the AI models work without it. No new Netlify variables.
 
 ### People: helping someone
 
@@ -1291,6 +1388,28 @@ changed on the account. **Email them** opens your mail app.
   one allowance (counted on the payer's account), so resetting anyone in it resets that
   shared count, and the log says so.
 - **End their invite time** ends a running free week from invites.
+- **Access**: **Tester** lets them use features you set to "Testers only" (Admin → Features),
+  whatever their plan; admins count as testers already. **AI: Blocked** stops their AI
+  features and YouTube search (they see "turned off for this account"; everything else
+  works), for abuse or a bill that's running away. Admin accounts can't be blocked. A note
+  only admins see says why. The server picks a change up within 30 seconds, their app within
+  a few minutes. Stored in `account_flags` (0019); every change is in the Activity log.
+- **Delete account**, for when someone asks. The card lists what will happen, and you type
+  their email to confirm. The server (`POST /api/admin/delete-account`,
+  `server/adminAccounts.ts`) then, stopping at the first thing that fails:
+  1. cancels every Stripe subscription of theirs that's still running (no refund) and, if you
+     tick **Also delete them in Stripe**, deletes the Stripe customer (their card and
+     details; past payments stay in Stripe). If Stripe fails, nothing is deleted. A running
+     subscription with `STRIPE_SECRET_KEY` not set is refused;
+  2. takes them out of their household (`delete_account_prepare()`, 0019): the household
+     and its shared food go if no one else is in it, and nights they were cooking go back to
+     "anyone";
+  3. deletes the sign-in through the Supabase Auth admin API, and with it everything stored
+     for the account (plan, gifts, usage, invites, switches). AI cost records stay, without
+     the account;
+  4. writes the Activity log, without their email.
+  Admin accounts and your own can't be deleted here. A Stripe event that arrives later for a
+  deleted account is acknowledged and ignored. Food and recipes on their own phone stay there.
 - Refunds, cancelling and card changes stay in Stripe's dashboard.
 - Only the admin can read any of this: each lookup and change is a database function that
   checks `app_admins` first (`admin_find_users`, `admin_user_detail`, `admin_gift_paid`, …
@@ -1322,7 +1441,7 @@ so, and the numbers are test money.
 ### Billing (Admin → Billing)
 
 - **Selling the plan** (saved as the `billing_options` row of `app_settings`, used by the
-  server within a minute and by phones within about 30 minutes):
+  server within a minute and by open apps within seconds):
   - **Plans on sale**: monthly, yearly or both. Yearly also needs
     `STRIPE_PRICE_ID_YEARLY`. If you turn off the only plan that has a price, monthly
     stays on, so there's always something to buy. Checkout refuses a plan that's off.
@@ -1394,11 +1513,19 @@ upgrade on the web with card `4242 4242 4242 4242` and the code. Card
   message (or yours). Sign-in, billing and the Stripe webhook, invites, sharing and Admin
   keep working, so you can always turn it back on. Warn people first with an announcement
   (Admin → Content).
+- **AI model for each feature**: Server default, Haiku 5.5, Sonnet 5.5 or Opus 5.5, and an
+  effort (low, medium or high), for each AI feature. Server default follows the Netlify
+  variables (`AI_MODEL_RECIPES`, `AI_MODEL_READING`, `AI_EFFORT_*`; see "What AI costs"); a
+  pick wins over them, and a picked model without an effort gets that model's usual effort
+  (medium for recipes on Haiku, otherwise low). Saved as the `ai_models` row of
+  `app_settings`; the server uses it within a minute. Only models the server can price are
+  offered, so the spending cap and Stats stay right. Sonnet costs about 20 times Haiku, Opus
+  about 40 times.
 
 ### Content (Admin → Content)
 
-Saved in `app_settings` (`announcement`, `upgrade_note`, `shop_links`); phones pick changes up
-within about 30 minutes, the phone you saved from right away. Only the app reads them.
+Saved in `app_settings` (`announcement`, `upgrade_note`, `shop_links`); open apps pick changes up
+within seconds, others when they next open. Only the app reads them.
 
 - **Announcement**: a banner at the top of Tonight, Plan, My Food and List, in English and
   Spanish (blank Spanish = English), as news or a warning, with an optional link (`https://…`
@@ -1439,12 +1566,27 @@ recipe came from, main recipes only).
 ### Activity log
 
 Every change made in Admin (settings, limits, paid time given or ended, resets, recipe bank
-changes) is
-written by the database itself into `admin_activity`, with who did it and when. New
+changes, testers and AI blocks) is
+written by the database itself into `admin_activity`, with who did it and when. Deleted
+accounts are written there by the server, without the email. New
 promotion codes and turning one off or on are written there by the server. Settings
 and limits changed in the SQL Editor are logged too, without a name. Only the admin can read
 it (Admin → Activity log, newest first). The server's secret key can add entries but not
 change or delete them.
+
+### Switching a feature off, or to testers only (Admin → Features)
+
+Each costly feature (the list below) is **On**, **Testers only** or **Off**; until you save,
+everything is on. Saved as the `feature_switches` row of `app_settings`.
+
+- **Off**: nobody can use it, on any plan, admins included. The app shows a lock saying it's
+  turned off for now, and the server refuses it (HTTP 403) without using an AI request.
+- **Testers only**: just the accounts marked as testers (Admin → People → an account →
+  Access, `0019`) and admins, whatever their plan; testers skip the paid lock too. Everyone
+  else sees that it's still being tested. The Features page lists the testers.
+- The server checks, in order: switched off, this account blocked from AI, testers only, then
+  free or paid. It reads the switches within a minute; open apps show them within seconds.
+- Only the hosted app checks them: with the local server, everything is on.
 
 ### Free and paid features
 
@@ -1470,8 +1612,9 @@ AI high-protein version.
   household pays for), a Stripe free trial, paid time you gave (Admin → People) and a free
   week from an invite, the same as the allowances. The app reads this from `my_plan()`
   (migration 0014), and from your own rows before 0014 has been run.
-- **Changes take effect** on the server within a minute and in the app within about 30
-  minutes. Until a phone catches up, the server's message explains the refusal.
+- **Changes take effect** on the server within a minute, and in apps that are open within
+  seconds (others when they next open). Until a phone catches up, the server's message
+  explains the refusal.
 - It needs what the daily limits need (`0004`, and `SUPABASE_SECRET_KEY` on Netlify). The
   choice is stored as the `paid_features` row of `app_settings`. No new migration is needed:
   the first save adds the row. If the server can't read it, it uses the defaults; if it can't
@@ -1520,6 +1663,21 @@ households, and recipe bank size, plus a 30-day chart of daily active people and
   refreshing doesn't hit the database each time.
 - **Missing tables:** a metric whose table isn't there yet (for example `billing_customers`
   before `0009_billing.sql`) comes back as `null` with a note, and the tile shows "—".
+- **Desserts and baking** (a second card under Stats): whether desserts pull their weight.
+  For the last 30 days it shows active people, how many picked the Dessert meal on Tonight,
+  saw and tapped "Sweet ways to use it up", turned on the weekly treat and the make-ahead
+  treat, and what share of "I made this" meals were desserts and bakes. It compares that
+  with the recipe bank's share (published recipes tagged dessert or baking, not their
+  versions). After 30 meals cooked it says whether the bank has room for more desserts.
+  - **What is counted:** `feature_use` in `supabase/migrations/0018_feature_use.sql`. Each
+    row is one person, one day, one feature name and a count. No recipes, foods or text,
+    nothing for someone who isn't signed in, and the rows go when the account does. The app
+    writes only through `count_feature()`, which accepts the eight names in
+    `src/sync/featureUse.ts` and stops at 500 a day. People can read their own rows; the
+    dashboard reads all of them with the server's secret key.
+  - **Turning it on:** run `0018_feature_use.sql` in the Supabase SQL Editor (safe to run
+    again). Until then the card says the table isn't there, and the app stops trying to
+    count for the session.
 - Load in batches of a few hundred rows per transaction.
 
 ## Checks
@@ -1545,7 +1703,7 @@ cd supabase/tests && createdb fc_settings_test && psql -v ON_ERROR_STOP=1 -d fc_
 cd supabase/tests && createdb fc_referral_test && psql -v ON_ERROR_STOP=1 -d fc_referral_test -f auth_stub.sql -f ../migrations/0004_usage_limits.sql -f ../migrations/0012_referrals.sql -f referral_test.sql
 cd supabase/tests && createdb fc_family_test && psql -v ON_ERROR_STOP=1 -d fc_family_test -f auth_stub.sql -f ../migrations/0001_household.sql -f ../migrations/0004_usage_limits.sql -f ../migrations/0012_referrals.sql -f ../migrations/0014_family_plan.sql -f family_test.sql
 cd supabase/tests && createdb fc_cooks_test && psql -v ON_ERROR_STOP=1 -d fc_cooks_test -f auth_stub.sql -f ../migrations/0001_household.sql -f ../migrations/0011_meal_plan_cooks.sql -f ../migrations/0015_meal_plan_daytime_cooks.sql -f meal_plan_cooks_test.sql
-cd supabase/tests && createdb fc_join_test && psql -v ON_ERROR_STOP=1 -d fc_join_test -f auth_stub.sql -f ../migrations/0001_household.sql -f ../migrations/0018_household_join_guard.sql -f household_join_test.sql
+cd supabase/tests && createdb fc_join_test && psql -v ON_ERROR_STOP=1 -d fc_join_test -f auth_stub.sql -f ../migrations/0001_household.sql -f ../migrations/0020_household_join_guard.sql -f household_join_test.sql
 ```
 
 And the Admin controls (every migration, then the test):
@@ -1553,6 +1711,7 @@ And the Admin controls (every migration, then the test):
 ```bash
 cd supabase/tests && createdb fc_admin_test && psql -v ON_ERROR_STOP=1 -d fc_admin_test -f auth_stub.sql $(for f in ../migrations/00*.sql; do printf -- '-f %s ' "$f"; done) -f admin_controls_test.sql
 cd supabase/tests && createdb fc_admin_bank_test && psql -v ON_ERROR_STOP=1 -d fc_admin_bank_test -f auth_stub.sql $(for f in ../migrations/00*.sql; do printf -- '-f %s ' "$f"; done) -f admin_recipe_bank_test.sql
+cd supabase/tests && createdb fc_admin_accounts_test && psql -v ON_ERROR_STOP=1 -d fc_admin_accounts_test -f auth_stub.sql $(for f in ../migrations/00*.sql; do printf -- '-f %s ' "$f"; done) -f admin_accounts_test.sql
 ```
 
 And running 0004 and 0012 again after everything (they keep the later `use_quota`), then the
@@ -1567,15 +1726,78 @@ cd supabase/tests && createdb fc_rerun_test && psql -v ON_ERROR_STOP=1 -d fc_rer
 When you're ready: `npx eas-cli@latest build -p ios`, then `npx eas-cli@latest submit -p ios`.
 This needs an Apple Developer account ($99/yr), and the bundle ID in `app.json` must be one
 you own. Deploy `server/` somewhere public (Fly.io, Render, or similar) first, and point
-`EXPO_PUBLIC_AI_URL` at it. For the age rating questions, see Drinks above.
+`EXPO_PUBLIC_AI_URL` at it. For the age rating questions, see Drinks above. Do the one-time
+update setup below before the first store build, so that build can receive updates.
+
+## Shipping updates without a new build (Expo Update)
+
+Once the app is in the App Store or Google Play, changes to the JavaScript and images (screens,
+text, planning logic: most changes here) can go straight to people's phones with
+`eas update`, without a new store release. Native changes still need a new build: a new
+library with native code, an Expo SDK upgrade, or a plugin or permission change in `app.json`.
+Expo Update is free on Expo's free plan, with limits on how many users it serves. (Expo
+used to call it EAS Update; the `eas` commands and `eas.json` keep that name.)
+
+Expo Go (`npm start`, above) doesn't need any of this: it always loads the current code from
+your computer.
+
+**Already set up in the repo:**
+
+- `expo-updates` is installed.
+- `app.json` has `"runtimeVersion": { "policy": "fingerprint" }`. The runtime version changes
+  by itself whenever the native code changes, so an update never reaches a build it would
+  break. Those phones just don't get it, and you make a new build instead.
+- `eas.json` has two build profiles, each with its own update channel: `preview` (installed
+  straight onto test phones) and `production` (App Store and Google Play). Expo keeps the
+  build numbers (`appVersionSource: remote`) and raises them on each production build.
+- Until `updates.url` is in `app.json` (step 2 below), builds have updates switched off, so
+  nothing changes yet.
+
+**To do once, on your computer** (needs your Expo account):
+
+1. Log in: `npx eas-cli@latest login`.
+2. Link the project and turn updates on: `npx eas-cli@latest update:configure`. It adds
+   `extra.eas.projectId` and `updates.url` to `app.json`; commit that change.
+3. Give builds and updates the app's settings. They don't read `.env.local` or Netlify, only
+   the variables stored on expo.dev for each environment. Add every `EXPO_PUBLIC_` variable
+   from `.env.example` (Supabase URL and anon key, AI server URL and token, store tags and
+   prices) to the `preview` and `production` environments: on expo.dev under the project's
+   Environment variables, or with `npx eas-cli@latest env:set --name EXPO_PUBLIC_SUPABASE_URL
+   --value … --environment production --visibility plaintext`.
+4. Make a preview build and install it on your phone:
+   `npx eas-cli@latest build --profile preview --platform android` (or `ios`). Android installs
+   straight from the build's link. An iPhone needs the paid Apple Developer account (see
+   above) and has to be registered first with `npx eas-cli@latest device:create`. Store builds
+   use `--profile production`, then `eas submit` (see above).
+
+**Each time you ship a change** (after it's merged to `main`):
+
+```bash
+npx eas-cli@latest update --channel preview --environment preview --message "What changed"
+```
+
+Check it on a preview build, then send the same change to everyone:
+
+```bash
+npx eas-cli@latest update --channel production --environment production --message "What changed"
+```
+
+Phones download an update in the background when the app opens and use it from the next
+launch; to see it right away, close and reopen the app twice. To undo a bad update, run
+`npx eas-cli@latest update:rollback`: it puts phones back on the previous update, or on the
+one built into the app.
 
 ## Roadmap
 
+- **To do: turn on over-the-air updates** before the first store build. It's a one-time setup
+  on your computer that needs your Expo account: log in, `eas update:configure`, add the
+  `EXPO_PUBLIC_` variables on expo.dev, then a preview build. See "Shipping updates without a
+  new build" above.
 - **Sign in with Apple and Google**, next to the email code. This needs an Apple and
   Google developer setup, plus a development build instead of Expo Go.
 - Daily nutrition that also counts leftovers and snacks, and uses packaged-food nutrition
   from barcodes.
 - An App Store build: icon, splash screen, onboarding, and a privacy policy.
-- Desserts and baking, Phase 2: analytics for the Dessert meal, the treat chips and the sweet
-  card. See
+- Desserts and baking: an opt-out for the feature counts in Settings, and "Who's cooking" for
+  the weekly treat if the dashboard shows households use it. See
   [docs/desserts-and-baking.md](docs/desserts-and-baking.md).

@@ -21,6 +21,7 @@ import {
 } from '../domain/plan';
 import { getSupabase } from './supabase';
 import { t } from '../i18n';
+import { track } from '../lib/analytics';
 
 const AI_URL = process.env.EXPO_PUBLIC_AI_URL;
 
@@ -103,6 +104,7 @@ export async function billingLink(action: 'checkout' | 'portal', period: Billing
     // Not JSON (e.g. the function isn't deployed); fall through to the message below.
   }
   if (!res.ok || typeof body.url !== 'string' || !body.url) throw new Error(refusalMessage(res.status, body));
+  if (action === 'checkout') track('checkout_started', { period, tier });
 
   return body.url;
 }

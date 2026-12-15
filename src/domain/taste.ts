@@ -2,7 +2,7 @@
 // become per-ingredient and per-tag scores. No ML model needed for v1.
 
 import type { Profile, Rating, Recipe, RecipeMark } from './types';
-import { coreName, ingredientMatches, ingredientMentions, matchName, normalizeName } from './normalize';
+import { coreName, ingredientMatches, ingredientMentions, matchName, normalizeName, own } from './normalize';
 import { memoString } from './memo';
 import { hiddenAllergens } from './packagedAllergens';
 import type { TablePrefs } from './household';
@@ -238,8 +238,9 @@ function allergenCheck(allergies: string[]): (name: string) => boolean {
   let check = allergenChecks.get(key);
   if (!check) {
     const terms = allergies.map((a) => a.toLowerCase().trim()).filter(Boolean);
-    // An allergy group ("dairy", "milk"; in Spanish "lácteos") stands for its words; anything
-    // else for itself, in the singular too. Several in one ("peanuts and tree nuts") each count.
+    // An allergy group ("dairy", "milk", "tree-nut", "lactose intolerant"; in Spanish "lácteos")
+    // stands for its words; anything else for itself, in the singular too. Several in one
+    // ("peanuts and tree nuts") each count.
     const lists = terms.flatMap(allergyParts).map((typed) => {
       const a = allergyName(typed);
       const group = groupOf(a);
@@ -283,7 +284,7 @@ interface AllergenWord {
 }
 
 const allergenWord = (word: string, inGroup: boolean): AllergenWord => {
-  const look = (m: Record<string, RegExp | undefined>) => m[word] ?? m[coreName(word)];
+  const look = (m: Record<string, RegExp | undefined>) => own(m, word) ?? own(m, coreName(word));
   const patterns = [look(NOT_ALLERGEN), inGroup ? look(MADE_WITHOUT) : undefined].filter((p): p is RegExp => p !== undefined);
   return { word, folded: fold(word), safe: patterns.length ? safe(...patterns) : undefined };
 };
@@ -291,7 +292,8 @@ const allergenWord = (word: string, inGroup: boolean): AllergenWord => {
 /**
  * The food name holds this allergen word ("buttermilk" holds milk), other than in a food
  * that never holds the allergen (NOT_ALLERGEN). Those are taken out and the rest of the
- * name still counts: "coconut milk and butter" holds butter.
+ * name still counts: "coconut milk and butter" holds butter. A food typed in the plural
+ * also counts in the singular: "almond milk" holds almonds.
  */
 function hasAllergenWord(name: string, folded: string, { word, folded: w, safe, whole }: AllergenWord): boolean {
   // A food you type is found as typedFood says; a group's words anywhere in the name.
@@ -313,7 +315,7 @@ function allergyName(typed: string): string {
     .replace(/^(?:al[eé]rgi(?:a|c[oa])|intoleran(?:cia|te)|sensibilidad) (?:a la |a los |a las |al |a |de la |del |de )|^sin /, '')
     // What's left of "… y a las nueces" once the allergies in it are apart.
     .replace(/^(?:a la |a los |a las |al |a )/, '')
-    .replace(/[\s-]+(?:allerg(?:y|ies)|intoleran(?:ce|t)|sensitivity|free)$/, '')
+    .replace(/[\s-]+(?:allerg(?:y|ies|ic)|intoleran(?:ce|t)|sensitiv(?:e|ity)|free)$/, '')
     .trim();
   return name || typed;
 }
@@ -333,10 +335,10 @@ function allergyParts(typed: string): string[] {
 
 /** The allergy group an allergy names, in English or Spanish ("milk", "lácteos", "tree-nut", "celiac"), if any. */
 function groupOf(name: string): string | undefined {
-  if (ALLERGEN_GROUPS[name]) return name;
+  if (own(ALLERGEN_GROUPS, name)) return name;
   const key = fold(name).replace(/['’]/g, '').replace(/[^a-z\s]+/g, ' ').replace(/\s+/g, ' ').trim();
-  if (ALLERGEN_GROUPS[key]) return key;
-  return GROUP_NAMES[key] ?? SPANISH_ALLERGEN_GROUPS[key];
+  if (own(ALLERGEN_GROUPS, key)) return key;
+  return own(GROUP_NAMES, key) ?? own(SPANISH_ALLERGEN_GROUPS, key);
 }
 
 /**
@@ -348,29 +350,38 @@ function groupOf(name: string): string | undefined {
  * peppercorns, cherry tomatoes). A shorter one counts as a whole word, or in the few foods
  * made of it (SHORT_COMPOUNDS): "pea" is in split pea soup but not in peaches, "ice" isn't
  * in rice, and a stray "a" hides nothing. Not a shorter name for it: "white chocolate"
- * isn't any chocolate.
+ * isn't any chocolate. A name with digits or signs is found as typed: "red 40" isn't red
+ * onion.
  */
 function typedFood(term: string): AllergenWord {
+  const word = allergenWord(term, false);
+  const typed = fold(term).replace(/\s+/g, ' ').trim();
+  if (!/^[a-z][a-z' -]*$/.test(typed)) {
+    // No letters or digits to go by ("—", "🥜"): only a food named exactly that (allergenCheck).
+    const asTyped = /[\p{L}\p{N}]/u.test(typed) ? escapeRe(typed).replace(/ /g, '[\\s-]+') : '(?!)';
+    return { ...word, whole: new RegExp(asTyped) };
+  }
   const singular = fold(normalizeName(term)).trim();
   const english = fold(matchName(term)).trim();
   const words = singular.split(' ');
   const shorter = english.split(' ').every((w) => words.includes(w)) && english.split(' ').length < words.length;
-  const forms = new Set([singular, shorter ? '' : english].filter((f) => /[a-z]/.test(f)));
-  for (const f of [...forms]) for (const other of SAME_FOOD[f] ?? []) forms.add(other);
-  const word = allergenWord(term, false);
-  const lookAlikes = [word.safe, ...[...forms].map((f) => NOT_ALLERGEN[f])].filter((p): p is RegExp => p !== undefined);
+  // The plural less its -s or -es where the app's singular takes too much or too little:
+  // "brioches" is brioche, not brioch, and "mangoes" mango, not mangoe.
+  const lessS = typed.endsWith('s') ? [typed.slice(0, -1), typed.replace(/([a-z]{3,}o)es$/, '$1')].filter((f) => f !== typed) : [];
+  // Read that way only when the last word keeps three letters or more: "des" isn't "de".
+  const read = [singular, shorter ? '' : english, ...lessS].filter((f) => /^(?:[a-z']+[ -])*[a-z']{3,}$/.test(f));
+  const forms = new Set(read.length ? read : [typed]);
+  for (const f of [...forms]) for (const other of own(SAME_FOOD, f) ?? []) forms.add(other);
+  const lookAlikes = [word.safe, ...[...forms].map((f) => own(NOT_ALLERGEN, f))].filter((p): p is RegExp => p !== undefined);
   const patterns = [...forms].map((f) =>
     f.replace(/[^a-z]/g, '').length <= 3
-      ? `(?<![a-z])(?:${[f, ...(SHORT_COMPOUNDS[f] ?? [])].map(withPlural).join('|')})(?![a-z])`
+      ? `(?<![a-z])(?:${[f, ...(own(SHORT_COMPOUNDS, f) ?? [])].map(withPlural).join('|')})(?![a-z])`
       : withPlural(f),
   );
-  return {
-    ...word,
-    safe: lookAlikes.length ? safe(...lookAlikes) : undefined,
-    // No letters to go by ("—", "🥜"): only a food named exactly that (allergenCheck).
-    whole: new RegExp(patterns.length ? patterns.join('|') : '(?!)'),
-  };
+  return { ...word, safe: lookAlikes.length ? safe(...lookAlikes) : undefined, whole: new RegExp(patterns.join('|')) };
 }
+
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** Foods made of a short food you type, written as one word: oatmeal is oats. */
 const SHORT_COMPOUNDS: Record<string, readonly string[]> = {
@@ -381,7 +392,7 @@ const SHORT_COMPOUNDS: Record<string, readonly string[]> = {
 
 /** A singular food name as a pattern that also takes its plural: strawberr(y|ies), nue(z|ces), almond(s|es). */
 function withPlural(singular: string): string {
-  const pattern = singular.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '[\\s-]+');
+  const pattern = escapeRe(singular).replace(/ /g, '[\\s-]+');
   if (/[^aeiou]y$/.test(singular)) return `${pattern.slice(0, -1)}(?:y|ies)`;
   if (singular.endsWith('z')) return `${pattern.slice(0, -1)}(?:z|ces)`;
   return `${pattern}(?:s|es)?`;
@@ -445,6 +456,7 @@ const GROUP_NAMES: Record<string, string> = {
   seafoods: 'seafood',
   fishes: 'fish',
   finfish: 'fish',
+  'fin fish': 'fish',
   soya: 'soy',
   soybean: 'soy',
   soybeans: 'soy',
@@ -550,17 +562,23 @@ const GLUTEN = [
   // Bread rolls by name: "roll" alone would take in sushi, cabbage, summer and pork rolls, and rolled oats.
   'hero roll', 'sandwich roll', 'slider roll', 'burger roll', 'hot dog roll', 'hotdog roll', 'potato roll', 'french roll',
   'crusty roll', 'onion roll', 'parker house roll', 'yeast roll', 'cloverleaf roll', 'torpedo roll', 'bulkie roll',
-  'portuguese roll', 'split-top roll', 'split top roll',
+  'portuguese roll', 'split-top roll', 'split top roll', 'sweet roll', 'hawaiian roll',
   // Mexican bread rolls ("bolillos", "teleras") by the start of the word: the Spanish dictionary reads
   // the whole words as any roll, and as allergy words they would take in sushi rolls too.
   'bolill', 'teler',
   // Matzo is made from wheat, spelt, rye or barley. Oat matzo is the exception (MADE_WITHOUT).
   'matzo', 'matza',
+  // Flatbreads. Roti isn't rotisserie chicken (NOT_ALLERGEN). Injera is made from teff, but often with wheat
+  // or barley flour in it too; gluten-free injera says so.
+  'roti', 'injera',
   'pasta', 'noodle', 'spaghetti', 'penne', 'macaroni', 'fettuccine', 'fettucine', 'linguine', 'linguini', 'rigatoni', 'ziti', 'rotini',
   'fusilli', 'farfalle', 'orecchiette', 'tagliatelle', 'pappardelle', 'bucatini', 'cavatappi', 'campanelle', 'gemelli', 'manicotti',
-  'cannelloni', 'ravioli', 'tortellini', 'tortelloni', 'agnolotti', 'capellini', 'vermicelli', 'orzo', 'pastina', 'ditalini',
-  'lasagna', 'lasagne', 'gnocchi', 'spaetzle', 'pierog', 'perog', 'udon', 'ramen', 'soba', 'somen', 'lo mein', 'chow mein',
+  'cannelloni', 'ravioli', 'tortellini', 'tortelloni', 'agnolotti', 'capellini', 'vermicelli', 'orzo', 'pastina', 'ditalini', 'acini',
+  'lasagna', 'lasagne', 'gnocchi', 'spaetzle', 'pierog', 'perog', 'pelmen', 'udon', 'ramen', 'soba', 'somen', 'lo mein', 'chow mein',
   'wonton', 'dumpling', 'gyoza', 'potsticker', 'egg roll', 'spring roll', 'empanada',
+  // Mac and cheese is macaroni; "mac" alone would take in macadamia and mackerel. The name is
+  // also read as matchName spells it, so "Mac & Cheese" and "mac 'n' cheese" count too.
+  'mac and cheese',
   // Sauces and mixes made with wheat, and beer, brewed from barley or wheat.
   'soy sauce', 'shoyu', 'teriyaki', 'hoisin', 'oyster sauce', 'ponzu', 'gochujang', 'doenjang', 'kecap', 'roux', 'gravy',
   'cream of chicken', 'cream of mushroom', 'cream of celery', 'cream of potato', 'imitation crab', 'surimi', 'beer', 'stout', 'lager',
@@ -654,6 +672,11 @@ const CREAM = [PLANT_MILK, NUT_BUTTER, /\bcream of tartar\b/, /\bcream sodas?$/]
 const SODA_BEER = [/\b(?:ginger|root|birch) ?beers?\b/, /\bcervezas? de (?:jengibre|raiz)\b/];
 // Pasta made from something other than wheat says so: "chickpea pasta", "brown rice ditalini".
 const GF_PASTA = /\b(?:chickpea|lentil|black bean|edamame|soybean|rice|corn|quinoa|zucchini|konjac) (?:pastas?|ditalini)$/;
+// Bread and butter pickles are sweet pickles, with no bread or butter in them. Jars say "chips"
+// or "spears" for the cut: "bread & butter chips", "bread 'n' butter zucchini pickles". Not bread
+// and butter pudding, nor "bread and butter and pickles".
+const BREAD_AND_BUTTER =
+  /\bbread[\s-]*(?:(?:and|&|['’]?n['’]?)[\s-]*)?butter[\s-]+(?:(?:(?!(?:and|or|with)\b)[a-z]+[\s-]+){0,2}pickle[sd]?|chips?|spears?)\b/;
 const GF_FLOUR = /\b(?:almond|coconut|(?:brown |sweet |white |glutinous )?rice|chickpea|garbanzo(?: bean)?|tapioca|cassava|potato|sorghum|teff|millet|corn|buckwheat|quinoa|amaranth|arrowroot|banana|lupin|hazelnut|cashew|pistachio|walnut|pecan|peanut|tiger ?nut|sunflower(?: seed)?|flax(?:seed)?|lentil|chestnut|plantain) ?flours?$/;
 
 /**
@@ -670,7 +693,7 @@ const NOT_ALLERGEN: Record<string, RegExp | undefined> = {
   crema: safe(...CREAM, /\bcrema de (?:cacahuates?|cacahuetes?|mani|coco)$/),
   yogurt: safe(PLANT_MILK),
   yoghurt: safe(PLANT_MILK),
-  butter: safe(NUT_BUTTER, /\bbutternut(?: squash(?:es)?)?$/, /\bbuttercup squash(?:es)?$/, /\bbutter ?beans?$/, /\bbutter(?:head)? lettuce$/, /\bbutterflied\b/),
+  butter: safe(NUT_BUTTER, /\bbutternut(?: squash(?:es)?)?$/, /\bbuttercup squash(?:es)?$/, /\bbutter ?beans?$/, /\bbutter(?:head)? lettuce$/, /\bbutterflied\b/, BREAD_AND_BUTTER),
   cheese: safe(/\bcheesecloth\b/),
   romano: safe(/\bromano beans?\b/),
   ranch: safe(/\brancher[oa]s?\b/),
@@ -682,8 +705,9 @@ const NOT_ALLERGEN: Record<string, RegExp | undefined> = {
   pasta: safe(/\bpasta sauces?$/, /\bpasta de tomate$/),
   spaghetti: safe(/\bspaghetti squash(?:es)?$/),
   bagel: safe(/\bbagel seasoning$/),
-  bread: safe(/\bbreadfruits?\b/, /\bsweetbreads?\b/),
+  bread: safe(/\bbreadfruits?\b/, /\bsweetbreads?\b/, BREAD_AND_BUTTER),
   bun: safe(/\bbunch(?:es|ing)?\b/),
+  roti: safe(/\brotiss?er\w*/),
   // Pepitas are pumpkin seeds.
   pita: safe(/\bpita(?:ha)?yas?\b/, /\b(?:papitas?|pepitas?)\b/),
   cake: safe(/\brice cakes?$/),

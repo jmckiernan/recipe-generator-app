@@ -71,12 +71,16 @@ export default function KitchenBasics() {
                         <>
                           <StoreLink
                             url={links.amazon}
+                            placement="kitchen_basics"
+                            item={tool.id}
                             label={t('tonight.gear.viewOnAmazon')}
                             primary
                             a11y={t('tonight.gear.viewOnAmazonA11y', { tool: name.toLowerCase() })}
                           />
                           <StoreLink
                             url={links.walmart}
+                            placement="kitchen_basics"
+                            item={tool.id}
                             label={t('tonight.gear.orWalmart')}
                             a11y={t('tonight.gear.viewOnWalmartA11y', { tool: name.toLowerCase() })}
                           />

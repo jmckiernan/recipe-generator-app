@@ -25,6 +25,7 @@ import {
   type StripeApi,
   supabaseBillingStore,
   trialEligible,
+  AccountGoneError,
 } from '../server/billing';
 import { signedInUser } from '../server/auth';
 
@@ -451,6 +452,47 @@ describe('Supabase billing store', () => {
     expect(ok.calls[0].url).toContain('billing_customers?select=user_id&stripe_customer_id=eq.cus_1');
     const down = fakeFetch([], 500);
     await expect(supabaseBillingStore('https://x.supabase.co', 'k', down.f).setPlan('u', { plan: 'free', paidUntil: null })).rejects.toThrow('500');
+  });
+
+  it('says so when the account was deleted (Admin → People): its rows point at no one', async () => {
+    const gone = (async () =>
+      new Response(JSON.stringify({ code: '23503', message: 'insert or update on table "user_plans" violates foreign key constraint' }), { status: 409 })) as unknown as typeof fetch;
+    const store = supabaseBillingStore('https://x.supabase.co', 'k', gone);
+    await expect(store.setPlan('user-9', { plan: 'free', paidUntil: null })).rejects.toBeInstanceOf(AccountGoneError);
+    await expect(store.saveCustomer({ user_id: 'user-9', stripe_customer_id: 'cus_9' })).rejects.toBeInstanceOf(AccountGoneError);
+    // Any other conflict is still an error, so Stripe tries again.
+    const other = (async () => new Response(JSON.stringify({ code: '23505' }), { status: 409 })) as unknown as typeof fetch;
+    await expect(supabaseBillingStore('https://x.supabase.co', 'k', other).setPlan('user-9', { plan: 'free', paidUntil: null })).rejects.not.toBeInstanceOf(
+      AccountGoneError,
+    );
+  });
+});
+
+describe('a deleted account', () => {
+  it('an event about it is acknowledged and ignored, so Stripe stops retrying', async () => {
+    const t = setup([linked], () => sub({ status: 'canceled' }));
+    t.deps.store = {
+      ...t.deps.store,
+      saveCustomer: async (row) => {
+        throw new AccountGoneError(row.user_id);
+      },
+      setPlan: async (userId) => {
+        throw new AccountGoneError(userId);
+      },
+    };
+    const out = await applyEvent(t.deps, event('customer.subscription.deleted', sub({ status: 'canceled' })));
+    expect(out).toEqual({ status: 200, body: { received: true, ignored: 'account deleted' } });
+  });
+
+  it('other store errors still fail, so Stripe tries again', async () => {
+    const t = setup([linked], () => sub());
+    t.deps.store = {
+      ...t.deps.store,
+      setPlan: async () => {
+        throw new Error('Supabase user_plans 500');
+      },
+    };
+    await expect(applyEvent(t.deps, event('customer.subscription.updated', sub()))).rejects.toThrow('500');
   });
 });
 

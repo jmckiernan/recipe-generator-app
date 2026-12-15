@@ -101,6 +101,51 @@ describe('food that only sounds like an allergen', () => {
   });
 });
 
+describe('wheat foods as the recipe bank names them', () => {
+  // Each is the only wheat in some published recipe: tortas and molletes, sliders, sandwiches, matzo brei,
+  // pasta e fagioli, wedding soup, channa with roti, doro wat and misir wot.
+  test('bread rolls, matzo and ditalini', () => {
+    const foods = [
+      'bolillo roll', 'slider roll', 'hero roll', 'sandwich roll', 'hawaiian sweet roll', 'sweet hawaiian roll', "King's Hawaiian rolls",
+      'matzo', 'ditalini',
+    ];
+    expect(missed('gluten', foods)).toEqual([]);
+    expect(missed('wheat', foods)).toEqual([]);
+  });
+
+  test('flatbreads, tiny pasta and dumplings', () => {
+    const foods = ['roti', 'rotis', 'dhalpuri roti', 'chicken roti', 'injera', 'acini di pepe', 'acini de pepe', 'pelmeni'];
+    expect(missed('gluten', foods)).toEqual([]);
+    expect(missed('wheat', foods)).toEqual([]);
+  });
+
+  test('not rotisserie chicken, other rolls, or the same food made without wheat', () => {
+    const foods = ['rotisserie chicken', 'rotisserie chicken breast', 'rollmops', 'chickpea ditalini', 'gluten-free rolls', 'gluten-free injera'];
+    expect(flagged('gluten', foods)).toEqual([]);
+    // Gluten-free food can be made with wheat starch.
+    expect(flagged('wheat', foods)).toEqual(['gluten-free rolls', 'gluten-free injera']);
+    // Rotisserie chicken isn't roti, even typed as an allergy.
+    expect(flagged('roti', ['rotisserie chicken', 'chicken roti'])).toEqual(['chicken roti']);
+  });
+
+  test('recipes made with them', () => {
+    const recipe = (...names: string[]): Recipe => ({
+      id: 'r', title: 'r', minutes: 10, kind: 'recipe', tags: [], steps: [], ingredients: names.map((name) => ({ name, use: 'some' })),
+    });
+    const sliders = recipe('hawaiian sweet roll', 'deli ham', 'swiss cheese', 'butter', 'dijon mustard');
+    const channa = recipe('canned chickpea', 'russet potato', 'yellow onion', 'curry powder', 'scotch bonnet pepper');
+    const soup = recipe('ground beef', 'parmesan', 'chicken broth', 'acini di pepe', 'baby spinach');
+    const wot = recipe('red lentil', 'red onion', 'berbere', 'garlic', 'injera');
+    for (const r of [sliders, soup, wot, recipe(...channa.ingredients.map((i) => i.name), 'roti')]) {
+      expect(violatesAllergies(r, ['gluten'])).toBe(true);
+      expect(violatesAllergies(r, ['wheat'])).toBe(true);
+    }
+    // The roti was the only wheat.
+    expect(violatesAllergies(channa, ['gluten'])).toBe(false);
+    expect(violatesAllergies(recipe('rotisserie chicken', 'cooked white rice', 'black beans', 'salsa'), ['gluten'])).toBe(false);
+  });
+});
+
 describe('food made with a safe look-alike still counts for what else is in it', () => {
   test('the rest of the name is still checked', () => {
     // Peanut butter cups are milk chocolate; butternut squash soup usually has cream;
@@ -188,6 +233,77 @@ describe('names as people type them', () => {
     expect(flagged('butter', ['butternut squash', 'peanut butter', 'butter'])).toEqual(['butter']);
     expect(flagged('cheese', ['cheesecloth', 'goat cheese'])).toEqual(['goat cheese']);
   });
+});
+
+describe('a food typed in the plural', () => {
+  test('counts where the singular does, in names of foods of their own', () => {
+    // "almonds" isn't in "almond milk", and almond milk is a food of its own, not almonds.
+    const compounds: [string, string[]][] = [
+      ['almonds', ['almond milk', 'almond butter', 'almond flour', 'almond extract']],
+      ['cashews', ['cashew milk', 'cashew butter', 'cashew cream']],
+      ['walnuts', ['walnut oil', 'black walnut extract']],
+      ['pecans', ['pecan pie', 'butter pecan ice cream']],
+      ['hazelnuts', ['hazelnut milk', 'hazelnut butter', 'hazelnut flour']],
+      ['pistachios', ['pistachio gelato', 'pistachio butter', 'pistachio cream']],
+      ['oysters', ['oyster sauce', 'smoked oysters']],
+      ['clams', ['clam juice', 'clam chowder', 'clam sauce']],
+    ];
+    for (const [plural, foods] of compounds) {
+      expect(missed(plural, foods)).toEqual([]);
+      expect(missed(plural.slice(0, -1), foods)).toEqual([]);
+    }
+  });
+
+  test('in names of several words, in plurals in -es, and in Spanish', () => {
+    expect(isAllergen('pine nut pesto', ['pine nuts'])).toBe(true);
+    expect(isAllergen('sesame seed bun', ['sesame seeds'])).toBe(true);
+    // The app's own singulars are "mangoe", "brioch" and "quich".
+    expect(isAllergen('mango salsa', ['mangoes'])).toBe(true);
+    expect(isAllergen('brioche buns', ['brioches'])).toBe(true);
+    expect(isAllergen('quiche lorraine', ['quiches'])).toBe(true);
+    expect(isAllergen('leche de almendra', ['almendras'])).toBe(true);
+    expect(isAllergen('caldo de camarón', ['camarones'])).toBe(true);
+  });
+
+  test('as a whole word only', () => {
+    // A singular found anywhere would put oats in goat cheese and peas in peanuts.
+    expect(flagged('oats', ['oat milk', 'oat flour', 'goat cheese'])).toEqual(['oat milk', 'oat flour']);
+    expect(flagged('peas', ['pea protein powder', 'split pea soup', 'peanuts', 'peanut butter', 'pears'])).toEqual([
+      'pea protein powder', 'split pea soup',
+    ]);
+    // Only a plural word, and a singular of three letters or more: "red 40" isn't read as "red",
+    // nor "des" as "de".
+    expect(isAllergen('red onion', ['red 40'])).toBe(false);
+    expect(isAllergen('dulce de leche', ['des'])).toBe(false);
+  });
+
+  test('is still not in food that only looks like it', () => {
+    expect(flagged('oysters', ['oyster sauce', 'oyster mushrooms', 'oyster crackers'])).toEqual(['oyster sauce']);
+    expect(flagged('crabs', ['crab cakes', 'crab apples'])).toEqual(['crab cakes']);
+    expect(flagged('scallops', ['seared scallops', 'scalloped potatoes'])).toEqual(['seared scallops']);
+    expect(flagged('lobsters', ['lobster bisque', 'lobster mushrooms'])).toEqual(['lobster bisque']);
+    expect(isAllergen('coconut milk', ['milk'])).toBe(false);
+    expect(isAllergen('eggplant', ['eggs'])).toBe(false);
+  });
+});
+
+test('an allergy named like something every object has is a food like any other', () => {
+  // A plain lookup of "constructor" or "__proto__" finds Object's own, and the check threw.
+  expect(isAllergen('peanut butter', ['constructor'])).toBe(false);
+  expect(isAllergen('peanut butter', ['__proto__'])).toBe(false);
+  for (const typed of ['constructor', '__proto__', 'Constructor', 'constructors', 'constructor cheese', '__proto__ milk']) {
+    expect(isAllergen('peanut butter', [typed])).toBe(false);
+    expect(isAllergen(typed, [typed])).toBe(true);
+    expect(isAllergen('cheddar', [typed, 'dairy'])).toBe(true);
+  }
+  // Each table a typed name is looked up in: the allergy groups (any food), the kinds a food is
+  // named with ("beef stew", "olive oil") and what a food gives ("chicken broth", "soy sauce").
+  for (const typed of ['constructor allergy', '__proto__ allergy', 'toString allergy']) {
+    for (const food of ['peanut butter', 'beef stew', 'olive oil', 'chicken broth', 'soy sauce']) {
+      expect(isAllergen(food, [typed])).toBe(false);
+    }
+    expect(isAllergen('soy sauce', [typed, 'soy'])).toBe(true);
+  }
 });
 
 test('what packaged food contains counts too', () => {

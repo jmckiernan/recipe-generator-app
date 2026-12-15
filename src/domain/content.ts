@@ -1,6 +1,7 @@
 // What Admin → Content shows in the app: an announcement banner, a note on the
 // Upgrade card, and the shop links (on or off, and the affiliate ids). Saved in
-// Supabase app_settings; phones keep a copy and refresh it at most every 30 minutes
+// Supabase app_settings; phones keep a copy, which open apps refresh within seconds of
+// a change (src/sync/appSettingsLive.ts) and others when they next open
 // (src/sync/appSettings.ts). Anything missing or odd keeps its default, so a bad
 // value can't break a screen. Only the app reads these; the server doesn't need them.
 

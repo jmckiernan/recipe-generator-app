@@ -1,5 +1,5 @@
--- Household joining (0018_household_join_guard.sql). Run from supabase/tests:
---   createdb fc_join_test && psql -v ON_ERROR_STOP=1 -d fc_join_test -f auth_stub.sql -f ../migrations/0001_household.sql -f ../migrations/0018_household_join_guard.sql -f household_join_test.sql
+-- Household joining (0020_household_join_guard.sql). Run from supabase/tests:
+--   createdb fc_join_test && psql -v ON_ERROR_STOP=1 -d fc_join_test -f auth_stub.sql -f ../migrations/0001_household.sql -f ../migrations/0020_household_join_guard.sql -f household_join_test.sql
 \set A '''aaaaaaaa-0000-0000-0000-00000000000a'''
 \set B '''bbbbbbbb-0000-0000-0000-00000000000b'''
 \set C '''cccccccc-0000-0000-0000-00000000000c'''

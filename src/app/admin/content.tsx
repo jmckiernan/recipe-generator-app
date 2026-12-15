@@ -40,7 +40,7 @@ export default function AdminContent() {
   return (
     <AdminPage
       title="Content"
-      intro="Words and links the app shows everyone, changed without a new release. Phones pick up changes within about 30 minutes; this one right away."
+      intro="Words and links the app shows everyone, changed without a new release. Open apps pick up changes within seconds, others when they next open."
     >
       <ContentSections />
     </AdminPage>
@@ -209,8 +209,8 @@ function AnnouncementCard({ saved, reload, act }: { saved: Announcement; reload:
       ) : null}
       <Muted>Someone who closes the banner won&apos;t see it again until you change the message or the link.</Muted>
       <Row>
-        <Button label={act.busy ? 'Saving…' : live ? 'Save changes' : 'Show it to everyone'} onPress={() => go(true, 'Saved. Phones show it within about 30 minutes.')} disabled={act.busy} />
-        {saved.on ? <Button label="Turn it off" kind="danger" onPress={() => go(false, 'Turned off. Phones hide it within about 30 minutes.')} disabled={act.busy} /> : null}
+        <Button label={act.busy ? 'Saving…' : live ? 'Save changes' : 'Show it to everyone'} onPress={() => go(true, 'Saved. Open apps show it within seconds.')} disabled={act.busy} />
+        {saved.on ? <Button label="Turn it off" kind="danger" onPress={() => go(false, 'Turned off. Open apps hide it within seconds.')} disabled={act.busy} /> : null}
       </Row>
       <NoteLine note={act.note} />
     </Card>
@@ -275,7 +275,7 @@ function ShopLinksCard({ saved, reload, act }: { saved: ShopLinks; reload: () =>
       if (problem) throw new Error(problem);
       await save('shopLinks', f);
       reload();
-      return 'Saved. Phones use it within about 30 minutes.';
+      return 'Saved. Open apps use it within seconds.';
     });
 
   return (

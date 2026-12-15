@@ -40,6 +40,7 @@ import {
   supabaseSettingsRemote,
   type AppSettings,
 } from './sync/appSettings';
+import { watchAppSettings } from './sync/appSettingsLive';
 import { getSupabase } from './sync/supabase';
 import { withLikes } from './domain/taste';
 import { keepUnchanged } from './lib/keepUnchanged';
@@ -208,32 +209,69 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
     reloadBank();
   }, [reload, reloadBank]);
 
-  // Recipe bank: download new and changed recipes at start and when the app comes
-  // back to the front, at most every few hours. Offline or not set up: try next time.
+  // App settings (what the admin changes) and the recipe bank: downloaded at start and
+  // when the app comes back to the front. Settings are tiny, so they're also checked
+  // while the app is open (at most every 5 minutes), and at once when Supabase Realtime
+  // says one changed. The bank, at most every few hours. Offline or not set up: try next time.
   useEffect(() => {
     const sb = getSupabase();
     if (!sb) return;
-    let running = false;
-    const check = async () => {
-      if (running) return;
-      running = true;
+    const remote = supabaseSettingsRemote(sb);
+    let settingsBusy = false;
+    let settingsAgain = false;
+    const checkSettings = async (now: boolean) => {
+      if (settingsBusy) {
+        settingsAgain ||= now;
+        return;
+      }
+      settingsBusy = true;
       try {
-        // App settings first: tiny, and checked more often than the bank.
-        const settingsChanged = (await appSettingsCheckDue(db)) && (await pullAppSettings(db, supabaseSettingsRemote(sb)));
-        const bankChanged = (await bankCheckDue(db)) && (await pullBank(db, supabaseBankRemote(sb))) > 0;
-        if (bankChanged) await reloadBank();
-        if (settingsChanged) await reload();
+        let force = now;
+        do {
+          settingsAgain = false;
+          if ((force || (await appSettingsCheckDue(db))) && (await pullAppSettings(db, remote))) await reload();
+          force = true;
+        } while (settingsAgain);
       } catch {
         // Network trouble; the next check retries.
       } finally {
-        running = false;
+        settingsBusy = false;
       }
     };
+    let bankBusy = false;
+    const checkBank = async () => {
+      if (bankBusy) return;
+      bankBusy = true;
+      try {
+        if ((await bankCheckDue(db)) && (await pullBank(db, supabaseBankRemote(sb))) > 0) await reloadBank();
+      } catch {
+        // Network trouble; the next check retries.
+      } finally {
+        bankBusy = false;
+      }
+    };
+    // Settings first: tiny, and they can change what the bank screens show.
+    const check = () => checkSettings(false).then(checkBank);
     check();
+    const live = watchAppSettings(sb, () => void checkSettings(true));
+    if (AppState.currentState !== 'background') live.start();
     const sub = AppState.addEventListener('change', (s) => {
-      if (s === 'active') check();
+      if (s === 'active') {
+        live.start();
+        check();
+      } else if (s === 'background') {
+        live.stop();
+      }
     });
-    return () => sub.remove();
+    // The 5-minute check while open (each tick only reads when one is due).
+    const tick = setInterval(() => {
+      if (AppState.currentState === 'active') void checkSettings(false);
+    }, 60_000);
+    return () => {
+      sub.remove();
+      live.stop();
+      clearInterval(tick);
+    };
   }, [db, reload, reloadBank]);
 
   // Each value below is worked out again only when what it's made from changes.

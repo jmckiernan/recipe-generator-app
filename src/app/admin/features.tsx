@@ -1,23 +1,102 @@
-// Admin → Free & paid: which features need the paid plan. Saved in app_settings
-// (paid_features); the server reads it within a minute and refuses paid features to
-// free accounts, and phones show the locks after their next settings check.
+// Admin → Features: for each costly feature, whether it's on, open to testers only or
+// off (app_settings feature_switches), and whether it needs the paid plan
+// (paid_features); and who the testers are. The server reads both within a minute and
+// refuses the feature; open apps show the new locks within seconds (Realtime, 0019).
 
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
+import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData } from '../../state';
 import { getSupabase } from '../../sync/supabase';
-import { saveFeatureAccess, supabaseSettingsRemote } from '../../sync/appSettings';
-import { type Access, DEFAULT_FEATURE_ACCESS, FEATURE_IDS, type FeatureAccess, type FeatureId } from '../../domain/features';
-import { ADMIN_FEATURES } from '../../domain/adminUsers';
-import { AdminPage, NoteLine, useAction } from '../../components/admin/AdminPage';
+import { saveFeatureAccess, saveFeatureSwitches, supabaseSettingsRemote } from '../../sync/appSettings';
+import { listTesters } from '../../sync/adminAccounts';
+import {
+  type Access,
+  DEFAULT_FEATURE_ACCESS,
+  DEFAULT_FEATURE_SWITCHES,
+  FEATURE_IDS,
+  type FeatureAccess,
+  type FeatureId,
+  type FeatureSwitches,
+  type Switch,
+} from '../../domain/features';
+import { ADMIN_FEATURES, day } from '../../domain/adminUsers';
+import { confirm } from '../../components/confirm';
+import { AdminPage, Loading, NoteLine, useAction } from '../../components/admin/AdminPage';
+import { useLoad } from '../../components/admin/hooks';
 import { Button, Card, Chip, H2, Muted, Row, useColors } from '../../components/ui';
 
 export default function AdminFeatures() {
   return (
-    <AdminPage title="Free & paid">
+    <AdminPage title="Features">
+      <FeatureSwitchesSetting />
       <FeatureAccessSetting />
+      <TestersCard />
     </AdminPage>
+  );
+}
+
+const SWITCHES: { value: Switch; label: string }[] = [
+  { value: 'on', label: 'On' },
+  { value: 'testers', label: 'Testers only' },
+  { value: 'off', label: 'Off' },
+];
+
+function FeatureSwitchesSetting() {
+  const C = useColors();
+  const db = useSQLiteContext();
+  const { appSettings, refresh } = useAppData();
+  const saved = appSettings.featureSwitches;
+  const [value, setValue] = useState<FeatureSwitches>(saved);
+  const { busy, note, setNote, run } = useAction();
+  const same = FEATURE_IDS.every((id) => value[id] === saved[id]);
+  const allOn = FEATURE_IDS.every((id) => value[id] === 'on');
+  const set = (id: FeatureId, s: Switch) => {
+    setNote(undefined);
+    setValue((v) => ({ ...v, [id]: s }));
+  };
+
+  const save = async () => {
+    const off = FEATURE_IDS.filter((id) => value[id] === 'off' && saved[id] !== 'off');
+    if (off.length && !(await confirm('Switch off for everyone?', `${off.map((id) => ADMIN_FEATURES[id].name).join(', ')}: nobody can use ${off.length === 1 ? 'it' : 'them'}, on any plan, until you switch ${off.length === 1 ? 'it' : 'them'} back on.`, 'Switch off', true))) {
+      return;
+    }
+    await run(async () => {
+      const sb = getSupabase();
+      if (!sb) throw new Error('Admin needs the hosted app.');
+      await saveFeatureSwitches(db, supabaseSettingsRemote(sb), value);
+      await refresh();
+      return 'Saved. The server uses it within a minute; open apps show it within seconds, others when they next open.';
+    });
+  };
+
+  return (
+    <Card>
+      <H2>On, testers only, or off</H2>
+      <Muted>
+        Off: nobody can use the feature, whatever their plan (the app shows &ldquo;turned off for now&rdquo;). Testers only: just the accounts you
+        marked as testers (on their page under People) and admins, whatever their plan, while you try something out. Admins can&apos;t use a
+        feature that&apos;s off either. Only the hosted app checks these: with the local server, everything is on.
+      </Muted>
+      {FEATURE_IDS.map((id, i) => (
+        <View key={id} style={{ gap: 4, paddingTop: 10, borderTopWidth: i ? 1 : 0, borderColor: C.border }}>
+          <Row style={{ justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap' }}>
+            <Text style={{ color: C.text, fontSize: 15, fontWeight: '600', flexShrink: 1 }}>{ADMIN_FEATURES[id].name}</Text>
+            <Row>
+              {SWITCHES.map((s) => (
+                <Chip key={s.value} label={s.label} active={value[id] === s.value} onPress={() => set(id, s.value)} />
+              ))}
+            </Row>
+          </Row>
+        </View>
+      ))}
+      <Row>
+        <Button label={busy ? 'Saving…' : 'Save for everyone'} onPress={save} disabled={busy || same} />
+        {!allOn && <Button label="Turn everything on" kind="secondary" onPress={() => setValue({ ...DEFAULT_FEATURE_SWITCHES })} disabled={busy} />}
+      </Row>
+      <NoteLine note={note} />
+    </Card>
   );
 }
 
@@ -44,7 +123,7 @@ function FeatureAccessSetting() {
       if (!sb) throw new Error('Admin needs the hosted app.');
       await saveFeatureAccess(db, supabaseSettingsRemote(sb), value);
       await refresh();
-      return 'Saved. The server uses it within a minute; phones show the new locks within about 30 minutes.';
+      return 'Saved. The server uses it within a minute; open apps show the new locks within seconds, others when they next open.';
     });
 
   return (
@@ -73,6 +152,33 @@ function FeatureAccessSetting() {
       </Row>
       <Muted>Default: everything free except the AI high-protein version.</Muted>
       <NoteLine note={note} />
+    </Card>
+  );
+}
+
+function TestersCard() {
+  const C = useColors();
+  const { data, error } = useLoad(listTesters);
+  return (
+    <Card>
+      <H2>Testers</H2>
+      <Muted>
+        To add someone, open their account under People and turn on &ldquo;Tester&rdquo;. Admins count as testers without being listed. Their app
+        shows a testers-only feature within a few minutes.
+      </Muted>
+      {!data ? (
+        <Loading error={error} />
+      ) : data.length === 0 ? (
+        <Muted>No testers yet.</Muted>
+      ) : (
+        data.map((r) => (
+          <Pressable key={r.id} onPress={() => router.navigate({ pathname: '/admin/user/[id]', params: { id: r.id } })} accessibilityRole="link">
+            <Text style={{ color: C.primary, fontSize: 15 }}>
+              {r.email ?? r.id} <Text style={{ color: C.muted }}>· since {day(r.since)}</Text>
+            </Text>
+          </Pressable>
+        ))
+      )}
     </Card>
   );
 }

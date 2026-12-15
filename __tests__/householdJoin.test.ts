@@ -1,5 +1,5 @@
 // Joining a household: how the app reads join_household's answers
-// (supabase/migrations/0018_household_join_guard.sql; the rules themselves are tested in
+// (supabase/migrations/0020_household_join_guard.sql; the rules themselves are tested in
 // supabase/tests/household_join_test.sql).
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { joinErrorMessage, joinHousehold } from '../src/sync/householdApi';

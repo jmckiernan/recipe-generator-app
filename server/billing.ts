@@ -110,7 +110,21 @@ export interface BillingStore {
   planStatus?(userId: string): Promise<PlanStatus | null>;
 }
 
-/** Errors throw, so a webhook answers 500 and Stripe tries again later. */
+/**
+ * The account a Stripe event is about no longer exists (Admin → Delete account cancels
+ * the subscription, and Stripe's news of it can arrive after the account is gone).
+ */
+export class AccountGoneError extends Error {
+  constructor(userId: string) {
+    super(`account ${userId} no longer exists`);
+    this.name = 'AccountGoneError';
+  }
+}
+
+/** A foreign-key failure: the row points at an account that was deleted. */
+const accountGone = (status: number, text: string) => status === 409 && /"code"\s*:\s*"23503"/.test(text);
+
+/** Errors throw, so a webhook answers 500 and Stripe tries again later (not for a deleted account: AccountGoneError). */
 export function supabaseBillingStore(url: string, key: string, fetcher: typeof fetch = fetch): BillingStore {
   const base = `${url.replace(/\/$/, '')}/rest/v1`;
   const headers = supabaseHeaders(key);
@@ -120,7 +134,12 @@ export function supabaseBillingStore(url: string, key: string, fetcher: typeof f
       headers: { ...headers, ...(init.headers as object) },
       signal: AbortSignal.timeout(6_000),
     });
-    if (!res.ok) throw new Error(`Supabase ${path.split('?')[0]} ${res.status}: ${(await res.text()).slice(0, 200)}`);
+    if (!res.ok) {
+      const text = await res.text();
+      const userId = (init.body && typeof init.body === 'string' ? (JSON.parse(init.body) as { user_id?: string }).user_id : undefined) ?? '';
+      if (userId && accountGone(res.status, text)) throw new AccountGoneError(userId);
+      throw new Error(`Supabase ${path.split('?')[0]} ${res.status}: ${text.slice(0, 200)}`);
+    }
     return res;
   };
   const upsert = (table: string, conflict: string, row: object) =>
@@ -507,16 +526,22 @@ export async function applyEvent(deps: BillingDeps, event: Stripe.Event): Promis
   }
 
   const end = periodEnd(sub);
-  await deps.store.saveCustomer({
-    user_id: userId,
-    stripe_customer_id: customerId,
-    stripe_subscription_id: sub.id,
-    subscription_status: sub.status,
-    cancel_at_period_end: Boolean(sub.cancel_at_period_end),
-    current_period_end: end ? iso(end) : null,
-  });
   const update = planFromSubscription(sub, event.created, familyPriceIds(deps), graceSecondsFor(deps));
-  await deps.store.setPlan(userId, update);
+  try {
+    await deps.store.saveCustomer({
+      user_id: userId,
+      stripe_customer_id: customerId,
+      stripe_subscription_id: sub.id,
+      subscription_status: sub.status,
+      cancel_at_period_end: Boolean(sub.cancel_at_period_end),
+      current_period_end: end ? iso(end) : null,
+    });
+    await deps.store.setPlan(userId, update);
+  } catch (e) {
+    // The account was deleted (Admin → Delete account): nothing to update, and no retries.
+    if (e instanceof AccountGoneError) return { status: 200, body: { received: true, ignored: 'account deleted' } };
+    throw e;
+  }
   return { status: 200, body: { received: true, plan: update.plan } };
 }
 

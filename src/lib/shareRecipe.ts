@@ -6,6 +6,7 @@ import { Platform, Share } from 'react-native';
 import type { Recipe } from '../domain/types';
 import { shareContentFor, siteOrigin } from '../domain/shareLink';
 import { t } from '../i18n';
+import { track } from './analytics';
 
 /** The site links point to: this site on the web (so previews link to themselves), the hosted app on phones. */
 export function shareOrigin(): string {
@@ -20,7 +21,8 @@ export async function shareRecipe(recipe: Recipe, amountOf?: (ingredient: string
   const c = shareContentFor(recipe, { origin: shareOrigin(), amountOf });
   if (Platform.OS !== 'web') {
     // iOS shows `url` as a link preview; Android only reads `message`, which already ends with the link.
-    await Share.share(Platform.OS === 'ios' && c.url ? { title: c.title, message: t('account.shareText.linkTitle', { title: c.title }), url: c.url } : { title: c.title, message: c.message });
+    const r = await Share.share(Platform.OS === 'ios' && c.url ? { title: c.title, message: t('account.shareText.linkTitle', { title: c.title }), url: c.url } : { title: c.title, message: c.message });
+    if (r.action !== Share.dismissedAction) track('recipe_shared', { recipe_id: recipe.id, how: 'share_sheet' });
     return undefined;
   }
   const nav = typeof navigator !== 'undefined' ? navigator : undefined;
@@ -28,6 +30,7 @@ export async function shareRecipe(recipe: Recipe, amountOf?: (ingredient: string
   if (nav?.share && (!nav.canShare || nav.canShare(data))) {
     try {
       await nav.share(data);
+      track('recipe_shared', { recipe_id: recipe.id, how: 'share_sheet' });
       return undefined;
     } catch (e) {
       // Closing the share sheet isn't an error.
@@ -37,6 +40,7 @@ export async function shareRecipe(recipe: Recipe, amountOf?: (ingredient: string
   try {
     await nav?.clipboard?.writeText(c.url ?? c.message);
     if (!nav?.clipboard) throw new Error('no clipboard');
+    track('recipe_shared', { recipe_id: recipe.id, how: 'copied' });
     return c.url ? t('account.shareText.linkCopied') : t('account.shareText.recipeCopied');
   } catch {
     return c.url ? t('account.shareText.copyThisLink', { url: c.url }) : t('account.shareText.cantShare');

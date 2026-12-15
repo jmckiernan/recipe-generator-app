@@ -71,13 +71,13 @@ describe('app settings', () => {
     expect(await loadAppSettings(d)).toEqual(withAi(3));
   });
 
-  it('checks at most every 30 minutes', async () => {
+  it('checks at most every 5 minutes (open apps also hear about changes straight away)', async () => {
     const d = await db();
     const t0 = new Date('2026-12-12T10:00:00Z');
     expect(await appSettingsCheckDue(d, t0)).toBe(true);
     await pullAppSettings(d, fakeRemote([]), t0);
-    expect(await appSettingsCheckDue(d, new Date('2026-12-12T10:29:00Z'))).toBe(false);
-    expect(await appSettingsCheckDue(d, new Date('2026-12-12T10:30:00Z'))).toBe(true);
+    expect(await appSettingsCheckDue(d, new Date('2026-12-12T10:04:59Z'))).toBe(false);
+    expect(await appSettingsCheckDue(d, new Date('2026-12-12T10:05:00Z'))).toBe(true);
     // Phone clock set backwards: check again.
     expect(await appSettingsCheckDue(d, new Date('2026-12-12T09:00:00Z'))).toBe(true);
   });

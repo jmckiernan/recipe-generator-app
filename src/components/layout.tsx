@@ -7,6 +7,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, typ
 import { router, type Href } from 'expo-router';
 import { useColors, makeStyles } from './useTheme';
 import { toggleState } from './a11yState';
+import { REPLAY_PRIVATE } from '../domain/analytics';
 
 /** Pressable state on the web also reports mouse hover. */
 export type PressState = PressableStateCallbackType & { hovered?: boolean };
@@ -55,12 +56,15 @@ export function Page({
   subtitle,
   actions,
   maxWidth = 1180,
+  replayPrivate,
   children,
 }: {
   title?: string;
   subtitle?: string;
   actions?: React.ReactNode;
   maxWidth?: number;
+  /** Hide all of this page's text in web session replays (names, allergies, invite codes). */
+  replayPrivate?: boolean;
   children: React.ReactNode;
 }) {
   const l = useLayoutStyles();
@@ -68,6 +72,7 @@ export function Page({
   const wide = useWide();
   return (
     <ScrollView
+      testID={replayPrivate ? `${REPLAY_PRIVATE}-page` : undefined}
       style={{ flex: 1, backgroundColor: C.bg }}
       contentContainerStyle={
         wide

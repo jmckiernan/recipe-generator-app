@@ -45,6 +45,7 @@ import { halfEggs, panNotes, panPlan, weighsIn } from '../../domain/pans';
 import { isBaking, isDessert } from '../../domain/recipeTypes';
 import { bakeKeeping, DOUGH_FREEZER_DAYS, freezesAsDough, stored } from '../../domain/bakeKeeping';
 import { keepLine, keepTimeText } from '../../components/keepText';
+import { countUse } from '../../sync/featureUse';
 import { isIdea, minutesLabel } from '../../domain/userRecipe';
 import { aiConfigured } from '../../ai/client';
 import { confirm } from '../../components/confirm';
@@ -186,6 +187,9 @@ function FoodRecipeScreen() {
     if (base.source === 'ai') await repo.saveRecipe(db, base);
     await repo.applyChanges(db, changes);
     await repo.logCook(db, recipe, shown?.macros);
+    // Counts only, for the owner dashboard: what share of cooking is desserts and bakes.
+    countUse('cooked');
+    if (isDessert(recipe) || isBaking(recipe)) countUse('cooked_dessert');
     await data.refresh();
     setStep(recipe.kind === 'assembly' ? 'done' : 'leftovers');
   }
@@ -495,7 +499,7 @@ function FoodRecipeScreen() {
                       </Text>
                     </Row>
                     {!have && !ing.optional && <SwapHint name={ing.name} chosen={swapped} options={swapOptions(ing.name, swapCtx)} onPick={pickSwap} />}
-                    {isProteinPowder(ing.name) && <ProteinPowderLink name={ing.name} allergies={data.planningProfile.allergies} />}
+                    {isProteinPowder(ing.name) && <ProteinPowderLink name={ing.name} allergies={data.planningProfile.allergies} recipeId={recipe.id} />}
                   </View>
                 );
               })}

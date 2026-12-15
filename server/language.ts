@@ -61,6 +61,10 @@ const EXACT: Record<string, string> = {
   'Could not read the recipe. Try again.': 'No se pudo leer la receta. Intenta de nuevo.',
   'Sign in (Taste → Household) to use AI features.': 'Inicia sesión (Gustos → Hogar) para usar las funciones de IA.',
   'AI features are not enabled for this account.': 'Las funciones de IA no están activadas para esta cuenta.',
+  'This feature is turned off for now. Everything else in FridgeChef still works.':
+    'Esta función está desactivada por ahora. Todo lo demás de FridgeChef sigue funcionando.',
+  "This feature is still being tested and isn't open to everyone yet.": 'Esta función todavía está en pruebas y aún no está abierta para todos.',
+  'AI features and YouTube search are turned off for this account.': 'Las funciones de IA y la búsqueda en YouTube están desactivadas para esta cuenta.',
   'This is part of the paid plan. See Taste & settings → Your plan.': 'Esto es parte del plan de pago. Mira Gustos y ajustes → Tu plan.',
   'The AI could not rewrite this recipe.': 'La IA no pudo reescribir esta receta.',
   'AI features are taking a short break. Everything else in FridgeChef still works. Try again a little later.':
