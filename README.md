@@ -64,6 +64,14 @@ and Claude for fresh recipe ideas.
 - **Leftovers:** after "I made this," say how many servings are left. Tonight shows
   "Eat your leftovers first" with a 4-day expiry and an "Ate one" button. Leftovers never
   count as raw ingredients.
+- **Bakes keep on their own clock** (`src/domain/bakeKeeping.ts`): cookies 5 days on the
+  counter, banana bread 4, muffins 3, cheesecake 5 in the fridge, cream pies and puddings 3.
+  Cream cheese frosting or whipped cream moves a bake to the fridge. "Any leftovers?" says
+  how long they keep, "❄️ Freeze them" saves them to the freezer instead (most bakes 3
+  months, cheesecake 2; cream pies, custards and whipped cream aren't offered it), and drop
+  cookies offer "Froze some dough for later?" (dough balls, 3 months, with how to bake them
+  from frozen). A bake about to go shows "Freeze it" on Tonight, from the counter too, and so
+  do bread, muffins and pastries.
 - **Leftover remix:** Tonight's "Or turn it into…" offers 2-3 new dishes per leftover
   (roast chicken → chicken fried rice, chili → chili mac), from recipes the leftover covers
   an ingredient of, fewest extras first. Bakes count too: leftover cake → trifle or cake
@@ -1235,6 +1243,5 @@ you own. Deploy `server/` somewhere public (Fly.io, Render, or similar) first, a
 - Daily nutrition that also counts leftovers and snacks, and uses packaged-food nutrition
   from barcodes.
 - An App Store build: icon, splash screen, onboarding, and a privacy policy.
-- Desserts and baking, Phase 2: shelf life for baked goods, desserts in meal prep and the
-  household, and analytics. See
+- Desserts and baking, Phase 2: desserts in meal prep and the household, and analytics. See
   [docs/desserts-and-baking.md](docs/desserts-and-baking.md).

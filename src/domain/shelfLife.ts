@@ -103,7 +103,8 @@ export function shouldSuggestFreezing(
   warnDays: number,
   today: Date = new Date(),
 ): boolean {
-  if (loc !== 'fridge') return false;
+  // Bread, muffins and pastries go stale on the counter, and freeze well.
+  if (loc !== 'fridge' && !(loc === 'pantry' && cat === 'bread')) return false;
   if (SHELF_DAYS[cat].freezer <= 0) return false;
   if (['leafy', 'eggs', 'condiment', 'grain'].includes(cat)) return false;
   const d = daysUntil(expiresAt, today);

@@ -14,7 +14,8 @@ import type {
   StoreId,
 } from '../domain/types';
 import type { InventoryChange } from '../domain/inventory';
-import { categorize, defaultLocation, estimateExpiry, toISODate } from '../domain/shelfLife';
+import { addDays, categorize, defaultLocation, estimateExpiry, toISODate } from '../domain/shelfLife';
+import { bakeKeeping, doughName, DOUGH_FREEZER_DAYS, freezerDaysFor, stored } from '../domain/bakeKeeping';
 import { DEFAULT_STAPLES } from '../data/recipes';
 import { isStoreId, storeName } from '../data/storeMeals';
 import { coreName, ingredientMatches } from '../domain/normalize';
@@ -218,7 +219,10 @@ export async function repairRefiledItems(db: SQLiteDatabase): Promise<number> {
 
 /** Move to the freezer and re-estimate the expiry from today. */
 export async function freezeItem(db: SQLiteDatabase, item: InventoryItem): Promise<void> {
-  const exp = estimateExpiry(item.category, 'freezer', toISODate(new Date()));
+  const today = toISODate(new Date());
+  // A bake freezes on its own clock: cheesecake 2 months, cookies and muffins 3.
+  const bakeDays = freezerDaysFor(item);
+  const exp = bakeDays ? addDays(today, bakeDays) : estimateExpiry(item.category, 'freezer', today);
   await db.runAsync(
     `UPDATE items SET location = 'freezer', expires_at = ?, expiry_estimated = 1, updated_at = ?, dirty = 1 WHERE id = ?`,
     exp,
@@ -582,14 +586,34 @@ export async function usedCounts(db: SQLiteDatabase): Promise<Map<string, number
 }
 
 /** Save leftovers from a cooked recipe as their own inventory item. */
-export async function addLeftovers(db: SQLiteDatabase, recipe: Recipe, servings: number): Promise<void> {
+/**
+ * Saves a dish's leftovers. A bake keeps on its own clock (cookies 5 days on the counter,
+ * cheesecake 5 in the fridge), or in the freezer with `freeze`; anything else keeps the
+ * usual 4 days in the fridge.
+ */
+export async function addLeftovers(db: SQLiteDatabase, recipe: Recipe, servings: number, opts: { freeze?: boolean } = {}): Promise<void> {
   if (servings <= 0) return;
   const title = recipe.title.replace(/\s*\((lighter|hearty)\)$/, '');
+  const item: NewItem = { name: `leftover ${title.toLowerCase()}`, category: 'leftovers', location: 'fridge', count: servings };
+  const keeping = bakeKeeping(recipe);
+  if (keeping) {
+    const { where, days } = stored(keeping, opts.freeze);
+    Object.assign(item, { location: where, expiresAt: addDays(toISODate(new Date()), days), expiryEstimated: true, dateKind: 'estimated' });
+  }
+  await addItem(db, item);
+}
+
+/** Cookie dough frozen in balls for later: 3 months in the freezer, with how to bake it. */
+export async function addFrozenDough(db: SQLiteDatabase, recipe: Recipe, balls: number, note?: string): Promise<void> {
+  if (balls <= 0) return;
   await addItem(db, {
-    name: `leftover ${title.toLowerCase()}`,
-    category: 'leftovers',
-    location: 'fridge',
-    count: servings,
+    name: doughName(recipe),
+    location: 'freezer',
+    count: balls,
+    expiresAt: addDays(toISODate(new Date()), DOUGH_FREEZER_DAYS),
+    expiryEstimated: true,
+    dateKind: 'estimated',
+    ...(note ? { notes: note } : {}),
   });
 }
 

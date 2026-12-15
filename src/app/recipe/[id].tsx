@@ -42,6 +42,7 @@ import { simpleCountLabel } from '../../components/useSimpleMeals';
 import { displayAmount, displayStep, servingsFactor, unitSystemFor } from '../../domain/units';
 import { halfEggs, panNotes, panPlan, weighsIn } from '../../domain/pans';
 import { isBaking, isDessert } from '../../domain/recipeTypes';
+import { bakeKeeping, DOUGH_FREEZER_DAYS, freezesAsDough, keepTime, stored, type Keeping } from '../../domain/bakeKeeping';
 import { isIdea, minutesLabel } from '../../domain/userRecipe';
 import { aiConfigured } from '../../ai/client';
 import { confirm } from '../../components/confirm';
@@ -96,6 +97,9 @@ function FoodRecipeScreen() {
   const [stars, setStars] = useState(existing);
   const [step, setStep] = useState<'idle' | 'confirm' | 'leftovers' | 'done'>('idle');
   const [note, setNote] = useState<string>();
+  // A bake's leftovers: kept where they keep, or frozen; and cookie dough frozen for later.
+  const [freezeLeft, setFreezeLeft] = useState(false);
+  const [dough, setDough] = useState(0);
   const [shareNote, setShareNote] = useState<string>();
   // Servings to cook. The batch stepper sets whole batches (2x, 3x... meal prep links arrive with one set);
   // the servings stepper any number. Amounts are scaled for display only (domain/units).
@@ -182,12 +186,37 @@ function FoodRecipeScreen() {
     setStep(recipe.kind === 'assembly' ? 'done' : 'leftovers');
   }
 
+  /** "5 days", "3 months". */
+  const keepTimeText = (days: number) => {
+    const k = keepTime(days);
+    return k.unit === 'months' ? t('plan.keep.months', { count: k.count }) : t('plan.keep.days', { count: k.count });
+  };
+  /** "These keep 5 days on the counter in a sealed container, or 3 months in the freezer." */
+  const keepLine = (k: Keeping) => {
+    const time = keepTimeText(k.days);
+    const where = t(`plan.keep.where.${k.where}` as const);
+    if (k.where === 'freezer') return t('plan.keep.keeps', { time, where });
+    if (k.freezerDays > 0) return t('plan.keep.keepsFrozen', { time, where, frozen: keepTimeText(k.freezerDays) });
+    return t('plan.keep.noFreeze', { time, where });
+  };
+
   async function saveLeftovers(n: number) {
     if (!recipe) return;
-    await repo.addLeftovers(db, recipe, n);
+    await repo.addLeftovers(db, recipe, n, { freeze: freezeLeft });
     await data.refresh();
     setStep('done');
-    if (n > 0) setNote(t('plan.recipe.leftoversSaved', { count: n }));
+    if (n <= 0) return;
+    const keeping = bakeKeeping(recipe);
+    if (!keeping) return setNote(t('plan.recipe.leftoversSaved', { count: n }));
+    const kept = stored(keeping, freezeLeft);
+    setNote(t('plan.keep.saved', { count: n, time: keepTimeText(kept.days), where: t(`plan.keep.where.${kept.where}` as const) }));
+  }
+
+  async function saveDough(n: number) {
+    if (!recipe) return;
+    await repo.addFrozenDough(db, recipe, n, t('plan.keep.doughNote'));
+    await data.refresh();
+    setDough(n);
   }
 
   async function rate(n: number) {
@@ -248,6 +277,7 @@ function FoodRecipeScreen() {
   const amountOf = (i: { name: string; amount?: string }) => i.amount ?? amountFor(base.id, i.name, baseServings);
   // Bake by weight (your setting): grams for flour, sugar, butter... in bakes, with a switch right here.
   const bake = isBaking(recipe) || isDessert(recipe);
+  const keeping = bakeKeeping(recipe);
   const weigh = weighsIn(recipe, data.profile.bakeByWeight);
   const eggOpts = { halfEggs: halfEggs(recipe), weigh };
   async function toggleWeigh() {
@@ -559,13 +589,33 @@ function FoodRecipeScreen() {
             {step === 'leftovers' && (
               <Card>
                 <H2>{t('plan.recipe.anyLeftovers')}</H2>
-                <Muted>{t('plan.recipe.leftoversBody')}</Muted>
+                <Muted>{keeping ? keepLine(keeping) : t('plan.recipe.leftoversBody')}</Muted>
+                {keeping && keeping.where !== 'freezer' && keeping.freezerDays > 0 && (
+                  <Row>
+                    <Chip label={t(`plan.keep.stay.${keeping.where}` as const)} active={!freezeLeft} onPress={() => setFreezeLeft(false)} />
+                    <Chip label={t('plan.keep.freeze')} active={freezeLeft} onPress={() => setFreezeLeft(true)} />
+                  </Row>
+                )}
                 <Row>
                   <Chip label={t('plan.recipe.noLeftovers')} onPress={() => saveLeftovers(0)} />
                   {Array.from({ length: Math.min(12, Math.max(4, servings - 1)) }, (_, i) => i + 1).map((n) => (
                     <Chip key={n} label={t('common.servings', { count: n })} onPress={() => saveLeftovers(n)} />
                   ))}
                 </Row>
+                {freezesAsDough(recipe) &&
+                  (dough > 0 ? (
+                    <Text style={{ color: C.primary }}>{t('plan.keep.doughSaved', { count: dough })}</Text>
+                  ) : (
+                    <View style={{ gap: 6 }}>
+                      <Text style={{ color: C.text, fontWeight: '600' }}>{t('plan.keep.doughTitle')}</Text>
+                      <Muted>{t('plan.keep.doughBody', { time: keepTimeText(DOUGH_FREEZER_DAYS) })}</Muted>
+                      <Row>
+                        {[6, 12, 24].map((n) => (
+                          <Chip key={n} label={t('plan.keep.doughBalls', { count: n })} onPress={() => saveDough(n)} />
+                        ))}
+                      </Row>
+                    </View>
+                  ))}
               </Card>
             )}
             {step === 'done' && <Text style={{ color: C.primary, fontWeight: '600' }}>{t('plan.recipe.doneMessage')}</Text>}
