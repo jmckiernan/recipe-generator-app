@@ -19,7 +19,7 @@ On a fresh Linux machine, also run `npx playwright install-deps chromium` (syste
 ```bash
 npm run e2e              # build the web app for the fakes, then run logic + mobile + desktop + es
 npm run e2e:full         # the same, plus the slow exhaustive @full tests
-npm run e2e:logic        # only the pure-logic tests (no browser, a few seconds)
+npm run e2e:logic        # only the pure-logic tests (no browser, build or servers; a few seconds)
 npm run e2e:build        # only the build
 npm run e2e:typecheck    # type-check the suite (it's excluded from the app's tsconfig)
 ```
@@ -33,7 +33,7 @@ npx playwright test -g "swap, skip" --project=mobile --headed   # one test, with
 npx playwright test --project=mobile --debug                    # step through
 ```
 
-A full run takes a few minutes with the default 3 workers.
+With the default 3 workers on a 4-core machine, `npm run e2e` (547 tests) and `npm run e2e:full` (567) each take about 9–10 minutes, build included. `npm run e2e:logic` takes a few seconds.
 
 | Variable | What it does |
 |---|---|
@@ -58,7 +58,7 @@ All run in the America/New_York time zone.
 ## How it fits together
 
 - **`e2e/build.ts`** runs `expo export --platform web` with every `EXPO_PUBLIC_` value pointed at the fakes. They are baked in at build time, so `.env` files are ignored. It then fails if a production address made it into `dist/` (the live Supabase project, or the live site's `/api`).
-- **`e2e/server/main.ts`** is the harness. Playwright's `webServer` starts it; when one is already running, it's reused (outside CI).
+- **`e2e/server/main.ts`** is the harness. Playwright's `webServer` starts it (except when `logic` is the only project asked for); when one is already running, it's reused (outside CI).
   - **Port 8100:** the built app (with the SPA fallback), the real Netlify functions run in-process (`/api/*`, `/r/<id>`), and the fake Stripe checkout and portal pages.
   - **Port 8101:** a fake Supabase (REST, RPC, auth with email codes, realtime over WebSocket) and the control API under `/__e2e`.
   - The functions call fakes of the Claude API (`anthropic.ts`), Stripe (`stripe.ts`), and recipe sites, YouTube, Instagram and Instacart (`outside.ts`).
@@ -96,7 +96,10 @@ All run in the America/New_York time zone.
 - No fixed sleeps. Wait for what the person would see (`expect(…).toBeVisible()`, `expect.poll`).
 - react-native-web 0.21 drops `accessibilityState`. Chips don't say whether they're on (E2E-051): check a setting by its effect, or by the chip's colour (see `setting()` in `settings.spec.ts`).
 - Inactive tab screens stay mounted, so their text counts in `getByText` and in `document.body.innerText`. Scope locators to the card or screen you mean.
-- **Dates.** `page.clock.setFixedTime(date)` before the first navigation fixes the browser's clock (`food.spec.ts` › dates, `plan.spec.ts`). A clock ahead of real time makes supabase-js refresh the session at once. The fake keeps the old access token valid until it expires, as Supabase does, so that's harmless.
+- **Before a reload or `page.goto`:**
+  - wait for the app to confirm a save ("Added 1 to your shopping list"); a reload can cut off a write still in flight;
+  - wait for the address after a click that navigates (`toHaveURL`). Going back to a tab steps back through the browser history a moment after the screen draws, and a `page.goto` started before then is cancelled (`net::ERR_ABORTED`). `app.nav()` already waits.
+- **Dates.** `page.clock.setFixedTime(date)` before the first navigation fixes the browser's clock (`food.spec.ts` › dates, `plan.spec.ts`). A clock ahead of real time makes every session look expired, so supabase-js refreshes it on each page load. As with Supabase, the fake keeps the old access token valid until it expires, and a used refresh token still works for 10 seconds (GoTrue's reuse interval), so a reload in the middle of a refresh doesn't sign anyone out.
 - **A test that shows an open bug** calls `bug('E2E-0xx')` (or `bug('E2E-0xx', condition)`). That's `test.fail()` naming the finding. When the bug is fixed, Playwright reports the test as "unexpectedly passed": delete the `bug()` line. Never use `bug()` for a flaky test.
 - **Logic tests** import from `src/domain` directly. Use `e2e/logic/seeded.ts` for random inputs, so a failure can be replayed from its seed.
 

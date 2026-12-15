@@ -284,6 +284,8 @@ export function ns(name: string): Ns {
 }
 export function resetNs(name: string) {
   namespaces.delete(name);
+  for (const [k, s] of sessionsByAccess) if (s.ns === name) sessionsByAccess.delete(k);
+  for (const [k, s] of sessionsByRefresh) if (s.ns === name) sessionsByRefresh.delete(k);
 }
 
 // ---------- Tokens ----------
@@ -295,7 +297,10 @@ interface Session {
   refresh: string;
 }
 const sessionsByAccess = new Map<string, Session>();
-const sessionsByRefresh = new Map<string, Session & { access: string }>();
+/** usedAt: when the refresh token was first exchanged (it then works for REFRESH_REUSE_MS). */
+const sessionsByRefresh = new Map<string, Session & { access: string; usedAt?: number }>();
+/** GoTrue's GOTRUE_SECURITY_REFRESH_TOKEN_REUSE_INTERVAL default. */
+const REFRESH_REUSE_MS = 10_000;
 
 const b64url = (b: Buffer | string) => Buffer.from(b).toString('base64url');
 
@@ -1489,9 +1494,16 @@ function handleAuth(req: IncomingMessage, res: ServerResponse, n: Ns, path: stri
   if (path === 'token' && method === 'POST' && params.get('grant_type') === 'refresh_token') {
     const s = sessionsByRefresh.get(String(body.refresh_token ?? ''));
     if (!s || s.ns !== n.name) return authError(res, 400, 'refresh_token_not_found', 'Invalid Refresh Token: Refresh Token Not Found');
-    // The refresh token is used up; the old access token, a JWT, stays valid until it
-    // expires, as with GoTrue and PostgREST (requests already sent with it still work).
-    sessionsByRefresh.delete(s.refresh);
+    // A refresh token is used up once used, but like GoTrue's reuse interval (10 s by
+    // default) it still works for a few seconds after: a page reloaded while its refresh was
+    // in flight never stored the new token and tries the old one again. (Tests that fix the
+    // browser clock in the future make every token look expired, so they refresh on each
+    // page load.) The old access token, a JWT, stays valid until it expires, as with GoTrue
+    // and PostgREST: requests already sent with it still work.
+    if (s.usedAt !== undefined && Date.now() - s.usedAt > REFRESH_REUSE_MS) {
+      return authError(res, 400, 'refresh_token_already_used', 'Invalid Refresh Token: Already Used');
+    }
+    s.usedAt ??= Date.now();
     const u = n.users.get(s.uid);
     if (!u) return authError(res, 400, 'user_not_found', 'User not found');
     return send(res, 200, issueSession(n, u, baseUrl));

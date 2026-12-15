@@ -165,6 +165,8 @@ test.describe('drinks', () => {
     await app.open('/recipe/zp-orange-sunrise');
     await expect(page.getByText('Orange sunrise', { exact: true }).first()).toBeVisible();
     await app.button(t('drinks.detail.addMissing', { count: 1 })).click();
+    // Saved once it says so (going to the list by URL reloads the page).
+    await expect(page.getByText(t('plan.shopping.added', { count: 1 }))).toBeVisible();
     await app.nav('list');
     await expect(page.getByText('grenadine', { exact: true }).first()).toBeVisible();
   });

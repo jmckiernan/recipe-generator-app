@@ -153,13 +153,17 @@ test.describe('getting around', () => {
     }
   });
 
-  test('the header back button names the screen it goes back to', async ({ app, page }) => {
+  test('the header back button names the screen it goes back to', async ({ app, page, t }) => {
     // E2E-022: the (tabs) group has no title, so the back button is announced as "(tabs), back".
     bug('E2E-022');
     await app.start();
     await app.nav('taste');
     await page.getByRole('link', { name: /^Household ›/ }).click();
-    await expect(page.getByRole('link', { name: /\(tabs\)/ })).toHaveCount(0);
+    await expect(app.heading(t('nav.stack.household'))).toBeVisible();
+    // The header's back button ("Go back", or "<screen>, back"), once it's there.
+    const back = page.getByRole('link', { name: /back$/i }).filter({ visible: true }).first();
+    await expect(back).toBeVisible();
+    await expect(back).not.toHaveAccessibleName(/\(tabs\)/);
   });
 
   test('a stack screen opened from a link in a new tab has a way back to the app', async ({ app, page, t, context }) => {

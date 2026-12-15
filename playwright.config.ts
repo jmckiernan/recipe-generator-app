@@ -10,6 +10,16 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const full = !!process.env.E2E_FULL;
+// "logic" needs no servers and no build: skip them when it's the only project asked for
+// (--project=logic, or --project logic).
+const projectsAsked = process.argv.flatMap((arg, i, all) => {
+  if (arg.startsWith('--project=')) return [arg.slice('--project='.length)];
+  if (arg !== '--project') return [];
+  const rest = all.slice(i + 1);
+  const end = rest.findIndex((a) => a.startsWith('-'));
+  return end === -1 ? rest : rest.slice(0, end);
+});
+const logicOnly = projectsAsked.length > 0 && projectsAsked.every((p) => p === 'logic');
 const chrome = devices['Desktop Chrome'];
 const phone = { ...chrome, viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 };
 
@@ -32,14 +42,16 @@ export default defineConfig({
     screenshot: 'only-on-failure',
     serviceWorkers: 'block',
   },
-  webServer: {
-    command: 'npx tsx e2e/server/main.ts',
-    url: 'http://localhost:8101/__e2e/health',
-    reuseExistingServer: !process.env.CI,
-    timeout: 60_000,
-    stdout: 'ignore',
-    stderr: 'pipe',
-  },
+  webServer: logicOnly
+    ? undefined
+    : {
+        command: 'npx tsx e2e/server/main.ts',
+        url: 'http://localhost:8101/__e2e/health',
+        reuseExistingServer: !process.env.CI,
+        timeout: 60_000,
+        stdout: 'ignore',
+        stderr: 'pipe',
+      },
   projects: [
     { name: 'logic', testDir: './e2e/logic' },
     { name: 'mobile', testDir: './e2e/tests', use: phone, grepInvert: /@full/ },

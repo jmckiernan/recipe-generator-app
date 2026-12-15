@@ -111,6 +111,10 @@ export class App {
     // A screen opened by URL on a phone has no tab bar (E2E-005): go by URL then.
     if (await target.isVisible()) await target.click();
     else await this.page.goto(path[area]);
+    // Going back to a tab can step back through the browser history (React Navigation calls
+    // history.go(-1)), which lands a moment after the screen draws. A page.goto started
+    // before then gets cancelled (net::ERR_ABORTED), so wait for the address to arrive.
+    await expect.poll(() => new URL(this.page.url()).pathname).toBe(path[area]);
     await this.ready();
   }
 
