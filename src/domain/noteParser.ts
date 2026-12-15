@@ -3,11 +3,12 @@
 // Used for importing lists and for the quick-add box.
 
 import type { Location, QtyLevel } from './types';
-import { holdAndFoods, nameAndFoods, normalizeName } from './normalize';
+import { frozenFirst, holdAndFoods, KEPT_ONLY, nameAndFoods, normalizeName } from './normalize';
+import { HALF_GALLON } from './quickAdd';
 import { spanishName } from './spanishFood';
 import { getLanguage, t as tr } from '../i18n';
 import { addDays, toISODate } from './shelfLife';
-import { classify, GROUPS, groupDays, usualPlace, type GroupId } from './taxonomy';
+import { classify, GROUPS, groupDays, THAWED, usualPlace, type GroupId } from './taxonomy';
 import {
   AMOUNT,
   amountValue,
@@ -440,10 +441,17 @@ export function parseNoteLine(rawLine: string, opts: { location?: Location; toda
   // Titles like "Fridge chef list" or "Groceries" are not food.
   if (/^[\w' ]{0,30}\b(list|inventory|groceries|grocery list|notes?)\s*:?$/i.test(raw)) return null;
   const issues: string[] = [];
-  // Half and half is a food, not half of one ("half and half opened"): held as one word
-  // while amounts are read, named again below.
+  // Foods with "and" in their names are one food, and half and half isn't half of one ("half
+  // and half opened"): held as one word while amounts are read, named again below.
   let t = ` ${holdAndFoods(raw)} `;
   for (const [re, to] of FIXES) t = t.replace(re, to);
+  // A half gallon is a size, not half of one left ("milk half gallon", "1/2 gal"): read before
+  // dates ("1/2" isn't January 2) and amounts ("half").
+  let size: string | undefined;
+  if (HALF_GALLON.test(t)) {
+    size = 'half gallon';
+    t = t.replace(HALF_GALLON, ' ');
+  }
 
   // Notes to self ("already showing some frostbite so should probably be used soon").
   let notes: string | undefined;
@@ -490,6 +498,14 @@ export function parseNoteLine(rawLine: string, opts: { location?: Location; toda
     t = t.replace(/\b(already\s+)?(opened|open)\b|\b(ya\s+)?abiert[oa]s?\b/gi, ' ');
   }
 
+  // Thawed ("ground beef, thawed") says how the food is, not what it is: kept as a note,
+  // and the food goes in the fridge, even one bought frozen.
+  const thaw = THAWED.exec(t);
+  if (thaw) {
+    notes = [notes, thaw[0].toLowerCase()].filter(Boolean).join('; ');
+    t = t.replace(new RegExp(THAWED.source, 'gi'), ' ');
+  }
+
   // Inline location ("in the freezer").
   let location = opts.location;
   const loc = /\b(?:(?:in|en)\s+(?:the\s+|el\s+|la\s+)?)?(freezer|fridge|refrigerator|pantry|refri|refrigerador|nevera|heladera|congelador|despensa|alacena)\b/i.exec(t);
@@ -497,14 +513,6 @@ export function parseNoteLine(rawLine: string, opts: { location?: Location; toda
     const w = loc[1].toLowerCase();
     location = SPANISH_PLACE[w] ?? (w === 'freezer' ? 'freezer' : w === 'pantry' ? 'pantry' : 'fridge');
     t = t.replace(loc[0], ' ');
-  }
-  // "Frozen" after the food is where it's kept: "bread frozen", "chicken breasts, frozen",
-  // "chicken thighs (frozen)". Before it, it's the food's name: "frozen peas". (Spanish puts
-  // it after the food in the name: "chícharos congelados" are frozen peas.)
-  const frozen = /[\s,(]+frozen[)\s.,]*$/i.exec(t);
-  if (!loc && frozen) {
-    location = 'freezer';
-    t = t.slice(0, frozen.index) + ' ';
   }
 
   // How much is left.
@@ -517,7 +525,7 @@ export function parseNoteLine(rawLine: string, opts: { location?: Location; toda
   const frac = FRACTION_LEFT.exec(t);
   const words = /\b(?:about\s+)?(two|one)[- ]thirds?\s*(full|left|gone|remaining)?/i.exec(t);
   const half =
-    /\b(?:about\s+)?half(?:\s+a)?(?:\s+(?:bag|box|bottle|jar|block|tub|carton|container))?\s*(left|gone|full|remaining)?\b|\b(?:queda\s+)?(?:la\s+)?mitad\b|\ba\s+la\s+mitad\b/i.exec(t);
+    /\b(?:about\s+)?half(?:\s+a)?(?:\s+(?:bag|box|bottle|jar|block|tub|carton|container|gallon))?\s*(left|gone|full|remaining)?\b|\b(?:queda\s+)?(?:la\s+)?mitad\b|\ba\s+la\s+mitad\b/i.exec(t);
   const little =
     /\b(almost\s+(?:gone|empty|out)|nearly\s+(?:gone|empty)|a\s+little\s+left|(?:one|a)\s+(?:slice|piece|serving|bit)\s+left|queda\s+poco|casi\s+(?:vac[ií]o|vac[ií]a|se\s+acaba|no\s+queda))(?=\s|$|[,.])/i.exec(t);
   if (frac && Number(frac[2]) > 0 && Number(frac[1]) < Number(frac[2])) {
@@ -543,7 +551,6 @@ export function parseNoteLine(rawLine: string, opts: { location?: Location; toda
   }
 
   // Package size and how many.
-  let size: string | undefined;
   // "Two 2.5 lb bags of …", "5 17.6 oz packs", "6 1-lb. pouches", "5 1-pound bags"
   const countSize = new RegExp(`\\b${NUM}\\s+(\\d+(?:\\.\\d+)?)\\s*-?\\s*${UNIT}\\.?\\s*(?:packs?|bags?|pouches?|cans?|bottles?|jars?|box(?:es)?|containers?|blocks?|tubs?|cartons?)?\\b`, 'i').exec(t);
   if (countSize && count === undefined) {
@@ -561,10 +568,6 @@ export function parseNoteLine(rawLine: string, opts: { location?: Location; toda
   if (!size && single) {
     size = cleanSize(single[1], single[2]);
     t = t.replace(single[0], ' ');
-  }
-  if (!size && /\bhalf[- ]gallon\b/i.test(t)) {
-    size = 'half gallon';
-    t = t.replace(/\bhalf[- ]gallon\b/i, ' ');
   }
   // "4-packs" (packs of four) → size; "Three pack of", "Two-pack", "Two packs" → count
   // "chicken thighs, 4-packs" = packs of four (size); "Peanut Butter 2-Pack" = two of them.
@@ -669,6 +672,8 @@ export function parseNoteLine(rawLine: string, opts: { location?: Location; toda
     .trim()
     .toLowerCase();
   name = name.replace(/^(and|with|&|from)\s+|\s+(and|with|&|from)$/g, '').trim();
+  // How a food is kept, with no food: "frozen" on its own.
+  if (KEPT_ONLY.test(name)) name = '';
   if (!name) {
     issues.push(tr('food.notes.noName'));
     name = raw.toLowerCase();
@@ -678,6 +683,8 @@ export function parseNoteLine(rawLine: string, opts: { location?: Location; toda
   const es = spanishName(name);
   if (es) name = es;
   else {
+    // "chicken thighs (frozen)" is frozen chicken thighs: "frozen" first, so the food is the last word.
+    name = frozenFirst(name);
     const nameWords = name.split(' ');
     nameWords[nameWords.length - 1] = normalizeName(nameWords[nameWords.length - 1]) || nameWords[nameWords.length - 1];
     name = nameWords.join(' ');
@@ -690,7 +697,7 @@ export function parseNoteLine(rawLine: string, opts: { location?: Location; toda
 
   const fromText = classify(classText);
   const group = fromText !== 'other' ? fromText : classify(name);
-  const where: Location = location ?? usualPlace(name, group);
+  const where: Location = location ?? (thaw ? 'fridge' : usualPlace(name, group));
   const { expiresAt, estimated } = computeExpiry({ group, location: where, opened, printedDate, kind: dateKind, today });
   if (markedExpired && !printedDate) {
     // "expired" with no date: already past.

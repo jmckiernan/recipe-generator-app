@@ -139,3 +139,47 @@ describe('foods that keep their flag', () => {
     expect(flags(flagged)).toEqual(all(flagged, true));
   });
 });
+
+describe('bread rolls, matzo and ditalini have gluten', () => {
+  test('every bread roll by name, matzo and ditalini, also in Spanish', () => {
+    const cases: [string, string][] = [
+      ['bolillo roll', 'gluten'], ['bolillos', 'gluten'], ['pan bolillo', 'gluten'], ['teleras', 'gluten'], ['bolillos', 'trigo'],
+      ['hero roll', 'gluten'], ['sandwich rolls', 'wheat'], ['slider rolls', 'gluten'], ['hamburger rolls', 'gluten'],
+      ['hot dog rolls', 'gluten'], ['potato rolls', 'gluten'], ['split-top rolls', 'gluten'], ['parker house rolls', 'gluten'],
+      ['matzo', 'gluten'], ['matzos', 'wheat'], ['matzoh', 'gluten'], ['matzah', 'gluten'], ['matzá', 'trigo'],
+      ['matzo meal', 'gluten'], ['egg matzo', 'gluten'], ['whole wheat matzo', 'gluten'],
+      ['ditalini', 'gluten'], ['ditalini', 'trigo'], ['ditalini pasta', 'wheat'],
+      // A gluten-free label doesn't take wheat out (wheat starch).
+      ['gluten-free matzo', 'wheat'],
+    ];
+    expect(flags(cases)).toEqual(all(cases, true));
+  });
+
+  test('not the same foods made without wheat, nor other rolls', () => {
+    const cases: [string, string][] = [
+      // Oat matzo is made for people who can't have gluten; ditalini made from beans or rice says so.
+      ['oat matzo', 'gluten'], ['oat matzah', 'gluten'], ['oat matzos', 'wheat'], ['gluten-free matzo', 'gluten'],
+      ['chickpea ditalini', 'gluten'], ['brown rice ditalini', 'wheat'], ['gluten-free ditalini', 'gluten'],
+      ['gluten-free hamburger rolls', 'gluten'],
+      // Rolls that aren't bread.
+      ['pork roll', 'gluten'], ['summer rolls', 'gluten'], ['sushi rolls', 'gluten'], ['cabbage rolls', 'gluten'],
+      ['california roll', 'gluten'], ['rolled oats', 'gluten'], ['rollos de col', 'gluten'],
+      // Spanish words that only hold "telera": pastry cream and a cocktail shaker.
+      ['crema pastelera', 'gluten'], ['coctelera', 'gluten'],
+    ];
+    expect(flags(cases)).toEqual(all(cases, false));
+  });
+
+  test('typed as one food, the food made without wheat is still that food', () => {
+    const cases: [string, string][] = [['oat matzo', 'matzo'], ['chickpea ditalini', 'ditalini'], ['bolillos', 'bolillo']];
+    expect(flags(cases)).toEqual(all(cases, true));
+  });
+
+  test('recipes made with them', () => {
+    expect(violatesAllergies(recipe('matzo', 'egg', 'butter', 'salt'), ['gluten'])).toBe(true);
+    expect(violatesAllergies(recipe('ditalini', 'cannellini beans', 'crushed tomatoes', 'garlic'), ['wheat'])).toBe(true);
+    expect(violatesAllergies(recipe('bolillo roll', 'refried beans', 'monterey jack'), ['gluten'])).toBe(true);
+    expect(violatesAllergies(recipe('oat matzo', 'egg', 'olive oil', 'salt'), ['gluten'])).toBe(false);
+    expect(violatesAllergies(recipe('chickpea ditalini', 'frozen peas', 'olive oil', 'garlic'), ['gluten'])).toBe(false);
+  });
+});

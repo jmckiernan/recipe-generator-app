@@ -18,6 +18,7 @@ import { TYPED_MAX } from '../../domain/typedAmount';
 import * as repo from '../../db/repo';
 import { Button, useColors, Card, Chip, H2, Input, Muted, Row } from '../../components/ui';
 import { Columns, Page } from '../../components/layout';
+import { AnnouncementBanner } from '../../components/AnnouncementBanner';
 import { RunningLow } from '../../components/RunningLow';
 import { withoutRestock } from '../../domain/restock';
 import { SendToDelivery } from '../../components/SendToDelivery';
@@ -100,6 +101,7 @@ export default function ShoppingList() {
           : undefined
       }
     >
+      <AnnouncementBanner />
       <Columns
         sideWidth={340}
         main={

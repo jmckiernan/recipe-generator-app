@@ -5,6 +5,7 @@
 import {
   BABY_ALLERGENS,
   BABY_TIPS,
+  SMALL_CHILI_TSP_PER_SERVING,
   SMALL_TSP_PER_SERVING,
   babyAllergenText,
   babyCheck,
@@ -79,6 +80,13 @@ describe('baby-friendly: the rules', () => {
     expect(reasons(recipe({ title: 'Spicy chicken and rice' }))).toContain('spicy');
     expect(reasons(recipe({ title: 'Jerk chicken thighs' }))).toContain('spicy');
     expect(reasons(recipe({ tags: ['dinner', 'spicy'] }))).toContain('spicy');
+    // Hot blends with no chili in their names.
+    for (const hot of ['berbere', 'suya spice', 'shichimi togarashi', 'nduja', "frank's redhot"]) {
+      expect([hot, reasons(plus(ing(hot, '1 tsp')))]).toEqual([hot, ['spicy']]);
+    }
+    expect(reasons(recipe({ title: 'Suya beef skewers' }))).toContain('spicy');
+    // Spanish "suya" is "theirs".
+    expect(isBabyFriendly(recipe({ steps: ['Cocina el pollo.', 'Cada quien sirve la suya.'] }))).toBe(true);
     for (const mild of ['paprika', 'ground cumin', 'cinnamon', 'garam masala', 'mild green chiles', 'sweet peppers', 'buffalo mozzarella']) {
       expect([mild, isBabyFriendly(plus(ing(mild, '1 tsp')))]).toEqual([mild, true]);
     }
@@ -253,6 +261,119 @@ describe('baby-friendly: the rules', () => {
 
   test('no ingredients, no verdict', () => {
     expect(reasons(recipe({ ingredients: [] }))).toEqual(['unknown']);
+  });
+});
+
+describe('baby-friendly: a little plain chili powder', () => {
+  // 1 tsp of chili powder for 4: a quarter teaspoon a serving.
+  const tacos = (over: Partial<Recipe> = {}, ...more: RecipeIngredient[]) =>
+    recipe({
+      title: 'Chicken tacos',
+      cuisine: 'mexican',
+      ingredients: [ing('chicken breast', '1 lb'), ing('corn tortillas', '8'), ing('chili powder', '1 tsp'), ...more],
+      steps: ['Season the chicken with the chili powder and cook it through.', 'Serve in warm tortillas.'],
+      ...over,
+    });
+  /** Just these ingredients in the tacos. */
+  const only = (over: Partial<Recipe>, ...ings: RecipeIngredient[]) => tacos({ ...over, ingredients: [ing('chicken breast', '1 lb'), ...ings] });
+  const hot = (r: Recipe) =>
+    babyCheck(r)
+      .reasons.filter((x) => x.id === 'spicy')
+      .map((x) => x.food);
+
+  test(`less than ${SMALL_CHILI_TSP_PER_SERVING} tsp a serving stays in, with the tip to set the baby's portion aside first`, () => {
+    expect(babyCheck(tacos())).toMatchObject({ ok: true, reasons: [] });
+    expect(foodsFor(tacos(), 'setAsideChili')).toEqual(['chili powder']);
+    expect(isBabyFriendly(tacos())).toBe(true);
+    // Strictly less than ½ tsp a serving: 1½ tsp for 4 stays in; 2 tsp for 4 (exactly ½) doesn't.
+    expect(isBabyFriendly(only({}, ing('chili powder', '1½ tsp')))).toBe(true);
+    expect(hot(only({}, ing('chili powder', '2 tsp')))).toEqual(['chili powder']);
+    expect(hot(only({ servings: 2 }, ing('chili powder', '1 tsp')))).toEqual(['chili powder']);
+    expect(hot(only({}, ing('chili powder', '1 tbsp')))).toEqual(['chili powder']);
+    expect(hot(only({ servings: 2 }, ing('chili powder', '1½ tsp')))).toEqual(['chili powder']);
+    // All of it together: the tacos' 1 tsp and ½ tsp more is 1½ for 4; 1 tsp more is 2 (½ a serving, too much).
+    expect(isBabyFriendly(tacos({}, ing('chili powder', '½ tsp')))).toBe(true);
+    expect(hot(tacos({}, ing('chili powder', '1 tsp')))).toEqual(['chili powder']);
+    // A weight reads at 2.5 g a teaspoon: 4 g for 4 is 1.6 teaspoons, 5 g is 2 (too much).
+    expect(isBabyFriendly(only({}, ing('chili powder', '4 g')))).toBe(true);
+    expect(isBabyFriendly(only({}, ing('chili powder', '5 g')))).toBe(false);
+    expect(isBabyFriendly(only({}, ing('chili powder', '6 g')))).toBe(false);
+    // An amount it doesn't give can't be told.
+    expect(hot(only({}, ing('chili powder', 'to taste')))).toEqual(['chili powder']);
+    expect(hot(only({}, ing('chili powder')))).toEqual(['chili powder']);
+    // Optional is as before: leave it out of the baby's portion.
+    expect(foodsFor(only({}, ing('chili powder', '1 tbsp', { optional: true })), 'skip')).toEqual(['chili powder']);
+  });
+
+  test('only plain chili powder, the American blend: every other kind is still hot', () => {
+    for (const name of ['kashmiri chili powder', 'red chili powder', 'hot chili powder', 'ancho chili powder', 'chipotle chili powder', 'chile powder', 'chilli powder', 'chile en polvo', 'chili flakes', 'cayenne']) {
+      expect([name, isBabyFriendly(only({}, ing(name, '¼ tsp')))]).toEqual([name, false]);
+    }
+    // Chili powder only a step adds: how much, and which, the list doesn't say.
+    expect(hot(only({ steps: ['Brown the chicken with salt, cumin, and chili powder.'] }))).toEqual(['chili']);
+    // "Mild" chili powder never counted as hot.
+    expect(babyCheck(only({}, ing('mild chili powder', '1 tbsp')))).toMatchObject({ ok: true });
+  });
+
+  test('never in Indian or other Asian dishes: by cuisine, name or spices', () => {
+    for (const cuisine of ['indian', 'Indian', 'Indian-American', 'pakistani', 'thai', 'korean', 'japanese', 'chinese', 'Asian fusion', 'caribbean', 'ethiopian', 'british', 'mediterranean']) {
+      expect([cuisine, isBabyFriendly(tacos({ cuisine }))]).toEqual([cuisine, false]);
+    }
+    for (const cuisine of ['american', 'Mexican', 'Tex-Mex', 'Southwestern', 'southern', 'Mexican-inspired', undefined]) {
+      expect([cuisine, isBabyFriendly(tacos({ cuisine }))]).toEqual([cuisine, true]);
+    }
+    // No cuisine, or one that allows it: the dish's name and spices still tell.
+    for (const title of ['Chicken tikka masala', 'Red lentil dal', 'Easy chicken curry', 'Aloo gobi', 'Keema with peas', 'Thai basil chicken']) {
+      expect([title, isBabyFriendly(tacos({ cuisine: undefined, title }))]).toEqual([title, false]);
+      expect([title, isBabyFriendly(tacos({ cuisine: 'american', title }))]).toEqual([title, false]);
+    }
+    for (const spice of ['garam masala', 'curry powder', 'ground turmeric', 'fenugreek leaves', 'curry leaves', 'ghee']) {
+      expect([spice, hot(tacos({ cuisine: undefined }, ing(spice, '1 tsp')))]).toEqual([spice, ['chili powder']]);
+    }
+    expect(isBabyFriendly(tacos({ cuisine: undefined, tags: ['dinner', 'indian'] }))).toBe(false);
+    // Garam masala on its own is still a mild spice.
+    expect(isBabyFriendly(plus(ing('garam masala', '1 tsp')))).toBe(true);
+  });
+
+  test('never with anything else hot, even something optional or on top', () => {
+    expect(hot(tacos({}, ing('jalapeño', '1')))).toEqual(['jalapeño', 'chili powder']);
+    expect(hot(tacos({}, ing('jalapeño', '1', { optional: true })))).toEqual(['chili powder']);
+    expect(hot(tacos({}, ing('hot sauce', 'for serving')))).toEqual(['chili powder']);
+    expect(hot(tacos({}, ing('cayenne', 'pinch')))).toEqual(['cayenne', 'chili powder']);
+    expect(hot(tacos({}, ing('chipotle in adobo', '1 tbsp')))).toEqual(['chipotle in adobo', 'chili powder']);
+    expect(hot(tacos({}, ing('berbere', '½ tsp')))).toEqual(['berbere', 'chili powder']);
+    expect(hot(tacos({ title: 'Spicy chicken tacos' }))).toEqual(['spicy', 'chili powder']);
+    expect(hot(tacos({ tags: ['dinner', 'spicy'] }))).toEqual(['spicy', 'chili powder']);
+    // A step that adds other chili: the list's chili powder isn't it.
+    expect(hot(tacos({ steps: ['Season the chicken with the chili powder.', 'Add 2 dried chiles de árbol.'] }))).toEqual(expect.arrayContaining(['chili powder']));
+    const flakes = tacos({ steps: ['Season the chicken with the chili powder.', 'Sprinkle with chili flakes if you like.'] });
+    expect(hot(flakes)).toEqual(['chili powder']);
+    expect(foodsFor(flakes, 'skip')).toEqual(['chili']);
+    // Mild chiles aren't heat.
+    expect(isBabyFriendly(tacos({}, ing('mild green chiles', '1 can')))).toBe(true);
+  });
+
+  test('a step that names the chili powder from the list, in either language, is the same chili powder', () => {
+    expect(isBabyFriendly(tacos({ steps: ['Mix the chili powder, cumin and salt.', 'Rub it on the chicken and grill.'] }))).toBe(true);
+    // The AI's Spanish recipes: English ingredient names, Spanish steps.
+    expect(isBabyFriendly(tacos({ title: 'Tacos de pollo', steps: ['Sazona el pollo con el chile en polvo y cocínalo bien.'] }))).toBe(true);
+    // A Spanish recipe of your own: "chile en polvo" may be straight ground chile.
+    const propios = recipe({
+      title: 'Tacos de pollo',
+      ingredients: [ing('pechuga de pollo', '500 g'), ing('tortillas de maíz', '8'), ing('chile en polvo', '1 cucharadita')],
+      steps: ['Sazona el pollo con el chile en polvo.'],
+    });
+    expect(hot(propios)).toEqual(['chile en polvo']);
+  });
+
+  test('bank dishes: an Indian dish and a lot of it still no', () => {
+    // 1 tsp for 4, but in an Indian dish.
+    expect(hot(byTitle('Egg curry'))).toEqual(['chili powder']);
+    // 3 tbsp for 4.
+    expect(hot(byTitle('Tex-Mex cheese enchiladas'))).toEqual(['chili powder']);
+    // 1 tsp for 4 in an American dish is a tip now; the ketchup's sugar still says no.
+    expect(reasons(byTitle('Lentil sloppy joes'))).toEqual(['sugar']);
+    expect(foodsFor(byTitle('Lentil sloppy joes'), 'setAsideChili')).toEqual(['chili powder']);
   });
 });
 
@@ -577,7 +698,9 @@ describe('Baby-friendly: the note in words', () => {
     expect(babyTipText({ id: 'skipSugar', foods: ['sugar'] })).toBe('Leave out the sugar if you can: babies under 2 shouldn’t have added sugar.');
     expect(babyTipText({ id: 'skipSugar', foods: ['brown sugar'] })).toBe('Leave out the brown sugar if you can: babies under 2 shouldn’t have added sugar.');
     expect(babyTipText({ id: 'setAsideSalt' })).toBe('Set aside the baby’s portion before you add salt.');
+    expect(babyTipText({ id: 'setAsideChili', foods: ['chili powder'] })).toBe('Set aside the baby’s portion before you add the chili powder.');
     setLanguage('es');
+    expect(babyTipText({ id: 'setAsideChili', foods: ['chili powder'] })).toBe('Aparta la porción del bebé antes de añadir el chile en polvo.');
     expect(babyTipText({ id: 'skip', foods: ['red pepper flakes', 'walnuts'] })).toBe('Deja fuera de la porción del bebé: red pepper flakes y walnuts.');
   });
 

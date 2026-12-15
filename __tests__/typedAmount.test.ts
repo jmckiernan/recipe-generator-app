@@ -49,7 +49,7 @@ describe('a measure is the size, not part of the name', () => {
     ['1/2 lb butter', 'butter', '1/2 lb'],
     ['1 1/2 cups flour', 'flour', '1 1/2 cups'],
     ['1 1/2 lb ground beef', 'ground beef', '1 1/2 lb'],
-    ['1/2 gallon milk', 'milk', '1/2 gal'],
+    ['1/2 gallon milk', 'milk', 'half gallon'],
     ['2 cups rice', 'rice', '2 cups'],
     ['3 tbsp soy sauce', 'soy sauce', '3 tbsp'],
     ['500 g pasta', 'pasta', '500 g'],

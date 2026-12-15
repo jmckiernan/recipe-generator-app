@@ -105,7 +105,7 @@ export async function createHousehold(sb: SupabaseClient, name: string, displayN
 export async function joinHousehold(sb: SupabaseClient, code: string, displayName: string): Promise<Household> {
   const { data, error } = await sb.rpc('join_household', { p_code: normalizeInviteCode(code), p_display_name: displayName });
   if (error) throw new Error(joinErrorMessage(error.message));
-  // A wrong code gets an empty answer (0017_household_join_guard.sql counts wrong codes, and
+  // A wrong code gets an empty answer (0018_household_join_guard.sql counts wrong codes, and
   // an error would undo the count): null, or a row with no id.
   const row = data as HouseholdRow | null;
   if (!row?.id) throw new Error(t('account.household.noSuchCode'));

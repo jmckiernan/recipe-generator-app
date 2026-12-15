@@ -43,7 +43,8 @@ import { simpleCountLabel } from '../../components/useSimpleMeals';
 import { displayAmount, displayStep, servingsFactor, unitSystemFor } from '../../domain/units';
 import { halfEggs, panNotes, panPlan, weighsIn } from '../../domain/pans';
 import { isBaking, isDessert } from '../../domain/recipeTypes';
-import { bakeKeeping, DOUGH_FREEZER_DAYS, freezesAsDough, keepTime, stored, type Keeping } from '../../domain/bakeKeeping';
+import { bakeKeeping, DOUGH_FREEZER_DAYS, freezesAsDough, stored } from '../../domain/bakeKeeping';
+import { keepLine, keepTimeText } from '../../components/keepText';
 import { isIdea, minutesLabel } from '../../domain/userRecipe';
 import { aiConfigured } from '../../ai/client';
 import { confirm } from '../../components/confirm';
@@ -190,19 +191,6 @@ function FoodRecipeScreen() {
   }
 
   /** "5 days", "3 months". */
-  const keepTimeText = (days: number) => {
-    const k = keepTime(days);
-    return k.unit === 'months' ? t('plan.keep.months', { count: k.count }) : t('plan.keep.days', { count: k.count });
-  };
-  /** "These keep 5 days on the counter in a sealed container, or 3 months in the freezer." */
-  const keepLine = (k: Keeping) => {
-    const time = keepTimeText(k.days);
-    const where = t(`plan.keep.where.${k.where}` as const);
-    if (k.where === 'freezer') return t('plan.keep.keeps', { time, where });
-    if (k.freezerDays > 0) return t('plan.keep.keepsFrozen', { time, where, frozen: keepTimeText(k.freezerDays) });
-    return t('plan.keep.noFreeze', { time, where });
-  };
-
   async function saveLeftovers(n: number) {
     if (!recipe) return;
     await repo.addLeftovers(db, recipe, n, { freeze: freezeLeft });

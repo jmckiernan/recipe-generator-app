@@ -9,12 +9,9 @@ import * as Clipboard from 'expo-clipboard';
 import { shareOrCopy } from '../lib/shareText';
 import { type DeliveryItem, deliveryText, INSTACART_HOME, walmartLinks } from '../domain/delivery';
 import { instacartListUrl, instacartReady } from '../sync/delivery';
-import { AFFILIATE_IDS } from '../lib/affiliateConfig';
+import { useShopLinks } from './useShopLinks';
 import { Button, useColors, H2, Muted, Row } from './ui';
 import { useT } from '../i18n/LanguageProvider';
-
-// Optional Walmart affiliate ids (Impact), shared with the gear links (lib/affiliateConfig). Unset = plain links.
-const WALMART_AFFILIATE = AFFILIATE_IDS.walmart;
 
 // Instacart's own button colors (their brand, the same in light and dark mode) and approved wording, for when the API is on.
 const IC_BG = '#003D29';
@@ -30,7 +27,10 @@ export function SendToDelivery({ items, shareText, skipped }: { items: DeliveryI
   // The page made for this exact list; a changed list needs a new page.
   const [made, setMade] = useState<{ text: string; url: string }>();
   const [showWalmart, setShowWalmart] = useState(false);
-  const links = useMemo(() => walmartLinks(items, WALMART_AFFILIATE), [items]);
+  // Optional Walmart affiliate ids (Impact), shared with the gear links; Admin → Content can turn these links off.
+  const shop = useShopLinks();
+  const walmart = shop.ids.walmart;
+  const links = useMemo(() => walmartLinks(items, walmart), [items, walmart]);
   const text = deliveryText(items);
 
   useEffect(() => {
@@ -102,8 +102,8 @@ export function SendToDelivery({ items, shareText, skipped }: { items: DeliveryI
         </Pressable>
       )}
 
-      {items.length > 0 && <Button label={showWalmart ? t('food.delivery.hideWalmart') : t('food.delivery.walmartEach', { count: links.length })} kind="secondary" onPress={() => setShowWalmart((v) => !v)} />}
-      {showWalmart && (
+      {items.length > 0 && shop.walmartGrocery && <Button label={showWalmart ? t('food.delivery.hideWalmart') : t('food.delivery.walmartEach', { count: links.length })} kind="secondary" onPress={() => setShowWalmart((v) => !v)} />}
+      {showWalmart && shop.walmartGrocery && (
         <View style={{ gap: 6 }}>
           {links.map((l) => (
             <Pressable key={l.label} accessibilityRole="link" onPress={() => Linking.openURL(l.url)}>

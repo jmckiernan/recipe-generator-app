@@ -43,6 +43,7 @@ import { MoreByCategory } from '../../components/MoreByCategory';
 import { useSimpleMeals } from '../../components/useSimpleMeals';
 import { Button, useColors, Card, Chip, ExpiryBadge, H2, Input, Muted, Row } from '../../components/ui';
 import { Columns, Grid, LinkCard, Page, Segmented, SectionTitle, useMainColumns, useWide, type PressState } from '../../components/layout';
+import { AnnouncementBanner } from '../../components/AnnouncementBanner';
 import { joinList, localeTag, t as tr } from '../../i18n';
 import { useT } from '../../i18n/LanguageProvider';
 import { makeStyles } from '../../components/useTheme';
@@ -668,6 +669,7 @@ export default function Tonight() {
   if (!wide) {
     return (
       <Page>
+        <AnnouncementBanner />
         <TonightCook />
         <PlanReminderCard />
         {leftoversCard}
@@ -693,6 +695,7 @@ export default function Tonight() {
 
   return (
     <Page title={tr('common.tonight')} subtitle={subtitle}>
+      <AnnouncementBanner />
       <Columns
         main={
           <>

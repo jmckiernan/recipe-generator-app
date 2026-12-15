@@ -112,6 +112,20 @@ export function parseBankRecipe(row: BankRow): Recipe | undefined {
 }
 
 /**
+ * Why phones would skip this recipe, in a few words; undefined when they'd take it.
+ * Admin checks an edit with this before saving (the database checks less).
+ */
+export function bankRecipeProblem(id: string, recipe: unknown): string | undefined {
+  const parsed = BankRecipe.safeParse(recipe);
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0];
+    const where = issue?.path.length ? issue.path.join('.') : 'the recipe';
+    return `${where}: ${issue?.message ?? 'not readable'}`;
+  }
+  return parsed.data.id === id ? undefined : `its id is "${parsed.data.id}", not "${id}"`;
+}
+
+/**
  * Rows saved per transaction. Anything else the app saves meanwhile waits for the
  * open one (src/db/transaction.ts), so it's kept short.
  */

@@ -65,6 +65,8 @@ const RULES: Rule[] = [
   // Longer phrases first: the first alternative that matches at a spot wins.
   R('frozen', 'freezer', 60, 60, /\b((frozen yogurt|yogurt|froyo) bark|ice cream (cakes?|pies?|sandwich(es)?|bars?)|ice cream|gelato|sorbet|nice cream|frozen yogurt|froyo|popsicles?|ice pops?|semifreddo|granita|sundaes?)\b/),
   R('pudding', 'fridge', 3, 0, /\b(puddings?|custards?|flan|panna cotta|mousse|cr[eè]me br[uû]l[eé]e|pots? de cr[eè]me|parfaits?|posset|[eé]clairs?|cream puffs?|profiteroles|cannoli|zabaglione|fool)\b/),
+  // Chia pudding keeps longer than a cooked one: 5 days, covered.
+  R('pudding', 'fridge', 5, 0, /\bchia (seed )?puddings?\b/),
   R('breadPudding', 'fridge', 4, 60, /\bbread puddings?\b/),
   R('creamCake', 'fridge', 3, 0, /\b(tres leches( cake)?|icebox cakes?|ice box cakes?|shortcakes?|pavlovas?|eton mess|tiramis[uù]|trifles?|poke cakes?|boston cream( pie)?|mousse cakes?|cr[eê]pe cakes?)\b/),
   R('cheesecake', 'fridge', 5, 60, /\bcheesecakes?\b/),

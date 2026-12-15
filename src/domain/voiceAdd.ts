@@ -3,8 +3,8 @@
 // Spanish works too: "compré pollo, dos pimientos y arroz; el helado en el congelador".
 
 import type { Location } from './types';
-import { holdAndFoods } from './normalize';
-import { parseQuickAdd, type ParsedEntry } from './quickAdd';
+import { KEPT_ONLY } from './normalize';
+import { parseQuickAdd, quickAddParts, type ParsedEntry } from './quickAdd';
 
 /** Phrases that introduce food rather than name it; each becomes a separator. Longer phrases first. */
 const LEAD_INS = [
@@ -51,10 +51,20 @@ export function cleanSpoken(text: string): string {
 /** Spoken text → entries, each with a place when one was said ("ice cream in the freezer"). */
 export function voiceEntries(text: string): (ParsedEntry & { location?: Location })[] {
   const out: (ParsedEntry & { location?: Location })[] = [];
-  // Half and half is one food, though it has "and" in it.
-  for (const part of holdAndFoods(cleanSpoken(text)).split(/,|\n|;|\band\b|\by\b|\+/i)) {
-    let seg = part.trim();
-    if (!seg) continue;
+  const segs: string[] = [];
+  let lead = '';
+  // Split as quick add splits: "mac and cheese and milk" is two foods.
+  for (const seg of quickAddParts(cleanSpoken(text))) {
+    // "Frozen" goes with the food it's said after (or before, when it comes first), not a food of its own.
+    if (KEPT_ONLY.test(seg.replace(PLACE, '').trim())) {
+      if (segs.length) segs[segs.length - 1] += ` ${seg}`;
+      else lead = `${lead} ${seg}`.trim();
+      continue;
+    }
+    segs.push(lead ? `${lead} ${seg}` : seg);
+    lead = '';
+  }
+  for (let seg of segs) {
     const place = seg.match(PLACE);
     let location: Location | undefined;
     if (place) {

@@ -64,6 +64,8 @@ const EXACT: Record<string, string> = {
   'The AI could not rewrite this recipe.': 'La IA no pudo reescribir esta receta.',
   'AI features are taking a short break. Everything else in FridgeChef still works. Try again a little later.':
     'Las funciones de IA están en una pausa corta. Todo lo demás en FridgeChef sigue funcionando. Intenta de nuevo un poco más tarde.',
+  'FridgeChef’s online features are taking a short break for maintenance. Your food, recipes and plans on this phone still work. Try again a little later.':
+    'Las funciones en línea de FridgeChef están en una pausa corta por mantenimiento. Tu comida, recetas y planes en este teléfono siguen funcionando. Intenta de nuevo un poco más tarde.',
   "AI features have reached today's limit for the whole app. They start again at midnight UTC; everything else still works.":
     'Las funciones de IA llegaron al límite de hoy para toda la app. Vuelven a la medianoche (UTC); todo lo demás sigue funcionando.',
   'Request too large': 'La solicitud es demasiado grande',

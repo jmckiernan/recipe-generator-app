@@ -1,4 +1,4 @@
-// Meal prep / batch cooking planner (feature #13).
+// Meal prep / batch cooking planner (feature #13), with an optional make-ahead treat.
 
 import { useMemo, useState } from 'react';
 import { Pressable, Text } from 'react-native';
@@ -10,6 +10,7 @@ import * as repo from '../db/repo';
 import { Button, useColors, Card, Chip, H2, Muted, Row } from '../components/ui';
 import { Page } from '../components/layout';
 import { BatchStepper } from '../components/BatchStepper';
+import { keepLine } from '../components/keepText';
 import { useT } from '../i18n/LanguageProvider';
 
 export default function MealPrep() {
@@ -21,11 +22,26 @@ export default function MealPrep() {
   const [canBuy, setCanBuy] = useState(1);
   const [batches, setBatches] = useState(1);
   const [added, setAdded] = useState<string>();
+  const [treat, setTreat] = useState(false);
+  const [skipTreats, setSkipTreats] = useState<string[]>([]);
+  /** "No other dessert fits", for the treat it was said about. */
+  const [treatNote, setTreatNote] = useState<{ id: string; text: string }>();
 
   const plan = useMemo(
-    () => planMealPrep(allRecipes, items, profile, ratings, { dishes, canBuy, batches }),
-    [allRecipes, items, profile, ratings, dishes, canBuy, batches],
+    () => planMealPrep(allRecipes, items, profile, ratings, { dishes, canBuy, batches, treat, skipTreats }),
+    [allRecipes, items, profile, ratings, dishes, canBuy, batches, treat, skipTreats],
   );
+  const treatPick = plan.treat?.pick.recipe;
+
+  /** Another treat. With none to swap in, the one you have stays. */
+  function swapTreat() {
+    if (!treatPick) return;
+    const skip = [...skipTreats, treatPick.id];
+    const next = planMealPrep(allRecipes, items, profile, ratings, { dishes, canBuy, batches, treat: true, skipTreats: skip });
+    if (!next.treat) return setTreatNote({ id: treatPick.id, text: t('plan.week.noOtherTreat') });
+    setTreatNote(undefined);
+    setSkipTreats(skip);
+  }
 
   async function addShopping() {
     const n = await repo.addToShopping(
@@ -54,6 +70,10 @@ export default function MealPrep() {
           ))}
         </Row>
         <BatchStepper label={t('plan.mealPrep.batchLabel')} value={batches} onChange={setBatches} />
+        <Row>
+          <Chip label={t('plan.mealPrep.treat')} active={treat} onPress={() => setTreat(!treat)} />
+          <Muted>{t('plan.mealPrep.treatHint')}</Muted>
+        </Row>
       </Card>
 
       {plan.picks.length === 0 ? (
@@ -91,6 +111,36 @@ export default function MealPrep() {
               </Pressable>
             </Link>
           ))}
+
+          {treat &&
+            (plan.treat && treatPick ? (
+              <Card>
+                <Text style={{ fontSize: 13, fontWeight: '700', color: C.muted, textTransform: 'uppercase' }}>{t('plan.mealPrep.treat')}</Text>
+                <Link href={{ pathname: '/recipe/[id]', params: { id: treatPick.id } }} asChild>
+                  <Pressable>
+                    <Row style={{ justifyContent: 'space-between' }}>
+                      <Text style={{ fontSize: 17, fontWeight: '600', color: C.text, flexShrink: 1 }}>{treatPick.title}</Text>
+                      <Muted>{t('common.minutes', { count: treatPick.minutes })}</Muted>
+                    </Row>
+                  </Pressable>
+                </Link>
+                <Muted>
+                  {plan.treat.pick.missing.length
+                    ? t('plan.mealPrep.servingsNeed', { count: treatPick.servings ?? 2, foods: plan.treat.pick.missing.join(', ') })
+                    : t('plan.mealPrep.servingsHave', { count: treatPick.servings ?? 2 })}
+                </Muted>
+                <Muted>{keepLine(plan.treat.keeping)}</Muted>
+                {plan.treat.freezeHalf && <Text style={{ color: C.text }}>❄️ {t('plan.mealPrep.freezeHalf')}</Text>}
+                <Row>
+                  <Chip label={t('plan.week.swap')} onPress={swapTreat} />
+                </Row>
+                {treatNote?.id === treatPick.id && <Muted>{treatNote.text}</Muted>}
+              </Card>
+            ) : (
+              <Card>
+                <Muted>{t('plan.mealPrep.noTreat')}</Muted>
+              </Card>
+            ))}
 
           <Card>
             <H2>{t('plan.mealPrep.gamePlan')}</H2>

@@ -49,12 +49,40 @@ const LEAD_AMOUNT = new RegExp(`^(${AMOUNT})\\s*x?\\s+`);
 const CONTAINERS_ES =
   /^(bolsas?|cajas?|cart[oó]n(es)?|latas?|frascos?|botellas?|paquetes?|manojos?|cabezas?|kilos?|kg|gramos?|gr|g|litros?|l|libras?|onzas?|galones?|gal[oó]n|envases?|botes?|barras?|dientes?|piezas?|pzas?|rebanadas?|tazas?)\s+(de\s+)?/;
 
-export function parseQuickAdd(text: string): ParsedEntry[] {
-  // Half and half and mac and cheese are one food each, though they have "and" in them.
+/** "half", "a half", "half a", "1/2" (not in "1 1/2") or "½", before "gallon". */
+const HALF_OF = String.raw`\b(?:an?\s+)?half[\s-]+(?:an?\s+)?|(?<![\d/][\s-]*)\b1\/2[\s-]*|½[\s-]*`;
+/** How much is left: "half a gallon left", "half a gallon of milk left". */
+const LEFT = String.raw`(?:\s+of(?:\s+[\w'’]+){1,3})?\s*(?:left|gone|remaining)\b`;
+
+/**
+ * A half gallon, the size of a carton or jug of milk, however it's written: "half gallon",
+ * "half-gallon", "a half gallon", "half a gallon", "1/2 gal", "½ gallon", "medio galón". Not
+ * "half a gallon (of milk) left", which is how much is left. Takes the "of" after it along
+ * ("half gallon of milk").
+ */
+export const HALF_GALLON = new RegExp(
+  String.raw`(?:${HALF_OF})gal(?:lon)?s?\b\.?(?!${LEFT})(?:\s+of\b)?|\bmedios?\s+gal(?:ones|[oó]n)\b(?:\s+de\b)?`,
+  'i',
+);
+
+/** What separates foods: commas, new lines, "+", "and" ("y"), but not the "-and-" in "mac-and-cheese". */
+const BREAKS = /,|\n|;|(?<!-)\band\b(?!-)|\by\b|\+/i;
+
+/**
+ * Typed or spoken text split into its foods' text: "2 onions, milk and eggs" → "2 onions",
+ * "milk", "eggs". Markup and other scripts' digits are read first (plainTyped). Foods with
+ * "and" in their names ("mac and cheese", "half and half") are held as one word
+ * (holdAndFoods) and stay one food.
+ */
+export function quickAddParts(text: string): string[] {
   return holdAndFoods(plainTyped(text))
-    .split(/,|\n|;|\band\b|\by\b|\+/i)
+    .split(BREAKS)
     .map((s) => s.trim())
-    .filter(Boolean)
+    .filter(Boolean);
+}
+
+export function parseQuickAdd(text: string): ParsedEntry[] {
+  return quickAddParts(text)
     .map(parseOne)
     .filter((e): e is ParsedEntry => e !== null);
 }
@@ -71,6 +99,12 @@ function parseOne(raw: string): ParsedEntry | null {
   if (after && countAfter !== undefined) s = s.slice(0, after.index);
   s = s.replace(/\((?:e?s)\)(?=\s|$)/g, '').trim();
 
+  // A half gallon is the size, not half of one: "half gallon of milk" is milk, full.
+  let size: string | undefined;
+  if (HALF_GALLON.test(s)) {
+    size = 'half gallon';
+    s = s.replace(HALF_GALLON, ' ').replace(/\s+/g, ' ').trim();
+  }
   // Articles: "the milk", "el helado", "las fresas".
   s = s.replace(THE, '');
   // A range is its first number: "2-3 eggs" → 2 eggs, "1-2 cups of milk" → 1 cup.
@@ -82,8 +116,9 @@ function parseOne(raw: string): ParsedEntry | null {
     const name = foodName(measure.rest);
     return name && countAfter !== 0 ? { name, count: countAfter ?? 1, qtyLevel, size: measure.size } : null;
   }
-  // "half a", "half an", "half of a", "1/2"; "medio", "media", "la mitad de" (but "media docena" is 6)
-  const half = s.match(/^(half(\s+of)?(\s+an?)?|1\/2(\s+an?)?|medio|media(?!\s+docena)|(la\s+)?mitad\s+de(\s+una?)?)\s+/);
+  // "half a", "half an", "half of a", "1/2"; "medio", "media", "la mitad de" (but "media docena"
+  // is 6, and "media crema" is a cream, like half and half).
+  const half = s.match(/^(half(\s+of)?(\s+an?)?|1\/2(\s+an?)?|medio|media(?!\s+(?:docena|crema))|(la\s+)?mitad\s+de(\s+una?)?)\s+/);
   if (half) {
     qtyLevel = 'half';
     s = s.slice(half[0].length);
@@ -153,7 +188,7 @@ function parseOne(raw: string): ParsedEntry | null {
   if (count === 0) return null;
   const name = foodName(s);
   if (!name) return null;
-  return { name, count: Math.max(1, count ?? 1), qtyLevel };
+  return { name, count: Math.max(1, count ?? 1), qtyLevel, ...(size ? { size } : {}) };
 }
 
 /**

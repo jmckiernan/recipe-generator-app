@@ -85,6 +85,13 @@ and Claude for fresh recipe ideas.
     same food twice.
   - It shows total servings, a cooking order (longest dish first), and a combined shopping
     list.
+  - **🧁 Make-ahead treat** (off unless you turn it on) adds one dessert or sweet bake,
+    picked after the dishes from what they leave. Only treats that last as long as the
+    prep (4 days) qualify: cookies, brownies, banana bread, bars, energy bites, cheesecake,
+    frozen treats. Muffins, cakes and scones, which go sooner, come with "Freeze half on
+    prep day and thaw it midweek". Puddings, cream pies, toppings and treats made to eat at
+    once (sundaes, mug cakes) never qualify. The card says how it keeps, Swap offers
+    another, and its shopping joins the list. Desserts are never one of the dishes.
 - **AI ideas** take a Lighter/Classic/Hearty style too.
 - **Running low soon** (List tab): learns how often you buy each food ("milk about every 6
   days") from this device's history and suggests it a day or two before you usually run out:
@@ -353,7 +360,9 @@ so it covers toddlers too. The rules read the recipe's ingredients, amounts, tit
 (`src/domain/baby.ts`). A dish is not baby-friendly if it has:
 
 - honey (botulism risk under 12 months), even cooked;
-- heat: chili, jalapeño, hot sauce, curry paste… (mild spices and herbs are fine);
+- heat: chili, jalapeño, hot sauce, curry paste, hot blends like berbere, suya spice and
+  shichimi togarashi… (mild spices and herbs are fine, and so is a little plain chili powder;
+  see below);
 - something a baby can choke on that can't be cut or mashed: whole nuts and seeds,
   popcorn, hot dogs, candy, chips;
 - something that stays raw: sushi, ceviche, carpaccio, or raw-egg sauces like
@@ -367,6 +376,27 @@ so it covers toddlers too. The rules read the recipe's ingredients, amounts, tit
 
 Drinks never count (juice before 1 and sweet drinks before 2 aren't for babies); they have
 their own page anyway. When the rules can't tell, they say no.
+
+**A little plain chili powder.** American chili powder is a mild blend, mostly ground ancho
+with cumin, garlic and oregano. Less than ½ teaspoon a serving (all of the dish's chili powder
+together) can stay in a dish, with the tip "Set aside the baby's portion before you add the
+chili powder", when all of these hold:
+
+- the ingredient is plain "chili powder". "Chile powder" (pure ground chile in US usage),
+  "chilli powder" (British and Indian), Spanish "chile en polvo" and named kinds (Kashmiri,
+  red, hot, ancho, chipotle) still count as heat, and so does chili powder a step adds
+  without the ingredient list naming it;
+- the cuisine says American, Mexican, Tex-Mex, Southwestern or Southern ("Mexican-inspired"
+  counts), or isn't given. Never Indian or other Asian dishes, where chili powder is often
+  straight ground chili: not by their cuisine, nor by a name or spice like curry, masala,
+  tikka, dal or turmeric;
+- nothing else in it is hot, not even something optional or on top: no jalapeño, hot sauce
+  or chili flakes, and no "spicy" in the title or tags;
+- the recipe says how much. "To taste" is a no.
+
+In the bank this labels 58 more recipes, 25 dishes and their variants (tacos, fajitas,
+burrito bowls, black bean burgers), mostly with 1 to 2 teaspoons for 4. The bank's one-time review (below) reads them too, and can
+still say no.
 
 **Spanish recipes.** The rules read Spanish too: your own recipes written in Spanish, and
 the AI's when the app runs in Spanish (Spanish titles and steps, English ingredient names).
@@ -432,7 +462,7 @@ Likes, ratings, nutrition, and the week plan stay personal.
 - **Sign in** with a 6-digit code emailed to you (Taste → Household). No password needed.
 - **Create** a household, or **join** one with a 6-character invite code like `K7Q-2MX`.
   Food already on your phone is added to the household. After 10 wrong codes in an hour,
-  joining waits until the hour is up (`0017_household_join_guard.sql`).
+  joining waits until the hour is up (`0018_household_join_guard.sql`).
 - **Works offline:** changes are saved on the phone and sync when you're back online. If two
   people edit the same item, the change that reaches the server last wins.
 - **Cooking for** (on Tonight): **Everyone** avoids every member's allergies, **Just me**
@@ -454,9 +484,9 @@ Likes, ratings, nutrition, and the week plan stay personal.
    `0005_app_settings.sql`, `0006_shopping_store.sql`, `0007_recipe_bank.sql`,
    `0008_bookmarks.sql` for the shared Want to cook list, … `0010_household_people.sql`,
    `0011_meal_plan_cooks.sql` for shared cooks, … `0015_meal_plan_daytime_cooks.sql` for
-   breakfast and lunch cooks, `0017_household_join_guard.sql` for invite codes). Each is safe
+   breakfast and lunch cooks, `0018_household_join_guard.sql` for invite codes). Each is safe
    to run again, except that running `0014_family_plan.sql` again puts the plan limits back
-   to its numbers. Run `0017_household_join_guard.sql` only once the app version that comes
+   to its numbers. Run `0018_household_join_guard.sql` only once the app version that comes
    with it is live: it answers a wrong invite code in a way older versions don't expect.
    Until a file is run, the app keeps that kind of data on the phone and shares it once
    the table exists.
@@ -1217,8 +1247,10 @@ and split into sections:
 | Plans & limits | AI requests and YouTube searches a day, and recipe-site searches a month, on the free, paid and Family plans; the free-trial length |
 | Free & paid | Which features need the paid plan (below) |
 | Invites | Turn invite-a-friend on or off; free days, how new a friend's account must be, rewards a year |
-| AI | Pause every AI feature; a daily AI spending cap; when Tonight offers AI ideas |
-| Activity log | Every admin change (promotion codes included), who made it and when |
+| AI | Pause every AI feature (or, for maintenance, every online feature); a daily AI spending cap; when Tonight offers AI ideas |
+| Content | An announcement banner for everyone, a note on the Upgrade card, the shop links and their affiliate ids |
+| Recipe bank | Counts and search; read, publish, retire, bring back or delete draft recipes; fix a recipe in a form or as JSON |
+| Activity log | Every admin change (promotion codes and recipe bank changes included), who made it and when |
 | Feature guide | Every feature, how it works and how to check it |
 
 Settings for everyone live in Supabase `app_settings` (`0005_app_settings.sql`); the server
@@ -1231,6 +1263,9 @@ be `0013_admin_controls.sql`: if you ran that, run 0013_ai_calls, 0014 and then 
 replaces everything the old file made, and leaves `use_quota` to 0014). Until then, People,
 the Activity log and saving limits say to run it first; the rest works, but changes aren't
 logged. No new Netlify variables.
+
+**The Recipe bank section** needs `supabase/migrations/0017_admin_recipe_bank.sql` too (after
+0007 and 0016; safe to run again). Until then it says to run it, and drafts stay hidden.
 
 ### People: helping someone
 
@@ -1354,10 +1389,57 @@ upgrade on the web with card `4242 4242 4242 4242` and the code. Card
   record can't be read (before `0013_ai_calls.sql`), it counts today's AI requests at the
   estimated $0.0016 each instead (`server/aiEstimate.ts`). Either way it isn't your bill, so
   set a spend limit in the Claude Console too. If neither total can be read, AI stays on.
+- **Maintenance**: set "Pausing stops" to **Every online feature** and the pause also stops
+  recipe links, YouTube and Instagram imports (every `/api` route), with a maintenance
+  message (or yours). Sign-in, billing and the Stripe webhook, invites, sharing and Admin
+  keep working, so you can always turn it back on. Warn people first with an announcement
+  (Admin → Content).
+
+### Content (Admin → Content)
+
+Saved in `app_settings` (`announcement`, `upgrade_note`, `shop_links`); phones pick changes up
+within about 30 minutes, the phone you saved from right away. Only the app reads them.
+
+- **Announcement**: a banner at the top of Tonight, Plan, My Food and List, in English and
+  Spanish (blank Spanish = English), as news or a warning, with an optional link (`https://…`
+  or a screen like `/my-plan`) and an end date. People can close it (unless you turn that
+  off); changing the message or link makes it show again for everyone.
+- **Upgrade card note**: one line on the Plan screen's Upgrade card, e.g. a sale and its
+  promotion code. Prices stay in Stripe.
+- **Shop links**: turn the gear links (recipes and the gear wishlist), protein powder links
+  and Walmart grocery links (Send to… on the list) on or off, and set the Amazon and Walmart
+  affiliate ids. Blank uses the build's `EXPO_PUBLIC_` ids; ids that don't look right are
+  ignored.
+
+### Recipe bank (Admin → Recipe bank)
+
+The shared recipes phones download (`recipe_bank`, `0007_recipe_bank.sql`), with counts of
+published, draft and retired recipes, search by title or id, and filters (status, where a
+recipe came from, main recipes only).
+
+- A recipe's page shows it as phones get it, its versions (or its main recipe), and:
+  **Publish** a draft (its draft versions go too; a version needs its main recipe published
+  first), **Retire** (its versions go too), **Bring back** (its versions stay retired: bring
+  each back on its own page), **Delete draft** (drafts only: phones never had them).
+- **Edit** fixes the title, times, servings, cuisine, main protein, tags, why it's good,
+  ingredients (amount, name, how much of the package, optional) and steps; **Edit the JSON**
+  changes anything else. The page checks the recipe the way phones read it before saving, and
+  the database checks it again (0007's rules). Changing ingredients or steps drops the
+  baby-friendly review until `npm run bank -- baby` reviews it again.
+- Phones download changes at their next check (within about 6 hours). Each change is in the
+  Activity log.
+- Every action is an admin-only database function in `0017_admin_recipe_bank.sql`
+  (`admin_bank_set_status`, `admin_bank_update`, `admin_bank_delete_draft`); a read policy
+  lets only the admin see drafts.
+- The bank tool still writes new recipes, versions, nutrition and baby reviews. `load
+  --update-published` replaces whole recipes, so leave out a dish you fixed in Admin, or make
+  the same fix in `recipe-bank/edits.json`. Drafts from AI requests are rough: `import-ai`
+  usually has them written in full.
 
 ### Activity log
 
-Every change made in Admin (settings, limits, paid time given or ended, resets) is
+Every change made in Admin (settings, limits, paid time given or ended, resets, recipe bank
+changes) is
 written by the database itself into `admin_activity`, with who did it and when. New
 promotion codes and turning one off or on are written there by the server. Settings
 and limits changed in the SQL Editor are logged too, without a name. Only the admin can read
@@ -1463,13 +1545,14 @@ cd supabase/tests && createdb fc_settings_test && psql -v ON_ERROR_STOP=1 -d fc_
 cd supabase/tests && createdb fc_referral_test && psql -v ON_ERROR_STOP=1 -d fc_referral_test -f auth_stub.sql -f ../migrations/0004_usage_limits.sql -f ../migrations/0012_referrals.sql -f referral_test.sql
 cd supabase/tests && createdb fc_family_test && psql -v ON_ERROR_STOP=1 -d fc_family_test -f auth_stub.sql -f ../migrations/0001_household.sql -f ../migrations/0004_usage_limits.sql -f ../migrations/0012_referrals.sql -f ../migrations/0014_family_plan.sql -f family_test.sql
 cd supabase/tests && createdb fc_cooks_test && psql -v ON_ERROR_STOP=1 -d fc_cooks_test -f auth_stub.sql -f ../migrations/0001_household.sql -f ../migrations/0011_meal_plan_cooks.sql -f ../migrations/0015_meal_plan_daytime_cooks.sql -f meal_plan_cooks_test.sql
-cd supabase/tests && createdb fc_join_test && psql -v ON_ERROR_STOP=1 -d fc_join_test -f auth_stub.sql -f ../migrations/0001_household.sql -f ../migrations/0017_household_join_guard.sql -f household_join_test.sql
+cd supabase/tests && createdb fc_join_test && psql -v ON_ERROR_STOP=1 -d fc_join_test -f auth_stub.sql -f ../migrations/0001_household.sql -f ../migrations/0018_household_join_guard.sql -f household_join_test.sql
 ```
 
 And the Admin controls (every migration, then the test):
 
 ```bash
 cd supabase/tests && createdb fc_admin_test && psql -v ON_ERROR_STOP=1 -d fc_admin_test -f auth_stub.sql $(for f in ../migrations/00*.sql; do printf -- '-f %s ' "$f"; done) -f admin_controls_test.sql
+cd supabase/tests && createdb fc_admin_bank_test && psql -v ON_ERROR_STOP=1 -d fc_admin_bank_test -f auth_stub.sql $(for f in ../migrations/00*.sql; do printf -- '-f %s ' "$f"; done) -f admin_recipe_bank_test.sql
 ```
 
 And running 0004 and 0012 again after everything (they keep the later `use_quota`), then the
@@ -1493,5 +1576,6 @@ you own. Deploy `server/` somewhere public (Fly.io, Render, or similar) first, a
 - Daily nutrition that also counts leftovers and snacks, and uses packaged-food nutrition
   from barcodes.
 - An App Store build: icon, splash screen, onboarding, and a privacy policy.
-- Desserts and baking, Phase 2: desserts in meal prep and the household, and analytics. See
+- Desserts and baking, Phase 2: analytics for the Dessert meal, the treat chips and the sweet
+  card. See
   [docs/desserts-and-baking.md](docs/desserts-and-baking.md).

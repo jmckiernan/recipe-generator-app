@@ -20,7 +20,7 @@ import { nodeDb } from './support/nodeDb';
 const KEY = 'ai_offer_min_good_matches';
 const FEATURES = 'paid_features';
 /** The settings with this AI offer number and the default free / paid features. */
-const withAi = (n: number) => ({ aiOfferMinGoodMatches: n, featureAccess: DEFAULT_FEATURE_ACCESS });
+const withAi = (n: number) => ({ ...DEFAULT_APP_SETTINGS, aiOfferMinGoodMatches: n, featureAccess: DEFAULT_FEATURE_ACCESS });
 
 function fakeRemote(rows: SettingRow[], admin = true) {
   const saved: { key: string; value: unknown }[] = [];
