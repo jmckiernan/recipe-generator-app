@@ -261,9 +261,9 @@ describe('voice add', () => {
     const rows = (text: string) => entryRows(voiceEntries(text)).map((r) => [r.name, r.location]);
     expect(rows('frozen chicken, thawed')).toEqual([['frozen chicken', 'fridge']]);
     expect(rows('chicken thighs, frozen, thawed')).toEqual([['frozen chicken thigh', 'fridge']]);
-    // Usually in the freezer.
-    expect(homeFor('mac and cheese')).toBe('freezer');
-    expect(rows('mac and cheese, thawed')).toEqual([['mac and cheese', 'fridge']]);
+    // Usually in the freezer, as a frozen meal, though the name doesn't say frozen.
+    expect(homeFor('pot pie')).toBe('freezer');
+    expect(rows('pot pie, thawed')).toEqual([['pot pie', 'fridge']]);
     expect(rows('ground beef, thawed, in the freezer')).toEqual([['ground beef', 'freezer']]);
   });
 
