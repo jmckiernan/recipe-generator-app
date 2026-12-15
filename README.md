@@ -1624,10 +1624,73 @@ cd supabase/tests && createdb fc_admin_accounts_test && psql -v ON_ERROR_STOP=1 
 When you're ready: `npx eas-cli@latest build -p ios`, then `npx eas-cli@latest submit -p ios`.
 This needs an Apple Developer account ($99/yr), and the bundle ID in `app.json` must be one
 you own. Deploy `server/` somewhere public (Fly.io, Render, or similar) first, and point
-`EXPO_PUBLIC_AI_URL` at it. For the age rating questions, see Drinks above.
+`EXPO_PUBLIC_AI_URL` at it. For the age rating questions, see Drinks above. Do the one-time
+update setup below before the first store build, so that build can receive updates.
+
+## Shipping updates without a new build (Expo Update)
+
+Once the app is in the App Store or Google Play, changes to the JavaScript and images (screens,
+text, planning logic: most changes here) can go straight to people's phones with
+`eas update`, without a new store release. Native changes still need a new build: a new
+library with native code, an Expo SDK upgrade, or a plugin or permission change in `app.json`.
+Expo Update is free on Expo's free plan, with limits on how many users it serves. (Expo
+used to call it EAS Update; the `eas` commands and `eas.json` keep that name.)
+
+Expo Go (`npm start`, above) doesn't need any of this: it always loads the current code from
+your computer.
+
+**Already set up in the repo:**
+
+- `expo-updates` is installed.
+- `app.json` has `"runtimeVersion": { "policy": "fingerprint" }`. The runtime version changes
+  by itself whenever the native code changes, so an update never reaches a build it would
+  break. Those phones just don't get it, and you make a new build instead.
+- `eas.json` has two build profiles, each with its own update channel: `preview` (installed
+  straight onto test phones) and `production` (App Store and Google Play). Expo keeps the
+  build numbers (`appVersionSource: remote`) and raises them on each production build.
+- Until `updates.url` is in `app.json` (step 2 below), builds have updates switched off, so
+  nothing changes yet.
+
+**To do once, on your computer** (needs your Expo account):
+
+1. Log in: `npx eas-cli@latest login`.
+2. Link the project and turn updates on: `npx eas-cli@latest update:configure`. It adds
+   `extra.eas.projectId` and `updates.url` to `app.json`; commit that change.
+3. Give builds and updates the app's settings. They don't read `.env.local` or Netlify, only
+   the variables stored on expo.dev for each environment. Add every `EXPO_PUBLIC_` variable
+   from `.env.example` (Supabase URL and anon key, AI server URL and token, store tags and
+   prices) to the `preview` and `production` environments: on expo.dev under the project's
+   Environment variables, or with `npx eas-cli@latest env:set --name EXPO_PUBLIC_SUPABASE_URL
+   --value … --environment production --visibility plaintext`.
+4. Make a preview build and install it on your phone:
+   `npx eas-cli@latest build --profile preview --platform android` (or `ios`). Android installs
+   straight from the build's link. An iPhone needs the paid Apple Developer account (see
+   above) and has to be registered first with `npx eas-cli@latest device:create`. Store builds
+   use `--profile production`, then `eas submit` (see above).
+
+**Each time you ship a change** (after it's merged to `main`):
+
+```bash
+npx eas-cli@latest update --channel preview --environment preview --message "What changed"
+```
+
+Check it on a preview build, then send the same change to everyone:
+
+```bash
+npx eas-cli@latest update --channel production --environment production --message "What changed"
+```
+
+Phones download an update in the background when the app opens and use it from the next
+launch; to see it right away, close and reopen the app twice. To undo a bad update, run
+`npx eas-cli@latest update:rollback`: it puts phones back on the previous update, or on the
+one built into the app.
 
 ## Roadmap
 
+- **To do: turn on over-the-air updates** before the first store build. It's a one-time setup
+  on your computer that needs your Expo account: log in, `eas update:configure`, add the
+  `EXPO_PUBLIC_` variables on expo.dev, then a preview build. See "Shipping updates without a
+  new build" above.
 - **Sign in with Apple and Google**, next to the email code. This needs an Apple and
   Google developer setup, plus a development build instead of Expo Go.
 - Daily nutrition that also counts leftovers and snacks, and uses packaged-food nutrition
