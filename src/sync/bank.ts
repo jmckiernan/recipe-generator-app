@@ -15,6 +15,7 @@ import { normalizeName } from '../domain/normalize';
 import type { Recipe } from '../domain/types';
 import { EPOCH, MissingTableError } from './engine';
 import type { Db } from './localStore';
+import { inTransaction } from '../db/transaction';
 
 /** A row as the server sends it. */
 export interface BankRow {
@@ -95,7 +96,7 @@ export function parseBankRecipe(row: BankRow): Recipe | undefined {
 /** Store server rows. Returns how many local rows changed. */
 export async function applyBankRows(db: Db, rows: BankRow[]): Promise<number> {
   let changed = 0;
-  await db.withTransactionAsync(async () => {
+  await inTransaction(db, async () => {
     for (const row of rows) {
       const recipe = row.status === 'published' ? parseBankRecipe(row) : undefined;
       if (!recipe) {

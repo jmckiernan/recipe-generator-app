@@ -21,6 +21,7 @@ import { isStoreId, storeName } from '../data/storeMeals';
 import { coreName, ingredientMatches } from '../domain/normalize';
 import type { Macros } from '../domain/nutrition';
 import { UUID_SQL } from './schema';
+import { inTransaction } from './transaction';
 import { classify, GROUPS, REFILED_FROM, savedGroup, usualPlace, type GroupId } from '../domain/taxonomy';
 import { computeExpiry, openedExpiry, type DateKind } from '../domain/noteParser';
 import { checkRecipe } from '../domain/recipeCheck';
@@ -237,7 +238,7 @@ export async function removeItem(
   item: Pick<InventoryItem, 'id' | 'name'>,
   outcome: 'used' | 'tossed',
 ): Promise<void> {
-  await db.withTransactionAsync(async () => {
+  await inTransaction(db, async () => {
     // Soft delete so the removal can sync to the rest of the household.
     await db.runAsync('UPDATE items SET deleted = 1, dirty = 1, updated_at = ? WHERE id = ?', now(), item.id);
     await db.runAsync(
@@ -253,7 +254,7 @@ export async function removeItem(
 /** Remove without a reason: doesn't count as used or tossed. */
 export async function deleteItems(db: SQLiteDatabase, ids: number[]): Promise<void> {
   const t = now();
-  await db.withTransactionAsync(async () => {
+  await inTransaction(db, async () => {
     for (const id of ids) await db.runAsync('UPDATE items SET deleted = 1, dirty = 1, updated_at = ? WHERE id = ?', t, id);
   });
 }
@@ -390,7 +391,7 @@ export async function listSavedRecipes(db: SQLiteDatabase): Promise<Recipe[]> {
 
 /** Remove a saved recipe (soft delete, so it leaves the household recipe box too) and your marks on it. */
 export async function deleteRecipe(db: SQLiteDatabase, id: string): Promise<void> {
-  await db.withTransactionAsync(async () => {
+  await inTransaction(db, async () => {
     await db.runAsync('UPDATE recipes SET deleted = 1, dirty = 1, updated_at = ? WHERE id = ?', now(), id);
     // Un-mark rather than delete, so a shared bookmark is removed for the household too.
     await db.runAsync(

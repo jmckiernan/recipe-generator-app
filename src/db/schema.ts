@@ -1,6 +1,7 @@
 // SQLite schema + migrations. Bump DB_VERSION and append to MIGRATIONS to change it.
 
 import type { SQLiteDatabase } from 'expo-sqlite';
+import { inTransaction } from './transaction';
 
 /** SQL expression for a random version-4 UUID (SQLite has no built-in). */
 export const UUID_SQL =
@@ -144,7 +145,7 @@ export async function migrate(db: SQLiteDatabase): Promise<void> {
   const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
   let version = row?.user_version ?? 0;
   while (version < MIGRATIONS.length) {
-    await db.withTransactionAsync(async () => {
+    await inTransaction(db, async () => {
       await db.execAsync(MIGRATIONS[version]);
     });
     version += 1;
@@ -168,7 +169,7 @@ export async function ensureSchema(db: SchemaDb): Promise<void> {
   const addColumn = async (table: string, column: string, def: string) => {
     if (!(await columns(table)).includes(column)) await db.execAsync(`ALTER TABLE ${table} ADD COLUMN ${column} ${def}`);
   };
-  await db.withTransactionAsync(async () => {
+  await inTransaction(db, async () => {
     // v7: store meals.
     await addColumn('shopping', 'store', 'TEXT');
     // v8: bookmarks and likes.

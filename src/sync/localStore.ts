@@ -2,6 +2,7 @@
 
 import type { SQLiteDatabase } from 'expo-sqlite';
 import { decideMerge, EPOCH, TABLES, type LocalStore, type PendingRow, type Table, type WireRow } from './engine';
+import { inTransaction } from '../db/transaction';
 
 /** The subset of expo-sqlite we use (lets tests run the same code on Node's SQLite). */
 export type Db = Pick<SQLiteDatabase, 'runAsync' | 'getAllAsync' | 'getFirstAsync' | 'execAsync' | 'withTransactionAsync'>;
@@ -129,7 +130,7 @@ export function sqliteLocalStore(db: Db): LocalStore {
 
     async applyRemote(table, rows) {
       let changed = 0;
-      await db.withTransactionAsync(async () => {
+      await inTransaction(db, async () => {
         for (const w of rows) {
           const mine = await db.getFirstAsync<{ dirty: number; updated_at: string }>(
             `SELECT dirty, updated_at FROM ${local(table)} WHERE ${key(table)} = ?`,
@@ -279,7 +280,7 @@ export function sqliteLocalStore(db: Db): LocalStore {
  * into the household. Pass `tables` to do this for just those.
  */
 export async function prepareForHousehold(db: Db, tables: Table[] = TABLES): Promise<void> {
-  await db.withTransactionAsync(async () => {
+  await inTransaction(db, async () => {
     for (const t of tables) {
       if (t === 'bookmarks') {
         // Upload your bookmarks; an un-bookmark (or a like) was never shared, so there's nothing to send for it.
