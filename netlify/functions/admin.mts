@@ -1,43 +1,76 @@
-// The owner dashboard (logic in server/adminStats.ts):
-//   GET /api/admin/stats  signed in AND listed in public.app_admins: sign-ups, daily
-//                         active people, AI requests and estimated cost, plans,
-//                         households and recipe bank size, and STRIPE_TRIAL_DAYS.
-//                         Everyone else: 401 / 403.
-// Everything else on the Admin screen talks to Supabase directly: the database checks
-// is_admin() itself (migrations 0005 and 0013).
+// The owner's Admin screen, server side (logic in server/adminStats.ts and server/adminBilling.ts):
+//   GET  /api/admin/stats             sign-ups, daily active people, AI requests and estimated
+//                                     cost, plans, households and recipe bank size, STRIPE_TRIAL_DAYS
+//   GET  /api/admin/revenue           monthly recurring revenue, subscriptions, trials, churn,
+//                                     money collected, failed payments and who is set to cancel
+//                                     (from Stripe; ?fresh=1 skips the 2-minute cache)
+//   GET  /api/admin/billing           the Stripe setup (whether each key is set, never the key)
+//                                     and the promotion codes
+//   GET  /api/admin/payments?user=ID  one person's payments, for support
+//   POST /api/admin/promo             make a promotion code, or turn one on or off (logged)
+// Only for accounts listed in public.app_admins, checked here on every request; everyone
+// else gets 401 / 403. Everything else on the Admin screen talks to Supabase directly: the
+// database checks is_admin() itself (migrations 0005 and 0013).
 //
-// Read only. Uses the env vars /api already has (Netlify → Project configuration →
+// Uses the env vars /api and /api/billing already have (Netlify → Project configuration →
 // Environment variables, scope must include Functions):
 //   SUPABASE_URL, SUPABASE_ANON_KEY  to check the caller's login token
-//   SUPABASE_SECRET_KEY              to read app_admins and the counts (server only, secret;
-//                                    SUPABASE_SERVICE_ROLE_KEY is read too, as an older name)
-// Admins are the accounts in app_admins (migration 0005_app_settings.sql); no new env var.
+//   SUPABASE_SECRET_KEY              to read app_admins and the counts, and to write the
+//                                    activity log (server only, secret; SUPABASE_SERVICE_ROLE_KEY
+//                                    is read too, as an older name)
+//   STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, STRIPE_PRICE_ID, STRIPE_PRICE_ID_YEARLY,
+//   STRIPE_TRIAL_DAYS                for the revenue and billing pages (see billing.mts)
+// No new env var.
 
 import type { Config, Context } from '@netlify/functions';
+import Stripe from 'stripe';
+import { type BillingAction, handleAdminBilling } from '../../server/adminBilling.js';
 import { handleAdminStats } from '../../server/adminStats.js';
 import { parseTrialDays } from '../../server/billing.js';
 
 const env = (name: string) => Netlify.env.get(name) || undefined;
 const json = (status: number, body: unknown) => Response.json(body, { status, headers: { 'cache-control': 'private, no-store' } });
 
+const GET_ACTIONS = new Set(['stats', 'revenue', 'billing', 'payments']);
+const POST_ACTIONS = new Set(['promo']);
+
 export default async (req: Request, context: Context) => {
-  if (context.params.action !== 'stats') return json(404, { error: 'Not found' });
+  const action = context.params.action;
+  const allowed = req.method === 'POST' ? POST_ACTIONS : GET_ACTIONS;
+  if (!GET_ACTIONS.has(action) && !POST_ACTIONS.has(action)) return json(404, { error: 'Not found' });
+  if (!allowed.has(action)) return json(405, { error: 'Method not allowed' });
+  const supabase = {
+    supabaseUrl: env('SUPABASE_URL'),
+    anonKey: env('SUPABASE_ANON_KEY'),
+    secretKey: env('SUPABASE_SECRET_KEY') ?? env('SUPABASE_SERVICE_ROLE_KEY'),
+  };
+  const trialEnvDays = parseTrialDays(env('STRIPE_TRIAL_DAYS'));
   try {
-    const { status, body } = await handleAdminStats(req, {
-      supabaseUrl: env('SUPABASE_URL'),
-      anonKey: env('SUPABASE_ANON_KEY'),
-      secretKey: env('SUPABASE_SECRET_KEY') ?? env('SUPABASE_SERVICE_ROLE_KEY'),
+    if (action === 'stats') {
       // Shown under Admin → Plans & limits: the trial until one is saved there.
-      stripeTrialDays: parseTrialDays(env('STRIPE_TRIAL_DAYS')),
+      const { status, body } = await handleAdminStats(req, { ...supabase, stripeTrialDays: trialEnvDays });
+      return json(status, body);
+    }
+    const stripeKey = env('STRIPE_SECRET_KEY');
+    const { status, body } = await handleAdminBilling(req, action as BillingAction, {
+      ...supabase,
+      stripe: stripeKey ? new Stripe(stripeKey, { maxNetworkRetries: 1, timeout: 8_000 }) : null,
+      stripeKey,
+      webhookSecretSet: Boolean(env('STRIPE_WEBHOOK_SECRET')),
+      priceId: env('STRIPE_PRICE_ID'),
+      yearlyPriceId: env('STRIPE_PRICE_ID_YEARLY'),
+      trialEnvDays,
+      // Netlify sets URL to the site's main address: where Stripe's webhook should point.
+      siteUrl: env('URL'),
     });
     return json(status, body);
   } catch (e) {
-    console.error('admin stats failed', e);
-    return json(500, { error: 'Couldn’t load the stats. Try again in a minute.' });
+    console.error(`admin ${action} failed`, e);
+    return json(500, { error: 'Something went wrong on the server. Try again in a minute.' });
   }
 };
 
 export const config: Config = {
   path: '/api/admin/:action',
-  method: 'GET',
+  method: ['GET', 'POST'],
 };

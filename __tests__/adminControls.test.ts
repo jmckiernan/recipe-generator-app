@@ -46,6 +46,8 @@ describe('settings', () => {
     expect(app.AI_PAUSE_MESSAGE_MAX).toBe(serverSettings.AI_PAUSE_MESSAGE_MAX);
     expect(app.DEFAULT_PAUSE_MESSAGE).toBe(serverSettings.DEFAULT_PAUSE_MESSAGE);
     expect(app.AI_BUDGET_RANGE).toEqual(serverSettings.AI_BUDGET_RANGE);
+    expect(app.DEFAULT_BILLING_SETTINGS).toEqual(serverSettings.DEFAULT_BILLING_SETTINGS);
+    expect(app.GRACE_DAYS_RANGE).toEqual(serverSettings.GRACE_DAYS_RANGE);
   });
 
   test('the same reading of any saved value', () => {
@@ -54,6 +56,7 @@ describe('settings', () => {
       expect(app.parseReferralSettings(v)).toEqual(serverSettings.parseReferralSettings(v));
       expect(app.parseAiPause(v)).toEqual(serverSettings.parseAiPause(v));
       expect(app.parseAiBudget(v)).toEqual(serverSettings.parseAiBudget(v));
+      expect(app.parseBillingSettings(v)).toEqual(serverSettings.parseBillingSettings(v));
     }
   });
 
@@ -87,7 +90,13 @@ describe('settings', () => {
       { key: 'ai_daily_budget_usd', value: 25 },
       { key: 'ai_offer_min_good_matches', value: 3 },
     ];
-    expect(app.parseAdminSettings(rows)).toEqual({ trialDays: 30, referral: app.DEFAULT_REFERRAL_SETTINGS, aiPause: { paused: true, message: '', messageEs: '' }, aiDailyBudgetUsd: 25 });
+    expect(app.parseAdminSettings(rows)).toEqual({
+      trialDays: 30,
+      referral: app.DEFAULT_REFERRAL_SETTINGS,
+      aiPause: { paused: true, message: '', messageEs: '' },
+      aiDailyBudgetUsd: 25,
+      billing: app.DEFAULT_BILLING_SETTINGS,
+    });
     const s = serverSettings.parseServerSettings(rows);
     expect(s.trialDays).toBe(30);
     expect(s.aiPause.paused).toBe(true);

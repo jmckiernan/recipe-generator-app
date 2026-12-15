@@ -17,7 +17,7 @@ const when = (iso: string) => new Date(iso).toLocaleString('en-US', { dateStyle:
 
 export default function AdminActivity() {
   return (
-    <AdminPage title="Activity log" intro="Every admin change: settings, limits, paid time and resets. Changes made in the Supabase SQL Editor show without a name.">
+    <AdminPage title="Activity log" intro="Every admin change: settings, limits, paid time, resets and promotion codes. Changes made in the Supabase SQL Editor show without a name.">
       <ActivityList />
     </AdminPage>
   );

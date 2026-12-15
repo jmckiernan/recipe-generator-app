@@ -5,6 +5,8 @@ export const ADMIN_SCREENS: { name: string; title: string }[] = [
   { name: 'admin/index', title: 'Admin' },
   { name: 'admin/users', title: 'People' },
   { name: 'admin/user/[id]', title: 'Account' },
+  { name: 'admin/revenue', title: 'Revenue' },
+  { name: 'admin/billing', title: 'Billing' },
   { name: 'admin/plans', title: 'Plans & limits' },
   { name: 'admin/features', title: 'Free & paid' },
   { name: 'admin/invites', title: 'Invites' },

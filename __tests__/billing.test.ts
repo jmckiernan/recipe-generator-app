@@ -297,6 +297,7 @@ describe('billing options', () => {
       body: {
         monthly: { available: true, price: { amount: 399, currency: 'usd', interval: 'month', intervalCount: 1 } },
         yearly: { available: true, price: { amount: 3990, currency: 'usd', interval: 'year', intervalCount: 1 } },
+        preferred: 'monthly',
         trialDays: 7,
       },
     });

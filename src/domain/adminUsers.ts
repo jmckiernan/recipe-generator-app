@@ -3,7 +3,7 @@
 // lines for them. Pure, so it's tested without Supabase. The Admin screen stays in
 // English, so nothing here is translated.
 
-import { DEFAULT_AI_PAUSE, parseAiPause, parseReferralSettings, parseTrialDaysSetting } from './adminSettings';
+import { DEFAULT_AI_PAUSE, parseAiPause, parseBillingSettings, parseReferralSettings, parseTrialDaysSetting } from './adminSettings';
 import { FEATURE_IDS, type FeatureId, parseFeatureAccess } from './features';
 
 // ---------- Shapes ----------
@@ -190,6 +190,18 @@ function describeSetting(key: string, oldV: unknown, newV: unknown): string {
     }
     case 'ai_daily_budget_usd':
       return `Daily AI spending cap: ${money(oldV)} → ${money(newV)}`;
+    case 'billing_options': {
+      const a = parseBillingSettings(oldV);
+      const b = parseBillingSettings(newV);
+      const onOff = (v: boolean) => (v ? 'on' : 'off');
+      const parts: string[] = [];
+      if (a.monthly !== b.monthly) parts.push(`monthly plan ${onOff(b.monthly)}`);
+      if (a.yearly !== b.yearly) parts.push(`yearly plan ${onOff(b.yearly)}`);
+      if (a.preferred !== b.preferred) parts.push(`picked first: ${b.preferred}`);
+      if (a.promoCodes !== b.promoCodes) parts.push(`promotion codes at checkout ${onOff(b.promoCodes)}`);
+      if (a.graceDays !== b.graceDays) parts.push(`grace after a failed payment ${a.graceDays} → ${b.graceDays} days`);
+      return `Selling the plan: ${parts.length ? parts.join(', ') : 'saved with no change'}`;
+    }
     default:
       return `Changed the setting "${key}"`;
   }
@@ -211,6 +223,18 @@ export function describeActivity(e: Pick<ActivityEntry, 'action' | 'detail'>): s
       return `Ended the paid time you gave (it ran until ${day(d.old_until as string)})`;
     case 'end_invite_time':
       return `Ended free time from an invite (it ran until ${day(d.old_until as string)})`;
+    case 'promo_create': {
+      const limits = [
+        typeof d.max_uses === 'number' ? `up to ${d.max_uses} uses` : '',
+        typeof d.expires_at === 'string' ? `until ${day(d.expires_at)}` : '',
+        d.first_time_only === true ? 'first-time customers only' : '',
+      ].filter(Boolean);
+      return `Made promotion code ${d.code}: ${d.offer ?? 'a discount'}${limits.length ? ` (${limits.join(', ')})` : ''}`;
+    }
+    case 'promo_on':
+      return `Turned promotion code ${d.code} on`;
+    case 'promo_off':
+      return `Turned promotion code ${d.code} off`;
     case 'reset_usage': {
       const cleared = Array.isArray(d.cleared) ? (d.cleared as { kind: string; used: number }[]) : [];
       return cleared.length

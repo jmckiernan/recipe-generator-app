@@ -204,8 +204,22 @@ export interface PriceInfo {
 export interface BillingOptions {
   monthly: { available: boolean; price: PriceInfo | null };
   yearly: { available: boolean; price: PriceInfo | null };
+  /** Which plan to pick first (Admin → Billing); missing from older servers = monthly. */
+  preferred?: BillingPeriod;
   /** The free trial this person gets at Checkout; 0 = none (or already had one). */
   trialDays: number;
+}
+
+/**
+ * The plan the Upgrade card shows: the one tapped, else the server's pick, and only
+ * one that's on offer. Until the server answers, monthly.
+ */
+export function chosenPeriod(opts: BillingOptions | undefined, tapped: BillingPeriod | null): BillingPeriod {
+  const monthly = opts?.monthly.available !== false;
+  const yearly = Boolean(opts?.yearly.available);
+  const want = tapped ?? opts?.preferred ?? 'monthly';
+  if (want === 'yearly' && yearly) return 'yearly';
+  return monthly || !yearly ? 'monthly' : 'yearly';
 }
 
 const ZERO_DECIMAL = new Set(['bif', 'clp', 'djf', 'gnf', 'jpy', 'kmf', 'krw', 'mga', 'pyg', 'rwf', 'ugx', 'vnd', 'vuv', 'xaf', 'xof', 'xpf']);

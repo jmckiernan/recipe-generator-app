@@ -148,6 +148,36 @@ export const en = {
       },
       needs: 'Migration 0013_admin_controls.sql and an admin account.',
     },
+    'admin-revenue': {
+      name: 'Revenue: monthly revenue, trials, churn, failed payments',
+      where: 'Admin → Revenue',
+      how: {
+        h1: 'Read from Stripe by the server: monthly recurring revenue (active and past-due subscriptions after discounts, yearly as a twelfth), how many are paying, on a trial, having payment trouble or set to cancel, and monthly vs yearly.',
+        h2: 'The last 30 days: money collected and refunded, new subscriptions and free trials, subscriptions that ended, churn (of those paying 30 days ago, how many ended) and how free trials from the last 90 days turned out.',
+        h3: 'Money collected by month for six months, the renewals that failed (amount, tries, next try, a link to the invoice and to the person in Admin) and who is set to cancel.',
+        h4: 'The server keeps the numbers for 2 minutes; Refresh asks Stripe again. Test mode says so at the top.',
+      },
+      check: {
+        c1: 'With Stripe in test mode, subscribe a test account with card 4242 4242 4242 4242: Paying and monthly revenue go up after Refresh.',
+        c2: 'Use card 4000 0000 0000 0341 on a test subscription and advance it in Stripe: the failed renewal shows under Payments that failed.',
+      },
+      needs: 'STRIPE_SECRET_KEY on Netlify and an admin account.',
+    },
+    'admin-billing': {
+      name: 'Billing: plans on sale, promotion codes, grace period, Stripe setup',
+      where: 'Admin → Billing',
+      how: {
+        h1: 'Choose which plans are sold (monthly, yearly or both; yearly needs STRIPE_PRICE_ID_YEARLY) and which one the Plan screen picks first. Checkout refuses a plan that is turned off.',
+        h2: 'Promotion codes: turn the code box on Stripe\'s checkout page on or off, make codes (percent or amount off, once, for some months or always, with optional use limit, expiry and first-time-only) and turn codes off. Every change goes in the Activity log.',
+        h3: 'Grace period: how many days (0 to 30) people keep the paid plan after a renewal payment fails, while Stripe retries the card.',
+        h4: 'Stripe setup: whether each key is set (never the key itself), test or live mode, the prices, and whether the webhook sends every event the app needs. Prices are not changed here.',
+      },
+      check: {
+        c1: 'Turn promotion codes on, make a code for 100% off the first payment and open Upgrade on a test account: Stripe\'s page has the code box and the code works.',
+        c2: 'Turn the monthly plan off (with a yearly price set): the Plan screen offers yearly only.',
+      },
+      needs: 'STRIPE_SECRET_KEY on Netlify and an admin account.',
+    },
     'admin-limits': {
       name: 'Daily limits and the free trial',
       where: 'Admin → Plans & limits',
@@ -194,7 +224,7 @@ export const en = {
       name: 'Activity log',
       where: 'Admin → Activity log',
       how: {
-        h1: 'Every admin change, newest first: settings, daily limits, paid time given or ended, and limit resets, with who did it and when.',
+        h1: 'Every admin change, newest first: settings (including what\'s sold), daily limits, paid time given or ended, limit resets and promotion codes, with who did it and when.',
         h2: 'The database writes it itself, so changes made in the Supabase SQL Editor show up too (without a name).',
       },
       check: {
@@ -1290,6 +1320,36 @@ export const es: typeof en = {
       },
       needs: 'La migración 0013_admin_controls.sql y una cuenta de administrador.',
     },
+    'admin-revenue': {
+      name: 'Ingresos: ingreso mensual, pruebas, bajas, pagos fallidos',
+      where: 'Admin → Revenue',
+      how: {
+        h1: 'El servidor lo lee de Stripe: el ingreso mensual recurrente (suscripciones activas y con pago atrasado, después de descuentos; la anual cuenta como una doceava parte), cuántas pagan, están en prueba, tienen problemas de pago o se van a cancelar, y mensual frente a anual.',
+        h2: 'Los últimos 30 días: dinero cobrado y reembolsado, suscripciones y pruebas gratis nuevas, suscripciones que terminaron, la tasa de bajas (de las que pagaban hace 30 días, cuántas terminaron) y cómo salieron las pruebas gratis de los últimos 90 días.',
+        h3: 'El dinero cobrado por mes durante seis meses, las renovaciones que fallaron (monto, intentos, próximo intento, un enlace a la factura y a la persona en Admin) y quién se va a cancelar.',
+        h4: 'El servidor guarda los números 2 minutos; Refresh vuelve a preguntar a Stripe. Arriba dice si está en modo de prueba.',
+      },
+      check: {
+        c1: 'Con Stripe en modo de prueba, suscribe una cuenta de prueba con la tarjeta 4242 4242 4242 4242: Paying y el ingreso mensual suben después de Refresh.',
+        c2: 'Usa la tarjeta 4000 0000 0000 0341 en una suscripción de prueba y adelántala en Stripe: la renovación fallida aparece en Payments that failed.',
+      },
+      needs: 'STRIPE_SECRET_KEY en Netlify y una cuenta de administrador.',
+    },
+    'admin-billing': {
+      name: 'Cobros: planes a la venta, códigos promocionales, periodo de gracia, configuración de Stripe',
+      where: 'Admin → Billing',
+      how: {
+        h1: 'Elige qué planes se venden (mensual, anual o los dos; el anual necesita STRIPE_PRICE_ID_YEARLY) y cuál elige primero la pantalla del plan. El pago rechaza un plan que está apagado.',
+        h2: 'Códigos promocionales: activa o apaga la casilla de código en la página de pago de Stripe, crea códigos (porcentaje o monto de descuento, una vez, por unos meses o siempre, con límite de usos, vencimiento y solo para primeros clientes opcionales) y apágalos. Cada cambio queda en el registro de actividad.',
+        h3: 'Periodo de gracia: cuántos días (0 a 30) se conserva el plan de pago después de que falla el pago de una renovación, mientras Stripe vuelve a intentar con la tarjeta.',
+        h4: 'Configuración de Stripe: si cada clave está puesta (nunca la clave), modo de prueba o real, los precios y si el webhook envía todos los eventos que la app necesita. Aquí no se cambian los precios.',
+      },
+      check: {
+        c1: 'Activa los códigos promocionales, crea un código de 100% en el primer pago y abre Mejorar en una cuenta de prueba: la página de Stripe tiene la casilla del código y el código funciona.',
+        c2: 'Apaga el plan mensual (con un precio anual puesto): la pantalla del plan ofrece solo el anual.',
+      },
+      needs: 'STRIPE_SECRET_KEY en Netlify y una cuenta de administrador.',
+    },
     'admin-limits': {
       name: 'Límites diarios y la prueba gratis',
       where: 'Admin → Plans & limits',
@@ -1336,7 +1396,7 @@ export const es: typeof en = {
       name: 'Registro de actividad',
       where: 'Admin → Activity log',
       how: {
-        h1: 'Cada cambio de administración, del más nuevo al más viejo: ajustes, límites diarios, tiempo de pago regalado o terminado y reinicios de límites, con quién lo hizo y cuándo.',
+        h1: 'Cada cambio de administración, del más nuevo al más viejo: ajustes (incluido lo que se vende), límites diarios, tiempo de pago regalado o terminado, reinicios de límites y códigos promocionales, con quién lo hizo y cuándo.',
         h2: 'La base de datos lo escribe por su cuenta, así que también aparecen los cambios hechos en el SQL Editor de Supabase (sin nombre).',
       },
       check: {

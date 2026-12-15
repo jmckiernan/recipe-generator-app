@@ -16,6 +16,7 @@ const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
 export function useLoad<T>(load: () => Promise<T>, key = '') {
   const [loaded, setLoaded] = useState<{ key: string; data: T }>();
   const [failed, setFailed] = useState<{ attempt: string; error: string }>();
+  const [settled, setSettled] = useState<string>();
   const [round, setRound] = useState(0);
   const attempt = `${round}:${key}`;
 
@@ -28,8 +29,13 @@ export function useLoad<T>(load: () => Promise<T>, key = '') {
         if (!alive) return;
         setLoaded({ key, data });
         setFailed(undefined);
+        setSettled(attempt);
       })
-      .catch((e: unknown) => alive && setFailed({ attempt, error: message(e) }));
+      .catch((e: unknown) => {
+        if (!alive) return;
+        setFailed({ attempt, error: message(e) });
+        setSettled(attempt);
+      });
     return () => {
       alive = false;
     };
@@ -40,6 +46,8 @@ export function useLoad<T>(load: () => Promise<T>, key = '') {
   return {
     data: loaded?.key === key ? loaded.data : undefined,
     error: failed?.attempt === attempt ? failed.error : undefined,
+    /** A load (first or again) is under way. */
+    loading: settled !== attempt,
     reload: () => setRound((r) => r + 1),
     /** Replace what's shown (e.g. after loading more). */
     setData: (data: T) => setLoaded({ key, data }),

@@ -7,7 +7,8 @@
 // Everything is read defensively: a missing row, a wrong type or a number out of
 // range keeps its default, so a bad save can't break the server. If the table
 // can't be read at all, the defaults apply (AI on, no cap, the built-in invite
-// rules, the STRIPE_TRIAL_DAYS trial) and the server tries again soon.
+// rules, the STRIPE_TRIAL_DAYS trial, monthly and yearly offered, no promotion
+// codes, 3 days' grace) and the server tries again soon.
 
 import { DEFAULT_FEATURE_ACCESS, FEATURE_SETTING_KEY, type FeatureAccess, parseFeatureAccess } from './features.js';
 import { REFERRAL_RULES } from './referral.js';
@@ -20,6 +21,7 @@ export const SETTING_KEYS = {
   referral: 'referral_rules',
   aiPause: 'ai_pause',
   aiDailyBudgetUsd: 'ai_daily_budget_usd',
+  billing: 'billing_options',
 } as const;
 
 interface Range {
@@ -112,6 +114,38 @@ export function parseAiBudget(v: unknown): number {
 /** What people see once today's cap is used up. language.ts has it in Spanish. */
 export const AI_BUDGET_MESSAGE = "AI features have reached today's limit for the whole app. They start again at midnight UTC; everything else still works.";
 
+// ---------- Selling the paid plan (Admin → Billing) ----------
+
+export type OfferedPeriod = 'monthly' | 'yearly';
+
+export interface BillingSettings {
+  /** Offer the monthly plan. */
+  monthly: boolean;
+  /** Offer the yearly plan (only possible when STRIPE_PRICE_ID_YEARLY is set). */
+  yearly: boolean;
+  /** Which plan the Plan screen picks first when both are offered. */
+  preferred: OfferedPeriod;
+  /** Let people type a promotion code on Stripe's checkout page. */
+  promoCodes: boolean;
+  /** Days people keep the paid plan after a renewal payment fails, while Stripe retries the card. */
+  graceDays: number;
+}
+
+export const DEFAULT_BILLING_SETTINGS: BillingSettings = { monthly: true, yearly: true, preferred: 'monthly', promoCodes: false, graceDays: 3 };
+export const GRACE_DAYS_RANGE: Range = { min: 0, max: 30 };
+
+export function parseBillingSettings(v: unknown): BillingSettings {
+  const out = { ...DEFAULT_BILLING_SETTINGS };
+  const o = obj(v);
+  if (!o) return out;
+  for (const k of ['monthly', 'yearly', 'promoCodes'] as const) {
+    if (typeof o[k] === 'boolean') out[k] = o[k];
+  }
+  if (o.preferred === 'monthly' || o.preferred === 'yearly') out.preferred = o.preferred;
+  if (wholeIn(o.graceDays, GRACE_DAYS_RANGE)) out.graceDays = o.graceDays;
+  return out;
+}
+
 // ---------- All of them ----------
 
 export interface ServerSettings {
@@ -121,6 +155,7 @@ export interface ServerSettings {
   referral: ReferralSettings;
   aiPause: AiPause;
   aiDailyBudgetUsd: number;
+  billing: BillingSettings;
 }
 
 export const DEFAULT_SERVER_SETTINGS: ServerSettings = {
@@ -129,6 +164,7 @@ export const DEFAULT_SERVER_SETTINGS: ServerSettings = {
   referral: DEFAULT_REFERRAL_SETTINGS,
   aiPause: DEFAULT_AI_PAUSE,
   aiDailyBudgetUsd: 0,
+  billing: DEFAULT_BILLING_SETTINGS,
 };
 
 export function parseServerSettings(rows: { key?: unknown; value?: unknown }[]): ServerSettings {
@@ -139,6 +175,7 @@ export function parseServerSettings(rows: { key?: unknown; value?: unknown }[]):
     referral: parseReferralSettings(get(SETTING_KEYS.referral)),
     aiPause: parseAiPause(get(SETTING_KEYS.aiPause)),
     aiDailyBudgetUsd: parseAiBudget(get(SETTING_KEYS.aiDailyBudgetUsd)),
+    billing: parseBillingSettings(get(SETTING_KEYS.billing)),
   };
 }
 

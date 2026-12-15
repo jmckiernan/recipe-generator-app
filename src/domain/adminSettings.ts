@@ -12,6 +12,7 @@ export const ADMIN_SETTING_KEYS = {
   referral: 'referral_rules',
   aiPause: 'ai_pause',
   aiDailyBudgetUsd: 'ai_daily_budget_usd',
+  billing: 'billing_options',
 } as const;
 
 export interface Range {
@@ -102,6 +103,48 @@ export function dailyRequestCap(budgetUsd: number, perRequestUsd: number): numbe
   return Math.max(1, Math.floor(budgetUsd / perRequestUsd + 1e-9));
 }
 
+// ---------- Selling the paid plan (Admin → Billing) ----------
+
+export type OfferedPeriod = 'monthly' | 'yearly';
+
+export interface BillingSettings {
+  /** Offer the monthly plan. */
+  monthly: boolean;
+  /** Offer the yearly plan (only possible when STRIPE_PRICE_ID_YEARLY is set on Netlify). */
+  yearly: boolean;
+  /** Which plan the Plan screen picks first when both are offered. */
+  preferred: OfferedPeriod;
+  /** Let people type a promotion code on Stripe's checkout page. */
+  promoCodes: boolean;
+  /** Days people keep the paid plan after a renewal payment fails, while Stripe retries the card. */
+  graceDays: number;
+}
+
+export const DEFAULT_BILLING_SETTINGS: BillingSettings = { monthly: true, yearly: true, preferred: 'monthly', promoCodes: false, graceDays: 3 };
+export const GRACE_DAYS_RANGE: Range = { min: 0, max: 30 };
+
+export function parseBillingSettings(v: unknown): BillingSettings {
+  const out = { ...DEFAULT_BILLING_SETTINGS };
+  const o = obj(v);
+  if (!o) return out;
+  for (const k of ['monthly', 'yearly', 'promoCodes'] as const) {
+    if (typeof o[k] === 'boolean') out[k] = o[k];
+  }
+  if (o.preferred === 'monthly' || o.preferred === 'yearly') out.preferred = o.preferred;
+  if (wholeIn(o.graceDays, GRACE_DAYS_RANGE)) out.graceDays = o.graceDays;
+  return out;
+}
+
+/**
+ * What the Plan screen will actually offer (the server's rule in server/billing.ts):
+ * yearly needs its Stripe price; with nothing else on offer, monthly stays on.
+ */
+export function offeredPlans(s: BillingSettings, yearlyPriceSet: boolean): { monthly: boolean; yearly: boolean; preferred: OfferedPeriod } {
+  const yearly = yearlyPriceSet && s.yearly;
+  const monthly = s.monthly || !yearly;
+  return { monthly, yearly, preferred: yearly && (s.preferred === 'yearly' || !monthly) ? 'yearly' : 'monthly' };
+}
+
 // ---------- All of them ----------
 
 export interface AdminSettings {
@@ -109,6 +152,7 @@ export interface AdminSettings {
   referral: ReferralSettings;
   aiPause: AiPause;
   aiDailyBudgetUsd: number;
+  billing: BillingSettings;
 }
 
 export function parseAdminSettings(rows: { key?: unknown; value?: unknown }[]): AdminSettings {
@@ -118,6 +162,7 @@ export function parseAdminSettings(rows: { key?: unknown; value?: unknown }[]): 
     referral: parseReferralSettings(get(ADMIN_SETTING_KEYS.referral)),
     aiPause: parseAiPause(get(ADMIN_SETTING_KEYS.aiPause)),
     aiDailyBudgetUsd: parseAiBudget(get(ADMIN_SETTING_KEYS.aiDailyBudgetUsd)),
+    billing: parseBillingSettings(get(ADMIN_SETTING_KEYS.billing)),
   };
 }
 

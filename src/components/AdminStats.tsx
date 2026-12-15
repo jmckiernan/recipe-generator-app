@@ -118,7 +118,8 @@ function StatsBody({ stats }: { stats: AdminStats }) {
 
 const avg = (ns: number[]) => (ns.length ? Math.round((ns.reduce((a, b) => a + b, 0) / ns.length) * 10) / 10 : 0);
 
-function Tile({ label, value, sub }: { label: string; value?: string; sub?: string }) {
+/** A small number with its label (also used by Admin → Revenue). */
+export function Tile({ label, value, sub }: { label: string; value?: string; sub?: string }) {
   const C = useColors();
   return (
     <View

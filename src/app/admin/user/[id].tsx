@@ -2,7 +2,8 @@
 // today's usage, invites, household, what admins changed on the account) and the
 // fixes: give paid time, end it, reset today's limits. Every change goes through an
 // admin-only database function that also writes the activity log
-// (0013_admin_controls.sql). Nothing here touches Stripe.
+// (0013_admin_controls.sql). Nothing here changes Stripe; the Payments card reads
+// their recent payments from it (GET /api/admin/payments).
 
 import { useState } from 'react';
 import { Linking, Pressable, Text, View } from 'react-native';
@@ -11,6 +12,8 @@ import * as Clipboard from 'expo-clipboard';
 import { endGift, endInviteTime, giftPaid, loadPlanLimits, resetUsage, userDetail } from '../../../sync/adminControls';
 import { day, describeActivity, kindLabel, planLine, type UserDetail, usageToday } from '../../../domain/adminUsers';
 import { checkWhole } from '../../../domain/adminSettings';
+import { formatMinor, type PaymentRow, shortDay } from '../../../domain/adminBilling';
+import { loadUserPayments } from '../../../sync/adminBilling';
 import { confirm } from '../../../components/confirm';
 import { AdminPage, Field, Loading, NoteLine, useAction } from '../../../components/admin/AdminPage';
 import { useLoad } from '../../../components/admin/hooks';
@@ -63,12 +66,50 @@ function Detail({ d, reload }: { d: UserDetail; reload: () => void }) {
     <>
       <AccountCard d={d} />
       <PlanCard d={d} now={now} />
+      {d.billing ? <PaymentsCard userId={d.id} /> : null}
       <GiftCard d={d} reload={reload} now={now} />
       <UsageCard d={d} reload={reload} />
       <InviteCard d={d} reload={reload} now={now} />
       <HouseholdCard d={d} />
       <HistoryCard d={d} />
     </>
+  );
+}
+
+const PAYMENT_STATUS: Record<string, string> = { succeeded: '✓ Paid', failed: '✕ Failed', pending: '… Pending' };
+
+/** Their last 20 payments in Stripe: what was charged, what failed and why, refunds. */
+function PaymentsCard({ userId }: { userId: string }) {
+  const C = useColors();
+  const { data, error } = useLoad(() => loadUserPayments(userId), userId);
+  return (
+    <Card>
+      <H2>Payments</H2>
+      {!data ? (
+        <Loading error={error} />
+      ) : data.payments.length === 0 ? (
+        <Muted>No payments in Stripe yet{data.mode === 'test' ? ' (test mode)' : ''}.</Muted>
+      ) : (
+        <>
+          {data.mode === 'test' ? <Muted>Test mode: these are test payments.</Muted> : null}
+          {data.payments.map((p: PaymentRow) => (
+            <View key={p.id} style={{ gap: 4, borderTopWidth: 1, borderTopColor: C.border, paddingTop: 8 }}>
+              <Text style={{ color: p.status === 'failed' ? C.danger : C.text, fontSize: 15, fontWeight: '600' }}>
+                {shortDay(p.at)} · {formatMinor(p.amount, p.currency)} · {PAYMENT_STATUS[p.status] ?? p.status}
+                {p.refunded > 0 ? ` · ${formatMinor(p.refunded, p.currency)} refunded` : ''}
+              </Text>
+              {p.failure ? <Muted>Why it failed: {p.failure}</Muted> : null}
+              <Row style={{ flexWrap: 'wrap' }}>
+                <Button label="Open in Stripe" kind="secondary" onPress={() => Linking.openURL(p.link)} />
+                {p.receiptUrl ? <Button label="Receipt" kind="secondary" onPress={() => Linking.openURL(p.receiptUrl!)} /> : null}
+              </Row>
+            </View>
+          ))}
+        </>
+      )}
+      {data?.customerLink ? <Button label="All of it in Stripe" kind="secondary" onPress={() => Linking.openURL(data.customerLink!)} /> : null}
+      <Muted>Refunds and cancelling are done in Stripe. A receipt link can be sent to them as it is.</Muted>
+    </Card>
   );
 }
 
@@ -135,7 +176,7 @@ function PlanCard({ d, now }: { d: UserDetail; now: number }) {
             <Button label="Open in Stripe" kind="secondary" onPress={() => Linking.openURL(`https://dashboard.stripe.com/customers/${b.stripe_customer_id}`)} />
             <CopyButton label="Copy Stripe customer id" text={b.stripe_customer_id} />
           </Row>
-          <Muted>Refunds, cancelling and card changes happen in Stripe. (Test-mode customers are under /test/customers in the dashboard.)</Muted>
+          <Muted>Refunds, cancelling and card changes happen in Stripe. (In test mode, use &ldquo;All of it in Stripe&rdquo; under Payments.)</Muted>
         </>
       ) : (
         <Muted>Never started a checkout, so there&apos;s nothing in Stripe.</Muted>

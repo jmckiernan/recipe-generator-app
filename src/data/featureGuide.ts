@@ -54,6 +54,8 @@ const GUIDE: { id: GroupId; features: { id: FeatureId; href?: Href }[] }[] = [
       { id: 'who-is-admin', href: '/profile' },
       { id: 'owner-stats', href: '/admin' },
       { id: 'admin-people', href: '/admin/users' },
+      { id: 'admin-revenue', href: '/admin/revenue' },
+      { id: 'admin-billing', href: '/admin/billing' },
       { id: 'admin-limits', href: '/admin/plans' },
       { id: 'admin-invites', href: '/admin/invites' },
       { id: 'admin-ai-switch', href: '/admin/ai' },

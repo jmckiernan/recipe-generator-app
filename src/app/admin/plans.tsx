@@ -5,6 +5,7 @@
 
 import { useState } from 'react';
 import { Text, View } from 'react-native';
+import { router } from 'expo-router';
 import { DAILY_LIMIT_RANGE, loadPlanLimits, type PlanLimit, savePlanLimit, saveSetting } from '../../sync/adminControls';
 import { ADMIN_SETTING_KEYS, checkWhole, TRIAL_DAYS_RANGE } from '../../domain/adminSettings';
 import { KIND_LABELS } from '../../domain/adminUsers';
@@ -27,8 +28,9 @@ export default function AdminPlans() {
         <H2>Prices</H2>
         <Muted>
           Prices live in Stripe (STRIPE_PRICE_ID, and STRIPE_PRICE_ID_YEARLY for yearly, in Netlify). The Plan screen reads the amount from Stripe, so
-          a new price shows within the hour.
+          a new price shows within the hour. Billing shows the current prices, which plans are sold, and promotion codes.
         </Muted>
+        <Button label="Open Billing" kind="secondary" onPress={() => router.navigate('/admin/billing')} />
       </Card>
     </AdminPage>
   );

@@ -15,6 +15,7 @@ import {
   type BillingOptions,
   type BillingPeriod,
   checkoutReturnMessage,
+  chosenPeriod,
   currentPlan,
   formatPrice,
   paidPerks,
@@ -209,7 +210,7 @@ function UpgradeCard({ perks }: { perks: string[] }) {
   // Which periods exist and whether a trial applies come from the server (its env
   // vars and your billing history). Until it answers, offer monthly with no trial.
   const [opts, setOpts] = useState<BillingOptions>();
-  const [period, setPeriod] = useState<BillingPeriod>('monthly');
+  const [period, setPeriod] = useState<BillingPeriod | null>(null);
   useEffect(() => {
     if (!WEB) return;
     let live = true;
@@ -219,10 +220,11 @@ function UpgradeCard({ perks }: { perks: string[] }) {
     };
   }, []);
 
-  const yearly = Boolean(opts?.yearly.available);
-  const chosen: BillingPeriod = yearly ? period : 'monthly';
+  // Both chips only when both plans are on offer (Admin → Billing can turn one off).
+  const both = Boolean(opts?.yearly.available) && opts?.monthly.available !== false;
+  const chosen = chosenPeriod(opts, period);
   const trialDays = opts?.trialDays ?? 0;
-  const savings = yearly ? savingsFor(opts, PRICE, PRICE_YEARLY) : null;
+  const savings = both ? savingsFor(opts, PRICE, PRICE_YEARLY) : null;
   const priceText =
     chosen === 'yearly'
       ? (opts?.yearly.price ? formatPrice(opts.yearly.price) : PRICE_YEARLY)
@@ -231,7 +233,7 @@ function UpgradeCard({ perks }: { perks: string[] }) {
   return (
     <Card>
       <H2>{t('account.plan.goPaid')}{priceText ? ` · ${priceText}` : ''}</H2>
-      {WEB && yearly && (
+      {WEB && both && (
         <Row style={{ flexWrap: 'wrap' }}>
           <Chip label={t('account.plan.monthly')} active={chosen === 'monthly'} onPress={() => setPeriod('monthly')} />
           <Chip label={savings ? `${t('account.plan.yearly')} · ${savings}` : t('account.plan.yearly')} active={chosen === 'yearly'} onPress={() => setPeriod('yearly')} />

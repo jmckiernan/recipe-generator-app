@@ -624,8 +624,12 @@ on conflict (user_id) do update set plan = 'paid', paid_until = null;
   don't allow selling a digital subscription inside the app through Stripe.
 - A Stripe webhook (`/api/billing/webhook`, `netlify/functions/billing.mts`) sets
   `user_plans.plan` and `paid_until` when someone pays, changes, cancels, or a payment
-  fails (3 days' grace while Stripe retries). It always reads the subscription's current
-  state from Stripe, so a repeated or late event can't set the wrong plan.
+  fails (3 days' grace while Stripe retries, changeable in Admin → Billing). It always
+  reads the subscription's current state from Stripe, so a repeated or late event can't set
+  the wrong plan.
+- **Admin → Billing** chooses which plans are on sale (monthly, yearly or both) and which
+  is picked first, turns on promotion codes at Checkout, sets the grace days, and makes
+  promotion codes. Prices stay as they are in Stripe. **Admin → Revenue** shows the money.
 
 To turn it on (Stripe **test mode** first):
 
@@ -853,12 +857,14 @@ and split into sections:
 | Section | What you can do |
 |---|---|
 | Overview | Stats (below) and a way into every section |
-| People | Find anyone by email or account id; see their plan, Stripe status, today's usage, invites, household and admin history; give paid time, end it, reset today's limits |
+| People | Find anyone by email or account id; see their plan, Stripe status, payments, today's usage, invites, household and admin history; give paid time, end it, reset today's limits |
+| Revenue | Monthly recurring revenue, who pays, trials, churn, money collected by month, failed payments, who's set to cancel |
+| Billing | Which plans are on sale and which is picked first, promotion codes, grace after a failed payment, and a check of the Stripe setup |
 | Plans & limits | Daily AI requests and YouTube searches on each plan; the free-trial length |
 | Free & paid | Which features need the paid plan (below) |
 | Invites | Turn invite-a-friend on or off; free days, how new a friend's account must be, rewards a year |
 | AI | Pause every AI feature; a daily AI spending cap; when Tonight offers AI ideas |
-| Activity log | Every admin change, who made it and when |
+| Activity log | Every admin change (promotion codes included), who made it and when |
 | Feature guide | Every feature, how it works and how to check it |
 
 Settings for everyone live in Supabase `app_settings` (`0005_app_settings.sql`); the server
@@ -892,6 +898,69 @@ changed on the account. **Email them** opens your mail app.
   checks `app_admins` first (`admin_find_users`, `admin_user_detail`, `admin_gift_paid`, …
   in `0013_admin_controls.sql`), and each change writes the activity log in the same step.
 
+### Revenue (Admin → Revenue)
+
+Read from Stripe when you open it (`GET /api/admin/revenue`), kept for 2 minutes;
+**Refresh** reads again. Amounts are in the prices' currency. In test mode a banner says
+so, and the numbers are test money.
+
+- **Monthly recurring revenue**: what active subscriptions bring in a month after
+  discounts, yearly plans counted as a twelfth. Subscriptions whose payment is failing
+  are still counted while Stripe retries. Below it, about what that makes a year.
+- **Paying, On a free trial, Payment trouble, Set to cancel**, and how many are on each
+  plan.
+- **Last 30 days**: new subscriptions, trials started, subscriptions that ended, churn
+  (paying customers 30 days ago who have stopped) and how many trials of the last 90 days
+  turned into a payment.
+- **Collected by month**: paid invoices for the last 6 months, plus refunds in the last 30
+  days.
+- **Payments that failed**: open invoices Stripe couldn't charge, with who (linked to their account
+  page), the amount, how many tries and Stripe's next try, **Open invoice in Stripe** and
+  **Email them**. Why a card failed is on their account page under Payments.
+- **Set to cancel**: who stops at the end of their period, and when.
+- It reads up to 2,000 subscriptions and 2,000 paid invoices; past that it says the
+  numbers are partial. If one part can't be read, the rest still shows with a note.
+
+### Billing (Admin → Billing)
+
+- **Selling the plan** (saved as the `billing_options` row of `app_settings`, used by the
+  server within a minute and by phones within about 30 minutes):
+  - **Plans on sale**: monthly, yearly or both. Yearly also needs
+    `STRIPE_PRICE_ID_YEARLY`. If you turn off the only plan that has a price, monthly
+    stays on, so there's always something to buy. Checkout refuses a plan that's off.
+  - **Picked first**: which plan Your plan selects when both are on sale.
+  - **Promotion codes at checkout**: adds a promotion code box to Stripe Checkout
+    (`allow_promotion_codes`). Off by default.
+  - **Grace after a failed payment**: 0–30 days that someone stays paid while Stripe
+    retries (default 3; 0 = free as soon as a payment fails).
+- **Promotion codes**: lists the codes in Stripe, with uses, limits and expiry; **Turn
+  off** / **Turn on** and **Open in Stripe**. **New code** makes a Stripe coupon and
+  its code in one step: percent or amount off (in the price's currency), for the first
+  payment only, some months or every payment, an optional most-uses limit and expiry, and first-time
+  customers only. Codes are letters, digits and dashes, 3–40 long. People can only use
+  them when promotion codes at checkout are on.
+- **Stripe setup**: whether the secret key is set and if it's a test or live key, the
+  webhook signing secret, both prices (amount, and whether they're active), the webhook
+  at `/api/billing/webhook` (on, and listening to every event the app needs) and the
+  trial length set on Netlify. Keys are never shown, only whether they're set; they stay
+  in Netlify's environment variables. A summary at the top names anything to fix.
+- **Prices** are read only. Change them in Stripe (a new price, then its id in Netlify).
+- **On someone's account page** (People), **Payments** lists their last 20 charges: paid,
+  failed (with why) or pending, refunds, the receipt and a link to Stripe.
+
+Everything here goes through `/api/admin/<action>` (`netlify/functions/admin.mts`, logic
+in `server/adminBilling.ts`): `GET revenue`, `billing`, `payments?user=<id>` and
+`POST promo`. Each request checks your Supabase login and `app_admins`, like Stats. It
+uses the Stripe and Supabase variables already set for payments; without
+`STRIPE_SECRET_KEY` the page says Stripe isn't connected. New promotion codes and turning
+one off or on are written to the activity log. **No new SQL and no new Netlify
+variables.**
+
+To try it in Stripe test mode: turn on promotion codes at checkout, make a code, then
+upgrade on the web with card `4242 4242 4242 4242` and the code. Card
+`4000 0000 0000 0341` saves but fails when charged, so it shows up under Payments that failed
+(at the end of a trial, or after Stripe's next retry).
+
 ### Plans & limits
 
 - **Daily limits**: the `plan_limits` table, free and paid × AI requests and YouTube
@@ -917,7 +986,8 @@ changed on the account. **Email them** opens your mail app.
 ### Activity log
 
 Every change made in Admin (settings, daily limits, paid time given or ended, resets) is
-written by the database itself into `admin_activity`, with who did it and when. Settings
+written by the database itself into `admin_activity`, with who did it and when. New
+promotion codes and turning one off or on are written there by the server. Settings
 and limits changed in the SQL Editor are logged too, without a name. Only the admin can read
 it (Admin → Activity log, newest first).
 
