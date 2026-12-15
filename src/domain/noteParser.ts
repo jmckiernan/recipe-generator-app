@@ -98,6 +98,8 @@ const BRANDS: [RegExp, string][] = [
   [/\bstarbucks\b/i, 'Starbucks'],
   [/\b(?<!-)a2\b/i, 'a2'],
 ];
+/** Brands that are shops: said on their own, they tell where a food came from, never which food. */
+const STORES = new Set(['Costco', "Trader Joe's", 'Whole Foods', 'Kirkland']);
 
 /** Words that describe packaging or marketing, not the food. */
 const FILLER =
@@ -239,6 +241,23 @@ export function findDate(text: string, today: Date): DateHit | undefined {
   }
   if (kind === 'expired') return { kind, start: kwStart, end: kwEnd };
   return undefined;
+}
+
+/**
+ * Written-out dates anywhere in `text`, as [start, end) spans: the forms findDate reads
+ * that can hold a comma ("January 4, 2027", "4 de enero, 2027", "June, 2027"), with or
+ * without a year ("Jan 4th"). A comma inside one is part of the date, not a break
+ * between two foods.
+ */
+export function writtenDates(text: string): { start: number; end: number }[] {
+  const year = '(?:[\\s,.:/-]*(?:de\\s+)?\\d{4}\\b)?';
+  const re = new RegExp(
+    `\\b${MONTH}\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?\\b${year}` + // January 4, 2027
+      `|\\b\\d{1,2}(?:st|nd|rd|th)?\\s+(?:de\\s+)?${MONTH}\\b${year}` + // 4 de enero de 2027
+      `|\\b${MONTH}\\.?,?\\s+(?:de\\s+)?\\d{4}\\b`, // June, 2027
+    'gi',
+  );
+  return [...text.matchAll(re)].map((m) => ({ start: m.index, end: m.index + m[0].length }));
 }
 
 // ---------- Expiry ----------
@@ -593,6 +612,18 @@ export function parseNoteLine(rawLine: string, opts: { location?: Location; toda
     raw, name, brand, count: finalCount, qtyLevel, size, opened, location: where, group,
     printedDate, dateKind, expiresAt, expiryEstimated: estimated, notes, useSoon: useSoon || undefined, issues,
   };
+}
+
+/**
+ * True when `text` names no food, only things about one: a date ("best by Jan 4"), opened,
+ * use soon, how much is left, a size or count, or the shop it came from. Quick add uses it
+ * to keep "cream cheese, opened, best by Jan 4" as one food. A brand on its own ("Chobani")
+ * still names a food.
+ */
+export function onlyDetails(text: string, opts: { today?: Date } = {}): boolean {
+  const item = parseNoteLine(text, opts);
+  if (!item?.issues.includes(tr('food.notes.noName'))) return false;
+  return !item.brand || STORES.has(item.brand);
 }
 
 // ---------- Whole notes ----------
