@@ -13,6 +13,17 @@ export type AiReply =
   | { timeout: true }
   | { networkError: true };
 
+/**
+ * A tag for recipes in a scripted AI answer: the fake Claude API (e2e/server/anthropic.ts)
+ * puts the meal the app asked for in its place ("Meal: lunch." in the prompt; dinner when
+ * the prompt names none), as its own answers do. Tonight's Meal chip follows the clock
+ * (breakfast before 11 am, lunch until 3 pm, then dinner) and hides ideas that don't suit
+ * it, so a fixed meal tag would make a test pass or fail by the time of day. No single tag
+ * set suits every meal: a breakfast tag rules out dinner, and a dessert tag rules out lunch
+ * and dinner.
+ */
+export const MEAL_ASKED = '<the meal asked for>';
+
 export interface Session {
   access_token: string;
   refresh_token: string;
