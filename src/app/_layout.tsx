@@ -13,10 +13,24 @@ import { ReminderSync } from '../components/usePlanReminder';
 import { CookSync } from '../components/useMealCooks';
 import { InviteRedeemer } from '../components/InviteRedeemer';
 import { LanguageProvider, useT } from '../i18n/LanguageProvider';
+import type { TKey } from '../i18n/core';
 import { rescheduleNudges } from '../notifications';
 import { ThemeProvider } from '../components/useTheme';
 import { NavigationTheme, ThemedStatusBar, ThemePrefSync } from '../components/ThemeChrome';
 import { ADMIN_SCREENS } from '../components/admin/screens';
+
+// A screen opened straight from a link (a shared recipe, Stripe's return to /my-plan, an
+// invite) has the tabs under it, so it has a back button.
+export const unstable_settings = { anchor: '(tabs)' };
+
+/** The tab under a stack screen names its back button ("Taste", not "(tabs)"). */
+const TAB_TITLE: Record<string, TKey> = {
+  index: 'nav.tabs.tonight',
+  plan: 'nav.tabs.plan',
+  fridge: 'nav.tabs.myFood',
+  list: 'nav.tabs.list',
+  profile: 'nav.tabs.taste',
+};
 
 function Shell({ children }: { children: React.ReactNode }) {
   const C = useColors();
@@ -45,7 +59,14 @@ function AppStack() {
         animation: wide ? 'none' : 'default',
       }}
     >
-      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen
+        name="(tabs)"
+        options={({ route }) => {
+          const tabs = (route as { state?: { index?: number; routes?: { name: string }[] } }).state;
+          const tab = tabs?.routes?.[tabs.index ?? 0]?.name ?? 'index';
+          return { headerShown: false, title: t(TAB_TITLE[tab] ?? 'nav.tabs.tonight') };
+        }}
+      />
       <Stack.Screen name="recipe/[id]" options={{ title: t('nav.stack.recipe') }} />
       <Stack.Screen name="meal-prep" options={{ title: t('nav.stack.mealPrep') }} />
       <Stack.Screen name="scan" options={{ title: t('nav.stack.scan') }} />

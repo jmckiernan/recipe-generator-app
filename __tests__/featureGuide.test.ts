@@ -12,7 +12,8 @@ function screens(dir = APP): string[] {
   return readdirSync(dir).flatMap((name) => {
     const full = join(dir, name);
     if (statSync(full).isDirectory()) return screens(full);
-    if (!name.endsWith('.tsx') || name === '_layout.tsx') return [];
+    // Layouts and Expo Router's special files (+not-found) aren't addresses.
+    if (!name.endsWith('.tsx') || name === '_layout.tsx' || name.startsWith('+')) return [];
     const path = relative(APP, full)
       .replace(/\.tsx$/, '')
       .split(/[\\/]/)

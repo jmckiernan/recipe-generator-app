@@ -345,6 +345,8 @@ export const en = {
     notFound: 'Recipe not found.',
     website: 'See it on the FridgeChef website ↗',
     goTonight: 'Go to Tonight',
+    pageTitle: 'Not found',
+    page: 'There’s no page at this address.',
   },
   planLink: {
     title: 'Your plan',
@@ -911,6 +913,8 @@ export const es: typeof en = {
     notFound: 'No se encontró la receta.',
     website: 'Verla en el sitio de FridgeChef ↗',
     goTonight: 'Ir a Esta noche',
+    pageTitle: 'No encontrado',
+    page: 'No hay ninguna página en esta dirección.',
   },
   planLink: {
     title: 'Tu plan',
