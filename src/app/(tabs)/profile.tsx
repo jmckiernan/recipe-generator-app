@@ -1,4 +1,4 @@
-// "Taste": likes, dislikes, allergies, staples, stores, favorite restaurants, reminder settings.
+// "Taste": likes, dislikes, allergies, your portion, staples, stores, favorite restaurants, reminder settings.
 
 import { useState } from 'react';
 import { Pressable, Text } from 'react-native';
@@ -27,6 +27,7 @@ import { BudgetSettings } from '../../components/BudgetSettings';
 import { unitSystemFor, unitSystemForLocale, deviceLocale, type UnitSystem } from '../../domain/units';
 import { GearPicker } from '../../components/GearPicker';
 import { DrinksSettings } from '../../components/DrinksSettings';
+import { YourPortion } from '../../components/YourPortion';
 import { useT } from '../../i18n/LanguageProvider';
 import type { Lang, TKey } from '../../i18n';
 import { useTheme } from '../../components/useTheme';
@@ -259,7 +260,7 @@ export default function ProfileScreen() {
                 },
               ]
             : []),
-          ...SECTIONS.map((sec) => ({
+          ...SECTIONS.flatMap((sec) => [{
             key: sec.key,
             // Roughly how tall the card is: title, hint, input, plus rows of chips.
             weight:
@@ -316,7 +317,10 @@ export default function ProfileScreen() {
                   )}
                 </Card>
               ),
-          })),
+          },
+          // Your portion and spice sit with your allergies: they're about you too.
+          ...(sec.key === 'allergies' ? [{ key: 'portion', weight: 3, node: <YourPortion /> }] : []),
+          ]),
           {
             key: 'creators',
             weight: 4 + Math.ceil(p.favoriteCreators.length / 3),

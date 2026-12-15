@@ -600,7 +600,7 @@ export const en = {
     },
     'cooking-for': {
       name: 'Cooking for',
-      where: 'Tonight → Cooking for (in a household, or once you add someone under People you cook for)',
+      where: 'Tonight → Cooking for (in a household, or once you add someone under People without an account)',
       how: {
         h1: 'Everyone avoids every member\'s allergies. Just me avoids only yours. Or pick specific people.',
         h2: 'The "Avoiding: …" line shows which allergies are in effect. It applies to suggestions, AI ideas, Want to cook, and the shopping list.',
@@ -608,16 +608,16 @@ export const en = {
       check: {
         c1: 'With a member who lists peanuts, pick Everyone: "Avoiding" includes peanuts.',
       },
-      needs: 'A household with more than one member, or a person without an account (Household → People you cook for).',
+      needs: 'A household with more than one member, or a person without an account (Household → People without an account).',
     },
     'people-profiles': {
-      name: 'People you cook for (kids and picky eaters)',
-      where: 'Household → People you cook for',
+      name: 'People without an account (kids and picky eaters)',
+      where: 'Household → People without an account',
       how: {
         h1: 'Add people without an account, usually kids: name, allergies, foods they don\'t like, portion size (adult, teen, child, small child) and "Prefers mild". Works without signing in; in a household any member can edit them and everyone sees the change.',
-        h2: 'They show in Cooking for on Tonight next to members. Their allergies are always avoided, on Tonight, the week plan, collections and everywhere else.',
+        h2: 'They show in Cooking for on Tonight next to members, and in each meal\'s Cook picker on Plan: they can cook too, and your phone gets their reminder. Their allergies are always avoided, on Tonight, the week plan, collections and everywhere else.',
         h3: 'Dislikes and "Prefers mild" only rank recipes lower, with a note like "Sam doesn\'t like mushrooms" or "Spicy: Mia prefers mild", so you can still pick them. Spicy means a spicy tag or a hot ingredient (chili, jalapeño, sriracha…).',
-        h4: 'Portion sizes (1, 1.25, 0.6, 0.4 of an adult serving) add up to the servings you need. A recipe opens with a batch size that feeds everyone and says how many leftovers to expect. Members set their own portion and spice preference here; their dislikes come from their Taste tab.',
+        h4: 'Portion sizes (1, 1.25, 0.6, 0.4 of an adult serving) add up to the servings you need. A recipe opens with a batch size that feeds everyone and says how many leftovers to expect. You and other members set your own portion and spice preference on Taste → Your portion; members\' dislikes come from their Taste tab too.',
       },
       check: {
         c1: 'Add "Sam", child, allergic to peanuts, doesn\'t like mushrooms, prefers mild. On Tonight, Cooking for shows Sam, "Avoiding: peanuts", and "Ranked lower: Sam doesn\'t like mushrooms".',
@@ -1194,7 +1194,7 @@ export const en = {
       name: 'Who\'s cooking tonight',
       where: 'Plan → Cook chip on each meal  ·  Tonight  ·  Taste & settings → Your turn to cook',
       how: {
-        h1: 'Each planned meal (dinner, and breakfast and lunch when the plan has them) has a "Cook: Anyone" chip. Tap it to pick Anyone (default), Me, a household member, or one of the people you cook for. The cook shows as a small initial. Leftover lunches have nothing to cook, so no chip.',
+        h1: 'Each planned meal (dinner, and breakfast and lunch when the plan has them) has a "Cook: Anyone" chip. Tap it to pick Anyone (default), Me, a household member, or someone without an account. The cook shows as a small initial. Leftover lunches have nothing to cook, so no chip.',
         h2: '"Rotate cooks this week" shares the meals without a cook between whoever takes turns: fewest of that meal first, then fewest meals in all, leaving assigned meals alone. Tap names above the button to choose who takes turns (saved on this device); until you do, it\'s everyone but young children.',
         h3: 'Tonight shows "Tonight: Sam is cooking …" or "You\'re cooking … tonight" when tonight\'s dinner has a cook, and "Breakfast: …" / "Lunch: …" lines for the meals still ahead today.',
         h4: 'Phones: a reminder the day before, 6 pm by default ("You\'re cooking … tomorrow. Ingredients missing: 2"), one per day that names every meal you\'re cooking, for meals assigned to the person signed in on that phone ("Me" when nobody is). People without an account have no phone to remind them, so every phone with "Also remind me when someone without an account is cooking" on (the default) also gets "Mia is cooking … tomorrow", one per day for each of them. Uses its own cook-reminder- ids; other reminders are never touched.',
@@ -1203,7 +1203,7 @@ export const en = {
       check: {
         c1: 'Plan a week, tap "Cook: Anyone" on tonight\'s dinner and pick Me. Tonight shows "You\'re cooking … tonight".',
         c2: 'Pick Anyone again: the line goes away.',
-        c3: 'With a child under Household → People you cook for, tap their name in Who\'s cooking, then "Rotate cooks this week": they get dinners too.',
+        c3: 'With a child under Household → People without an account, tap their name in Who\'s cooking, then "Rotate cooks this week": they get dinners too.',
         c4: 'Phone: assign tomorrow\'s dinner to Me, set the time to one a few minutes ahead, and wait for the reminder.',
       },
       needs: 'To share cooks with the household: migration 0011_meal_plan_cooks.sql (run after 0010), and 0015_meal_plan_daytime_cooks.sql for breakfast and lunch cooks. Without them, cooks stay on each device.',
@@ -1944,7 +1944,7 @@ export const es: typeof en = {
     },
     'cooking-for': {
       name: 'Cocinar para',
-      where: 'Esta noche → Cocinar para (en un hogar, o cuando agregas a alguien en Personas para quienes cocinas)',
+      where: 'Esta noche → Cocinar para (en un hogar, o cuando agregas a alguien en Personas sin cuenta)',
       how: {
         h1: 'Todos evita las alergias de cada miembro. Solo yo evita solo las tuyas. O elige personas específicas.',
         h2: 'La línea "Evitando: …" muestra qué alergias se están aplicando. Aplica a las sugerencias, las ideas con IA, Quiero cocinarla y la lista de compras.',
@@ -1952,16 +1952,16 @@ export const es: typeof en = {
       check: {
         c1: 'Con un miembro que tiene alergia al cacahuate, elige Todos: "Evitando" incluye cacahuate.',
       },
-      needs: 'Un hogar con más de un miembro, o una persona sin cuenta (Hogar → Personas para quienes cocinas).',
+      needs: 'Un hogar con más de un miembro, o una persona sin cuenta (Hogar → Personas sin cuenta).',
     },
     'people-profiles': {
-      name: 'Personas para quienes cocinas (niños y quisquillosos)',
-      where: 'Hogar → Personas para quienes cocinas',
+      name: 'Personas sin cuenta (niños y quisquillosos)',
+      where: 'Hogar → Personas sin cuenta',
       how: {
         h1: 'Agrega personas sin cuenta, casi siempre niños: nombre, alergias, alimentos que no le gustan, tamaño de porción (adulto, adolescente, niño, niño pequeño) y "Prefiere sin picante". Funciona sin iniciar sesión; en un hogar cualquier miembro puede editarlas y todos ven el cambio.',
-        h2: 'Aparecen en Cocinar para, en Esta noche, junto a los miembros. Sus alergias siempre se evitan: en Esta noche, el plan de la semana, las colecciones y en todos lados.',
+        h2: 'Aparecen en Cocinar para, en Esta noche, junto a los miembros, y en la opción Cocina de cada plato en Plan: también pueden cocinar, y su recordatorio te llega a ti. Sus alergias siempre se evitan: en Esta noche, el plan de la semana, las colecciones y en todos lados.',
         h3: 'Lo que no le gusta y "Prefiere sin picante" solo bajan las recetas en la lista, con una nota como "A Sam no le gustan los champiñones" o "Picante: Mia lo prefiere sin picante", así que igual puedes elegirlas. Picante significa una etiqueta de picante o un ingrediente que pica (chile, jalapeño, sriracha…).',
-        h4: 'Los tamaños de porción (1, 1.25, 0.6, 0.4 de una porción de adulto) se suman para saber cuántas porciones necesitas. Una receta se abre con un tamaño de tanda que alcanza para todos y dice cuántas sobras esperar. Los miembros ponen aquí su propia porción y si prefieren sin picante; lo que no les gusta sale de su pestaña Gustos.',
+        h4: 'Los tamaños de porción (1, 1.25, 0.6, 0.4 de una porción de adulto) se suman para saber cuántas porciones necesitas. Una receta se abre con un tamaño de tanda que alcanza para todos y dice cuántas sobras esperar. Tú y los demás miembros ponen su propia porción y si prefieren sin picante en Gustos → Tu porción; lo que no les gusta también sale de su pestaña Gustos.',
       },
       check: {
         c1: 'Agrega a "Sam", niño, alérgico al cacahuate, no le gustan los champiñones, prefiere sin picante. En Esta noche, Cocinar para muestra a Sam, "Evitando: cacahuate" y "Más abajo: A Sam no le gustan los champiñones".',
@@ -2538,7 +2538,7 @@ export const es: typeof en = {
       name: 'Quién cocina esta noche',
       where: 'Plan → opción Cocina en cada plato  ·  Esta noche  ·  Gustos y ajustes → Te toca cocinar',
       how: {
-        h1: 'Cada plato planeado (la cena, y el desayuno y la comida cuando el plan los tiene) tiene una opción "Cocina: Cualquiera". Tócala para elegir Cualquiera (predeterminado), Yo, un miembro del hogar o una de las personas para quienes cocinas. Quien cocina aparece como una inicial pequeña. Las comidas de sobras no se cocinan, así que no la tienen.',
+        h1: 'Cada plato planeado (la cena, y el desayuno y la comida cuando el plan los tiene) tiene una opción "Cocina: Cualquiera". Tócala para elegir Cualquiera (predeterminado), Yo, un miembro del hogar o una persona sin cuenta. Quien cocina aparece como una inicial pequeña. Las comidas de sobras no se cocinan, así que no la tienen.',
         h2: '"Turnar quién cocina esta semana" reparte los platos sin cocinero entre quienes se turnan: primero quien menos ha hecho ese plato del día, luego quien menos ha cocinado en total, sin tocar los ya asignados. Toca los nombres arriba del botón para elegir quién se turna (se guarda en el dispositivo); mientras no lo hagas, son todos menos los niños pequeños.',
         h3: 'Esta noche muestra "Esta noche cocina Sam …" o "Esta noche cocinas tú …" cuando la cena de hoy tiene quien la cocine, y líneas "Desayuno: …" / "Comida: …" para los platos que aún quedan hoy.',
         h4: 'Teléfonos: un recordatorio el día anterior, a las 6 pm por defecto ("Mañana cocinas tú … Faltan 2 ingredientes"), uno por día con todos los platos que te tocan, para los platos asignados a la persona con sesión en ese teléfono ("Yo" si no hay nadie). Las personas sin cuenta no tienen un teléfono que les avise, así que cada teléfono con "Avisarme también cuando cocina alguien sin cuenta" activado (lo predeterminado) también recibe "Mañana Mia cocina …", uno por día para cada una. Usa sus propios ids cook-reminder-; nunca toca otros recordatorios.',
@@ -2547,7 +2547,7 @@ export const es: typeof en = {
       check: {
         c1: 'Planea una semana, toca "Cocina: Cualquiera" en la cena de hoy y elige Yo. Esta noche muestra "Esta noche cocinas tú …".',
         c2: 'Elige Cualquiera otra vez: la línea desaparece.',
-        c3: 'Con un niño en Hogar → Personas para quienes cocinas, toca su nombre en Quién cocina y luego "Turnar quién cocina esta semana": también le tocan cenas.',
+        c3: 'Con un niño en Hogar → Personas sin cuenta, toca su nombre en Quién cocina y luego "Turnar quién cocina esta semana": también le tocan cenas.',
         c4: 'Teléfono: asígnate la cena de mañana (Yo), pon una hora unos minutos adelante y espera el recordatorio.',
       },
       needs: 'Para compartir quién cocina con el hogar: la migración 0011_meal_plan_cooks.sql (se corre después de la 0010), y la 0015_meal_plan_daytime_cooks.sql para el desayuno y la comida. Sin ellas, quién cocina se queda en cada dispositivo.',
