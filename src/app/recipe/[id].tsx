@@ -37,6 +37,8 @@ import { CookingForNote } from '../../components/CookingForNote';
 import { batchesFor } from '../../domain/household';
 import { LeftoverIdeas } from '../../components/LeftoverRemix';
 import { nameForAmount } from '../../domain/scale';
+import { isSimpleMeal, simpleBucket } from '../../domain/simpleMeals';
+import { simpleCountLabel } from '../../components/useSimpleMeals';
 import { displayAmount, displayStep, servingsFactor, unitSystemFor } from '../../domain/units';
 import { isIdea, minutesLabel } from '../../domain/userRecipe';
 import { aiConfigured } from '../../ai/client';
@@ -373,6 +375,16 @@ function FoodRecipeScreen() {
 
             <Card>
               <H2>{t('plan.recipe.ingredients')}</H2>
+              {isSimpleMeal(recipe) && (
+                <Pressable
+                  onPress={() => router.push({ pathname: '/simple-meals', params: { count: String(simpleBucket(recipe)) } })}
+                  accessibilityRole="link"
+                >
+                  <Muted>
+                    {simpleCountLabel(recipe)} · <Text style={{ color: C.primary }}>{t('plan.recipe.moreSimple')}</Text>
+                  </Muted>
+                </Pressable>
+              )}
               {recipe.ingredients.length === 0 && (
                 <Muted>{mine ? t('plan.recipe.noIngredientsMine') : t('plan.recipe.noIngredients')}</Muted>
               )}
@@ -402,6 +414,7 @@ function FoodRecipeScreen() {
                         {have || swapped ? '✓' : '○'}{' '}
                         {amt ? <Text style={{ fontWeight: '600' }}>{amt} </Text> : null}
                         {nameForAmount(amt, ing.name)}
+                        {ing.brand ? <Text style={{ color: C.muted, fontSize: 13 }}>{` (${t('plan.recipe.brandTip', { brand: ing.brand })})`}</Text> : null}
                         {!staple && isInSeasonIngredient(ing.name, today) ? (
                           <Text accessibilityLabel={t('plan.recipe.inSeason')} style={{ fontSize: 12 }}>
                             {' '}🍃

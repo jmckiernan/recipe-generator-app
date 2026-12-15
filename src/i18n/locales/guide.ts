@@ -607,6 +607,24 @@ export const en = {
         c4: 'On Tonight, under Search recipes → Browse by appliance, pick Ninja Creami with the search box empty: Creami recipes show even if none fit tonight\'s filters, with "See all … in Collections".',
       },
     },
+    'simple-meals': {
+      name: 'Simple meals',
+      where: 'Tonight → Simple meals, or Collections → Simple meals (sidebar: Simple meals)',
+      how: {
+        h1: 'Every recipe made from only 2, 3 or 4 ingredients, including the recipe bank\'s set written for this. Salt, black pepper, plain cooking oil and water are free; everything else counts, butter, sugar, flour, soy sauce and spices included. Optional garnishes don\'t count (src/domain/simpleMeals.ts).',
+        h2: 'Filter by number of ingredients (Any, 2, 3, 4; a 1-ingredient dish goes with the 2s) and kind of dish (Breakfast, Lunch & dinner, Snacks & sides, Sweets), each with its count. The filters stay in the address, so Back from a recipe keeps them.',
+        h3: '"You can make now" uses My Food, with your staples counted as had. "Worth picking up" names the one thing that finishes the most meals you\'re one thing away from. "+ List" adds what a meal is missing.',
+        h4: 'Ingredients name the kind of product, with a brand as a tip: "garlic and herb cheese spread (e.g. Boursin)". Brand names and other spellings in My Food match too: Boursin, SPAM, Nutella, scallions for green onion, za\'atar.',
+        h5: 'Allergens that packaged foods hide (pesto, curry roux, chili crisp, tsuyu, kimchi…) count for the allergy filter everywhere. Meals with an allergen for whoever you\'re cooking for are left out.',
+        h6: 'The recipe page of any 2-4 ingredient dish says "3 ingredients + salt, pepper and oil" and links back here.',
+      },
+      check: {
+        c1: 'Open Simple meals and tap 2: only 2-ingredient dishes show, and the kind chips count 2-ingredient dishes.',
+        c2: 'With eggs in My Food, egg dishes that need one more thing show under "One thing away"; "+ List" puts that thing on the shopping list.',
+        c3: 'Add a tree-nut allergy in Taste: dishes with pesto disappear.',
+        c4: 'Open a 3-ingredient dish: under Ingredients it says "3 ingredients + …", and "More simple meals ›" opens this screen on 3.',
+      },
+    },
     collections: {
       name: 'Collections',
       where: 'Sidebar → Collections (phone: Taste & settings → Collections, or My recipes → Browse collections)',
@@ -701,10 +719,13 @@ export const en = {
         h2: 'Choose how much you\'re willing to buy per dinner, a weeknight time limit, and the kinds of dinners. Only dinners are planned: no breakfast dishes, sides or desserts. Turn on "Breakfast for dinner" for one breakfast night a week.',
         h3: 'Swap a night, take a night off, or re-plan. "To buy this week" adds everything to the shopping list. "Won\'t get used in time" lists food the plan doesn\'t use before it expires.',
         h4: 'Dinners stay put; what you need and what\'s expiring update as your food changes.',
+        h5: 'Meals: Breakfast · Lunch · Dinner. Dinner only is the default; turn on Breakfast or Lunch (or turn Dinner off) and each day plans those too, breakfast first, so the same eggs aren\'t counted twice. Breakfasts take up to 25 minutes and lunches up to 30. High protein, vegetarian and light apply to every meal; the other kinds, "Made with" and "Breakfast for dinner" to dinner. Each meal can be swapped, skipped and given a cook. "Leftovers for lunch" cooks dinner double and makes the next day\'s lunch its leftovers (not salads, sandwiches or tacos, which don\'t keep).',
       },
       check: {
         c1: 'Tap "Plan my week": 7 nights appear. Tap Swap on one: it changes.',
         c2: 'Turn on "Breakfast for dinner": one night shows "🍳 Breakfast for dinner".',
+        c3: 'Turn on Breakfast and Lunch: each day shows a breakfast, a lunch and a dinner, and "To buy this week" covers them all.',
+        c4: 'Turn on "Leftovers for lunch": lunches show "Leftovers: …" from the night before, and those dinners say to cook a double batch.',
       },
     },
     'meal-prep': {
@@ -935,13 +956,13 @@ export const en = {
     },
     'whos-cooking': {
       name: 'Who\'s cooking tonight',
-      where: 'Plan → Cook chip on each dinner  ·  Tonight  ·  Taste & settings → Your turn to cook',
+      where: 'Plan → Cook chip on each meal  ·  Tonight  ·  Taste & settings → Your turn to cook',
       how: {
-        h1: 'Each planned dinner has a "Cook: Anyone" chip. Tap it to pick Anyone (default), Me, a household member, or one of the people you cook for. The cook shows as a small initial.',
-        h2: '"Rotate cooks this week" shares the dinners without a cook between whoever takes turns, fewest first, leaving assigned dinners alone. Tap names above the button to choose who takes turns (saved on this device); until you do, it\'s everyone but young children.',
-        h3: 'Tonight shows "Tonight: Sam is cooking …" or "You\'re cooking … tonight" when tonight\'s dinner has a cook.',
-        h4: 'Phones: a reminder the day before, 6 pm by default ("You\'re cooking … tomorrow. Ingredients missing: 2"), for dinners assigned to the person signed in on that phone ("Me" when nobody is). People without an account have no phone to remind them, so every phone with "Also remind me when someone without an account is cooking" on (the default) gets "Mia is cooking … tomorrow". Uses its own cook-reminder- ids; other reminders are never touched.',
-        h5: 'Saved on the device, so it works without Supabase. In a household, cooks sync live through meal_plan_cooks. If that table doesn\'t exist yet, sync turns itself off quietly for the session and the cooks stay on the device.',
+        h1: 'Each planned meal (dinner, and breakfast and lunch when the plan has them) has a "Cook: Anyone" chip. Tap it to pick Anyone (default), Me, a household member, or one of the people you cook for. The cook shows as a small initial. Leftover lunches have nothing to cook, so no chip.',
+        h2: '"Rotate cooks this week" shares the meals without a cook between whoever takes turns: fewest of that meal first, then fewest meals in all, leaving assigned meals alone. Tap names above the button to choose who takes turns (saved on this device); until you do, it\'s everyone but young children.',
+        h3: 'Tonight shows "Tonight: Sam is cooking …" or "You\'re cooking … tonight" when tonight\'s dinner has a cook, and "Breakfast: …" / "Lunch: …" lines for the meals still ahead today.',
+        h4: 'Phones: a reminder the day before, 6 pm by default ("You\'re cooking … tomorrow. Ingredients missing: 2"), one per day that names every meal you\'re cooking, for meals assigned to the person signed in on that phone ("Me" when nobody is). People without an account have no phone to remind them, so every phone with "Also remind me when someone without an account is cooking" on (the default) also gets "Mia is cooking … tomorrow", one per day for each of them. Uses its own cook-reminder- ids; other reminders are never touched.',
+        h5: 'Saved on the device, so it works without Supabase. In a household, dinner cooks sync live through meal_plan_cooks, breakfast and lunch cooks through meal_plan_daytime_cooks. If a table doesn\'t exist yet, its sync turns itself off quietly for the session and those cooks stay on the device.',
       },
       check: {
         c1: 'Plan a week, tap "Cook: Anyone" on tonight\'s dinner and pick Me. Tonight shows "You\'re cooking … tonight".',
@@ -949,7 +970,7 @@ export const en = {
         c3: 'With a child under Household → People you cook for, tap their name in Who\'s cooking, then "Rotate cooks this week": they get dinners too.',
         c4: 'Phone: assign tomorrow\'s dinner to Me, set the time to one a few minutes ahead, and wait for the reminder.',
       },
-      needs: 'To share cooks with the household: migration 0011_meal_plan_cooks.sql (run after 0010). Without it, cooks stay on each device.',
+      needs: 'To share cooks with the household: migration 0011_meal_plan_cooks.sql (run after 0010), and 0015_meal_plan_daytime_cooks.sql for breakfast and lunch cooks. Without them, cooks stay on each device.',
     },
     'sign-in': {
       name: 'Sign in',
@@ -1694,6 +1715,24 @@ export const es: typeof en = {
         c4: 'En Esta noche, en Buscar recetas → Buscar por aparato, elige Ninja Creami con el buscador vacío: aparecen recetas de Creami aunque ninguna encaje con los filtros de esta noche, con "Ver los … resultados en Colecciones".',
       },
     },
+    'simple-meals': {
+      name: 'Comidas sencillas',
+      where: 'Esta noche → Comidas sencillas, o Colecciones → Comidas sencillas (barra lateral: Comidas sencillas)',
+      how: {
+        h1: 'Todas las recetas con solo 2, 3 o 4 ingredientes, incluida la colección del banco de recetas escrita para esto. La sal, la pimienta negra, el aceite común y el agua no cuentan; todo lo demás sí, incluidos la mantequilla, el azúcar, la harina, la salsa de soya y las especias. Las guarniciones opcionales no cuentan (src/domain/simpleMeals.ts).',
+        h2: 'Filtra por número de ingredientes (Cualquiera, 2, 3, 4; un platillo de 1 ingrediente va con los de 2) y tipo de platillo (Desayuno, Comida y cena, Botanas y guarniciones, Dulces), cada uno con su número. Los filtros quedan en la dirección, así que Atrás desde una receta los conserva.',
+        h3: '"Puedes preparar ya" usa Mi comida y cuenta tus básicos como que los tienes. "Vale la pena comprar" muestra la cosa que completa más comidas a las que les falta una. "+ Lista" agrega lo que le falta a una comida.',
+        h4: 'Los ingredientes dicen el tipo de producto, con una marca como sugerencia: "queso untable de ajo y finas hierbas (p. ej. Boursin)". Las marcas y otras formas de escribir en Mi comida también coinciden: Boursin, SPAM, Nutella, scallions por cebollín, za\'atar.',
+        h5: 'Los alérgenos que esconden los alimentos empacados (pesto, roux de curry, chili crisp, tsuyu, kimchi…) cuentan para el filtro de alergias en toda la app. Se omiten las comidas con un alérgeno para quienes van a comer.',
+        h6: 'La página de cualquier receta de 2 a 4 ingredientes dice "3 ingredientes + sal, pimienta y aceite" y enlaza de vuelta aquí.',
+      },
+      check: {
+        c1: 'Abre Comidas sencillas y toca 2: solo aparecen platillos de 2 ingredientes, y las opciones de tipo cuentan los de 2 ingredientes.',
+        c2: 'Con huevos en Mi comida, los platillos de huevo a los que les falta una cosa aparecen en "Te falta una cosa"; "+ Lista" pone esa cosa en la lista de compras.',
+        c3: 'Agrega una alergia a las nueces en Gustos: desaparecen los platillos con pesto.',
+        c4: 'Abre un platillo de 3 ingredientes: bajo Ingredientes dice "3 ingredientes + …", y "Más comidas sencillas ›" abre esta pantalla en 3.',
+      },
+    },
     collections: {
       name: 'Colecciones',
       where: 'Barra lateral → Colecciones (teléfono: Gustos y ajustes → Colecciones, o Mis recetas → Ver colecciones)',
@@ -1788,10 +1827,13 @@ export const es: typeof en = {
         h2: 'Elige cuánto estás dispuesto a comprar por cena, un límite de tiempo entre semana y los tipos de cena. Solo se planean cenas: nada de desayunos, guarniciones ni postres. Activa "Desayuno para cenar" para tener una noche de desayuno a la semana.',
         h3: 'Cambia una noche, toma una noche libre o vuelve a planear. "Para comprar esta semana" agrega todo a la lista de compras. "No se va a usar a tiempo" muestra la comida que el plan no usa antes de que venza.',
         h4: 'Las cenas no se mueven; lo que te falta y lo que está por vencer se actualizan cuando cambia tu comida.',
+        h5: 'Comidas del día: Desayuno · Comida · Cena. Por defecto solo la cena; activa Desayuno o Comida (o apaga la Cena) y cada día planea también esos platos, empezando por el desayuno, para no contar dos veces los mismos huevos. El desayuno tarda hasta 25 minutos y la comida hasta 30. Alto en proteína, vegetariano y ligero se aplican a todo el día; los demás tipos, "Hecho con" y "Desayuno para cenar", a la cena. Cada plato se puede cambiar, saltar y asignar a alguien. "Sobras para la comida" cocina la cena doble y la comida del día siguiente son sus sobras (no ensaladas, sándwiches ni tacos, que no aguantan).',
       },
       check: {
         c1: 'Toca "Planear mi semana": aparecen 7 noches. Toca Cambiar en una: cambia.',
         c2: 'Activa "Desayuno para cenar": una noche muestra "🍳 Desayuno para cenar".',
+        c3: 'Activa Desayuno y Comida: cada día muestra un desayuno, una comida y una cena, y "Para comprar esta semana" los incluye todos.',
+        c4: 'Activa "Sobras para la comida": las comidas muestran "Sobras: …" de la noche anterior, y esas cenas dicen que se cocine el doble.',
       },
     },
     'meal-prep': {
@@ -2022,13 +2064,13 @@ export const es: typeof en = {
     },
     'whos-cooking': {
       name: 'Quién cocina esta noche',
-      where: 'Plan → opción Cocina en cada cena  ·  Esta noche  ·  Gustos y ajustes → Te toca cocinar',
+      where: 'Plan → opción Cocina en cada plato  ·  Esta noche  ·  Gustos y ajustes → Te toca cocinar',
       how: {
-        h1: 'Cada cena planeada tiene una opción "Cocina: Cualquiera". Tócala para elegir Cualquiera (predeterminado), Yo, un miembro del hogar o una de las personas para quienes cocinas. Quien cocina aparece como una inicial pequeña.',
-        h2: '"Turnar quién cocina esta semana" reparte las cenas sin cocinero entre quienes se turnan, empezando por quien tiene menos, sin tocar las cenas ya asignadas. Toca los nombres arriba del botón para elegir quién se turna (se guarda en el dispositivo); mientras no lo hagas, son todos menos los niños pequeños.',
-        h3: 'Esta noche muestra "Esta noche cocina Sam …" o "Esta noche cocinas tú …" cuando la cena de hoy tiene quien la cocine.',
-        h4: 'Teléfonos: un recordatorio el día anterior, a las 6 pm por defecto ("Mañana cocinas tú … Faltan 2 ingredientes"), para las cenas asignadas a la persona con sesión en ese teléfono ("Yo" si no hay nadie). Las personas sin cuenta no tienen un teléfono que les avise, así que cada teléfono con "Avisarme también cuando cocina alguien sin cuenta" activado (lo predeterminado) recibe "Mañana Mia cocina …". Usa sus propios ids cook-reminder-; nunca toca otros recordatorios.',
-        h5: 'Se guarda en el dispositivo, así que funciona sin Supabase. En un hogar, quién cocina se sincroniza en vivo con meal_plan_cooks. Si esa tabla todavía no existe, la sincronización se apaga sola y sin avisar durante la sesión, y los cocineros se quedan en el dispositivo.',
+        h1: 'Cada plato planeado (la cena, y el desayuno y la comida cuando el plan los tiene) tiene una opción "Cocina: Cualquiera". Tócala para elegir Cualquiera (predeterminado), Yo, un miembro del hogar o una de las personas para quienes cocinas. Quien cocina aparece como una inicial pequeña. Las comidas de sobras no se cocinan, así que no la tienen.',
+        h2: '"Turnar quién cocina esta semana" reparte los platos sin cocinero entre quienes se turnan: primero quien menos ha hecho ese plato del día, luego quien menos ha cocinado en total, sin tocar los ya asignados. Toca los nombres arriba del botón para elegir quién se turna (se guarda en el dispositivo); mientras no lo hagas, son todos menos los niños pequeños.',
+        h3: 'Esta noche muestra "Esta noche cocina Sam …" o "Esta noche cocinas tú …" cuando la cena de hoy tiene quien la cocine, y líneas "Desayuno: …" / "Comida: …" para los platos que aún quedan hoy.',
+        h4: 'Teléfonos: un recordatorio el día anterior, a las 6 pm por defecto ("Mañana cocinas tú … Faltan 2 ingredientes"), uno por día con todos los platos que te tocan, para los platos asignados a la persona con sesión en ese teléfono ("Yo" si no hay nadie). Las personas sin cuenta no tienen un teléfono que les avise, así que cada teléfono con "Avisarme también cuando cocina alguien sin cuenta" activado (lo predeterminado) también recibe "Mañana Mia cocina …", uno por día para cada una. Usa sus propios ids cook-reminder-; nunca toca otros recordatorios.',
+        h5: 'Se guarda en el dispositivo, así que funciona sin Supabase. En un hogar, quién cocina la cena se sincroniza en vivo con meal_plan_cooks, y el desayuno y la comida con meal_plan_daytime_cooks. Si una tabla todavía no existe, su sincronización se apaga sola y sin avisar durante la sesión, y esos cocineros se quedan en el dispositivo.',
       },
       check: {
         c1: 'Planea una semana, toca "Cocina: Cualquiera" en la cena de hoy y elige Yo. Esta noche muestra "Esta noche cocinas tú …".',
@@ -2036,7 +2078,7 @@ export const es: typeof en = {
         c3: 'Con un niño en Hogar → Personas para quienes cocinas, toca su nombre en Quién cocina y luego "Turnar quién cocina esta semana": también le tocan cenas.',
         c4: 'Teléfono: asígnate la cena de mañana (Yo), pon una hora unos minutos adelante y espera el recordatorio.',
       },
-      needs: 'Para compartir quién cocina con el hogar: la migración 0011_meal_plan_cooks.sql (se corre después de la 0010). Sin ella, quién cocina se queda en cada dispositivo.',
+      needs: 'Para compartir quién cocina con el hogar: la migración 0011_meal_plan_cooks.sql (se corre después de la 0010), y la 0015_meal_plan_daytime_cooks.sql para el desayuno y la comida. Sin ellas, quién cocina se queda en cada dispositivo.',
     },
     'sign-in': {
       name: 'Iniciar sesión',

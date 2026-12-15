@@ -36,7 +36,8 @@ and Claude for fresh recipe ideas.
 - **Nightly reminder** at a time you choose, listing food within your X-day window.
 - **Weekly plan reminder** (off by default; Taste & settings): "Plan next week: 5 dinners ready
   from what you have; 4 things to buy" on the day and time you choose. A notification on phones
-  (tap it to open the week plan), a dismissible card on Tonight on the web.
+  (tap it to open the week plan), a dismissible card on Tonight on the web. When you plan
+  breakfast or lunch too, it counts meals ("12 meals ready from what you have").
 - **AI ideas (optional):** "Get fresh ideas" sends your food list and taste profile to Claude
   through the server in `server/`. It suggests creative combinations and cheaper versions of
   your favorite restaurants' dishes, then checks the results against your allergies again.
@@ -319,7 +320,8 @@ Likes, ratings, nutrition, and the week plan stay personal.
    each later file in `supabase/migrations/`, by number (`0002_…`, `0003_…`, `0004_usage_limits.sql`,
    `0005_app_settings.sql`, `0006_shopping_store.sql`, `0007_recipe_bank.sql`,
    `0008_bookmarks.sql` for the shared Want to cook list, … `0010_household_people.sql`,
-   `0011_meal_plan_cooks.sql` for shared cooks). Each is safe to run again.
+   `0011_meal_plan_cooks.sql` for shared cooks, … `0015_meal_plan_daytime_cooks.sql` for
+   breakfast and lunch cooks). Each is safe to run again.
    Until a file is run, the app keeps that kind of data on the phone and shares it once
    the table exists.
 2. Go to **Authentication → Emails → Templates**. In both **Magic Link** and
@@ -338,37 +340,68 @@ Likes, ratings, nutrition, and the week plan stay personal.
 Supabase's built-in email sender only allows a few emails per hour. That's fine for
 testing; set up your own email provider (Authentication → SMTP) before launch.
 
+## Breakfast, lunch and dinner on the week plan (new)
+
+The week plan plans dinners by default. Turn on breakfast and lunch to plan those too.
+
+- **Meals: Breakfast · Lunch · Dinner** (Plan, start card and side card). Dinner only is the
+  default. Any mix works, even breakfast alone; the last meal on can't be turned off. Turning a
+  meal on mid-week plans it from today; turning it off drops it (and its cooks) from today on.
+- **Each day, breakfast first.** The planner fills breakfast, then lunch, then dinner, all from
+  one running count of your food, so the same eggs aren't planned twice. "To buy this week"
+  covers every meal.
+- **Quick by design.** Breakfasts take up to 25 minutes and lunches up to 30
+  (`MEAL_MINUTES` in `src/domain/weekPlan.ts`). The weeknight time limit is for dinner.
+- **Kinds.** High protein, vegetarian and light apply to every meal. The other kinds, "Made
+  with" and "Breakfast for dinner" are for dinner only. Changing kinds re-plans the dinners
+  ahead, and breakfasts and lunches only when a kind for every meal changed.
+- **Leftovers for lunch** (when lunch and dinner are both on): a dinner that keeps is cooked
+  as a double batch, and the next day's lunch is its leftovers, with nothing to cook or buy.
+  Salads, sandwiches, tacos and breakfasts don't keep, so the lunch after them is cooked. The
+  dinner says "Cook a double batch" and its recipe opens at twice the usual batches. Each
+  lunch can still be swapped for a cooked one or skipped; a cooked lunch can go back to
+  **Leftovers instead**.
+- **Each meal** can be swapped, skipped and given a cook. With dinner only, the plan looks
+  and works as it always has.
+
 ## Who's cooking tonight (new)
 
-Give each dinner on the week plan a cook, and the cook gets a reminder the day before.
+Give each meal on the week plan a cook, and the cook gets a reminder the day before.
 
-- **Assign a cook** (Plan): every planned dinner has a **Cook: Anyone** chip. Tap it to pick
-  **Anyone** (the default), **Me**, another household member, or one of the people you cook
-  for. The chosen cook shows as a small initial on the plan.
-- **Rotate cooks this week** (Plan, side card): shares the dinners nobody has yet between
-  whoever takes turns, fewest dinners first, so nobody cooks two nights running if it can be
-  helped. Dinners that already have a cook stay put. Tap the names above the button to choose
-  who takes turns, for example to put a child in or leave someone out for a week. The choice
-  is saved on the device (`Profile.cookRotation`). Until you change it, everyone but young
-  children (Child and Small child portions) takes turns.
+- **Assign a cook** (Plan): every planned meal (dinner, and breakfast and lunch when the plan
+  has them) has a **Cook: Anyone** chip. Tap it to pick **Anyone** (the default), **Me**,
+  another household member, or one of the people you cook for. The chosen cook shows as a
+  small initial on the plan. Leftovers lunches have nothing to cook, so they have no cook.
+- **Rotate cooks this week** (Plan, side card): shares the meals nobody has yet between
+  whoever takes turns: fewest of that meal first (so one person doesn't get every breakfast),
+  then fewest meals in all, so nobody cooks two in a row if it can be helped. Meals that
+  already have a cook stay put. Tap the names above the button to choose who takes turns, for
+  example to put a child in or leave someone out for a week. The choice is saved on the device
+  (`Profile.cookRotation`). Until you change it, everyone but young children (Child and Small
+  child portions) takes turns.
 - **Tonight** shows "Tonight: Sam is cooking Chicken tikka" or "You're cooking … tonight"
-  when tonight's planned dinner has a cook.
+  when tonight's planned dinner has a cook, and "Breakfast: …" / "You're cooking … for lunch"
+  lines for the meals still ahead today (breakfast until 11, lunch until 3).
 - **Reminder the day before** (phones): "You're cooking Chicken tikka tomorrow. Ingredients
-  missing: 2", at 6 pm by default. Change the time or turn it off in Taste & settings → **Your
-  turn to cook**, next to the weekly plan reminder. A phone reminds the person signed in on it
-  ("Me" when nobody is signed in). People without an account (usually kids) have no phone to
-  remind them, so their nights remind you instead: "Mia is cooking Chicken tikka tomorrow." This
-  is on by default and goes to every phone in the household that has **Also remind me when
-  someone without an account is cooking** turned on, in the same settings card. Cook reminders
-  use their own ids (`cook-reminder-…`) and changing a cook only touches those. Nothing is
-  pushed to other people's phones; each phone schedules its own.
+  missing: 2", at 6 pm by default. One a day, naming every meal you cook ("You're cooking
+  Pancakes for breakfast and Chili for dinner tomorrow."). Change the time or turn it off in
+  Taste & settings → **Your turn to cook**, next to the weekly plan reminder. A phone reminds
+  the person signed in on it ("Me" when nobody is signed in). People without an account
+  (usually kids) have no phone to remind them, so their meals remind you instead: "Mia is
+  cooking Chicken tikka tomorrow.", one a day for each of them. This is on by default and goes
+  to every phone in the household that has **Also remind me when someone without an account is
+  cooking** turned on, in the same settings card. Cook reminders use their own ids
+  (`cook-reminder-…`) and changing a cook only touches those. Nothing is pushed to other
+  people's phones; each phone schedules its own.
 - **Works on one device without Supabase**: assignments are saved on the device.
-- **In a household** the cooks are shared live once the household database has the table:
-  run **`supabase/migrations/0011_meal_plan_cooks.sql` after `0010_household_people.sql` in
-  the Supabase SQL Editor** (paste the whole file, Run; safe to run again). Until then the app
-  notices the table is missing, quietly stops trying for that session, and keeps the cooks on
-  each device; they upload once the table exists. Each person's week plan stays their own;
-  what's shared is who cooks each night (and the dinner's name).
+- **In a household** the cooks are shared live once the household database has the tables:
+  run **`supabase/migrations/0011_meal_plan_cooks.sql` after `0010_household_people.sql`**, and
+  **`0015_meal_plan_daytime_cooks.sql`** for breakfast and lunch cooks, in the Supabase SQL
+  Editor (paste the whole file, Run; safe to run again). Dinners stay in `meal_plan_cooks`,
+  unchanged, so older versions of the app keep working; breakfasts and lunches have their own
+  table, `meal_plan_daytime_cooks`. Until a table exists the app notices, quietly stops trying
+  for that session, and keeps those cooks on each device; they upload once it exists. Each
+  person's week plan stays their own; what's shared is who cooks each meal (and its name).
 
 ## Store meals (new)
 
@@ -404,6 +437,51 @@ sections on the other phones.
 **Open Food Facts:** barcode lookups use their free product API, one barcode at a time, with
 no account. Their full data download (openfoodfacts.org/data) needs no login either, but the
 app doesn't use it. Only their search API asks for a free account now.
+
+## Simple meals (new)
+
+Dishes made from only **2, 3 or 4 ingredients**, on their own screen (`/simple-meals`): from
+the sidebar, a card on Tonight and on Collections, and "More simple meals ›" on any recipe
+that qualifies.
+
+- **What counts:** every ingredient but salt, black pepper, plain cooking oil and water.
+  Butter, sugar, flour, soy sauce and spices count, so "3 ingredients" means three things
+  to buy or have. An optional garnish doesn't count. Recipes say "2 ingredients + salt,
+  pepper and oil" (`src/domain/simpleMeals.ts`). Tonight's own "2 or 3 ingredients" filter
+  still leaves your staples out of the count.
+- **Filters:** Any, 2, 3 or 4 ingredients, and the kind of dish (Breakfast, Lunch & dinner,
+  Snacks & sides, Sweets). Both stay in the link (`/simple-meals?count=3&kind=sweet`).
+- **Sections:** You can make now (from My Food, with your staples counted as had), Worth
+  picking up (the one food that finishes the most meals you're one thing away from), One
+  thing away, and More simple meals. "+ List" adds what a dish is missing. Allergies and
+  who's eating apply as on Tonight.
+- **Brands are a tip:** a recipe names the kind of product ("garlic and herb cheese
+  spread") and suggests a brand ("e.g. Boursin"). Packaged foods list the allergens their
+  names don't show (Oreos have wheat, soy and milk). A brand typed into My Food counts as
+  its food: Boursin, Nutella, Marmite, Spam, Velveeta, Old Bay, Biscoff and more
+  (`src/domain/foodAliases.ts`).
+- **The dishes:** 350 bank recipes written for this screen (137 with 2 ingredients, 163
+  with 3, 50 with 4; breakfasts, dinners, sides, snacks and sweets), with high-protein
+  versions for 56 of them that keep the same ingredients. Any other bank, built-in or saved
+  recipe that fits the count shows up too. They're bank recipes, so Tonight and the week
+  plan suggest them as well. To add more, see "Simple meals" in
+  `scripts/recipe-bank/README.md`.
+
+**Matching changed with it, everywhere in the app:**
+
+- A staple covers its own food and its everyday kinds ("butter" covers "unsalted butter,
+  softened"), never a food named after it: not peanut butter, butter beans, flour
+  tortillas, almond flour, brown sugar, Dijon mustard, smoked paprika or cider vinegar. Those
+  now go on shopping lists (`staplesCover` in `src/domain/normalize.ts`).
+- A food named after another food isn't that food: lemon curd isn't lemons, potato chips
+  aren't potatoes, egg noodles aren't eggs, and Boursin isn't garlic. A cut, part, form or
+  kind still is: chicken thighs are chicken, garlic paste is garlic, and parmesan cheese is
+  parmesan (`ingredientMatches`). Milk isn't condensed milk, honey isn't hot honey, and
+  chicken thighs aren't a whole chicken.
+- Dislikes still look for the food anywhere in a name, so someone who dislikes pork still
+  sees "doesn't like pork" on a dish with pork sausage (`ingredientMentions`).
+
+Tests: `__tests__/simpleMeals.test.ts`, and the matching in `__tests__/domain.test.ts`.
 
 ## Drinks (new)
 
@@ -1087,6 +1165,7 @@ cd supabase/tests && createdb fc_bank_test && psql -v ON_ERROR_STOP=1 -d fc_bank
 cd supabase/tests && createdb fc_settings_test && psql -v ON_ERROR_STOP=1 -d fc_settings_test -f auth_stub.sql -f ../migrations/0005_app_settings.sql -f app_settings_test.sql
 cd supabase/tests && createdb fc_referral_test && psql -v ON_ERROR_STOP=1 -d fc_referral_test -f auth_stub.sql -f ../migrations/0004_usage_limits.sql -f ../migrations/0012_referrals.sql -f referral_test.sql
 cd supabase/tests && createdb fc_family_test && psql -v ON_ERROR_STOP=1 -d fc_family_test -f auth_stub.sql -f ../migrations/0001_household.sql -f ../migrations/0004_usage_limits.sql -f ../migrations/0012_referrals.sql -f ../migrations/0014_family_plan.sql -f family_test.sql
+cd supabase/tests && createdb fc_cooks_test && psql -v ON_ERROR_STOP=1 -d fc_cooks_test -f auth_stub.sql -f ../migrations/0001_household.sql -f ../migrations/0011_meal_plan_cooks.sql -f ../migrations/0015_meal_plan_daytime_cooks.sql -f meal_plan_cooks_test.sql
 ```
 
 ## Shipping to the App Store

@@ -110,6 +110,49 @@ npm run bank -- publish
 `import-ai` adds on top of the plan and doesn't follow the coverage targets: these are
 dishes people actually wanted. Add `--limit N` to take only the oldest N.
 
+## Simple meals
+
+The dishes for the app's Simple meals screen (2, 3 or 4 ingredients) have their own
+folder, `recipe-bank-simple/`, so give every command `--dir recipe-bank-simple`. Their plan
+is written by hand, not with `plan`. Each dish in `recipe-bank-simple/plan.json` has a
+`simple` part next to the usual fields:
+
+```json
+"simple": {
+  "ingredients": ["egg", "garlic and herb cheese spread"],
+  "brands": { "garlic and herb cheese spread": "Boursin" },
+  "optional": "chive"
+}
+```
+
+- `ingredients`: exactly the ones that count, named as on a shopping list. Salt, black
+  pepper, plain cooking oil and water are free and never listed. The app counts the same
+  way (`src/domain/simpleMeals.ts`).
+- `brands` (optional): a brand to suggest. The recipe names the kind of product and keeps
+  the brand as a tip on that ingredient.
+- `optional` (optional): the one garnish the recipe may add.
+
+Simple dishes have their own writing rules (`SIMPLE_RECIPE_SYSTEM` in `prompts.ts`). There's
+no 20-minute version, since they're quick already. A high-protein version must keep the
+count: more of something, or one ingredient swapped. Waits of an hour or more ("chill
+overnight", "freeze 4 hours") stay out of `minutes`, and the app shows them as "10 min +
+chill overnight". `validate.ts` rejects a dish that adds, drops or miscounts an ingredient,
+or adds an optional one the plan didn't offer. The planned title is kept.
+
+```bash
+npm run bank -- coverage --dir recipe-bank-simple     # ingredient counts, meals, brand tips
+npm run bank -- sample --dir recipe-bank-simple --slugs palmiers,boursin-soft-scrambled-eggs --yes
+npm run bank -- submit --dir recipe-bank-simple --yes
+npm run bank -- collect --dir recipe-bank-simple --wait
+npm run bank -- load --dir recipe-bank-simple         # as drafts
+npm run bank -- publish --dir recipe-bank-simple
+```
+
+`publish` without `--ids` publishes every generated draft in the table, whichever folder it
+came from (never `ai-request` drafts). Publish one folder's drafts at a time, or pass
+`--ids`. The first 350 dishes and 56 high-protein versions cost about $11 as batches with
+Claude Opus 5.5.
+
 ## Cost
 
 Each dish is three full recipes (main, 20-minute, high-protein) with nutrition, so 300

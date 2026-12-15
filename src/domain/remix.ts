@@ -7,7 +7,7 @@
 // title only, so we look the recipe up by name. Pure and offline, like matcher.ts.
 
 import type { InventoryItem, Profile, Rating, Recipe } from './types';
-import { coreName, ingredientMatches, normalizeName } from './normalize';
+import { coreName, ingredientMatches, ingredientMentions, normalizeName } from './normalize';
 import { changesForCooking, findItemFor, fromAmount, totalAmount, type InventoryChange } from './inventory';
 import { buildTaste, isAllergen, tasteScore, violatesAllergies } from './taste';
 import { isStaple } from './matcher';
@@ -169,7 +169,7 @@ export function remixIdeas(
     if (violatesAllergies(recipe, profile.allergies)) continue;
     const t = tasteScore(recipe, taste);
     // A disliked main ingredient rules it out; the shortlist is only 2-3 ideas.
-    if (recipe.ingredients.some((i) => !i.optional && (profile.dislikes ?? []).some((d) => ingredientMatches(i.name, d) || ingredientMatches(d, i.name))))
+    if (recipe.ingredients.some((i) => !i.optional && (profile.dislikes ?? []).some((d) => ingredientMentions(i.name, d))))
       continue;
 
     const covered: string[] = [];

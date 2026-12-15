@@ -50,6 +50,8 @@ describe('Spanish food names', () => {
     expect(ingredientMatches('aguacates', 'avocado')).toBe(true);
     expect(ingredientMatches('jalapeños', 'jalapeno')).toBe(true);
     expect(ingredientMatches('jalapeño', 'jalapeño')).toBe(true);
+    expect(ingredientMatches('semillas de chía', 'chia seed')).toBe(true);
+    expect(ingredientMatches('semillas de ajonjolí', 'sesame seed')).toBe(true);
     // Different foods still don't match.
     expect(ingredientMatches('queso crema', 'cheese')).toBe(false);
     expect(ingredientMatches('leche de coco', 'milk')).toBe(false);
@@ -163,5 +165,19 @@ describe('allergies typed in Spanish', () => {
     expect(isAllergen('shrimp', ['camarones'])).toBe(true);
     expect(isAllergen('strawberry', ['fresas'])).toBe(true);
     expect(isAllergen('rice', ['mariscos'])).toBe(false);
+  });
+  test('a food named in Spanish is checked by what it is in English', () => {
+    expect(isAllergen('ajonjolí', ['sesame'])).toBe(true);
+    expect(isAllergen('semillas de sésamo', ['sesame'])).toBe(true);
+    expect(isAllergen('aceite de sésamo', ['sesame'])).toBe(true);
+    expect(isAllergen('mantequilla de maní', ['peanuts'])).toBe(true);
+    expect(isAllergen('leche condensada', ['dairy'])).toBe(true);
+    expect(isAllergen('salsa de soja', ['soy'])).toBe(true);
+    expect(isAllergen('Nutella', ['nuts'])).toBe(true);
+    expect(isAllergen('arroz', ['sesame'])).toBe(false);
+    // Look-alikes pass in Spanish as in English.
+    expect(isAllergen('leche de coco', ['dairy'])).toBe(false);
+    expect(isAllergen('berenjena', ['eggs'])).toBe(false);
+    expect(isAllergen('mantequilla de maní', ['dairy'])).toBe(false);
   });
 });
