@@ -14,6 +14,7 @@ import { violatesAllergies } from '../domain/taste';
 import { getSupabase } from '../sync/supabase';
 import { describeTypes } from '../domain/recipeTypes';
 import { cleanPhotoItems, type PhotoFoodItem } from '../domain/foodReview';
+import { checkRecipe, webLink } from '../domain/recipeCheck';
 import { getLanguage, t } from '../i18n';
 
 const AI_URL = process.env.EXPO_PUBLIC_AI_URL;
@@ -117,25 +118,17 @@ export async function generateRecipes(args: {
   }>('/recipes', body);
 
   const stamp = Date.now().toString(36);
-  const recipes: Recipe[] = (json.recipes ?? []).map((r, idx) => ({
-    id: `ai-${stamp}-${idx}`,
-    title: r.title,
-    minutes: r.minutes,
-    kind: r.kind,
-    cuisine: r.cuisine,
-    tags: r.tags,
-    ingredients: r.ingredients.map((x) => ({ ...x, name: normalizeName(x.name), amount: x.amount || undefined })),
-    steps: r.steps,
-    why: r.why,
-    servings: r.servings,
-    copycat: r.copycat ?? undefined,
-    nutrition: saneNutrition(r.nutrition ?? undefined),
-    source: 'ai',
-  }));
+  const sent = list(json.recipes);
+  const recipes = sent.map((r, idx) => fromServer(r, `ai-${stamp}-${idx}`, 'ai')).filter((r): r is Recipe => r !== null);
+  // Every recipe the server sent was unusable: say so rather than "no ideas".
+  if (sent.length && !recipes.length) throw new Error(t('lang.ai.unexpected'));
+  const tryNext = list(json.tryNext).filter(
+    (x): x is { ingredient: string; why: string } => isObj(x) && typeof x.ingredient === 'string' && typeof x.why === 'string',
+  );
 
   // Defense in depth: the prompt says no allergens, and we check again here.
   const safe = recipes.filter((r) => !violatesAllergies(r, profile.allergies));
-  return { recipes: safe, tryNext: json.tryNext ?? [], blocked: recipes.length - safe.length };
+  return { recipes: safe, tryNext, blocked: recipes.length - safe.length };
 }
 
 /**
@@ -168,23 +161,11 @@ export async function recipeFromIdea(args: {
     // Older servers don't know "idea"; this asks for the same thing in words.
     request: `Write the full recipe for "${args.dish}" exactly as named${args.ingredients?.length ? `, with ${args.ingredients.join(', ')}` : ''}. Buying ingredients is fine.`.slice(0, 500),
   });
-  const r = json.recipes?.[0];
-  if (!r) throw new Error(t('lang.ai.noRecipe'));
-  const recipe: Recipe = {
-    id: '',
-    title: r.title,
-    minutes: r.minutes,
-    kind: r.kind,
-    cuisine: r.cuisine,
-    tags: r.tags,
-    ingredients: r.ingredients.map((x) => ({ ...x, name: normalizeName(x.name), amount: x.amount || undefined })),
-    steps: r.steps,
-    why: r.why,
-    servings: r.servings,
-    copycat: r.copycat ?? undefined,
-    nutrition: saneNutrition(r.nutrition ?? undefined),
-    source: 'user',
-  };
+  const [first] = list(json.recipes);
+  if (!first) throw new Error(t('lang.ai.noRecipe'));
+  const checked = fromServer(first, 'idea', 'user');
+  if (!checked) throw new Error(t('lang.ai.unexpected'));
+  const recipe: Recipe = { ...checked, id: '' };
   if (violatesAllergies(recipe, profile.allergies)) {
     throw new Error(t('lang.ai.allergen'));
   }
@@ -226,25 +207,13 @@ export async function rewriteHighProtein(args: {
     dislikes: profile.dislikes.slice(0, 60).map((x) => clip(x, 60)),
     have: args.inventory.slice(0, 200).map((i) => clip(i.name, 100)),
   });
-  const x = json.recipe;
-  if (!x) throw new Error(t('lang.ai.noRecipe'));
-  const recipe: Recipe = {
-    id: '',
-    title: x.title,
-    minutes: x.minutes,
-    kind: x.kind,
-    cuisine: x.cuisine,
-    tags: x.tags,
-    ingredients: x.ingredients.map((i) => ({ ...i, name: normalizeName(i.name), amount: i.amount || undefined })),
-    steps: x.steps,
-    why: x.why,
-    servings: x.servings,
-    nutrition: saneNutrition(x.nutrition ?? undefined),
-    source: 'user',
-  };
+  if (!json.recipe) throw new Error(t('lang.ai.noRecipe'));
+  const checked = fromServer({ ...json.recipe, copycat: undefined }, 'high-protein', 'user');
+  if (!checked) throw new Error(t('lang.ai.unexpected'));
+  const recipe: Recipe = { ...checked, id: '' };
   // Defense in depth: the prompt puts allergies first, and we check again here.
   if (violatesAllergies(recipe, profile.allergies)) throw new Error(t('lang.ai.allergen'));
-  const changes = (json.changes ?? []).filter((c): c is string => typeof c === 'string' && c.trim().length > 0).slice(0, 8);
+  const changes = list(json.changes).filter((c): c is string => typeof c === 'string' && c.trim().length > 0).slice(0, 8);
   return { recipe, changes };
 }
 
@@ -280,14 +249,60 @@ async function post<T>(path: string, body: unknown): Promise<T> {
           : t('lang.ai.unexpected'),
     );
   }
+  // Every answer is a JSON object; anything else (null, a number, a list) didn't come from our server's code.
+  if (!isObj(json)) throw new Error(res.ok ? t('lang.ai.unexpected') : t('lang.ai.serverError', { status: res.status }));
   // A feature the admin made paid, on the free plan (server/features.ts): the server's message says where to upgrade.
   const refusal = json as { paidOnly?: unknown; feature?: unknown };
   if (refusal.paidOnly === true) {
     throw new PaidFeatureError(json.error ?? t('account.features.paidOnlyAny'), typeof refusal.feature === 'string' ? refusal.feature : undefined);
   }
   // The server streams its answer, so errors can arrive with a 200 status.
-  if (!res.ok || json.error) throw new Error(json.error ?? t('lang.ai.serverError', { status: res.status }));
+  if (!res.ok || json.error) {
+    throw new Error(typeof json.error === 'string' && json.error ? json.error : t('lang.ai.serverError', { status: res.status }));
+  }
   return json;
+}
+
+const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+
+/** A list from the server's answer: missing is empty, anything else that isn't a list is a bad answer. */
+function list(v: unknown): unknown[] {
+  if (v === undefined || v === null) return [];
+  if (!Array.isArray(v)) throw new Error(t('lang.ai.unexpected'));
+  return v;
+}
+
+/**
+ * A recipe from the server's answer, checked like any recipe the app didn't write
+ * itself (src/domain/recipeCheck.ts), with names ready for the matcher. null if it
+ * isn't a recipe (no title or ingredient list).
+ */
+function fromServer(raw: unknown, id: string, source: Recipe['source']): Recipe | null {
+  if (!isObj(raw)) return null;
+  const checked = checkRecipe({
+    id,
+    title: raw.title,
+    minutes: raw.minutes,
+    kind: raw.kind,
+    cuisine: raw.cuisine,
+    tags: raw.tags,
+    ingredients: raw.ingredients,
+    steps: raw.steps,
+    why: raw.why,
+    servings: raw.servings,
+    copycat: raw.copycat ?? undefined,
+    nutrition: raw.nutrition ?? undefined,
+    source,
+  });
+  if (!checked || !checked.ingredients.length) return null;
+  const ingredients = checked.ingredients
+    .map((x) => ({ ...x, name: normalizeName(x.name), amount: x.amount || undefined }))
+    .filter((x) => x.name);
+  const recipe: Recipe = { ...checked, ingredients };
+  const nutrition = saneNutrition(checked.nutrition);
+  if (nutrition) recipe.nutrition = nutrition;
+  else delete recipe.nutrition;
+  return recipe;
 }
 
 /** Photo of a grocery receipt → food items (Claude reads it on the server). */
@@ -295,11 +310,12 @@ export async function scanReceipt(
   imageBase64: string,
   mediaType: 'image/jpeg' | 'image/png' | 'image/webp',
 ): Promise<{ store: string; items: { name: string; count: number }[] }> {
-  const r = await post<{ store: string; items: { name: string; count: number }[] }>('/receipt', { imageBase64, mediaType });
+  const r = await post<{ store?: unknown; items?: unknown }>('/receipt', { imageBase64, mediaType });
   return {
-    store: r.store,
-    items: r.items
-      .map((i) => ({ name: normalizeName(i.name), count: Math.max(1, Math.round(i.count) || 1) }))
+    store: typeof r.store === 'string' ? r.store : '',
+    items: list(r.items)
+      .filter((i): i is { name: string; count?: unknown } => isObj(i) && typeof i.name === 'string')
+      .map((i) => ({ name: normalizeName(i.name), count: Math.max(1, Math.round(Number(i.count)) || 1) }))
       .filter((i) => i.name),
   };
 }
@@ -331,8 +347,13 @@ export async function findOnSites(args: {
   allergies: string[];
   request?: string;
 }): Promise<{ recipes: FoundRecipe[]; blocked: string[] }> {
-  const r = await post<{ recipes: FoundRecipe[]; blocked?: string[] }>('/find-recipes', args);
-  return { recipes: r.recipes, blocked: r.blocked ?? [] };
+  const r = await post<{ recipes?: unknown; blocked?: unknown }>('/find-recipes', args);
+  const text = (v: unknown) => (typeof v === 'string' ? v : '');
+  const recipes = list(r.recipes)
+    .filter(isObj)
+    .map((x) => ({ title: text(x.title).trim(), url: webLink(x.url) ?? '', site: text(x.site), why: text(x.why) }))
+    .filter((x) => x.title && x.url);
+  return { recipes, blocked: list(r.blocked).filter((b): b is string => typeof b === 'string') };
 }
 
 /**
@@ -340,7 +361,9 @@ export async function findOnSites(args: {
  * pages directly, so the web app needs this; the phone app can fetch directly.
  */
 export async function fetchRecipeHtml(url: string): Promise<{ url: string; html: string }> {
-  return post<{ url: string; html: string }>('/fetch-recipe', { url });
+  const r = await post<{ url?: unknown; html?: unknown }>('/fetch-recipe', { url });
+  if (typeof r.html !== 'string') throw new Error(t('lang.ai.unexpected'));
+  return { url: typeof r.url === 'string' ? r.url : url, html: r.html };
 }
 
 /**
@@ -351,13 +374,13 @@ export async function readUnclearLines(
   lines: { raw: string; location: Location }[],
   today = new Date(),
 ): Promise<{ index: number; item: NoteItem }[]> {
-  const r = await post<{ items: AiParsedItem[] }>('/parse-items', {
+  const r = await post<{ items?: unknown }>('/parse-items', {
     lines: lines.map((l) => l.raw),
     today: toISODate(today),
     groups: (Object.keys(GROUPS) as GroupId[]).map((id) => `${id}: ${GROUPS[id].label}`),
   });
   const out: { index: number; item: NoteItem }[] = [];
-  for (const a of r.items) {
+  for (const a of list(r.items).filter(isParsedItem)) {
     const src = lines[a.line];
     if (!src || !a.name.trim()) continue;
     const group: GroupId = a.group in GROUPS ? (a.group as GroupId) : classify(a.name);
@@ -404,6 +427,17 @@ interface AiParsedItem {
   useSoon: boolean;
 }
 
+/** The server's reading of one line, in the shape above (the text fields can be empty). */
+function isParsedItem(v: unknown): v is AiParsedItem {
+  if (!isObj(v) || !Number.isInteger(v.line) || typeof v.name !== 'string') return false;
+  for (const k of ['size', 'brand', 'date', 'group', 'notes'] as const) if (typeof v[k] !== 'string') v[k] = '';
+  if (typeof v.count !== 'number') v.count = 1;
+  if (!['opened', 'sealed', 'unknown'].includes(v.opened as string)) v.opened = 'unknown';
+  if (!['best-by', 'use-by', 'sell-by', 'packed', 'none'].includes(v.dateKind as string)) v.dateKind = 'none';
+  v.useSoon = v.useSoon === true;
+  return true;
+}
+
 // ---------- Recipe videos (YouTube, Instagram) ----------
 
 export interface VideoSummary {
@@ -444,12 +478,17 @@ export async function searchYoutube(args: {
   query: string;
   channelIds?: string[];
 }): Promise<{ videos: VideoSummary[]; quota?: Quota }> {
-  return post<{ videos: VideoSummary[]; quota?: Quota }>('/youtube-search', args);
+  const r = await post<{ videos?: unknown; quota?: Quota }>('/youtube-search', args);
+  const videos = list(r.videos).filter(
+    (v): v is VideoSummary => isObj(v) && typeof v.id === 'string' && typeof v.title === 'string' && typeof v.channelId === 'string',
+  );
+  return { videos, quota: r.quota };
 }
 
 /** Find YouTube channels by @handle, channel id, or name. */
 export async function findYoutubeChannels(args: { handle: string } | { channelId: string } | { query: string }): Promise<ChannelSummary[]> {
-  return (await post<{ channels: ChannelSummary[] }>('/youtube-channels', args)).channels;
+  const r = await post<{ channels?: unknown }>('/youtube-channels', args);
+  return list(r.channels).filter((c): c is ChannelSummary => isObj(c) && typeof c.id === 'string' && typeof c.title === 'string');
 }
 
 /** A YouTube video's title and full description. */
@@ -473,5 +512,16 @@ export interface ReadRecipe {
 
 /** Let Claude copy the recipe out of a description or caption the app couldn't read itself. */
 export async function readRecipeText(args: { text: string; title?: string; creator?: string; platform: 'youtube' | 'instagram' }): Promise<ReadRecipe> {
-  return post<ReadRecipe>('/read-recipe-text', { ...args, text: args.text.slice(0, 12_000) });
+  const r = await post<Partial<Record<keyof ReadRecipe, unknown>>>('/read-recipe-text', { ...args, text: args.text.slice(0, 12_000) });
+  const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
+  return {
+    found: r.found === true,
+    title: typeof r.title === 'string' ? r.title : '',
+    minutes: num(r.minutes),
+    servings: num(r.servings),
+    ingredients: list(r.ingredients)
+      .filter((i): i is Record<string, unknown> & { name: string } => isObj(i) && typeof i.name === 'string')
+      .map((i) => ({ name: i.name, amount: typeof i.amount === 'string' ? i.amount : '', optional: i.optional === true })),
+    steps: list(r.steps).filter((x): x is string => typeof x === 'string'),
+  };
 }
