@@ -104,6 +104,8 @@ describe('checkRecipe', () => {
       recipeFrom: 'caption',
     });
     expect(checkRecipe({ ...good, video: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' })!.video).toBeUndefined();
+    // AI wrote it for a video with no written recipe: it keeps saying so.
+    expect(checkRecipe({ ...good, video: { ...good.video, recipeFrom: 'inspired' } })!.video?.recipeFrom).toBe('inspired');
   });
 });
 

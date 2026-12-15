@@ -2,15 +2,19 @@ import {
   amountOf,
   captionIngredients,
   cleanVideoTitle,
+  dishFromTitle,
+  inspiredByVideo,
   normalizeInstagramHandle,
   parseCaption,
   parseSocialUrl,
   parseYoutubeChannelInput,
   recipeFromCaption,
+  recipeHint,
   recipeLinks,
   recipeSourceLabel,
   titleFromCaption,
   withVideo,
+  youtubeVideoMeta,
 } from '../src/domain/social';
 import { instagramPost, parseInstagramHtml, youtubeChannels, youtubeSearch, youtubeVideo } from '../server/social';
 import { createHash } from 'node:crypto';
@@ -205,6 +209,69 @@ Business: https://twitter.com/me`;
   });
 });
 
+describe('saying up front whether a video has a written recipe', () => {
+  it('knows when the recipe is in the description', () => {
+    expect(recipeHint(YT_DESCRIPTION)).toBe('written');
+    expect(recipeHint(IG_CAPTION)).toBe('written');
+  });
+
+  it('knows when the description links to the recipe', () => {
+    expect(recipeHint('So good!\nGet the full written recipe here: https://www.cookblog.com/garlic-noodles/')).toBe('link');
+    expect(recipeHint('Printable: https://www.cookblog.com/recipes/garlic-noodles/')).toBe('link');
+  });
+
+  it("says maybe when there's something AI or a linked page could read", () => {
+    expect(recipeHint('I used about 2 cups of rice and 3 tbsp of soy sauce, then fried it all together.')).toBe('maybe');
+    expect(recipeHint('Ingredientes: arroz, pollo y ajo. ¡Buen provecho!')).toBe('maybe');
+    expect(recipeHint('Full post: https://www.cookblog.com/garlic-noodles/')).toBe('maybe');
+  });
+
+  it('says none for a challenge video, a vlog, or an empty description', () => {
+    const challenge = `I cooked with $1 vs $10,000 worth of ingredients and the results were insane.
+
+Get my cookbook: https://www.amazon.com/dp/123456
+Instagram: https://instagram.com/nick
+TikTok: https://tiktok.com/@nick
+Merch: https://shop.example.com/collections/all
+My website: https://www.example.com/
+
+#cooking #challenge`;
+    expect(recipeHint(challenge)).toBe('none');
+    expect(recipeHint('')).toBe('none');
+    expect(recipeHint('New video every Tuesday! Link in bio 🔗 #food')).toBe('none');
+  });
+
+  it("doesn't guess without the description", () => {
+    expect(recipeHint(undefined)).toBeUndefined();
+  });
+});
+
+describe('a recipe AI wrote for a video with none', () => {
+  it('suggests the dish from the title, without the clickbait', () => {
+    expect(dishFromTitle('The BEST Garlic Noodles!! | Easy 15 Minute Recipe #shorts')).toBe('Garlic Noodles');
+    expect(dishFromTitle('How to Make Chicken Tikka Masala')).toBe('Chicken Tikka Masala');
+    // A challenge video: nothing to strip; the person types the dish.
+    expect(dishFromTitle('What Can You Cook With $10,000?')).toBe('What Can You Cook With $10,000');
+  });
+
+  it("is the person's own recipe, links to the video, and never passes for the creator's", () => {
+    const meta = youtubeVideoMeta({ id: 'dQw4w9WgXcQ', title: 'Lobster Mac | $10,000 Challenge', channelTitle: 'Some Cook', thumbnail: 'https://i.ytimg.com/x.jpg' });
+    const written: Recipe = { id: '', title: 'Lobster mac and cheese', minutes: 45, kind: 'recipe', tags: ['idea'], ingredients: [], steps: [], source: 'user' };
+    const r = inspiredByVideo(written, meta);
+    expect(r.id).toBe('yt-dqw4w9wgxcq-ai');
+    expect(r.source).toBe('user');
+    expect(r.sourceUrl).toBe('https://www.youtube.com/watch?v=dQw4w9WgXcQ');
+    expect(r.tags).toEqual(expect.arrayContaining(['idea', 'youtube']));
+    expect(r.video).toEqual({
+      platform: 'youtube',
+      url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+      creator: 'Some Cook',
+      thumbnail: 'https://i.ytimg.com/x.jpg',
+      recipeFrom: 'inspired',
+    });
+  });
+});
+
 // ---------- Server: YouTube and Instagram, with the network faked ----------
 
 type Call = { url: string };
@@ -261,7 +328,43 @@ describe('server: YouTube', () => {
     );
     const r = await youtubeSearch({ channelIds: ['UCaaaaaaaaaaaaaaaaaaaaaa', 'UCbbbbbbbbbbbbbbbbbbbbbb'] }, { fetch: f, cache: memoryCache() });
     expect(r.videos.map((v) => v.title)).toEqual(['New', 'Old']);
-    expect(calls.every((c) => c.url.includes('/playlistItems?'))).toBe(true);
+    expect(calls.some((c) => c.url.includes('/search?'))).toBe(false);
+  });
+
+  it('sends each result with its full description, in one call that is not a search', async () => {
+    const calls: Call[] = [];
+    const { meter, log } = fakeMeter(5);
+    const f = fakeFetch(
+      {
+        '/search?': {
+          items: [
+            { id: { videoId: 'aaaaaaaaaaa' }, snippet: { ...snippet('Noodles'), description: 'Cut short by YouTube…' } },
+            { id: { videoId: 'bbbbbbbbbbb' }, snippet: snippet('$1 vs $10,000') },
+          ],
+        },
+        '/videos?': {
+          items: [
+            { id: 'aaaaaaaaaaa', snippet: { ...snippet('Noodles'), description: 'INGREDIENTS\n8 oz noodles\n4 tbsp butter' } },
+            { id: 'bbbbbbbbbbb', snippet: { ...snippet('$1 vs $10,000'), description: 'Subscribe!' } },
+          ],
+        },
+      },
+      calls,
+    );
+    const r = await youtubeSearch({ query: 'noodles' }, { fetch: f, cache: memoryCache(), meter });
+    expect(r.videos.map((v) => v.description)).toEqual(['INGREDIENTS\n8 oz noodles\n4 tbsp butter', 'Subscribe!']);
+    expect(r.videos.map((v) => recipeHint(v.description))).toEqual(['written', 'none']);
+    const videoCalls = calls.filter((c) => c.url.includes('/videos?'));
+    expect(videoCalls).toHaveLength(1);
+    expect(decodeURIComponent(videoCalls[0].url)).toContain('id=aaaaaaaaaaa,bbbbbbbbbbb');
+    expect(log).toEqual(['take youtube_search 1']);
+  });
+
+  it('still answers the search when the descriptions cannot be had', async () => {
+    const f = fakeFetch({ '/search?': { items: [{ id: { videoId: 'aaaaaaaaaaa' }, snippet: snippet('Noodles') }] } });
+    const r = await youtubeSearch({ query: 'noodles' }, { fetch: f, cache: memoryCache() });
+    expect(r.videos).toEqual([expect.objectContaining({ id: 'aaaaaaaaaaa', title: 'Noodles' })]);
+    expect(r.videos[0].description).toBeUndefined();
   });
 
   it('finds a channel by handle', async () => {
@@ -341,14 +444,15 @@ describe('server: daily limits and cache', () => {
     const calls: Call[] = [];
     const cache = memoryCache();
     const { meter, log } = fakeMeter(5);
-    const ctx = { fetch: fakeFetch({ '/search?': hit }, calls), cache, meter };
+    const ctx = { fetch: fakeFetch({ '/search?': hit, '/videos?': { items: [] } }, calls), cache, meter };
     const a = await youtubeSearch({ query: 'lentil soup' }, ctx);
     expect(a.quota).toMatchObject({ used: 1, limit: 5 });
     // Someone else, same search: no YouTube call, nothing taken.
     const other = fakeMeter(5);
     const b = await youtubeSearch({ query: 'lentil soup' }, { ...ctx, meter: other.meter });
     expect(b.videos).toEqual(a.videos);
-    expect(calls).toHaveLength(1);
+    // The search and its descriptions, once.
+    expect(calls.map((c) => new URL(c.url).pathname.split('/').pop())).toEqual(['search', 'videos']);
     expect(log).toEqual(['take youtube_search 1']);
     expect(other.log).toEqual([]);
     expect(b.quota).toMatchObject({ used: 0 });

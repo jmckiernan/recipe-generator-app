@@ -219,6 +219,7 @@ export const en = {
     aiFromDescription: 'AI copied this recipe from the description. Check amounts against the video.',
     aiFromCaption: 'AI copied this recipe from the caption. Check amounts against the video.',
     fromSite: "Written recipe from the creator's website.",
+    inspired: "AI wrote this recipe for the dish in the video. It isn't the creator's own.",
     baby: {
       title: 'Baby-friendly',
       intro: 'For babies 6 months and up who already eat solids, and the rest of the family.',
@@ -835,6 +836,7 @@ export const es: typeof en = {
     aiFromDescription: 'La IA copió esta receta de la descripción. Revisa las cantidades con el video.',
     aiFromCaption: 'La IA copió esta receta del texto de la publicación. Revisa las cantidades con el video.',
     fromSite: 'Receta escrita del sitio web de quien la creó.',
+    inspired: 'La IA escribió esta receta para el plato del video. No es la receta de quien lo creó.',
     baby: {
       title: 'Apto para bebés',
       intro: 'Para bebés de 6 meses en adelante que ya comen sólidos, y para el resto de la familia.',

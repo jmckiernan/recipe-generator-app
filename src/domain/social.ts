@@ -124,6 +124,11 @@ function hostOf(url: string): string {
 
 /** Links in the text that might be the full written recipe, best first. */
 export function recipeLinks(text: string): string[] {
+  return scoredLinks(text).map((s) => s.url);
+}
+
+/** Links worth trying, best first; a score above 0 means the text or the link itself says "recipe". */
+function scoredLinks(text: string): { url: string; score: number }[] {
   const scored: { url: string; score: number; order: number }[] = [];
   const lines = text.split(/\r?\n/);
   let order = 0;
@@ -144,7 +149,7 @@ export function recipeLinks(text: string): string[] {
   return scored
     .filter((s) => s.score >= 0)
     .sort((a, b) => b.score - a.score || a.order - b.order)
-    .map((s) => s.url);
+    .map(({ url, score }) => ({ url, score }));
 }
 
 const HEADER_PREFIX = '^[^a-z0-9]*'; // emoji, bullets, "▶", "~"
@@ -367,6 +372,84 @@ export function recipeFromCaption(text: string, meta: VideoMeta): Recipe | null 
     source: 'user',
     sourceUrl: meta.url,
     video: { platform: meta.platform, url: meta.url, creator: meta.creator, thumbnail: meta.thumbnail, recipeFrom: 'caption' },
+  };
+}
+
+/**
+ * What a description or caption says about its recipe, before anyone taps "Get recipe":
+ * - written: the ingredients are right there
+ * - link: it links to a page that says it's the recipe
+ * - maybe: amounts or an ingredients heading the app couldn't read itself (AI may)
+ * - none: no sign of a written recipe (many videos only show it, or are a challenge or a vlog)
+ * Undefined when the text isn't known.
+ */
+export type RecipeHint = 'written' | 'link' | 'maybe' | 'none';
+
+const MEASURED =
+  /(?:\d+(?:[./]\d+)?|[½¼¾⅓⅔⅛])\s*(?:cups?|tbsps?|tablespoons?|tsps?|teaspoons?|oz|ounces?|lbs?|pounds?|g|grams?|kg|ml|cloves?|tazas?|cucharadas?|cucharaditas?|gramos?)\b/gi;
+/** An ingredients heading ("INGREDIENTS", "🛒 You'll need", "Ingredientes:"), not the word in passing ("$10,000 worth of ingredients"). */
+const RECIPE_HEADING =
+  /(?:^|\n)[^\p{L}\p{N}\n]*(?:ingredients?|ingredientes|what you(?:'|’)?ll need|you(?:'|’)?ll need)\b|\b(?:ingredients?|ingredientes)\s*:/iu;
+
+export function recipeHint(text: string | undefined): RecipeHint | undefined {
+  if (text === undefined) return undefined;
+  const parsed = parseCaption(text);
+  if (captionIngredients(parsed.ingredientLines).length >= 2) return 'written';
+  const links = scoredLinks(text);
+  if (links.some((l) => l.score > 0)) return 'link';
+  if ((text.match(MEASURED)?.length ?? 0) >= 2 || RECIPE_HEADING.test(text)) return 'maybe';
+  // A link to a page (not just a home page) might be the recipe even if nothing says so: let "Get recipe" try it.
+  if (links.some((l) => pathOf(l.url).length > 1)) return 'maybe';
+  return 'none';
+}
+
+function pathOf(url: string): string {
+  try {
+    return new URL(url).pathname.replace(/\/+$/, '/');
+  } catch {
+    return '';
+  }
+}
+
+/** A YouTube search result as the video a recipe links back to. */
+export function youtubeVideoMeta(v: { id: string; title: string; channelTitle?: string; thumbnail?: string }): VideoMeta {
+  return {
+    platform: 'youtube',
+    id: v.id,
+    url: youtubeWatchUrl(v.id),
+    title: cleanVideoTitle(v.title),
+    creator: v.channelTitle || undefined,
+    thumbnail: v.thumbnail,
+  };
+}
+
+/**
+ * The dish to suggest when AI writes a recipe for a video: its title without
+ * clickbait ("The BEST Garlic Noodles!!" → "Garlic Noodles"). The person can change it,
+ * which matters for challenge videos ("What Can You Cook With $10,000?").
+ */
+export function dishFromTitle(title: string): string {
+  const t = cleanVideoTitle(title)
+    .replace(/\b(?:the\s+)?(?:best|easiest|ultimate|perfect|famous|viral|easy|quick|simple|my|homemade)\b\s*/gi, '')
+    .replace(/\b(?:recipe|how to make|how to cook)\b\s*/gi, '')
+    .replace(/[!?]+/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return t.length >= 3 ? t : cleanVideoTitle(title);
+}
+
+/**
+ * A recipe AI wrote for the dish in a video that has no written recipe. It's the
+ * person's own recipe (they can edit it), marked so it never passes for the creator's.
+ */
+export function inspiredByVideo(r: Recipe, meta: VideoMeta): Recipe {
+  return {
+    ...r,
+    id: `${socialRecipeId(meta)}-ai`,
+    tags: Array.from(new Set([...r.tags, meta.platform])),
+    source: 'user',
+    sourceUrl: meta.url,
+    video: { platform: meta.platform, url: meta.url, creator: meta.creator, thumbnail: meta.thumbnail, recipeFrom: 'inspired' },
   };
 }
 

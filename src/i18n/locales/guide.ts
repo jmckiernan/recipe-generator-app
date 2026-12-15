@@ -1098,7 +1098,7 @@ export const en = {
       how: {
         h1: 'Add favorite creators (YouTube channels by name, @handle, or link). Recipe videos opens on their latest uploads.',
         h2: 'Search all of YouTube or just your creators; your expiring food is offered as search words. Tap a food chip to add it to the search and tap again to remove it. "All N foods…" opens Pick from your kitchen: every food you have, by place, with a filter box, to add any of them.',
-        h3: '"Get recipe" finds the written recipe: from the description first, then a recipe page the creator links to, then AI reading the description (marked "AI copied this"; it never invents amounts).',
+        h3: '"Get recipe" finds the written recipe: from the description first, then a recipe page the creator links to, then AI reading the description (marked "AI copied this"; it never invents amounts). Search results say which videos have a written recipe; when one has none, "Write one with AI" writes a recipe for the dish you name, marked as AI-written and not the creator\'s own.',
       },
       check: {
         c1: 'Search "chicken thighs". Videos appear; "Get recipe" on one saves it with "▶ Watch on YouTube".',
@@ -2444,7 +2444,7 @@ export const es: typeof en = {
       how: {
         h1: 'Agrega a tus creadores favoritos (canales de YouTube por nombre, @usuario o enlace). Videos de recetas abre con lo último que subieron.',
         h2: 'Busca en todo YouTube o solo en tus creadores; tu comida por vencer se ofrece como palabras de búsqueda. Toca un alimento para agregarlo a la búsqueda y tócalo otra vez para quitarlo. "Los N alimentos…" abre Elige de tu cocina: toda la comida que tienes, por lugar, con un cuadro para filtrar, para agregar la que quieras.',
-        h3: '"Obtener receta" busca la receta escrita: primero en la descripción, luego en una página de receta a la que enlaza el creador, y si no, la IA lee la descripción (marcada como "La IA copió esto"; nunca inventa cantidades).',
+        h3: '"Obtener receta" busca la receta escrita: primero en la descripción, luego en una página de receta a la que enlaza el creador, y si no, la IA lee la descripción (marcada como "La IA copió esto"; nunca inventa cantidades). Los resultados dicen qué videos tienen receta escrita; si uno no la tiene, "Escribir una con IA" escribe una receta para el plato que indiques, marcada como escrita por la IA y no de quien hizo el video.',
       },
       check: {
         c1: 'Busca "muslos de pollo". Aparecen videos; "Obtener receta" en uno lo guarda con "▶ Ver en YouTube".',
