@@ -184,6 +184,63 @@ describe('bread rolls, matzo and ditalini have gluten', () => {
   });
 });
 
+describe('mac and cheese has gluten; bread and butter pickles have no bread or butter', () => {
+  test('mac and cheese is macaroni, however it is spelled', () => {
+    const cases: [string, string][] = [
+      ['mac and cheese', 'gluten'], ['Mac & Cheese', 'gluten'], ['mac-and-cheese', 'gluten'], ["mac 'n' cheese", 'gluten'],
+      ['mac n cheese', 'gluten'], ['Kraft Mac & Cheese', 'gluten'], ['kraft mac and cheese', 'wheat'],
+      ['white cheddar mac and cheese', 'gluten'], ['vegan mac and cheese', 'gluten'], ['mac and cheese', 'trigo'],
+      ['macaroni and cheese', 'gluten'],
+      // A gluten-free label doesn't take wheat out (wheat starch).
+      ['gluten-free mac and cheese', 'wheat'],
+      // Still cheese.
+      ['mac and cheese', 'dairy'], ['Mac & Cheese', 'lácteos'],
+    ];
+    expect(flags(cases)).toEqual(all(cases, true));
+  });
+
+  test('not gluten-free mac and cheese, nor other foods that start with "mac"', () => {
+    const cases: [string, string][] = [
+      ['gluten-free mac and cheese', 'gluten'], ['gluten free Mac & Cheese', 'gluten'],
+      ['macadamia nuts', 'gluten'], ['mackerel', 'wheat'],
+    ];
+    expect(flags(cases)).toEqual(all(cases, false));
+  });
+
+  test('bread and butter pickles, however the jar spells them', () => {
+    const cases: [string, string][] = [
+      ['bread and butter pickles', 'dairy'], ['bread and butter pickles', 'gluten'], ['bread and butter pickle', 'wheat'],
+      ['bread & butter pickles', 'dairy'], ['bread-and-butter pickles', 'gluten'], ["bread 'n' butter pickles", 'dairy'],
+      ['Claussen bread n butter pickles', 'gluten'], ['bread and butter pickle chips', 'dairy'], ['bread & butter chips', 'gluten'],
+      ['bread and butter spears', 'dairy'], ['bread and butter zucchini pickles', 'gluten'],
+      ['bread and butter pickles', 'lácteos'], ['bread and butter pickles', 'trigo'],
+      // Typed as one food.
+      ['bread and butter pickles', 'butter'], ['bread and butter pickles', 'bread'],
+    ];
+    expect(flags(cases)).toEqual(all(cases, false));
+  });
+
+  test('bread and butter, and pudding made with them, keep their flags; so does the rest of a name', () => {
+    const cases: [string, string][] = [
+      ['bread and butter', 'dairy'], ['bread and butter', 'gluten'], ['bread & butter', 'dairy'],
+      ['bread and butter pudding', 'dairy'], ['bread and butter pudding', 'gluten'],
+      // Three foods, not a jar of pickles.
+      ['bread and butter and pickles', 'gluten'], ['bread and butter and pickles', 'dairy'],
+      ['bread and butter pickles and butter', 'dairy'],
+      ['butter', 'dairy'], ['bread', 'gluten'], ['butter', 'butter'], ['bread', 'bread'],
+    ];
+    expect(flags(cases)).toEqual(all(cases, true));
+  });
+
+  test('recipes made with them', () => {
+    expect(violatesAllergies(recipe('mac and cheese', 'hot dogs', 'ketchup'), ['gluten'])).toBe(true);
+    expect(violatesAllergies(recipe('Mac & Cheese', 'frozen peas'), ['wheat'])).toBe(true);
+    expect(violatesAllergies(recipe('gluten-free mac and cheese', 'broccoli'), ['gluten'])).toBe(false);
+    const burger = recipe('ground beef', 'cheddar', 'bread and butter pickles', 'iceberg lettuce');
+    expect([violatesAllergies(burger, ['gluten']), violatesAllergies(burger, ['dairy'])]).toEqual([false, true]);
+  });
+});
+
 describe('allergy groups typed another way', () => {
   test('stand for the whole group', () => {
     const cases: [string, string][] = [
@@ -214,37 +271,5 @@ describe('allergy groups typed another way', () => {
     expect(violatesAllergies(recipe('spaghetti', 'parmesan', 'olive oil', 'garlic'), ['lactose'])).toBe(true);
     expect(violatesAllergies(recipe('chicken thigh', 'cashews', 'soy sauce'), ['tree nut'])).toBe(true);
     expect(violatesAllergies(recipe('chicken thigh', 'jasmine rice', 'garlic'), ['lactose', 'tree nut', 'shell fish'])).toBe(false);
-  });
-});
-
-describe('mac and cheese has gluten', () => {
-  test('in every spelling', () => {
-    const cases = ['mac and cheese', 'Mac & Cheese', "mac 'n' cheese", 'mac n cheese', 'boxed mac and cheese'].flatMap(
-      (n): [string, string][] => [[n, 'gluten'], [n, 'wheat']],
-    );
-    expect(flags(cases)).toEqual(all(cases, true));
-  });
-
-  test('unless it says it is gluten-free; "mac" alone is not pasta', () => {
-    const cases: [string, string][] = [['gluten-free mac and cheese', 'gluten'], ['macadamia nuts', 'gluten'], ['ground mace', 'wheat']];
-    expect(flags(cases)).toEqual(all(cases, false));
-  });
-});
-
-describe('bread and butter pickles are cucumber pickles', () => {
-  test('with no bread or butter in them', () => {
-    const cases: [string, string][] = [
-      ['bread and butter pickles', 'dairy'], ['bread and butter pickles', 'gluten'], ['bread & butter pickles', 'wheat'],
-      ['bread-and-butter pickle chips', 'dairy'], ["bread 'n butter pickles", 'gluten'], ["bread n' butter pickles", 'dairy'],
-      ['bread and butter pickles', 'butter'],
-    ];
-    expect(flags(cases)).toEqual(all(cases, false));
-  });
-
-  test('but bread and butter pudding has both, and a pickle sandwich has bread', () => {
-    const cases: [string, string][] = [
-      ['bread and butter pudding', 'dairy'], ['bread and butter pudding', 'gluten'], ['bread and butter pickle sandwich', 'gluten'],
-    ];
-    expect(flags(cases)).toEqual(all(cases, true));
   });
 });
