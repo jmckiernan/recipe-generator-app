@@ -3,10 +3,11 @@
 // shape (recipes, recipe idea, high-protein rewrite, receipt, food photo, parse-items,
 // read-recipe-text, find-recipes) with a valid, deterministic answer built from the
 // prompt. A test can queue other answers for its namespace: an exact JSON reply
-// (e.g. a recipe that holds an allergen), a refusal, malformed text, an API error,
-// a dropped connection or a timeout.
+// (e.g. a recipe that holds an allergen; a MEAL_ASKED tag in it becomes the meal the app
+// asked for), a refusal, malformed text, an API error, a dropped connection or a timeout.
 
 import { isAllergen } from '../../src/domain/taste';
+import { MEAL_ASKED } from '../support/control';
 
 export type AiRoute = 'recipes' | 'idea' | 'high-protein' | 'receipt' | 'food-photo' | 'parse-items' | 'read-recipe-text' | 'find-recipes';
 
@@ -80,6 +81,13 @@ const field = (prompt: string, label: string): string | undefined => {
 
 const safeFor = (allergies: string[]) => (name: string) => !allergies.length || !isAllergen(name, allergies);
 
+/** The meal the app asked for (Tonight's Meal chip), if it named one. */
+const mealAsked = (prompt: string) => /^Meal: (breakfast|lunch|dinner|dessert)\./m.exec(prompt)?.[1];
+
+/** A scripted JSON answer, with MEAL_ASKED tags turned into the meal the app asked for. */
+const withMealAsked = (json: unknown, prompt: string): unknown =>
+  JSON.parse(JSON.stringify(json).replaceAll(JSON.stringify(MEAL_ASKED), JSON.stringify(mealAsked(prompt) ?? 'dinner')));
+
 function recipe(title: string, ingredients: string[], opts: { servings?: number; protein?: number; minutes?: number; why?: string; es?: boolean; meal?: string }) {
   return {
     title,
@@ -107,7 +115,7 @@ function recipesReply(prompt: string, system: string) {
   const servings = Number(/^Servings: cook for (\d+)/m.exec(prompt)?.[1] ?? 2);
   const protein = /^Protein: every recipe must give at least (\d+) g/m.exec(prompt) ? 38 : 22;
   const maxMinutes = Number(/maxMinutes=(\d+)/.exec(prompt)?.[1] ?? 30);
-  const meal = /^Meal: (breakfast|lunch|dinner|dessert)\./m.exec(prompt)?.[1];
+  const meal = mealAsked(prompt);
   const pool = [...new Set([...must, ...inv])].filter(safe);
   const extras = ['rice', 'onion', 'garlic', 'carrot', 'black beans', 'potato'].filter(safe);
   const recipes = Array.from({ length: Math.max(1, Math.min(count, 6)) }, (_, k) => {
@@ -233,7 +241,7 @@ export async function fakeMessages(ns: string, request: Request): Promise<Respon
       const input = 'json' in scripted ? scripted.json : { recipes: [] };
       return json(200, msg(body.model, [{ type: 'tool_use', id: 'toolu_e2e', name: 'report_recipes', input }], 'tool_use'));
     }
-    const text = 'json' in scripted ? JSON.stringify(scripted.json) : scripted.text;
+    const text = 'json' in scripted ? JSON.stringify(withMealAsked(scripted.json, prompt)) : scripted.text;
     return json(200, msg(body.model, [{ type: 'text', text }]));
   }
 
