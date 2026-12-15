@@ -372,6 +372,8 @@ const TYPED_ALLERGEN_GROUPS: Record<string, string[]> = {
   lactose: ['dairy'],
   casein: ['dairy'],
   whey: ['dairy'],
+  // Milk in Spanish, as for "milk": the word still counts for itself too.
+  leche: ['dairy'],
   celiac: ['gluten'],
   coeliac: ['gluten'],
   'celiac disease': ['gluten'],
@@ -491,18 +493,23 @@ const TREE_NUTS = [
   'almond', 'walnut', 'pecan', 'cashew', 'pistachio', 'hazelnut', 'filbert', 'pine nut', 'pignoli', 'pinoli', 'macadamia', 'brazil nut',
   'nuts', 'mixed nut', 'nut butter', 'nut milk', 'marzipan', 'nutella', 'praline', 'frangipane', 'gianduja', 'nougat', 'baklava',
   'amaretti', 'pesto',
+  // Not water chestnuts or chestnut mushrooms (MADE_WITHOUT).
+  'chestnut',
   // Orgeat is almond syrup; amaretto, falernum and crème de noyaux are made with almonds
   // or apricot kernels, Frangelico with hazelnuts, nocino with walnuts.
   'orgeat', 'amaretto', 'frangelico', 'nocino', 'noyaux', 'falernum',
 ];
 
-const PEANUT = ['peanut', 'groundnut', 'satay', 'arachis'];
+// Mexican mazapán is made of peanuts (the Spanish dictionary reads it as marzipan, a tree nut).
+const PEANUT = ['peanut', 'groundnut', 'satay', 'arachis', 'mazapan'];
 
 const FISH = [
   'fish', 'anchov', 'salmon', 'tuna', 'cod', 'tilapia', 'sardine', 'mackerel', 'trout', 'halibut', 'haddock', 'pollock', 'pollack',
   'snapper', 'bass', 'mahi', 'herring', 'flounder', 'sole', 'branzino', 'grouper', 'swai', 'barramundi', 'arctic char', 'bonito', 'dashi',
   'katsuobushi', 'worcester', 'caesar', 'nam pla', 'caviar', 'tobiko', 'masago', 'ikura', 'lox', 'gravlax', 'bacalao', 'bacalhau',
   'kipper', 'imitation crab', 'surimi', 'kamaboko', 'furikake', 'unagi',
+  // Hake, eel and corvina by their Spanish names: "hake" and "eel" would take in milkshakes and orange peel.
+  'merluza', 'anguila', 'corvina',
 ];
 
 // Crustaceans and molluscs.
@@ -514,6 +521,8 @@ const SHELLFISH = [
 const SOY = [
   'soy', 'tofu', 'edamame', 'miso', 'tempeh', 'tamari', 'shoyu', 'natto', 'teriyaki', 'hoisin', 'ponzu', 'gochujang', 'doenjang', 'kecap',
   'black bean sauce', 'bean curd', 'yuba', 'okara',
+  // Spain's soy: "lecitina de soja", "proteína de soja".
+  'soja',
 ];
 
 const SESAME = [
@@ -612,6 +621,8 @@ const NOT_ALLERGEN: Record<string, RegExp | undefined> = {
   nuts: safe(/\b(?:dough|do|coco|pea|ground)nuts\b/, /\bwater chestnuts\b/),
   'nut butter': safe(/\b(?:pea|ground|coco)nut butters?\b/),
   'nut milk': safe(/\b(?:pea|ground|coco)nut milks?\b/),
+  // Mexican mazapán is peanut, but marzipan named in English is almond paste.
+  mazapan: safe(/\bmarzipans?\b/),
   // Egg
   egg: safe(/\beggplants?$/, /\bvegg(?:ies|ie|y)\b/, /\breggiano\b/),
   // Fish and shellfish: crayfish and cuttlefish are shellfish.
@@ -650,4 +661,7 @@ const MADE_WITHOUT: Record<string, RegExp | undefined> = {
   matzo: safe(/\boat matzo(?:h|t)?s?$/),
   matza: safe(/\boat matzah?s?$/),
   rye: safe(/\brye whiske?y\b/),
+  // Tree nuts: water chestnuts and chestnut mushrooms aren't chestnuts, in Spanish either. For the
+  // group only, so "chestnut" typed as an allergy keeps counting everything named for it.
+  chestnut: safe(/\bwater chestnuts?\b/, /\bcastanas? de agua\b/, /\bchestnut mushrooms?\b/),
 };

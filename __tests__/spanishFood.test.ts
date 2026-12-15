@@ -274,4 +274,122 @@ describe('allergies typed in Spanish', () => {
     expect(ingredientMatches('nata de coco', 'coconut cream')).toBe(false);
     expect(isAllergen('nata de coco', ['dairy'])).toBe(false);
   });
+
+  test.each<[string, string, string[]]>([
+    [
+      'fish',
+      'pescado',
+      [
+        'boquerones', 'caballa', 'macarela', 'jurel', 'arenque', 'lenguado', 'lubina', 'róbalo', 'robalo', 'lobina', 'mero', 'huachinango',
+        'pargo', 'fletán', 'abadejo', 'basa', 'panga', 'mojarra', 'pez espada', 'merluza', 'anguila', 'corvina', 'huevas', 'kanikama',
+        'palitos de cangrejo',
+      ],
+    ],
+    [
+      'shellfish',
+      'mariscos',
+      [
+        'mariscos', 'pulpitos', 'quisquillas', 'gambones', 'cigalas', 'bogavante', 'centolla', 'centollo', 'callos de hacha',
+        'conchas de abanico', 'chirlas', 'berberechos', 'choros', 'choritos', 'chipirones', 'sepia', 'jibia', 'abulón', 'camarones pelados',
+        'gambas al ajillo',
+      ],
+    ],
+    [
+      'eggs',
+      'huevo',
+      [
+        'blanquillos', 'yemas', 'yemas de huevo', 'claras de huevo', 'merengue', 'ponche de huevo', 'suflé', 'natillas', 'alioli',
+        'salsa holandesa', 'salsa tártara', 'tortilla española', 'tortilla de patatas', 'tortilla de papa', 'tortilla francesa',
+      ],
+    ],
+    [
+      'dairy',
+      'lácteos',
+      [
+        'suero de leche', 'proteína de suero', 'proteína en polvo', 'natillas', 'arequipe', 'manjar blanco', 'quesillo', 'ricota',
+        'muzzarella', 'mozarela', 'provoleta', 'jocoque', 'tarta de queso', 'mantequilla derretida', 'salsa blanca', 'besamel', 'hojaldre',
+      ],
+    ],
+    [
+      'gluten',
+      'trigo',
+      [
+        'harina integral', 'harina leudante', 'coditos', 'lasaña', 'ñoquis', 'ravioles', 'canelones', 'galletitas', 'crutones', 'picatostes',
+        'hojaldre', 'masa quebrada', 'pastel', 'tarta', 'queque', 'bizcocho', 'bizcochuelo', 'ponqué', 'panqué', 'magdalenas', 'mantecadas',
+        'obleas', 'barquillos', 'panqueques', 'gofres', 'wafles', 'crepas', 'medialunas', 'cruasanes', 'empanadillas', 'roles de canela',
+        'rollitos de primavera', 'tabulé', 'barra de pan',
+      ],
+    ],
+    [
+      'tree nuts',
+      'nueces de árbol',
+      [
+        'pecanas', 'pacanas', 'castañas de cajú', 'merey', 'castañas de Brasil', 'castañas de Pará', 'castañas', 'frutos secos', 'mazapán',
+        'turrón', 'almendras tostadas',
+      ],
+    ],
+    // Mexican mazapán is made of peanuts.
+    ['peanuts', 'cacahuates', ['mazapán', 'mazapan']],
+    ['soy', 'soya', ['soja', 'lecitina de soja', 'proteína de soja', 'leche de soja']],
+    ['sesame', 'ajonjolí', ['humus', 'baba ganush']],
+  ])('%s from Mexico, Spain and Latin America, under %s too', (english, spanish, foods) => {
+    expect(missed(english, foods)).toEqual([]);
+    expect(missed(spanish, foods)).toEqual([]);
+  });
+
+  /** The foods in the list that count for the allergy. */
+  const flagged = (allergy: string, foods: string[]) => foods.filter((f) => isAllergen(f, [allergy]));
+
+  test('look-alikes among them stay unflagged', () => {
+    // Water chestnuts and chestnut mushrooms aren't tree nuts, in either language; chestnuts are.
+    expect(flagged('tree nuts', ['castañas de agua', 'water chestnuts', 'chestnut mushrooms'])).toEqual([]);
+    expect(missed('tree nuts', ['castañas', 'chestnuts', 'chestnut flour'])).toEqual([]);
+    // "Chestnuts" typed as an allergy still counts everything named for them.
+    expect(missed('chestnuts', ['water chestnuts', 'chestnut mushrooms'])).toEqual([]);
+    // Marzipan named in English is almond paste, not the peanut mazapán.
+    expect(isAllergen('marzipan', ['peanuts'])).toBe(false);
+    expect(isAllergen('marzipan', ['tree nuts'])).toBe(true);
+    // Corn flours aren't wheat flour.
+    expect(flagged('gluten', ['harina pan', 'harina P.A.N.', 'harina precocida', 'harina Maseca', 'harina de maíz'])).toEqual([]);
+    // Hake and eel count under their English names too, but milkshakes and orange peel don't.
+    expect(missed('fish', ['hake', 'eel'])).toEqual([]);
+    expect(flagged('fish', ['milkshake', 'protein shake', 'orange peel'])).toEqual([]);
+    // "Clara" alone is also a light beer.
+    expect(isAllergen('cerveza clara', ['eggs'])).toBe(false);
+  });
+
+  test('phrases with "en" and allergens named first read as the food', () => {
+    expect(englishFood('ajo en polvo')).toBe('garlic powder');
+    expect(englishFood('atún en lata')).toBe('canned tuna');
+    expect(ingredientMatches('chile en polvo', 'chili powder')).toBe(true);
+    expect(ingredientMatches('levadura en polvo', 'baking powder')).toBe(true);
+    expect(isAllergen('camarones pelados', ['shellfish'])).toBe(true);
+    expect(isAllergen('almendras fileteadas', ['tree nuts'])).toBe(true);
+    expect(isAllergen('mantequilla suavizada', ['dairy'])).toBe(true);
+    expect(isAllergen('harina leudante', ['gluten'])).toBe(true);
+    expect(isAllergen('cacahuates japoneses', ['peanuts'])).toBe(true);
+  });
+
+  test('"leche" typed as an allergy counts all dairy, as "milk" does', () => {
+    expect(missed('leche', ['cheddar cheese', 'queso fresco', 'mantequilla', 'yogurt', 'leche'])).toEqual([]);
+    expect(missed('milk', ['cheddar cheese', 'queso fresco', 'mantequilla', 'yogurt', 'leche'])).toEqual([]);
+  });
+
+  test('the new names match recipes and show in Spanish', () => {
+    expect(normalizeName('castañas')).toBe('castaña');
+    expect(normalizeName('pecanas')).toBe('pecana');
+    expect(ingredientMatches('merluza', 'hake')).toBe(true);
+    expect(ingredientMatches('caballa', 'mackerel')).toBe(true);
+    expect(ingredientMatches('yemas', 'egg yolks')).toBe(true);
+    expect(ingredientMatches('suero de leche', 'buttermilk')).toBe(true);
+    expect(ingredientMatches('ricota', 'ricotta')).toBe(true);
+    expect(ingredientMatches('pecanas', 'pecans')).toBe(true);
+    expect(ingredientMatches('hojaldre', 'puff pastry')).toBe(true);
+    expect(ingredientMatches('harina pan', 'masarepa')).toBe(true);
+    expect(ingredientMatches('castañas de agua', 'water chestnuts')).toBe(true);
+    // Not the wheat flour or the tortillas they look like.
+    expect(ingredientMatches('harina pan', 'all-purpose flour')).toBe(false);
+    expect(ingredientMatches('tortilla española', 'corn tortillas')).toBe(false);
+    expect(ingredientMatches('tortilla española', 'tortillas')).toBe(false);
+  });
 });
