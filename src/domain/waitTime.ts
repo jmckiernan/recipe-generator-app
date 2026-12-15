@@ -46,7 +46,7 @@ const OPTIONAL_BEFORE =
 // Said after the time or "overnight": "soak 8 hours if you have time", "(overnight is even better)",
 // "(longer, even overnight, if you have time)". "Remove from the marinade after 24 hours" is a limit.
 const OPTIONAL_AFTER = /^[\s,]*(if (you have (the )?time|time allows|you can|you like|desired|you want)|is (even )?better|is best|is ideal)\b/;
-const OPTIONAL_NIGHT = /\bovernight (is|works)\b|\beven overnight\b|\bif (you have (the )?time|time allows|you can)\b/;
+const OPTIONAL_NIGHT = /\b(up to|no (more|longer) than|at most|even)\s+overnight\b|\bovernight (is|works)\b|\bovernight,?\s+if (you have (the )?time|time allows|you can)\b/;
 const OPTIONAL_CLAUSE = /^\s*(or|optionally|if\b|to make ahead|make ahead|for make-ahead)/;
 // Cooking that takes hours belongs in `minutes`, not here ("dry for 6 hours", "slow cook 8 hours").
 const COOKING = /\b(bake|baking|roast\w*|simmer\w*|braise\w*|cook\w*|dehydrat\w*|dry|dries|drying|smok\w*|slow cooker|pressure)\b/;
@@ -85,7 +85,8 @@ function stepWait(step: string): WaitAhead | undefined {
       found = true;
       const hours = t.seconds / 3600;
       if (hours < LONG_WAIT_HOURS || !kind || COOKING.test(before)) continue;
-      take({ hours, kind, overnight: /\bovernight\b/.test(clause) });
+      // "At least 6 hours or overnight" reads as overnight; "at least 1 hour, up to overnight" doesn't.
+      take({ hours, kind, overnight: /\bovernight\b/.test(clause) && !OPTIONAL_NIGHT.test(clause) });
     }
     // "Refrigerate overnight", "soak the beans overnight": no number, but a real wait.
     const night = clause.match(/\bovernight\b/);

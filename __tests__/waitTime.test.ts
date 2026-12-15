@@ -79,6 +79,10 @@ describe('waitAhead ignores what is not a required wait', () => {
     expect(w('Cover with warm tap water and soak 30 minutes (longer, even overnight, if you have time).')).toBeNull();
     expect(w('Soak the beans 8 hours if you have time, then drain.')).toBeNull();
     expect(w('Refrigerate overnight if you can, then serve.')).toBeNull();
+    expect(w('Refrigerate at least 1 hour, up to overnight.')).toEqual({ kind: 'chill', hours: 1, overnight: false });
+    expect(w('Refrigerate at least 3 hours, up to overnight, flipping the bag once if you can.')).toEqual({ kind: 'chill', hours: 3, overnight: false });
+    // "If you can" about something else leaves the wait alone.
+    expect(w('Refrigerate overnight, flipping the bag once if you can.')).toEqual({ kind: 'chill', hours: 8, overnight: true });
   });
 
   test('a time limit is not a wait', () => {
