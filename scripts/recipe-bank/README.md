@@ -364,9 +364,33 @@ cuisine only.
 
 Before the batch, the same 8 dishes were written at high and at medium effort. Both passed
 every check and read equally well; medium cost about a quarter less. The other 892 went as
-one batch at medium effort (`--effort medium`), about $52.
+one batch at medium effort (`--effort medium`). Writing all 900 cost $50.67, including
+writing again the 3 the checks rejected.
+
+Every dish was then read, with its quick and high-protein versions, before publishing
+(December 2026). 206 dishes have fixes in `edits.json`, each with its reason:
+- **Safety.** Cured raw pork cooked through, pasteurized eggs where they aren't
+  cooked, yuca peeled and cooked tender, frying pots sized and never more than half
+  full, and a longer boil for cassava leaves.
+- **Times.** Honest times where the steps took longer.
+- **Kitchen fit.** Pans that fit, with batches and bigger pots.
+- **Amounts.** Amounts that match the steps.
+- **Quick versions.** 40 that couldn't be done in 20 minutes were dropped.
+
+Quick versions that run a few minutes over 20 once chopping is counted were left as they are.
+
+One dish is loaded but not published: sopa de caracol (Honduran conch soup). App versions
+from before these meat and fish lists would call it vegetarian, since conch is its only
+seafood. Publish it once phones have the app update. That also gives Honduran its 12th
+dish and its own row:
+
+```bash
+npm run bank -- publish --dir recipe-bank-cuisines --ids sopa-de-caracol-honduran-conch-and-coconut-soup,sopa-de-caracol-honduran-conch-and-coconut-soup-quick,sopa-de-caracol-honduran-conch-and-coconut-soup-high-protein
+```
 
 Meat and fish names from these cuisines are in the app's lists (`MEAT` and `FISH` in
 `src/domain/recipeTypes.ts`): goat, mutton, oxtail, saltfish, bacalao, belacan, prahok and
 so on. The vegetarian tag and the app's own vegetarian test read those lists, so a curry goat
-is never vegetarian.
+is never vegetarian. Basturma, barramundi and Swedish ansjovis are named in those recipes
+("beef basturma", "barramundi fish fillet", "swedish anchovy fillet") so that the app on
+phones before this update reads them as meat and fish too.
