@@ -36,7 +36,7 @@ export const en = {
     allergiesHint: 'Hard rule. Never suggested. Groups like dairy, gluten, nuts are expanded.',
     portionTitle: 'Your portion',
     portionHint: 'How much you eat, for working out how many servings to make. "Prefers mild" puts spicy recipes lower.',
-    portionSizesHint: 'Adults differ by size and how active they are: smaller is under 1,700 calories a day, adult 1,700 to 2,600 (most women and men), larger 2,600 to 3,000, very large 3,000 or more.',
+    portionSizesHint: 'Adults differ by size and how active they are: smaller is under 1,700 calories a day, adult 1,700 to 2,650 (most women and men), larger 2,650 to 3,000, very large 3,000 or more.',
     sizeHelper: {
       open: 'Not sure? Work it out from height and weight',
       close: 'Hide',
@@ -652,7 +652,7 @@ export const es: typeof en = {
     allergiesHint: 'Regla estricta: nunca se sugieren. Grupos como lácteos, gluten o nueces se amplían a todo lo que incluyen.',
     portionTitle: 'Tu porción',
     portionHint: 'Cuánto comes, para calcular cuántas porciones preparar. "Prefiere suave" pone más abajo las recetas picantes.',
-    portionSizesHint: 'Los adultos varían según su tamaño y actividad: pequeño, menos de 1700 calorías al día; adulto, de 1700 a 2600 (la mayoría de las mujeres y los hombres); grande, de 2600 a 3000; muy grande, 3000 o más.',
+    portionSizesHint: 'Los adultos varían según su tamaño y actividad: pequeño, menos de 1700 calorías al día; adulto, de 1700 a 2650 (la mayoría de las mujeres y los hombres); grande, de 2650 a 3000; muy grande, 3000 o más.',
     sizeHelper: {
       open: '¿No sabes cuál? Calcúlalo con la estatura y el peso',
       close: 'Ocultar',
