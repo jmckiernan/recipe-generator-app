@@ -38,6 +38,7 @@ import { bonusLine, longDate, type InviteInfo } from '../domain/referral';
 import { latestRedeemOutcome, loadInvite, onRedeemOutcome } from '../sync/referral';
 import { InviteFriendCard } from '../components/InviteFriendCard';
 import { featureName, paidFeatures } from '../domain/features';
+import { upgradeNoteText } from '../domain/content';
 import { notePlan } from '../sync/usePlan';
 import { useT } from '../i18n/LanguageProvider';
 
@@ -244,8 +245,10 @@ function usePaymentLink() {
 }
 
 function UpgradeCard({ limits, paidOnly }: { limits: PlanLimitRow[]; paidOnly: string[] }) {
-  const { t } = useT();
+  const { t, lang } = useT();
   const C = useColors();
+  // The admin's line for this card (Admin → Content), e.g. a sale.
+  const note = upgradeNoteText(useAppData().appSettings.upgradeNote, lang);
   const { busy, error, go } = usePaymentLink();
   // Which plans and periods exist and whether a trial applies come from the server
   // (its env vars and your billing history). Until it answers, offer Individual
@@ -299,6 +302,11 @@ function UpgradeCard({ limits, paidOnly }: { limits: PlanLimitRow[]; paidOnly: s
           • {p}
         </Text>
       ))}
+      {note ? (
+        <Text testID="upgrade-note" style={{ color: C.primary, fontSize: 15, fontWeight: '600' }}>
+          {note}
+        </Text>
+      ) : null}
       {WEB ? (
         <>
           <Button

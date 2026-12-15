@@ -3,6 +3,7 @@
 // lines for them. Pure, so it's tested without Supabase. The Admin screen stays in
 // English, so nothing here is translated.
 
+import { parseAnnouncement, parseShopLinks, parseUpgradeNote } from './content';
 import { DEFAULT_AI_PAUSE, parseAiPause, parseBillingSettings, parseReferralSettings, parseTrialDaysSetting } from './adminSettings';
 import { FEATURE_IDS, type FeatureId, parseFeatureAccess } from './features';
 
@@ -268,9 +269,33 @@ function describeSetting(key: string, oldV: unknown, newV: unknown): string {
     case 'ai_pause': {
       const a = oldV === null || oldV === undefined ? DEFAULT_AI_PAUSE : parseAiPause(oldV);
       const b = parseAiPause(newV);
-      if (!a.paused && b.paused) return 'Paused all AI features';
-      if (a.paused && !b.paused) return 'Turned AI features back on';
+      const all = (p: typeof a) => p.scope === 'all';
+      if (!a.paused && b.paused) return all(b) ? 'Paused every online feature (maintenance)' : 'Paused all AI features';
+      if (a.paused && !b.paused) return all(a) ? 'Turned online features back on' : 'Turned AI features back on';
+      if (b.paused && all(a) !== all(b)) return all(b) ? 'Widened the pause to every online feature' : 'Narrowed the pause to AI features only';
+      if (all(a) !== all(b)) return all(b) ? 'Set the next pause to stop every online feature' : 'Set the next pause to stop AI features only';
       return 'Changed the AI pause message';
+    }
+    case 'announcement': {
+      const a = parseAnnouncement(oldV);
+      const b = parseAnnouncement(newV);
+      const quote = b.message.length > 60 ? `${b.message.slice(0, 57)}…` : b.message;
+      if (b.on && !a.on) return `Showed an announcement: “${quote}”${b.until ? ` until ${day(b.until)}` : ''}`;
+      if (!b.on && a.on) return 'Turned the announcement off';
+      return b.on ? `Changed the announcement: “${quote}”` : 'Changed the announcement (it’s off)';
+    }
+    case 'upgrade_note': {
+      const b = parseUpgradeNote(newV);
+      return b.message ? `Upgrade card note: “${b.message}”` : 'Removed the Upgrade card note';
+    }
+    case 'shop_links': {
+      const a = parseShopLinks(oldV);
+      const b = parseShopLinks(newV);
+      const names = { gear: 'gear links', proteinPowder: 'protein powder links', walmartGrocery: 'Walmart grocery links' } as const;
+      const parts = (Object.keys(names) as (keyof typeof names)[]).filter((k) => a[k] !== b[k]).map((k) => `${names[k]} ${b[k] ? 'on' : 'off'}`);
+      if (a.amazonTag !== b.amazonTag) parts.push(b.amazonTag ? `Amazon id ${b.amazonTag}` : 'Amazon id back to the build’s');
+      if (JSON.stringify(a.walmart) !== JSON.stringify(b.walmart)) parts.push(b.walmart.publisherId ? 'new Walmart ids' : 'Walmart ids back to the build’s');
+      return `Shop links: ${parts.length ? parts.join(', ') : 'saved with no change'}`;
     }
     case 'ai_daily_budget_usd':
       return `Daily AI spending cap: ${money(oldV)} → ${money(newV)}`;
@@ -326,6 +351,20 @@ export function describeActivity(e: Pick<ActivityEntry, 'action' | 'detail'>): s
       return cleared.length
         ? `Reset${whose} limits: ${cleared.map((c) => `${kindLabel(c.kind)} (${c.used} used)`).join(', ')}`
         : `Reset${whose} limits (nothing was used yet)`;
+    }
+    case 'bank_status': {
+      const verb = d.new === 'retired' ? 'Retired' : d.old === 'draft' ? 'Published' : 'Brought back';
+      const versions = Array.isArray(d.versions) && d.versions.length ? `, with ${(d.versions as string[]).join(', ')}` : '';
+      return `${verb} the bank recipe “${d.title ?? d.id}”${versions}`;
+    }
+    case 'bank_edit': {
+      const changed = Array.isArray(d.changed) ? (d.changed as string[]).join(', ') : '';
+      const baby = d.baby_review_dropped === true ? '; the baby-friendly review was dropped' : '';
+      return `Edited the bank recipe “${d.title ?? d.id}”${changed ? ` (${changed})` : ''}${baby}`;
+    }
+    case 'bank_delete': {
+      const deleted = Array.isArray(d.deleted) ? (d.deleted as string[]) : [];
+      return `Deleted the draft “${d.title ?? d.id}”${deleted.length > 1 ? ` and ${deleted.length - 1} draft version${deleted.length > 2 ? 's' : ''}` : ''}`;
     }
     default:
       return e.action.replace(/_/g, ' ');

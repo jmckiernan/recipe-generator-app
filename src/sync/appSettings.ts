@@ -7,6 +7,18 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { ENOUGH_GOOD_MATCHES } from '../domain/bankFirst';
 import { DEFAULT_FEATURE_ACCESS, type FeatureAccess, parseFeatureAccess } from '../domain/features';
+import {
+  type Announcement,
+  CONTENT_KEYS,
+  DEFAULT_ANNOUNCEMENT,
+  DEFAULT_SHOP_LINKS,
+  DEFAULT_UPGRADE_NOTE,
+  parseAnnouncement,
+  parseShopLinks,
+  parseUpgradeNote,
+  type ShopLinks,
+  type UpgradeNote,
+} from '../domain/content';
 import type { Db } from './localStore';
 import { getSetting, setSetting } from './bank';
 
@@ -15,16 +27,26 @@ export interface AppSettings {
   aiOfferMinGoodMatches: number;
   /** Which features need the paid plan (src/domain/features.ts). The server reads the same row. */
   featureAccess: FeatureAccess;
+  /** Admin → Content (src/domain/content.ts): the banner, the Upgrade card's note, the shop links. */
+  announcement: Announcement;
+  upgradeNote: UpgradeNote;
+  shopLinks: ShopLinks;
 }
 
-export const DEFAULT_APP_SETTINGS: AppSettings = { aiOfferMinGoodMatches: ENOUGH_GOOD_MATCHES, featureAccess: DEFAULT_FEATURE_ACCESS };
+export const DEFAULT_APP_SETTINGS: AppSettings = {
+  aiOfferMinGoodMatches: ENOUGH_GOOD_MATCHES,
+  featureAccess: DEFAULT_FEATURE_ACCESS,
+  announcement: DEFAULT_ANNOUNCEMENT,
+  upgradeNote: DEFAULT_UPGRADE_NOTE,
+  shopLinks: DEFAULT_SHOP_LINKS,
+};
 
 /**
  * Server key for each setting. The database checks the AI offer's range; the feature
  * list is read defensively instead (unknown or missing features keep their default),
  * here and on the server (server/features.ts, FEATURE_SETTING_KEY).
  */
-export const SETTING_KEYS = { aiOfferMinGoodMatches: 'ai_offer_min_good_matches', featureAccess: 'paid_features' } as const;
+export const SETTING_KEYS = { aiOfferMinGoodMatches: 'ai_offer_min_good_matches', featureAccess: 'paid_features', ...CONTENT_KEYS } as const;
 export const AI_OFFER_RANGE = { min: 0, max: 20 };
 
 export interface SettingRow {
@@ -45,6 +67,9 @@ export function parseAppSettings(rows: SettingRow[]): AppSettings {
   const ai = rows.find((r) => r.key === SETTING_KEYS.aiOfferMinGoodMatches)?.value;
   if (wholeIn(ai, AI_OFFER_RANGE)) out.aiOfferMinGoodMatches = ai;
   out.featureAccess = parseFeatureAccess(rows.find((r) => r.key === SETTING_KEYS.featureAccess)?.value);
+  out.announcement = parseAnnouncement(rows.find((r) => r.key === SETTING_KEYS.announcement)?.value);
+  out.upgradeNote = parseUpgradeNote(rows.find((r) => r.key === SETTING_KEYS.upgradeNote)?.value);
+  out.shopLinks = parseShopLinks(rows.find((r) => r.key === SETTING_KEYS.shopLinks)?.value);
   return out;
 }
 
@@ -56,6 +81,9 @@ export async function loadAppSettings(db: Db): Promise<AppSettings> {
     return parseAppSettings([
       { key: SETTING_KEYS.aiOfferMinGoodMatches, value: saved.aiOfferMinGoodMatches },
       { key: SETTING_KEYS.featureAccess, value: saved.featureAccess },
+      { key: SETTING_KEYS.announcement, value: saved.announcement },
+      { key: SETTING_KEYS.upgradeNote, value: saved.upgradeNote },
+      { key: SETTING_KEYS.shopLinks, value: saved.shopLinks },
     ]);
   } catch {
     return { ...DEFAULT_APP_SETTINGS };
@@ -103,6 +131,22 @@ export async function saveFeatureAccess(db: Db, remote: SettingsRemote, access: 
   const clean = parseFeatureAccess(access);
   await remote.save(SETTING_KEYS.featureAccess, clean);
   await saveLocalAppSettings(db, { ...(await loadAppSettings(db)), featureAccess: clean });
+}
+
+/**
+ * Save one of Admin → Content's settings for everyone, then keep it locally too, read
+ * the way phones read it (src/domain/content.ts).
+ */
+export async function saveContentSetting<K extends 'announcement' | 'upgradeNote' | 'shopLinks'>(
+  db: Db,
+  remote: SettingsRemote,
+  name: K,
+  value: AppSettings[K],
+): Promise<AppSettings[K]> {
+  const clean = parseAppSettings([{ key: SETTING_KEYS[name], value }])[name];
+  await remote.save(SETTING_KEYS[name], clean);
+  await saveLocalAppSettings(db, { ...(await loadAppSettings(db)), [name]: clean });
+  return clean;
 }
 
 const missingTable = (m: string) => /relation .* does not exist|could not find the (table|function)/i.test(m);
