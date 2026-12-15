@@ -1,8 +1,10 @@
 // Opens the first-run setup (src/app/setup.tsx) once, on a truly fresh start.
 // Used by Tonight, the screen the app opens on. See domain/firstRun for who gets it.
+// A link opened straight to another screen (an invite, a shared recipe) has Tonight
+// under it; the setup waits until Tonight is in front, so it never covers that screen.
 
 import { useEffect } from 'react';
-import { router } from 'expo-router';
+import { router, useIsFocused } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData } from '../state';
 import { firstRunSignals, setFirstRunState } from '../db/firstRun';
@@ -27,8 +29,9 @@ export function useFirstRunRedirect() {
   const db = useSQLiteContext();
   const { ready, household } = useAppData();
   const inHousehold = !!household.household;
+  const inFront = useIsFocused();
   useEffect(() => {
-    if (!ready || checked) return;
+    if (!ready || !inFront || checked) return;
     checked = true;
     (async () => {
       const signals = await firstRunSignals(db, inHousehold || (await signedIn()));
@@ -37,5 +40,5 @@ export function useFirstRunRedirect() {
       await setFirstRunState(db, 'shown');
       router.push('/setup');
     })().catch(() => {});
-  }, [ready, db, inHousehold]);
+  }, [ready, inFront, db, inHousehold]);
 }
