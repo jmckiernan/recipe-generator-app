@@ -230,13 +230,13 @@ function allergenCheck(allergies: string[]): (name: string) => boolean {
   let check = allergenChecks.get(key);
   if (!check) {
     const terms = allergies.map((a) => a.toLowerCase().trim()).filter(Boolean);
-    // An allergy group ("dairy"; in Spanish "lácteos") stands for its words; anything else for itself.
-    const lists = terms.map((a) => {
+    const groupList = (group: string) => ({ words: ALLERGEN_GROUPS[group].map((w) => allergenWord(w, true)), free: FREE_FROM[group] });
+    const lists = terms.flatMap((a) => {
+      // An allergy group ("dairy"; in Spanish "lácteos") stands for its words.
       const group = ALLERGEN_GROUPS[a] ? a : SPANISH_ALLERGEN_GROUPS[fold(a)];
-      return {
-        words: group ? ALLERGEN_GROUPS[group].map((w) => allergenWord(w, true)) : [allergenWord(a, false)],
-        free: group ? FREE_FROM[group] : undefined,
-      };
+      if (group) return [groupList(group)];
+      // Anything else for itself, and for the groups it names another way ("tree nut", "lactose").
+      return [{ words: [allergenWord(a, false)], free: undefined }, ...typedGroups(a).map(groupList)];
     });
     check = memoString((name: string) => {
       const n = name.toLowerCase();
@@ -330,6 +330,75 @@ const SPANISH_ALLERGEN_GROUPS: Record<string, string> = {
   sesamo: 'sesame',
 };
 
+/**
+ * Allergy groups typed another way, as typedGroups() reads them, other than the groups'
+ * own names. Safety: keep these broad. A group only adds to what the typed words flag.
+ */
+const TYPED_ALLERGEN_GROUPS: Record<string, string[]> = {
+  milk: ['dairy'],
+  'cow milk': ['dairy'],
+  'cows milk': ['dairy'],
+  'milk protein': ['dairy'],
+  'milk products': ['dairy'],
+  'dairy products': ['dairy'],
+  // Lactose intolerance: all of dairy is the safe reading.
+  lactose: ['dairy'],
+  casein: ['dairy'],
+  whey: ['dairy'],
+  celiac: ['gluten'],
+  coeliac: ['gluten'],
+  'celiac disease': ['gluten'],
+  'coeliac disease': ['gluten'],
+  nut: ['nuts'],
+  'tree nut': ['tree nuts'],
+  treenut: ['tree nuts'],
+  treenuts: ['tree nuts'],
+  groundnut: ['peanuts'],
+  groundnuts: ['peanuts'],
+  'shell fish': ['shellfish'],
+  crustacean: ['shellfish'],
+  crustaceans: ['shellfish'],
+  mollusc: ['shellfish'],
+  molluscs: ['shellfish'],
+  mollusk: ['shellfish'],
+  mollusks: ['shellfish'],
+  seafood: ['fish', 'shellfish'],
+  'sea food': ['fish', 'shellfish'],
+  fishes: ['fish'],
+  finfish: ['fish'],
+  'fin fish': ['fish'],
+  'egg white': ['eggs'],
+  'egg whites': ['eggs'],
+  'egg yolk': ['eggs'],
+  'egg yolks': ['eggs'],
+  soya: ['soy'],
+  soybean: ['soy'],
+  soybeans: ['soy'],
+  'soy bean': ['soy'],
+  'soy beans': ['soy'],
+  'soya bean': ['soy'],
+  'soya beans': ['soy'],
+  'sesame seed': ['sesame'],
+  'sesame seeds': ['sesame'],
+};
+
+/**
+ * The allergy groups an allergy typed another way names: "tree-nut", "shell fish", "cow's
+ * milk", "peanut allergy", "lactose intolerant", "gluten free", "celiac".
+ */
+function typedGroups(allergy: string): string[] {
+  const a = fold(allergy)
+    .replace(/['’]/g, '')
+    .replace(/[-_/]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/^(?:no|allergic to|allergy to) /, '')
+    .replace(/ (?:allerg(?:y|ies|ic)|intoleran(?:ce|t)|sensitiv(?:e|ity)|free)$/, '');
+  if (ALLERGEN_GROUPS[a]) return [a];
+  const spanish = SPANISH_ALLERGEN_GROUPS[a];
+  return spanish ? [spanish] : (TYPED_ALLERGEN_GROUPS[a] ?? []);
+}
+
 // The words of each allergy group. A word counts anywhere in a name ("buttermilk",
 // "cheesecake", "walnuts"), so keep them long enough not to turn up in other foods:
 // not "ale" (kale), "eel" (orange peel), "lassi" (classic), "jack" (jackfruit).
@@ -374,6 +443,8 @@ const GLUTEN = [
   'cannelloni', 'ravioli', 'tortellini', 'tortelloni', 'agnolotti', 'capellini', 'vermicelli', 'orzo', 'pastina', 'ditalini', 'acini',
   'lasagna', 'lasagne', 'gnocchi', 'spaetzle', 'pierog', 'perog', 'pelmen', 'udon', 'ramen', 'soba', 'somen', 'lo mein', 'chow mein',
   'wonton', 'dumpling', 'gyoza', 'potsticker', 'egg roll', 'spring roll', 'empanada',
+  // Every spelling reads as "mac and cheese" (normalizeName). "Mac" alone would take in macadamias and mace.
+  'mac and cheese',
   // Sauces and mixes made with wheat, and beer, brewed from barley or wheat.
   'soy sauce', 'shoyu', 'teriyaki', 'hoisin', 'oyster sauce', 'ponzu', 'gochujang', 'doenjang', 'kecap', 'roux', 'gravy',
   'cream of chicken', 'cream of mushroom', 'cream of celery', 'cream of potato', 'imitation crab', 'surimi', 'beer', 'stout', 'lager',
@@ -474,6 +545,8 @@ const GF_FLOUR = /\b(?:almond|coconut|(?:brown |sweet |white |glutinous )?rice|c
  * buckwheat, no oyster in oyster crackers. Only foods that never hold it go here; they
  * hold for any allergy, a group or one you type.
  */
+// Cucumber pickles, named for the sandwiches they were eaten in: no bread or butter in them.
+const BREAD_AND_BUTTER_PICKLES = /\bbread[- ](?:and|&|'?n'?)[- ]butter pickles?(?: (?:chips?|slices?|spears?|relish))?$/;
 const NOT_ALLERGEN: Record<string, RegExp | undefined> = {
   // Dairy
   milk: safe(PLANT_MILK),
@@ -482,7 +555,15 @@ const NOT_ALLERGEN: Record<string, RegExp | undefined> = {
   crema: safe(...CREAM, /\bcrema de (?:cacahuates?|cacahuetes?|mani|coco)$/),
   yogurt: safe(PLANT_MILK),
   yoghurt: safe(PLANT_MILK),
-  butter: safe(NUT_BUTTER, /\bbutternut(?: squash(?:es)?)?$/, /\bbuttercup squash(?:es)?$/, /\bbutter ?beans?$/, /\bbutter(?:head)? lettuce$/, /\bbutterflied\b/),
+  butter: safe(
+    NUT_BUTTER,
+    /\bbutternut(?: squash(?:es)?)?$/,
+    /\bbuttercup squash(?:es)?$/,
+    /\bbutter ?beans?$/,
+    /\bbutter(?:head)? lettuce$/,
+    /\bbutterflied\b/,
+    BREAD_AND_BUTTER_PICKLES,
+  ),
   cheese: safe(/\bcheesecloth\b/),
   romano: safe(/\bromano beans?\b/),
   ranch: safe(/\brancher[oa]s?\b/),
@@ -494,7 +575,7 @@ const NOT_ALLERGEN: Record<string, RegExp | undefined> = {
   pasta: safe(/\bpasta sauces?$/, /\bpasta de tomate$/),
   spaghetti: safe(/\bspaghetti squash(?:es)?$/),
   bagel: safe(/\bbagel seasoning$/),
-  bread: safe(/\bbreadfruits?\b/, /\bsweetbreads?\b/),
+  bread: safe(/\bbreadfruits?\b/, /\bsweetbreads?\b/, BREAD_AND_BUTTER_PICKLES),
   bun: safe(/\bbunch(?:es|ing)?\b/),
   roti: safe(/\brotiss?er\w*/),
   // Pepitas are pumpkin seeds.
