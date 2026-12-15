@@ -612,6 +612,9 @@ const GLUTEN = [
   // Flatbreads. Roti isn't rotisserie chicken (NOT_ALLERGEN). Injera is made from teff, but often with wheat
   // or barley flour in it too; gluten-free injera says so.
   'roti', 'injera',
+  // Wheat flatbreads under their usual spellings: "bhatur" is bhatura and bhature, and mantou are Chinese steamed
+  // buns. Puri isn't purified water (NOT_ALLERGEN).
+  'chapati', 'chapatti', 'chapathi', 'paratha', 'parantha', 'parotta', 'puri', 'poori', 'bhatur', 'lavash', 'lavosh', 'mantou',
   'pasta', 'noodle', 'spaghetti', 'penne', 'macaroni', 'fettuccine', 'fettucine', 'linguine', 'linguini', 'rigatoni', 'ziti', 'rotini',
   'fusilli', 'farfalle', 'orecchiette', 'tagliatelle', 'pappardelle', 'bucatini', 'cavatappi', 'campanelle', 'gemelli', 'manicotti',
   'cannelloni', 'ravioli', 'tortellini', 'tortelloni', 'agnolotti', 'capellini', 'vermicelli', 'orzo', 'pastina', 'ditalini', 'acini',
@@ -755,6 +758,8 @@ const NOT_ALLERGEN: Record<string, RegExp | undefined> = {
   bread: safe(/\bbreadfruits?\b/, /\bsweetbreads?\b/, BREAD_AND_BUTTER),
   bun: safe(/\bbunch(?:es|ing)?\b/),
   roti: safe(/\brotiss?er\w*/),
+  // Puri the bread ends its word ("pani puri", "bhelpuri", "puris"); "purified" water isn't it.
+  puri: safe(/\w*puri(?!s?\b)\w*/),
   // Pepitas are pumpkin seeds.
   pita: safe(/\bpita(?:ha)?yas?\b/, /\b(?:papitas?|pepitas?)\b/),
   cake: safe(/\brice cakes?$/),
