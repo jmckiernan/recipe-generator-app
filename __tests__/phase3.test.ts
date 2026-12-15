@@ -1,7 +1,7 @@
 import { parseIngredientLine, parseIngredientLines } from '../src/domain/ingredientLine';
 import { cleanText, isoMinutes, recipeFromHtml } from '../src/domain/recipeImport';
 import { defaultStyle, estimateMacros, parseNutritionValue } from '../src/domain/nutrition';
-import { lookupBarcode, parseOpenFoodFacts, simplifyProductName } from '../src/domain/barcode';
+import { lookupBarcode, parseOpenFoodFacts, productPlace, simplifyProductName } from '../src/domain/barcode';
 import { normalizeSite, siteSearchUrl } from '../src/domain/sites';
 import { makeVariant } from '../src/domain/variants';
 import { ingredientMatches } from '../src/domain/normalize';
@@ -124,6 +124,27 @@ describe('barcode lookup', () => {
     expect(p.brand).toBe('Fage');
     expect(p.per100g).toEqual({ kcal: 73, protein: 10, carbs: 4, fat: 2 });
   });
+  const off = (product_name: string, brands: string, categories_tags: string[]) =>
+    parseOpenFoodFacts('1', { status: 1, product: { product_name, brands, categories_tags } })!;
+
+  it('suggests the freezer for food sold frozen', () => {
+    const peas = off('Birds Eye Steamfresh Sweet Peas', 'Birds Eye', ['en:plant-based-foods', 'en:frozen-foods', 'en:frozen-vegetables']);
+    expect(peas.frozen).toBe(true);
+    expect(productPlace(peas)).toBe('freezer');
+    // Ice cream is filed under dairy, which alone would say the fridge.
+    expect(productPlace(off("Ben & Jerry's Half Baked", "Ben & Jerry's", ['en:dairies', 'en:frozen-desserts', 'en:ice-creams']))).toBe('freezer');
+    // No frozen tags, but the label says so.
+    expect(productPlace(off('Great Value Frozen Broccoli Florets', 'Great Value', []))).toBe('freezer');
+  });
+
+  it('keeps the usual place for food not sold frozen', () => {
+    const yogurt = parseOpenFoodFacts('5200435000027', OFF)!;
+    expect(yogurt.frozen).toBe(false);
+    expect(productPlace(yogurt)).toBe('fridge');
+    expect(productPlace(off('Previously Frozen Atlantic Salmon Fillets', 'Fresh Market', ['en:fishes', 'en:salmons']))).toBe('fridge');
+    expect(productPlace(off('Brown Rice', 'Lundberg', ['en:cereals-and-potatoes', 'en:rices']))).toBe('pantry');
+  });
+
   it('simplifies label names', () => {
     expect(simplifyProductName('Organic Baby Spinach 5 oz', 'Earthbound Farm')).toBe('baby spinach');
     expect(simplifyProductName("Kraft Shredded Mild Cheddar Cheese", 'Kraft')).toBe('mild cheddar cheese');

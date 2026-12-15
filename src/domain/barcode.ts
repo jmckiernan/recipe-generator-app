@@ -1,8 +1,9 @@
 // Barcode → grocery item, using Open Food Facts (free, open database; no API key).
 
-import type { Category } from './types';
+import type { Category, Location } from './types';
 import { normalizeName } from './normalize';
-import { categorize } from './shelfLife';
+import { categorize, defaultLocation } from './shelfLife';
+import { isFrozenFood } from './taxonomy';
 import { t } from '../i18n';
 
 export interface Product {
@@ -11,6 +12,8 @@ export interface Product {
   displayName: string; // what's on the package: "Fage Total 2% Greek Yogurt"
   brand?: string;
   category: Category;
+  /** Sold frozen: Open Food Facts files it as frozen food, or the label says so. */
+  frozen: boolean;
   per100g?: { kcal?: number; protein?: number; carbs?: number; fat?: number };
 }
 
@@ -30,6 +33,14 @@ const OFF_CATEGORIES: [RegExp, Category][] = [
   [/en:(pastas?|rices?|cereals?|legumes|dried-products|flours?)/, 'grain'],
   [/en:(sauces?|condiments?|dressings?|spreads?|jams?)/, 'condiment'],
 ];
+
+/** Open Food Facts tags for food sold frozen: "en:frozen-foods", "en:frozen-vegetables", ice cream. */
+const OFF_FROZEN = /\ben:(?:frozen-|ice-creams?\b|sorbets?\b)/;
+
+/** Where a scanned product goes by default: the freezer when it's sold frozen. */
+export function productPlace(p: Product): Location {
+  return p.frozen ? 'freezer' : defaultLocation(p.category);
+}
 
 /** Generic words on labels that aren't part of the food's name. */
 const LABEL_NOISE =
@@ -77,6 +88,7 @@ export function parseOpenFoodFacts(barcode: string, json: OffResponse): Product 
     displayName,
     brand: p.brands?.split(',')[0]?.trim() || undefined,
     category: fromTags ?? categorize(name),
+    frozen: OFF_FROZEN.test(tags) || isFrozenFood(displayName),
     per100g: {
       kcal: num('energy-kcal_100g'),
       protein: num('proteins_100g'),

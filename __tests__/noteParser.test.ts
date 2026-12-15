@@ -1,4 +1,4 @@
-import { parseNote, parseNoteLine, findDate } from '../src/domain/noteParser';
+import { parseNote, parseNoteLine, findDate, onlyDetails } from '../src/domain/noteParser';
 import { classify, savedGroup, usualPlace } from '../src/domain/taxonomy';
 import { itemMatches } from '../src/domain/inventory';
 
@@ -226,6 +226,18 @@ describe('frozen food', () => {
     expect(place('salmón previamente congelado')).toBe('fridge');
     expect(place('pollo nunca congelado')).toBe('fridge');
     expect(place('pollo descongelado')).toBe('fridge');
+    expect(place('non-frozen chicken')).toBe('fridge');
+  });
+
+  test('"thawed" is a note, not part of the name, and the food goes in the fridge', () => {
+    const read = (text: string) => parseNoteLine(text, { today })!;
+    expect(read('ground beef, thawed')).toMatchObject({ name: 'ground beef', location: 'fridge', notes: 'thawed' });
+    expect(read('frozen shrimp, defrosted')).toMatchObject({ name: 'frozen shrimp', location: 'fridge', notes: 'defrosted' });
+    expect(read('steaks thawing in the fridge')).toMatchObject({ name: 'steak', location: 'fridge' });
+    expect(read('pollo descongelado')).toMatchObject({ name: 'pollo', location: 'fridge' });
+    // A thaw word alone describes the food before it.
+    expect(onlyDetails('thawed')).toBe(true);
+    expect(onlyDetails('defrosted')).toBe(true);
   });
 
   test('frozen food still counts for recipes that call for the food', () => {

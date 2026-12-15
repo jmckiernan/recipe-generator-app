@@ -7,7 +7,7 @@ import { holdHalfAndHalf, nameHalfAndHalf, normalizeName } from './normalize';
 import { spanishName } from './spanishFood';
 import { getLanguage, t as tr } from '../i18n';
 import { addDays, toISODate } from './shelfLife';
-import { classify, GROUPS, groupDays, usualPlace, type GroupId } from './taxonomy';
+import { classify, GROUPS, groupDays, THAWED, usualPlace, type GroupId } from './taxonomy';
 
 export type DateKind = 'best-by' | 'use-by' | 'sell-by' | 'packed' | 'estimated';
 
@@ -433,6 +433,14 @@ export function parseNoteLine(rawLine: string, opts: { location?: Location; toda
     t = t.replace(/\b(already\s+)?(opened|open)\b|\b(ya\s+)?abiert[oa]s?\b/gi, ' ');
   }
 
+  // Thawed ("ground beef, thawed") says how the food is, not what it is: kept as a note,
+  // and the food goes in the fridge, even one bought frozen.
+  const thaw = THAWED.exec(t);
+  if (thaw) {
+    notes = [notes, thaw[0].toLowerCase()].filter(Boolean).join('; ');
+    t = t.replace(new RegExp(THAWED.source, 'gi'), ' ');
+  }
+
   // Inline location ("in the freezer").
   let location = opts.location;
   const loc = /\b(?:(?:in|en)\s+(?:the\s+|el\s+|la\s+)?)?(freezer|fridge|refrigerator|pantry|refri|refrigerador|nevera|heladera|congelador|despensa|alacena)\b/i.exec(t);
@@ -601,7 +609,7 @@ export function parseNoteLine(rawLine: string, opts: { location?: Location; toda
 
   const fromText = classify(classText);
   const group = fromText !== 'other' ? fromText : classify(name);
-  const where: Location = location ?? usualPlace(name, group);
+  const where: Location = location ?? (thaw ? 'fridge' : usualPlace(name, group));
   const { expiresAt, estimated } = computeExpiry({ group, location: where, opened, printedDate, kind: dateKind, today });
   if (markedExpired && !printedDate) {
     // "expired" with no date: already past.
