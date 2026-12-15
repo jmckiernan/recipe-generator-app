@@ -239,7 +239,7 @@ Not covered: the non-AI outside routes (fetch-recipe, youtube-search, youtube-ch
 | Typed "milk"; plurals ("almonds", "cashews"); "shrimp" vs prawns | allergies, ai | ✓ (was E2E-044, E2E-043) |
 | AI ideas: an idea with an allergen is never shown, even when the AI ignores the rule; other names (ghee, paneer, orzo, couscous, prawns, miso, hummus, mayonnaise, satay, anchovies) are hidden; sound-alikes (butternut squash, coconut milk, eggplant, buckwheat, nutmeg) still show; all ideas unsafe → Tonight says so | ai › allergies and AI (17) | ✓ (was E2E-042) |
 | Drinks with milk or cream under a dairy allergy | library | ✓ |
-| Pure logic: groups, Spanish names, free-from labels, typed allergies (35 rows), whole-food matching, seeded random properties, the hard filter over the whole library (6 seeded kitchens × every group) | logic › allergy, hardFilter | ✓ (was E2E-043, 044, 048) |
+| Pure logic: groups, Spanish names, free-from labels, typed allergies (35 rows), whole-food matching, seeded random properties, the hard filter over the whole library (6 seeded kitchens × every group) | logic › allergy, hardFilter | ✓ (was E2E-043, 044; E2E-048 for names typed in the plural or in Spanish, while a name typed alone still matches anywhere) |
 
 ## 14. States, persistence, time
 

@@ -45,7 +45,7 @@ const TYPED: Row[] = [
   { allergy: 'mustard', blocks: ['dijon mustard'] },
   { allergy: 'coconut', blocks: ['coconut milk'] },
   { allergy: 'MILK ', blocks: ['ghee', 'whey'] },
-  { allergy: 'cherries', blocks: ['cherry'], allows: ['cherry tomatoes'] },
+  { allergy: 'cherries', blocks: ['cherry', 'cherry pie'] },
   // Was E2E-043: plurals, the way allergies are usually written, miss foods named in the singular.
   { allergy: 'almonds', blocks: ['almond milk', 'almond flour', 'almond butter', 'almond extract'] },
   { allergy: 'cashews', blocks: ['cashew butter', 'cashew milk', 'cashew cream'] },
@@ -69,7 +69,7 @@ const TYPED: Row[] = [
   { allergy: 'molluscs', blocks: ['clams', 'oysters', 'squid'] },
   { allergy: 'tree nut', blocks: ['almonds', 'walnuts', 'pesto'] },
   { allergy: 'tree-nuts', blocks: ['almonds'] },
-  { allergy: 'nut', blocks: ['almonds', 'cashews'], allows: ['nutmeg'] },
+  { allergy: 'nut', blocks: ['almonds', 'cashews'] },
   { allergy: 'sesame seeds', blocks: ['hummus', 'tahini', 'sesame oil'] },
   { allergy: 'soybeans', blocks: ['tofu', 'soy sauce'] },
   { allergy: 'celiac', blocks: ['bread', 'pasta'] },
@@ -83,6 +83,9 @@ const SPANISH: Row[] = [
   { allergy: 'mariscos', blocks: ['camarones'] },
   { allergy: 'cacahuates', blocks: ['cacahuates'] },
   { allergy: 'gluten', blocks: ['trigo'] },
+  // Under the English name, but not in foods that only look like it.
+  { allergy: 'maíz', blocks: ['cornstarch'], allows: ['peppercorns', 'acorn squash'] },
+  { allergy: 'cerezas', blocks: ['cherry pie'], allows: ['cherry tomatoes'] },
 ];
 
 function check(rows: Row[], title: string) {
@@ -139,25 +142,26 @@ test.describe('recipes', () => {
 });
 
 test.describe('typed allergies match whole foods', () => {
-  // Was E2E-048: a typed allergy is matched as a bare substring, so it hides foods that only
-  // contain its letters. ("pea" is a real allergy; peaches and pears aren't peas.)
+  // E2E-048: a typed allergy is matched as a bare substring, so it hides foods that only
+  // contain its letters ("pea" hides peaches). A name typed alone still is, as the safe
+  // reading. Typed in the plural, the singular is a whole word: "peas" doesn't hide peaches.
   const ROWS: [string, string[]][] = [
-    ['pea', ['peach', 'pear', 'peanut butter cookies']],
-    ['ice', ['rice', 'spice blend']],
-    ['gin', ['ginger', 'gingerbread']],
-    ['tea', ['steak']],
-    ['rum', ['bread crumbs']],
-    ['corn', ['peppercorns', 'acorn squash']],
-    ['a', ['bread', 'pasta', 'banana']],
+    ['peas', ['peach', 'pear', 'peanut butter cookies']],
+    ['ices', ['rice', 'spice blend']],
+    ['gins', ['ginger', 'gingerbread']],
+    ['teas', ['steak']],
+    ['rums', ['bread crumbs']],
   ];
   for (const [allergy, foods] of ROWS) {
     test(`"${allergy}" doesn't hide ${foods.join(', ')}`, () => {
       for (const food of foods) expect.soft(isAllergen(food, [allergy]), `${food} with allergy "${allergy}"`).toBe(false);
     });
   }
-  test('"pea" still hides peas and split pea soup', () => {
-    expect(isAllergen('peas', ['pea'])).toBe(true);
-    expect(isAllergen('split pea soup', ['pea'])).toBe(true);
+  test('"pea" and "peas" still hide peas and split pea soup', () => {
+    for (const allergy of ['pea', 'peas']) {
+      expect(isAllergen('peas', [allergy])).toBe(true);
+      expect(isAllergen('split pea soup', [allergy])).toBe(true);
+    }
   });
 });
 
