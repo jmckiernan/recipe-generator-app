@@ -10,7 +10,9 @@ import {
   isMissingTable,
   markClean,
   optionFor,
+  pickForRotation,
   pruneOld,
+  remindsHere,
   rotateCooks,
   rotationCandidates,
   sameCook,
@@ -66,6 +68,24 @@ describe('who can cook', () => {
   test('rotation skips young children', () => {
     expect(rotationCandidates(cookOptions(members, people, ME)).map((o) => o.name)).toEqual(['Me', 'Sam', 'Leo']);
   });
+
+  test('your choice of who takes turns wins over portion size, both ways', () => {
+    const opts = cookOptions(members, people, ME);
+    const mia = opts.find((o) => o.name === 'Mia')!;
+    const sam = opts.find((o) => o.name === 'Sam')!;
+    let picks = pickForRotation(undefined, mia, true);
+    picks = pickForRotation(picks, sam, false);
+    expect(picks).toEqual({ 'person:p-kid': true, 'member:user-sam': false });
+    expect(rotationCandidates(opts, picks).map((o) => o.name)).toEqual(['Me', 'Mia', 'Leo']);
+  });
+
+  test('a choice that matches the default is dropped, so it follows portion size again', () => {
+    const opts = cookOptions(members, people, ME);
+    const mia = opts.find((o) => o.name === 'Mia')!;
+    expect(pickForRotation(pickForRotation(undefined, mia, true), mia, false)).toEqual({});
+    // Someone who left the household: their choice is simply unused.
+    expect(rotationCandidates(opts, { 'person:gone': true }).map((o) => o.name)).toEqual(['Me', 'Sam', 'Leo']);
+  });
 });
 
 describe('assigning', () => {
@@ -96,6 +116,21 @@ describe('assigning', () => {
     for (let i = 1; i < 6; i++) expect(who(nights[i].date)).not.toBe(who(nights[i - 1].date));
     expect(m['2026-12-20']).toBeUndefined();
     expect(m['2026-12-15'].recipeTitle).toBe('Dinner 15');
+  });
+
+  test('a child put in the rotation gets dinners too', () => {
+    const nights = ['14', '15', '16', '17', '18', '19'].map((d) => ({ date: `2026-12-${d}`, recipeId: `r${d}`, title: `Dinner ${d}` }));
+    const opts = cookOptions([], people, undefined); // one device, no household: Me, Mia, Leo
+    const mia = opts.find((o) => o.name === 'Mia')!;
+    const m = rotateCooks(nights, {}, rotationCandidates(opts, pickForRotation(undefined, mia, true)), undefined, NOW);
+    const counts: Record<string, number> = {};
+    for (const n of nights) {
+      const c = m[n.date].cook!;
+      const k = c.kind === 'me' ? 'me' : c.id;
+      counts[k] = (counts[k] ?? 0) + 1;
+    }
+    expect(counts).toEqual({ me: 2, 'p-kid': 2, 'p-teen': 2 });
+    expect(m['2026-12-15']).toMatchObject({ cookName: 'Mia' });
   });
 
   test('rotate with nobody to rotate between changes nothing', () => {
@@ -153,9 +188,11 @@ describe('reminders the day before', () => {
   m = setCook(m, '2026-12-16', sam, {}, NOW);
   m = setCook(m, '2026-12-17', { kind: 'me' }, {}, NOW);
 
-  test('defaults to on at 6 pm', () => {
-    expect(settings).toEqual({ on: true, hour: 18, minute: 0 });
-    expect(cookReminderOf({ cookReminder: { on: false, hour: 9, minute: 0 } }).on).toBe(false);
+  test('defaults to on at 6 pm, people without an account included', () => {
+    expect(settings).toEqual({ on: true, hour: 18, minute: 0, people: true });
+    expect(cookReminderOf({ cookReminder: { on: false, hour: 9, minute: 0, people: true } }).on).toBe(false);
+    // Saved before "people" existed: it's on.
+    expect(cookReminderOf({ cookReminder: { on: true, hour: 9, minute: 0 } as never }).people).toBe(true);
   });
 
   test("only my dinners, from tomorrow on, at 6 pm the day before", () => {
@@ -185,6 +222,42 @@ describe('reminders the day before', () => {
   test('missing count unknown (dinner planned on another phone)', () => {
     const r = desiredCookReminders({ nights: [{ date: '2026-12-14', title: 'Tacos' }], map: m, myUserId: ME, settings, now: NOW });
     expect(r[0].body).toBe("You're cooking Tacos tomorrow.");
+  });
+
+  describe('nights cooked by someone without an account', () => {
+    const opts = cookOptions(members, people, ME);
+    const kid = { kind: 'person' as const, id: 'p-kid' };
+    let km: CookMap = {};
+    km = setCook(km, '2026-12-14', kid, { cookName: 'Old name' }, NOW);
+    km = setCook(km, '2026-12-15', sam, { cookName: 'Sam' }, NOW);
+    km = setCook(km, '2026-12-16', { kind: 'me' }, {}, NOW);
+
+    test('remind this phone, by their current name', () => {
+      const r = desiredCookReminders({ nights, map: km, myUserId: ME, settings, now: NOW, options: opts });
+      expect(r.map((x) => x.date)).toEqual(['2026-12-14', '2026-12-16']);
+      expect(r[0].title).toBe('Mia is cooking tomorrow');
+      expect(r[0].body).toBe('Mia is cooking Chicken tikka tomorrow. Ingredients missing: 2');
+      expect(r[1].body).toBe("You're cooking Tacos tomorrow. Ingredients missing: 1");
+    });
+
+    test('without the list of people, the name saved with the night', () => {
+      const r = desiredCookReminders({ nights, map: km, myUserId: ME, settings, now: NOW });
+      expect(r[0].body).toBe('Old name is cooking Chicken tikka tomorrow. Ingredients missing: 2');
+    });
+
+    test('turned off: only your own nights', () => {
+      const r = desiredCookReminders({ nights, map: km, myUserId: ME, settings: { ...settings, people: false }, now: NOW, options: opts });
+      expect(r.map((x) => x.date)).toEqual(['2026-12-16']);
+      expect(remindsHere(kid, ME, { people: false })).toBe(false);
+      expect(remindsHere(kid, ME, { people: true })).toBe(true);
+      expect(remindsHere(sam, ME, { people: true })).toBe(false);
+    });
+
+    test('works on a phone nobody is signed in on', () => {
+      const r = desiredCookReminders({ nights, map: km, myUserId: undefined, settings, now: NOW, options: cookOptions([], people, undefined) });
+      expect(r.map((x) => x.date)).toEqual(['2026-12-14', '2026-12-16']);
+      expect(r[0].title).toBe('Mia is cooking tomorrow');
+    });
   });
 
   test('diff cancels only changed or unwanted cook reminders, never others', () => {
