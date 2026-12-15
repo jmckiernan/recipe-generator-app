@@ -26,6 +26,7 @@ import { CookReminderSettings } from '../../components/CookReminderSettings';
 import { BudgetSettings } from '../../components/BudgetSettings';
 import { unitSystemFor, unitSystemForLocale, deviceLocale, type UnitSystem } from '../../domain/units';
 import { GearPicker } from '../../components/GearPicker';
+import { DrinksSettings } from '../../components/DrinksSettings';
 import { useT } from '../../i18n/LanguageProvider';
 import type { Lang, TKey } from '../../i18n';
 import { useTheme } from '../../components/useTheme';
@@ -453,6 +454,7 @@ export default function ProfileScreen() {
               </Card>
             ),
           },
+          { key: 'drinks', weight: 2.5, node: <DrinksSettings /> },
           {
             key: 'reminders',
             weight: 4.5,

@@ -184,6 +184,8 @@ export const GROUP_COST: Record<GroupId, number> = {
   dumplings: 4, frozen_meals: 5, frozen_sides: 3,
   ice_cream: 4, chocolate: 2,
   juice: 3, drinks: 2,
+  // A pour of a spirit or liqueur, a cup of wine, a can of beer, two dashes of bitters.
+  spirits: 2, liqueurs: 1.2, aperitifs: 0.6, wine: 3, beer: 2, bitters: 0.1,
   kids: 2,
   leftovers: 0,
   other: 2,

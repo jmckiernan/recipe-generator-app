@@ -156,6 +156,8 @@ function aliases(): Alias[] {
   for (const [id, list] of Object.entries(GEAR_ALIASES)) for (const p of list) add(p, 'gear', id);
   for (const [id, list] of Object.entries(TYPE_ALIASES)) for (const p of list ?? []) add(p, 'type', id);
   for (const e of EQUIPMENT) {
+    // Bar tools are for drinks, which recipe search never shows: "shaker" stays a plain word.
+    if (e.bar) continue;
     for (const p of [...labelPhrases(e.label), ...labelPhrases(labelIn('en', e.id)), ...labelPhrases(labelIn('es', e.id)), e.id.replace(/-/g, ' ')]) {
       add(p, 'gear', e.id);
     }

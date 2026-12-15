@@ -536,6 +536,52 @@ that qualifies.
 
 Tests: `__tests__/simpleMeals.test.ts`, and the matching in `__tests__/domain.test.ts`.
 
+## Drinks (new)
+
+Off by default. Taste & settings → **Drinks** turns it on; the choice is kept on this device
+only (in the local profile, never synced).
+
+- **Phone app: zero-proof only.** The choices are Off and **Zero-proof drinks**: 34 built-in
+  drinks (`src/data/drinks.ts`), from a lime & agave cooler to agua de jamaica and a
+  mangonada. A drink only counts as zero-proof when it says so and nothing in it is, or stands
+  in for, alcohol (`hiddenAlcohol` in `src/domain/drinks.ts`): no spirits, wine or beer, no
+  bitters (about 45% alcohol), no "non-alcoholic" beer or wine (up to 0.5% in the US), and no
+  cocktail name in the title ("Virgin mojito"). That goes for every drink, whether it's built
+  in, imported, from the AI or saved by someone in your household.
+- **Web: all drinks, after an age question.** The web adds **All drinks**: 53 classic
+  cocktails (`src/data/cocktails.web.ts`, from a margarita to mulled wine). Choosing it asks
+  "Are you 21 or older?" in the US, and elsewhere whether you're of legal drinking age where you
+  live. Metro puts `.web.ts` files in the web build only; the phone build gets
+  `src/data/cocktails.ts`, which has no cocktails and `ALCOHOL_ALLOWED = false`, so a saved
+  "All drinks" means zero-proof there.
+- **Kept apart from food.** Drinks never show up in Tonight's suggestions, the week plan,
+  search, collections or My recipes (`splitDrinks`, used in `src/state.tsx`). The **Drinks** screen
+  (a Tonight shortcut and a sidebar link, once it's on) lists what you can make now, what's one
+  thing away, single things to buy that each open up several drinks (never alcohol), and every
+  drink. It knows brands ("Cointreau" is orange liqueur), mixers that are the same thing (club
+  soda, seltzer) and what you can make (simple syrup from sugar, lime juice from limes).
+- **A drink's page** shows bar measures (ounces in quarters, or ml at 30 ml to the ounce), the
+  glass, the method and the garnish, what you have, and a button to add what's missing to your
+  list. On the web with All drinks, a cocktail links to its zero-proof version and back, and says
+  about how strong a serving is: US standard drinks (14 g of alcohol) and % alcohol once mixed,
+  as estimates. No "I made this", ratings or totals: the app keeps no record of drinks.
+- **A Bar section in My Food:** spirits, liqueurs, vermouth & aperitifs, wine, beer & cider and
+  bitters (`src/domain/taxonomy.ts`), with brands (Tito's, Bacardi, Cointreau, Corona...) filed
+  as what they are. Cooking wines (mirin, Shaoxing) stay condiments, ginger beer and root beer
+  stay drinks, and beer nuts, wine gums and rum raisin ice cream stay out of the Bar. Bottles
+  saved under Drinks before the Bar existed move there by themselves. Restock never suggests
+  anything in the Bar.
+- **Allergies:** beer counts as gluten (ginger beer doesn't), nut liqueurs and orgeat as nuts,
+  cream liqueurs as dairy, and egg liqueurs (advocaat, rompope) as egg.
+- **Bar gear** (shaker, jigger, muddler, mixing glass, bar spoon, Hawthorne strainer) is listed
+  in My kitchen gear only while Drinks is on. The built-in drinks need none of it: a jar with a
+  lid works as a shaker.
+
+**App Store age rating.** The phone app has zero-proof drinks only, but many are versions of
+cocktails and My Food can list spirits, so in App Store Connect's age rating questions answer
+**Infrequent** for alcohol, tobacco or drug use or references. That gives the app a 13+ rating.
+Answer Google Play's content rating questions the same way.
+
 ## Send the list to a delivery service (new)
 
 List tab → To buy → **Send to…** hands the shopping list to a delivery service. It sends only
@@ -1020,6 +1066,7 @@ src/app/             Screens (Expo Router): Tonight, My Food, Taste, recipe deta
 src/domain/          Pure logic, unit-tested: matching, expiry estimates, parsing, taste, partial amounts
 src/data/recipes.ts  Built-in recipe library (works offline)
 src/data/storeMeals.ts  Store meals: Trader Joe's, Costco, Aldi, Target, Walmart, Sprouts
+src/data/drinks.ts   Zero-proof drinks; cocktails are in cocktails.web.ts (web build only)
 src/db/              SQLite schema, migrations, and data access
 src/ai/client.ts     Calls the AI server
 src/notifications.ts Nightly "use it up" and weekly "plan next week" reminders
@@ -1179,7 +1226,7 @@ cd supabase/tests && createdb fc_cooks_test && psql -v ON_ERROR_STOP=1 -d fc_coo
 When you're ready: `npx eas-cli@latest build -p ios`, then `npx eas-cli@latest submit -p ios`.
 This needs an Apple Developer account ($99/yr), and the bundle ID in `app.json` must be one
 you own. Deploy `server/` somewhere public (Fly.io, Render, or similar) first, and point
-`EXPO_PUBLIC_AI_URL` at it.
+`EXPO_PUBLIC_AI_URL` at it. For the age rating questions, see Drinks above.
 
 ## Roadmap
 
