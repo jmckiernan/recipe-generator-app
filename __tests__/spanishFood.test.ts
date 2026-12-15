@@ -237,4 +237,41 @@ describe('allergies typed in Spanish', () => {
     expect(isAllergen('berenjena', ['eggs'])).toBe(false);
     expect(isAllergen('mantequilla de maní', ['dairy'])).toBe(false);
   });
+
+  /** The foods in the list that don't count for the allergy. */
+  const missed = (allergy: string, foods: string[]) => foods.filter((f) => !isAllergen(f, [allergy]));
+
+  test('seafood, nata and pine nuts in Spanish, under the group in either language', () => {
+    const shellfish = ['pulpo', 'pulpos', 'ostra', 'ostras', 'ostión', 'ostiones', 'ostion', 'salsa de ostión', 'salsa de ostion', 'salsa de ostras'];
+    expect(missed('shellfish', shellfish)).toEqual([]);
+    expect(missed('mariscos', shellfish)).toEqual([]);
+    const fish = ['anchoa', 'anchoas', 'sardina', 'sardinas', 'trucha', 'truchas'];
+    expect(missed('fish', fish)).toEqual([]);
+    expect(missed('pescado', fish)).toEqual([]);
+    expect(missed('dairy', ['nata', 'natas'])).toEqual([]);
+    expect(missed('lácteos', ['nata', 'natas'])).toEqual([]);
+    const pineNuts = ['piñón', 'piñones', 'pinon', 'pinones'];
+    expect(missed('tree nuts', pineNuts)).toEqual([]);
+    expect(missed('nueces de árbol', pineNuts)).toEqual([]);
+  });
+
+  test('the same names match recipes and show in Spanish', () => {
+    expect(normalizeName('ostiones')).toBe('ostión');
+    expect(normalizeName('pinones')).toBe('piñón');
+    expect(normalizeName('anchoas')).toBe('anchoa');
+    expect(ingredientMatches('pulpo', 'octopus')).toBe(true);
+    expect(ingredientMatches('ostras', 'oysters')).toBe(true);
+    expect(ingredientMatches('anchoas', 'anchovies')).toBe(true);
+    expect(ingredientMatches('sardinas', 'sardines')).toBe(true);
+    expect(ingredientMatches('trucha', 'trout')).toBe(true);
+    expect(ingredientMatches('piñones', 'pine nuts')).toBe(true);
+    expect(ingredientMatches('salsa de ostión', 'oyster sauce')).toBe(true);
+    expect(ingredientMatches('nata', 'heavy cream')).toBe(true);
+    expect(ingredientMatches('nata montada', 'whipped cream')).toBe(true);
+    // Oyster sauce isn't oysters, as in English.
+    expect(ingredientMatches('salsa de ostión', 'oysters')).toBe(false);
+    // Nata de coco is coconut jelly, not cream.
+    expect(ingredientMatches('nata de coco', 'coconut cream')).toBe(false);
+    expect(isAllergen('nata de coco', ['dairy'])).toBe(false);
+  });
 });
