@@ -74,6 +74,24 @@ describe('waitAhead ignores what is not a required wait', () => {
     expect(w(step)).toBeNull();
   });
 
+  test('an optional longer wait is not the wait', () => {
+    expect(w('Cover and refrigerate at least 2 hours (overnight is even better).')).toEqual({ kind: 'chill', hours: 2, overnight: false });
+    expect(w('Cover with warm tap water and soak 30 minutes (longer, even overnight, if you have time).')).toBeNull();
+    expect(w('Soak the beans 8 hours if you have time, then drain.')).toBeNull();
+    expect(w('Refrigerate overnight if you can, then serve.')).toBeNull();
+    expect(w('Refrigerate at least 1 hour, up to overnight.')).toEqual({ kind: 'chill', hours: 1, overnight: false });
+    expect(w('Refrigerate at least 3 hours, up to overnight, flipping the bag once if you can.')).toEqual({ kind: 'chill', hours: 3, overnight: false });
+    // "If you can" about something else leaves the wait alone.
+    expect(w('Refrigerate overnight, flipping the bag once if you can.')).toEqual({ kind: 'chill', hours: 8, overnight: true });
+  });
+
+  test('a time limit is not a wait', () => {
+    const eggs =
+      'Refrigerate at least 6 hours, up to 24 hours; much longer and the whites turn rubbery. Remove the eggs from the marinade after 24 hours and keep chilled up to 3 days.';
+    expect(w(eggs)).toEqual({ kind: 'chill', hours: 6, overnight: false });
+    expect(w('Take the pork out of the brine after 12 hours.')).toBeNull();
+  });
+
   test('a wait already counted in minutes is not extra', () => {
     expect(w('Refrigerate at least 4 hours, until set.', 250)).toBeNull();
     expect(w('Refrigerate at least 4 hours, until set.', 30)).not.toBeNull();

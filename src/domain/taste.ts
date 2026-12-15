@@ -2,8 +2,9 @@
 // become per-ingredient and per-tag scores. No ML model needed for v1.
 
 import type { Profile, Rating, Recipe, RecipeMark } from './types';
-import { coreName, ingredientMatches } from './normalize';
+import { coreName, ingredientMatches, ingredientMentions, matchName } from './normalize';
 import { memoString } from './memo';
+import { hiddenAllergens } from './packagedAllergens';
 import type { TablePrefs } from './household';
 import { joinList, t as tr, type TKey } from '../i18n';
 
@@ -126,7 +127,7 @@ export function recipeHasFood(recipe: Recipe, food: string): boolean {
   if (!f) return false;
   if (recipe.tags.some((t) => t.toLowerCase() === f)) return true;
   return recipe.ingredients.some((ing) =>
-    [ing.name, ...(ing.contains ?? [])].some((n) => ingredientMatches(n, f) || ingredientMatches(f, n) || coreName(n) === coreName(f)),
+    [ing.name, ...(ing.contains ?? [])].some((n) => ingredientMentions(n, f) || coreName(n) === coreName(f)),
   );
 }
 
@@ -213,8 +214,11 @@ export function isAllergen(ingredient: string, allergies: string[]): boolean {
 export function violatesAllergies(recipe: Recipe, allergies: string[]): boolean {
   if (allergies.length === 0) return false;
   const hasAllergen = allergenCheck(allergies);
-  // Packaged products also list what they contain ("pesto" → pine nut, parmesan).
-  return recipe.ingredients.some((ing) => hasAllergen(ing.name) || (ing.contains ?? []).some(hasAllergen));
+  // Packaged products also list what they contain ("pesto" → pine nut, parmesan), and
+  // common ones are known by name even when a recipe doesn't say (domain/packagedAllergens).
+  return recipe.ingredients.some(
+    (ing) => hasAllergen(ing.name) || (ing.contains ?? []).some(hasAllergen) || hiddenAllergens(ing.name).some(hasAllergen),
+  );
 }
 
 /**
@@ -237,8 +241,15 @@ function allergenCheck(allergies: string[]): (name: string) => boolean {
     check = memoString((name: string) => {
       const n = name.toLowerCase();
       if (terms.includes(n)) return true;
-      const folded = fold(n);
-      return lists.some(({ words, free }) => !free?.test(folded) && words.some((w) => hasAllergenWord(n, folded, w)));
+      // The English, brand-resolved name too: "ajonjolí" is sesame seed, Nutella a hazelnut spread.
+      // A free-from label on either name holds ("vegan butter").
+      const en = matchName(name);
+      const names = en === n ? [n] : [n, en];
+      const folded = names.map(fold);
+      return lists.some(
+        ({ words, free }) =>
+          !folded.some((f) => free?.test(f)) && words.some((w) => names.some((x, i) => hasAllergenWord(x, folded[i], w))),
+      );
     });
     if (allergenChecks.size >= 50) allergenChecks.clear();
     allergenChecks.set(key, check);
@@ -334,6 +345,8 @@ const DAIRY = [
   'alfredo', 'bechamel', 'tzatziki', 'raita', 'ranch', 'pesto', 'caesar', 'brioche', 'croissant',
   // Most protein powder is whey or casein; plant protein says so.
   'protein powder',
+  // Cream liqueurs and eggnog (rompope is Mexican eggnog).
+  'baileys', 'rumchata', 'eggnog', 'rompope',
 ];
 
 // Wheat, barley and rye, and what's made from them.
@@ -352,17 +365,23 @@ const GLUTEN = [
   // Sauces and mixes made with wheat, and beer, brewed from barley or wheat.
   'soy sauce', 'shoyu', 'teriyaki', 'hoisin', 'oyster sauce', 'ponzu', 'gochujang', 'doenjang', 'kecap', 'roux', 'gravy',
   'cream of chicken', 'cream of mushroom', 'cream of celery', 'cream of potato', 'imitation crab', 'surimi', 'beer', 'stout', 'lager',
+  'cerveza',
 ];
 
 const EGG = [
   'egg', 'mayo', 'aioli', 'meringue', 'hollandaise', 'bearnaise', 'custard', 'brioche', 'challah', 'tartar sauce', 'caesar',
   'ranch dressing', 'wonton', 'lo mein', 'quiche', 'frittata', 'omelet', 'souffle', 'pavlova',
+  // Egg liqueurs.
+  'advocaat', 'rompope',
 ];
 
 const TREE_NUTS = [
   'almond', 'walnut', 'pecan', 'cashew', 'pistachio', 'hazelnut', 'filbert', 'pine nut', 'pignoli', 'pinoli', 'macadamia', 'brazil nut',
   'nuts', 'mixed nut', 'nut butter', 'nut milk', 'marzipan', 'nutella', 'praline', 'frangipane', 'gianduja', 'nougat', 'baklava',
   'amaretti', 'pesto',
+  // Orgeat is almond syrup; amaretto, falernum and crème de noyaux are made with almonds
+  // or apricot kernels, Frangelico with hazelnuts, nocino with walnuts.
+  'orgeat', 'amaretto', 'frangelico', 'nocino', 'noyaux', 'falernum',
 ];
 
 const PEANUT = ['peanut', 'groundnut', 'satay', 'arachis'];
@@ -371,7 +390,7 @@ const FISH = [
   'fish', 'anchov', 'salmon', 'tuna', 'cod', 'tilapia', 'sardine', 'mackerel', 'trout', 'halibut', 'haddock', 'pollock', 'pollack',
   'snapper', 'bass', 'mahi', 'herring', 'flounder', 'sole', 'branzino', 'grouper', 'swai', 'barramundi', 'arctic char', 'bonito', 'dashi',
   'katsuobushi', 'worcester', 'caesar', 'nam pla', 'caviar', 'tobiko', 'masago', 'ikura', 'lox', 'gravlax', 'bacalao', 'bacalhau',
-  'kipper', 'imitation crab', 'surimi', 'kamaboko', 'furikake',
+  'kipper', 'imitation crab', 'surimi', 'kamaboko', 'furikake', 'unagi',
 ];
 
 // Crustaceans and molluscs.
@@ -463,7 +482,7 @@ const NOT_ALLERGEN: Record<string, RegExp | undefined> = {
   'nut butter': safe(/\b(?:pea|ground|coco)nut butters?\b/),
   'nut milk': safe(/\b(?:pea|ground|coco)nut milks?\b/),
   // Egg
-  egg: safe(/\beggplants?$/, /\bveggies?\b/, /\breggiano\b/),
+  egg: safe(/\beggplants?$/, /\bvegg(?:ies|ie|y)\b/, /\breggiano\b/),
   // Fish and shellfish: crayfish and cuttlefish are shellfish.
   fish: safe(/\b(?:shell|cray|craw|jelly|star|cuttle)fish\b/),
   tuna: safe(/\baceitunas?\b/),

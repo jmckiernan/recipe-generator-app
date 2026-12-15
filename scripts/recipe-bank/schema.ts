@@ -2,7 +2,8 @@
 
 import { z } from 'zod';
 
-export const MEALS = ['breakfast', 'lunch', 'dinner', 'side'] as const;
+// snack and dessert are for simple dishes (recipe-bank-simple); the main plan's coverage gives them no share.
+export const MEALS = ['breakfast', 'lunch', 'dinner', 'side', 'snack', 'dessert'] as const;
 export type Meal = (typeof MEALS)[number];
 
 /** Main protein families the coverage plan balances. */
@@ -70,8 +71,24 @@ export type PlannedDish = z.infer<typeof PlannedDishSchema>;
 
 export const PlanRoundSchema = z.object({ dishes: z.array(PlannedDishSchema) });
 
+/**
+ * A simple dish (Simple meals: 2, 3 or 4 ingredients). Planned by hand in
+ * recipe-bank-simple/plan.json; prompts.ts and validate.ts hold the writer to it.
+ */
+export interface SimpleSpec {
+  /**
+   * Exactly the ingredients that count, as on a shopping list ("frozen puff pastry", "brie").
+   * Salt, black pepper, cooking oil and water are free and never listed (src/domain/simpleMeals.ts).
+   */
+  ingredients: string[];
+  /** A brand to suggest for an ingredient, by its name above: { "garlic and herb cheese spread": "Boursin" }. */
+  brands?: Record<string, string>;
+  /** The one optional garnish the writer may add, if any. Nothing else optional is allowed. */
+  optional?: string;
+}
+
 /** A planned dish with its bank id. `fromDraft`: the AI-request draft it replaces (see fromAi.ts). */
-export type Brief = PlannedDish & { slug: string; fromDraft?: string };
+export type Brief = PlannedDish & { slug: string; fromDraft?: string; simple?: SimpleSpec };
 
 const IngredientSchema = z.object({
   name: z
@@ -80,6 +97,11 @@ const IngredientSchema = z.object({
   use: z.enum(['all', 'half', 'some']).describe('how much of one typical package or unit this uses'),
   optional: z.boolean(),
   amount: z.string().describe('how much for the stated servings, in US kitchen units, e.g. "1½ lb", "1 medium", "2 tbsp"'),
+  contains: z
+    .array(z.string())
+    .describe(
+      'allergens a packaged or prepared ingredient has that its name does not show, in plain words: "wheat flour", "milk", "egg", "soy", "sesame", "peanut", a tree nut by name ("pine nut", "cashew"), "fish", "shrimp". Empty for whole foods and when the name already shows it.',
+    ),
 });
 
 export const GeneratedRecipeSchema = z.object({

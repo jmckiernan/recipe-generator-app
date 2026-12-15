@@ -4,6 +4,9 @@
 // in by the AI, or deleted. Missing ingredients offer swaps from food you have,
 // protein powder links to its options on Amazon, and "Start cooking" opens cook
 // mode (src/app/cook/[id].tsx).
+//
+// A drink's id opens the drink page instead (src/components/DrinkDetail.tsx), or,
+// when Drinks is set to hide it, a note saying why.
 
 import { useCallback, useMemo, useState } from 'react';
 import { Image, Linking, Pressable, Text, View } from 'react-native';
@@ -34,6 +37,8 @@ import { CookingForNote } from '../../components/CookingForNote';
 import { batchesFor } from '../../domain/household';
 import { LeftoverIdeas } from '../../components/LeftoverRemix';
 import { nameForAmount } from '../../domain/scale';
+import { isSimpleMeal, simpleBucket } from '../../domain/simpleMeals';
+import { simpleCountLabel } from '../../components/useSimpleMeals';
 import { displayAmount, displayStep, servingsFactor, unitSystemFor } from '../../domain/units';
 import { isIdea, minutesLabel } from '../../domain/userRecipe';
 import { aiConfigured } from '../../ai/client';
@@ -44,6 +49,7 @@ import { takeMade } from '../../lib/cookSession';
 import { shareRecipe } from '../../lib/shareRecipe';
 import { RecipeNotFound } from '../../components/RecipeNotFound';
 import { GearLinks } from '../../components/GearLinks';
+import { DrinkDetail, DrinkHidden } from '../../components/DrinkDetail';
 import { ProteinPowderLink } from '../../components/ProteinPowderLink';
 import { isProteinPowder } from '../../domain/affiliate';
 import { AiHighProtein } from '../../components/AiHighProtein';
@@ -56,6 +62,16 @@ import type { TKey } from '../../i18n';
 const STYLES: Style[] = ['lighter', 'classic', 'hearty'];
 
 export default function RecipeScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const data = useAppData();
+  const drink = data.findDrink(id);
+  if (drink) return <DrinkDetail key={drink.id} recipe={drink} />;
+  const hidden = data.hiddenDrink(id);
+  if (hidden) return <DrinkHidden reason={hidden} />;
+  return <FoodRecipeScreen />;
+}
+
+function FoodRecipeScreen() {
   const { t } = useT();
   const C = useColors();
   const { id, batch, servings: servingsParam, swaps, leftover } = useLocalSearchParams<{
@@ -359,6 +375,16 @@ export default function RecipeScreen() {
 
             <Card>
               <H2>{t('plan.recipe.ingredients')}</H2>
+              {isSimpleMeal(recipe) && (
+                <Pressable
+                  onPress={() => router.push({ pathname: '/simple-meals', params: { count: String(simpleBucket(recipe)) } })}
+                  accessibilityRole="link"
+                >
+                  <Muted>
+                    {simpleCountLabel(recipe)} · <Text style={{ color: C.primary }}>{t('plan.recipe.moreSimple')}</Text>
+                  </Muted>
+                </Pressable>
+              )}
               {recipe.ingredients.length === 0 && (
                 <Muted>{mine ? t('plan.recipe.noIngredientsMine') : t('plan.recipe.noIngredients')}</Muted>
               )}
@@ -388,6 +414,7 @@ export default function RecipeScreen() {
                         {have || swapped ? '✓' : '○'}{' '}
                         {amt ? <Text style={{ fontWeight: '600' }}>{amt} </Text> : null}
                         {nameForAmount(amt, ing.name)}
+                        {ing.brand ? <Text style={{ color: C.muted, fontSize: 13 }}>{` (${t('plan.recipe.brandTip', { brand: ing.brand })})`}</Text> : null}
                         {!staple && isInSeasonIngredient(ing.name, today) ? (
                           <Text accessibilityLabel={t('plan.recipe.inSeason')} style={{ fontSize: 12 }}>
                             {' '}🍃

@@ -63,6 +63,8 @@ export interface RecipeIngredient {
   aisle?: Aisle;
   /** Allergens a packaged product contains that its name doesn't show ("pesto" → pine nuts, dairy). */
   contains?: string[];
+  /** A brand to look for, as a tip ("Boursin" for garlic and herb cheese spread). Any brand of the product works. */
+  brand?: string;
 }
 
 /** Grocery chains with built-in store meals. */
@@ -114,7 +116,36 @@ export interface Recipe {
     /** Where the written recipe came from: the description/caption, the creator's site, or AI reading the text. */
     recipeFrom: 'caption' | 'site' | 'ai';
   };
+  /** This is a drink, not food (domain/drinks): it's kept out of Tonight, the week plan and other food features. */
+  drink?: DrinkInfo;
 }
+
+/** How a drink is mixed. "hot": served hot, no ice. */
+export type DrinkMethod = 'shake' | 'stir' | 'build' | 'blend' | 'hot';
+
+/** The glass a drink is served in. Labels: drinks.glass.* */
+export type GlassId = 'short' | 'tall' | 'coupe' | 'stemmed' | 'flute' | 'mug' | 'copper-mug';
+
+/** What makes a recipe a drink (domain/drinks). */
+export interface DrinkInfo {
+  /**
+   * No alcohol at all: no spirits, wine or beer, no bitters, and no "non-alcoholic"
+   * beer, wine or spirits either. Checked again by hiddenAlcohol() before it counts.
+   */
+  zeroProof: boolean;
+  method: DrinkMethod;
+  glass?: GlassId;
+  /** "Lime wheel", "Mint sprig". */
+  garnish?: string;
+  /** Cocktails (web only): the id of the zero-proof drink closest to it. */
+  zeroProofVersion?: string;
+}
+
+/**
+ * The Drinks setting. Missing = off. "all" adds cocktails: the web only, after you
+ * confirm you're of legal drinking age. The phone app treats "all" as "zero-proof".
+ */
+export type DrinksSetting = 'off' | 'zero-proof' | 'all';
 
 export type VideoPlatform = 'youtube' | 'instagram';
 
@@ -216,6 +247,8 @@ export interface Profile {
   gearWishlist?: import('./gearWishlist').GearWish[];
   /** Budget mode and an optional weekly grocery budget. Kept on this device only. Missing = off (domain/budget). */
   budget?: import('./budget').BudgetSettings;
+  /** Drinks (zero-proof, or on the web all drinks). Kept on this device only. Missing = off (domain/drinks). */
+  drinks?: DrinksSetting;
 }
 
 export interface Rating {

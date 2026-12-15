@@ -30,8 +30,12 @@ export type RecipeTypeId =
  */
 type Group = 'meal' | 'diet' | 'dish' | 'method';
 
-const MEAT = /\b(chicken|beef|steak|turkey|pork|ham|bacon|sausage|chorizo|pepperoni|salami|prosciutto|lamb|meatball|ground meat|hot dog)\b/;
-const FISH = /\b(shrimp|prawn|salmon|tuna|fish|cod|tilapia|halibut|crab|lobster|scallop|clam|mussel|anchov|sardine)\w*/;
+/** Meat in an ingredient name. Shared with the recipe bank generator's vegetarian tag (scripts/recipe-bank/validate.ts). */
+export const MEAT =
+  /\b(chicken|beef|steak|turkey|pork|ham|bacon|sausage|chorizo|pepperoni|salami|prosciutto|lamb|meatball|ground meat|hot dog|pancetta|guanciale|lardons?|mortadella|soppressata|capicola|coppa|speck|bresaola|nduja|kielbasa|andouille|bratwurst|pastrami|brisket|spam|luncheon meat|lunch meat|deli meat|cold cuts|chicharrons?|chicharrones|pork rinds?|duck|veal|venison|bison|lard|suet|tallow|schmaltz)\b/;
+/** Fish and shellfish in an ingredient name (not "oyster mushroom"). Shared with the generator's seafood tag. */
+export const FISH =
+  /\b(shrimp|prawn|salmon|tuna|fish|cod|tilapia|halibut|crab|lobster|scallop|clam|mussel|anchov|sardine|oyster(?! mushroom)|squid|calamari|octopus|crawfish|crayfish|langoustine|trout|mackerel|haddock|pollock|snapper|swordfish|mahi|catfish|herring|bonito|branzino|sea bass|flounder|lox|caviar)\w*/;
 
 /** Protein a serving needs to count as high protein. */
 export const HIGH_PROTEIN_GRAMS = 30;
@@ -68,9 +72,9 @@ export function isHighProtein(r: Recipe): boolean {
   return recipeMacros(r).protein >= proteinBar(r);
 }
 
-/** Sides and desserts: part of a meal, not the meal itself. */
+/** Sides, snacks and desserts: part of a meal or between meals, not the meal itself. */
 export function isSide(r: Recipe): boolean {
-  return has(r, 'side', 'dessert');
+  return has(r, 'side', 'snack', 'dessert');
 }
 
 const hasMealTag = (r: Recipe) => has(r, 'breakfast', 'brunch', 'lunch', 'dinner');

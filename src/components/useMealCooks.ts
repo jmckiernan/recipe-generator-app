@@ -1,5 +1,6 @@
 // Who's cooking: the assignments on this device, the picker's people, and the
-// background work (household sync of meal_plan_cooks, and the day-before
+// background work (household sync of meal_plan_cooks for dinners and
+// meal_plan_daytime_cooks for breakfasts and lunches, and the day-before
 // reminders on phones).
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -19,17 +20,19 @@ import {
   rotateCooks,
   rotationCandidates,
   setCook as setCookIn,
+  slotKey,
   type CookMap,
   type CookOption,
   type CookRef,
   type PlanNight,
   type ReminderNight,
 } from '../domain/mealCooks';
-import { planWeek } from '../domain/weekPlan';
+import { planMeals, planWeek, slotsOf } from '../domain/weekPlan';
+import type { MealId } from '../domain/recipeTypes';
 import { toISODate } from '../domain/shelfLife';
 import { rescheduleCookReminders } from '../notifications';
 import { getSupabase } from '../sync/supabase';
-import { cookSyncRunner, sessionMemo, supabaseCookRemote, type CookStore } from '../sync/cookSync';
+import { cookSyncRunner, cookTable, sessionMemo, supabaseCookRemote, type CookLane, type CookStore } from '../sync/cookSync';
 import { useSavedPlan } from './usePlanReminder';
 import { useT } from '../i18n/LanguageProvider';
 
@@ -59,14 +62,16 @@ export interface MealCooks {
   ready: boolean;
   options: CookOption[];
   myUserId?: string;
-  /** The picker option for a night's cook, or null for Anyone. */
-  cookOf: (date: string) => CookOption | null;
+  /** The picker option for a meal's cook (that night's dinner unless `meal` says otherwise), or null for Anyone. */
+  cookOf: (date: string, meal?: MealId) => CookOption | null;
   setCook: (night: PlanNight, cook: CookRef | null) => Promise<void>;
+  /** Back to Anyone for these meals (a meal turned off, or a lunch that's now leftovers). */
+  clearCooks: (slots: { date: string; meal?: MealId }[]) => Promise<void>;
   /** Does "Rotate cooks" include this person? Your choice on this device, else everyone but young children. */
   takesTurns: (o: CookOption) => boolean;
   /** Put someone in or out of the rotation (saved on this device). */
   setTakesTurns: (o: CookOption, on: boolean) => Promise<void>;
-  /** Spread the week's unassigned dinners between those who take turns. Returns how many were assigned. */
+  /** Spread the week's unassigned meals between those who take turns. Returns how many were assigned. */
   rotate: (nights: PlanNight[]) => Promise<number>;
 }
 
@@ -84,8 +89,8 @@ export function useMealCooks(): MealCooks {
   const cooks = useMemo(() => map ?? {}, [map]);
 
   const cookOf = useCallback(
-    (date: string) => {
-      const a = cooks[date];
+    (date: string, meal?: MealId) => {
+      const a = cooks[slotKey(date, meal)];
       return a?.cook ? optionFor(a.cook, options, myUserId, a.cookName) : null;
     },
     [cooks, options, myUserId],
@@ -95,9 +100,19 @@ export function useMealCooks(): MealCooks {
     async (night: PlanNight, cook: CookRef | null) => {
       const picked = cook ? optionFor(cook, options, myUserId) : null;
       const name = picked?.key === 'me' ? undefined : picked?.name;
-      await updateCooks(db, (m) => setCookIn(m, night.date, cook, { cookName: name, recipeId: night.recipeId, recipeTitle: night.title }));
+      await updateCooks(db, (m) =>
+        setCookIn(m, { date: night.date, meal: night.meal }, cook, { cookName: name, recipeId: night.recipeId, recipeTitle: night.title }),
+      );
     },
     [db, options, myUserId],
+  );
+
+  const clearCooks = useCallback(
+    async (slots: { date: string; meal?: MealId }[]) => {
+      if (!slots.some((s) => cooks[slotKey(s.date, s.meal)]?.cook)) return;
+      await updateCooks(db, (m) => slots.reduce((acc, s) => setCookIn(acc, s, null), m));
+    },
+    [db, cooks],
   );
 
   const takesTurns = useCallback((o: CookOption) => inRotation(o, picks), [picks]);
@@ -126,20 +141,46 @@ export function useMealCooks(): MealCooks {
     [db, options, picks, myUserId],
   );
 
-  return { cooks, ready: map !== undefined, options, myUserId, cookOf, setCook, takesTurns, setTakesTurns, rotate };
+  return { cooks, ready: map !== undefined, options, myUserId, cookOf, setCook, clearCooks, takesTurns, setTakesTurns, rotate };
 }
 
 // ---------- Background: household sync + reminders ----------
 
-/** One per app session: once the table is found missing, sync stays off until the app restarts (web: until the tab closes). */
-const runner = cookSyncRunner(undefined, sessionMemo());
+/**
+ * One per table and app session: once a table is found missing, its sync stays off until
+ * the app restarts (web: until the tab closes). Dinners and breakfasts/lunches are apart,
+ * so a household that ran 0011 but not 0015 still shares its dinner cooks.
+ */
+const runners: Record<CookLane, ReturnType<typeof cookSyncRunner>> = {
+  dinner: cookSyncRunner(undefined, sessionMemo()),
+  daytime: cookSyncRunner(undefined, sessionMemo('daytime'), 'daytime'),
+};
+const LANES: CookLane[] = ['dinner', 'daytime'];
+const allOff = () => LANES.every((l) => runners[l].disabled);
+
+/** Live updates from other members for one table, only once it's known to exist. */
+function useLiveCooks(lane: CookLane, on: boolean, hid: string | undefined, schedule: () => void): void {
+  useEffect(() => {
+    const sb = getSupabase();
+    if (!sb || !hid || !on) return;
+    const table = cookTable(lane);
+    const channel = sb
+      .channel(`${table.replace(/_/g, '-')}-${hid}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table, filter: `household_id=eq.${hid}` }, () => schedule())
+      .subscribe();
+    return () => {
+      sb.removeChannel(channel);
+    };
+  }, [lane, on, hid, schedule]);
+}
 
 function useCookHouseholdSync(): void {
   const db = useSQLiteContext();
   const { household } = useAppData();
   const hid = household.household?.id;
   const myUserId = household.myUserId;
-  const [live, setLive] = useState(false);
+  const [liveDinner, setLiveDinner] = useState(false);
+  const [liveDaytime, setLiveDaytime] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const running = useRef(false);
   const again = useRef(false);
@@ -148,7 +189,7 @@ function useCookHouseholdSync(): void {
 
   const syncNow = useCallback(async () => {
     const sb = getSupabase();
-    if (!sb || !hid || runner.disabled) return;
+    if (!sb || !hid || allOff()) return;
     if (running.current) {
       again.current = true;
       return;
@@ -157,16 +198,19 @@ function useCookHouseholdSync(): void {
     try {
       do {
         again.current = false;
-        const r = await runner.run(store, supabaseCookRemote(sb), hid, myUserId);
-        if (r && !r.missing) setLive(true);
-      } while (again.current && !runner.disabled);
+        // One table after the other: both read and write the same assignments on this device.
+        for (const lane of LANES) {
+          const r = await runners[lane].run(store, supabaseCookRemote(sb, lane), hid, myUserId);
+          if (r && !r.missing) (lane === 'dinner' ? setLiveDinner : setLiveDaytime)(true);
+        }
+      } while (again.current && !allOff());
     } finally {
       running.current = false;
     }
   }, [store, hid, myUserId]);
 
   const schedule = useCallback(() => {
-    if (!hid || runner.disabled) return;
+    if (!hid || allOff()) return;
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => {
       syncNow();
@@ -188,18 +232,8 @@ function useCookHouseholdSync(): void {
     };
   }, [hid, syncNow, schedule]);
 
-  // Live updates from other members, only once the table is known to exist.
-  useEffect(() => {
-    const sb = getSupabase();
-    if (!sb || !hid || !live) return;
-    const channel = sb
-      .channel(`meal-plan-cooks-${hid}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'meal_plan_cooks', filter: `household_id=eq.${hid}` }, () => schedule())
-      .subscribe();
-    return () => {
-      sb.removeChannel(channel);
-    };
-  }, [hid, live, schedule]);
+  useLiveCooks('dinner', liveDinner, hid, schedule);
+  useLiveCooks('daytime', liveDaytime, hid, schedule);
 }
 
 /** Phones: keep the "you're cooking tomorrow" reminders in step with the plan, the cooks and the settings. */
@@ -230,14 +264,27 @@ function useCookReminders(): void {
       const settings = { on, hour, minute, people: forPeople };
       const due = Object.values(map).some((a) => a.date > today && remindsHere(a.cook, myUserId, settings));
       // Only plan the week (for "ingredients missing") when a reminder is due.
-      const days =
+      const plan =
         due && saved
-          ? planWeek(allRecipes, items, planningProfile, tasteRatings, { ...saved, versions: bankVersions }, new Date(`${saved.start}T12:00:00`)).days
-          : [];
-      const nights: ReminderNight[] = days.map((d) => ({ date: d.date, title: d.title, missing: d.missing.length, off: saved?.skip.includes(d.date) }));
-      // Dinners to remind about that aren't in this device's plan (another member planned them).
+          ? planWeek(allRecipes, items, planningProfile, tasteRatings, { ...saved, versions: bankVersions }, new Date(`${saved.start}T12:00:00`))
+          : undefined;
+      const nights: ReminderNight[] = [];
+      if (plan && saved) {
+        if (planMeals(saved).includes('dinner')) {
+          for (const d of plan.days) nights.push({ date: d.date, title: d.title, missing: d.missing.length, off: saved.skip.includes(d.date) });
+        }
+        // Breakfasts and lunches, when the plan has them. A leftovers lunch has nothing to cook.
+        for (const [meal, list] of [['breakfast', plan.breakfasts], ['lunch', plan.lunches]] as const) {
+          const skip = slotsOf(saved, meal).skip;
+          for (const d of list ?? []) nights.push({ date: d.date, meal, title: d.title, missing: d.missing.length, off: skip.includes(d.date) || !!d.leftoversOf });
+        }
+      }
+      // Meals to remind about that aren't in this device's plan (another member planned them).
       for (const a of Object.values(map)) {
-        if (a.date > today && !nights.some((n) => n.date === a.date)) nights.push({ date: a.date, title: a.recipeTitle, off: false });
+        const meal = a.meal ?? 'dinner';
+        if (a.date > today && !nights.some((n) => n.date === a.date && (n.meal ?? 'dinner') === meal)) {
+          nights.push({ date: a.date, meal: a.meal, title: a.recipeTitle, off: false });
+        }
       }
       // Names for "Mia is cooking … tomorrow".
       const options = cookOptions(members ?? [], people, myUserId);
