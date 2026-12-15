@@ -335,5 +335,3336 @@
         "amount": "2 pouches (8.5 oz each) precooked"
       }
     ]
+  },
+  {
+    "slug": "suspiro-a-la-limena-dulce-de-leche-custard-with-port-meringu",
+    "base": "2026-12-15T21:45:04.154Z",
+    "why": "The meringue whites are only warmed by the port syrup and never baked, so the eggs should be pasteurized.",
+    "changes": [
+      {
+        "version": "recipe",
+        "ingredient": "egg",
+        "name": "pasteurized egg"
+      },
+      {
+        "version": "recipe",
+        "replace": "Separate the eggs, putting 4 yolks",
+        "with": "Separate the pasteurized eggs, putting 4 yolks"
+      }
+    ]
+  },
+  {
+    "slug": "causa-limena-de-atun-layered-aji-amarillo-potato-terrine-wit",
+    "base": "2026-12-15T21:45:04.309Z",
+    "why": "Bringing 2 lb of potatoes to a boil from cold water, cooking, mashing, cooling, assembling and the 30-minute chill take about 80 minutes, not 60.",
+    "changes": [
+      {
+        "version": "recipe",
+        "fields": {
+          "minutes": 80,
+          "activeMinutes": 25
+        }
+      },
+      {
+        "version": "highProtein",
+        "fields": {
+          "minutes": 80,
+          "activeMinutes": 25
+        }
+      }
+    ]
+  },
+  {
+    "slug": "seco-de-carne-peruvian-cilantro-beef-stew",
+    "base": "2026-12-15T21:45:04.324Z",
+    "why": "The quick version runs in sequence: sear the beef in batches, then start the onions and potatoes, then simmer 10 minutes, with two bunches of cilantro to blend. That takes 30-35 minutes, and the dish is a braise that can't be done in 20.",
+    "changes": [
+      {
+        "version": "quick",
+        "drop": true
+      }
+    ]
+  },
+  {
+    "slug": "churrasco-ecuatoriano-garlic-cumin-steak-with-fried-eggs-and",
+    "base": "2026-12-15T21:45:04.112Z",
+    "why": "The steps use 9 tbsp of oil (rice 1, rub 1, plantains 2, potatoes 2, sauté 1, steak 1, eggs 1), but only ½ cup is listed.",
+    "changes": [
+      {
+        "version": "recipe",
+        "ingredient": "vegetable oil",
+        "amount": "½ cup plus 1 tbsp, divided"
+      }
+    ]
+  },
+  {
+    "slug": "fritada-ecuadorian-braised-and-browned-pork",
+    "base": "2026-12-15T21:45:04.111Z",
+    "why": "The yuca can be fresh, but the steps never say to peel it. Fresh yuca has to be peeled and cooked until fully tender.",
+    "changes": [
+      {
+        "version": "recipe",
+        "replace": "cover the yuca with salted water, boil 25-30 minutes until fork-tender",
+        "with": "peel the yuca if fresh (cut off the waxy brown skin and pink layer; frozen is already peeled) and cut into 3-inch pieces, cover with salted water and boil 25-30 minutes until completely fork-tender"
+      }
+    ]
+  },
+  {
+    "slug": "llapingachos-cheese-stuffed-potato-patties-with-peanut-sauce",
+    "base": "2026-12-15T21:45:04.152Z",
+    "why": "In the quick version, peeling and dicing 2 lb of potatoes and microwaving them 10-12 minutes comes before mashing, stuffing and griddling 8 patties, which puts it at 30+ minutes. It doesn't fit in 20 without losing the patties.",
+    "changes": [
+      {
+        "version": "quick",
+        "drop": true
+      }
+    ]
+  },
+  {
+    "slug": "ajiaco-santafereno-bogota-chicken-potato-and-corn-soup",
+    "base": "2026-12-15T21:45:04.206Z",
+    "why": "The quick version's broth has to boil, then come back to a boil after 2 lb of cold and frozen potatoes go in, then boil 12-14 minutes until the papa criolla collapses. That's about 30 minutes, and there's no shortcut for papa criolla.",
+    "changes": [
+      {
+        "version": "quick",
+        "drop": true
+      }
+    ]
+  },
+  {
+    "slug": "sancocho-de-costilla-colombian-beef-rib-soup-with-plantain-a",
+    "base": "2026-12-15T21:45:04.058Z",
+    "why": "Bringing 10-11 cups of water and the ribs to a boil, then simmering 60-70 minutes plus 30-35 minutes more for the vegetables, takes about 120 minutes for the main recipe and 135 for the high-protein one. The stated 95 and 105 are too short.",
+    "changes": [
+      {
+        "version": "recipe",
+        "fields": {
+          "minutes": 120,
+          "activeMinutes": 30
+        }
+      },
+      {
+        "version": "highProtein",
+        "fields": {
+          "minutes": 135,
+          "activeMinutes": 30
+        }
+      }
+    ]
+  },
+  {
+    "slug": "frijoles-antioquenos-colombian-red-bean-stew-with-green-plan",
+    "base": "2026-12-15T21:45:04.008Z",
+    "why": "Quick version: diced green plantain needed a 12-14 minute simmer, which put it near 28 minutes; smaller dice cooks in 8-10.",
+    "changes": [
+      {
+        "version": "quick",
+        "replace": "cut into ⅓-inch dice",
+        "with": "cut into ¼-inch dice"
+      },
+      {
+        "version": "quick",
+        "replace": "Simmer on medium, stirring often, 12-14 minutes",
+        "with": "Simmer on medium, stirring often, 8-10 minutes"
+      }
+    ]
+  },
+  {
+    "slug": "chuleta-valluna-colombian-breaded-pork-cutlets",
+    "base": "2026-12-15T21:45:04.059Z",
+    "why": "In the quick version, ¾ cup of oil sits over medium-high through about 10 minutes of pounding, seasoning and breading 8 chops and will overheat. Now it heats only while the chops are breaded.",
+    "changes": [
+      {
+        "version": "quick",
+        "step": 1,
+        "text": "Pour ¾ cup vegetable oil into a 12-inch skillet and set it on the stove; don't turn on the heat yet."
+      },
+      {
+        "version": "quick",
+        "step": 3,
+        "text": "Turn the heat under the oil to medium-high so it reaches about 350°F (a crumb sizzles right away) while you bread. Set up dishes: all-purpose flour mixed with sazón seasoning; eggs beaten with finely sliced scallion and ¼ tsp salt; plain breadcrumbs. Dredge each chop in flour, egg, then breadcrumbs, pressing to coat."
+      }
+    ]
+  },
+  {
+    "slug": "milanesa-a-la-napolitana-breaded-beef-cutlet-with-tomato-ham",
+    "base": "2026-12-15T21:45:04.205Z",
+    "why": "1 cup of oil is nowhere near ½ inch deep in a large skillet. The quick version also heats the oil with no temperature while the cutlets are seasoned and breaded. Now 2 cups gives about ¼ inch, and the quick oil heats to 350°F only during breading.",
+    "changes": [
+      {
+        "version": "recipe",
+        "ingredient": "vegetable oil",
+        "amount": "2 cups, for frying"
+      },
+      {
+        "version": "recipe",
+        "replace": "(about ½ inch deep)",
+        "with": "(about ¼ inch deep)"
+      },
+      {
+        "version": "quick",
+        "ingredient": "vegetable oil",
+        "amount": "2 cups, for frying"
+      },
+      {
+        "version": "quick",
+        "step": 1,
+        "text": "Heat the broiler to high with a rack 6 inches from the element. Pour the vegetable oil into a large skillet (about ¼ inch deep) and set it on the stove without heating it yet."
+      },
+      {
+        "version": "quick",
+        "step": 2,
+        "text": "Season the thin-sliced beef cutlets with ½ tsp salt and the black pepper. Beat the eggs with minced garlic, parsley and a pinch of salt in a shallow dish; put the breadcrumbs in another. Turn the heat under the oil to medium-high, then dip each cutlet in egg and press into the breadcrumbs; the oil should reach 350°F (a crumb sizzles right away) by the time you finish."
+      }
+    ]
+  },
+  {
+    "slug": "pasticho-venezuelan-bechamel-lasagna",
+    "base": "2026-12-15T21:45:04.225Z",
+    "why": "Quick version: browning, a 10-12 minute noodle simmer, broiling and a rest ran to about 28 minutes. Broken oven-ready noodles are tender in 8-10, and the rest isn't needed.",
+    "changes": [
+      {
+        "version": "quick",
+        "replace": "Cover and simmer on medium 10-12 minutes",
+        "with": "Cover and simmer on medium 8-10 minutes"
+      },
+      {
+        "version": "quick",
+        "replace": "Rest 2 minutes and serve",
+        "with": "Serve right away"
+      }
+    ]
+  },
+  {
+    "slug": "sancocho-venezolano-venezuelan-beef-and-root-vegetable-soup",
+    "base": "2026-12-15T21:45:04.350Z",
+    "why": "Bone-in beef shank (and 2-inch chuck) won't be tender after 55-60 minutes plus 30 with the vegetables. It needs about 1¼ hours before the vegetables go in, and the total time goes up to match.",
+    "changes": [
+      {
+        "version": "recipe",
+        "replace": "simmer 55 minutes",
+        "with": "simmer 1¼ hours"
+      },
+      {
+        "version": "recipe",
+        "fields": {
+          "minutes": 130,
+          "activeMinutes": 30
+        }
+      },
+      {
+        "version": "highProtein",
+        "replace": "partly cover and simmer 60 minutes",
+        "with": "partly cover and simmer 1¼ hours"
+      },
+      {
+        "version": "highProtein",
+        "fields": {
+          "minutes": 130,
+          "activeMinutes": 30
+        }
+      }
+    ]
+  },
+  {
+    "slug": "silpancho-cochabambino-bolivian-breaded-thin-beef-cutlet-ove",
+    "base": "2026-12-15T21:45:04.158Z",
+    "why": "Four plate-sized cutlets can't fry at once in one skillet; the quick version now says to fry them in two batches.",
+    "changes": [
+      {
+        "version": "quick",
+        "replace": "fry the cutlets 1½ minutes per side, until golden",
+        "with": "fry the cutlets in 2 batches, 1½ minutes per side, until golden"
+      }
+    ]
+  },
+  {
+    "slug": "fricase-paceno-bolivian-spicy-pork-rib-stew-with-hominy",
+    "base": "2026-12-15T21:45:04.234Z",
+    "why": "The quick version runs close to 30 minutes; the canned hominy and potatoes are already cooked, so they only need to come to a boil, not simmer 5 more minutes.",
+    "changes": [
+      {
+        "version": "quick",
+        "replace": "Bring to a boil and simmer 5 minutes.",
+        "with": "Bring to a boil (the hominy and potatoes are already cooked)."
+      }
+    ]
+  },
+  {
+    "slug": "majadito-de-charque-bolivian-moist-rice-with-pulled-dried-be",
+    "base": "2026-12-15T21:45:04.079Z",
+    "why": "Flank steak isn't fork-tender and shreddable after 45 minutes, and even with that time the steps took over 100 minutes, not 80.",
+    "changes": [
+      {
+        "version": "recipe",
+        "replace": "cover and simmer on low 45 minutes, until fork-tender",
+        "with": "cover and simmer on low 1 to 1¼ hours, until fork-tender and easy to shred"
+      },
+      {
+        "version": "recipe",
+        "fields": {
+          "minutes": 125,
+          "activeMinutes": 35
+        }
+      }
+    ]
+  },
+  {
+    "slug": "saice-tarijeno-bolivian-spicy-beef-with-peas-and-potatoes",
+    "base": "2026-12-15T21:45:04.171Z",
+    "why": "Hand-dicing 1½ lb of beef into ¼-inch pieces plus the steps in order takes about 75 minutes, not 60.",
+    "changes": [
+      {
+        "version": "recipe",
+        "fields": {
+          "minutes": 75,
+          "activeMinutes": 35
+        }
+      }
+    ]
+  },
+  {
+    "slug": "pastel-de-quinua-bolivian-baked-quinoa-and-cheese-casserole",
+    "base": "2026-12-15T21:45:04.033Z",
+    "why": "The quinoa (about 25 minutes from cold), the 20-30 minute bake and the rest add up to about 60 minutes for the main recipe and 70 for the high-protein one, which also cools the quinoa and bakes longer.",
+    "changes": [
+      {
+        "version": "recipe",
+        "fields": {
+          "minutes": 60
+        }
+      },
+      {
+        "version": "highProtein",
+        "fields": {
+          "minutes": 70
+        }
+      }
+    ]
+  },
+  {
+    "slug": "locro-de-gallina-cruceno-bolivian-thick-chicken-rice-and-squ",
+    "base": "2026-12-15T21:45:04.174Z",
+    "why": "The main and high-protein times leave out the sofrito, bringing 8-9 cups to a boil and shredding (about 95-100 minutes). The quick version spent 8+ minutes bringing cold broth and frozen squash to a boil, so the broth now heats while you chop.",
+    "changes": [
+      {
+        "version": "recipe",
+        "fields": {
+          "minutes": 95
+        }
+      },
+      {
+        "version": "highProtein",
+        "fields": {
+          "minutes": 100
+        }
+      },
+      {
+        "version": "quick",
+        "replace": "Add the chicken broth, frozen butternut squash, russet potatoes cut in ½-inch dice, salt and black pepper. Cover, bring to a boil over high heat",
+        "with": "Add the hot chicken broth, frozen butternut squash, diced potatoes, salt and black pepper. Cover, return to a boil over high heat"
+      },
+      {
+        "version": "quick",
+        "insertStep": 1,
+        "text": "Bring the chicken broth to a boil in a covered saucepan over high heat while you dice the yellow onion and tomato, mince the garlic and cut the russet potatoes into ½-inch dice."
+      }
+    ]
+  },
+  {
+    "slug": "zonzo-bolivian-baked-mashed-yuca-and-cheese",
+    "base": "2026-12-15T21:45:04.092Z",
+    "why": "Boiling frozen yuca from cold water (about 35 minutes) plus a 25-35 minute bake takes about 80-85 minutes, not 60-65. The quick version takes about 27 minutes (the yuca alone is 12-14 in the microwave), and an egg-bound cake 1¼ inches thick won't reliably set through in 3 minutes on the stove and a short broil.",
+    "changes": [
+      {
+        "version": "recipe",
+        "fields": {
+          "minutes": 80
+        }
+      },
+      {
+        "version": "highProtein",
+        "fields": {
+          "minutes": 85
+        }
+      },
+      {
+        "version": "quick",
+        "drop": true
+      }
+    ]
+  },
+  {
+    "slug": "guyanese-bake-and-saltfish",
+    "base": "2026-12-15T21:45:04.235Z",
+    "why": "Two 5-minute boils may leave the salt cod harsh, and the quick step only said to taste it without saying what to do. 1 cup of oil in a wide skillet is about ¼ inch deep, not ½ inch.",
+    "changes": [
+      {
+        "version": "quick",
+        "replace": "Drain and flake the salt cod (taste; it should be pleasantly salty).",
+        "with": "Taste a flake of the salt cod; it should be pleasantly salty, not harsh (if harsh, boil it 3-4 minutes more in fresh boiling water). Drain and flake it."
+      },
+      {
+        "version": "quick",
+        "replace": "heat 1 cup oil about ½ inch deep in a wide skillet",
+        "with": "heat 1 cup oil (a scant ¼ inch deep) in a wide 12-inch skillet"
+      },
+      {
+        "version": "quick",
+        "replace": "fry 4 at a time, 1-2 minutes per side",
+        "with": "fry 4 at a time, spooning hot oil over the tops, 1-2 minutes per side"
+      }
+    ]
+  },
+  {
+    "slug": "guyanese-pine-tarts-pineapple-jam-pastry-triangles",
+    "base": "2026-12-15T21:45:04.229Z",
+    "why": "The dough, the jam (grate, cook 25-30 minutes, cool 15), rolling and folding 16 tarts, a 20-25 minute bake and cooling take about 2 hours, not 95 minutes.",
+    "changes": [
+      {
+        "version": "recipe",
+        "fields": {
+          "minutes": 120,
+          "activeMinutes": 55
+        }
+      }
+    ]
+  },
+  {
+    "slug": "chuchitos-small-guatemalan-corn-husk-tamales",
+    "base": "2026-12-15T21:45:04.328Z",
+    "why": "3 cups masa harina makes about 23 portions of 3 tbsp, but there are only 18 husks for wrapping; ¼ cup per chuchito gives the 16 the recipe promises.",
+    "changes": [
+      {
+        "version": "recipe",
+        "replace": "Spread about 3 tbsp masa in a 3-inch square",
+        "with": "Spread about ¼ cup masa in a 3½-inch square"
+      },
+      {
+        "version": "recipe",
+        "replace": "add 1½ tbsp pork filling",
+        "with": "add 2 heaping tbsp pork filling"
+      }
+    ]
+  },
+  {
+    "slug": "sopa-de-frijoles-con-costilla-salvadoran-red-bean-soup-with",
+    "base": "2026-12-15T21:45:04.206Z",
+    "why": "The quick version ran close to 30 minutes; canned beans only need to come to a boil and be mashed before the eggs go in, not simmer 6 minutes.",
+    "changes": [
+      {
+        "version": "quick",
+        "replace": "Bring to a boil, then simmer on medium 6 minutes, mashing about a third of the beans with a potato masher to thicken.",
+        "with": "Bring to a boil, mashing about a third of the beans with a potato masher to thicken, then simmer 2 minutes."
+      }
+    ]
+  },
+  {
+    "slug": "pollo-chuco-honduran-fried-chicken-over-green-plantain-chips",
+    "base": "2026-12-15T21:45:04.147Z",
+    "why": "The high-protein version fries the bone-in chicken in two 20-24 minute batches before the plantain chips, so it takes about 95 minutes, not 75.",
+    "changes": [
+      {
+        "version": "highProtein",
+        "fields": {
+          "minutes": 95,
+          "activeMinutes": 50
+        }
+      }
+    ]
+  },
+  {
+    "slug": "tapado-olanchano-olancho-salt-beef-and-coconut-stew",
+    "base": "2026-12-15T21:45:04.135Z",
+    "why": "The quick version can't fit in 20 minutes: soaking the cecina and prepping five vegetables, then browning, the sofrito, bringing coconut milk to a boil and a 10-12 minute simmer for the potato and green banana take about 32 minutes.",
+    "changes": [
+      {
+        "version": "quick",
+        "drop": true
+      }
+    ]
+  },
+  {
+    "slug": "vaho-nicaraguan-beef-plantain-and-yuca-steamed-in-banana-lea",
+    "base": "2026-12-15T21:45:04.172Z",
+    "why": "In the quick version, bringing a pot of cold water and frozen yuca to a boil and then cooking 15-18 minutes takes about 27 minutes. Starting with kettle-boiled water (as the other quick yuca dishes do) keeps it near 20.",
+    "changes": [
+      {
+        "version": "quick",
+        "replace": "Put the frozen yuca in a pot of well-salted water, bring to a boil over high and cook 15-18 minutes, until tender.",
+        "with": "Boil a full kettle of water, pour it into a pot over high heat with 1 tbsp salt, add the frozen yuca, return to a boil and cook 15-18 minutes, until fork-tender."
+      }
+    ]
+  },
+  {
+    "slug": "arroz-aguado-nicaraguan-soupy-chicken-and-rice",
+    "base": "2026-12-15T21:45:04.354Z",
+    "why": "Prep, the sofrito, bringing 8-9 cups of liquid to a boil, a 20-25 minute chicken simmer and a 20-25 minute rice simmer take about 70-75 minutes, not 55-60.",
+    "changes": [
+      {
+        "version": "recipe",
+        "fields": {
+          "minutes": 70
+        }
+      },
+      {
+        "version": "highProtein",
+        "fields": {
+          "minutes": 75
+        }
+      }
+    ]
+  },
+  {
+    "slug": "olla-de-carne-costa-rican-beef-and-root-vegetable-soup",
+    "base": "2026-12-15T21:45:04.267Z",
+    "why": "The quick version waited for 8 cups of broth to boil before adding the vegetables and then simmered them 14 minutes, about 28 minutes in all; the vegetables now go into the pot as they are cut.",
+    "changes": [
+      {
+        "version": "quick",
+        "step": 2,
+        "text": "While it heats, cut the yukon gold potato and sweet potato into ½-inch cubes and the green plantain and carrot into ¼-inch rounds, adding each to the pot as soon as it is cut so it starts cooking; then cut the yellow onion and red bell pepper into strips and add them too. Once the pot boils, simmer on medium-high 5 minutes."
+      }
+    ]
+  },
+  {
+    "slug": "pozol-costarricense-guanacaste-pork-and-corn-soup",
+    "base": "2026-12-15T21:45:04.154Z",
+    "why": "The quick version chopped everything before starting the pork and simmered 8 minutes, about 27 minutes in all; the chopping now happens while the pork browns and the precooked hominy simmers 5 minutes.",
+    "changes": [
+      {
+        "version": "quick",
+        "step": 2,
+        "text": "Heat the vegetable oil in a large pot over medium-high. Add the ground pork with the salt and black pepper and cook, breaking it up, 5-6 minutes until browned and no pink remains (160°F). While it browns, finely chop the yellow onion, red bell pepper and celery, mince the garlic, and drain and rinse the canned white hominy."
+      },
+      {
+        "version": "quick",
+        "replace": "simmer briskly 8 minutes",
+        "with": "simmer briskly 5 minutes"
+      },
+      {
+        "version": "quick",
+        "removeStep": 1
+      }
+    ]
+  },
+  {
+    "slug": "sancocho-panameno-panamanian-chicken-and-name-soup",
+    "base": "2026-12-15T21:45:04.053Z",
+    "why": "The quick version's ½-inch ñame needed a 12-14 minute boil after the broth heated, about 26 minutes in all; smaller dice cook in 9-10 minutes and the onion and garlic are chopped while the broth heats.",
+    "changes": [
+      {
+        "version": "quick",
+        "replace": "cut it into ½-inch dice.",
+        "with": "cut it into ⅓-inch dice, then chop the onion and mince the garlic."
+      },
+      {
+        "version": "quick",
+        "replace": "Boil on medium-high 12-14 minutes",
+        "with": "Boil on medium-high 9-10 minutes"
+      }
+    ]
+  },
+  {
+    "slug": "guacho-de-puerco-panamanian-soupy-rice-with-pork-and-red-bea",
+    "base": "2026-12-15T21:45:04.188Z",
+    "why": "The quick version chopped everything before browning the pork, about 27 minutes in all; the chopping now happens while the pork browns.",
+    "changes": [
+      {
+        "version": "quick",
+        "step": 2,
+        "text": "Heat a Dutch oven over medium-high. Add the ground pork and ½ tsp of the salt and cook 5-6 minutes, breaking it up, until browned and cooked to 160°F. While it browns, chop the yellow onion, red bell pepper, garlic and culantro, and drain and rinse the canned small red bean. Spoon off all but about 1 tbsp of fat."
+      },
+      {
+        "version": "quick",
+        "replace": "simmer over medium 6-8 minutes",
+        "with": "simmer over medium 5-6 minutes"
+      },
+      {
+        "version": "quick",
+        "removeStep": 1
+      }
+    ]
+  },
+  {
+    "slug": "carimanolas-panamanian-beef-stuffed-yuca-fritters",
+    "base": "2026-12-15T21:45:04.327Z",
+    "why": "About 6 cups of oil can't be 3 inches deep in a normal pot, and the deep-fry gave no pot size or fill limit; the quick version (microwave, fill, shape and pan-fry 12 patties) takes about 30 minutes, not 20.",
+    "changes": [
+      {
+        "version": "recipe",
+        "ingredient": "vegetable oil",
+        "amount": "1 tbsp, plus about 8 cups for frying"
+      },
+      {
+        "version": "recipe",
+        "replace": "Heat 3 inches of vegetable oil in a heavy pot to 350°F over medium-high (about 10 minutes).",
+        "with": "Heat 2 inches of vegetable oil in a heavy 4- to 5-quart pot (no more than half full) to 350°F over medium-high (about 10 minutes)."
+      },
+      {
+        "version": "highProtein",
+        "ingredient": "vegetable oil",
+        "amount": "1 tbsp, plus about 8 cups for frying"
+      },
+      {
+        "version": "highProtein",
+        "replace": "Heat 3 inches of vegetable oil in a heavy pot to 350°F over medium-high (about 10 minutes).",
+        "with": "Heat 2 inches of vegetable oil in a heavy 4- to 5-quart pot (no more than half full) to 350°F over medium-high (about 10 minutes)."
+      },
+      {
+        "version": "quick",
+        "drop": true
+      }
+    ]
+  },
+  {
+    "slug": "fricase-de-pollo-cuban-chicken-fricassee-with-potatoes-and-o",
+    "base": "2026-12-15T21:45:04.294Z",
+    "why": "The quick version did all the cutting before cooking and then simmered 6-8 minutes, about 28 minutes in all; the vegetables are now sliced while the chicken browns, and the small chicken pieces need only 4-5 minutes in the sauce.",
+    "changes": [
+      {
+        "version": "quick",
+        "step": 2,
+        "text": "Meanwhile cut the chicken thighs into 1-inch pieces and toss with the cumin, oregano, salt and black pepper."
+      },
+      {
+        "version": "quick",
+        "step": 3,
+        "text": "Heat the olive oil in a large deep skillet over high. Add the chicken in one layer and cook 4-5 minutes, turning once, until browned. While it browns, thinly slice the yellow onion and green bell pepper and mince the garlic."
+      },
+      {
+        "version": "quick",
+        "replace": "Simmer on medium-high 6-8 minutes",
+        "with": "Simmer on medium-high 4-5 minutes"
+      }
+    ]
+  },
+  {
+    "slug": "asopao-de-camarones-puerto-rican-soupy-shrimp-and-rice",
+    "base": "2026-12-15T21:45:04.310Z",
+    "why": "Peeling the shrimp, a 25-minute shell broth and a 20-25-minute rice simmer run back to back, so the main and high-protein versions take about 90 and 100 minutes, not 70 and 75.",
+    "changes": [
+      {
+        "version": "recipe",
+        "fields": {
+          "minutes": 90,
+          "activeMinutes": 40
+        }
+      },
+      {
+        "version": "highProtein",
+        "fields": {
+          "minutes": 100,
+          "activeMinutes": 45
+        }
+      }
+    ]
+  },
+  {
+    "slug": "carne-guisada-puertorriquena-puerto-rican-beef-stew-with-sof",
+    "base": "2026-12-15T21:45:04.213Z",
+    "why": "The quick version only started the 10-12-minute potato simmer after cutting and searing the beef, about 29 minutes in all; the stew now goes on first and the beef is seared in a second skillet while it simmers.",
+    "changes": [
+      {
+        "version": "quick",
+        "step": 1,
+        "text": "Dice the yellow onion. Cut the yukon gold potato into ½-inch dice and the carrot into thin rounds."
+      },
+      {
+        "version": "quick",
+        "step": 2,
+        "text": "Heat 1 tbsp olive oil in a large deep skillet over medium-high. Cook the onion 2 minutes, then stir in the sofrito for 1 minute. Add the tomato sauce, sazón seasoning, dried oregano, garlic powder, 1½ cups water, potato, carrot and alcaparrado. Bring to a boil, cover and simmer briskly 10-12 minutes, until the potatoes are tender and the sauce thickens."
+      },
+      {
+        "version": "quick",
+        "step": 3,
+        "text": "Meanwhile cut the sirloin steak into ¾-inch cubes, pat dry and toss with the adobo seasoning. Heat the remaining 1 tbsp olive oil in a second large skillet over high and sear the beef in one layer, 3-4 minutes total, until browned outside but pink inside."
+      },
+      {
+        "version": "quick",
+        "replace": "Return the beef and its juices to the skillet",
+        "with": "Stir the seared beef and its juices into the stew"
+      },
+      {
+        "version": "quick",
+        "removeStep": 4
+      }
+    ]
+  },
+  {
+    "slug": "serenata-de-bacalao-puerto-rican-salt-cod-and-root-vegetable",
+    "base": "2026-12-15T21:45:04.207Z",
+    "why": "In the quick version a large pot of water takes over 10 minutes to boil before the 10-12-minute cook; 2 quarts boils while you cut the vegetables.",
+    "changes": [
+      {
+        "version": "quick",
+        "step": 1,
+        "text": "Bring 2 quarts water with 1 tsp salt to a boil in a covered pot over high heat."
+      }
+    ]
+  },
+  {
+    "slug": "asopao-de-pollo-dominican-chicken-and-rice-pottage",
+    "base": "2026-12-15T21:45:04.270Z",
+    "why": "The quick version started 5 cups of cold broth and ½-inch squash only after chopping and caramelizing, about 29 minutes in all; the broth now heats while you chop, and smaller squash cubes cook in 5-6 minutes.",
+    "changes": [
+      {
+        "version": "quick",
+        "step": 3,
+        "text": "Add the hot broth and water, the tomato sauce, oregano, salt, pepper and kabocha squash. Cover and boil over high 5-6 minutes, until the squash is tender."
+      },
+      {
+        "version": "quick",
+        "replace": "simmer uncovered 4-5 minutes",
+        "with": "simmer uncovered 3-4 minutes"
+      },
+      {
+        "version": "quick",
+        "insertStep": 1,
+        "text": "Bring the chicken broth and water to a boil in a covered saucepan over high heat. Meanwhile dice the onion and bell pepper, mince the garlic, finely dice the carrot, and peel the kabocha squash and cut it into ⅓-inch cubes."
+      }
+    ]
+  },
+  {
+    "slug": "chambre-dominican-bean-rice-and-sausage-stew",
+    "base": "2026-12-15T21:45:04.159Z",
+    "why": "In the quick version 4 cups of cold broth had to come to a boil before the 8-10-minute simmer, about 27 minutes in all; the broth now heats from the start.",
+    "changes": [
+      {
+        "version": "quick",
+        "replace": "Squeeze the fresh pork chorizo out of its casings into a large Dutch oven over medium-high",
+        "with": "Start the chicken broth heating in a covered saucepan over high. Squeeze the fresh pork chorizo out of its casings into a large Dutch oven over medium-high"
+      },
+      {
+        "version": "quick",
+        "replace": "Add the chicken broth, carrot,",
+        "with": "Add the hot chicken broth, carrot,"
+      }
+    ]
+  },
+  {
+    "slug": "berenjena-guisada-dominican-smoky-stewed-eggplant",
+    "base": "2026-12-15T21:45:04.091Z",
+    "why": "Two pounds of eggplant cubes can't go into one skillet in an even layer, so the quick version now steams them covered first and then browns them uncovered.",
+    "changes": [
+      {
+        "version": "quick",
+        "step": 2,
+        "text": "Heat the olive oil in a 12-inch skillet over high heat. Add the eggplant (the pan will be crowded; it shrinks as it cooks), cover and cook 3 minutes, then uncover and cook 4-5 minutes more, stirring every 2 minutes, until soft and browned in spots."
+      }
+    ]
+  },
+  {
+    "slug": "griot-haitian-citrus-braised-crispy-pork",
+    "base": "2026-12-15T21:36:15.234Z",
+    "why": "The quick version's pikliz, cubing, two sear batches and glaze ran about 27 minutes; thin slices cut and sear faster, and the onion and pepper are sliced during the sear.",
+    "changes": [
+      {
+        "version": "quick",
+        "replace": "Cut pork tenderloin into ¾-inch cubes.",
+        "with": "Cut pork tenderloin into ½-inch-thick slices."
+      },
+      {
+        "version": "quick",
+        "replace": "sear in 2 batches, 2-3 minutes per side, until well browned and 145°F inside. Move to a plate.",
+        "with": "sear in 2 batches, 1½-2 minutes per side, until well browned and 145°F inside; slice the yellow onion and green bell pepper while the first batch cooks. Move the pork to a plate."
+      }
+    ]
+  },
+  {
+    "slug": "poul-an-sos-haitian-chicken-in-creole-sauce",
+    "base": "2026-12-15T21:45:04.264Z",
+    "why": "The quick version runs about 25 minutes; the onion and pepper are now sliced while the chicken sears.",
+    "changes": [
+      {
+        "version": "quick",
+        "step": 2,
+        "text": "Slice the chicken thighs into ½-inch strips and toss with 3 tbsp of the paste."
+      },
+      {
+        "version": "quick",
+        "step": 3,
+        "text": "Heat the vegetable oil in a large skillet over high. Sear the chicken in one layer 3-4 minutes, stirring once, until browned; meanwhile thinly slice the onion and red bell pepper."
+      }
+    ]
+  },
+  {
+    "slug": "poul-ak-nwa-haitian-chicken-stew-with-cashews",
+    "base": "2026-12-15T21:45:04.249Z",
+    "why": "The quick version did all the slicing before searing and then simmered 6-7 minutes, about 28 minutes in all; the vegetables are now sliced during the sear and the thin chicken strips need only 4-5 minutes in the sauce.",
+    "changes": [
+      {
+        "version": "quick",
+        "step": 2,
+        "text": "Slice the chicken thighs into thin strips and toss with ¼ cup of the epis, ½ tsp salt and the black pepper."
+      },
+      {
+        "version": "quick",
+        "step": 3,
+        "text": "Heat 2 tbsp vegetable oil in a large skillet over medium-high. Sear the chicken in one layer, 4-5 minutes, turning once, until browned. While it sears, thinly slice the onion and the rest of the bell pepper and crush the remaining 2 garlic cloves."
+      },
+      {
+        "version": "quick",
+        "replace": "Simmer on medium for 6-7 minutes",
+        "with": "Simmer on medium for 4-5 minutes"
+      }
+    ]
+  },
+  {
+    "slug": "curry-goat-jamaican-curried-lamb-stew",
+    "base": "2026-12-15T21:45:04.198Z",
+    "why": "The quick version only started the 10-12-minute potato simmer after all the prep and the lamb, about 27 minutes in all; the potatoes now boil in a saucepan while the lamb cooks.",
+    "changes": [
+      {
+        "version": "quick",
+        "step": 1,
+        "text": "Peel the russet potato and cut into ½-inch cubes. Put them in a small saucepan with the 1½ cups water, cover and boil over high 8-10 minutes, until nearly tender, while you cook the lamb. Meanwhile chop the yellow onion and scallion, mince the garlic, grate the ginger, and pierce the scotch bonnet pepper once with a knife."
+      },
+      {
+        "version": "quick",
+        "step": 5,
+        "text": "Add the potato with its cooking water, bring to a boil and simmer on medium 4-5 minutes, until the potato is tender and the lamb reaches 160°F. Mash a few potato cubes against the pan to thicken the sauce."
+      }
+    ]
+  },
+  {
+    "slug": "brown-stew-chicken-jamaican-braised-chicken-in-brown-gravy",
+    "base": "2026-12-15T21:45:04.269Z",
+    "why": "The quick version sliced everything before cooking and then simmered 6-7 minutes, about 27 minutes in all; the onion and peppers are now sliced while the chicken sears.",
+    "changes": [
+      {
+        "version": "quick",
+        "step": 1,
+        "text": "Cut the chicken thighs into 1½-inch pieces and toss with the browning sauce, soy sauce, salt, black pepper, allspice, minced garlic and grated ginger."
+      },
+      {
+        "version": "quick",
+        "step": 2,
+        "text": "Heat the vegetable oil in a large skillet over medium-high. Add the brown sugar and let it melt and turn amber, about 1 minute. Add the chicken in a single layer and sear 4-5 minutes, turning once, until browned. While it sears, slice the yellow onion and the red and green bell peppers into strips."
+      },
+      {
+        "version": "quick",
+        "replace": "simmer briskly 6-7 minutes",
+        "with": "simmer briskly 5-6 minutes"
+      }
+    ]
+  },
+  {
+    "slug": "stew-peas-with-spinners-jamaican-red-bean-and-coconut-stew",
+    "base": "2026-12-15T21:45:04.136Z",
+    "why": "In the quick version the spinners were only rolled after the stew was on, then cooked 8-10 minutes, about 27 minutes in all; the dough is now made first and rolled while the meat browns.",
+    "changes": [
+      {
+        "version": "quick",
+        "step": 1,
+        "text": "Stir the flour, ¼ tsp salt and ¼ cup water into a firm dough. Heat a large deep skillet or Dutch oven over medium-high. Add the ground beef and turkey sausage with ½ tsp salt and the black pepper; cook 5-6 minutes, breaking up the beef, until browned and the beef reaches 160°F. Between stirs, pinch the dough into small pieces and roll each into a thin 1½-inch twist."
+      },
+      {
+        "version": "quick",
+        "replace": "and bring to a boil.",
+        "with": "and bring to a boil, finishing the spinners while it heats."
+      },
+      {
+        "version": "quick",
+        "removeStep": 3
+      }
+    ]
+  },
+  {
+    "slug": "jamaican-beef-patties-curried-beef-turnovers",
+    "base": "2026-12-15T21:45:04.080Z",
+    "why": "The quick version can't fit in 20 minutes: cooking the filling, filling and crimping the crusts, then a 12-14-minute bake adds up to about 27.",
+    "changes": [
+      {
+        "version": "quick",
+        "drop": true
+      }
+    ]
+  },
+  {
+    "slug": "fish-broth-trinidad-fish-and-dumpling-soup",
+    "base": "2026-12-15T21:45:04.178Z",
+    "why": "The main recipe gets a doneness cue for the cassava. The quick version is dropped: peeling and cutting four root vegetables, making dumplings, prepping the fish and boiling for about 16 minutes takes over 30 minutes.",
+    "changes": [
+      {
+        "version": "recipe",
+        "replace": "Drop the dumplings and okra into the simmering broth; cook 8 minutes.",
+        "with": "Drop the dumplings and okra into the simmering broth; cook 8 minutes, until the dumplings are cooked through and the cassava is completely tender when pierced."
+      },
+      {
+        "version": "quick",
+        "drop": true
+      }
+    ]
+  },
+  {
+    "slug": "sada-roti-and-baigan-choka-trinidad-flatbread-with-fire-roas",
+    "base": "2026-12-15T21:45:04.074Z",
+    "why": "The quick version makes a bread dough, rests it, then rolls and griddles 8 roti two at a time, which realistically takes about 30 minutes; without the roti it isn't the dish.",
+    "changes": [
+      {
+        "version": "quick",
+        "drop": true
+      }
+    ]
+  },
+  {
+    "slug": "aloo-pie-trinidad-fried-potato-pies",
+    "base": "2026-12-15T21:45:04.152Z",
+    "why": "The quick version left the frying oil on medium-high for about 20 minutes of microwaving, channa and shaping before anything went in, so it would overheat; the oil now heats while the pies are shaped.",
+    "changes": [
+      {
+        "version": "quick",
+        "step": 1,
+        "text": "Pierce the russet potatoes all over and microwave on high 7-9 minutes, turning once, until soft."
+      },
+      {
+        "version": "quick",
+        "replace": "Cut the pizza dough into 8 pieces.",
+        "with": "Start heating 1 cup vegetable oil (about ½ inch deep) in a large heavy skillet over medium-high to 350°F. Meanwhile cut the pizza dough into 8 pieces."
+      }
+    ]
+  },
+  {
+    "slug": "irish-fish-pie",
+    "base": "2026-12-15T21:45:04.086Z",
+    "why": "About 6 cups of fish filling plus the mash from 2½ lb of potatoes won't fit in a 2-quart dish; it needs a 3-quart dish.",
+    "changes": [
+      {
+        "version": "recipe",
+        "replace": "Spread the fish chunks in a 2-quart baking dish (about 8x8 inches)",
+        "with": "Spread the fish chunks in a 3-quart baking dish (about 9x13 inches)"
+      }
+    ]
+  },
+  {
+    "slug": "boxty-irish-potato-pancakes",
+    "base": "2026-12-15T21:45:04.251Z",
+    "why": "About 18 pancakes at 8-10 minutes a batch over medium-low take three or more batches, so the recipe takes about 60 minutes, not 45.",
+    "changes": [
+      {
+        "version": "recipe",
+        "fields": {
+          "minutes": 60,
+          "activeMinutes": 40
+        }
+      }
+    ]
+  },
+  {
+    "slug": "potato-farls-irish-potato-bread",
+    "base": "2026-12-15T21:45:04.368Z",
+    "why": "Cooking 8 farls dry in batches and then frying them takes the main recipe to about 50 minutes and the Ulster-fry version to about 60. The Ulster-fry version also gets clearer bacon-fat directions (it said to leave the fat in the pan, then to use a dry skillet) and cooks the farls and bacon in batches.",
+    "changes": [
+      {
+        "version": "recipe",
+        "fields": {
+          "minutes": 50,
+          "activeMinutes": 30
+        }
+      },
+      {
+        "version": "highProtein",
+        "step": 2,
+        "text": "While the potatoes cook, cook the bacon in a large skillet over medium heat in 2 batches, 8-10 minutes each, turning, until crisp. Move to a plate and keep warm in a 200°F oven. Pour about 3 tbsp of the bacon fat into a small bowl and save it; discard the rest and wipe out the skillet."
+      },
+      {
+        "version": "highProtein",
+        "step": 5,
+        "text": "Cook the farls in the dry skillet over medium heat in 2 batches, 3-4 minutes per side until set and speckled brown, then add 1 tbsp of the saved bacon fat to each batch and fry 1-2 minutes per side until golden. Keep warm with the bacon."
+      },
+      {
+        "version": "highProtein",
+        "fields": {
+          "minutes": 60,
+          "activeMinutes": 40
+        }
+      }
+    ]
+  },
+  {
+    "slug": "scotch-broth-lamb-barley-and-vegetable-soup",
+    "base": "2026-12-15T21:45:04.101Z",
+    "why": "The quick version brought 6 cups of cold broth to a boil after the sauté, which pushed it past 30 minutes; the broth now heats while the lamb browns.",
+    "changes": [
+      {
+        "version": "quick",
+        "step": 1,
+        "text": "Put the beef broth in a covered saucepan over high heat (or microwave it) so it is hot when you need it. Heat the vegetable oil in a large pot over high heat. Add the ground lamb and cook, breaking it up, 5 minutes until browned and no longer pink; spoon off all but about 1 tbsp of fat."
+      },
+      {
+        "version": "quick",
+        "replace": "Pour in the beef broth, add the quick-cooking barley, and bring to a boil.",
+        "with": "Pour in the hot beef broth, add the quick-cooking barley, and return to a boil."
+      }
+    ]
+  },
+  {
+    "slug": "vegetarian-haggis-with-neeps-and-tatties",
+    "base": "2026-12-15T21:45:04.072Z",
+    "why": "The quick version cooks three things one after another: root vegetables peeled, cut and boiled from cold water, a skillet haggis, then a separate whisky sauce. That takes well over 30 minutes.",
+    "changes": [
+      {
+        "version": "quick",
+        "drop": true
+      }
+    ]
+  },
+  {
+    "slug": "forfar-bridies-scottish-beef-and-onion-hand-pies",
+    "base": "2026-12-15T21:45:04.079Z",
+    "why": "The quick version cooks the filling, shapes four hand pies and then bakes them 12-14 minutes, about 30 minutes in all, and a pastry bake can't be shortened.",
+    "changes": [
+      {
+        "version": "quick",
+        "drop": true
+      }
+    ]
+  },
+  {
+    "slug": "tattie-scones-scottish-potato-scones",
+    "base": "2026-12-15T21:45:04.195Z",
+    "why": "The scones griddle in two batches and are then fried, so the main recipe takes about 55 minutes and the breakfast version (with bacon and 8 eggs) about 65. The quick version said to cook all 8 triangles at once in one skillet, which needs a griddle or two pans.",
+    "changes": [
+      {
+        "version": "recipe",
+        "fields": {
+          "minutes": 55,
+          "activeMinutes": 30
+        }
+      },
+      {
+        "version": "quick",
+        "replace": "Melt 1 tbsp butter on a large griddle or skillet over medium-high.",
+        "with": "Melt 1 tbsp butter on a large griddle (or divide it between two skillets) over medium-high."
+      },
+      {
+        "version": "highProtein",
+        "replace": "Cook the triangles on a dry cast-iron skillet or griddle over medium, 3-4 minutes per side",
+        "with": "Cook the triangles in batches on a dry cast-iron skillet or griddle over medium, 3-4 minutes per side"
+      },
+      {
+        "version": "highProtein",
+        "fields": {
+          "minutes": 65,
+          "activeMinutes": 40
+        }
+      }
+    ]
+  },
+  {
+    "slug": "rumbledethumps-potato-cabbage-and-cheddar-bake",
+    "base": "2026-12-15T21:45:04.208Z",
+    "why": "The quick version waited for a large pot of cold water to boil before the potatoes went in (about 30 minutes in all); it now uses a kettle and smaller cubes.",
+    "changes": [
+      {
+        "version": "quick",
+        "step": 1,
+        "text": "Bring a full kettle of water to a boil. Meanwhile peel the russet potatoes and cut into ½-inch cubes. Put them in a large pot, cover with the boiling water, add salt and boil over high heat 8-10 minutes, until very tender."
+      }
+    ]
+  },
+  {
+    "slug": "bacalhau-a-bras-salt-cod-with-shoestring-potatoes-and-eggs",
+    "base": "2026-12-15T21:45:04.085Z",
+    "why": "Cutting 1½ lb of potatoes into ⅛-inch matchsticks by hand, then heating the oil and frying in 4 batches before the onions, takes the recipe to about 65 minutes, not 50.",
+    "changes": [
+      {
+        "version": "recipe",
+        "fields": {
+          "minutes": 65,
+          "activeMinutes": 50
+        }
+      }
+    ]
+  },
+  {
+    "slug": "bitoque-portuguese-steak-with-a-fried-egg",
+    "base": "2026-12-15T21:45:04.158Z",
+    "why": "2 lb of potato sticks crowd one sheet pan and steam instead of crisping, and four thin 6-oz steaks don't fit in one skillet; the recipe now uses 2 pans for the fries and sears the steaks in batches.",
+    "changes": [
+      {
+        "version": "recipe",
+        "replace": "toss on a large sheet pan with 2 tbsp olive oil and 1 tsp salt, and spread in one layer.",
+        "with": "toss with 2 tbsp olive oil and 1 tsp salt, and spread in one layer on 2 large sheet pans so they crisp instead of steaming."
+      },
+      {
+        "version": "recipe",
+        "replace": "flipping halfway, until golden and crisp.",
+        "with": "flipping and swapping the pans halfway, until golden and crisp."
+      },
+      {
+        "version": "recipe",
+        "replace": "Sear the steaks (scrape off",
+        "with": "Sear the steaks in 2 batches (scrape off"
+      },
+      {
+        "version": "quick",
+        "replace": "Sear the steaks 1 minute per side for medium",
+        "with": "Sear the steaks in 2 batches, 1 minute per side for medium"
+      }
+    ]
+  },
+  {
+    "slug": "belgian-frites-with-mayonnaise",
+    "base": "2026-12-15T21:45:04.161Z",
+    "why": "In the quick version the oil reached 375°F on medium-high while the potatoes still needed about 8 minutes in the microwave, so it would keep climbing; it now says to turn the heat down and hold it.",
+    "changes": [
+      {
+        "version": "quick",
+        "replace": "about 8-10 minutes.",
+        "with": "about 8-10 minutes, then turn the heat down to hold it there until the potatoes are ready (never leave hot oil unattended)."
+      }
+    ]
+  },
+  {
+    "slug": "pannenkoeken-met-spek-en-appel-dutch-bacon-and-apple-pancake",
+    "base": "2026-12-15T21:45:04.227Z",
+    "why": "Eight plate-size pancakes cooked one at a time at about 5 minutes each, after the batter rests, take about 60 minutes, not 45.",
+    "changes": [
+      {
+        "version": "recipe",
+        "fields": {
+          "minutes": 60,
+          "activeMinutes": 50
+        }
+      },
+      {
+        "version": "highProtein",
+        "fields": {
+          "minutes": 65,
+          "activeMinutes": 55
+        }
+      }
+    ]
+  },
+  {
+    "slug": "linseneintopf-german-lentil-stew-with-sausages",
+    "base": "2026-12-15T21:45:04.090Z",
+    "why": "The main recipe's steps (prep, 20 + 25 min of simmering, sausages) take about 80 minutes, not 60; the quick version needed about 28 minutes because the potatoes only went in after the vegetables, so they are now pre-cooked in the microwave while the bacon renders.",
+    "changes": [
+      {
+        "version": "recipe",
+        "fields": {
+          "minutes": 80,
+          "activeMinutes": 30
+        }
+      },
+      {
+        "version": "quick",
+        "step": 1,
+        "text": "Cut the yukon gold potato into ½-inch cubes (no need to peel), put them in a microwave-safe bowl with 2 tbsp water, cover and microwave on high 5-6 minutes, until just tender. Meanwhile dice the smoked bacon and start it in a large pot over medium-high heat, 4 minutes, until the fat renders."
+      },
+      {
+        "version": "quick",
+        "step": 3,
+        "text": "Drain the potato and add it to the pot with the beef broth, bay leaf and dried marjoram; cover and bring to a boil over high heat."
+      },
+      {
+        "version": "quick",
+        "step": 4,
+        "text": "While it heats, drain and rinse the canned lentil and slice the frankfurter into coins. Stir both in, lower the heat and simmer gently 4 minutes, without boiling hard, until the carrot is tender and everything is hot."
+      }
+    ]
+  },
+  {
+    "slug": "tiroler-grostl-tyrolean-potato-pork-and-onion-hash",
+    "base": "2026-12-15T21:45:04.100Z",
+    "why": "Boiling the potatoes from cold, steaming them dry and then frying in sequence takes about 55 minutes, not 35.",
+    "changes": [
+      {
+        "version": "recipe",
+        "fields": {
+          "minutes": 55,
+          "activeMinutes": 30
+        }
+      }
+    ]
+  },
+  {
+    "slug": "zwiebelrostbraten-viennese-steak-with-crispy-onions",
+    "base": "2026-12-15T21:45:04.331Z",
+    "why": "The quick version has the cook pour out nearly a cup of 350°F frying oil with no warning; it now says to pour it carefully into a heatproof bowl.",
+    "changes": [
+      {
+        "version": "quick",
+        "replace": "Pour all but 1 tbsp oil out of the onion skillet",
+        "with": "Carefully pour all but 1 tbsp of the hot oil from the onion skillet into a heatproof bowl"
+      }
+    ]
+  },
+  {
+    "slug": "zurcher-geschnetzeltes-zurich-style-veal-in-cream-sauce",
+    "base": "2026-12-15T21:45:04.248Z",
+    "why": "In the quick version 1¼ lb of thin veal strips would stack up about three deep in one 12-inch skillet and steam instead of sear, so it is now seared in 2 batches like the main recipe.",
+    "changes": [
+      {
+        "version": "quick",
+        "replace": "Add all the veal in a single layer and sear 1-2 minutes without stirring, flip briefly, then transfer to a plate while still slightly pink.",
+        "with": "Sear the veal in 2 batches in a single layer, 1-2 minutes per batch without stirring, flipping briefly, then transfer to a plate while still slightly pink."
+      }
+    ]
+  },
+  {
+    "slug": "papet-vaudois-vaud-leek-and-potato-stew-with-sausage",
+    "base": "2026-12-15T21:45:04.329Z",
+    "why": "The quick version can't fit in 20 minutes: cleaning and slicing 3 lb of leeks and dicing the potatoes before a 10-12 minute simmer takes about 27-28 minutes even with good overlap.",
+    "changes": [
+      {
+        "version": "quick",
+        "drop": true
+      }
+    ]
+  },
+  {
+    "slug": "filets-de-perche-lake-geneva-perch-fillets-in-butter",
+    "base": "2026-12-15T21:45:04.215Z",
+    "why": "The quick version said to fry all 1½ lb of dredged perch at once, which overcrowds one skillet; it now says to keep a single layer and use both skillets if needed.",
+    "changes": [
+      {
+        "version": "quick",
+        "replace": "Fry all the fillets at once, 2 minutes per side",
+        "with": "Fry the fillets in a single layer without crowding (use both skillets if they don't all fit), 2 minutes per side"
+      }
+    ]
+  },
+  {
+    "slug": "kj-ttkaker-i-brun-saus-norwegian-meat-cakes-in-brown-gravy",
+    "base": "2026-12-15T21:45:04.230Z",
+    "why": "The quick version can't fit in 20 minutes: 16 patties need two browning batches, then the roux, gravy and a 6-8 minute simmer all come after, about 28 minutes in total.",
+    "changes": [
+      {
+        "version": "quick",
+        "drop": true
+      }
+    ]
+  },
+  {
+    "slug": "raspeballer-norwegian-potato-dumplings-with-salted-pork",
+    "base": "2026-12-15T21:45:04.216Z",
+    "why": "The quick version can't fit in 20 minutes: peeling and grating potatoes, mixing and rolling 16 dumplings and then a 12-14 minute simmer, plus a 10-12 minute rutabaga, takes about 28 minutes.",
+    "changes": [
+      {
+        "version": "quick",
+        "drop": true
+      }
+    ]
+  },
+  {
+    "slug": "brun-lapskaus-norwegian-brown-beef-and-root-vegetable-stew",
+    "base": "2026-12-15T21:45:04.228Z",
+    "why": "The quick version can't fit in 20 minutes: peeling and dicing potato, rutabaga, carrots, parsnip and leek takes about 10 minutes before a 10-12 minute simmer, about 28 minutes in all, and dropping the root vegetables would lose the dish.",
+    "changes": [
+      {
+        "version": "quick",
+        "drop": true
+      }
+    ]
+  },
+  {
+    "slug": "ribbe-norwegian-crackling-pork-belly",
+    "base": "2026-12-15T21:45:04.195Z",
+    "why": "In the quick version 2 lb of sliced pork belly needs 2-3 batches in one skillet at 8-10 minutes each, which breaks the 20 minutes; it now cooks in two skillets at once.",
+    "changes": [
+      {
+        "version": "quick",
+        "replace": "Cook in a large skillet over medium-high in a single layer, in two batches if needed, 4-5 minutes per side",
+        "with": "Divide it between two large skillets in a single layer and cook over medium-high 4-5 minutes per side"
+      },
+      {
+        "version": "quick",
+        "replace": "Pour off all but 1 tbsp fat from the skillet.",
+        "with": "Pour off all but 1 tbsp fat from one skillet."
+      }
+    ]
+  },
+  {
+    "slug": "vafler-norwegian-heart-shaped-waffles",
+    "base": "2026-12-15T21:45:04.159Z",
+    "why": "The batter makes about 9 waffles cooked one at a time (2-3 minutes each plus handling), so the main recipe takes about 45 minutes, not 30, and the quick version can't come in under about 30 minutes.",
+    "changes": [
+      {
+        "version": "recipe",
+        "fields": {
+          "minutes": 45,
+          "activeMinutes": 35
+        }
+      },
+      {
+        "version": "quick",
+        "drop": true
+      }
+    ]
+  },
+  {
+    "slug": "hakkeb-f-med-bl-de-l-g-danish-beef-patties-with-soft-onions",
+    "base": "2026-12-15T21:45:04.142Z",
+    "why": "In the quick version the onions (7-8 min) and gravy came after the patties in the same pan, about 28 minutes in total; the onions now cook in a second skillet while the patties fry, and the patty pan is still deglazed for the gravy.",
+    "changes": [
+      {
+        "version": "quick",
+        "step": 4,
+        "text": "At the same time, melt the remaining 2 tbsp butter in a second large skillet over medium-high heat, add the onion and a pinch of salt, cover and cook 3 minutes, then uncover and cook 4-5 minutes more, stirring, until soft and golden."
+      },
+      {
+        "version": "quick",
+        "step": 5,
+        "text": "Stir the flour into the onions for 30 seconds. Pour the beef stock into the patty skillet, scrape up the browned bits and tip it into the onions; simmer 1 minute, then add the heavy cream and simmer 1 minute. Season with salt and pepper."
+      }
+    ]
+  },
+  {
+    "slug": "biksemad-danish-leftover-beef-and-potato-hash",
+    "base": "2026-12-15T21:45:04.269Z",
+    "why": "In the quick version 1¾ lb of frozen diced potatoes won't thaw and brown in 6 minutes with one turn (the package says about 13-15 minutes in total), so the first fry is longer.",
+    "changes": [
+      {
+        "version": "quick",
+        "replace": "cook 6 minutes, turning once, until browning",
+        "with": "cook 8-9 minutes, turning every 3 minutes, until thawed and browning"
+      }
+    ]
+  },
+  {
+    "slug": "rosolli-finnish-beet-salad-with-pink-cream",
+    "base": "2026-12-15T21:45:04.272Z",
+    "why": "Boiling the beets (about 55 minutes from cold), cooling for 10 minutes, then peeling and dicing three vegetables into ¼-inch cubes takes about 90 minutes, not 75.",
+    "changes": [
+      {
+        "version": "recipe",
+        "fields": {
+          "minutes": 90,
+          "activeMinutes": 35
+        }
+      }
+    ]
+  },
+  {
+    "slug": "roso-polish-sunday-chicken-noodle-soup",
+    "base": "2026-12-15T21:45:04.327Z",
+    "why": "The main recipe said to rinse raw chicken, which spreads bacteria, and the quick version's 12-minute simmer after bringing 8 cups of broth to a boil pushed it well past 20 minutes; thin-sliced carrot is tender in 6-8.",
+    "changes": [
+      {
+        "version": "recipe",
+        "replace": "Rinse the bone-in chicken leg quarter and put it in an 8-quart pot",
+        "with": "Put the bone-in chicken leg quarter in an 8-quart pot"
+      },
+      {
+        "version": "quick",
+        "replace": "then simmer on medium 12 minutes.",
+        "with": "then simmer on medium 6-8 minutes, until the carrot is tender."
+      }
+    ]
+  },
+  {
+    "slug": "zurek-polish-sour-rye-soup-with-sausage-and-egg",
+    "base": "2026-12-15T21:45:04.247Z",
+    "why": "Quick version cooked everything in sequence (render, sauté, bring water to a boil, simmer potatoes), about 27 minutes; the potatoes now boil in a separate pan while the bacon and sausage cook.",
+    "changes": [
+      {
+        "version": "quick",
+        "step": 1,
+        "text": "Put the water in a covered saucepan over high heat. Cut the potatoes into ½-inch dice and add them to the water with the bay leaf; once boiling, cook at a lively simmer 8-10 minutes, until tender."
+      },
+      {
+        "version": "quick",
+        "step": 2,
+        "text": "Meanwhile, dice the bacon and slice the smoked kiełbasa into ½-inch rounds. Cook both in a large pot over medium-high, 4 minutes, until the bacon renders and the sausage browns."
+      },
+      {
+        "version": "quick",
+        "step": 3,
+        "text": "Add the finely chopped onion and cook 3 minutes; add the minced garlic for 30 seconds."
+      },
+      {
+        "version": "quick",
+        "step": 4,
+        "text": "Tip the potatoes and their cooking water into the pot. Shake the żurek starter well, stir it in and simmer 3 minutes, until slightly thickened. Remove the bay leaf."
+      }
+    ]
+  },
+  {
+    "slug": "halaszle-hungarian-paprika-fisherman-s-soup",
+    "base": "2026-12-15T21:45:04.366Z",
+    "why": "Quick version brought 6 cups of cold stock to a boil only after the onion, then simmered 5 more minutes before the fish, about 28 minutes in all; the stock now heats in a second pan while the onion cooks.",
+    "changes": [
+      {
+        "version": "quick",
+        "step": 1,
+        "text": "Put the fish stock in a covered saucepan over high heat to come to a boil. Meanwhile heat the vegetable oil in a large pot over medium-high, add the finely chopped yellow onion and cook 4 minutes, until soft."
+      },
+      {
+        "version": "quick",
+        "step": 2,
+        "text": "Add the finely diced green bell pepper and tomato and cook 2 minutes, then pour in the hot fish stock and simmer 3 minutes."
+      }
+    ]
+  },
+  {
+    "slug": "rakott-krumpli-hungarian-layered-potatoes-with-egg-and-sausa",
+    "base": "2026-12-15T21:45:04.312Z",
+    "why": "Boiling whole potatoes, cooling, layering and a 30-40 minute bake take about 90-95 minutes, not 75; in the quick version, boiling eggs from cold (about 19 minutes) alone ruled out 20 minutes, so it now uses ready hard-boiled eggs.",
+    "changes": [
+      {
+        "version": "recipe",
+        "fields": {
+          "minutes": 90
+        }
+      },
+      {
+        "version": "highProtein",
+        "fields": {
+          "minutes": 95
+        }
+      },
+      {
+        "version": "quick",
+        "ingredient": "egg",
+        "name": "hard-boiled egg",
+        "amount": "6 large (store-bought or cooked ahead)"
+      },
+      {
+        "version": "quick",
+        "step": 1,
+        "text": "Bring a large pot of salted water to a boil over high heat (use a kettle to speed it up)."
+      },
+      {
+        "version": "quick",
+        "replace": "Slice the eggs.",
+        "with": "Peel and slice the hard-boiled eggs."
+      }
+    ]
+  },
+  {
+    "slug": "turos-csusza-hungarian-noodles-with-farmer-s-cheese-bacon-an",
+    "base": "2026-12-15T21:45:04.076Z",
+    "why": "12 oz of cooked wide noodles plus 1 lb farmer's cheese and a cup of sour cream won't fit an 8x8 (2-qt) dish.",
+    "changes": [
+      {
+        "version": "recipe",
+        "replace": "8x8-inch (2-qt) baking dish",
+        "with": "9x13-inch (3-qt) baking dish"
+      }
+    ]
+  },
+  {
+    "slug": "palacsinta-hungarian-crepes-with-apricot-jam",
+    "base": "2026-12-15T21:45:04.316Z",
+    "why": "One cup of flour makes about 12 crêpes, so 'serves 12' meant one crêpe per person; it now serves 6 (2 each), with nutrition per serving doubled.",
+    "changes": [
+      {
+        "version": "recipe",
+        "fields": {
+          "servings": 6,
+          "nutrition": {
+            "kcal": 288,
+            "protein": 6,
+            "carbs": 48,
+            "fat": 8
+          }
+        }
+      },
+      {
+        "version": "quick",
+        "fields": {
+          "servings": 6,
+          "nutrition": {
+            "kcal": 288,
+            "protein": 6,
+            "carbs": 48,
+            "fat": 8
+          }
+        }
+      }
+    ]
+  },
+  {
+    "slug": "livance-czech-yeast-pancakes-with-jam-and-farmer-s-cheese",
+    "base": "2026-12-15T21:45:04.169Z",
+    "why": "A 30-minute rise plus about 5 rounds of 3-inch pancakes in one skillet takes about 65 minutes, not 50.",
+    "changes": [
+      {
+        "version": "recipe",
+        "fields": {
+          "minutes": 65,
+          "activeMinutes": 35
+        }
+      }
+    ]
+  },
+  {
+    "slug": "chicken-kyiv-kotleta-po-kyivsky-butter-stuffed-breaded-chick",
+    "base": "2026-12-15T21:45:04.313Z",
+    "why": "Four large breaded thin cutlets don't fit one 12-inch skillet; frying in two batches at 2-3 minutes a side keeps the crust crisp and the time near 20 minutes.",
+    "changes": [
+      {
+        "version": "quick",
+        "replace": "Fry the cutlets 3-4 minutes per side, until deep golden and 165°F inside.",
+        "with": "Fry the cutlets in 2 batches, 2-3 minutes per side, until deep golden and 165°F inside."
+      }
+    ]
+  },
+  {
+    "slug": "kapusniak-ukrainian-sauerkraut-soup-with-smoked-pork",
+    "base": "2026-12-15T21:45:04.161Z",
+    "why": "Quick version ran in sequence (sauté, then bring 6 cups to a boil, then simmer potatoes), about 28 minutes; the potatoes now start in the broth while the ham base cooks in a skillet.",
+    "changes": [
+      {
+        "version": "quick",
+        "step": 1,
+        "text": "Bring the chicken broth and water to a boil in a large covered pot over high heat. Meanwhile cut the potatoes into ½-inch cubes and add them to the pot with the bay leaf; once boiling, simmer uncovered on medium 8-10 minutes, until the potatoes are tender."
+      },
+      {
+        "version": "quick",
+        "step": 2,
+        "text": "While the broth heats, dice the ham steak and onion and coarsely grate the carrot. Heat the vegetable oil in a large skillet over medium-high, add the ham, onion and carrot and cook 4 minutes, stirring, until the onion softens. Stir in the tomato paste for 1 minute."
+      },
+      {
+        "version": "quick",
+        "step": 3,
+        "text": "Drain and lightly squeeze the sauerkraut. When the potatoes are tender, stir the ham mixture and sauerkraut into the pot and simmer 3 minutes."
+      },
+      {
+        "version": "quick",
+        "step": 4,
+        "text": "Season with black pepper and salt, remove the bay leaf, and serve topped with sour cream and dill."
+      }
+    ]
+  },
+  {
+    "slug": "salat-olivier-russian-potato-salad-with-chicken-pickles-and",
+    "base": "2026-12-15T21:45:04.082Z",
+    "why": "Bringing a large pot of cold water to a boil before the 10-minute cook and 5-minute chill put the quick version at about 26 minutes; starting with kettle water saves the difference.",
+    "changes": [
+      {
+        "version": "quick",
+        "replace": "Bring a large pot of water with 1 tsp salt to a boil over high heat, covered.",
+        "with": "Boil a full kettle of water, pour it into a large pot with 1 tsp salt and bring back to a boil over high heat, covered."
+      }
+    ]
+  },
+  {
+    "slug": "seledka-pod-shuboy-russian-herring-under-a-fur-coat",
+    "base": "2026-12-15T21:45:04.071Z",
+    "why": "The ingredient name 'large egg' duplicated the size and would read '3 large large egg' on the shopping list.",
+    "changes": [
+      {
+        "version": "recipe",
+        "ingredient": "large egg",
+        "name": "egg"
+      }
+    ]
+  },
+  {
+    "slug": "ciorba-de-perisoare-romanian-sour-meatball-soup",
+    "base": "2026-12-15T21:45:04.157Z",
+    "why": "In the quick version, rolling a pound of meat into ¾-inch balls makes well over 100 tiny meatballs and blows the 20 minutes; walnut-size balls (about 30) still cook through in the stated 8-10 minutes.",
+    "changes": [
+      {
+        "version": "quick",
+        "replace": "With wet hands roll into small ¾-inch balls and drop into the boiling broth",
+        "with": "With wet hands roll into about 30 walnut-size (1-inch) balls and drop them into the boiling broth as you go"
+      }
+    ]
+  },
+  {
+    "slug": "papanasi-romanian-cheese-doughnuts-with-sour-cream-and-jam",
+    "base": "2026-12-15T21:45:04.299Z",
+    "why": "Frying 2 inches of oil in a 'deep skillet' or 'wide pot' can leave it more than half full and needs far more than the 4 cups listed; both versions now use a 3- to 4-quart pot, no more than half full, with about 6 cups of oil.",
+    "changes": [
+      {
+        "version": "recipe",
+        "ingredient": "vegetable oil",
+        "amount": "about 6 cups, for frying"
+      },
+      {
+        "version": "recipe",
+        "replace": "into a heavy pot or deep skillet to a depth of about 2 inches and heat",
+        "with": "into a heavy 3- to 4-quart pot to a depth of about 2 inches (no more than half full) and heat"
+      },
+      {
+        "version": "quick",
+        "ingredient": "vegetable oil",
+        "amount": "about 6 cups, for frying"
+      },
+      {
+        "version": "quick",
+        "replace": "into a wide heavy pot to a depth of about 2 inches and heat",
+        "with": "into a heavy 3- to 4-quart pot to a depth of about 2 inches (no more than half full) and heat"
+      }
+    ]
+  },
+  {
+    "slug": "lignje-na-zaru-croatian-grilled-squid-with-garlic-and-parsle",
+    "base": "2026-12-15T21:45:04.307Z",
+    "why": "Potatoes from cold water (about 28 minutes), then crushing, then grilling 2 lb of squid in batches takes about 45 minutes, not 30.",
+    "changes": [
+      {
+        "version": "recipe",
+        "fields": {
+          "minutes": 45,
+          "activeMinutes": 25
+        }
+      }
+    ]
+  },
+  {
+    "slug": "zagorski-strukli-croatian-baked-cheese-pastry-with-cream",
+    "base": "2026-12-15T21:45:04.231Z",
+    "why": "The quick phyllo version can't be done in 20 minutes: a 450°F preheat plus assembly is already about 15, and 10-12 minutes of baking won't set the raw-egg cheese filling inside the rolls.",
+    "changes": [
+      {
+        "version": "quick",
+        "drop": true
+      }
+    ]
+  },
+  {
+    "slug": "istarska-manestra-istrian-bean-and-corn-soup",
+    "base": "2026-12-15T21:45:04.355Z",
+    "why": "Quick version brought cold broth to a boil only after the sauté, then cooked potatoes 10 minutes, about 26 minutes; the broth now heats while the pancetta and vegetables cook.",
+    "changes": [
+      {
+        "version": "quick",
+        "replace": "Heat 1 tbsp olive oil in a large pot over medium-high.",
+        "with": "Put the chicken broth in a covered saucepan over high heat to get hot. Heat 1 tbsp olive oil in a large pot over medium-high."
+      },
+      {
+        "version": "quick",
+        "replace": "Add the chicken broth, potatoes cut into ½-inch cubes, and the bay leaf. Cover and bring to a boil over high heat, then boil gently 10 minutes",
+        "with": "Add the hot chicken broth, potatoes cut into ½-inch cubes, and the bay leaf. Cover and bring back to a boil over high heat, then boil gently 8-10 minutes"
+      }
+    ]
+  },
+  {
+    "slug": "fritule-croatian-fritters-with-raisins-rum-and-citrus",
+    "base": "2026-12-15T21:45:04.192Z",
+    "why": "Main: 45-minute rise plus 7-9 batches of frying is about 100 minutes, not 75, and 'serves 36' was about 2 fritters each, so it now serves 12 with nutrition per serving adjusted. Quick dropped: frying about 40 fritters 8 at a time after the oil heats can't fit in 20 minutes.",
+    "changes": [
+      {
+        "version": "recipe",
+        "fields": {
+          "minutes": 100,
+          "activeMinutes": 50,
+          "servings": 12,
+          "nutrition": {
+            "kcal": 237,
+            "protein": 5,
+            "carbs": 33,
+            "fat": 8
+          }
+        }
+      },
+      {
+        "version": "quick",
+        "drop": true
+      }
+    ]
+  },
+  {
+    "slug": "ajapsandali-georgian-eggplant-and-pepper-stew-with-herbs",
+    "base": "2026-12-15T21:45:04.157Z",
+    "why": "The main and high-protein steps (15-minute salting, two browning batches, two simmers, 10-minute rest) take about 85 minutes, not 60; the quick version browns 2 lb of small-cubed eggplant in one crowded 12-inch skillet and realistically needs about 30 minutes, so it is dropped.",
+    "changes": [
+      {
+        "version": "recipe",
+        "fields": {
+          "minutes": 85,
+          "activeMinutes": 40
+        }
+      },
+      {
+        "version": "highProtein",
+        "fields": {
+          "minutes": 85,
+          "activeMinutes": 40
+        }
+      },
+      {
+        "version": "quick",
+        "drop": true
+      }
+    ]
+  },
+  {
+    "slug": "khachapuri-adjaruli-georgian-cheese-bread-boat-with-egg",
+    "base": "2026-12-15T21:37:04.793Z",
+    "why": "The yolk is only warmed and served runny, so the recipe should point to pasteurized eggs as well as the set-yolk option.",
+    "changes": [
+      {
+        "version": "recipe",
+        "replace": "drop 1 egg yolk into each well",
+        "with": "drop 1 egg yolk into each well (pasteurized eggs are safest for a runny yolk)"
+      }
+    ]
+  },
+  {
+    "slug": "gozinaki-georgian-honey-walnut-brittle",
+    "base": "2026-12-15T21:45:04.227Z",
+    "why": "Toasting, cooling and chopping the walnuts, boiling the honey, then two 15-20 minute cooling stages add up to about 90 minutes, not 60.",
+    "changes": [
+      {
+        "version": "recipe",
+        "fields": {
+          "minutes": 90,
+          "activeMinutes": 30
+        }
+      }
+    ]
+  },
+  {
+    "slug": "matzo-ball-soup-ashkenazi-chicken-soup-with-dill-matzo-dumpl",
+    "base": "2026-12-15T21:45:04.142Z",
+    "why": "The quick version cannot fit 20 minutes: 10 cups of broth must boil, the matzo mix must firm up, and the balls then need 13-15 covered minutes, about 30 minutes in all.",
+    "changes": [
+      {
+        "version": "quick",
+        "drop": true
+      }
+    ]
+  },
+  {
+    "slug": "potato-knishes-jewish-deli-baked-potato-and-onion-pastries",
+    "base": "2026-12-15T21:45:04.290Z",
+    "why": "The quick version (microwave potatoes, fry onions, fill 8 wrappers, pan-fry in batches) takes about 35 minutes, so it is dropped; in the high-protein version 18-inch logs pressed every 2½ inches make 14 pieces, not the 12 it says.",
+    "changes": [
+      {
+        "version": "quick",
+        "drop": true
+      },
+      {
+        "version": "highProtein",
+        "replace": "Press down every 2½ inches",
+        "with": "Press down every 3 inches"
+      }
+    ]
+  },
+  {
+    "slug": "sofrito-sephardic-braised-chicken-with-potatoes-garlic-and-l",
+    "base": "2026-12-15T21:45:04.140Z",
+    "why": "Eight skin-on thighs do not brown in one batch in a 5-6 quart Dutch oven; browning in two batches makes the dish about 105 minutes.",
+    "changes": [
+      {
+        "version": "recipe",
+        "replace": "Brown the chicken skin-side down 5-6 minutes until golden, flip for 2 minutes",
+        "with": "Brown the chicken in 2 batches, skin-side down 5-6 minutes until golden, then flip for 2 minutes"
+      },
+      {
+        "version": "recipe",
+        "fields": {
+          "minutes": 105,
+          "activeMinutes": 40
+        }
+      }
+    ]
+  },
+  {
+    "slug": "gondi-persian-jewish-turkey-and-chickpea-dumplings-in-broth",
+    "base": "2026-12-15T21:45:04.116Z",
+    "why": "The optional basmati rice is listed uncooked but no step says when to cook it.",
+    "changes": [
+      {
+        "version": "recipe",
+        "ingredient": "basmati rice",
+        "amount": "1 cup uncooked, cooked per the package while the gondi simmer"
+      }
+    ]
+  },
+  {
+    "slug": "lekach-ashkenazi-spiced-honey-cake",
+    "base": "2026-12-15T21:45:04.264Z",
+    "why": "Preheating and mixing, a 55-65 minute bake and the 45 minutes of cooling the steps require come to about 120 minutes, not 95.",
+    "changes": [
+      {
+        "version": "recipe",
+        "fields": {
+          "minutes": 120
+        }
+      }
+    ]
+  },
+  {
+    "slug": "mirza-ghasemi-smoky-eggplant-with-garlic-tomato-and-egg",
+    "base": "2026-12-15T21:45:04.194Z",
+    "why": "The eggplant broils 30-35 minutes and then cools before the 20 minutes of stovetop cooking even starts, so the main and high-protein versions take about 70 minutes, not 50.",
+    "changes": [
+      {
+        "version": "recipe",
+        "fields": {
+          "minutes": 70,
+          "activeMinutes": 30
+        }
+      },
+      {
+        "version": "highProtein",
+        "fields": {
+          "minutes": 70,
+          "activeMinutes": 30
+        }
+      }
+    ]
+  },
+  {
+    "slug": "ghriba-bil-louz-moroccan-almond-crinkle-cookies",
+    "base": "2026-12-15T21:45:04.101Z",
+    "why": "Two sheets baked one at a time (12-14 minutes each) plus preheating, rolling and 10 minutes of cooling take about 55 minutes, not 40.",
+    "changes": [
+      {
+        "version": "recipe",
+        "fields": {
+          "minutes": 55,
+          "activeMinutes": 25
+        }
+      }
+    ]
+  },
+  {
+    "slug": "sumaghiyyeh-gazan-beef-chard-and-chickpea-sumac-stew",
+    "base": "2026-12-15T21:45:04.231Z",
+    "why": "All 6 cups of beef broth plus 3 cups of sumac water would make a thin soup that ½ cup tahini and 2 tbsp flour can't thicken into the traditional thick stew, so most of the broth is set aside first.",
+    "changes": [
+      {
+        "version": "recipe",
+        "replace": "Remove the onion from the pot.",
+        "with": "Remove the onion from the pot and ladle out all but about 2 cups of the broth (save the rest for soup or to loosen leftovers)."
+      }
+    ]
+  },
+  {
+    "slug": "waraq-dawali-palestinian-stuffed-grape-leaves-with-lamb",
+    "base": "2026-12-15T21:45:04.112Z",
+    "why": "At 1 heaping tsp per leaf, a jar of leaves uses only about half the rice-and-beef filling; about 1 tbsp per leaf matches the leaves to the filling.",
+    "changes": [
+      {
+        "version": "recipe",
+        "replace": "put 1 heaping tsp filling near the stem",
+        "with": "put about 1 tbsp filling near the stem"
+      },
+      {
+        "version": "highProtein",
+        "replace": "put 1 heaping tsp filling near the stem",
+        "with": "put about 1 tbsp filling near the stem"
+      }
+    ]
+  },
+  {
+    "slug": "fatayer-sabanekh-spinach-and-sumac-hand-pies",
+    "base": "2026-12-15T21:45:04.162Z",
+    "why": "The quick version can't fit in 20 minutes: the oven has to heat to 475°F, the spinach must be thawed and squeezed, 8 pies shaped, then baked 10-12 minutes, which comes to about 30 minutes.",
+    "changes": [
+      {
+        "version": "quick",
+        "drop": true
+      }
+    ]
+  },
+  {
+    "slug": "pargiyot-israeli-spiced-chicken-thighs",
+    "base": "2026-12-15T21:45:04.131Z",
+    "why": "The list has 5 garlic cloves but the steps use only 3; the marinade now takes 4.",
+    "changes": [
+      {
+        "version": "recipe",
+        "replace": "Add 2 grated cloves garlic",
+        "with": "Add 4 grated cloves garlic"
+      }
+    ]
+  },
+  {
+    "slug": "israeli-chicken-schnitzel-with-sesame-crumbs",
+    "base": "2026-12-15T21:45:04.081Z",
+    "why": "¾ cup of oil only coats a large skillet about ⅛ inch deep, not the ¼ inch the frying step asks for.",
+    "changes": [
+      {
+        "version": "recipe",
+        "ingredient": "vegetable oil",
+        "amount": "1½ cups"
+      }
+    ]
+  },
+  {
+    "slug": "harak-osbao-damascus-lentils-and-pasta-with-tamarind-and-pom",
+    "base": "2026-12-15T21:45:04.248Z",
+    "why": "In the quick version, bringing 8 cups of water to a boil on the stove before the 10-minute pasta pushes it well past 20 minutes; boiling 6 cups in a kettle keeps it on time.",
+    "changes": [
+      {
+        "version": "quick",
+        "ingredient": "water",
+        "amount": "6 cups"
+      },
+      {
+        "version": "quick",
+        "step": 1,
+        "text": "Boil 6 cups water in a kettle, pour it into a pot over high heat and add 1 tsp salt. Add the ditalini and cook 9-10 minutes, until tender. Save 1 cup pasta water, then drain."
+      }
+    ]
+  },
+  {
+    "slug": "freekeh-bi-djaj-syrian-smoked-green-wheat-with-chicken",
+    "base": "2026-12-15T21:45:04.228Z",
+    "why": "The quick version runs about 27 minutes: after the prep and the onion sauté, cracked freekeh still needs its full 15-minute simmer, and nothing else can be cut.",
+    "changes": [
+      {
+        "version": "quick",
+        "drop": true
+      }
+    ]
+  },
+  {
+    "slug": "halawet-el-jibn-syrian-sweet-cheese-rolls",
+    "base": "2026-12-15T21:45:04.309Z",
+    "why": "As written, the rolling step makes one 16-inch log, cuts off and wastes part of the dough, and then says to cut 24 pieces 1½ inches wide, which needs 36 inches of log; it now makes two 16-inch logs that give 24 pieces.",
+    "changes": [
+      {
+        "version": "recipe",
+        "step": 7,
+        "text": "Cut the dough sheet lengthwise into 2 strips, each about 6 x 16 inches. Spread half the chilled ashta in a thick line along one long edge of each strip, then, using the parchment to help, roll the dough snugly around the filling into a long log and set it seam-side down."
+      },
+      {
+        "version": "recipe",
+        "step": 8,
+        "text": "Wrap the logs in the parchment and refrigerate 30 minutes until firm enough to slice cleanly."
+      },
+      {
+        "version": "recipe",
+        "replace": "Slice the log into 24 pieces about 1½ inches wide",
+        "with": "Slice each log into 12 pieces about 1¼ inches wide"
+      }
+    ]
+  },
+  {
+    "slug": "tepsi-baytinijan-iraqi-eggplant-meatball-and-potato-bake",
+    "base": "2026-12-15T21:45:04.271Z",
+    "why": "The earlier steps use all 2½ tsp of salt, so the rice step's 'remaining salt' comes to nothing; the rice now gets its own ¾ tsp.",
+    "changes": [
+      {
+        "version": "recipe",
+        "ingredient": "salt",
+        "amount": "3¼ tsp"
+      },
+      {
+        "version": "recipe",
+        "replace": "½ tbsp olive oil and the remaining salt to a boil",
+        "with": "½ tbsp olive oil and ¾ tsp salt to a boil"
+      }
+    ]
+  },
+  {
+    "slug": "tashreeb-dijaj-iraqi-chicken-and-chickpea-stew-over-bread",
+    "base": "2026-12-15T21:45:04.110Z",
+    "why": "The quick version takes about 30 minutes: cutting 1½ lb of thighs and the other prep, browning, bringing 4 cups of broth to a boil and a 10-minute simmer. That can't be cut to 20 without losing the dried-lime broth.",
+    "changes": [
+      {
+        "version": "quick",
+        "drop": true
+      }
+    ]
+  },
+  {
+    "slug": "timman-ou-qeema-iraqi-spiced-beef-and-chickpea-stew-with-saf",
+    "base": "2026-12-15T21:45:04.211Z",
+    "why": "As written, the rice (about 30 minutes) starts only after the stew is done, so the dish takes about 155 minutes, not the 120 stated; making the rice while the stew finishes fixes the timing.",
+    "changes": [
+      {
+        "version": "recipe",
+        "replace": "For the rice, bring 2¼ cups water",
+        "with": "While the stew finishes, make the rice: bring 2¼ cups water"
+      }
+    ]
+  },
+  {
+    "slug": "potato-chop-iraqi-beef-stuffed-potato-cakes",
+    "base": "2026-12-15T21:45:04.093Z",
+    "why": "The quick version takes about 30 minutes: cook and cool the beef, make the mash, stuff and shape 8 cakes, bread them, then shallow-fry them in batches.",
+    "changes": [
+      {
+        "version": "quick",
+        "drop": true
+      }
+    ]
+  },
+  {
+    "slug": "mandi-dajaj-yemeni-oven-roasted-hawaij-chicken-over-spiced-r",
+    "base": "2026-12-15T21:45:04.114Z",
+    "why": "The steps use 3½ tsp of salt (2 tsp stock, 1 tsp rub, ½ tsp sahawiq), but the list has only 1 tbsp.",
+    "changes": [
+      {
+        "version": "recipe",
+        "ingredient": "salt",
+        "amount": "1 tbsp plus ½ tsp, divided"
+      }
+    ]
+  },
+  {
+    "slug": "couscous-bel-hout-tunisian-fish-couscous-in-spicy-red-broth",
+    "base": "2026-12-15T21:45:04.079Z",
+    "why": "The quick version takes about 30 minutes: peel and dice the potatoes, bring 4½ cups of cold water to a boil, boil the potatoes 10 minutes, then poach the fish.",
+    "changes": [
+      {
+        "version": "quick",
+        "drop": true
+      }
+    ]
+  },
+  {
+    "slug": "brik-a-l-oeuf-tunisian-crisp-pastry-with-runny-egg-and-tuna",
+    "base": "2026-12-15T21:45:04.147Z",
+    "why": "The listed 1-1½ cups of oil can't reach ½ inch deep in a 10-12 inch skillet (that takes 3-4 cups); the depth is now ¼ inch, which the brik shallow-fries well in and which the oil amounts now match.",
+    "changes": [
+      {
+        "version": "recipe",
+        "ingredient": "vegetable oil",
+        "amount": "1½ cups"
+      },
+      {
+        "version": "recipe",
+        "replace": "to about ½ inch deep",
+        "with": "to about ¼ inch deep"
+      },
+      {
+        "version": "quick",
+        "replace": "about ½ inch deep",
+        "with": "about ¼ inch deep"
+      },
+      {
+        "version": "highProtein",
+        "ingredient": "vegetable oil",
+        "amount": "1½ cups"
+      },
+      {
+        "version": "highProtein",
+        "replace": "about ½ inch deep",
+        "with": "about ¼ inch deep"
+      }
+    ]
+  },
+  {
+    "slug": "mtewem-algiers-garlic-meatballs-with-chickpeas-in-red-sauce",
+    "base": "2026-12-15T21:45:04.291Z",
+    "why": "The quick version can't be done in 20 minutes: grating the garlic, rolling 28 meatballs, browning them and a 10-minute simmer take about 30.",
+    "changes": [
+      {
+        "version": "quick",
+        "drop": true
+      }
+    ]
+  },
+  {
+    "slug": "thieboudienne-senegalese-fish-and-rice",
+    "base": "2026-12-15T21:38:52.257Z",
+    "why": "The main recipe now says plainly that the cassava must be fully tender; the quick version takes about 30 minutes (rof, slicing, frying the paste, boiling the vegetables, then the fish), not 20.",
+    "changes": [
+      {
+        "version": "recipe",
+        "replace": "until the fish flakes easily (145°F) and the vegetables are tender.",
+        "with": "until the fish flakes easily (145°F) and the vegetables are tender. The cassava must be fully tender all the way through; if it is still firm, lift out the fish first and simmer the cassava a few minutes more."
+      },
+      {
+        "version": "quick",
+        "drop": true
+      }
+    ]
+  },
+  {
+    "slug": "ndizi-nyama-green-banana-and-beef-stew",
+    "base": "2026-12-15T21:45:04.330Z",
+    "why": "The quick version can't fit in 20 minutes: slicing the beef and peeling and cutting three green plantains take over 10 minutes before 20 minutes of cooking.",
+    "changes": [
+      {
+        "version": "quick",
+        "drop": true
+      }
+    ]
+  },
+  {
+    "slug": "mchemsho-wa-kuku-chicken-and-vegetable-stew",
+    "base": "2026-12-15T21:45:04.176Z",
+    "why": "The quick version takes about 30 minutes: cutting the chicken and quartering potatoes, carrots, onion, tomatoes and pepper, then searing and a 12-minute simmer.",
+    "changes": [
+      {
+        "version": "quick",
+        "drop": true
+      }
+    ]
+  },
+  {
+    "slug": "obe-ata-nigerian-red-pepper-chicken-stew",
+    "base": "2026-12-15T21:45:04.148Z",
+    "why": "Eight drumsticks crowd a Dutch oven and won't brown in one go, so brown them in two batches; the time now covers that.",
+    "changes": [
+      {
+        "version": "recipe",
+        "replace": "brown the drumsticks 3-4 minutes per side, until golden.",
+        "with": "brown the drumsticks in 2 batches so they don't crowd, 3-4 minutes per side, until golden."
+      },
+      {
+        "version": "recipe",
+        "fields": {
+          "minutes": 80,
+          "activeMinutes": 35
+        }
+      }
+    ]
+  },
+  {
+    "slug": "nigerian-meat-pie",
+    "base": "2026-12-15T21:45:04.077Z",
+    "why": "The filling (1 lb beef plus potato, carrots and onion) is about 4 cups, so 3 tbsp per pie leaves more than a third of it unused; about ⅓ cup each uses it all, as the high-protein version does.",
+    "changes": [
+      {
+        "version": "recipe",
+        "replace": "Spoon about 3 tbsp filling onto one half of each circle.",
+        "with": "Spoon about ⅓ cup filling onto one half of each circle, leaving a ½-inch border, so all the filling is used."
+      }
+    ]
+  },
+  {
+    "slug": "boiled-yam-and-egg-sauce",
+    "base": "2026-12-15T21:45:04.288Z",
+    "why": "In US stores \"yam\" usually means orange sweet potato; the dish needs African white yam, so the ingredient is now puna yam (as in asaro).",
+    "changes": [
+      {
+        "version": "recipe",
+        "ingredient": "yam",
+        "name": "puna yam"
+      },
+      {
+        "version": "recipe",
+        "replace": "Meanwhile peel the yam,",
+        "with": "Meanwhile peel the puna yam (gloves help if raw yam makes your hands itch),"
+      },
+      {
+        "version": "quick",
+        "ingredient": "yam",
+        "name": "puna yam"
+      },
+      {
+        "version": "quick",
+        "replace": "Peel the yam and cut",
+        "with": "Peel the puna yam and cut"
+      },
+      {
+        "version": "highProtein",
+        "ingredient": "yam",
+        "name": "puna yam"
+      },
+      {
+        "version": "highProtein",
+        "replace": "Meanwhile peel the yam,",
+        "with": "Meanwhile peel the puna yam,"
+      }
+    ]
+  },
+  {
+    "slug": "puff-puff-fried-dough-balls",
+    "base": "2026-12-15T21:45:04.140Z",
+    "why": "6 cups of oil can't reach \"at least 2½ inches\" in a normal heavy pot without a narrow pan filled over half full; now about 2 inches in a 3- to 4-quart pot, no more than half full.",
+    "changes": [
+      {
+        "version": "recipe",
+        "replace": "pour the vegetable oil into a heavy pot to a depth of at least 2½ inches and heat over medium to 350°F.",
+        "with": "pour the vegetable oil into a heavy 3- to 4-quart pot (it should be about 2 inches deep, with the pot no more than half full) and heat over medium to 350°F."
+      }
+    ]
+  },
+  {
+    "slug": "accara-black-eyed-pea-fritters-with-kaani-sauce",
+    "base": "2026-12-15T21:45:04.114Z",
+    "why": "Frying oil: 6 cups is not 2-3 inches deep in a normal heavy pot, so name a 3- to 4-quart pot no more than half full; the quick version's 1 cup of oil is far less than ½ inch in a large skillet; the high-protein version fries half again as much batter, which takes about 20 minutes more than stated.",
+    "changes": [
+      {
+        "version": "recipe",
+        "replace": "heat 2-3 inches of vegetable oil (about 6 cups) in a heavy pot",
+        "with": "heat the 6 cups of vegetable oil in a heavy 3- to 4-quart pot (about 2 inches deep, with the pot no more than half full)"
+      },
+      {
+        "version": "quick",
+        "ingredient": "vegetable oil",
+        "amount": "1½ cups for shallow frying, plus 3 tbsp for sauce"
+      },
+      {
+        "version": "quick",
+        "replace": "Heat ½ inch of vegetable oil (about 1 cup) in a large skillet",
+        "with": "Heat about ¼ inch of vegetable oil (about 1½ cups) in a large 10- to 12-inch skillet"
+      },
+      {
+        "version": "highProtein",
+        "replace": "heat 2-3 inches of vegetable oil (about 6 cups) in a heavy pot",
+        "with": "heat the 6 cups of vegetable oil in a heavy 3- to 4-quart pot (about 2 inches deep, with the pot no more than half full)"
+      },
+      {
+        "version": "highProtein",
+        "fields": {
+          "minutes": 85,
+          "activeMinutes": 60
+        }
+      }
+    ]
+  },
+  {
+    "slug": "kenyan-beef-pilau",
+    "base": "2026-12-15T21:45:04.086Z",
+    "why": "The onions only brown after the beef is drained and the pot wiped, so the steps run about 105 minutes (110 for the high-protein version), not 80/85.",
+    "changes": [
+      {
+        "version": "recipe",
+        "fields": {
+          "minutes": 105,
+          "activeMinutes": 35
+        }
+      },
+      {
+        "version": "highProtein",
+        "fields": {
+          "minutes": 110,
+          "activeMinutes": 35
+        }
+      }
+    ]
+  },
+  {
+    "slug": "pweza-wa-nazi-octopus-coconut-curry",
+    "base": "2026-12-15T21:45:04.227Z",
+    "why": "1½ lb of frozen octopus won't thaw in 8 minutes of cold water and can't be sliced frozen; the quick version now starts from thawed octopus and says to thaw it ahead.",
+    "changes": [
+      {
+        "version": "quick",
+        "ingredient": "precooked octopus",
+        "amount": "1½ lb, thawed if frozen (or squid)"
+      },
+      {
+        "version": "quick",
+        "step": 1,
+        "text": "Start with thawed precooked octopus: if yours is frozen, thaw it beforehand, sealed in a zip-top bag in a bowl of cold water, about 30 minutes (not counted in the 20 minutes). Thinly slice the onion and green chile, grate the garlic and ginger."
+      }
+    ]
+  },
+  {
+    "slug": "vitumbua-coconut-rice-pancakes",
+    "base": "2026-12-15T21:45:04.115Z",
+    "why": "About ½ tsp oil per cup for roughly 28 puffs is nearly 5 tbsp, not 3.",
+    "changes": [
+      {
+        "version": "recipe",
+        "ingredient": "vegetable oil",
+        "amount": "5 tbsp, for the pan"
+      }
+    ]
+  },
+  {
+    "slug": "sambuus-somali-beef-samosas",
+    "base": "2026-12-15T21:45:04.034Z",
+    "why": "The 20-minute version can't be done in 20 minutes (cooking the filling, folding 16 triangles by hand and frying in batches is closer to 30), and the deep-fry steps now name a pot that keeps the oil no more than half full.",
+    "changes": [
+      {
+        "version": "recipe",
+        "replace": "heavy pot (at least 3 inches deep)",
+        "with": "heavy pot at least 4 inches tall (never more than half full)"
+      },
+      {
+        "version": "highProtein",
+        "replace": "heavy pot (at least 3 inches deep)",
+        "with": "heavy pot at least 4 inches tall (never more than half full)"
+      },
+      {
+        "version": "quick",
+        "drop": true
+      }
+    ]
+  },
+  {
+    "slug": "chicken-luwombo-chicken-steamed-in-banana-leaves",
+    "base": "2026-12-15T21:45:04.272Z",
+    "why": "The quick version needs softening and cutting 8 banana leaves, cutting and mixing the filling, tying 4 parcels and 12-14 minutes of steaming, which is closer to 30 minutes than 20.",
+    "changes": [
+      {
+        "version": "quick",
+        "drop": true
+      }
+    ]
+  },
+  {
+    "slug": "maraq-fahfah-somali-lamb-and-vegetable-soup",
+    "base": "2026-12-15T21:45:04.291Z",
+    "why": "Prepping everything first, browning in batches, bringing 8-9 cups of water to a boil and the 45 + 15 + 10 minutes of simmering add up to about 110 minutes, not 85.",
+    "changes": [
+      {
+        "version": "recipe",
+        "fields": {
+          "minutes": 110,
+          "activeMinutes": 30
+        }
+      },
+      {
+        "version": "highProtein",
+        "fields": {
+          "minutes": 115,
+          "activeMinutes": 35
+        }
+      }
+    ]
+  },
+  {
+    "slug": "katogo-green-bananas-cooked-in-beef-stew",
+    "base": "2026-12-15T21:45:04.173Z",
+    "why": "1-inch beef chuck is nowhere near 'nearly tender' after 30-35 minutes of simmering; the simmer and total times now allow for it.",
+    "changes": [
+      {
+        "version": "recipe",
+        "replace": "simmer on low 30 minutes, until the beef is nearly tender",
+        "with": "simmer on low 50-60 minutes, until the beef is nearly tender"
+      },
+      {
+        "version": "recipe",
+        "fields": {
+          "minutes": 100
+        }
+      },
+      {
+        "version": "highProtein",
+        "replace": "simmer on low 35 minutes, until the beef is nearly tender",
+        "with": "simmer on low 50-60 minutes, until the beef is nearly tender"
+      },
+      {
+        "version": "highProtein",
+        "fields": {
+          "minutes": 105
+        }
+      }
+    ]
+  },
+  {
+    "slug": "simsim-beans-beans-in-roasted-sesame-paste",
+    "base": "2026-12-15T21:45:04.324Z",
+    "why": "The posho used about 2⅔ to 3 parts water to 1 part cornmeal, which makes a soft porridge that never turns stiff and pulls away from the pot; it now uses 2 to 1.",
+    "changes": [
+      {
+        "version": "recipe",
+        "ingredient": "water",
+        "amount": "5½ cups, divided"
+      },
+      {
+        "version": "recipe",
+        "replace": "bring 4 cups water and ½ tsp salt to a boil in a medium pot",
+        "with": "bring 3 cups water and ½ tsp salt to a boil in a medium pot"
+      },
+      {
+        "version": "quick",
+        "ingredient": "water",
+        "amount": "4½ cups, divided"
+      },
+      {
+        "version": "quick",
+        "replace": "bring 4 cups water and ½ tsp salt to a boil in a covered medium pot",
+        "with": "bring 3 cups water and ½ tsp salt to a boil in a covered medium pot"
+      },
+      {
+        "version": "highProtein",
+        "ingredient": "water",
+        "amount": "5 cups, divided"
+      },
+      {
+        "version": "highProtein",
+        "replace": "bring 3 cups water and ½ tsp salt to a boil in a medium pot",
+        "with": "bring 2 cups water and ½ tsp salt to a boil in a medium pot"
+      }
+    ]
+  },
+  {
+    "slug": "caril-de-amendoim-peanut-and-coconut-chicken-curry",
+    "base": "2026-12-15T21:45:04.156Z",
+    "why": "1½ cups cornmeal in 4 cups water makes soft porridge, not stiff xima that pulls away from the pot; the xima now uses 3 cups water (2 to 1).",
+    "changes": [
+      {
+        "version": "recipe",
+        "ingredient": "water",
+        "amount": "4½ cups"
+      },
+      {
+        "version": "recipe",
+        "replace": "bring the remaining 4 cups water and ½ tsp salt to a boil",
+        "with": "bring the remaining 3 cups water and ½ tsp salt to a boil"
+      }
+    ]
+  },
+  {
+    "slug": "mugaati-n-amaggi-meat-and-egg-stuffed-griddle-bread",
+    "base": "2026-12-15T21:45:04.358Z",
+    "why": "Cooking four filled tortillas one at a time after the beef took the quick version to about 30 minutes; it now cooks two at a time in two pans.",
+    "changes": [
+      {
+        "version": "quick",
+        "step": 2,
+        "text": "Wipe out the skillet and set it and a second large skillet or griddle over medium; brush each with ½ tbsp vegetable oil. Warm a flour tortilla in each pan, 15 seconds per side, so it folds easily."
+      },
+      {
+        "version": "quick",
+        "step": 3,
+        "text": "In 2 small bowls, beat 1 egg with a quarter of the beef in each. Pour one into the center of each tortilla, spread into a square, and fold the four sides over to make a square parcel."
+      }
+    ]
+  },
+  {
+    "slug": "eru-shredded-eru-greens-with-beef-and-smoked-fish",
+    "base": "2026-12-15T21:45:04.093Z",
+    "why": "Simmering 3½ cups water covered leaves far more than 1 cup of stock, which would make the eru soupy, and 1-inch chuck needs closer to an hour to get tender; the steps now say to reduce the stock and allow the time.",
+    "changes": [
+      {
+        "version": "recipe",
+        "replace": "simmer on medium-low 40-45 minutes, until the beef is tender",
+        "with": "simmer on medium-low 55-60 minutes, until the beef is tender"
+      },
+      {
+        "version": "recipe",
+        "replace": "there should be about 1 cup stock left (add water if less)",
+        "with": "you want about 1 cup stock in the pot: if there is more, boil it uncovered a few minutes to reduce it; if less, add water"
+      },
+      {
+        "version": "recipe",
+        "fields": {
+          "minutes": 85
+        }
+      }
+    ]
+  },
+  {
+    "slug": "sauce-feuille-ivorian-greens-sauce-with-pork",
+    "base": "2026-12-15T21:45:04.236Z",
+    "why": "Browning the pork in two batches (14-16 minutes), softening the onion, bringing the pot to a boil, the 40-45 minute braise and the final 10 minutes add up to about 85 minutes, not 65.",
+    "changes": [
+      {
+        "version": "recipe",
+        "fields": {
+          "minutes": 85,
+          "activeMinutes": 35
+        }
+      }
+    ]
+  },
+  {
+    "slug": "alloco-fried-ripe-plantains-with-chili-onion-sauce",
+    "base": "2026-12-15T21:45:04.193Z",
+    "why": "'A heavy medium pot (about 1½ inches deep)' could be read as a shallow pan; it now says a saucepan at least 3 inches tall, never more than half full.",
+    "changes": [
+      {
+        "version": "recipe",
+        "replace": "into a heavy medium pot (about 1½ inches deep)",
+        "with": "into a heavy saucepan at least 3 inches tall (oil about 1½ inches deep, never more than half full)"
+      }
+    ]
+  },
+  {
+    "slug": "beignets-haricots-cameroonian-puff-puff-with-stewed-beans",
+    "base": "2026-12-15T21:45:04.135Z",
+    "why": "The deep-fry steps gave the oil depth but no pot size; they now say a pot at least 4 inches tall, never more than half full (ingredient names left to the other fix).",
+    "changes": [
+      {
+        "version": "recipe",
+        "replace": "into a heavy pot to 2 inches deep",
+        "with": "into a heavy pot at least 4 inches tall, to 2 inches deep (never more than half full),"
+      },
+      {
+        "version": "quick",
+        "replace": "into a heavy pot to 2 inches deep",
+        "with": "into a heavy pot at least 4 inches tall, to 2 inches deep (never more than half full),"
+      },
+      {
+        "version": "highProtein",
+        "replace": "2 inches deep in a heavy pot,",
+        "with": "2 inches deep in a heavy pot at least 4 inches tall (never more than half full),"
+      }
+    ]
+  },
+  {
+    "slug": "kabalagala-banana-pancakes",
+    "base": "2026-12-15T21:45:04.328Z",
+    "why": "The deep-fry step gave the oil depth but no pot size; it now says a saucepan at least 4 inches tall, never more than half full.",
+    "changes": [
+      {
+        "version": "recipe",
+        "replace": "into a heavy pot to a depth of about 2 inches",
+        "with": "into a heavy saucepan at least 4 inches tall, to a depth of about 2 inches (never more than half full),"
+      }
+    ]
+  },
+  {
+    "slug": "kabuli-palaw-afghan-rice-with-lamb-carrots-and-raisins",
+    "base": "2026-12-15T21:45:04.245Z",
+    "why": "Browning onions and lamb, an hour's simmer, parboiling and a 40-minute steam add up to about 155 minutes, not 120.",
+    "changes": [
+      {
+        "version": "recipe",
+        "fields": {
+          "minutes": 155,
+          "activeMinutes": 50
+        }
+      }
+    ]
+  },
+  {
+    "slug": "mantu-afghan-beef-dumplings-with-yogurt-and-split-pea-sauce",
+    "base": "2026-12-15T21:45:04.242Z",
+    "why": "A heaping teaspoon per wrapper uses well under half of a pound of beef plus two onions across 36 mantu; a heaping tablespoon matches the filling.",
+    "changes": [
+      {
+        "version": "recipe",
+        "replace": "set 1 heaping teaspoon filling",
+        "with": "set 1 heaping tablespoon filling"
+      }
+    ]
+  },
+  {
+    "slug": "sabzi-challow-afghan-lamb-and-spinach-stew-with-rice",
+    "base": "2026-12-15T21:45:04.114Z",
+    "why": "Two batches of browning, 15-18 minutes of onions, a 45-minute braise and 25 more with the spinach come to about two hours, not 95 minutes.",
+    "changes": [
+      {
+        "version": "recipe",
+        "fields": {
+          "minutes": 120,
+          "activeMinutes": 40
+        }
+      }
+    ]
+  },
+  {
+    "slug": "borani-banjan-afghan-eggplant-with-tomatoes-and-garlic-yogur",
+    "base": "2026-12-15T21:45:04.191Z",
+    "why": "Salting 20 minutes, broiling two pans one at a time (about 24 minutes) and a 25-30 minute simmer take about 80-85 minutes, not 60.",
+    "changes": [
+      {
+        "version": "recipe",
+        "fields": {
+          "minutes": 80,
+          "activeMinutes": 35
+        }
+      },
+      {
+        "version": "highProtein",
+        "fields": {
+          "minutes": 85,
+          "activeMinutes": 35
+        }
+      }
+    ]
+  },
+  {
+    "slug": "bolani-afghan-potato-and-scallion-stuffed-flatbread",
+    "base": "2026-12-15T21:45:04.298Z",
+    "why": "The tortilla version can't be done in 20 minutes: microwaving and mashing the potatoes takes 12, then 8 half-moons fry 3 at a time in three 3-4 minute batches.",
+    "changes": [
+      {
+        "version": "quick",
+        "drop": true
+      }
+    ]
+  },
+  {
+    "slug": "yakhni-pulao-pakistani-chicken-pulao-cooked-in-spiced-broth",
+    "base": "2026-12-15T21:45:04.206Z",
+    "why": "The quick version did all the slicing before the pan went on, which puts it near 30 minutes; the chicken and aromatics are now prepped while the onion fries.",
+    "changes": [
+      {
+        "version": "quick",
+        "step": 1,
+        "text": "Thinly slice the onion. Heat the vegetable oil in a large deep skillet or Dutch oven over high. Add the cumin seed, cinnamon stick, bay leaves, cardamom pods, cloves and peppercorns for 20 seconds, then the onion; fry 5-6 minutes, stirring often, until deep golden. While it fries, slice the chicken thighs into thin strips, mince the garlic, grate the ginger, slit the green chilies and chop the tomato."
+      },
+      {
+        "version": "quick",
+        "removeStep": 2
+      }
+    ]
+  },
+  {
+    "slug": "aloo-gosht-pakistani-lamb-and-potato-curry",
+    "base": "2026-12-15T21:45:04.328Z",
+    "why": "2 lb of bone-in lamb won't brown in one go in a Dutch oven; brown it in two batches as the high-protein version does.",
+    "changes": [
+      {
+        "version": "recipe",
+        "replace": "Add the lamb and brown on all sides, 8-10 minutes, turning occasionally.",
+        "with": "Add the lamb in two batches and brown on all sides, 5-6 minutes per batch, turning occasionally."
+      }
+    ]
+  },
+  {
+    "slug": "chapli-kebab-peshawari-spiced-beef-patties",
+    "base": "2026-12-15T21:45:04.228Z",
+    "why": "Eight 5-inch patties fry 2-3 at a time, so the main recipe needs about 55 minutes; the quick version had the oil heating through all the prep, so it now heats just before frying.",
+    "changes": [
+      {
+        "version": "recipe",
+        "fields": {
+          "minutes": 55,
+          "activeMinutes": 45
+        }
+      },
+      {
+        "version": "quick",
+        "replace": "Raise the heat to medium-high. Fry 4 patties per skillet",
+        "with": "Heat the vegetable oil, divided between two large skillets, over medium-high until shimmering, about 2 minutes. Fry 4 patties per skillet"
+      },
+      {
+        "version": "quick",
+        "removeStep": 1
+      }
+    ]
+  },
+  {
+    "slug": "maash-ki-daal-pakistani-dry-style-urad-dal",
+    "base": "2026-12-15T21:45:04.168Z",
+    "why": "The 20-minute soak comes before about 14 minutes of masala, a 15-22 minute simmer and a 5-minute rest, so the dish takes about 60-70 minutes, not 45-50.",
+    "changes": [
+      {
+        "version": "recipe",
+        "fields": {
+          "minutes": 60,
+          "activeMinutes": 25
+        }
+      },
+      {
+        "version": "highProtein",
+        "fields": {
+          "minutes": 70,
+          "activeMinutes": 25
+        }
+      }
+    ]
+  },
+  {
+    "slug": "aloo-bhorta-bangladeshi-mustard-oil-mashed-potatoes",
+    "base": "2026-12-15T21:45:04.296Z",
+    "why": "The quick title promised 15 minutes but the recipe takes 18.",
+    "changes": [
+      {
+        "version": "quick",
+        "fields": {
+          "title": "20-minute microwave aloo bhorta"
+        }
+      }
+    ]
+  },
+  {
+    "slug": "dal-bhat-with-maas-ko-daal-nepali-black-lentils-and-rice",
+    "base": "2026-12-15T21:45:04.311Z",
+    "why": "The quick version uses ordinary canned lentils, not black lentils, so the title shouldn't promise black lentils.",
+    "changes": [
+      {
+        "version": "quick",
+        "fields": {
+          "title": "20-minute dal bhat with lentils"
+        }
+      }
+    ]
+  },
+  {
+    "slug": "aloo-bodi-tama-nepali-potato-black-eyed-pea-and-bamboo-shoot",
+    "base": "2026-12-15T21:45:04.114Z",
+    "why": "In the quick version, prepping everything first and then a 10-12 minute potato simmer took close to 30 minutes; the potatoes now microwave while the rest is prepped, then simmer briefly.",
+    "changes": [
+      {
+        "version": "quick",
+        "step": 1,
+        "text": "Measure out 2 tbsp of the water, then put the rest on to boil in a kettle or covered pot. Peel the potatoes, cut into ½-inch cubes and put them in a microwave-safe bowl with the 2 tbsp water; cover and microwave on high 5-6 minutes, until nearly tender. Meanwhile finely chop the onion, mince the garlic, grate the ginger and chop the tomatoes; drain and rinse the black-eyed peas and bamboo shoots."
+      },
+      {
+        "version": "quick",
+        "step": 4,
+        "text": "Drain the potatoes and add them with the bamboo shoots, black-eyed peas and the hot water. Cover, bring back to a boil and simmer 6-7 minutes, until the potatoes are fully tender."
+      }
+    ]
+  },
+  {
+    "slug": "khasi-ko-masu-nepali-dashain-lamb-curry",
+    "base": "2026-12-15T21:45:04.265Z",
+    "why": "Browning in batches, 15-20 minutes of onions, the tomato masala, an hour-plus simmer and reducing take about 125 minutes (145 for the 3-lb version), not 100-110.",
+    "changes": [
+      {
+        "version": "recipe",
+        "fields": {
+          "minutes": 125,
+          "activeMinutes": 55
+        }
+      },
+      {
+        "version": "highProtein",
+        "fields": {
+          "minutes": 145,
+          "activeMinutes": 60
+        }
+      }
+    ]
+  },
+  {
+    "slug": "kukhura-ko-masu-nepali-chicken-curry",
+    "base": "2026-12-15T21:45:04.175Z",
+    "why": "In the quick version the chicken was sliced before anything went in the pan, putting it near 28 minutes; it's now sliced and marinated while the onion browns.",
+    "changes": [
+      {
+        "version": "quick",
+        "step": 1,
+        "text": "Thinly slice the onion and crush ½ tsp sichuan peppercorns."
+      },
+      {
+        "version": "quick",
+        "step": 3,
+        "text": "Add the onion and ½ tsp salt and cook, stirring now and then, 5-6 minutes until browned at the edges. While it cooks, slice the 1½ lb chicken thighs into thin ½-inch strips and toss with ⅓ cup yogurt, ½ tsp turmeric and 1 tsp salt."
+      }
+    ]
+  },
+  {
+    "slug": "sel-roti-nepali-sweet-rice-ring-bread",
+    "base": "2026-12-15T21:45:04.110Z",
+    "why": "6 cups of oil can't reach 3 inches deep in a pot wide enough for 5-inch rings; give a pot size, a real depth, and say the pot must stay no more than half full.",
+    "changes": [
+      {
+        "version": "recipe",
+        "replace": "in a deep, heavy pot (oil at least 3 inches deep)",
+        "with": "in a deep, heavy pot about 8 inches across (oil about 1½-2 inches deep, the pot no more than half full)"
+      }
+    ]
+  },
+  {
+    "slug": "kukul-mas-curry-sri-lankan-chicken-curry-with-goraka",
+    "base": "2026-12-15T21:45:04.053Z",
+    "why": "In the quick version, all the slicing came before cooking and was followed by an 8-10 minute simmer, about 27 minutes in all; the chicken is now prepped while the onion cooks, and the thin strips simmer 7-8 minutes.",
+    "changes": [
+      {
+        "version": "quick",
+        "step": 1,
+        "text": "Thinly slice the onion, chop the tomatoes, and finely grate the ginger and garlic."
+      },
+      {
+        "version": "quick",
+        "step": 2,
+        "text": "Heat the coconut oil in a large skillet over medium-high heat. Add the curry leaves, pandan leaf and onion with ½ tsp salt; cook 4-5 minutes, stirring now and then, until softened and starting to brown. While it cooks, slice the boneless chicken thigh into thin ½-inch strips and toss with 1 tbsp tamarind paste, the turmeric, black pepper and 1 tsp salt."
+      },
+      {
+        "version": "quick",
+        "replace": "Simmer briskly 8-10 minutes",
+        "with": "Simmer briskly 7-8 minutes"
+      },
+      {
+        "version": "quick",
+        "removeStep": 3
+      }
+    ]
+  },
+  {
+    "slug": "dimlama-uzbek-layered-lamb-and-vegetable-braise",
+    "base": "2026-12-15T21:45:04.356Z",
+    "why": "About 8 lb of beef and chunked vegetables won't fit under the lid of a 6-quart pot. In the quick version, all the slicing came before the pan went on (about 29 minutes); the vegetables are now sliced while the beef browns.",
+    "changes": [
+      {
+        "version": "recipe",
+        "replace": "Heat the vegetable oil in a heavy 6-quart Dutch oven over medium-high.",
+        "with": "Heat the vegetable oil in a heavy 7- to 8-quart Dutch oven or kazan over medium-high (the layers pile high before they settle)."
+      },
+      {
+        "version": "quick",
+        "step": 1,
+        "text": "Prep: slice the yellow onion and smash the garlic cloves."
+      },
+      {
+        "version": "quick",
+        "step": 2,
+        "text": "Heat the vegetable oil in a 12-inch deep skillet or Dutch oven over high. Add the ground beef and onion and cook 5-6 minutes, breaking up the meat now and then, until browned with no pink left (160°F); while it cooks, slice the yukon gold potatoes ⅛ inch thin, cut the red bell pepper into thin strips and slice the tomatoes. Stir in the ground cumin, ground coriander, 1 tsp salt and the black pepper."
+      },
+      {
+        "version": "quick",
+        "replace": "then on medium 10-12 minutes until the potatoes are tender when pierced",
+        "with": "then on medium 9-10 minutes until the potatoes are tender when pierced"
+      }
+    ]
+  },
+  {
+    "slug": "tovuq-shurva-uzbek-chicken-and-vegetable-soup",
+    "base": "2026-12-15T21:45:04.124Z",
+    "why": "In the quick version, bringing 6 cups of cold broth to a boil with the vegetables and then simmering 10 minutes took about 30 minutes; the broth now heats while the onion cooks.",
+    "changes": [
+      {
+        "version": "quick",
+        "step": 1,
+        "text": "Bring the chicken broth to a boil in a covered saucepan over high heat (or heat it in the microwave). Meanwhile heat the vegetable oil in a large pot over medium-high, add the diced yellow onion and cook 4 minutes until softening."
+      },
+      {
+        "version": "quick",
+        "step": 3,
+        "text": "Add the hot chicken broth, bay leaves and the yukon gold potatoes cut into ½-inch cubes (if using). Cover, return to a boil over high heat, then simmer briskly 8-10 minutes until the carrots and potatoes are tender."
+      }
+    ]
+  },
+  {
+    "slug": "qovoq-manti-uzbek-steamed-pumpkin-dumplings",
+    "base": "2026-12-15T21:45:04.365Z",
+    "why": "¾ cup water plus an egg for 2½ cups flour makes a soft, sticky dough, not the stiff dough that rolls to 1/16 inch. The quick version can't fold 32 dumplings and steam them in batches in 20 minutes.",
+    "changes": [
+      {
+        "version": "recipe",
+        "ingredient": "water",
+        "amount": "½ cup, plus 1-2 tbsp as needed"
+      },
+      {
+        "version": "recipe",
+        "replace": "add the egg and water, and knead",
+        "with": "add the egg and ½ cup water (plus 1-2 tbsp more only if it won't come together), and knead"
+      },
+      {
+        "version": "highProtein",
+        "ingredient": "water",
+        "amount": "½ cup, plus 1-2 tbsp as needed"
+      },
+      {
+        "version": "highProtein",
+        "replace": "add the egg and water, and knead",
+        "with": "add the egg and ½ cup water (plus 1-2 tbsp more only if it won't come together), and knead"
+      },
+      {
+        "version": "quick",
+        "drop": true
+      }
+    ]
+  },
+  {
+    "slug": "samsa-uzbek-baked-beef-and-onion-hand-pies",
+    "base": "2026-12-15T21:45:04.133Z",
+    "why": "The quick version is cooked ground beef in pan-fried tortilla triangles, which isn't recognizably samsa (raw meat and onion baked in flaky pastry), and frying in two batches takes about 25 minutes anyway.",
+    "changes": [
+      {
+        "version": "quick",
+        "drop": true
+      }
+    ]
+  },
+  {
+    "slug": "buuz-mongolian-steamed-lamb-dumplings",
+    "base": "2026-12-15T21:45:04.272Z",
+    "why": "Rolling and pleating 32 buuz by hand and steaming them in two rounds takes closer to 2 hours than 90 minutes, and the quick version's 32 hand-pleated purses plus steaming in batches cannot fit in 20 minutes.",
+    "changes": [
+      {
+        "version": "recipe",
+        "fields": {
+          "minutes": 115,
+          "activeMinutes": 70
+        }
+      },
+      {
+        "version": "quick",
+        "drop": true
+      }
+    ]
+  },
+  {
+    "slug": "khuushuur-mongolian-pan-fried-lamb-pastries",
+    "base": "2026-12-15T21:45:04.324Z",
+    "why": "Only two folded 8-inch tortillas fit in a 12-inch skillet, so frying 8 of them one pan at a time takes over 20 minutes; the quick version now uses two skillets.",
+    "changes": [
+      {
+        "version": "quick",
+        "step": 3,
+        "text": "Heat ¼ cup vegetable oil in each of two 12-inch skillets over medium until shimmering (start them while you fill the tortillas). Fry 2 pastries per skillet, pressing with a spatula, about 3 minutes per side, until crisp and golden and the filling reaches 160°F; repeat with the last 4."
+      }
+    ]
+  },
+  {
+    "slug": "guriltai-shul-mongolian-lamb-and-noodle-soup",
+    "base": "2026-12-15T21:45:04.169Z",
+    "why": "In the quick version the potato simmers 7 minutes before the noodles and then 5-6 more, which pushes it past 20 minutes; ⅓-inch potato cubes are tender after about 10 minutes in all.",
+    "changes": [
+      {
+        "version": "quick",
+        "replace": "cook at a lively simmer 7 minutes, until the potato is nearly tender",
+        "with": "cook at a lively simmer 4 minutes, until the potato starts to soften"
+      }
+    ]
+  },
+  {
+    "slug": "bansh-mongolian-boiled-lamb-dumplings",
+    "base": "2026-12-15T21:45:04.293Z",
+    "why": "Rolling and filling 32-36 dumplings by hand and boiling them in two batches takes about 20 minutes longer than stated, and the quick version's 40 hand-folded dumplings boiled in two batches cannot fit in 20 minutes.",
+    "changes": [
+      {
+        "version": "recipe",
+        "fields": {
+          "minutes": 95,
+          "activeMinutes": 55
+        }
+      },
+      {
+        "version": "highProtein",
+        "fields": {
+          "minutes": 100,
+          "activeMinutes": 60
+        }
+      },
+      {
+        "version": "quick",
+        "drop": true
+      }
+    ]
+  },
+  {
+    "slug": "semur-daging-indonesian-sweet-soy-braised-beef",
+    "base": "2026-12-15T21:45:04.161Z",
+    "why": "The water listed covers only the braise, but the rice needs another 2¼ cups, and step 4 didn't say how much water goes into the braise.",
+    "changes": [
+      {
+        "version": "recipe",
+        "ingredient": "water",
+        "amount": "2½ cups, plus 2¼ cups for the rice"
+      },
+      {
+        "version": "recipe",
+        "replace": "cinnamon stick and water, scraping",
+        "with": "cinnamon stick and 2½ cups water, scraping"
+      }
+    ]
+  },
+  {
+    "slug": "ayam-bakar-indonesian-sweet-soy-grilled-chicken",
+    "base": "2026-12-15T21:45:04.296Z",
+    "why": "The water listed (1½ cups) covers only the paste and braise; the rice needs another 2¼ cups.",
+    "changes": [
+      {
+        "version": "recipe",
+        "ingredient": "water",
+        "amount": "1½ cups, plus 2¼ cups for the rice"
+      }
+    ]
+  },
+  {
+    "slug": "klepon-pandan-rice-balls-with-palm-sugar",
+    "base": "2026-12-15T21:45:04.052Z",
+    "why": "Step 2 says to use ½ tsp pandan extract when there are no pandan leaves, but the ingredient list only has ¼ tsp.",
+    "changes": [
+      {
+        "version": "recipe",
+        "ingredient": "pandan extract",
+        "amount": "¼ tsp (½ tsp if not using pandan leaves)"
+      }
+    ]
+  },
+  {
+    "slug": "popiah-singapore-fresh-spring-rolls",
+    "base": "2026-12-15T21:45:04.161Z",
+    "why": "Rolling 16 popiah one after another takes 10-15 minutes on its own, which pushes the quick version past 20 minutes. It now ends with a roll-your-own popiah spread at the table, the way Singapore families serve it.",
+    "changes": [
+      {
+        "version": "quick",
+        "step": 6,
+        "text": "Set out the popiah wrappers (under a damp towel), sweet bean sauce, sambal oelek, garlic water, lettuce, bean sprouts, drained filling, egg, peanut sugar and fried shallot so everyone rolls their own at the table, Singapore popiah-party style: spread a wrapper with the sauces, layer the fillings near the bottom, fold in the sides and roll up tightly."
+      }
+    ]
+  },
+  {
+    "slug": "murtabak-spiced-lamb-and-egg-stuffed-pancake",
+    "base": "2026-12-15T21:45:04.141Z",
+    "why": "In the quick version, cooking the filling (about 10 minutes) and then the two stuffed parathas one after another (7-8 minutes each) adds up to about 30 minutes, so it can't be done in 20.",
+    "changes": [
+      {
+        "version": "quick",
+        "drop": true
+      }
+    ]
+  },
+  {
+    "slug": "taiwanese-beef-noodle-soup-hong-shao-niu-rou-mian",
+    "base": "2026-12-15T21:45:04.150Z",
+    "why": "Step 8 was garbled ('a separate pot of 1 cup water topped up to a large pot'), and the water amount didn't match the steps. In the quick version, the 10-minute broth simmer pushed the total well past 20 minutes.",
+    "changes": [
+      {
+        "version": "recipe",
+        "ingredient": "water",
+        "amount": "8 cups, plus more for parboiling and boiling noodles"
+      },
+      {
+        "version": "recipe",
+        "step": 8,
+        "text": "Bring a large pot of water to a boil. Blanch the halved baby bok choy 1 minute and lift out, then cook the fresh wheat noodles in the same water per package (usually 3-4 minutes) until chewy; drain."
+      },
+      {
+        "version": "quick",
+        "replace": "simmer briskly 10 minutes",
+        "with": "simmer briskly 5 minutes"
+      }
+    ]
+  },
+  {
+    "slug": "hong-kong-baked-pork-chop-rice-guk-ju-pa-fan",
+    "base": "2026-12-15T21:45:04.166Z",
+    "why": "Four 6-oz chops pounded to ¼ inch won't fit in one 12-inch skillet, so they need to be fried in two batches.",
+    "changes": [
+      {
+        "version": "recipe",
+        "replace": "Cook the chops 2-3 minutes per side until golden",
+        "with": "Cook the chops in 2 batches, 2-3 minutes per side, until golden"
+      }
+    ]
+  },
+  {
+    "slug": "chu-hou-beef-brisket-with-daikon-cantonese-braised-brisket",
+    "base": "2026-12-15T21:45:04.034Z",
+    "why": "The water listed covers only the braise and blanching; the rice in step 7 needs another 2¼ cups.",
+    "changes": [
+      {
+        "version": "recipe",
+        "ingredient": "water",
+        "amount": "4 cups, plus 2¼ cups for the rice and more for blanching"
+      }
+    ]
+  },
+  {
+    "slug": "siu-mai-pork-and-shrimp-dim-sum-dumplings",
+    "base": "2026-12-15T21:45:04.152Z",
+    "why": "The quick version needs about 5 minutes of chopping, 20 siu mai shaped by hand and 10-12 minutes of steaming, which comes to over 25 minutes.",
+    "changes": [
+      {
+        "version": "quick",
+        "drop": true
+      }
+    ]
+  },
+  {
+    "slug": "kyet-tha-aloo-hin-burmese-chicken-and-potato-curry",
+    "base": "2026-12-15T21:45:04.136Z",
+    "why": "The quick version added raw potato cubes and then simmered 10-12 minutes after the paste and chicken, which took about 30 minutes. The potatoes now parcook in the microwave while the paste is made, and the chicken is cut smaller.",
+    "changes": [
+      {
+        "version": "quick",
+        "step": 1,
+        "text": "Cut the yukon gold potatoes into ½-inch cubes, put them in a microwave-safe bowl with 2 tbsp of the water, cover and microwave on high 6 minutes, until just tender. Meanwhile blend the yellow onion, garlic and ginger in a food processor to a coarse paste, and cut the boneless skinless chicken thighs into 1-inch pieces; toss the chicken with ½ tsp turmeric, the salt and 1 tbsp fish sauce."
+      },
+      {
+        "version": "quick",
+        "step": 4,
+        "text": "Add the potatoes with any liquid, the remaining 1 tbsp fish sauce and the rest of the water (about 1⅓ cups). Bring to a boil, cover and simmer over medium 7-8 minutes, until the potatoes are soft and the chicken reaches 165°F."
+      }
+    ]
+  },
+  {
+    "slug": "yan-su-ji-taiwanese-popcorn-chicken",
+    "base": "2026-12-15T21:45:04.270Z",
+    "why": "2 cups of oil gives ¾ inch in a wok, but only about ⅜ inch in the 12-inch skillet the steps also allow.",
+    "changes": [
+      {
+        "version": "recipe",
+        "ingredient": "vegetable oil",
+        "amount": "2 cups in a wok (about 4 cups in a 12-inch skillet)"
+      },
+      {
+        "version": "quick",
+        "ingredient": "vegetable oil",
+        "amount": "2 cups in a wok (about 4 cups in a 12-inch skillet)"
+      },
+      {
+        "version": "highProtein",
+        "ingredient": "vegetable oil",
+        "amount": "2 cups in a wok (about 4 cups in a 12-inch skillet)"
+      }
+    ]
+  },
+  {
+    "slug": "kuy-teav-cambodian-pork-noodle-soup",
+    "base": "2026-12-15T21:45:04.233Z",
+    "why": "The quick version brought 8 cups of broth to a boil, simmered it 10 minutes and then cooked the pork, which runs well past 20 minutes; it now heats covered and simmers 5 minutes (the thin daikon still cooks about 10 minutes in all).",
+    "changes": [
+      {
+        "version": "quick",
+        "step": 1,
+        "text": "Bring 8 cups water to a boil, covered, for the noodles. In a second pot, bring the low-sodium chicken broth, rinsed dried shrimp, sliced yellow onion and thinly sliced daikon to a boil on high, covered, then simmer 5 minutes."
+      }
+    ]
+  },
+  {
+    "slug": "mok-pa-lao-fish-steamed-in-banana-leaves",
+    "base": "2026-12-15T21:45:04.367Z",
+    "why": "The steps use 2 lime leaves in the paste plus one torn leaf on each of the 4 packets, which is more leaves than the list gave (3 in the paste in the high-protein version).",
+    "changes": [
+      {
+        "version": "recipe",
+        "ingredient": "makrut lime leaf",
+        "amount": "6 leaves"
+      },
+      {
+        "version": "quick",
+        "ingredient": "makrut lime leaf",
+        "amount": "6 leaves"
+      },
+      {
+        "version": "highProtein",
+        "ingredient": "makrut lime leaf",
+        "amount": "7 leaves"
+      }
+    ]
+  },
+  {
+    "slug": "nam-khao-lao-crispy-rice-salad",
+    "base": "2026-12-15T21:45:04.083Z",
+    "why": "Som moo is cured raw pork and goes into the salad uncooked; the steps now say to fry it to 160°F unless the package says it is fully cooked.",
+    "changes": [
+      {
+        "version": "recipe",
+        "step": 6,
+        "text": "Meanwhile, crumble or dice the som moo (or use diced ham). Som moo is cured raw pork: unless the package says it is fully cooked, fry it in a dry skillet over medium heat 3-4 minutes, stirring, until sizzling and cooked through (160°F), then let it cool. Thinly slice the shallot and scallions, roughly chop the roasted peanuts, and juice the limes. Separate the green leaf lettuce into cups."
+      },
+      {
+        "version": "quick",
+        "step": 4,
+        "text": "While the rice fries, crumble the som moo (or dice ham). Som moo is cured raw pork: unless the package says it is fully cooked, fry it in a second small skillet over medium heat 3-4 minutes, stirring, until sizzling and cooked through (160°F). Slice the shallot and scallions, chop the peanuts, juice the limes and separate the lettuce leaves."
+      },
+      {
+        "version": "highProtein",
+        "step": 6,
+        "text": "Meanwhile, crumble or dice the som moo (or use diced ham). Som moo is cured raw pork: unless the package says it is fully cooked, fry it in a dry skillet over medium heat 4-5 minutes, stirring, until sizzling and cooked through (160°F), then let it cool. Thinly slice the shallot and scallions, chop the roasted peanuts, and juice the limes. Separate the lettuce into cups."
+      }
+    ]
+  },
+  {
+    "slug": "aussie-meat-pie-beef-and-gravy-pie",
+    "base": "2026-12-15T21:45:04.174Z",
+    "why": "Frozen puff pastry needs about 40 minutes on the counter to unfold without cracking, but it was only set out a few minutes before use; the main and high-protein versions now set it out at the start, and the quick version uses pastry thawed in the fridge.",
+    "changes": [
+      {
+        "version": "recipe",
+        "replace": "Heat the olive oil in a large skillet over medium heat.",
+        "with": "Set the frozen puff pastry sheet on the counter to thaw, about 40 minutes. Heat the olive oil in a large skillet over medium heat."
+      },
+      {
+        "version": "recipe",
+        "replace": "Meanwhile, set the puff pastry sheet and pie crust on the counter to soften",
+        "with": "Meanwhile, set the pie crust on the counter to soften"
+      },
+      {
+        "version": "quick",
+        "ingredient": "frozen puff pastry",
+        "amount": "1 sheet, thawed overnight in the fridge"
+      },
+      {
+        "version": "quick",
+        "replace": "set the puff pastry sheet on the counter to soften while you cook",
+        "with": "take the fridge-thawed puff pastry sheet out to soften slightly while you cook"
+      },
+      {
+        "version": "highProtein",
+        "replace": "Heat the olive oil in a large Dutch oven or deep skillet over medium heat.",
+        "with": "Set the frozen puff pastry sheet on the counter to thaw, about 40 minutes. Heat the olive oil in a large Dutch oven or deep skillet over medium heat."
+      },
+      {
+        "version": "highProtein",
+        "replace": "Meanwhile, soften the puff pastry and pie crust on the counter",
+        "with": "Meanwhile, soften the pie crust on the counter"
+      }
+    ]
+  },
+  {
+    "slug": "bacon-and-egg-pie-kiwi-breakfast-pie",
+    "base": "2026-12-15T21:45:04.156Z",
+    "why": "The steps run in sequence: a 30-40 minute pastry thaw, then assembly, a 35-40 minute bake (45-55 in the high-protein version) and a 10-minute rest. That is about 90 and 105 minutes, not 75 and 85.",
+    "changes": [
+      {
+        "version": "recipe",
+        "fields": {
+          "minutes": 90
+        }
+      },
+      {
+        "version": "highProtein",
+        "fields": {
+          "minutes": 105
+        }
+      }
+    ]
+  },
+  {
+    "slug": "afghan-biscuits-chocolate-cornflake-biscuits",
+    "base": "2026-12-15T21:45:04.161Z",
+    "why": "Mixing, shaping 20 biscuits, a 16-minute bake, 20 minutes of cooling, icing and a 10-minute set add up to about 70 minutes, not 50.",
+    "changes": [
+      {
+        "version": "recipe",
+        "fields": {
+          "minutes": 70,
+          "activeMinutes": 25
+        }
+      }
+    ]
+  },
+  {
+    "slug": "halifax-donair-spiced-beef-in-pita-with-sweet-garlic-sauce",
+    "base": "2026-12-15T21:45:04.139Z",
+    "why": "In the quick version, four ⅛-inch sheets of 6 oz meat are each about 10 inches across, so they can only be seared one at a time at 2-3 minutes a side, which is about 30 minutes in all; now the meat is pressed thin on a sheet pan and broiled in one batch.",
+    "changes": [
+      {
+        "version": "quick",
+        "step": 3,
+        "text": "Heat the broiler to high with a rack about 4 inches from the element. Brush a foil-lined rimmed sheet pan with the vegetable oil, then press the meat onto it in an even layer about ¼ inch thick (lay a sheet of parchment on top and press with your palms, then peel the parchment off)."
+      },
+      {
+        "version": "quick",
+        "step": 4,
+        "text": "Broil 5-7 minutes, rotating the pan once, until the top is browned and crisp at the edges and the meat is cooked through to 160°F. Cut into thin strips with a sharp knife or pizza wheel."
+      }
+    ]
+  },
+  {
+    "slug": "chicken-fricot-acadian-chicken-and-potato-stew-with-savory",
+    "base": "2026-12-15T21:45:04.105Z",
+    "why": "The quick version can't be done in 20 minutes: dicing 1½ lb potatoes, bringing 5 cups of liquid to a boil with them, cooking them 5 minutes and then steaming the dumplings 8-10 minutes takes about 30 minutes.",
+    "changes": [
+      {
+        "version": "quick",
+        "drop": true
+      }
+    ]
+  },
+  {
+    "slug": "bannock-skillet-quick-bread",
+    "base": "2026-12-15T21:45:04.189Z",
+    "why": "In the quick version, six 3-inch rounds ½ inch thick use only about half of a 3-cup-flour dough; the rounds are now 3½ inches across and ¾ inch thick, with a cooking time to match.",
+    "changes": [
+      {
+        "version": "quick",
+        "replace": "about 3 inches across and ½ inch thick",
+        "with": "about 3½ inches across and ¾ inch thick"
+      },
+      {
+        "version": "quick",
+        "replace": "cover and cook on medium 4-5 minutes",
+        "with": "cover and cook on medium 6-7 minutes"
+      },
+      {
+        "version": "quick",
+        "replace": "Flip, cover and cook 4-5 minutes more",
+        "with": "Flip, cover and cook 6-7 minutes more"
+      },
+      {
+        "version": "quick",
+        "fields": {
+          "minutes": 20
+        }
+      }
+    ]
+  },
+  {
+    "slug": "boil-up-maori-pork-bone-soup-with-watercress-and-doughboys",
+    "base": "2026-12-15T21:45:04.133Z",
+    "why": "In the quick version, the dough from 1 cup of flour was to be dropped as \"8 small teaspoon-size doughboys\", which uses only a fraction of it; it now makes about 16 heaped-teaspoon doughboys, given 8-10 minutes.",
+    "changes": [
+      {
+        "version": "quick",
+        "replace": "Drop 8 small teaspoon-size doughboys on top, cover and simmer over medium-high 8 minutes",
+        "with": "Drop the dough on top in heaped teaspoons (about 16 small doughboys), cover and simmer over medium-high 8-10 minutes"
+      }
+    ]
+  },
+  {
+    "slug": "sangah-corn-cassava-leaf-and-palm-nut-stew",
+    "base": "2026-12-15T21:45:04.289Z",
+    "why": "Cassava leaves are safe only when cooked long and uncovered; the first boil goes from 30 to 45 minutes for margin (the leaves cook 70 minutes in all).",
+    "changes": [
+      {
+        "version": "recipe",
+        "replace": "then simmer uncovered over medium for 30 minutes, stirring now and then, until the leaves darken",
+        "with": "then simmer uncovered over medium for 45 minutes, stirring now and then and adding a splash of water if it gets dry, until the leaves darken"
+      },
+      {
+        "version": "recipe",
+        "fields": {
+          "minutes": 75
+        }
+      },
+      {
+        "version": "highProtein",
+        "replace": "then simmer uncovered over medium for 30 minutes, stirring now and then, until the leaves darken",
+        "with": "then simmer uncovered over medium for 45 minutes, stirring now and then and adding a splash of water if it gets dry, until the leaves darken"
+      },
+      {
+        "version": "highProtein",
+        "fields": {
+          "minutes": 75
+        }
+      }
+    ]
+  },
+  {
+    "slug": "pasticada-dalmatian-braised-beef-with-prunes-and-red-wine",
+    "base": "2026-12-15T21:45:04.330Z",
+    "why": "\"prošek or ruby port\" was two products in one ingredient name.",
+    "changes": [
+      {
+        "version": "recipe",
+        "ingredient": "prošek or ruby port",
+        "name": "ruby port",
+        "amount": "½ cup (or Croatian prošek)"
+      },
+      {
+        "version": "quick",
+        "ingredient": "prošek or ruby port",
+        "name": "ruby port",
+        "amount": "¼ cup (or Croatian prošek)"
+      }
+    ]
+  },
+  {
+    "slug": "picadillo-de-chayote-costa-rican-chayote-and-corn-hash",
+    "base": "2026-12-15T21:45:04.146Z",
+    "why": "\"culantro or cilantro\" was two herbs in one ingredient name.",
+    "changes": [
+      {
+        "version": "recipe",
+        "ingredient": "culantro or cilantro",
+        "name": "cilantro",
+        "amount": "¼ cup chopped (or culantro)"
+      },
+      {
+        "version": "quick",
+        "ingredient": "culantro or cilantro",
+        "name": "cilantro",
+        "amount": "¼ cup chopped (or culantro)"
+      }
+    ]
+  },
+  {
+    "slug": "sancocho-dominicano-dominican-mixed-meat-and-root-vegetable",
+    "base": "2026-12-15T21:45:04.143Z",
+    "why": "In US stores \"yam\" usually means orange sweet potato; sancocho uses white yam (ñame).",
+    "changes": [
+      {
+        "version": "recipe",
+        "ingredient": "yam",
+        "name": "white yam",
+        "amount": "½ lb (ñame)"
+      },
+      {
+        "version": "quick",
+        "ingredient": "yam",
+        "name": "white yam",
+        "amount": "½ lb (ñame)"
+      }
+    ]
+  },
+  {
+    "slug": "zurek-polish-sour-rye-soup-with-sausage-and-egg",
+    "base": "2026-12-15T21:45:04.247Z",
+    "why": "Steps spell kielbasa as the ingredient list does.",
+    "changes": [
+      {
+        "version": "quick",
+        "replace": "slice the smoked kiełbasa",
+        "with": "slice the smoked kielbasa"
+      }
+    ]
+  },
+  {
+    "slug": "vol-au-vent-belgian-chicken-mushroom-and-meatball-ragout-in",
+    "base": "2026-12-15T21:45:04.167Z",
+    "why": "Quick version: most US stores sell puff pastry shells frozen and unbaked (20-25 minutes in the oven); the amount now says to use baked ones or bake them ahead.",
+    "changes": [
+      {
+        "version": "quick",
+        "ingredient": "baked puff pastry shell",
+        "amount": "4 shells, from a bakery or baked ahead (frozen shells take about 25 minutes in the oven)"
+      }
+    ]
   }
 ]
