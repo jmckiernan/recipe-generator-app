@@ -4,7 +4,7 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { useSQLiteContext } from 'expo-sqlite';
+import { useSQLiteContext } from '../db/context';
 import { useAppData } from '../state';
 import * as repo from '../db/repo';
 import { buildReport, reasonLabel, TOSS_REASONS, type LogEvent, type Report, type Tip } from '../domain/insights';

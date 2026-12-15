@@ -12,7 +12,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { Image, Linking, Pressable, Text, View } from 'react-native';
 import { Stack, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { amountFor } from '../../data/amounts';
-import { useSQLiteContext } from 'expo-sqlite';
+import { useSQLiteContext } from '../../db/context';
 import { useAppData } from '../../state';
 import { findItemFor } from '../../domain/inventory';
 import { cookingChanges } from '../../domain/remix';

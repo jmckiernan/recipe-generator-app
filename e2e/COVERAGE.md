@@ -46,7 +46,7 @@ Fixed settings:
 | Unknown route: an in-app not-found screen | navigation | mobile, es | ✓ (was E2E-006) |
 | Each tab opens its screen and keeps its place; sidebar entries on wide screens | navigation › getting around | mobile, desktop | ✓ |
 | Stack screens opened from Taste go back to Taste; header back button names its target | navigation | mobile | ✓ (was E2E-022) |
-| A stack screen opened by URL in a new tab has a way back | navigation | mobile | ✓ (was E2E-005) |
+| A stack screen opened by URL in a new tab (the first still open) has a way back | navigation | mobile | ✓ (was E2E-005) |
 | Wide screens: headings and tab titles | navigation | desktop | ✓ (was E2E-021) |
 | Tab buttons named once, without emoji | navigation | mobile | ✓ (was E2E-024) |
 | Chips, tabs and sidebar say which one is chosen; steppers say when they can't go further | navigation, settings | mobile, desktop | ✓ (was E2E-051) |
@@ -206,7 +206,7 @@ All plan tests run with the clock fixed at Wed 2027-03-10 15:00 UTC.
 | Owner and member: cook assignments sync | plan | ✓ |
 | Offline in a household: nothing lost, the next change uploads it | offline | ✓ (mobile, desktop) |
 | Offline in a household: uploads when the connection comes back | offline | ✓ (was E2E-054) |
-| Two tabs: the second asks before taking over; each can take the data back | data-safety | ✓ |
+| Two tabs at once: both work, food added in either shows in the other without a reload; the first closes and the second carries on with everything | data-safety | ✓ |
 | Sharing toggles, kids' portions, "your turn" rotation, joining a second household, sessions expiring mid-use | – | ~ Token refresh runs in the plan tests (a fixed clock ahead of the session makes supabase-js refresh at once); the rest isn't driven. |
 
 ## 11. Plans, billing, invites (`billing`, `ai`)

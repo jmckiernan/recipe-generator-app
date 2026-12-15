@@ -2,7 +2,7 @@
 // Used on Recipe videos and Taste & settings.
 import { useState } from 'react';
 import { ActivityIndicator, Image, Pressable, Text, View } from 'react-native';
-import { useSQLiteContext } from 'expo-sqlite';
+import { useSQLiteContext } from '../db/context';
 import { useAppData } from '../state';
 import { normalizeInstagramHandle, parseYoutubeChannelInput } from '../domain/social';
 import type { Creator, VideoPlatform } from '../domain/types';

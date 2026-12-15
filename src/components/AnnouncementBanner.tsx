@@ -7,7 +7,7 @@
 import { useEffect, useState } from 'react';
 import { Linking, Pressable, Text, View } from 'react-native';
 import { type Href, router } from 'expo-router';
-import { useSQLiteContext } from 'expo-sqlite';
+import { useSQLiteContext } from '../db/context';
 import { useAppData } from '../state';
 import { getSetting, setSetting } from '../sync/bank';
 import { type Announcement, announcementLive, announcementText } from '../domain/content';

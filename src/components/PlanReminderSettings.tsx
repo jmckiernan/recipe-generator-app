@@ -2,7 +2,7 @@
 // Kept on this device only (each person sets their own).
 
 import { Platform, Text } from 'react-native';
-import { useSQLiteContext } from 'expo-sqlite';
+import { useSQLiteContext } from '../db/context';
 import { useAppData } from '../state';
 import { getProfile, saveProfile } from '../db/repo';
 import { ensurePermission } from '../notifications';

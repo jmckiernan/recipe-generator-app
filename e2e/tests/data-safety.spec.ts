@@ -1,7 +1,8 @@
 // What you save stays saved: reloads right after a change, the first launch's recipe-bank
-// download running at the same time, and the app open in two tabs (only one tab can hold
-// the on-device database on the web; the other pauses and can take it back).
+// download running at the same time, and the app open in two tabs (on the web one tab
+// holds the on-device database and the others use it through that tab: src/db/tabs.ts).
 
+import { App } from '../support/app';
 import { expect, test } from '../support/fixtures';
 
 test.describe('saving', () => {
@@ -56,25 +57,46 @@ test.describe('saving', () => {
 });
 
 test.describe('two tabs', () => {
-  test('a second tab asks before taking over, and each tab can take the data back', async ({ app, page, context, t }) => {
+  test('the app works in two tabs at once, each shows what the other changed, and the second carries on when the first closes', async ({ app, page, context }) => {
     await app.start('/fridge');
     await app.addFood('chicken, rice');
 
-    const second = await context.newPage();
-    await second.goto('/fridge');
-    await expect(second.getByText(t('account.tabs.elsewhereTitle'))).toBeVisible();
-    await second.getByRole('button', { name: t('account.tabs.useHere') }).click();
-    await expect(second.getByRole('button', { name: /^rice · / })).toBeVisible();
-    // The first tab pauses instead of writing over the second.
-    await expect(page.getByText(t('account.tabs.movedTitle'))).toBeVisible();
+    // A second tab works too (it uses the data through the first): no "open in another tab".
+    const other = new App(await context.newPage(), app.t, app.control, app.lang, app.wide, app.watch);
+    await other.open('/fridge');
+    await expect(other.foodRows()).toHaveCount(2);
+    await expect(other.page.getByText(app.t('account.tabs.elsewhereTitle'))).toHaveCount(0);
 
-    await second.getByPlaceholder(t('food.fridge.addPlaceholder')).fill('milk');
-    await second.getByRole('button', { name: t('common.add'), exact: true }).first().click();
-    await expect(second.getByRole('button', { name: /^milk · / })).toBeVisible();
-
-    await page.getByRole('button', { name: t('account.tabs.useHere') }).click();
-    await expect(page.getByRole('button', { name: /^milk · / })).toBeVisible();
+    // What's added in either tab shows in the other, without a reload.
+    await other.addFood('milk');
     await expect(app.foodRows()).toHaveCount(3);
-    await expect(second.getByText(t('account.tabs.movedTitle'))).toBeVisible();
+    await app.addFood('eggs');
+    await expect(other.foodRows()).toHaveCount(4);
+
+    // The first tab holds the data. Close it: the second opens it itself and keeps going.
+    await page.close();
+    await other.addFood('butter');
+    await expect(other.foodRows()).toHaveCount(5);
+    await other.reload();
+    await expect(other.foodRows()).toHaveCount(5);
+  });
+
+  test('a recipe open in one tab follows what you add in My Food in the other', async ({ app, context }) => {
+    const { t } = app;
+    await app.start('/fridge');
+    await app.addFood('bread');
+
+    const recipe = new App(await context.newPage(), app.t, app.control, app.lang, app.wide, app.watch);
+    await recipe.open('/recipe/grilled-cheese');
+    const haveIt = recipe.live(recipe.page.getByText(t('plan.recipe.haveIt'), { exact: true }));
+    const need = recipe.live(recipe.page.getByText(t('plan.recipe.need'), { exact: true }));
+    await expect(haveIt.first()).toBeVisible();
+    const [had, needed] = [await haveIt.count(), await need.count()];
+    expect(needed).toBeGreaterThan(0);
+
+    // Cheese goes in the fridge in the first tab; the recipe in the second says you have it now.
+    await app.addFood('cheese');
+    await expect(haveIt).toHaveCount(had + 1);
+    await expect(need).toHaveCount(needed - 1);
   });
 });

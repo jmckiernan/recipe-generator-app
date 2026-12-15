@@ -1,7 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, Text, View } from 'react-native';
 import { Stack, useNavigationContainerRef, usePathname, type ErrorBoundaryProps } from 'expo-router';
+// Phones (and browsers that can't share between tabs) open the database with expo-sqlite's provider.
+// eslint-disable-next-line no-restricted-imports
 import { SQLiteProvider } from 'expo-sqlite';
+import { FromSQLiteProvider } from '../db/context';
 import { DB_NAME, migrate } from '../db/schema';
 import { repairRefiledItems } from '../db/repo';
 import { gateConnection } from '../db/transaction';
@@ -9,7 +12,7 @@ import { AppDataProvider, useAppData } from '../state';
 import { Button, useColors } from '../components/ui';
 import { Sidebar } from '../components/Sidebar';
 import { useWide } from '../components/layout';
-import { TabGuard } from '../components/TabGuard';
+import { sharesTabs, TabGuard } from '../components/TabGuard';
 import { ReminderSync } from '../components/usePlanReminder';
 import { CookSync } from '../components/useMealCooks';
 import { InviteRedeemer } from '../components/InviteRedeemer';
@@ -128,10 +131,12 @@ const RELOADS_KEY = 'fridgechef-db-reloads';
 const MAX_AUTO_RELOADS = 3;
 
 /**
- * Opens the app database. On the web, if another tab or window (possibly an older
- * version of the site) still holds the browser's database files, the engine can't
- * start in this page, and only a fresh page load can try again. So: reload a few
- * times with growing pauses, then explain what to close instead of a blank page.
+ * Opens the app database. On the web, every FridgeChef tab uses the one database: the
+ * first tab opens it and the others go through that tab (TabGuard, db/tabs.ts). If the
+ * browser's database files are still held (by a window of an older version of the site,
+ * say), the engine can't start in this page, and only a fresh page load can try again.
+ * So: reload a few times with growing pauses, then explain what to close instead of a
+ * blank page.
  */
 function Database({ children }: { children: React.ReactNode }) {
   const { t } = useT();
@@ -182,14 +187,20 @@ function Database({ children }: { children: React.ReactNode }) {
       </View>
     );
   }
+  if (sharesTabs()) {
+    return (
+      <TabGuard onInit={opened} onError={onError}>
+        {children}
+      </TabGuard>
+    );
+  }
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
       <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' }}>
         <ActivityIndicator color={C.primary} />
       </View>
-      {/* Non-suspense mode closes the database on unmount, so a paused tab really lets go of it. */}
       <SQLiteProvider databaseName={DB_NAME} onInit={opened} useSuspense={false} onError={onError}>
-        {children}
+        <FromSQLiteProvider>{children}</FromSQLiteProvider>
       </SQLiteProvider>
     </View>
   );
@@ -278,25 +289,23 @@ export default function RootLayout() {
     <LanguageProvider setting={undefined}>
       <ThemeProvider>
         <NavigationTheme>
-          <TabGuard>
-            <Database>
-              <AppDataProvider>
-                <ProfileLanguage>
-                  <ThemePrefSync />
-                  <ThemedStatusBar />
-                  <ReminderSync />
-                  <CookSync />
-                  <InviteRedeemer />
-                  <DocumentTitle />
-                  <ActiveCounter />
-                  <AnalyticsSync />
-                  <Shell>
-                    <AppStack />
-                  </Shell>
-                </ProfileLanguage>
-              </AppDataProvider>
-            </Database>
-          </TabGuard>
+          <Database>
+            <AppDataProvider>
+              <ProfileLanguage>
+                <ThemePrefSync />
+                <ThemedStatusBar />
+                <ReminderSync />
+                <CookSync />
+                <InviteRedeemer />
+                <DocumentTitle />
+                <ActiveCounter />
+                <AnalyticsSync />
+                <Shell>
+                  <AppStack />
+                </Shell>
+              </ProfileLanguage>
+            </AppDataProvider>
+          </Database>
         </NavigationTheme>
       </ThemeProvider>
     </LanguageProvider>
