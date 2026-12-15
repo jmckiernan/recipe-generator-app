@@ -1330,7 +1330,9 @@ the front, at most every 6 hours, signed in or not (`src/sync/bank.ts`).
 - To fill the bank, see `scripts/recipe-bank/README.md`.
 - Collections (`/collections`) group bank, built-in and saved recipes into curated sets
   (Weeknight in 20, High-protein, Desserts, Baking day, No-cook, No-bake desserts, Microwave meals, each cuisine
-  with 12+ dishes, …), each showing how many you can make now. No-cook, No-bake and
+  with 12+ dishes, …), each showing how many you can make now. Each cuisine with 12 or more dishes has a
+  row of its own (Peruvian, Haitian, Persian…); smaller ones share their region's row (Latin American,
+  Caribbean, Nordic…), and other names for a cuisine count with it (Tex-Mex with Mexican). No-cook, No-bake and
   Microwave come from the bank recipe's tags (`no-cook`, `no-bake`, `microwave`), then the
   title ("No-Cook …", "No-Bake …", "Microwave …", "Mug …"), never the steps, so a recipe
   that says "microwave to reheat" isn't a microwave meal. They're also chips under "Kind of
