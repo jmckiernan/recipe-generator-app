@@ -4,8 +4,9 @@
 // Walmart gets a search link per item. Copy list and the share sheet always work.
 
 import { useEffect, useMemo, useState } from 'react';
-import { Linking, Pressable, Share, Text, View } from 'react-native';
+import { Linking, Pressable, Text, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
+import { shareOrCopy } from '../lib/shareText';
 import { type DeliveryItem, deliveryText, INSTACART_HOME, walmartLinks } from '../domain/delivery';
 import { instacartListUrl, instacartReady } from '../sync/delivery';
 import { AFFILIATE_IDS } from '../lib/affiliateConfig';
@@ -41,6 +42,12 @@ export function SendToDelivery({ items, shareText, skipped }: { items: DeliveryI
     const ok = await Clipboard.setStringAsync(text).catch(() => false);
     setNote(ok ? msg : t('food.delivery.copyFailed'));
     return ok;
+  }
+
+  async function share() {
+    setNote(undefined);
+    const outcome = await shareOrCopy(shareText);
+    if (outcome !== 'shared') setNote(t(outcome === 'copied' ? 'food.delivery.copied' : 'food.delivery.shareFailed'));
   }
 
   async function instacart() {
@@ -108,7 +115,7 @@ export function SendToDelivery({ items, shareText, skipped }: { items: DeliveryI
 
       <Row>
         {items.length > 0 && <Button label={t('food.delivery.copyList')} kind="secondary" onPress={() => copy(t('food.delivery.copied'))} />}
-        <Button label={t('food.delivery.share')} kind="secondary" onPress={() => Share.share({ message: shareText })} />
+        <Button label={t('food.delivery.share')} kind="secondary" onPress={() => void share()} />
       </Row>
       {note && <Text style={{ color: C.primary, fontWeight: '600' }}>{note}</Text>}
     </View>

@@ -3,8 +3,7 @@
 // food history, and the Want to cook list (bookmarks).
 
 import { useState } from 'react';
-import { ActivityIndicator, Platform, Share, Text, View } from 'react-native';
-import * as Clipboard from 'expo-clipboard';
+import { ActivityIndicator, Platform, Text, View } from 'react-native';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData } from '../state';
 import { getProfile, saveProfile } from '../db/repo';
@@ -12,6 +11,7 @@ import { isValidInviteCode, portionLabel } from '../domain/household';
 import { Button, useColors, Card, Chip, H2, Input, Muted, Row } from '../components/ui';
 import { Page } from '../components/layout';
 import { confirm } from '../components/confirm';
+import { shareOrCopy } from '../lib/shareText';
 import { ShareChoices } from '../components/ShareChoices';
 import { HouseholdPeople } from '../components/HouseholdPeople';
 import { useT } from '../i18n/LanguageProvider';
@@ -221,27 +221,11 @@ function InHousehold() {
     if (ok) await run(hh.leaveHousehold);
   };
 
-  // Phones open the share sheet. Browsers use the Web Share API where there is one,
-  // and otherwise copy the invite.
+  // Phones open the share sheet; browsers without one copy the invite.
   const shareInvite = async () => {
     setNote(undefined);
-    const message = t('account.household.inviteMessage', { code });
-    if (Platform.OS !== 'web') {
-      await Share.share({ message }).catch(() => undefined);
-      return;
-    }
-    const nav = typeof navigator !== 'undefined' ? navigator : undefined;
-    const data: ShareData = { title: 'FridgeChef', text: message };
-    if (nav?.share && (!nav.canShare || nav.canShare(data))) {
-      try {
-        await nav.share(data);
-        return;
-      } catch (e) {
-        if (e instanceof Error && e.name === 'AbortError') return;
-      }
-    }
-    const copied = await Clipboard.setStringAsync(message).catch(() => false);
-    setNote(t(copied ? 'account.household.inviteCopied' : 'account.household.inviteCopyFailed'));
+    const outcome = await shareOrCopy(t('account.household.inviteMessage', { code }));
+    if (outcome !== 'shared') setNote(t(outcome === 'copied' ? 'account.household.inviteCopied' : 'account.household.inviteCopyFailed'));
   };
 
   return (

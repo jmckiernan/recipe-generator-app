@@ -2,7 +2,7 @@
 // with anything expiring soon pinned to the top.
 
 import { useRef, useState } from 'react';
-import { Platform, Pressable, Share, Text, View } from 'react-native';
+import { Platform, Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData } from '../../state';
@@ -18,6 +18,7 @@ import { FridgeIcon } from '../../components/FridgeIcon';
 import { Button, useColors, Card, Chip, ExpiryBadge, H2, Input, Muted, Row } from '../../components/ui';
 import { Columns, Masonry, Page, SectionTitle, Segmented, useMainColumns, useWide } from '../../components/layout';
 import { confirm } from '../../components/confirm';
+import { shareOrCopy } from '../../lib/shareText';
 import { useVoiceAdd } from '../../components/VoiceAdd';
 import { daysUntil } from '../../domain/shelfLife';
 import { useT } from '../../i18n/LanguageProvider';
@@ -64,6 +65,7 @@ export default function Fridge() {
   const [selecting, setSelecting] = useState(false);
   const [query, setQuery] = useState('');
   const [picked, setPicked] = useState<Set<number>>(new Set());
+  const [shareNote, setShareNote] = useState<string>();
   const foodCols = useMainColumns(340, 260);
   const wide = useWide();
 
@@ -112,6 +114,14 @@ export default function Fridge() {
 
   // One add at a time, and the box empties at once: a double tap must not save the food twice.
   const adding = useRef(false);
+  // Phones open the share sheet; browsers without one copy the list.
+  async function shareKitchen() {
+    setShareNote(undefined);
+    const lines = items.map((i) => t('food.fridge.shareLine', { name: i.name, amount: describeAmount(i), place: placeWord(i.location), date: i.expiresAt }));
+    const outcome = await shareOrCopy(`${t('food.fridge.shareHeader')}\n${lines.join('\n')}`);
+    if (outcome !== 'shared') setShareNote(t(outcome === 'copied' ? 'food.fridge.shareCopied' : 'food.fridge.shareFailed'));
+  }
+
   async function add() {
     const typed = text;
     if (adding.current || !typed.trim()) return;
@@ -292,21 +302,8 @@ export default function Fridge() {
       />
       {selecting && <View style={{ height: wide ? 90 : 150 }} />}
       {!wide && !selecting && <Button label={t('food.fridge.report')} kind="secondary" onPress={() => router.push('/report')} />}
-      {items.length > 0 && !selecting && (
-        <Button
-          label={t('food.fridge.share')}
-          kind="secondary"
-          onPress={() =>
-            Share.share({
-              message:
-                `${t('food.fridge.shareHeader')}\n` +
-                items
-                  .map((i) => t('food.fridge.shareLine', { name: i.name, amount: describeAmount(i), place: placeWord(i.location), date: i.expiresAt }))
-                  .join('\n'),
-            })
-          }
-        />
-      )}
+      {items.length > 0 && !selecting && <Button label={t('food.fridge.share')} kind="secondary" onPress={() => void shareKitchen()} />}
+      {shareNote && !selecting && <Text style={{ color: C.primary, fontSize: 14 }}>{shareNote}</Text>}
     </>
   );
 
