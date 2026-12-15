@@ -26,7 +26,12 @@ and Claude for fresh recipe ideas.
 - **Ingredient swaps:** a missing ingredient suggests a swap from food you have ("Out of
   buttermilk? Use milk + lemon"), never one with an allergen or something you dislike.
 - **Star ratings, likes, dislikes:** these shape the ranking. **Allergies** are a hard filter,
-  and groups like dairy, gluten, and nuts are expanded to the foods that contain them.
+  and groups like dairy, gluten, and nuts are expanded to the foods that contain them, under
+  their other names too (ghee, orzo, prawns, miso, hummus). Food that only sounds like an
+  allergen doesn't count: butternut squash and coconut milk aren't dairy, eggplant isn't egg,
+  and buckwheat isn't wheat. "Gluten-free" clears a food for a gluten allergy but not a wheat
+  allergy (it can be made with wheat starch); "vegan" clears it for dairy and egg. The lists
+  are in `src/domain/taste.ts`.
 - **Staples** (salt, oil, ...) are assumed on hand and don't count toward ingredient limits.
 - **Nightly reminder** at a time you choose, listing food within your X-day window.
 - **Weekly plan reminder** (off by default; Taste & settings): "Plan next week: 5 dinners ready
@@ -258,8 +263,9 @@ the recipe's versions, `src/domain/proteinVersion.ts`):
 
 1. Half again as much of the dish's own protein, with the new amount written out.
 2. Swaps that add protein: Greek yogurt for sour cream or mayo, chickpea pasta for pasta.
-3. Add-ins that suit the dish: egg whites or cottage cheese in eggs, Greek yogurt in oats,
-   edamame in a stir-fry, beans in soups and chili, an egg on a rice bowl.
+3. Add-ins that suit the dish: egg whites or cottage cheese in eggs, Greek yogurt or protein
+   powder in oats, edamame in a stir-fry, beans in soups and chili, an egg on a rice bowl.
+   Most protein powder is whey, so with a dairy allergy it's plant protein powder instead.
 
 It never adds an allergen or a dislike, and a swap never sends you shopping: if you have the
 original and not the swap, it's a tip instead. Sides and desserts get none, and the chip only

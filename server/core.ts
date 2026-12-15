@@ -168,7 +168,7 @@ function ideaPrompt(r: RecipeRequest, idea: NonNullable<RecipeRequest['idea']>):
 export function proteinGoal(r: Pick<RecipeRequest, 'meal' | 'types' | 'proteinFirst'>): string {
   if (!r.proteinFirst && !/\bhigh protein\b/.test(r.types ?? '')) return '';
   const grams = r.meal === 'breakfast' || /\bbreakfast\b/.test(r.types ?? '') ? 25 : 30;
-  return `\nProtein: every recipe must give at least ${grams} g of protein a serving (check it in "nutrition"). Get there with the main protein's portion and lean extras that suit the dish (Greek yogurt, cottage cheese, eggs or egg whites, beans, lentils, tofu, edamame), not protein powder unless the dish is a shake, oats or baking. Mention the grams in "why".`;
+  return `\nProtein: every recipe must give at least ${grams} g of protein a serving (check it in "nutrition"). Get there with the main protein's portion and lean extras that suit the dish (Greek yogurt, cottage cheese, eggs or egg whites, beans, lentils, tofu, edamame), not protein powder unless the dish is a shake, oats or baking (and then plant protein powder for anyone who avoids dairy, since most protein powder is whey). Mention the grams in "why".`;
 }
 
 function userPrompt(r: RecipeRequest): string {
@@ -276,7 +276,7 @@ const HIGH_PROTEIN_SYSTEM = `You rewrite home recipes into high-protein versions
 Rules, in order:
 1. Safety: never include an ingredient that conflicts with the user's allergies, including derived ingredients (e.g. dairy → butter, cheese, yogurt, whey; gluten → bread, pasta, soy sauce). If the original has one, replace it with a safe ingredient.
 2. Reach the protein goal: at least the goal's grams of protein a serving, worked out from your ingredient amounts and the servings. Put your per-serving numbers in "nutrition", and check them against the amounts before you answer.
-3. Keep it the same dish: the same cuisine, main flavors and cooking method, a similar time, and the same servings. Add protein with a bigger portion of the main protein, higher-protein swaps (Greek yogurt or cottage cheese for sour cream, mayo or cream; chickpea or lentil pasta; egg whites with whole eggs) and extras that suit the dish (beans, lentils, edamame, tofu, eggs, lean meat or fish). Use protein powder only in shakes, oats, pancakes or baking.
+3. Keep it the same dish: the same cuisine, main flavors and cooking method, a similar time, and the same servings. Add protein with a bigger portion of the main protein, higher-protein swaps (Greek yogurt or cottage cheese for sour cream, mayo or cream; chickpea or lentil pasta; egg whites with whole eggs) and extras that suit the dish (beans, lentils, edamame, tofu, eggs, lean meat or fish). Use protein powder only in shakes, oats, pancakes or baking; with a dairy allergy, name it "plant protein powder" (most protein powder is whey).
 4. Keep it sensible: don't get there by adding a lot of fat or calories; prefer lean protein.
 5. Avoid their dislikes. When an extra is needed, prefer foods they have.
 
