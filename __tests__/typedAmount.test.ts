@@ -6,6 +6,7 @@ import { readFoodText } from '../src/domain/foodText';
 import { parseQuickAdd } from '../src/domain/quickAdd';
 import { parseNote } from '../src/domain/noteParser';
 import { capName, NAME_MAX, plainTyped } from '../src/domain/typedAmount';
+import { setLanguage } from '../src/i18n';
 
 const today = new Date('2026-12-15T12:00:00');
 const read = (text: string) => readFoodText(text, { today });
@@ -89,6 +90,68 @@ describe('counts', () => {
     ['1.5 onions', 'onion', 2, 'half'],
   ])('%s → %s × %d', (typed, name, count, qtyLevel) => {
     expect(one(typed)).toMatchObject({ name, count, qtyLevel });
+  });
+});
+
+describe('how many, as people say it', () => {
+  afterEach(() => setLanguage('en'));
+  const counted = (text: string) => read(text).map((f) => `${f.name} · ${f.count}`);
+
+  test.each([
+    ['a couple of apples', 'apple · 2'],
+    ['a couple apples', 'apple · 2'],
+    ['a few carrots', 'carrot · 3'],
+    ['several apples', 'apple · 3'],
+    ['a pair of avocados', 'avocado · 2'],
+    ['a half dozen eggs', 'egg · 6'],
+    ['twelve eggs', 'egg · 12'],
+    ['twenty eggs', 'egg · 20'],
+    ['doce huevos', 'huevo · 12'],
+    ['unas cuantas zanahorias', 'zanahoria · 3'],
+    ['media docena de huevos', 'huevo · 6'],
+    ['eggs x2', 'egg · 2'],
+    ['eggs ×3', 'egg · 3'],
+    ['eggs (2)', 'egg · 2'],
+    ['x2 eggs', 'egg · 2'],
+    ['2-3 eggs', 'egg · 2'],
+    ['2 to 3 eggs', 'egg · 2'],
+    ['１２ eggs', 'egg · 12'],
+    ['١٢ eggs', 'egg · 12'],
+    ['apple(s)', 'apple · 1'],
+    ['mac & cheese', 'mac and cheese · 1'],
+    ['mac and cheese', 'mac and cheese · 1'],
+  ])('%s → %s', (typed, food) => {
+    expect(counted(typed)).toEqual([food]);
+  });
+
+  test('with details too (read by the note reader)', () => {
+    expect(counted('a couple of apples, opened')).toEqual(['apple · 2']);
+    expect(counted('twelve eggs best by Jan 4')).toEqual(['egg · 12']);
+    expect(counted('eggs x2 best by Jan 4')).toEqual(['egg · 2']);
+    expect(counted('2-3 eggs best by Jan 4')).toEqual(['egg · 2']);
+    expect(counted('milk\ndoce huevos')).toEqual(['milk · 1', 'huevo · 12']);
+    setLanguage('es');
+    expect(counted('una docena de huevos, vence el 4 de enero')).toEqual(['huevo · 12']);
+    expect(counted('dos pechugas de pollo, caducan el 4 de enero')).toEqual(['pechuga de pollo · 2']);
+  });
+
+  test('a number word that is part of a name stays in it', () => {
+    expect(counted('four cheese ravioli')).toEqual(['four cheese ravioli · 1']);
+    expect(counted('tres leches cake')).toEqual(['tres leches cake · 1']);
+    expect(counted('three bean salad, opened')).toEqual(['three bean salad · 1']);
+    // "Once" and "quince" are numbers only in Spanish.
+    expect(counted('quince')).toEqual(['quince · 1']);
+    setLanguage('es');
+    expect(counted('quince huevos')).toEqual(['huevo · 15']);
+  });
+
+  test('what names no food adds nothing', () => {
+    for (const text of ['a', 'the', 'an', 'some', 'el', '12', '3', '1.5', 'twelve', 'dozen', 'a few', 'a couple', '0 eggs', 'eggs x0', '2-3', 'frozen', 'best by Jan 4', '12\nthe']) {
+      expect(read(text)).toEqual([]);
+    }
+    expect(parseQuickAdd('a, the, 12, milk').map((e) => e.name)).toEqual(['milk']);
+    // A zero that is part of the name.
+    expect(counted('0 sugar ketchup')).toHaveLength(1);
   });
 });
 

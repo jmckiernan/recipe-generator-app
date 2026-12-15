@@ -252,9 +252,10 @@ describe('adding to My Food', () => {
     ['frozen spinach', 'frozen spinach', 'veg', 240],
     // Spanish, read by quick add: "congelados" comes after the food.
     ['chícharos congelados', 'chícharo congelado', 'veg', 240],
-    // "frozen" after a brand or after the food.
+    // "frozen" after a brand, or after the food (where it's kept, not its name).
     ['Birds Eye frozen peas', 'birds eye frozen pea', 'veg', 240],
-    ['chicken thighs (frozen)', 'chicken thighs frozen', 'poultry', 270],
+    ['chicken thighs (frozen)', 'chicken thigh', 'poultry', 270],
+    ['bread frozen', 'bread', 'bread', 90],
   ])('%s is saved in the freezer, for its freezer time', async (text, name, group, days) => {
     const { item } = await add(text);
     expect(item(name)).toMatchObject({ location: 'freezer', group, expiryEstimated: true, dateKind: 'estimated' });

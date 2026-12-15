@@ -3,12 +3,26 @@
 // Used for importing lists and for the quick-add box.
 
 import type { Location, QtyLevel } from './types';
-import { holdHalfAndHalf, nameHalfAndHalf, normalizeName } from './normalize';
+import { holdAndFoods, nameAndFoods, normalizeName } from './normalize';
 import { spanishName } from './spanishFood';
 import { getLanguage, t as tr } from '../i18n';
 import { addDays, toISODate } from './shelfLife';
 import { classify, GROUPS, groupDays, usualPlace, type GroupId } from './taxonomy';
-import { AMOUNT, capName, looksLikeFraction, MEASURE, plainTyped, sizeLabel } from './typedAmount';
+import {
+  AMOUNT,
+  amountValue,
+  capName,
+  COUNT_AFTER,
+  countPhrase,
+  looksLikeFraction,
+  MEASURE,
+  numberWord,
+  numberWords,
+  plainTyped,
+  RANGE,
+  sizeLabel,
+  ZERO_IN_NAME,
+} from './typedAmount';
 
 export type DateKind = 'best-by' | 'use-by' | 'sell-by' | 'packed' | 'estimated';
 
@@ -39,14 +53,11 @@ export interface NoteItem {
 
 // ---------- Small helpers ----------
 
-const NUM_WORDS: Record<string, number> = {
-  a: 1, an: 1, one: 1, single: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9,
-  ten: 10, eleven: 11, twelve: 12, couple: 2, pair: 2,
-};
-const NUM = '(\\d+(?:\\.\\d+)?|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)';
+/** A count: digits, or a number word up to twenty ("twelve", "doce"). */
+const numPattern = () => `(\\d+(?:\\.\\d+)?|${numberWords()})`;
 function num(s: string): number {
   const n = Number(s);
-  return Number.isFinite(n) ? n : NUM_WORDS[s.toLowerCase()] ?? 1;
+  return Number.isFinite(n) ? n : numberWord(s) ?? 1;
 }
 
 const MONTHS: Record<string, number> = {
@@ -129,7 +140,7 @@ const KIND_RULES: [RegExp, DateKind | 'expired'][] = [
   [/\bexpired\b|\b(vencid[oa]s?|caducad[oa]s?)(?=\s|$|[,.])/i, 'expired'],
   // Spanish: "consumir (preferentemente) antes de", "vence", "caduca", "fecha de caducidad", "envasado".
   [/\bconsumir\s+(?:preferentemente\s+)?antes\s+(?:del?)?/i, 'best-by'],
-  [/\b(?:vence|vencimiento|caduca|caducidad|fecha\s+de\s+caducidad|cad\.)(?:\s+(?:el|en|del?))?(?=\s|$|[,.:])/i, 'use-by'],
+  [/\b(?:vencen?|vencimiento|caducan?|caducidad|fecha\s+de\s+caducidad|cad\.)(?:\s+(?:el|en|del?))?(?=\s|$|[,.:])/i, 'use-by'],
   [/\benvasad[oa](?:\s+el)?\b/i, 'packed'],
   [/\bbest\s*(?:by|before|if\s+used\s+by)\b|\bbb\b/i, 'best-by'],
   [/\bsell\s*by\b/i, 'sell-by'],
@@ -423,6 +434,7 @@ export function locationHeader(line: string): Location | undefined {
 
 export function parseNoteLine(rawLine: string, opts: { location?: Location; today?: Date } = {}): NoteItem | null {
   const today = opts.today ?? new Date();
+  const NUM = numPattern();
   const raw = rawLine.replace(/^\s*(?:\\?[-•*·]|\d+[.)])\s+/, '').replace(/^\s*[-–—+]+(?=\d)/, '').trim(); // bullets, "-3 eggs"
   if (!raw || /^list item$/i.test(raw)) return null;
   // Titles like "Fridge chef list" or "Groceries" are not food.
@@ -430,7 +442,7 @@ export function parseNoteLine(rawLine: string, opts: { location?: Location; toda
   const issues: string[] = [];
   // Half and half is a food, not half of one ("half and half opened"): held as one word
   // while amounts are read, named again below.
-  let t = ` ${holdHalfAndHalf(raw)} `;
+  let t = ` ${holdAndFoods(raw)} `;
   for (const [re, to] of FIXES) t = t.replace(re, to);
 
   // Notes to self ("already showing some frostbite so should probably be used soon").
@@ -485,6 +497,14 @@ export function parseNoteLine(rawLine: string, opts: { location?: Location; toda
     const w = loc[1].toLowerCase();
     location = SPANISH_PLACE[w] ?? (w === 'freezer' ? 'freezer' : w === 'pantry' ? 'pantry' : 'fridge');
     t = t.replace(loc[0], ' ');
+  }
+  // "Frozen" after the food is where it's kept: "bread frozen", "chicken breasts, frozen",
+  // "chicken thighs (frozen)". Before it, it's the food's name: "frozen peas". (Spanish puts
+  // it after the food in the name: "chícharos congelados" are frozen peas.)
+  const frozen = /[\s,(]+frozen[)\s.,]*$/i.exec(t);
+  if (!loc && frozen) {
+    location = 'freezer';
+    t = t.slice(0, frozen.index) + ' ';
   }
 
   // How much is left.
@@ -558,7 +578,7 @@ export function parseNoteLine(rawLine: string, opts: { location?: Location; toda
     count = Number(packOne[1]);
     t = t.replace(packOne[0], ' ');
   }
-  const dozen = new RegExp(`\\b(?:${NUM}\\s+)?dozen\\b`, 'i').exec(t);
+  const dozen = new RegExp(`\\b(?:${NUM}\\s+)?(?:dozen|docenas?)(?:\\s+de)?\\b`, 'i').exec(t);
   if (count === undefined && dozen) {
     count = Math.round((dozen[1] ? num(dozen[1]) : 1) * 12);
     t = t.replace(dozen[0], ' ');
@@ -578,16 +598,38 @@ export function parseNoteLine(rawLine: string, opts: { location?: Location; toda
     count = num(containers[1]);
     t = t.replace(containers[0], ' ');
   }
+  // "a couple of apples", "a few carrots", "un par de aguacates", "unos cuantos huevos".
+  const phrase = countPhrase(t.trimStart());
+  if (count === undefined && phrase) {
+    count = phrase.count;
+    t = ` ${phrase.rest}`;
+  }
+  // A range is its first number: "2-3 eggs", "2 to 3 eggs".
+  const range = RANGE.exec(t.trimStart());
+  if (count === undefined && range) {
+    count = amountValue(range[1]);
+    t = ` ${t.trimStart().slice(range[0].length)}`;
+  }
   // Leading count: "10 sweet Hawaiian rolls", "Two Philadelphia …", "1.5 blocks …", "2 onions"
   // Not a count when the number is part of the name: "four cheese ravioli", "21 seasoning salute".
-  const lead = new RegExp(`^\\s*${NUM}\\s+(?!%|(?:seasoning|spice|cheese|bean|grain|layer|berry|pepper|onion|alarm|minute)\\b)`, 'i').exec(t);
+  const lead = new RegExp(`^\\s*${NUM}\\s+(?!%|(?:seasoning|spice|cheese|bean|grain|layer|berry|pepper|onion|alarm|minute|leches)\\b)`, 'i').exec(t);
   if (count === undefined && lead && !/^\s*\d{3,}/.test(t)) {
     const n = num(lead[1]);
+    // None of it ("0 eggs"), unless the zero is the food's ("0 sugar ketchup").
+    if (n === 0 && !ZERO_IN_NAME.test(t.slice(lead[0].length))) return null;
     if (n > 0 && n <= 100) {
       count = n;
       t = t.slice(lead[0].length);
     }
   }
+  // How many, after the food: "eggs x2", "eggs (2)".
+  const after = COUNT_AFTER.exec(t.trimEnd());
+  if (count === undefined && after && after.index > 0 && /\p{L}/u.test(t.slice(0, after.index))) {
+    count = Number(after[1] ?? after[2]);
+    t = t.slice(0, after.index);
+  }
+  // None of it: "eggs x0".
+  if (count === 0) return null;
   // Trailing count after a comma: "Pedialyte freezer pops, 3"
   const trail = /,\s*(\d{1,2})\s*[.]?\s*$/.exec(t.trimEnd());
   if (count === undefined && trail) {
@@ -615,7 +657,7 @@ export function parseNoteLine(rawLine: string, opts: { location?: Location; toda
   // Name.
   t = t.replace(/,?\s*\b(italy|mexico|spain|france|greece|japan|thailand|india|china|korea)\s*$/i, ' ');
   t = t.replace(/\b(microwavable|microwaveable|steamable|ready to eat|family size|value pack|bulk)\b/gi, ' ');
-  t = nameHalfAndHalf(t);
+  t = nameAndFoods(t);
   // Classify on the wording as written (plurals, "cans", "pouches" are useful clues).
   const classText = t.replace(/[^a-zA-Z0-9'&\-\s]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
   let name = t
@@ -671,7 +713,12 @@ export function parseNoteLine(rawLine: string, opts: { location?: Location; toda
  */
 export function onlyDetails(text: string, opts: { today?: Date } = {}): boolean {
   const item = parseNoteLine(text, opts);
-  if (!item?.issues.includes(tr('food.notes.noName'))) return false;
+  return !!item && namesNoFood(item);
+}
+
+/** True when a line read by parseNoteLine named no food ("best by Jan 4", "12", "Costco"). */
+export function namesNoFood(item: NoteItem): boolean {
+  if (!item.issues.includes(tr('food.notes.noName'))) return false;
   return !item.brand || STORES.has(item.brand);
 }
 

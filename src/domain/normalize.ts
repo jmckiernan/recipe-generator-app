@@ -54,23 +54,28 @@ function singularizeWord(word: string): string {
 }
 
 /**
- * Half and half, the creamer, however it's written: "half and half", "half & half",
- * "half-and-half", "half 'n' half", or run together as one word.
+ * Foods with "and" in their names, however they're written: half and half, the creamer
+ * ("half & half", "half-and-half", "half 'n' half"), and mac and cheese ("mac & cheese",
+ * "macaroni and cheese"). `held` is the name run together into one word.
  */
-const HALF_AND_HALF = /\bhalf[\s-]*(?:and|&|['’]?n['’]?)[\s-]*half\b/gi;
+const AND_FOODS: { written: RegExp; held: string; name: string }[] = [
+  { written: /\bhalf[\s-]*(?:and|&|['’]?n['’]?)[\s-]*half\b/gi, held: 'halfandhalf', name: 'half and half' },
+  { written: /\bmac(?:aroni)?[\s-]*(?:and|&|['’]?n['’]?)[\s-]*cheese\b/gi, held: 'macandcheese', name: 'mac and cheese' },
+];
 
 /**
- * Half and half run together into one word, "halfandhalf", for readers that split foods on
- * "and" or read a leading "half" as how much is left ("half a bag of spinach"): neither looks
- * inside a word. normalizeName (or nameHalfAndHalf) gives the food its name back.
+ * Foods with "and" in their names run together into one word ("halfandhalf",
+ * "macandcheese"), for readers that split foods on "and" or read a leading "half" as how much
+ * is left ("half a bag of spinach"): neither looks inside a word. normalizeName (or
+ * nameAndFoods) gives the food its name back.
  */
-export function holdHalfAndHalf(text: string): string {
-  return text.replace(HALF_AND_HALF, 'halfandhalf');
+export function holdAndFoods(text: string): string {
+  return AND_FOODS.reduce((t, f) => t.replace(f.written, f.held), text);
 }
 
-/** Half and half, however it's written (or held as one word), by its one name: "half and half". */
-export function nameHalfAndHalf(text: string): string {
-  return text.replace(HALF_AND_HALF, 'half and half');
+/** Foods with "and" in their names, however they're written (or held as one word), by their one name. */
+export function nameAndFoods(text: string): string {
+  return AND_FOODS.reduce((t, f) => t.replace(f.written, f.name), text);
 }
 
 /** Lowercase, singular, Spanish kept as Spanish. Cached: the bank repeats the same names. */
@@ -81,7 +86,7 @@ function normalizeNameNow(raw: string): string {
   const es = spanishName(raw);
   if (es) return es;
   // One food, one name: "Half & Half" and "half-and-half" are "half and half".
-  const cleaned = nameHalfAndHalf(raw.toLowerCase())
+  const cleaned = nameAndFoods(raw.toLowerCase())
     // Accents and apostrophes fold instead of splitting the word: "Gruyère" → "gruyere" and
     // "za'atar" → "zaatar", not "gruy re" and "za atar" (which is also what the app shows).
     .normalize('NFD')

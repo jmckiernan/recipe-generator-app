@@ -6,7 +6,7 @@
 import type { Location, QtyLevel } from './types';
 import type { GroupId } from './taxonomy';
 import { parseQuickAdd } from './quickAdd';
-import { onlyDetails, parseNote, parseNoteLine, writtenDates, type DateKind, type NoteItem } from './noteParser';
+import { namesNoFood, onlyDetails, parseNote, parseNoteLine, writtenDates, type DateKind, type NoteItem } from './noteParser';
 import { plainTyped } from './typedAmount';
 
 /** One food to add, as My Food stores it (repo.addItem). */
@@ -128,13 +128,18 @@ export function readFoodText(typed: string, opts: { location?: Location; today?:
     notes: n.notes,
     useSoon: n.useSoon,
   });
-  // Several lines: read it like a kitchen list.
-  if (text.includes('\n')) return parseNote(text, { defaultLocation: where, today: opts.today }).map(fromNote);
+  // Several lines: read it like a kitchen list. A line that names no food ("12", "best by
+  // Jan 4", "Costco") adds nothing: there's no review step here to give it a name.
+  if (text.includes('\n')) {
+    return parseNote(text, { defaultLocation: where, today: opts.today })
+      .filter((n) => !namesNoFood(n))
+      .map(fromNote);
+  }
   const foods: FoodEntry[] = [];
   for (const part of foodParts(text)) {
     if (part.details) {
       const n = parseNoteLine(part.text, { location: where, today: opts.today });
-      if (n) foods.push(fromNote(n));
+      if (n && !namesNoFood(n)) foods.push(fromNote(n));
     } else {
       for (const e of parseQuickAdd(part.text)) foods.push({ ...e, location: where });
     }
