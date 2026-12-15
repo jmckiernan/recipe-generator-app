@@ -7,8 +7,9 @@ import { t, type TKey } from '../i18n';
 /**
  * How much someone eats, as a share of an adult serving. Adults come in sizes
  * too: a petite adult eats far less than a tall, heavy one. A serving is sized
- * for an average adult (about 2,000 calories a day), so the multipliers follow
- * daily calories: smaller adult ~1,500, larger ~2,500, very large ~3,000+.
+ * for an average-size woman or man (1,700 to 2,600 calories a day, about 2,200
+ * in the middle); smaller adults eat under 1,700, larger 2,600 to 3,000 and very
+ * large 3,000 or more, so ¾, 1¼ and 1½ servings (domain/portionEstimate).
  */
 export type PortionSize = 'small_adult' | 'adult' | 'large_adult' | 'xl_adult' | 'teen' | 'child' | 'small';
 
