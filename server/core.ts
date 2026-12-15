@@ -16,6 +16,7 @@ import { DEFAULT_FEATURE_ACCESS, featureFor, PAID_ONLY_MESSAGE } from './feature
 import { AI_BUDGET_MESSAGE, pauseMessage } from './settings.js';
 import { dailyRequestCap } from './aiEstimate.js';
 import { outputFormat } from './structuredOutput.js';
+import { BlockedAddressError, getPage, type PageFetchOptions, pageUrl, readUpTo } from './pageFetch.js';
 
 let client: Anthropic | undefined;
 function anthropic(): Anthropic {
@@ -609,71 +610,75 @@ async function findRecipes(
 
 const FetchRequestSchema = z.object({ url: z.string().url().max(2000) });
 
-/** Block obvious internal addresses so this can't be used to probe private networks. */
-function isPublicHttpUrl(raw: string): boolean {
-  let u: URL;
-  try {
-    u = new URL(raw);
-  } catch {
-    return false;
-  }
-  if (u.protocol !== 'https:' && u.protocol !== 'http:') return false;
-  if (u.username || u.password) return false;
-  const host = u.hostname.toLowerCase().replace(/^\[|\]$/g, '');
-  if (host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.local') || host.endsWith('.internal')) return false;
-  if (/^(127\.|10\.|0\.|169\.254\.|192\.168\.)/.test(host)) return false;
-  if (/^172\.(1[6-9]|2\d|3[01])\./.test(host)) return false;
-  if (/^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(host)) return false; // carrier-grade NAT
-  if (host === '::1' || host.startsWith('fc') || host.startsWith('fd') || host.startsWith('fe80')) return false;
-  if (!host.includes('.') && !host.includes(':')) return false; // single-label names
-  return true;
-}
-
 const MAX_PAGE_BYTES = 3_000_000;
 
-export async function fetchRecipePage(raw: unknown): Promise<{ url: string; html: string }> {
+/**
+ * Fetches a recipe page for the app. Only public pages: the link and every redirect
+ * are checked, and so is each address a name leads to (server/pageFetch.ts).
+ * `opts` is for tests.
+ */
+export async function fetchRecipePage(raw: unknown, opts: PageFetchOptions = {}): Promise<{ url: string; html: string }> {
   const parsed = FetchRequestSchema.safeParse(raw);
   if (!parsed.success) throw new HttpError(400, 'Send a full link starting with https://');
   let url = parsed.data.url;
   // Follow redirects ourselves so every hop is checked.
   for (let hop = 0; hop < 5; hop++) {
-    if (!isPublicHttpUrl(url)) throw new HttpError(400, 'That link is not a public web page.');
-    const res = await fetch(url, {
-      redirect: 'manual',
-      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; FridgeChef/1.0; recipe import)', Accept: 'text/html' },
-      signal: AbortSignal.timeout(15_000),
-    });
-    if (res.status >= 300 && res.status < 400 && res.headers.get('location')) {
-      url = new URL(res.headers.get('location')!, url).toString();
+    const target = pageUrl(url, opts);
+    if (!target) throw new HttpError(400, 'That link is not a public web page.');
+    let res;
+    try {
+      res = await getPage(target, opts, AbortSignal.timeout(15_000), {
+        'User-Agent': 'Mozilla/5.0 (compatible; FridgeChef/1.0; recipe import)',
+        Accept: 'text/html',
+      });
+    } catch (e) {
+      throw pageError(e);
+    }
+    const location = res.header('location');
+    if (res.status >= 300 && res.status < 400 && location) {
+      res.body.destroy();
+      try {
+        url = new URL(location, target).toString();
+      } catch {
+        throw new HttpError(502, 'The site sent a broken redirect.');
+      }
       continue;
     }
     if (res.status === 401 || res.status === 403 || res.status === 429) {
-      const host = new URL(url).hostname.replace(/^www\./, '');
+      res.body.destroy();
+      const host = target.hostname.replace(/^www\./, '');
       throw new HttpError(
         502,
         `${host} doesn't allow automatic imports from our server. Open the recipe on the site and add it under New recipe, or try importing it in the phone app.`,
       );
     }
-    if (!res.ok) throw new HttpError(502, `The site answered ${res.status}.`);
-    const type = res.headers.get('content-type') ?? '';
-    if (type && !type.includes('html')) throw new HttpError(415, 'That link is not a web page.');
-    const reader = res.body?.getReader();
-    if (!reader) throw new HttpError(502, 'The site sent an empty page.');
-    const chunks: Uint8Array[] = [];
-    let size = 0;
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      size += value.length;
-      if (size > MAX_PAGE_BYTES) {
-        await reader.cancel();
-        break; // recipe data is near the top of the page; a partial page is fine
-      }
-      chunks.push(value);
+    if (res.status < 200 || res.status >= 300) {
+      res.body.destroy();
+      throw new HttpError(502, `The site answered ${res.status}.`);
     }
-    return { url, html: new TextDecoder().decode(Buffer.concat(chunks)) };
+    const type = res.header('content-type') ?? '';
+    if (type && !type.includes('html')) {
+      res.body.destroy();
+      throw new HttpError(415, 'That link is not a web page.');
+    }
+    let page: Buffer;
+    try {
+      // Recipe data is near the top of the page; a page cut off at the limit is fine.
+      page = await readUpTo(res.body, MAX_PAGE_BYTES);
+    } catch (e) {
+      throw pageError(e);
+    }
+    return { url: target.toString(), html: new TextDecoder().decode(page) };
   }
   throw new HttpError(502, 'Too many redirects.');
+}
+
+/** What the app is told when a page couldn't be fetched. */
+function pageError(e: unknown): HttpError {
+  if (e instanceof BlockedAddressError) return new HttpError(400, 'That link is not a public web page.');
+  const name = e instanceof Error ? e.name : '';
+  if (name === 'AbortError' || name === 'TimeoutError') return new HttpError(504, 'The site took too long to answer.');
+  return new HttpError(502, 'Could not reach that site.');
 }
 
 // ---------- Reading unclear lines from a kitchen list ----------
