@@ -240,3 +240,60 @@ describe('mac and cheese has gluten; bread and butter pickles have no bread or b
     expect([violatesAllergies(burger, ['gluten']), violatesAllergies(burger, ['dairy'])]).toEqual([false, true]);
   });
 });
+
+describe('allergy groups typed another way', () => {
+  test('stand for the whole group', () => {
+    const cases: [string, string][] = [
+      ['almonds', 'tree nut'], ['cashews', 'Tree-Nut'], ['walnuts', 'treenuts'], ['pecans', 'tree nut allergy'],
+      ['almonds', 'nut'], ['cashews', 'nut'], ['peanut butter', 'nut'], ['peanut butter', 'peanut allergy'],
+      ['butter', 'milk'], ['cheddar cheese', 'milk'], ['heavy cream', 'lactose'], ['parmesan', 'lactose intolerant'],
+      ['greek yogurt', "cow's milk"], ['ghee', 'milk allergy'], ['ice cream', 'no dairy'], ['butter', 'casein'],
+      ['shrimp', 'shell fish'], ['crab', 'crustaceans'], ['clams', 'mollusk'], ['mussels', 'molluscs'],
+      ['salmon', 'seafood'], ['shrimp', 'seafood'], ['mayonnaise', 'egg whites'], ['tofu', 'soybeans'], ['edamame', 'soya'],
+      ['tahini', 'sesame seeds'], ['bread', 'celiac'], ['spaghetti', 'coeliac'], ['soy sauce', 'gluten free'],
+      ['crackers', 'gluten intolerance'],
+    ];
+    expect(flags(cases)).toEqual(all(cases, true));
+  });
+
+  test('with the group’s look-alikes and free-from labels', () => {
+    const cases: [string, string][] = [
+      ['coconut milk', 'milk'], ['almond milk', 'lactose'], ['peanut butter', "cow's milk"], ['vegan butter', 'lactose'],
+      ['eggplant', 'egg whites'], ['oyster mushrooms', 'shell fish'], ['gluten-free bread', 'celiac'], ['buckwheat', 'celiac'],
+      ['peanuts', 'tree nut'], ['kiwi', 'nut'],
+    ];
+    expect(flags(cases)).toEqual(all(cases, false));
+    // Lactose-free milk is still milk.
+    expect(isAllergen('lactose-free milk', ['lactose'])).toBe(true);
+  });
+
+  test('in recipes', () => {
+    expect(violatesAllergies(recipe('spaghetti', 'parmesan', 'olive oil', 'garlic'), ['lactose'])).toBe(true);
+    expect(violatesAllergies(recipe('chicken thigh', 'cashews', 'soy sauce'), ['tree nut'])).toBe(true);
+    expect(violatesAllergies(recipe('chicken thigh', 'jasmine rice', 'garlic'), ['lactose', 'tree nut', 'shell fish'])).toBe(false);
+  });
+
+  test('a name that is no group stays no group, even an object key', () => {
+    expect(isAllergen('butter', ['constructor allergy'])).toBe(false);
+    expect(isAllergen('butter', ['to string'])).toBe(false);
+  });
+});
+
+describe('mac and cheese and bread and butter pickles: more spellings', () => {
+  test('mac and cheese is wheat too, also boxed; mace is not', () => {
+    const cases: [string, string][] = [
+      ['mac and cheese', 'wheat'], ['Mac & Cheese', 'wheat'], ["mac 'n' cheese", 'wheat'], ['mac n cheese', 'wheat'],
+      ['boxed mac and cheese', 'gluten'], ['boxed mac and cheese', 'wheat'],
+    ];
+    expect(flags(cases)).toEqual(all(cases, true));
+    expect(isAllergen('ground mace', ['wheat'])).toBe(false);
+  });
+
+  test('bread and butter pickles under more spellings and cuts', () => {
+    const cases: [string, string][] = [
+      ['bread & butter pickles', 'wheat'], ['bread-and-butter pickle chips', 'dairy'], ["bread 'n butter pickles", 'gluten'],
+      ["bread n' butter pickles", 'dairy'], ['bread and butter pickle slices', 'dairy'], ['bread and butter pickle relish', 'gluten'],
+    ];
+    expect(flags(cases)).toEqual(all(cases, false));
+  });
+});
