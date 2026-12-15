@@ -177,9 +177,12 @@ describe('YouTube cache is kept per language', () => {
     await youtubeSearch({ query: 'sopa de lentejas' }, { fetch: f, cache });
     await youtubeSearch({ query: 'sopa de lentejas', lang: 'es' }, { fetch: f, cache });
     await youtubeSearch({ query: 'sopa de lentejas', lang: 'es' }, { fetch: f, cache });
-    expect(urls).toHaveLength(2);
-    expect(urls[1]).toMatch(/relevanceLanguage=es/);
-    expect(urls[1]).toMatch(/q=sopa\+de\+lentejas\+receta/);
-    expect(urls[0]).not.toMatch(/relevanceLanguage/);
+    // The video descriptions are asked for once, by id; the searches are what's per language.
+    const searches = urls.filter((u) => u.includes('/search?'));
+    expect(searches).toHaveLength(2);
+    expect(searches[1]).toMatch(/relevanceLanguage=es/);
+    expect(searches[1]).toMatch(/q=sopa\+de\+lentejas\+receta/);
+    expect(searches[0]).not.toMatch(/relevanceLanguage/);
+    expect(urls.filter((u) => u.includes('/videos?'))).toHaveLength(1);
   });
 });

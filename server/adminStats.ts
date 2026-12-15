@@ -106,7 +106,8 @@ export interface AdminStats {
   dessertBank: Metric<{ published: number; desserts: number }>;
   /** Server settings the admin can't change in the app, shown next to the ones they can. */
   /** Set on the server (Netlify), never a key: the trial from STRIPE_TRIAL_DAYS and the AI models from AI_MODEL_*. */
-  serverConfig: { stripeTrialDays: number; aiModels?: Record<AiTask, AiModelChoice> };
+  /** braveSearchKey: whether BRAVE_SEARCH_API_KEY is set (never the key), for Admin → Features. */
+  serverConfig: { stripeTrialDays: number; aiModels?: Record<AiTask, AiModelChoice>; braveSearchKey?: boolean };
 }
 
 /** People who used a feature, and how many times in all. */
@@ -536,6 +537,8 @@ export interface StatsDeps {
   stripeTrialDays?: number;
   /** The AI models the server uses when Admin → AI picks none. */
   aiModels?: Record<AiTask, AiModelChoice>;
+  /** Whether BRAVE_SEARCH_API_KEY is set on the server (Admin → Features, recipe site search). */
+  braveSearchKey?: boolean;
 }
 
 export interface StatsReply {
@@ -563,6 +566,7 @@ export async function handleAdminStats(req: Request, deps: StatsDeps): Promise<S
   const stats = await computeStats(reader, deps.now?.() ?? new Date(), {
     stripeTrialDays: deps.stripeTrialDays ?? 0,
     ...(deps.aiModels ? { aiModels: deps.aiModels } : {}),
+    ...(deps.braveSearchKey !== undefined ? { braveSearchKey: deps.braveSearchKey } : {}),
   });
   await cache.put(CACHE_KEY, stats, STATS_CACHE_MS);
   return { status: 200, body: stats };

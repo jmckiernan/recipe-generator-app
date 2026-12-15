@@ -78,7 +78,7 @@ function checkVideo(raw: unknown): Recipe['video'] {
   const platform = oneOf(raw.platform, ['youtube', 'instagram'] as const);
   const url = platform ? videoLink(platform, raw.url) : undefined;
   if (!platform || !url) return undefined;
-  const out = { ...raw, platform, url, recipeFrom: oneOf(raw.recipeFrom, ['caption', 'site', 'ai'] as const) ?? 'caption' } as NonNullable<Recipe['video']>;
+  const out = { ...raw, platform, url, recipeFrom: oneOf(raw.recipeFrom, ['caption', 'site', 'ai', 'inspired'] as const) ?? 'caption' } as NonNullable<Recipe['video']>;
   put(out, 'creator', str(raw.creator));
   put(out, 'thumbnail', webLink(raw.thumbnail));
   return out;

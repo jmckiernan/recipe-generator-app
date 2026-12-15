@@ -14,6 +14,10 @@
 //   SUPABASE_ANON_KEY  the project's publishable / anon key
 //   ALLOWED_EMAILS     optional: comma-separated emails allowed to use AI
 //   YOUTUBE_API_KEY    optional: YouTube Data API v3 key, for recipe-video search (mark it secret)
+//   BRAVE_SEARCH_API_KEY  optional, paid: a Brave Search API key (api-dashboard.search.brave.com).
+//                      "Find on your sites" uses it only once Admin → Features → Recipe site
+//                      search is set to Brave Search; until then it uses Claude's web search,
+//                      which many big recipe sites block (server/siteSearch.ts). Mark it secret.
 //   SUPABASE_SECRET_KEY  optional: the project's secret key (sb_secret_…, or the legacy
 //                      service_role key). Turns on per-user daily limits, paid-only
 //                      features, and the shared YouTube cache (run

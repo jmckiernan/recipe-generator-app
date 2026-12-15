@@ -118,8 +118,11 @@ export interface Recipe {
     url: string;
     creator?: string;
     thumbnail?: string;
-    /** Where the written recipe came from: the description/caption, the creator's site, or AI reading the text. */
-    recipeFrom: 'caption' | 'site' | 'ai';
+    /**
+     * Where the written recipe came from: the description/caption, the creator's site, or AI
+     * reading the text. 'inspired': there was none, so AI wrote a recipe for the dish (not the creator's).
+     */
+    recipeFrom: 'caption' | 'site' | 'ai' | 'inspired';
   };
   /** This is a drink, not food (domain/drinks): it's kept out of Tonight, the week plan and other food features. */
   drink?: DrinkInfo;

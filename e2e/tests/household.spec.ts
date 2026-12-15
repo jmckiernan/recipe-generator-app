@@ -188,3 +188,43 @@ test.describe('households', () => {
     await expect(page.getByText(/copied/i).first()).toBeVisible();
   });
 });
+
+test.describe('portion sizes', () => {
+  test('adults come in sizes: a very large adult and a smaller one need 2.3 servings, and the other member sees both', async ({ app, newDevice, page, t }) => {
+    test.slow();
+    const smaller = t('account.household.portions.small_adult');
+    const veryLarge = t('account.household.portions.xl_adult');
+    await app.injectSession('owner@example.com');
+    await app.start();
+    await app.createHousehold('Maple St', 'Sam');
+    const code = await app.inviteCode();
+
+    // Kim has no account and eats like a smaller adult (about 1,500 calories a day).
+    await app.button(t('account.people.addPerson')).click();
+    await page.getByPlaceholder(t('account.people.namePlaceholder')).fill('Kim');
+    await app.button(smaller).click();
+    await app.button(t('common.add')).click();
+    await expect(page.getByText(`Kim · ${smaller}`, { exact: true })).toBeVisible();
+
+    // You're a very large adult (3,000 or more), on Taste → Your portion.
+    await app.nav('taste');
+    await expect(page.getByText(t('account.profile.portionSizesHint'))).toBeVisible();
+    const big = app.button(veryLarge);
+    await big.scrollIntoViewIfNeeded();
+    await big.click();
+    await expect(big).toHaveAttribute('aria-pressed', 'true');
+    await expect(app.button(t('account.household.portions.adult'))).toHaveAttribute('aria-pressed', 'false');
+
+    // 1.5 + 0.75 servings: a 2-serving recipe isn't enough.
+    await app.open('/recipe/roasted-broccoli-parm');
+    await expect(page.getByText(/eats about 2\.3 servings/)).toBeVisible();
+
+    // Another member sees Kim's size and yours.
+    const other = await newDevice();
+    await other.injectSession(EMAIL);
+    await other.start();
+    await other.joinHousehold(code);
+    await expect(other.page.getByText(`Kim · ${smaller}`, { exact: true })).toBeVisible({ timeout: 20_000 });
+    await expect(other.page.getByText(t('account.household.portionOf', { portion: veryLarge }), { exact: false })).toBeVisible({ timeout: 20_000 });
+  });
+});

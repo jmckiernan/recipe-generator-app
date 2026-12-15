@@ -30,6 +30,7 @@ import { shoppingFor } from '../../domain/storeMeals';
 import { storeName, storeProducts } from '../../data/storeMeals';
 import type { Recipe, Style } from '../../domain/types';
 import { PLATFORM_NAME } from '../../domain/social';
+import { hasPublicPage } from '../../domain/shareLink';
 import * as repo from '../../db/repo';
 import { Button, useColors, Card, Chip, H1, H2, Muted, Row } from '../../components/ui';
 import { Columns, Page, Segmented, useWide } from '../../components/layout';
@@ -52,7 +53,9 @@ import { confirm } from '../../components/confirm';
 import { RecipeCost } from '../../components/RecipeCost';
 import { applySwaps, decodeSwaps, encodeSwaps, haveLabel, swapFoods, swapOptions, type ChosenSwaps, type Swap } from '../../domain/swaps';
 import { takeMade } from '../../lib/cookSession';
-import { shareRecipe } from '../../lib/shareRecipe';
+import { recipeShareSubject } from '../../lib/shareRecipe';
+import { ShareMenu } from '../../components/ShareMenu';
+import { track } from '../../lib/analytics';
 import { RecipeNotFound } from '../../components/RecipeNotFound';
 import { GearLinks } from '../../components/GearLinks';
 import { DrinkDetail, DrinkHidden } from '../../components/DrinkDetail';
@@ -106,7 +109,7 @@ function FoodRecipeScreen() {
   // A bake's leftovers: kept where they keep, or frozen; and cookie dough frozen for later.
   const [freezeLeft, setFreezeLeft] = useState(false);
   const [dough, setDough] = useState(0);
-  const [shareNote, setShareNote] = useState<string>();
+  const [shareOpen, setShareOpen] = useState(false);
   const [collectionsOpen, setCollectionsOpen] = useState(false);
   // Servings to cook. The batch stepper sets whole batches (2x, 3x... meal prep links arrive with one set);
   // the servings stepper any number. Amounts are scaled for display only (domain/units).
@@ -335,13 +338,20 @@ function FoodRecipeScreen() {
         <AddToCollectionChip recipe={base} open={collectionsOpen} onPress={() => setCollectionsOpen((o) => !o)} />
         {mine && <Chip label={t('common.edit')} onPress={() => router.push({ pathname: '/new-recipe', params: { id: base.id } })} />}
         {mine && <Chip label={t('common.delete')} onPress={remove} />}
-        <Chip
-          label={t('plan.recipe.share')}
-          onPress={async () => setShareNote(await shareRecipe(base, (n) => amountFor(base.id, n, baseServings)))}
-        />
+        <Chip label={t('plan.recipe.share')} onPress={() => setShareOpen(true)} />
       </Row>
       {collectionsOpen && <AddToCollectionPanel recipe={base} />}
-      {shareNote && <Muted>{shareNote}</Muted>}
+      {shareOpen && (
+        <ShareMenu
+          open
+          onClose={() => setShareOpen(false)}
+          heading={t('account.shareMenu.recipeTitle')}
+          subject={recipeShareSubject(base, (n) => amountFor(base.id, n, baseServings))}
+          // Built-in recipes go as text too, but with a link that opens them in the app.
+          footnote={hasPublicPage(base) || base.source === 'builtin' ? undefined : t('account.shareMenu.textNote')}
+          onShared={(how) => track('recipe_shared', { recipe_id: base.id, how })}
+        />
+      )}
       {(mark?.bookmarked || mark?.liked) && (
         <Muted>
           {mark.bookmarked && mark.liked
@@ -737,6 +747,8 @@ function VideoLink({ video }: { video: NonNullable<Recipe['video']> }) {
           </Text>
         ) : video.recipeFrom === 'site' ? (
           <Text style={{ color: C.muted, fontSize: 13 }}>{t('plan.recipe.fromSite')}</Text>
+        ) : video.recipeFrom === 'inspired' ? (
+          <Text style={{ color: C.muted, fontSize: 13 }}>{t('plan.recipe.inspired')}</Text>
         ) : null}
       </View>
     </Pressable>

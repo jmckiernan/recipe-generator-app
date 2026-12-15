@@ -9,8 +9,9 @@ import { Text, View } from 'react-native';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData } from '../state';
 import { removePerson, savePerson } from '../db/people';
-import { parseFoodList, PORTIONS, portionLabel, type Person, type PortionSize } from '../domain/household';
+import { parseFoodList, portionLabel, type Person, type PortionSize } from '../domain/household';
 import { Button, useColors, Card, Chip, H2, Input, Muted, Row } from './ui';
+import { PortionPicker } from './PortionPicker';
 import { confirm } from './confirm';
 import { useT } from '../i18n/LanguageProvider';
 
@@ -127,10 +128,8 @@ function PersonForm({
         accessibilityLabel={t('account.people.dislikes')}
       />
       <Muted>{t('account.people.portion')}</Muted>
+      <PortionPicker value={draft.portion} onChange={(portion) => set({ portion })} />
       <Row>
-        {PORTIONS.map((p) => (
-          <Chip key={p.value} label={p.label} active={draft.portion === p.value} onPress={() => set({ portion: p.value })} />
-        ))}
         <Chip label={t('account.people.prefersMild')} active={draft.mild} onPress={() => set({ mild: !draft.mild })} />
       </Row>
       <Row>

@@ -2,7 +2,7 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { MissingTableError, type RemoteStore, type Table, type WireRow } from './engine';
-import { isPortionSize, normalizeInviteCode, type Member, type PortionSize } from '../domain/household';
+import { isPortionSize, legacyPortion, normalizeInviteCode, type Member, type PortionSize } from '../domain/household';
 import { t } from '../i18n';
 
 export interface Household {
@@ -178,6 +178,13 @@ export function supabaseRemote(sb: SupabaseClient): RemoteStore {
       // Household database not updated for store meals yet (0006_shopping_store not run): send the list without stores.
       if (error && table === 'shopping' && /column|schema cache/i.test(error.message)) {
         const basic = clean.map(({ store: _st, ...r }) => r);
+        const retry = await sb.from(table).upsert(basic, { onConflict });
+        fail(retry.error);
+        return;
+      }
+      // Household database without the adult sizes yet (0021_adult_portions not run): send them as "adult".
+      if (error && table === 'household_people' && /household_people_portion_check/.test(error.message)) {
+        const basic = clean.map((r) => (isPortionSize(r.portion) ? { ...r, portion: legacyPortion(r.portion) } : r));
         const retry = await sb.from(table).upsert(basic, { onConflict });
         fail(retry.error);
         return;

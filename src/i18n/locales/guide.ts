@@ -1084,13 +1084,15 @@ export const en = {
       name: 'Search my sites',
       where: 'Web recipes → Find on your sites',
       how: {
-        h1: 'Add favorite recipe sites (here or on Taste). "Search my sites for me" uses AI web search limited to those sites, looking for recipes that use what\'s expiring. Every link is checked to be on one of your sites.',
-        h2: 'There are also plain search links for each site that work without AI.',
+        h1: 'Add favorite recipe sites (here or on Taste). Each site\'s own search comes first, as free links: with two or more foods picked, a row for each food and one for all together.',
+        h2: '"Search my sites for me" uses AI web search limited to those sites, looking for recipes that use what\'s expiring; foods that don\'t go together are searched one at a time. Every link is checked to be on one of your sites.',
+        h3: 'Many big recipe sites (allrecipes.com, seriouseats.com, bonappetit.com and others) block AI search. They\'re skipped, and the app says so as soon as you add one; their links still work. An admin can switch to Brave Search (Admin → Features), which searches every site, once its paid key is on the server.',
       },
       check: {
-        c1: 'Add seriouseats.com, tap "Search my sites for me". Results link only to seriouseats.com.',
+        c1: 'Add budgetbytes.com, tap "Search my sites for me". Results link only to budgetbytes.com.',
+        c2: 'Add seriouseats.com: a note says it doesn\'t allow AI search, and its search links open seriouseats.com\'s own search.',
       },
-      needs: '{ai} Claude\'s web search tool may need turning on in the Claude Console.',
+      needs: '{ai} Claude\'s web search tool may need turning on in the Claude Console. Brave Search needs BRAVE_SEARCH_API_KEY on the server.',
     },
     videos: {
       name: 'Recipe videos (YouTube)',
@@ -1098,7 +1100,7 @@ export const en = {
       how: {
         h1: 'Add favorite creators (YouTube channels by name, @handle, or link). Recipe videos opens on their latest uploads.',
         h2: 'Search all of YouTube or just your creators; your expiring food is offered as search words. Tap a food chip to add it to the search and tap again to remove it. "All N foods…" opens Pick from your kitchen: every food you have, by place, with a filter box, to add any of them.',
-        h3: '"Get recipe" finds the written recipe: from the description first, then a recipe page the creator links to, then AI reading the description (marked "AI copied this"; it never invents amounts).',
+        h3: '"Get recipe" finds the written recipe: from the description first, then a recipe page the creator links to, then AI reading the description (marked "AI copied this"; it never invents amounts). Search results say which videos have a written recipe; when one has none, "Write one with AI" writes a recipe for the dish you name, marked as AI-written and not the creator\'s own.',
       },
       check: {
         c1: 'Search "chicken thighs". Videos appear; "Get recipe" on one saves it with "▶ Watch on YouTube".',
@@ -2436,13 +2438,15 @@ export const es: typeof en = {
       name: 'Buscar en mis sitios',
       where: 'Recetas de la web → Busca en tus sitios',
       how: {
-        h1: 'Agrega tus sitios de recetas favoritos (aquí o en Gustos). "Busca en mis sitios por mí" usa la búsqueda web de la IA limitada a esos sitios, buscando recetas que usen lo que está por vencer. Se revisa que cada enlace sea de uno de tus sitios.',
-        h2: 'También hay enlaces de búsqueda simples para cada sitio que funcionan sin IA.',
+        h1: 'Agrega tus sitios de recetas favoritos (aquí o en Gustos). Primero aparece la búsqueda de cada sitio, como enlaces gratis: con dos o más alimentos elegidos, una fila para cada alimento y otra para todos juntos.',
+        h2: '"Buscar en mis sitios" usa la búsqueda web de la IA limitada a esos sitios, buscando recetas que usen lo que está por vencer; los alimentos que no combinan se buscan uno por uno. Se revisa que cada enlace sea de uno de tus sitios.',
+        h3: 'Muchos sitios grandes de recetas (allrecipes.com, seriouseats.com, bonappetit.com y otros) bloquean la búsqueda con IA. Se omiten, y la app lo dice en cuanto agregas uno; sus enlaces siguen funcionando. Un administrador puede cambiar a Brave Search (Admin → Features), que busca en todos los sitios, cuando su clave de pago esté en el servidor.',
       },
       check: {
-        c1: 'Agrega seriouseats.com y toca "Busca en mis sitios por mí". Los resultados enlazan solo a seriouseats.com.',
+        c1: 'Agrega budgetbytes.com y toca "Buscar en mis sitios". Los resultados enlazan solo a budgetbytes.com.',
+        c2: 'Agrega seriouseats.com: una nota dice que no permite búsquedas con IA, y sus enlaces abren la búsqueda de seriouseats.com.',
       },
-      needs: '{ai} Puede que haya que activar la herramienta de búsqueda web de Claude en la Claude Console.',
+      needs: '{ai} Puede que haya que activar la herramienta de búsqueda web de Claude en la Claude Console. Brave Search necesita BRAVE_SEARCH_API_KEY en el servidor.',
     },
     videos: {
       name: 'Videos de recetas (YouTube)',
@@ -2450,7 +2454,7 @@ export const es: typeof en = {
       how: {
         h1: 'Agrega a tus creadores favoritos (canales de YouTube por nombre, @usuario o enlace). Videos de recetas abre con lo último que subieron.',
         h2: 'Busca en todo YouTube o solo en tus creadores; tu comida por vencer se ofrece como palabras de búsqueda. Toca un alimento para agregarlo a la búsqueda y tócalo otra vez para quitarlo. "Los N alimentos…" abre Elige de tu cocina: toda la comida que tienes, por lugar, con un cuadro para filtrar, para agregar la que quieras.',
-        h3: '"Obtener receta" busca la receta escrita: primero en la descripción, luego en una página de receta a la que enlaza el creador, y si no, la IA lee la descripción (marcada como "La IA copió esto"; nunca inventa cantidades).',
+        h3: '"Obtener receta" busca la receta escrita: primero en la descripción, luego en una página de receta a la que enlaza el creador, y si no, la IA lee la descripción (marcada como "La IA copió esto"; nunca inventa cantidades). Los resultados dicen qué videos tienen receta escrita; si uno no la tiene, "Escribir una con IA" escribe una receta para el plato que indiques, marcada como escrita por la IA y no de quien hizo el video.',
       },
       check: {
         c1: 'Busca "muslos de pollo". Aparecen videos; "Obtener receta" en uno lo guarda con "▶ Ver en YouTube".',

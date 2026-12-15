@@ -274,16 +274,28 @@ export function useHouseholdSync(
   const myPortion = profile?.portion ?? 'adult';
   const myMild = !!profile?.mild;
   const prefsMissing = useRef(false);
+  // What we last sent and the server hasn't shown back yet. A household database
+  // without the adult sizes (before 0021) stores them as "adult", so the row never
+  // matches: send it once, not again on every refresh.
+  const prefsSent = useRef('');
   useEffect(() => {
     if (!sb || !household || !myRow || prefsMissing.current) return;
-    if ((myRow.dislikes ?? []).join('|') === myDislikes && (myRow.portion ?? 'adult') === myPortion && !!myRow.mild === myMild) return;
+    if ((myRow.dislikes ?? []).join('|') === myDislikes && (myRow.portion ?? 'adult') === myPortion && !!myRow.mild === myMild) {
+      prefsSent.current = '';
+      return;
+    }
+    const sending = `${household.id}\n${myDislikes}\n${myPortion}\n${myMild}`;
+    if (prefsSent.current === sending) return;
+    prefsSent.current = sending;
     api
       .updateMyPrefs(sb, { dislikes: myDislikes ? myDislikes.split('|') : [], portion: myPortion, mild: myMild })
       .then((ok) => {
         if (!ok) prefsMissing.current = true;
         else return refreshMembers();
       })
-      .catch(() => {});
+      .catch(() => {
+        prefsSent.current = ''; // offline: try again next time
+      });
   }, [sb, household, myRow, myDislikes, myPortion, myMild, refreshMembers]);
 
   const startHousehold = useCallback(

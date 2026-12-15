@@ -32,4 +32,65 @@ export function siteSearchUrl(site: string, terms: string[]): string {
   return `https://duckduckgo.com/?q=${encodeURIComponent(`site:${site} ${terms.join(' ')} recipe`)}`;
 }
 
-export const SUGGESTED_SITES = ['allrecipes.com', 'seriouseats.com', 'budgetbytes.com', 'bonappetit.com', 'simplyrecipes.com'];
+/** Search links for each food on its own, then (with two or more) all of them together. */
+export function searchGroups(foods: string[]): string[][] {
+  if (foods.length < 2) return [foods];
+  return [...foods.map((f) => [f]), foods];
+}
+
+/**
+ * Suggested sites, all of which allow AI search (checked 2026-12-15). Big publishers
+ * like allrecipes.com and seriouseats.com block it (AI_BLOCKED_SITES below).
+ */
+export const SUGGESTED_SITES = ['budgetbytes.com', 'recipetineats.com', 'foodnetwork.com', 'tasteofhome.com', 'food52.com', 'smittenkitchen.com'];
+
+/**
+ * Sites that keep out Anthropic's crawler, so "Search my sites for me" can't search
+ * them with AI (only with Brave Search, if the admin turned it on). Same list as the
+ * server's (server/siteSearch.ts; __tests__/siteSearch.test.ts checks they agree);
+ * the server also learns new ones as it goes and reports them.
+ */
+export const AI_BLOCKED_SITES: readonly string[] = [
+  'allrecipes.com',
+  'bbc.co.uk',
+  'bbc.com',
+  'bbcgoodfood.com',
+  'bhg.com',
+  'bonappetit.com',
+  'chefkoch.de',
+  'countryliving.com',
+  'delish.com',
+  'eatingwell.com',
+  'epicurious.com',
+  'foodandwine.com',
+  'goodhousekeeping.com',
+  'marmiton.org',
+  'marthastewart.com',
+  'myrecipes.com',
+  'nytimes.com',
+  'realsimple.com',
+  'seriouseats.com',
+  'simplyrecipes.com',
+  'southernliving.com',
+  'taste.com.au',
+  'theguardian.com',
+  'thepioneerwoman.com',
+  'thespruceeats.com',
+  'womansday.com',
+];
+
+export const aiBlocked = (site: string) => AI_BLOCKED_SITES.includes(site);
+
+// ---------- How "Search my sites for me" searches (Admin → Features) ----------
+
+/** 'ai': Claude's web search (included). 'brave': Brave Search (paid; needs its key on the server). */
+export type SiteSearchEngine = 'ai' | 'brave';
+export const SITE_SEARCH_ENGINE_KEY = 'site_search_engine';
+export const DEFAULT_SITE_SEARCH_ENGINE: SiteSearchEngine = 'ai';
+
+/** Most Brave searches one tap runs (server/siteSearch.ts). */
+export const BRAVE_MAX_SEARCHES = 15;
+
+export function parseSiteSearchEngine(v: unknown): SiteSearchEngine {
+  return v === 'brave' ? 'brave' : DEFAULT_SITE_SEARCH_ENGINE;
+}
