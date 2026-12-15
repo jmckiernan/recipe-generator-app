@@ -66,3 +66,42 @@ describe('refiling food an older version filed wrongly', () => {
     expect(items.find((i) => i.name === 'flour')?.group).toBe('baking');
   });
 });
+
+describe('refiling "cream of" foods', () => {
+  async function setUpCream() {
+    const db = nodeDb();
+    await migrate(db);
+    // What the old version saved: "cream of" foods read as cream (ten days), or as chicken (two).
+    await addItem(db, { name: 'cream of tartar', group: 'milk_cream', location: 'pantry', purchasedAt: '2026-11-01' });
+    await addItem(db, { name: 'cream of wheat', group: 'milk_cream', location: 'pantry', purchasedAt: '2026-11-01' });
+    await addItem(db, { name: 'cream of chicken soup', group: 'poultry', location: 'pantry', purchasedAt: '2026-11-01' });
+    // Real cream, and coconut milk kept under Milk & cream.
+    await addItem(db, { name: 'heavy cream', location: 'fridge', purchasedAt: '2026-11-01' });
+    await addItem(db, { name: 'coconut milk', group: 'milk_cream', location: 'fridge', purchasedAt: '2026-11-01' });
+    await db.runAsync('UPDATE items SET dirty = 0');
+    const row = async (name: string) => (await db.getFirstAsync<Row>('SELECT * FROM items WHERE name = ?', name))!;
+    return { db, row };
+  }
+
+  it('starts from what the old version saved', async () => {
+    const { row } = await setUpCream();
+    expect(await row('cream of tartar')).toMatchObject({ grp: 'milk_cream', expires_at: '2026-11-11' });
+    expect(await row('cream of chicken soup')).toMatchObject({ grp: 'poultry', expires_at: '2026-11-03' });
+  });
+
+  it('moves them to their groups and estimates their expiry again, once', async () => {
+    const { db, row } = await setUpCream();
+    expect(await repairRefiledItems(db)).toBe(3);
+    expect(await row('cream of tartar')).toMatchObject({ grp: 'baking', location: 'pantry', expires_at: '2027-11-01', dirty: 1 });
+    expect(await row('cream of wheat')).toMatchObject({ grp: 'breakfast', location: 'pantry', expires_at: '2027-11-01', dirty: 1 });
+    expect(await row('cream of chicken soup')).toMatchObject({ grp: 'canned', category: 'grain', expires_at: '2028-10-31', dirty: 1 });
+    expect(await repairRefiledItems(db)).toBe(0);
+  });
+
+  it('leaves real cream and coconut milk alone', async () => {
+    const { db, row } = await setUpCream();
+    await repairRefiledItems(db);
+    expect(await row('heavy cream')).toMatchObject({ grp: 'milk_cream', dirty: 0 });
+    expect(await row('coconut milk')).toMatchObject({ grp: 'milk_cream', dirty: 0 });
+  });
+});
