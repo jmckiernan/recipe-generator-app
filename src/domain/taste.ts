@@ -336,8 +336,8 @@ const SPANISH_ALLERGEN_GROUPS: Record<string, string> = {
 
 const DAIRY = [
   'milk', 'cream', 'butter', 'cheese', 'yogurt', 'yoghurt', 'ghee', 'whey', 'casein', 'lactose', 'kefir', 'skyr', 'labneh', 'quark',
-  'creme fraiche', 'crema', 'half-and-half', 'half and half', 'custard', 'gelato', 'dulce de leche', 'white chocolate', 'chocolate chip',
-  'nutella', 'hazelnut spread',
+  'creme fraiche', 'crema', 'half-and-half', 'half and half', 'half & half', 'custard', 'gelato', 'dulce de leche', 'white chocolate',
+  'chocolate chip', 'nutella', 'hazelnut spread',
   'cheddar', 'mozzarella', 'parmesan', 'feta', 'gruyere', 'gouda', 'provolone', 'brie', 'ricotta', 'mascarpone', 'paneer', 'burrata',
   'halloumi', 'queso', 'cotija', 'pecorino', 'romano', 'asiago', 'gorgonzola', 'roquefort', 'camembert', 'fontina', 'havarti', 'emment',
   'manchego', 'monterey jack', 'pepper jack', 'colby', 'muenster',
@@ -446,8 +446,12 @@ const safe = (...patterns: RegExp[]) => new RegExp(patterns.map((p) => p.source)
 // A pattern ending in $ is the food itself, with words before it only describing it
 // ("creamy peanut butter", "canned light coconut milk"). Food made with it may hold the
 // allergen: "peanut butter cups" (milk chocolate), "butternut squash soup" (cream).
-const NUT_BUTTER = /(?:\b(?:creamy|crunchy|smooth|chunky) )?\b(?:peanut|almond|cashew|pistachio|hazelnut|walnut|pecan|macadamia|sunflower(?: seed)?|pumpkin seed|seed|nut|soy ?nut|cocoa|cacao|apple|pumpkin) butters?$/;
+// Cookie butter (Biscoff spread) is ground cookies: what those hold is up to packagedAllergens.
+const NUT_BUTTER = /(?:\b(?:creamy|crunchy|smooth|chunky) )?\b(?:peanut|almond|cashew|pistachio|hazelnut|walnut|pecan|macadamia|sunflower(?: seed)?|pumpkin seed|seed|nut|soy ?nut|cocoa|cacao|apple|pumpkin|cookie) butters?$/;
 const PLANT_MILK = /\b(?:coconut|almond|oat|soy|soya|rice|cashew|hemp|pea|flax(?:seed)?|macadamia|hazelnut|pistachio|walnut|nut)(?: milk)? (?:milk|cream|creamer|yogurt|yoghurt)s?$|\bcream of coconut$/;
+const CREAM = [PLANT_MILK, NUT_BUTTER, /\bcream of tartar\b/, /\bcream sodas?$/];
+// Ginger, root and birch beer are soft drinks, also in Spanish ("cerveza de raíz" is root beer).
+const SODA_BEER = [/\b(?:ginger|root|birch) ?beers?\b/, /\bcervezas? de (?:jengibre|raiz)\b/];
 const GF_FLOUR = /\b(?:almond|coconut|(?:brown |sweet |white |glutinous )?rice|chickpea|garbanzo(?: bean)?|tapioca|cassava|potato|sorghum|teff|millet|corn|buckwheat|quinoa|amaranth|arrowroot|banana|lupin|hazelnut|cashew|pistachio|walnut|pecan|peanut|tiger ?nut|sunflower(?: seed)?|flax(?:seed)?|lentil|chestnut|plantain) ?flours?$/;
 
 /**
@@ -459,7 +463,9 @@ const GF_FLOUR = /\b(?:almond|coconut|(?:brown |sweet |white |glutinous )?rice|c
 const NOT_ALLERGEN: Record<string, RegExp | undefined> = {
   // Dairy
   milk: safe(PLANT_MILK),
-  cream: safe(PLANT_MILK, NUT_BUTTER, /\bcream of tartar\b/, /\bcream sodas?$/),
+  cream: safe(...CREAM),
+  // Cream's, and in Spanish peanut butter and coconut cream. "Crema de leche" is cream.
+  crema: safe(...CREAM, /\bcrema de (?:cacahuates?|cacahuetes?|mani|coco)$/),
   yogurt: safe(PLANT_MILK),
   yoghurt: safe(PLANT_MILK),
   butter: safe(NUT_BUTTER, /\bbutternut(?: squash(?:es)?)?$/, /\bbuttercup squash(?:es)?$/, /\bbutter ?beans?$/, /\bbutter(?:head)? lettuce$/, /\bbutterflied\b/),
@@ -468,16 +474,19 @@ const NOT_ALLERGEN: Record<string, RegExp | undefined> = {
   ranch: safe(/\brancher[oa]s?\b/),
   // Gluten
   wheat: safe(/\bbuckwheat\b/),
-  pasta: safe(/\bpasta sauces?$/),
+  // "Pasta de tomate" is Spanish for tomato paste.
+  pasta: safe(/\bpasta sauces?$/, /\bpasta de tomate$/),
   spaghetti: safe(/\bspaghetti squash(?:es)?$/),
   bagel: safe(/\bbagel seasoning$/),
   bread: safe(/\bbreadfruits?\b/, /\bsweetbreads?\b/),
   bun: safe(/\bbunch(?:es|ing)?\b/),
-  pita: safe(/\bpita(?:ha)?yas?\b/, /\bpapitas?\b/),
+  // Pepitas are pumpkin seeds.
+  pita: safe(/\bpita(?:ha)?yas?\b/, /\b(?:papitas?|pepitas?)\b/),
   cake: safe(/\brice cakes?$/),
   malt: safe(/\bmalt(?:odextrin|ose|itol)\b/),
   rye: safe(/\b(?:air ?)?fryers?\b/),
-  beer: safe(/\b(?:ginger|root|birch) ?beers?\b/),
+  beer: safe(...SODA_BEER),
+  cerveza: safe(...SODA_BEER),
   // Nuts: peanuts are legumes and coconut isn't a tree nut.
   nuts: safe(/\b(?:dough|do|coco|pea|ground)nuts\b/, /\bwater chestnuts\b/),
   'nut butter': safe(/\b(?:pea|ground|coco)nut butters?\b/),
@@ -509,7 +518,7 @@ const MADE_WITHOUT: Record<string, RegExp | undefined> = {
   'protein powder': safe(/\b(?:pea|soy|rice|brown rice|hemp|pumpkin seed|plant|plant[- ]based) protein powders?$/),
   // Gluten
   flour: safe(GF_FLOUR),
-  tortilla: safe(/\bcorn tortillas?$/),
+  tortilla: safe(/\bcorn tortillas?$/, /\btortillas? de maiz$/),
   noodle: safe(
     /\b(?:rice|rice vermicelli|glass|cellophane|mung bean|bean thread|sweet potato(?: starch)?|potato starch|shirataki|konjac|kelp|zucchini|squash|vegetable|veggie|tofu) noodles?$/,
   ),
