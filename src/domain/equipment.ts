@@ -667,8 +667,8 @@ export const BASIC_GEAR: Equipment[] = [
     patterns: [],
     query: 'stainless steel tri-ply skillet 12 inch',
     basic: true,
-    // Tramontina Signature Tri-Ply Clad Stainless Steel 12-Inch Large Frying Pan
-    amazonAsin: 'B00JAP44MQ',
+    // All-Clad D3 Tri-Ply Stainless Steel 12" Fry Pan with Lid, Made in the USA
+    amazonAsin: 'B00FUF5K8W',
     walmartItemId: null,
   },
   {
