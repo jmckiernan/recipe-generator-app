@@ -72,6 +72,14 @@ describe('reading a line', () => {
   test('numbers that are part of the name', () => {
     expect(line('Four cheese ravioli use or freeze by 12/28/26')).toMatchObject({ name: 'four cheese ravioli', count: 1 });
     expect(line('- 21 seasoning salute', 'pantry').name).toBe('21 seasoning salute');
+    expect(line('7 layer dip')).toMatchObject({ name: '7 layer dip', count: 1 });
+    expect(line('5 spice', 'pantry')).toMatchObject({ name: '5 spice', count: 1 });
+  });
+
+  test('a number before a plural is a count', () => {
+    expect(line('2 onions use soon', 'pantry')).toMatchObject({ name: 'onion', count: 2, useSoon: true });
+    expect(line('3 peppers opened')).toMatchObject({ name: 'pepper', count: 3, opened: true });
+    expect(line('4 cheeses')).toMatchObject({ name: 'cheese', count: 4 });
   });
 
   test('box counts', () => {
