@@ -70,6 +70,8 @@ const RULES: [RegExp, string[]][] = [
   [/\b(marzipan|almond paste|frangipane|amaretto|orgeat)\b/, ['almond']],
   [/\b(nougat|torrone)\b/, ['almond', 'egg']],
   [/\b(granola|muesli|trail mix|mixed nuts?|nut mix)\b/, ['almond', 'cashew', 'peanut', WHEAT]],
+  // Often butter, milk powder, yogurt clusters or milk chocolate pieces.
+  [/\b(granola|muesli|trail mix)\b/, ['milk']],
   [/\bchocolate\b/, ['milk', 'soy']],
   [/\b(caramels?|dulce de leche|butterscotch|toffee|fudge|cajeta)\b/, ['milk']],
   [/\b(whipped topping|cool whip|creamer|frosting|icing)\b/, ['milk', 'soy']],
@@ -83,6 +85,9 @@ const RULES: [RegExp, string[]][] = [
   // Seafood products whose names hide the fish.
   [/\b(imitation crab|surimi|crab sticks?|kamaboko|fish cakes?|fishcakes?|fish balls?)\b/, ['fish', 'shrimp', WHEAT, 'egg']],
   [/\b(caviar|ikura|tobiko|masago|mentaiko|tarama)\b/, ['fish']],
+
+  // Protein powder is usually whey or casein, unless it says it's made from plants.
+  [/^(?!.*\b(vegan|plant|pea)\b).*\bprotein powder\b/, ['milk']],
 
   // Cheeses and dairy foods the dairy word list doesn't name.
   [

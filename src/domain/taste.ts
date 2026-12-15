@@ -287,6 +287,8 @@ const DAIRY = [
   'sour cream', 'ricotta', 'mascarpone', 'pecorino', 'paneer', 'halloumi', 'burrata', 'ghee', 'kefir', 'labneh', 'skyr', 'queso', 'cotija',
   'crema', 'manchego', 'camembert', 'havarti', 'asiago', 'fontina', 'gorgonzola', 'boursin', 'whey', 'gelato', 'custard', 'monterey jack',
   'pepper jack',
+  // Milk and cream under names without either word. Accents are dropped in the English name ("crème fraîche").
+  'half-and-half', 'half and half', 'half & half', 'creme fraiche',
 ];
 const TREE_NUTS = ['almond', 'walnut', 'pecan', 'cashew', 'pistachio', 'hazelnut', 'pine nut', 'macadamia', 'brazil nut'];
 const EGG = ['egg', 'mayo', 'mayonnaise', 'aioli', 'meringue'];
