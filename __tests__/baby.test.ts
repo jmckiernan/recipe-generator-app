@@ -868,8 +868,13 @@ describe('baby-friendly: Spanish recipes', () => {
   });
 
   test("foods the rules can't read: any in a Spanish recipe, most in any recipe, is a no", () => {
-    expect(babyCheck(plato(ing('blanquillo', '2'))).reasons).toEqual([{ id: 'unknown', food: 'blanquillo' }]);
+    expect(babyCheck(plato(ing('huauzontle', '2'))).reasons).toEqual([{ id: 'unknown', food: 'huauzontle' }]);
     expect(reasons(plato(ing('huitzitzilin', '1')))).toEqual(['unknown']);
+    // "Blanquillo" is an egg in Mexico: read as "huevo" is.
+    expect(reasons(plato(ing('blanquillo', '2')))).toEqual(reasons(plato(ing('huevo', '2'))));
+    // A Caesar salad comes with the dressing's raw egg, in either language.
+    expect(reasons(plato(ing('ensalada césar', '1')))).toContain('raw');
+    expect(reasons(recipe({ ingredients: [ing('caesar salad kit', '1'), ing('rice', '1 cup')] }))).toContain('raw');
     expect(reasons(recipe({ ingredients: [ing('flurb', '1 cup'), ing('zixel', '2'), ing('rice', '1 cup')] }))).toEqual(['unknown']);
     // One the rules don't know among English foods they do isn't enough.
     expect(isBabyFriendly(plus(ing('shiso leaves', '4')))).toBe(true);

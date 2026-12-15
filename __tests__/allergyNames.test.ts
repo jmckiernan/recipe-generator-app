@@ -91,11 +91,11 @@ test('foods that only look like the allergy stay', () => {
   const cases: [string, string][] = [
     // Plant milks and nut butters have no milk; buckwheat, corn and rice no gluten.
     ['almond milk', 'milk'], ['coconut milk', 'milk'], ['oat milk', 'milk'], ['peanut butter', 'milk'], ['cocoa butter', 'milk'],
-    ['butternut squash', 'milk'], ['pea protein powder', 'milk'], ['leche de coco', 'leche'], ['leche de almendra', 'lactosa'],
+    ['butternut squash', 'milk'], ['pea protein powder', 'milk'], ['leche de almendra', 'lactosa'],
     ['eggplant', 'egg whites'], ['buckwheat', 'celiac'], ['corn tortillas', 'celiac'], ['rice noodles', 'coeliac'], ['rice', 'gluten free'],
     ['trigo sarraceno', 'gluten'], ['alforfón', 'trigo'],
     // Peanuts aren't tree nuts; coconut, nutmeg, doughnuts and water chestnuts aren't nuts.
-    ['peanut', 'tree nut'], ['coconut', 'nut'], ['nutmeg', 'nut'], ['nuez moscada', 'nueces'], ['doughnut', 'nut'], ['water chestnuts', 'nut'],
+    ['peanut', 'tree nut'], ['coconut', 'nuts'], ['nutmeg', 'nuts'], ['nuez moscada', 'nueces'], ['doughnut', 'nuts'], ['water chestnuts', 'nuts'],
     ['oyster mushrooms', 'molluscs'], ['crab apples', 'crustaceans'], ['crab apples', 'crabs'], ['oyster crackers', 'oysters'],
     ['salmon', 'shellfish'], ['crayfish', 'fish'], ['sesame oil', 'soybeans'],
     // A whole word only: peanuts aren't peas, goat cheese isn't oats, and white chocolate isn't any chocolate.
@@ -107,20 +107,24 @@ test('foods that only look like the allergy stay', () => {
   expect(blocked(cases)).toEqual(all(cases, false));
 });
 
-test('a short food you type is a whole word, so it hides only that food', () => {
+test('a short food you type counts in foods made of it; typed in the plural, its singular as a whole word', () => {
   const hidden: [string, string][] = [
     ['peas', 'pea'], ['split pea soup', 'pea'], ['sugar snap peas', 'pea'], ['green tea', 'tea'], ['dark rum', 'rum'], ['gin', 'gin'],
     ['smoked ham hock', 'ham'], ['rolled oats', 'oat'], ['oatmeal', 'oats'], ['oatmeal', 'oat'], ['té verde', 'té'],
   ];
   const kept: [string, string][] = [
-    ['peach', 'pea'], ['pear', 'pea'], ['peanut butter cookies', 'pea'], ['rice', 'ice'], ['spice blend', 'ice'], ['diced tomatoes', 'ice'],
-    ['ginger', 'gin'], ['gingerbread', 'gin'], ['extra virgin olive oil', 'gin'], ['steak', 'tea'], ['bread crumbs', 'rum'],
-    ['orange peel', 'eel'], ['steel-cut oats', 'eel'], ['graham crackers', 'ham'], ['goats cheese', 'oats'],
-    // A stray letter hides nothing.
-    ['bread', 'a'], ['pasta', 'a'], ['banana', 'a'],
+    ['peach', 'peas'], ['pear', 'peas'], ['peanut butter cookies', 'peas'], ['rice', 'ices'], ['spice blend', 'ices'],
+    ['ginger', 'gins'], ['steak', 'teas'], ['bread crumbs', 'rums'], ['orange peel', 'eels'], ['graham crackers', 'hams'],
   ];
   expect(blocked(hidden)).toEqual(all(hidden, true));
   expect(blocked(kept)).toEqual(all(kept, false));
+});
+
+test('the allergy as typed counts anywhere in a name: the safe reading', () => {
+  // Typed alone, a short name keeps out foods that only hold its letters too, unless they
+  // never hold the allergen (NOT_ALLERGEN).
+  const cases: [string, string][] = [['peach', 'pea'], ['rice', 'ice'], ['coconut', 'nut'], ['pineapple', 'apple'], ['peppercorns', 'corn']];
+  expect(blocked(cases)).toEqual(all(cases, true));
 });
 
 test('a longer food you type counts inside other words, but not in foods that only look like it', () => {
@@ -128,11 +132,13 @@ test('a longer food you type counts inside other words, but not in foods that on
     ['cornstarch', 'corn'], ['popcorn', 'corn'], ['sweetcorn', 'corn'], ['cornmeal', 'corn'], ['corn tortillas', 'corn'],
     ['maicena', 'maíz'], ['cherry', 'cherries'], ['cherry pie', 'cherry'], ['blueberries', 'berries'], ['strawberry jam', 'berries'],
     ['watermelon', 'melon'], ['applesauce', 'apple'], ['lemonade', 'lemon'], ['black peppercorns', 'pepper'], ['brown rice', 'rice'],
+    ['cornstarch', 'maíz'], ['honey mustard', 'miel'], ['apple juice', 'manzanas'],
   ];
   const kept: [string, string][] = [
-    ['peppercorns', 'corn'], ['acorn squash', 'corn'], ['cornichons', 'corn'], ['cherry tomatoes', 'cherries'], ['cherry tomatoes', 'cherry'],
-    ['pineapple', 'apple'], ['lemongrass', 'lemon'], ['pearl barley', 'pear'], ['asparagus spears', 'pear'], ['licorice', 'rice'],
-    ['peppermint tea', 'pepper'], ['beefsteak tomatoes', 'beef'], ['honeydew melon', 'honey'],
+    ['pineapple', 'apples'], ['lemongrass', 'lemons'], ['pearl barley', 'pears'], ['peppermint tea', 'peppers'],
+    // In Spanish, under the English name: maize isn't in peppercorns, rice in licorice or honey in honeydew.
+    ['peppercorns', 'maíz'], ['acorn squash', 'maíz'], ['cherry tomatoes', 'cerezas'], ['pineapple', 'manzanas'], ['licorice', 'arroz'],
+    ['beefsteak tomatoes', 'carne de res'], ['honeydew melon', 'miel'],
   ];
   expect(blocked(hidden)).toEqual(all(hidden, true));
   expect(blocked(kept)).toEqual(all(kept, false));
