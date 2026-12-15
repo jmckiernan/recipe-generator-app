@@ -401,7 +401,7 @@ export async function listSavedRecipes(db: SQLiteDatabase): Promise<Recipe[]> {
   return out;
 }
 
-/** Remove a saved recipe (soft delete, so it leaves the household recipe box too) and your marks on it. */
+/** Remove a saved recipe (soft delete, so it leaves the household recipe box too), your marks on it, and it from your collections. */
 export async function deleteRecipe(db: SQLiteDatabase, id: string): Promise<void> {
   await inTransaction(db, async (tx) => {
     await tx.runAsync('UPDATE recipes SET deleted = 1, dirty = 1, updated_at = ? WHERE id = ?', now(), id);
@@ -412,6 +412,8 @@ export async function deleteRecipe(db: SQLiteDatabase, id: string): Promise<void
       id,
     );
     await tx.runAsync('DELETE FROM ratings WHERE recipe_id = ?', id);
+    // It leaves your own collections too (db/userCollections).
+    await tx.runAsync('DELETE FROM user_collection_recipes WHERE recipe_id = ?', id);
   });
 }
 

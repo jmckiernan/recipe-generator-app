@@ -40,6 +40,11 @@ export interface CollectionEntry {
   canMake: boolean;
   /** Foods from My Food it uses that expire soon. */
   usesExpiring: string[];
+  /**
+   * Has an allergen for whoever you're cooking for. Only in your own collections
+   * (domain/userCollections): built-in ones leave such recipes out.
+   */
+  unsafe?: boolean;
 }
 
 export interface Collection {
@@ -50,6 +55,8 @@ export interface Collection {
   entries: CollectionEntry[];
   /** How many entries you can make now with what's in My Food. */
   canMakeNow: number;
+  /** One you made (domain/userCollections): you can rename it and change what's in it. Built-in ones can't be changed. */
+  mine?: boolean;
 }
 
 export interface CollectionInput {
@@ -557,21 +564,28 @@ export const sortOptions = (): { label: string; value: CollectionSort }[] => [
   { label: t('library.collections.sort.az'), value: 'az' },
 ];
 
-/** Sort a collection's recipes. "Can make now": ready first, then fewest to buy, then quickest. */
+/**
+ * Sort a collection's recipes. "Can make now": ready first, then fewest to buy, then quickest.
+ * Whatever the order, a recipe with an allergen (only in your own collections) stays last.
+ */
 export function sortEntries(entries: CollectionEntry[], by: CollectionSort): CollectionEntry[] {
   const list = [...entries];
+  const unsafeLast = (a: CollectionEntry, b: CollectionEntry) => Number(!!a.unsafe) - Number(!!b.unsafe);
   if (by === 'can-make') {
     return list.sort(
       (a, b) =>
+        unsafeLast(a, b) ||
         Number(b.canMake) - Number(a.canMake) ||
         a.missing.length - b.missing.length ||
         recipeReady(a.recipe) - recipeReady(b.recipe) ||
         a.recipe.title.localeCompare(b.recipe.title),
     );
   }
-  if (by === 'quickest') return list.sort((a, b) => recipeReady(a.recipe) - recipeReady(b.recipe) || a.recipe.title.localeCompare(b.recipe.title));
-  if (by === 'az') return list.sort((a, b) => a.recipe.title.localeCompare(b.recipe.title));
-  return list;
+  if (by === 'quickest') {
+    return list.sort((a, b) => unsafeLast(a, b) || recipeReady(a.recipe) - recipeReady(b.recipe) || a.recipe.title.localeCompare(b.recipe.title));
+  }
+  if (by === 'az') return list.sort((a, b) => unsafeLast(a, b) || a.recipe.title.localeCompare(b.recipe.title));
+  return list.sort(unsafeLast);
 }
 
 /** "You can make 3 now" / "Need 1: lime" / "Need 4 things". */

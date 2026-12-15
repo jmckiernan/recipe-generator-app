@@ -204,6 +204,25 @@ export async function ensureSchema(db: SchemaDb): Promise<void> {
         deleted INTEGER NOT NULL DEFAULT 0
       );
     `);
+    // Collections you make yourself ("Sunday dinners"), and which recipes are in
+    // each. On this device only for now; the built-in collections are rules over
+    // the recipes (domain/collections) and aren't stored.
+    await tx.execAsync(`
+      CREATE TABLE IF NOT EXISTS user_collections (
+        id TEXT PRIMARY KEY NOT NULL,
+        name TEXT NOT NULL,
+        icon TEXT NOT NULL DEFAULT '',
+        note TEXT NOT NULL DEFAULT '',
+        created_at TEXT NOT NULL DEFAULT '',
+        updated_at TEXT NOT NULL DEFAULT ''
+      );
+      CREATE TABLE IF NOT EXISTS user_collection_recipes (
+        collection_id TEXT NOT NULL,
+        recipe_id TEXT NOT NULL,
+        added_at TEXT NOT NULL DEFAULT '',
+        PRIMARY KEY (collection_id, recipe_id)
+      );
+    `);
     // A test build of the first "Cook later" version kept bookmarks in a table
     // of their own: move them into recipe_marks.
     const old = await tx.getFirstAsync<{ name: string }>("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'bookmarks'");

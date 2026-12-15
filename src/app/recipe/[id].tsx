@@ -1,4 +1,4 @@
-// Recipe detail: bookmark ("want to cook") and like, lighter / classic / hearty /
+// Recipe detail: bookmark ("want to cook"), like, add to your collections, lighter / classic / hearty /
 // high-protein versions, what you have vs need, steps, "I made this" (updates My Food + saves
 // leftovers), and star rating. Your own recipes and ideas can be edited, filled
 // in by the AI, or deleted. Missing ingredients offer swaps from food you have,
@@ -59,6 +59,7 @@ import { DrinkDetail, DrinkHidden } from '../../components/DrinkDetail';
 import { ProteinPowderLink } from '../../components/ProteinPowderLink';
 import { isProteinPowder } from '../../domain/affiliate';
 import { AiHighProtein } from '../../components/AiHighProtein';
+import { AddToCollectionChip, AddToCollectionPanel } from '../../components/MyCollections';
 import { BabyNote } from '../../components/BabyNote';
 import { PaidLock } from '../../components/PaidLock';
 import { useFeatureLocked } from '../../sync/usePlan';
@@ -106,6 +107,7 @@ function FoodRecipeScreen() {
   const [freezeLeft, setFreezeLeft] = useState(false);
   const [dough, setDough] = useState(0);
   const [shareNote, setShareNote] = useState<string>();
+  const [collectionsOpen, setCollectionsOpen] = useState(false);
   // Servings to cook. The batch stepper sets whole batches (2x, 3x... meal prep links arrive with one set);
   // the servings stepper any number. Amounts are scaled for display only (domain/units).
   const [wanted, setWanted] = useState(() => {
@@ -330,6 +332,7 @@ function FoodRecipeScreen() {
           onPress={() => setMark({ bookmarked: !mark?.bookmarked })}
         />
         <Chip label={mark?.liked ? t('plan.recipe.liked') : t('plan.recipe.like')} active={!!mark?.liked} onPress={() => setMark({ liked: !mark?.liked })} />
+        <AddToCollectionChip recipe={base} open={collectionsOpen} onPress={() => setCollectionsOpen((o) => !o)} />
         {mine && <Chip label={t('common.edit')} onPress={() => router.push({ pathname: '/new-recipe', params: { id: base.id } })} />}
         {mine && <Chip label={t('common.delete')} onPress={remove} />}
         <Chip
@@ -337,6 +340,7 @@ function FoodRecipeScreen() {
           onPress={async () => setShareNote(await shareRecipe(base, (n) => amountFor(base.id, n, baseServings)))}
         />
       </Row>
+      {collectionsOpen && <AddToCollectionPanel recipe={base} />}
       {shareNote && <Muted>{shareNote}</Muted>}
       {(mark?.bookmarked || mark?.liked) && (
         <Muted>
