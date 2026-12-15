@@ -242,4 +242,12 @@ describe('default amounts', () => {
     expect(`${amountFor('user-x', 'egg', 2)} ${nameForAmount(amountFor('user-x', 'egg', 2), 'egg')}`).toBe('2 eggs');
     expect(amountFor('user-x', 'spinach', 2)).toBe('2 cups');
   });
+
+  test('a name every object has is no table entry: no amount, not "¼ undefined"', () => {
+    for (const name of ['constructor', 'toString', 'valueOf', '__proto__', 'hasOwnProperty']) {
+      expect([name, amountFor('user-x', name, 2)]).toEqual([name, undefined]);
+      expect([name, amountFor(name, 'egg', 2)]).toEqual([name, '2']);
+    }
+    expect(amountFor('grilled-cheese', 'butter', 2)).toBe('1 tbsp');
+  });
 });

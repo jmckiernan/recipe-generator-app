@@ -192,7 +192,8 @@ export function adjacentSuggestions(
     .sort((a, b) => b[1] - a[1])
     .map(([k]) => k);
   for (const l of liked) {
-    for (const adj of ADJACENT[l] ?? []) {
+    // own(): a like typed as "constructors" isn't a table entry (it made Tonight throw).
+    for (const adj of own(ADJACENT, l) ?? []) {
       if (alreadyKnown.some((k) => ingredientMatches(k, adj.name))) continue;
       if (out.some((o) => o.name === adj.name)) continue;
       const whyKey = ADJACENT_WHY[`${l}>${adj.name}`];

@@ -247,6 +247,12 @@ describe('taste', () => {
     const adj = adjacentSuggestions(t, []);
     expect(adj[0]).toMatchObject({ name: 'shallot', because: 'onion' });
   });
+  it('a like named like a built-in ("constructors", "__proto__") suggests nothing and does not throw', () => {
+    for (const like of ['constructor', 'constructors', '__proto__', 'toString', 'valueOf']) {
+      const t = buildTaste({ ...profile, likes: [like, 'onion'] }, []);
+      expect([like, adjacentSuggestions(t, []).map((a) => a.name)]).toEqual([like, expect.arrayContaining(['shallot'])]);
+    }
+  });
   it('ratings shift the score', () => {
     const t = buildTaste(profile, [{ recipeId: 'a', stars: 5, tags: ['mexican'], ingredients: ['tortilla'] }]);
     expect(t.tag.get('mexican')).toBe(2);

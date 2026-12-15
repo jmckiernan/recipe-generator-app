@@ -1,6 +1,8 @@
 // How much of each ingredient the built-in recipes use, for the servings each
 // recipe states. Kept apart from the recipes so the matching data stays simple.
 
+import { own } from '../domain/normalize';
+
 export const RECIPE_AMOUNTS: Record<string, Record<string, string>> = {
   'turkey-sandwich': { bread: '2 slices', turkey: '3–4 slices', lettuce: '1–2 leaves', cheese: '1 slice', mayo: '1 tbsp', tomato: '2 slices' },
   'grilled-cheese': { bread: '2 slices', cheese: '2 slices (or ½ cup shredded)', butter: '1 tbsp' },
@@ -81,9 +83,10 @@ function fraction(n: number): string {
 }
 
 export function amountFor(recipeId: string, ingredient: string, servings: number): string | undefined {
-  const own = RECIPE_AMOUNTS[recipeId]?.[ingredient];
-  if (own) return own;
-  const per = PER_SERVING[ingredient];
+  // Only the tables' own entries: an ingredient named "toString" isn't one ("¼ undefined").
+  const listed = own(own(RECIPE_AMOUNTS, recipeId) ?? {}, ingredient);
+  if (listed) return listed;
+  const per = own(PER_SERVING, ingredient);
   if (!per) return undefined;
   const n = per[0] * servings;
   // "1 avocado", "2 eggs": the ingredient is its own unit, so the number alone
