@@ -148,6 +148,8 @@ export const TABLES: Record<string, TableDef> = {
   app_admins: { pk: ['user_id'], grants: {} },
   app_settings: {
     pk: ['key'],
+    // 0019: open apps hear about admin changes.
+    realtime: true,
     read: () => true,
     write: (ctx) => isAdminUid(ctx.ns, ctx.uid),
     grants: { anon: ['select'], authenticated: ['select', 'insert', 'update'] },
@@ -174,6 +176,10 @@ export const TABLES: Record<string, TableDef> = {
   },
   referral_rewards: { pk: ['user_id'], read: own, grants: { authenticated: ['select'] } },
   ai_calls: { pk: ['id'], grants: {} },
+  // 0018: people read their own counts; only count_feature() writes them.
+  feature_use: { pk: ['user_id', 'day', 'feature'], read: own, grants: { authenticated: ['select'] } },
+  // 0019: no API access; my_account_flags() and the admin_ functions read and change it.
+  account_flags: { pk: ['user_id'], grants: {} },
 };
 
 // ---------- Namespaces ----------
@@ -505,6 +511,9 @@ function test1(row: Row, col: string, opExpr: string): boolean {
     case 'cs':
       ok = Array.isArray(v) && splitTop(val.replace(/^\{|\}$/g, '')).every((x) => (v as unknown[]).map(String).includes(unquote(x)));
       break;
+    case 'ov':
+      ok = Array.isArray(v) && splitTop(val.replace(/^\{|\}$/g, '')).some((x) => (v as unknown[]).map(String).includes(unquote(x)));
+      break;
     default:
       throw new PgError(400, 'PGRST100', `"failed to parse filter (${opExpr})" (line 1, column 1)`);
   }
@@ -741,10 +750,20 @@ function withDefaults(table: string, ctx: Ctx, row: Row): Row {
   return out;
 }
 
+/**
+ * The server's settings and account-switch caches: this process's copy, and the Netlify
+ * functions' (they're loaded as ES modules with their own copy; caches.mts). The module is
+ * loaded once, so after the first time this is done before the next request is read.
+ */
+function clearServerCaches() {
+  clearSettingsCache();
+  void import('./caches.mts').then((m) => m.clearFunctionCaches());
+}
+
 /** 0016's app_settings_log / plan_limits_log triggers. */
 function auditWrite(ctx: Ctx, table: string, before: Row | undefined, after: Row) {
   // The server keeps app_settings for a minute; tests shouldn't wait for that.
-  if (table === 'app_settings') clearSettingsCache();
+  if (table === 'app_settings') clearServerCaches();
   if (ctx.ns.missingTables.has('admin_activity')) return;
   const log = (detail: Row) =>
     insertRows(svc(ctx.ns), 'admin_activity', [{ actor_id: ctx.uid, action: table === 'app_settings' ? 'setting' : 'plan_limit', target_user: null, detail }]);
@@ -1213,6 +1232,111 @@ function adminActivityLog(n: Ns, args: Row) {
     }));
 }
 
+// ---------- Feature counts (0018) and account switches (0019) ----------
+
+const COUNTED_FEATURES = ['active', 'meal_dessert', 'sweet_card_seen', 'sweet_card_tap', 'week_treat', 'prep_treat', 'cooked', 'cooked_dessert'];
+
+function countFeature(ctx: Ctx, feature: unknown) {
+  if (ctx.role === 'anon') throw new PgError(401, '42501', 'permission denied for function count_feature');
+  const uid = ctx.uid;
+  if (!uid) return;
+  if (typeof feature !== 'string' || !COUNTED_FEATURES.includes(feature)) raise(`Unknown feature: ${feature}`, '22023');
+  const day = utcDay();
+  const row = ctx.ns.rows('feature_use').find((r) => r.user_id === uid && r.day === day && r.feature === feature);
+  if (!row) insertRows(svc(ctx.ns), 'feature_use', [{ user_id: uid, day, feature, used: 1 }]);
+  else if (Number(row.used) < 500) row.used = Number(row.used) + 1;
+}
+
+/** account_flags_of(): admins are testers. */
+function accountFlagsOf(n: Ns, user: string | null) {
+  const f = n.rows('account_flags').find((r) => r.user_id === user);
+  return { tester: f?.tester === true || isAdminUid(n, user), ai_blocked: f?.ai_blocked === true };
+}
+
+/** Postgres trim() takes spaces only; left(…, 200) counts characters. */
+const pgNote = (v: unknown) => [...String(v ?? '').replace(/^ +| +$/g, '')].slice(0, 200).join('');
+
+function adminAccountFlags(n: Ns, user: string) {
+  const f = n.rows('account_flags').find((r) => r.user_id === user);
+  return {
+    tester: f?.tester === true,
+    ai_blocked: f?.ai_blocked === true,
+    note: f ? String(f.note ?? '') : '',
+    updated_at: f?.updated_at ?? null,
+    updated_by_email: f ? emailOf(n, f.updated_by) : null,
+  };
+}
+
+function adminSetAccountFlags(ctx: Ctx, args: Row) {
+  const n = ctx.ns;
+  const user = asUuid(args.p_user);
+  if (!n.users.has(user)) raise("There's no account with that id.", '22023');
+  const tester = typeof args.p_tester === 'boolean' ? args.p_tester : null;
+  const blocked = typeof args.p_ai_blocked === 'boolean' ? args.p_ai_blocked : null;
+  const note = args.p_note == null ? null : pgNote(args.p_note);
+  if (blocked === true && isAdminUid(n, user)) raise("That's an admin account, so it can't be blocked from AI.", '22023');
+  const old = n.rows('account_flags').find((r) => r.user_id === user);
+  const was = { tester: old?.tester === true, blocked: old?.ai_blocked === true };
+  const next = {
+    user_id: user,
+    tester: tester ?? (old ? old.tester === true : false),
+    ai_blocked: blocked ?? (old ? old.ai_blocked === true : false),
+    note: note ?? (old ? String(old.note ?? '') : ''),
+    updated_at: stamp(),
+    updated_by: ctx.uid,
+  };
+  if (old) Object.assign(old, next);
+  else insertRows(svc(n), 'account_flags', [next]);
+  clearServerCaches();
+  if (was.tester !== next.tester) adminLog(ctx, next.tester ? 'tester_on' : 'tester_off', user, {});
+  if (was.blocked !== next.ai_blocked) {
+    adminLog(ctx, next.ai_blocked ? 'ai_block' : 'ai_unblock', user, next.ai_blocked && next.note !== '' ? { note: next.note } : {});
+  }
+  return { tester: next.tester, ai_blocked: next.ai_blocked, note: next.note };
+}
+
+function adminTesters(n: Ns) {
+  return n
+    .rows('account_flags')
+    .filter((f) => f.tester === true && n.users.has(String(f.user_id)))
+    .sort((a, b) => String(b.updated_at).localeCompare(String(a.updated_at)))
+    .slice(0, 200)
+    .map((f) => ({ id: f.user_id, email: emailOf(n, f.user_id), since: f.updated_at }));
+}
+
+/** delete_account_prepare(): the database half of Admin → Delete account. */
+function deleteAccountPrepare(n: Ns, p: unknown) {
+  if (p == null) raise('Which account?', '22023');
+  const user = asUuid(p);
+  if (isAdminUid(n, user)) raise("That's an admin account. Remove it from app_admins in the SQL Editor first.", '42501', 403);
+  if (!n.users.has(user)) return { found: false };
+  const mine = n.rows('household_members').find((m) => m.user_id === user);
+  let left = 0;
+  let removed = false;
+  if (mine) {
+    const hid = String(mine.household_id);
+    deleteRows(svc(n), 'household_members', new URLSearchParams({ user_id: `eq.${user}` }));
+    left = n.rows('household_members').filter((m) => m.household_id === hid).length;
+    if (left === 0) {
+      for (const t of HOUSEHOLD_TABLES) n.tables.set(t, n.rows(t).filter((r) => r.household_id !== hid));
+      n.tables.set('households', n.rows('households').filter((r) => r.id !== hid));
+      removed = true;
+    } else {
+      const today = utcDay();
+      for (const t of ['meal_plan_cooks', 'meal_plan_daytime_cooks']) {
+        for (const r of n.rows(t)) {
+          if (r.household_id === hid && r.cook_kind === 'member' && r.cook_id === user && String(r.plan_date) >= today && !r.deleted) {
+            const before = { ...r };
+            r.deleted = true;
+            emit(t, 'UPDATE', { ...r }, before);
+          }
+        }
+      }
+    }
+  }
+  return { found: true, household_left: !!mine, household_removed: removed, members_left: left };
+}
+
 function rpc(ctx: Ctx, fn: string, args: Row): { status: number; body?: unknown } {
   const n = ctx.ns;
   if (n.missingFunctions.has(fn)) {
@@ -1331,6 +1455,27 @@ function rpc(ctx: Ctx, fn: string, args: Row): { status: number; body?: unknown 
     case 'admin_activity_log':
       adminGuard(ctx);
       return { status: 200, body: adminActivityLog(n, args) };
+    case 'count_feature':
+      countFeature(ctx, args.p_feature);
+      return { status: 204 };
+    case 'my_account_flags':
+      if (ctx.role === 'anon') throw new PgError(401, '42501', 'permission denied for function my_account_flags');
+      return { status: 200, body: accountFlagsOf(n, ctx.uid) };
+    case 'account_flags_of':
+      serviceOnly(ctx, fn);
+      return { status: 200, body: accountFlagsOf(n, asUuid(args.p_user)) };
+    case 'admin_account_flags':
+      adminGuard(ctx);
+      return { status: 200, body: adminAccountFlags(n, asUuid(args.p_user)) };
+    case 'admin_set_account_flags':
+      adminGuard(ctx);
+      return { status: 200, body: adminSetAccountFlags(ctx, args) };
+    case 'admin_testers':
+      adminGuard(ctx);
+      return { status: 200, body: adminTesters(n) };
+    case 'delete_account_prepare':
+      serviceOnly(ctx, fn);
+      return { status: 200, body: deleteAccountPrepare(n, args.p_user) };
     default:
       throw new PgError(404, 'PGRST202', `Could not find the function public.${fn} without parameters in the schema cache`);
   }
@@ -1531,6 +1676,23 @@ function handleAuth(req: IncomingMessage, res: ServerResponse, n: Ns, path: stri
     const per = Number(params.get('per_page') ?? 50);
     const all = [...n.users.values()];
     return send(res, 200, { users: all.slice((page - 1) * per, page * per).map(userJson), aud: 'authenticated' });
+  }
+
+  const one = /^admin\/users\/([^/]+)$/.exec(path);
+  if (one && (method === 'GET' || method === 'DELETE')) {
+    if (String(req.headers.apikey ?? '') !== SECRET_KEY) return authError(res, 401, 'no_authorization', 'This endpoint requires a valid service role key');
+    const u = n.users.get(decodeURIComponent(one[1]));
+    if (!u) return authError(res, 404, 'user_not_found', 'User not found');
+    if (method === 'GET') return send(res, 200, userJson(u));
+    // Deleting the sign-in: its sessions end, and rows keyed to the account go with it
+    // (on delete cascade in the migrations).
+    n.users.delete(u.id);
+    for (const [k, v] of sessionsByAccess) if (v.uid === u.id) sessionsByAccess.delete(k);
+    for (const [k, v] of sessionsByRefresh) if (v.uid === u.id) sessionsByRefresh.delete(k);
+    for (const t of ['user_plans', 'usage_daily', 'plan_grants', 'billing_customers', 'referral_codes', 'referral_rewards', 'feature_use', 'account_flags']) {
+      n.tables.set(t, n.rows(t).filter((r) => r.user_id !== u.id));
+    }
+    return send(res, 200, {});
   }
 
   if (path === 'settings') return send(res, 200, { external: { email: true, google: true }, disable_signup: false });

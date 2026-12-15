@@ -47,6 +47,17 @@ const KIND: Record<Route, 'ai' | 'site_search'> = {
   'read-recipe-text': 'ai',
 };
 
+/** The feature each route is (server/features.ts featureFor): what Admin switches on or off. */
+const FEATURE: Record<Route, string> = {
+  recipes: 'ai_ideas',
+  'high-protein': 'ai_high_protein',
+  receipt: 'receipt_scan',
+  'food-photo': 'food_photo',
+  'find-recipes': 'site_search',
+  'parse-items': 'item_reader',
+  'read-recipe-text': 'video_recipe',
+};
+
 /** What each route says when the AI declines. */
 const DECLINED: Record<Route, RegExp> = {
   recipes: /declined this request\. Try rephrasing/,
@@ -116,6 +127,36 @@ for (const route of ROUTES) {
         expect(body.error).toMatch(told);
       });
     }
+
+    test('an account the admin blocked from AI is refused before anything is counted or sent', async ({ control, request }) => {
+      const u = await control.user('cook@example.com');
+      await control.insert('account_flags', [{ user_id: u.id, tester: false, ai_blocked: true, note: '' }]);
+      const { status, body } = await ask(request, control.ns, token, route);
+      expect(status).toBe(403);
+      expect(body).toMatchObject({ aiBlocked: true, feature: FEATURE[route] });
+      expect(body.error).toBe('AI features and YouTube search are turned off for this account.');
+      expect(await used(control)).toBe(0);
+      expect(await control.aiCalls()).toHaveLength(0);
+    });
+
+    test('switched off it is refused for everyone; testers only, for all but testers', async ({ control, request }) => {
+      await control.setting('feature_switches', { [FEATURE[route]]: 'off' });
+      let r = await ask(request, control.ns, token, route);
+      expect(r.status).toBe(403);
+      expect(r.body).toMatchObject({ featureOff: true, feature: FEATURE[route] });
+      await control.setting('feature_switches', { [FEATURE[route]]: 'testers' });
+      r = await ask(request, control.ns, token, route);
+      expect(r.status).toBe(403);
+      expect(r.body).toMatchObject({ testersOnly: true, feature: FEATURE[route] });
+      expect(await used(control)).toBe(0);
+      expect(await control.aiCalls()).toHaveLength(0);
+      // Marked as a tester under Admin → People: it works, and counts as usual.
+      const u = await control.user('cook@example.com');
+      await control.insert('account_flags', [{ user_id: u.id, tester: true, ai_blocked: false, note: '' }]);
+      r = await ask(request, control.ns, token, route);
+      expect(r.status).toBe(200);
+      expect(await used(control)).toBe(1);
+    });
 
     test('the AI declining says so in words for this screen, and the request counts', async ({ control, request }) => {
       await control.ai(route as AiRoute, [{ refusal: true }]);

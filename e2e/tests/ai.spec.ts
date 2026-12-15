@@ -264,6 +264,37 @@ test.describe('admin controls reach the app', () => {
     await askButton(app).click();
     await expect(ideaLinks(page).first()).toBeVisible();
   });
+
+  test('switched off, then testers only, while the app is open: it shows why in place of the buttons; a tester gets it @es', async ({ app, page, control, t }) => {
+    const name = t('account.features.names.ai_ideas');
+    await onTonightWithFood(app);
+    await expect(askButton(app)).toBeVisible();
+    // Admin changes reach an open app within seconds (Realtime on app_settings), no reload.
+    await control.setting('feature_switches', { ai_ideas: 'off' });
+    await expect(said(page, t('account.features.off', { feature: name }))).toBeVisible({ timeout: 15_000 });
+    await expect(askButton(app)).toHaveCount(0);
+    await control.setting('feature_switches', { ai_ideas: 'testers' });
+    await expect(said(page, t('account.features.testersOnly', { feature: name }))).toBeVisible({ timeout: 15_000 });
+    await expect(askButton(app)).toHaveCount(0);
+    expect(await control.aiCalls()).toHaveLength(0);
+    // Marked as a tester under Admin → People: it opens (the app reads it when it next starts).
+    const u = await control.user(EMAIL);
+    await control.insert('account_flags', [{ user_id: u.id, tester: true, ai_blocked: false, note: '' }]);
+    await app.reload();
+    await askButton(app).click();
+    await expect(ideaLinks(page).first()).toBeVisible();
+  });
+
+  test('an account the admin blocked from AI sees why in place of the buttons, and nothing is sent', async ({ app, page, control, t }) => {
+    const u = await control.user(EMAIL);
+    await control.insert('account_flags', [{ user_id: u.id, tester: false, ai_blocked: true, note: 'runaway bill' }]);
+    await onTonightWithFood(app);
+    await expect(said(page, t('account.features.blocked', { feature: t('account.features.names.ai_ideas') }))).toBeVisible();
+    await expect(askButton(app)).toHaveCount(0);
+    // The admin's note is for admins only: it never reaches the app.
+    await expect(page.getByText('runaway bill')).toHaveCount(0);
+    expect(await control.aiCalls()).toHaveLength(0);
+  });
 });
 
 test.describe('allergies and AI', () => {

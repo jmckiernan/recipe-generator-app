@@ -9,7 +9,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { als, currentNs, envOverrides } from './context';
 import { ANON_KEY, SECRET_KEY } from './supabase';
-import { fakeAdminStripe, fakeStripe } from './stripe';
+import { fakeAdminStripe, fakeDeleteStripe, fakeStripe } from './stripe';
 import { settingsReader } from '../../server/settings';
 import { memoryCache } from '../../server/limits';
 import { ANTHROPIC_HOST } from './outside';
@@ -192,11 +192,12 @@ const revenueCaches = new Map<string, ReturnType<typeof memoryCache>>();
 const adminHandler: Handler = async (req, context) => {
   const { handleAdminBilling } = await import('../../server/adminBilling');
   const { handleAdminStats } = await import('../../server/adminStats');
+  const { handleDeleteAccount } = await import('../../server/adminAccounts');
   const { parseTrialDays } = await import('../../server/billing');
   const env = (name: string) => envFor(currentNs(), name) || undefined;
   const json = (status: number, body: unknown) => Response.json(body, { status, headers: { 'cache-control': 'private, no-store' } });
   const GET_ACTIONS = new Set(['stats', 'revenue', 'billing', 'payments']);
-  const POST_ACTIONS = new Set(['promo']);
+  const POST_ACTIONS = new Set(['promo', 'delete-account']);
   const action = context.params.action;
   const allowed = req.method === 'POST' ? POST_ACTIONS : GET_ACTIONS;
   if (!GET_ACTIONS.has(action) && !POST_ACTIONS.has(action)) return json(404, { error: 'Not found' });
@@ -216,6 +217,10 @@ const adminHandler: Handler = async (req, context) => {
       return json(status, body);
     }
     const stripeKey = env('STRIPE_SECRET_KEY');
+    if (action === 'delete-account') {
+      const { status, body } = await handleDeleteAccount(req, { ...supabase, stripe: stripeKey ? fakeDeleteStripe(ns) : null });
+      return json(status, body);
+    }
     const { status, body } = await handleAdminBilling(req, action as 'revenue' | 'billing' | 'payments' | 'promo', {
       ...supabase,
       stripe: stripeKey ? fakeAdminStripe(ns) : null,

@@ -48,13 +48,17 @@ function FeatureSwitchesSetting() {
   const db = useSQLiteContext();
   const { appSettings, refresh } = useAppData();
   const saved = appSettings.featureSwitches;
-  const [value, setValue] = useState<FeatureSwitches>(saved);
+  // Only your changes are kept here, over what's saved (as in Free and paid below): a page
+  // opened straight away shows the saved switches once they're read, not "all on", and
+  // Save can't switch back on a feature you never touched.
+  const [edits, setEdits] = useState<Partial<FeatureSwitches>>({});
+  const value: FeatureSwitches = { ...saved, ...edits };
   const { busy, note, setNote, run } = useAction();
   const same = FEATURE_IDS.every((id) => value[id] === saved[id]);
   const allOn = FEATURE_IDS.every((id) => value[id] === 'on');
   const set = (id: FeatureId, s: Switch) => {
     setNote(undefined);
-    setValue((v) => ({ ...v, [id]: s }));
+    setEdits((e) => ({ ...e, [id]: s }));
   };
 
   const save = async () => {
@@ -93,7 +97,7 @@ function FeatureSwitchesSetting() {
       ))}
       <Row>
         <Button label={busy ? 'Saving…' : 'Save for everyone'} onPress={save} disabled={busy || same} />
-        {!allOn && <Button label="Turn everything on" kind="secondary" onPress={() => setValue({ ...DEFAULT_FEATURE_SWITCHES })} disabled={busy} />}
+        {!allOn && <Button label="Turn everything on" kind="secondary" onPress={() => setEdits({ ...DEFAULT_FEATURE_SWITCHES })} disabled={busy} />}
       </Row>
       <NoteLine note={note} />
     </Card>

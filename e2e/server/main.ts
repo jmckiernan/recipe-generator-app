@@ -18,6 +18,12 @@ import { aiCalls, resetAi, scriptAi, type AiRoute, type Scripted } from './anthr
 import * as sb from './supabase';
 import * as stripe from './stripe';
 import { clearSettingsCache } from '../../server/settings';
+
+/** The settings and account-switch caches: this server's copy, and the functions' (caches.mts). */
+async function clearServerCaches() {
+  clearSettingsCache();
+  (await import('./caches.mts')).clearFunctionCaches();
+}
 import { deliverStripeEvent, installNetlifyEnv, matchFunction, runFunction, SUPABASE_PORT, WEB_PORT } from './functions';
 
 // Before any server module runs: their fetch and settings are the fakes'.
@@ -154,7 +160,7 @@ async function control(req: IncomingMessage, res: ServerResponse, url: URL) {
   const userId = (email: unknown) => n.ensureUser(String(email), { confirmed: true }).id;
   switch (path) {
     case 'reset':
-      clearSettingsCache();
+      await clearServerCaches();
       sb.resetNs(n.name);
       resetAi(n.name);
       resetOutside(n.name);
@@ -223,11 +229,25 @@ async function control(req: IncomingMessage, res: ServerResponse, url: URL) {
       );
       return ok(res);
     case 'settings-cache':
-      clearSettingsCache();
+      await clearServerCaches();
       return ok(res);
     case 'charges':
       stripe.charges.set(n.name, b.charges as { customer: string; amount: number; status: string }[]);
       return ok(res);
+    case 'subscription': {
+      // Someone who already pays, as after checkout and the webhook: the subscription in the
+      // fake Stripe and their billing_customers row.
+      const uid = userId(b.email);
+      const sub = stripe.addSubscription(n.name, uid, String(b.status ?? 'active'));
+      const end = new Date(sub.items.data[0].current_period_end * 1000).toISOString();
+      sb.insertRows(
+        svc,
+        'billing_customers',
+        [{ user_id: uid, stripe_customer_id: sub.customer, stripe_subscription_id: sub.id, subscription_status: sub.status, current_period_end: end, updated_at: new Date().toISOString() }],
+        { resolution: 'merge' },
+      );
+      return ok(res, { id: sub.id, customer: sub.customer });
+    }
     case 'stripe-event':
       return ok(res, await (await deliverStripeEvent(n.name, b.event)).json());
     default:
@@ -235,7 +255,9 @@ async function control(req: IncomingMessage, res: ServerResponse, url: URL) {
   }
   if (path.startsWith('table/')) {
     const [, table, op] = path.split('/');
-    if (table === 'app_settings') clearSettingsCache();
+    // The server keeps settings for a minute and someone's switches for 30 seconds; a test
+    // that changes them means now.
+    if (table === 'app_settings' || table === 'account_flags') await clearServerCaches();
     if (op === 'insert') return ok(res, sb.insertRows(svc, table, b.rows as Record<string, unknown>[], { resolution: b.upsert ? 'merge' : undefined }));
     if (op === 'patch') {
       const rows = n.rows(table).filter(matchRow(b.match as Record<string, unknown>));

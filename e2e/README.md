@@ -62,6 +62,7 @@ All run in the America/New_York time zone.
   - **Port 8100:** the built app (with the SPA fallback), the real Netlify functions run in-process (`/api/*`, `/r/<id>`), and the fake Stripe checkout and portal pages.
   - **Port 8101:** a fake Supabase (REST, RPC, auth with email codes, realtime over WebSocket) and the control API under `/__e2e`.
   - The functions call fakes of the Claude API (`anthropic.ts`), Stripe (`stripe.ts`), and recipe sites, YouTube, Instagram and Instacart (`outside.ts`).
+  - The functions are loaded as ES modules, so they get their own copy of `server/*.ts`, apart from the one the harness imports. To clear the server's settings and account-switch caches when a test changes them, the harness goes through `caches.mts`, which loads the functions' copy.
   - After changing anything in `e2e/server`, stop the running harness so the next run starts a fresh one.
 - **Namespaces.** Each test gets its own namespace (the `x-e2e-ns` header on every request from its browser). Tests run in parallel without seeing each other's users, households, settings or scripted AI answers.
 - **`e2e/support/control.ts`** is the test side of the control API. It can:

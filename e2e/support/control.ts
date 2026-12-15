@@ -50,6 +50,8 @@ export class Control {
   /** Stripe charges Admin → user → Payments shows, per customer id. */
   charges = (charges: { customer: string; amount: number; status: string; failure?: string }[]) => this.call('charges', { charges });
   stripeState = () => this.call<{ subscriptions: Row[]; adminCalls: string[] }>('stripe');
+  /** Someone who already pays: a running subscription and their billing row. */
+  subscription = (email: string, status = 'active') => this.call<{ id: string; customer: string }>('subscription', { email, status });
   missing = (what: { tables?: string[]; functions?: string[]; columns?: Record<string, string[]> }) => this.call('missing', what);
   /** Make the next `times` matching Supabase requests fail with this answer. Path is a regex over "rest/v1/..." paths without the prefix, or "auth/<path>". */
   fail = (rule: { path: string; status: number; body?: unknown; method?: string; times?: number }) => this.call('fail', rule);

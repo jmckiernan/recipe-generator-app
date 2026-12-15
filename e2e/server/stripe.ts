@@ -4,6 +4,7 @@
 // change the way they would in production.
 
 import type { AdminStripeApi } from '../../server/adminBilling';
+import type { DeleteStripeApi } from '../../server/adminAccounts';
 import type { StripeApi } from '../../server/billing';
 
 export const PRICES: Record<string, { unit_amount: number; interval: 'month' | 'year' }> = {
@@ -35,7 +36,8 @@ interface Sub {
 }
 
 let n = 0;
-const id = (prefix: string) => `${prefix}_e2e_${Date.now().toString(36)}${++n}`;
+// Shaped like Stripe's (letters and digits after the prefix): the server checks ids it gets back.
+const id = (prefix: string) => `${prefix}_E2E${Date.now().toString(36)}${++n}`;
 export const sessions = new Map<string, Session>();
 export const portals = new Map<string, { ns: string; customer: string; returnUrl: string }>();
 export const subscriptions = new Map<string, Sub>();
@@ -134,6 +136,23 @@ export function completeCheckout(sid: string): { event: unknown; session: Sessio
       data: { object: { id: sid, mode: 'subscription', subscription: sub.id, customer: s.customer, client_reference_id: s.userId } },
     },
   };
+}
+
+/** A customer who already pays (for tests that start there): their subscription. */
+export function addSubscription(ns: string, userId: string, status = 'active'): Sub {
+  const end = Math.floor(Date.now() / 1000) + 30 * 86_400;
+  const sub: Sub = {
+    id: id('sub'),
+    object: 'subscription',
+    status,
+    customer: id('cus'),
+    metadata: { supabase_user_id: userId },
+    cancel_at_period_end: false,
+    items: { data: [{ price: { id: 'price_e2e_monthly' }, current_period_end: end }] },
+  };
+  subscriptions.set(sub.id, sub);
+  sessionsNs.set(sub.id, ns);
+  return sub;
 }
 
 /** Cancel now from the portal. */
@@ -350,3 +369,41 @@ export function fakeAdminStripe(ns: string): AdminStripeApi {
 
 /** Which namespace made each subscription (so Admin → Revenue only sees its own). */
 export const sessionsNs = new Map<string, string>();
+
+// ---------- What Admin → Delete account uses (server/adminAccounts.ts DeleteStripeApi) ----------
+
+/** Customers Admin deleted, per namespace. */
+export const deletedCustomers = new Map<string, Set<string>>();
+
+export function fakeDeleteStripe(ns: string): DeleteStripeApi {
+  const calls = adminCalls.get(ns) ?? [];
+  adminCalls.set(ns, calls);
+  const down = (what: string) => {
+    calls.push(what);
+    if (stripeDown.has(ns)) throw Object.assign(new Error('fake Stripe is down'), { type: 'StripeConnectionError' });
+  };
+  return {
+    subscriptions: {
+      async list(params) {
+        down('subscriptions.list');
+        return page([...subscriptions.values()].filter((s) => sessionsNs.get(s.id) === ns && s.customer === params.customer)) as never;
+      },
+      async cancel(subId) {
+        down('subscriptions.cancel');
+        const sub = subscriptions.get(subId);
+        if (!sub || sessionsNs.get(subId) !== ns) throw stripeError(`No such subscription: '${subId}'`);
+        sub.status = 'canceled';
+        return sub as never;
+      },
+    },
+    customers: {
+      async del(customer) {
+        down('customers.del');
+        let gone = deletedCustomers.get(ns);
+        if (!gone) deletedCustomers.set(ns, (gone = new Set()));
+        gone.add(customer);
+        return { id: customer, object: 'customer', deleted: true };
+      },
+    },
+  };
+}

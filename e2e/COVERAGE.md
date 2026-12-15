@@ -39,7 +39,7 @@ Fixed settings:
 |---|---|---|---|
 | First launch opens setup; Skip lands on Tonight | smoke › first launch… | mobile, desktop, es | ✓ |
 | README quick-add line fills My Food and survives a reload | smoke | mobile | ✓ |
-| Every route by URL draws its screen: the tab screens, `/recipe/<id>`, meal prep, scan, import, videos, household, recipes, new-recipe, import-list, cook-with, report, all 11 admin pages, store-meals, simple-meals, drinks, collections, my-plan, setup, `/i/<code>` | navigation › routes by URL (33 tests) | mobile, desktop, es | ✓ |
+| Every route by URL draws its screen: the tab screens, `/recipe/<id>`, meal prep, scan, import, videos, household, recipes, new-recipe, import-list, cook-with, report, all 12 admin pages (Recipe bank aside), store-meals, simple-meals, drinks, collections, my-plan, setup, `/i/<code>` | navigation › routes by URL (34 tests) | mobile, desktop, es | ✓ |
 | `/cook/<id>` opens cook mode, and Exit leaves it; `/cook/<bad id>` says not found and Back works | navigation | mobile | ✓ |
 | `/recipe/<id>` for unknown, emoji, `<b>`, quoted, `../..`, Arabic and very long ids: waits, then says not found with a way to Tonight | navigation (6 tests) | mobile | ✓ (was E2E-023) |
 | Unknown route: an in-app not-found screen | navigation | mobile, es | ✓ (was E2E-006) |
@@ -97,6 +97,8 @@ Fixed settings:
 | Typed request is sent; odd text is safe | ai | ✓ |
 | AI ideas the app drops (all had an allergen) are explained | ai | ✓ (was E2E-042) |
 | Admin controls reach Tonight: Pause AI (with the Spanish message in Spanish), default message, spending cap reached / not reached, AI made paid → lock with a way to plans, paid account keeps it | ai › admin controls reach the app | ✓ (mobile, es) |
+| A feature switched off, then testers only, while Tonight is open: the lock says why without a reload; a tester gets it after the next start | ai › admin controls reach the app | ✓ (mobile, es) |
+| An account the admin blocked from AI: the lock says why, the admin's note never shows, nothing is sent | ai › admin controls reach the app | ✓ |
 | A dislike ranks dishes with that food lower (dinner) | settings | ✓ |
 | Filters (meal, time, ingredient count, Buy up to N, kind of recipe, Made with…), Lighter/Classic/Hearty on Tonight, leftovers, Want to cook card | – | ~ Each is on screen during the allergy sweeps (no allergen may show), but their own effect isn't checked. |
 
@@ -215,7 +217,9 @@ For each route, the tests check:
 - the AI declining: a 422 with words for that screen; it counts, since the AI read the request;
 - each failure of the Claude API: 429, 500, 529, timeout, dropped connection, text that isn't JSON, empty text, and JSON of the wrong shape (find-recipes only for the first five; its answer is a tool call). Each must give a message a person understands and no raw programming text. A request the API turned away or that never reached it (429, 500, 529, dropped connection) is given back; one the AI answered or timed out on counts, because it was paid for.
 
-67 tests. ✓ (was E2E-039 in 7 of them, E2E-041 in 32). Tonight's screen shows the same messages for /api/recipes (ai.spec).
+For each route, also: an account the admin blocked from AI is refused (403) before anything is counted or sent to the AI; switched off it's refused for everyone; testers only, it's refused for all but testers, and a tester's request works and counts.
+
+81 tests. ✓ (was E2E-039 in 7 of them, E2E-041 in 32). Tonight's screen shows the same messages for /api/recipes (ai.spec).
 
 Not covered: the non-AI outside routes (fetch-recipe, youtube-search, youtube-channels, youtube-video, instagram-post). The harness can fake their sites (`control.site`, `control.social`), but no test drives them (time).
 
@@ -252,16 +256,22 @@ Not covered: the non-AI outside routes (fetch-recipe, youtube-search, youtube-ch
 |---|---|
 | Signed out: asks to sign in, shows nothing else (mobile, desktop) | ✓ |
 | Not the admin: "Not available", and the database refuses too | ✓ |
-| Overview stats, opens every section (mobile, desktop) | ✓ |
+| Overview stats, opens every section but Recipe bank (mobile, desktop) | ~ Recipe bank isn't opened: the fake Supabase has no `admin_bank_*` functions |
 | People: newest first, search by part of an email, odd searches, no match | ✓ |
 | An account: give paid time (number checks) and end it, shown in the log; reset today's AI requests; unknown or non-id account | ✓ |
+| An account: Tester and AI block saved (blocking asks first), both in the log; unblocking doesn't ask; an admin can't be blocked | ✓ |
+| Delete account: typed email (any case), asked first; their subscription cancelled and Stripe customer deleted; they leave a shared household; sign-in, billing row and switches gone; the log line has no email | ✓ |
+| Delete account isn't offered for yourself or another admin; the server refuses both, a wrong email, someone who isn't an admin, and no sign-in | ✓ |
 | Plans & limits: a bad number is refused with where it is; a good one is saved | ✓ |
-| Free & paid: making AI ideas paid is saved for the server | ✓ |
-| Free & paid and "When to offer AI ideas" opened directly | ✓ (was E2E-050) |
+| Features → Free and paid: making AI ideas paid is saved for the server | ✓ |
+| Features → Free and paid and "When to offer AI ideas" opened directly | ✓ (was E2E-050) |
+| Features → On, testers only, or off: opened directly it shows what's saved; switching one off asks first and keeps the rest | ✓ (was a bug in the new page: it showed everything On) |
 | AI: pause asks first and shows the state; the cap checks its number | ✓ |
 | Invites: a bad number is refused; turning invites off is saved | ✓ |
 | Billing and Revenue load from (fake) Stripe (mobile, desktop) | ✓ |
 | Activity log: empty, then lists a change with who made it | ✓ |
+
+Switches reaching the app and the server are in §4 and §12: a feature switched off or open to testers only while the app is open (it updates without a reload), a blocked account, and every AI route refusing each before anything is counted.
 
 ## 16. Pure logic (`logic` project, no browser)
 
@@ -286,4 +296,5 @@ Not covered: the non-AI outside routes (fetch-recipe, youtube-search, youtube-ch
 - **Taste settings without a visible effect elsewhere**: likes, staples, restaurants, sites, creators, gear, reminders, takeout cost, protein target, weigh when baking. Not driven.
 - **Setup's other steps.** Not driven.
 - **Real outside services** (Claude, Stripe, Supabase, Netlify, YouTube, Instagram, Instacart, Open Food Facts). Always faked: the suite is hermetic by design.
+- **Newer admin and analytics features.** Admin → Recipe bank and the Testers list on Admin → Features aren't driven, and Admin → Content only opens. Feature counts (0018) are recorded by the fake Supabase but not checked. Analytics is off in the test build (no PostHog key), so what it sends isn't checked here; `__tests__/analytics.test.ts` covers the scrubbing.
 - **Visual regressions, performance, and a full accessibility audit.** Not in scope. Accessibility findings came from what the tests needed to find (E2E-021, 022, 024, 051).
