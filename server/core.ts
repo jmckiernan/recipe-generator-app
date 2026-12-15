@@ -8,13 +8,20 @@ import Anthropic from '@anthropic-ai/sdk';
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { z } from 'zod';
 import { AiTally, type PricedResponse } from './aiCost.js';
-import { aiModelFor, fallbackParams } from './aiModels.js';
+import { type AiModelChoice, aiModelFor, fallbackParams } from './aiModels.js';
 import { saveToBank } from './bank.js';
 import { type ApiContext, QuotaError, type QuotaKind, quotaMessage } from './limits.js';
 import { langOf, localizeBody, writeInSpanish, type Lang } from './language.js';
 import { instagramPost, readRecipeText, SocialError, youtubeChannels, youtubeSearch, youtubeVideo } from './social.js';
-import { DEFAULT_FEATURE_ACCESS, featureFor, PAID_ONLY_MESSAGE } from './features.js';
-import { AI_BUDGET_MESSAGE, pauseMessage } from './settings.js';
+import {
+  AI_BLOCKED_MESSAGE,
+  DEFAULT_FEATURE_ACCESS,
+  FEATURE_OFF_MESSAGE,
+  featureFor,
+  PAID_ONLY_MESSAGE,
+  TESTERS_ONLY_MESSAGE,
+} from './features.js';
+import { AI_BUDGET_MESSAGE, AI_FEATURE_TASK, type AiFeatureId, pauseMessage } from './settings.js';
 import { dailyRequestCap } from './aiEstimate.js';
 
 let client: Anthropic | undefined;
@@ -262,8 +269,8 @@ function userPrompt(r: RecipeRequest): string {
 const SPANISH_RECIPES = `${writeInSpanish('each recipe\'s title, steps and "why", the "why" of tryNext, and copycat.dish')}
 Keep these in English exactly as the schema describes, because the app matches and converts them: ingredient "name" (singular, lowercase, e.g. "onion"), ingredient "amount" (US kitchen units, e.g. "2 cups", "1 tbsp"), "cuisine", "tags", and tryNext "ingredient". copycat.restaurant stays as the user wrote it.`;
 
-async function generate(r: RecipeRequest, tally?: AiTally) {
-  const { model, effort } = aiModelFor('recipes');
+async function generate(r: RecipeRequest, tally?: AiTally, pick: AiModelChoice = aiModelFor('recipes')) {
+  const { model, effort } = pick;
   const response = await track(
     tally,
     model,
@@ -355,9 +362,9 @@ export function highProteinPrompt(r: HighProteinRequest): string {
     .join('\n');
 }
 
-async function rewriteHighProtein(r: HighProteinRequest, tally?: AiTally) {
-  // The same model and effort as the other recipe calls (server/aiModels.ts).
-  const { model, effort } = aiModelFor('recipes');
+async function rewriteHighProtein(r: HighProteinRequest, tally?: AiTally, pick: AiModelChoice = aiModelFor('recipes')) {
+  // The same model and effort as the other recipe calls (server/aiModels.ts), unless Admin → AI picked one.
+  const { model, effort } = pick;
   const response = await track(
     tally,
     model,
@@ -400,8 +407,8 @@ Return only food and drink items. Skip bags, taxes, discounts, coupons, deposits
 Expand store abbreviations into plain names ("ORG BNNA" → "banana", "GRND BF 80/20" → "ground beef", "KS EGGS 24CT" → "egg" with count 24).
 Use generic names without brands. If a line is unreadable, leave it out rather than guessing.`;
 
-async function readReceipt(r: z.infer<typeof ReceiptRequestSchema>, tally?: AiTally) {
-  const { model, effort } = aiModelFor('reading');
+async function readReceipt(r: z.infer<typeof ReceiptRequestSchema>, tally?: AiTally, pick: AiModelChoice = aiModelFor('reading')) {
+  const { model, effort } = pick;
   const response = await track(
     tally,
     model,
@@ -454,8 +461,8 @@ Give a rough amount only when you can tell (a half-full jar, a nearly empty cart
 Set location from what the photo shows (fridge shelves, a freezer, a pantry shelf); use "unknown" for a grocery haul on a counter.
 Skip non-food (cleaning products, containers you can't see into, appliances). If you can't tell what something is, leave it out rather than guessing.`;
 
-async function readFoodPhoto(r: z.infer<typeof FoodPhotoRequestSchema>, tally?: AiTally) {
-  const { model, effort } = aiModelFor('reading');
+async function readFoodPhoto(r: z.infer<typeof FoodPhotoRequestSchema>, tally?: AiTally, pick: AiModelChoice = aiModelFor('reading')) {
+  const { model, effort } = pick;
   const response = await track(
     tally,
     model,
@@ -541,8 +548,9 @@ function blockedDomains(err: unknown): string[] {
 async function findRecipes(
   r: z.infer<typeof FindRequestSchema>,
   tally?: AiTally,
+  pick: AiModelChoice = aiModelFor('recipes'),
 ): Promise<{ recipes: (FoundRecipe & { site: string })[]; blocked: string[] }> {
-  const { model, effort } = aiModelFor('recipes');
+  const { model, effort } = pick;
   const prompt = [
     // A search tool works better when the model knows today's date.
     `Today's date is ${new Date().toISOString().slice(0, 10)}.`,
@@ -736,8 +744,8 @@ Dates without a year are the next time that date comes after today. A month and 
 If a date is too garbled to be sure of, leave date empty rather than guessing.
 Ignore store names except as notes. Never invent foods that aren't on the line.`;
 
-async function parseItems(r: z.infer<typeof ParseItemsRequestSchema>, tally?: AiTally) {
-  const { model, effort } = aiModelFor('reading');
+async function parseItems(r: z.infer<typeof ParseItemsRequestSchema>, tally?: AiTally, pick: AiModelChoice = aiModelFor('reading')) {
+  const { model, effort } = pick;
   const response = await track(
     tally,
     model,
@@ -836,19 +844,41 @@ export async function handleApi(route: Route, body: unknown, ctx: ApiContext = {
 }
 
 /**
- * A feature the admin made paid (server/features.ts), asked for by someone on the free
- * plan: the answer that says so. Only where the server knows who pays (the hosted app
- * with the secret key), like the daily limits; if the plan can't be read, it's allowed.
+ * The admin's rules for the feature this request uses (server/features.ts), before
+ * anything is counted: switched off for everyone; this account blocked from AI (and
+ * YouTube search); open to testers only; or part of the paid plan, asked for on the free
+ * plan. Only where the server reads the admin's settings (the hosted app with the secret
+ * key). If the account's switches can't be read, nobody is blocked, but a testers-only
+ * feature stays shut; if the plan can't be read, a paid feature is allowed.
  */
-async function paidOnly(route: Route, body: unknown, ctx: ApiContext): Promise<{ status: number; body: unknown } | undefined> {
+async function featureGate(route: Route, body: unknown, ctx: ApiContext): Promise<{ status: number; body: unknown } | undefined> {
   const feature = featureFor(route, body);
-  if (!feature || !ctx.meter) return undefined;
-  const access = ctx.featureAccess ? await ctx.featureAccess() : DEFAULT_FEATURE_ACCESS;
+  if (!feature) return undefined;
+  const settings = ctx.settings ? await ctx.settings() : undefined;
+  const switched = settings?.featureSwitches[feature] ?? 'on';
+  if (switched === 'off') return { status: 403, body: { error: FEATURE_OFF_MESSAGE, featureOff: true, feature } };
+  const flags = ctx.accountFlags ? await ctx.accountFlags() : undefined;
+  if (flags?.aiBlocked) return { status: 403, body: { error: AI_BLOCKED_MESSAGE, aiBlocked: true, feature } };
+  if (switched === 'testers') {
+    // Testers (and admins) get it whatever their plan.
+    return flags?.tester ? undefined : { status: 403, body: { error: TESTERS_ONLY_MESSAGE, testersOnly: true, feature } };
+  }
+  if (!ctx.meter) return undefined;
+  const access = ctx.featureAccess ? await ctx.featureAccess() : (settings?.featureAccess ?? DEFAULT_FEATURE_ACCESS);
   if (access[feature] !== 'paid') return undefined;
   // Individual and Family (your own or your household's) both count as paid.
   const q = await ctx.meter.peek('ai');
   if (!q || q.plan !== 'free') return undefined;
   return { status: 402, body: { error: PAID_ONLY_MESSAGE, paidOnly: true, feature } };
+}
+
+/** The model and effort for this AI request: the admin's pick for its feature (Admin → AI), else the server's. */
+async function modelPick(route: Route, body: unknown, ctx: ApiContext): Promise<AiModelChoice | undefined> {
+  const feature = featureFor(route, body);
+  if (!feature || feature === 'youtube_search') return undefined;
+  const task = AI_FEATURE_TASK[feature];
+  const settings = ctx.settings ? await ctx.settings() : undefined;
+  return aiModelFor(task, process.env, settings?.aiModels[feature as AiFeatureId]);
 }
 
 /**
@@ -890,8 +920,8 @@ async function handleInLanguage(route: Route, body: unknown, ctx: ApiContext, la
   // AI paused (or everything is), or today's AI budget used up: refused before anything is counted.
   const stopped = AI_ROUTES[route] !== undefined ? await aiStopped(ctx, lang) : await allPaused(ctx, lang);
   if (stopped) return stopped;
-  // A paid feature on the free plan: refused before anything is counted.
-  const refused = await paidOnly(route, body, ctx);
+  // Switched off, testers only, this account blocked, or paid on the free plan: refused before anything is counted.
+  const refused = await featureGate(route, body, ctx);
   if (refused) return refused;
   const kind = AI_ROUTES[route];
   const isAi = kind !== undefined;
@@ -902,7 +932,8 @@ async function handleInLanguage(route: Route, body: unknown, ctx: ApiContext, la
   // Count what the Claude calls behind this request really cost, and keep a record of it.
   const tally = isAi ? new AiTally() : undefined;
   const started = Date.now();
-  const out = await dispatch(route, body, ctx, lang, tally);
+  const pick = isAi ? await modelPick(route, body, ctx) : undefined;
+  const out = await dispatch(route, body, ctx, lang, tally, pick);
   const usage = tally?.summary();
   if (usage && ctx.ledger) await ctx.ledger.record({ route, status: out.status, durationMs: Date.now() - started, usage });
   if (meter && kind && out.status >= 400) await meter.refund(kind);
@@ -911,42 +942,49 @@ async function handleInLanguage(route: Route, body: unknown, ctx: ApiContext, la
   return out;
 }
 
-async function dispatch(route: Route, body: unknown, ctx: ApiContext, lang: Lang, tally?: AiTally): Promise<{ status: number; body: unknown }> {
+async function dispatch(
+  route: Route,
+  body: unknown,
+  ctx: ApiContext,
+  lang: Lang,
+  tally?: AiTally,
+  pick?: AiModelChoice,
+): Promise<{ status: number; body: unknown }> {
   try {
     if (route === 'fetch-recipe') return { status: 200, body: await fetchRecipePage(body) };
     if (route === 'high-protein') {
       const p = HighProteinRequestSchema.safeParse(body);
       if (!p.success) return { status: 400, body: { error: p.error.message } };
-      return { status: 200, body: await rewriteHighProtein(p.data, tally) };
+      return { status: 200, body: await rewriteHighProtein(p.data, tally, pick) };
     }
     if (route === 'youtube-search') return { status: 200, body: await youtubeSearch(body, ctx) };
     if (route === 'youtube-channels') return { status: 200, body: await youtubeChannels(body, ctx) };
     if (route === 'youtube-video') return { status: 200, body: await youtubeVideo(body, ctx) };
     if (route === 'instagram-post') return { status: 200, body: await instagramPost(body, ctx.fetch) };
-    if (route === 'read-recipe-text') return { status: 200, body: await readRecipeText(anthropic(), body, tally) };
+    if (route === 'read-recipe-text') return { status: 200, body: await readRecipeText(anthropic(), body, tally, pick) };
     if (route === 'receipt') {
       const p = ReceiptRequestSchema.safeParse(body);
       if (!p.success) return { status: 400, body: { error: p.error.message } };
-      return { status: 200, body: await readReceipt(p.data, tally) };
+      return { status: 200, body: await readReceipt(p.data, tally, pick) };
     }
     if (route === 'food-photo') {
       const p = FoodPhotoRequestSchema.safeParse(body);
       if (!p.success) return { status: 400, body: { error: p.error.message } };
-      return { status: 200, body: await readFoodPhoto(p.data, tally) };
+      return { status: 200, body: await readFoodPhoto(p.data, tally, pick) };
     }
     if (route === 'parse-items') {
       const p = ParseItemsRequestSchema.safeParse(body);
       if (!p.success) return { status: 400, body: { error: p.error.message } };
-      return { status: 200, body: await parseItems(p.data, tally) };
+      return { status: 200, body: await parseItems(p.data, tally, pick) };
     }
     if (route === 'find-recipes') {
       const p = FindRequestSchema.safeParse(body);
       if (!p.success) return { status: 400, body: { error: p.error.message } };
-      return { status: 200, body: await findRecipes(p.data, tally) };
+      return { status: 200, body: await findRecipes(p.data, tally, pick) };
     }
     const p = RequestSchema.safeParse(body);
     if (!p.success) return { status: 400, body: { error: p.error.message } };
-    const out = await generate(p.data, tally);
+    const out = await generate(p.data, tally, pick);
     // Keep what the AI wrote as recipe bank drafts (only when the server has a service-role key).
     // The bank is in English for now, so Spanish answers aren't kept.
     if (lang !== 'es') await saveToBank(out.recipes);

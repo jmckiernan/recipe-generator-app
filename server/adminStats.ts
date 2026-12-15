@@ -25,6 +25,7 @@
 
 import { AI_PRICE_USD_PER_MTOK, AI_TOKENS_PER_REQUEST_ESTIMATE, EST_AI_COST_PER_REQUEST_USD, estimateAiCostUsd } from './aiEstimate.js';
 import { signedInUser } from './auth.js';
+import type { AiModelChoice, AiTask } from './aiModels.js';
 import { type CacheStore, memoryCache } from './limits.js';
 import { supabaseHeaders } from './supabaseKey.js';
 
@@ -104,7 +105,8 @@ export interface AdminStats {
   /** Published recipes (not their quick or high-protein versions), and how many are desserts or bakes. */
   dessertBank: Metric<{ published: number; desserts: number }>;
   /** Server settings the admin can't change in the app, shown next to the ones they can. */
-  serverConfig: { stripeTrialDays: number };
+  /** Set on the server (Netlify), never a key: the trial from STRIPE_TRIAL_DAYS and the AI models from AI_MODEL_*. */
+  serverConfig: { stripeTrialDays: number; aiModels?: Record<AiTask, AiModelChoice> };
 }
 
 /** People who used a feature, and how many times in all. */
@@ -133,7 +135,7 @@ const USAGE_PAGE = 1000;
 
 export const utcDay = (d: Date) => d.toISOString().slice(0, 10);
 
-class ReadError extends Error {
+export class ReadError extends Error {
   constructor(
     message: string,
     readonly missing = false,
@@ -532,6 +534,8 @@ export interface StatsDeps {
   cache?: CacheStore;
   /** STRIPE_TRIAL_DAYS as the billing function reads it (0 = none). */
   stripeTrialDays?: number;
+  /** The AI models the server uses when Admin → AI picks none. */
+  aiModels?: Record<AiTask, AiModelChoice>;
 }
 
 export interface StatsReply {
@@ -556,7 +560,10 @@ export async function handleAdminStats(req: Request, deps: StatsDeps): Promise<S
   const cache = deps.cache ?? statsCache;
   const hit = (await cache.get(CACHE_KEY)) as AdminStats | undefined;
   if (hit) return { status: 200, body: hit };
-  const stats = await computeStats(reader, deps.now?.() ?? new Date(), { stripeTrialDays: deps.stripeTrialDays ?? 0 });
+  const stats = await computeStats(reader, deps.now?.() ?? new Date(), {
+    stripeTrialDays: deps.stripeTrialDays ?? 0,
+    ...(deps.aiModels ? { aiModels: deps.aiModels } : {}),
+  });
   await cache.put(CACHE_KEY, stats, STATS_CACHE_MS);
   return { status: 200, body: stats };
 }

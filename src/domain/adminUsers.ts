@@ -4,8 +4,17 @@
 // English, so nothing here is translated.
 
 import { parseAnnouncement, parseShopLinks, parseUpgradeNote } from './content';
-import { DEFAULT_AI_PAUSE, parseAiPause, parseBillingSettings, parseReferralSettings, parseTrialDaysSetting } from './adminSettings';
-import { FEATURE_IDS, type FeatureId, parseFeatureAccess } from './features';
+import {
+  AI_FEATURE_IDS,
+  DEFAULT_AI_PAUSE,
+  modelName,
+  parseAiModels,
+  parseAiPause,
+  parseBillingSettings,
+  parseReferralSettings,
+  parseTrialDaysSetting,
+} from './adminSettings';
+import { FEATURE_IDS, type FeatureId, parseFeatureAccess, parseFeatureSwitches, type Switch } from './features';
 
 // ---------- Shapes ----------
 
@@ -252,6 +261,23 @@ function describeSetting(key: string, oldV: unknown, newV: unknown): string {
       const changed = FEATURE_IDS.filter((id) => a[id] !== b[id]).map((id) => `${ADMIN_FEATURES[id].name} → ${b[id]}`);
       return `Free and paid features: ${changed.length ? changed.join(', ') : 'saved with no change'}`;
     }
+    case 'feature_switches': {
+      const a = parseFeatureSwitches(oldV);
+      const b = parseFeatureSwitches(newV);
+      const words: Record<Switch, string> = { on: 'on', testers: 'testers only', off: 'off' };
+      const changed = FEATURE_IDS.filter((id) => a[id] !== b[id]).map((id) => `${ADMIN_FEATURES[id].name} → ${words[b[id]]}`);
+      return `Features on or off: ${changed.length ? changed.join(', ') : 'saved with no change'}`;
+    }
+    case 'ai_models': {
+      const a = parseAiModels(oldV);
+      const b = parseAiModels(newV);
+      const words = (p: (typeof b)[keyof typeof b]) =>
+        p?.model || p?.effort ? [p.model ? modelName(p.model) : 'the server’s model', p.effort ? `${p.effort} effort` : ''].filter(Boolean).join(', ') : 'server default';
+      const changed = AI_FEATURE_IDS.filter((id) => JSON.stringify(a[id] ?? null) !== JSON.stringify(b[id] ?? null)).map(
+        (id) => `${ADMIN_FEATURES[id].name} → ${words(b[id])}`,
+      );
+      return `AI models: ${changed.length ? changed.join(', ') : 'saved with no change'}`;
+    }
     case 'ai_offer_min_good_matches':
       return `When to offer AI ideas: ${oldV ?? 'default'} → ${newV} good matches`;
     case 'trial_days':
@@ -351,6 +377,23 @@ export function describeActivity(e: Pick<ActivityEntry, 'action' | 'detail'>): s
       return cleared.length
         ? `Reset${whose} limits: ${cleared.map((c) => `${kindLabel(c.kind)} (${c.used} used)`).join(', ')}`
         : `Reset${whose} limits (nothing was used yet)`;
+    }
+    case 'tester_on':
+      return 'Made them a tester';
+    case 'tester_off':
+      return 'Took them off the testers';
+    case 'ai_block':
+      return `Blocked them from AI features and YouTube search${typeof d.note === 'string' && d.note ? ` (“${d.note}”)` : ''}`;
+    case 'ai_unblock':
+      return 'Let them use AI features again';
+    case 'delete_account': {
+      const parts: string[] = [];
+      const n = typeof d.subscriptions_cancelled === 'number' ? d.subscriptions_cancelled : 0;
+      if (n) parts.push(`cancelled ${n} Stripe subscription${n === 1 ? '' : 's'}`);
+      if (d.stripe_customer_deleted === true) parts.push('deleted the Stripe customer');
+      if (d.household_removed === true) parts.push('deleted their household');
+      else if (d.household_left === true) parts.push('took them out of their household');
+      return `Deleted the account${parts.length ? ` (${parts.join(', ')})` : ''}`;
     }
     case 'bank_status': {
       const verb = d.new === 'retired' ? 'Retired' : d.old === 'draft' ? 'Published' : 'Brought back';

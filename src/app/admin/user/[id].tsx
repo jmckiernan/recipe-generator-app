@@ -1,9 +1,11 @@
 // Admin → People → one account: what you need to help someone (plan and billing,
 // usage, invites, household, what admins changed on the account) and the
-// fixes: give paid time, end it, reset their limits. Every change goes through an
-// admin-only database function that also writes the activity log
-// (0016_admin_controls.sql). Nothing here changes Stripe; the Payments card reads
-// their recent payments from it (GET /api/admin/payments).
+// fixes: give paid time, end it, reset their limits, make them a tester, block them
+// from AI. Every change goes through an admin-only database function that also writes
+// the activity log (0016_admin_controls.sql, 0019_admin_accounts.sql). The Payments
+// card reads their recent payments from Stripe (GET /api/admin/payments). Deleting the
+// account goes through the server (POST /api/admin/delete-account), which also
+// cancels their Stripe subscription; nothing else here changes Stripe.
 
 import { useState } from 'react';
 import { Linking, Pressable, Text, View } from 'react-native';
@@ -14,6 +16,9 @@ import { day, describeActivity, kindLabel, planLine, type UserDetail, usageToday
 import { checkWhole } from '../../../domain/adminSettings';
 import { formatMinor, type PaymentRow, shortDay } from '../../../domain/adminBilling';
 import { loadUserPayments } from '../../../sync/adminBilling';
+import { accountFlags, deleteAccount, setAccountFlags } from '../../../sync/adminAccounts';
+import { type AdminAccountFlags, deletedText, deleteEffects, type DeleteResult } from '../../../domain/adminAccounts';
+import { useAppData } from '../../../state';
 import { confirm } from '../../../components/confirm';
 import { AdminPage, Field, Loading, NoteLine, useAction } from '../../../components/admin/AdminPage';
 import { useLoad } from '../../../components/admin/hooks';
@@ -62,6 +67,8 @@ function Detail({ d, reload }: { d: UserDetail; reload: () => void }) {
   // "Now" for what's still running, taken when the page opens (reading the clock while
   // drawing would differ between draws).
   const [now] = useState(() => Date.now());
+  const [deleted, setDeleted] = useState<DeleteResult>();
+  if (deleted) return <DeletedCard email={d.email ?? d.id} r={deleted} />;
   return (
     <>
       <AccountCard d={d} />
@@ -69,9 +76,11 @@ function Detail({ d, reload }: { d: UserDetail; reload: () => void }) {
       {d.billing ? <PaymentsCard userId={d.id} /> : null}
       <GiftCard d={d} reload={reload} now={now} />
       <UsageCard d={d} reload={reload} />
+      <AccessCard d={d} reload={reload} />
       <InviteCard d={d} reload={reload} now={now} />
       <HouseholdCard d={d} />
       <HistoryCard d={d} />
+      <DeleteCard d={d} onDeleted={setDeleted} />
     </>
   );
 }
@@ -405,6 +414,171 @@ function HistoryCard({ d }: { d: UserDetail }) {
           </View>
         ))
       )}
+    </Card>
+  );
+}
+
+/** Tester (sees testers-only features) and blocked from AI, with a note only admins see. */
+function AccessCard({ d, reload }: { d: UserDetail; reload: () => void }) {
+  const { data, error, reload: reloadFlags } = useLoad(() => accountFlags(d.id), d.id);
+  // Here, not in the form: the form starts again after each save, and the result line stays.
+  const act = useAction();
+  return (
+    <Card>
+      <H2>Access</H2>
+      {!data ? (
+        <Loading error={error} />
+      ) : (
+        <AccessForm
+          key={JSON.stringify(data)}
+          d={d}
+          saved={data}
+          act={act}
+          done={() => {
+            reloadFlags();
+            reload();
+          }}
+        />
+      )}
+      <NoteLine note={act.note} />
+    </Card>
+  );
+}
+
+function AccessForm({ d, saved, act, done }: { d: UserDetail; saved: AdminAccountFlags; act: ReturnType<typeof useAction>; done: () => void }) {
+  const C = useColors();
+  const [tester, setTester] = useState(saved.tester);
+  const [blocked, setBlocked] = useState(saved.ai_blocked);
+  const [note, setNote] = useState(saved.note);
+  const changed = tester !== saved.tester || blocked !== saved.ai_blocked || note.trim() !== saved.note;
+
+  const save = async () => {
+    if (
+      blocked &&
+      !saved.ai_blocked &&
+      !(await confirm(
+        'Block AI for this account?',
+        `${d.email ?? 'They'} can't use AI features or YouTube search until you unblock them. Everything else keeps working.`,
+        'Block AI',
+      ))
+    ) {
+      return;
+    }
+    await act.run(async () => {
+      await setAccountFlags(d.id, { tester, aiBlocked: blocked, note: note.trim() });
+      done();
+      return 'Saved. The server uses it within about 30 seconds; their app shows it within a few minutes.';
+    });
+  };
+
+  return (
+    <>
+      <Muted>
+        A tester can use features you set to &ldquo;Testers only&rdquo; under Admin → Features, whatever their plan. Blocking stops their AI
+        features and YouTube search (they see &ldquo;turned off for this account&rdquo;) and nothing else: for abuse, or a bill that&apos;s running
+        away.
+      </Muted>
+      <Row style={{ alignItems: 'center', flexWrap: 'wrap' }}>
+        <Text style={{ color: C.text, fontSize: 15, fontWeight: '600' }}>Tester</Text>
+        <Chip label="No" active={!tester} onPress={() => setTester(false)} />
+        <Chip label="Yes" active={tester} onPress={() => setTester(true)} />
+      </Row>
+      {d.is_admin ? <Muted>Admins count as testers already.</Muted> : null}
+      {d.is_admin ? (
+        <Muted>This is an admin account, so it can&apos;t be blocked from AI.</Muted>
+      ) : (
+        <Row style={{ alignItems: 'center', flexWrap: 'wrap' }}>
+          <Text style={{ color: C.text, fontSize: 15, fontWeight: '600' }}>AI</Text>
+          <Chip label="Allowed" active={!blocked} onPress={() => setBlocked(false)} />
+          <Chip label="Blocked" active={blocked} onPress={() => setBlocked(true)} />
+        </Row>
+      )}
+      {saved.ai_blocked ? <Text style={{ color: C.danger, fontSize: 15, fontWeight: '600' }}>Blocked from AI now</Text> : null}
+      <Input value={note} onChangeText={setNote} placeholder="Note for admins (why), optional" maxLength={200} accessibilityLabel="Note for admins" />
+      {saved.updated_at ? (
+        <Muted>
+          Last changed {when(saved.updated_at)}
+          {saved.updated_by_email ? ` by ${saved.updated_by_email}` : ''}.
+        </Muted>
+      ) : null}
+      <Button label={act.busy ? 'Saving…' : 'Save'} onPress={save} disabled={act.busy || !changed} />
+    </>
+  );
+}
+
+/** Delete the account for good: typed confirmation, then the server does each step. */
+function DeleteCard({ d, onDeleted }: { d: UserDetail; onDeleted: (r: DeleteResult) => void }) {
+  const C = useColors();
+  const { household } = useAppData();
+  const [typed, setTyped] = useState('');
+  const [stripeToo, setStripeToo] = useState(false);
+  const act = useAction();
+  const expected = d.email ?? d.id;
+  const matches = typed.trim().toLowerCase() === expected.toLowerCase();
+
+  if (d.is_admin || d.id === household.session?.user.id) {
+    return (
+      <Card>
+        <H2>Delete account</H2>
+        <Muted>
+          {d.id === household.session?.user.id
+            ? 'This is your own account, so it can’t be deleted here.'
+            : 'This is an admin account. Remove it from app_admins in the Supabase SQL Editor first, then it can be deleted here.'}
+        </Muted>
+      </Card>
+    );
+  }
+
+  const remove = async () => {
+    if (!(await confirm('Delete this account for good?', `${expected}: this can’t be undone.`, 'Delete account'))) return;
+    await act.run(async () => {
+      const r = await deleteAccount(d.id, typed.trim(), stripeToo);
+      onDeleted(r);
+    });
+  };
+
+  return (
+    <Card>
+      <H2>Delete account</H2>
+      <Muted>For when someone asks you to delete their account. It can&apos;t be undone. What happens:</Muted>
+      {deleteEffects(d).map((line) => (
+        <Text key={line} style={{ color: C.text, fontSize: 14 }}>
+          • {line}
+        </Text>
+      ))}
+      {d.billing ? (
+        <>
+          <Row style={{ alignItems: 'center', flexWrap: 'wrap' }}>
+            <Chip label="Also delete them in Stripe" active={stripeToo} onPress={() => setStripeToo((v) => !v)} />
+          </Row>
+          <Muted>
+            Removes their customer record and saved card in Stripe too. Their past payments stay in your Stripe records. Use it when they ask for
+            their data to be removed.
+          </Muted>
+        </>
+      ) : null}
+      <Input
+        value={typed}
+        onChangeText={setTyped}
+        placeholder={d.email ? 'Type their email to confirm' : 'Type their account id to confirm'}
+        autoCapitalize="none"
+        autoCorrect={false}
+        accessibilityLabel="Confirm by typing their email"
+      />
+      <Button label={act.busy ? 'Deleting…' : 'Delete account'} kind="danger" onPress={remove} disabled={act.busy || !matches} />
+      <NoteLine note={act.note} />
+    </Card>
+  );
+}
+
+function DeletedCard({ email, r }: { email: string; r: DeleteResult }) {
+  return (
+    <Card>
+      <H2>Account deleted</H2>
+      <Muted>{email}</Muted>
+      <Muted>{deletedText(r)}</Muted>
+      <Muted>The Activity log keeps a line saying it was deleted, without their email.</Muted>
+      <Button label="Back to People" onPress={() => router.navigate('/admin/users')} />
     </Card>
   );
 }

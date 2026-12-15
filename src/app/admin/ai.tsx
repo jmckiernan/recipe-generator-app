@@ -1,10 +1,12 @@
 // Admin → AI: switch every AI feature (or, for maintenance, every online feature)
 // off and on (app_settings ai_pause), cap what AI costs a day for the whole app
-// (ai_daily_budget_usd), and choose when Tonight offers AI ideas. The server reads the first two within a minute: while paused or
-// over the cap, AI requests get a friendly message and nothing is sent to the AI.
+// (ai_daily_budget_usd), pick the Claude model and effort for each AI feature
+// (ai_models), and choose when Tonight offers AI ideas. The server reads the first
+// three within a minute: while paused or over the cap, AI requests get a friendly
+// message and nothing is sent to the AI.
 
 import { useState } from 'react';
-import { Text } from 'react-native';
+import { Text, View } from 'react-native';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData } from '../../state';
 import { getSupabase } from '../../sync/supabase';
@@ -14,14 +16,27 @@ import { usd } from '../../sync/adminStats';
 import {
   ADMIN_SETTING_KEYS,
   AI_BUDGET_RANGE,
+  AI_EFFORTS,
+  AI_FEATURE_IDS,
+  AI_FEATURE_TASK,
+  AI_MODEL_CHOICES,
+  AI_MODEL_INFO,
   AI_PAUSE_MESSAGE_MAX,
+  type AiFeatureId,
+  type AiModelChoice,
+  type AiModelSettings,
   type AiPause,
   checkWhole,
   dailyRequestCap,
   DEFAULT_MAINTENANCE_MESSAGE,
   DEFAULT_PAUSE_MESSAGE,
+  defaultEffort,
+  type Effort,
+  effectiveModel,
+  modelName,
   type PauseScope,
 } from '../../domain/adminSettings';
+import { ADMIN_FEATURES } from '../../domain/adminUsers';
 import { confirm } from '../../components/confirm';
 import { AdminPage, Field, Loading, NoteLine, useAction } from '../../components/admin/AdminPage';
 import { useAdminSettings, useAdminStats } from '../../components/admin/hooks';
@@ -44,6 +59,7 @@ function AiSections() {
   // Here, not in the cards: they start again after each save, and their result lines stay.
   const pauseAct = useAction();
   const budgetAct = useAction();
+  const modelsAct = useAction();
   return (
     <>
       {!s.settings || s.error ? (
@@ -55,6 +71,7 @@ function AiSections() {
           {/* Keyed by what's saved, so the boxes start from it again after each save. */}
           <PauseCard key={JSON.stringify(s.settings.aiPause)} saved={s.settings.aiPause} reload={s.reload} act={pauseAct} />
           <BudgetCard key={s.settings.aiDailyBudgetUsd} saved={s.settings.aiDailyBudgetUsd} reload={s.reload} act={budgetAct} stats={stats} />
+          <ModelsCard key={modelsKey(s.settings.aiModels)} saved={s.settings.aiModels} reload={s.reload} act={modelsAct} stats={stats} />
         </>
       )}
       <AiOfferSetting />
@@ -202,6 +219,101 @@ function BudgetCard({
   );
 }
 
+/** The saved choices in a fixed order, so the card can tell when something changed. */
+function modelsKey(v: AiModelSettings): string {
+  return JSON.stringify(AI_FEATURE_IDS.map((id) => [id, v[id]?.model ?? null, v[id]?.effort ?? null]));
+}
+
+const SHORT_NAME: Record<AiModelChoice, string> = { 'claude-haiku-5-5': 'Haiku', 'claude-sonnet-5-5': 'Sonnet', 'claude-opus-5-5': 'Opus' };
+const EFFORT_LABEL: Record<Effort, string> = { low: 'Low', medium: 'Medium', high: 'High' };
+
+function ModelsCard({
+  saved,
+  reload,
+  act,
+  stats: { stats },
+}: {
+  saved: AiModelSettings;
+  reload: () => void;
+  act: Action;
+  stats: ReturnType<typeof useAdminStats>;
+}) {
+  const C = useColors();
+  const [value, setValue] = useState<AiModelSettings>(saved);
+  const defaults = stats?.serverConfig?.aiModels;
+  const changed = modelsKey(value) !== modelsKey(saved);
+  const anyPicked = AI_FEATURE_IDS.some((id) => value[id]?.model || value[id]?.effort);
+
+  const pickModel = (id: AiFeatureId, model: AiModelChoice | undefined) => {
+    act.setNote(undefined);
+    setValue((v) => {
+      const next = { ...v };
+      if (!model) delete next[id];
+      // A new model starts at its usual effort; the admin can change it after.
+      else next[id] = { model, effort: v[id]?.model === model ? v[id]?.effort : defaultEffort(AI_FEATURE_TASK[id], model) };
+      return next;
+    });
+  };
+  const pickEffort = (id: AiFeatureId, effort: Effort) => {
+    act.setNote(undefined);
+    setValue((v) => ({ ...v, [id]: { ...v[id], effort } }));
+  };
+
+  const save = () =>
+    act.run(async () => {
+      const out: AiModelSettings = {};
+      for (const id of AI_FEATURE_IDS) if (value[id]?.model || value[id]?.effort) out[id] = value[id];
+      await saveSetting(ADMIN_SETTING_KEYS.aiModels, out);
+      reload();
+      return 'Saved. The server uses it within a minute.';
+    });
+
+  const prices = AI_MODEL_CHOICES.map((m) => `${AI_MODEL_INFO[m].name} $${AI_MODEL_INFO[m].input} / $${AI_MODEL_INFO[m].output}`).join(', ');
+
+  return (
+    <Card>
+      <H2>AI model for each feature</H2>
+      <Muted>
+        Which Claude model answers each AI feature, and how hard it thinks (effort). &ldquo;Server default&rdquo; follows the Netlify settings
+        (AI_MODEL_RECIPES, AI_MODEL_READING): {defaults ? `recipes on ${modelName(defaults.recipes.model)} (${defaults.recipes.effort} effort), reading on ${modelName(defaults.reading.model)} (${defaults.reading.effort} effort)` : 'loading…'}
+        . Bigger models write better recipes but cost much more: Sonnet about 20 times Haiku, Opus about 40 times. Higher effort uses more
+        tokens too. Every request is priced as it happens, so the daily cap above still holds.
+      </Muted>
+      <Muted>Prices per million tokens in / out: {prices}.</Muted>
+      {AI_FEATURE_IDS.map((id, i) => {
+        const pick = value[id];
+        const task = AI_FEATURE_TASK[id];
+        const uses = effectiveModel(task, pick, defaults?.[task]);
+        return (
+          <View key={id} style={{ gap: 6, paddingTop: 10, borderTopWidth: i ? 1 : 0, borderColor: C.border }}>
+            <Text style={{ color: C.text, fontSize: 15, fontWeight: '600' }}>{ADMIN_FEATURES[id].name}</Text>
+            <Row style={{ flexWrap: 'wrap' }}>
+              <Chip label="Server default" active={!pick?.model} onPress={() => pickModel(id, undefined)} />
+              {AI_MODEL_CHOICES.map((m) => (
+                <Chip key={m} label={SHORT_NAME[m]} active={pick?.model === m} onPress={() => pickModel(id, m)} />
+              ))}
+            </Row>
+            {pick?.model ? (
+              <Row style={{ flexWrap: 'wrap', alignItems: 'center' }}>
+                <Muted>Effort</Muted>
+                {AI_EFFORTS.map((e) => (
+                  <Chip key={e} label={EFFORT_LABEL[e]} active={pick.effort === e} onPress={() => pickEffort(id, e)} />
+                ))}
+              </Row>
+            ) : null}
+            <Muted>{uses ? `Uses ${modelName(uses.model)}, ${uses.effort} effort.` : 'Uses the server default.'}</Muted>
+          </View>
+        );
+      })}
+      <Row style={{ flexWrap: 'wrap' }}>
+        <Button label={act.busy ? 'Saving…' : 'Save models'} onPress={save} disabled={act.busy || !changed} />
+        {anyPicked && <Button label="Everything on the server default" kind="secondary" onPress={() => setValue({})} disabled={act.busy} />}
+      </Row>
+      <NoteLine note={act.note} />
+    </Card>
+  );
+}
+
 function AiOfferSetting() {
   const C = useColors();
   const db = useSQLiteContext();
@@ -216,7 +328,7 @@ function AiOfferSetting() {
       if (!sb) throw new Error('Admin needs the hosted app.');
       await saveAiOfferMin(db, supabaseSettingsRemote(sb), value);
       await refresh();
-      return 'Saved. Other phones pick it up within about 30 minutes.';
+      return 'Saved. Open apps pick it up within seconds, others when they next open.';
     });
 
   const step = (d: number) => setValue((v) => Math.min(AI_OFFER_RANGE.max, Math.max(AI_OFFER_RANGE.min, v + d)));

@@ -6,17 +6,31 @@
 //
 // Everything is read defensively: a missing row, a wrong type or a number out of
 // range keeps its default, so a bad save can't break the server. If the table
-// can't be read at all, the defaults apply (AI on, no cap, the built-in invite
-// rules, the STRIPE_TRIAL_DAYS trial, monthly and yearly offered, no promotion
-// codes, 3 days' grace) and the server tries again soon.
+// can't be read at all, the defaults apply (AI on, every feature on, the server's
+// AI models, no cap, the built-in invite rules, the STRIPE_TRIAL_DAYS trial,
+// monthly and yearly offered, no promotion codes, 3 days' grace) and the server
+// tries again soon.
 
-import { DEFAULT_FEATURE_ACCESS, FEATURE_SETTING_KEY, type FeatureAccess, parseFeatureAccess } from './features.js';
+import {
+  DEFAULT_FEATURE_ACCESS,
+  DEFAULT_FEATURE_SWITCHES,
+  FEATURE_SETTING_KEY,
+  type FeatureAccess,
+  type FeatureId,
+  type FeatureSwitches,
+  parseFeatureAccess,
+  parseFeatureSwitches,
+  SWITCH_SETTING_KEY,
+} from './features.js';
+import type { AiTask, Effort, ModelOverride } from './aiModels.js';
 import { REFERRAL_RULES } from './referral.js';
 import { supabaseHeaders } from './supabaseKey.js';
 
 /** The app_settings key of each setting. */
 export const SETTING_KEYS = {
   paidFeatures: FEATURE_SETTING_KEY,
+  featureSwitches: SWITCH_SETTING_KEY,
+  aiModels: 'ai_models',
   trialDays: 'trial_days',
   referral: 'referral_rules',
   aiPause: 'ai_pause',
@@ -156,10 +170,52 @@ export function parseBillingSettings(v: unknown): BillingSettings {
   return out;
 }
 
+// ---------- The AI model for each feature (Admin → AI) ----------
+
+/** The features that call Claude, and which group of server defaults each follows (server/aiModels.ts). */
+export type AiFeatureId = Exclude<FeatureId, 'youtube_search'>;
+export const AI_FEATURE_TASK: Record<AiFeatureId, AiTask> = {
+  ai_ideas: 'recipes',
+  ai_recipe: 'recipes',
+  ai_high_protein: 'recipes',
+  site_search: 'recipes',
+  receipt_scan: 'reading',
+  food_photo: 'reading',
+  item_reader: 'reading',
+  video_recipe: 'reading',
+};
+export const AI_FEATURE_IDS = Object.keys(AI_FEATURE_TASK) as AiFeatureId[];
+
+/** The models the admin can pick. Each one must be in MODEL_PRICES (server/aiCost.ts), so every request is priced. */
+export const AI_MODEL_CHOICES = ['claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5'] as const;
+export const AI_EFFORTS: readonly Effort[] = ['low', 'medium', 'high'];
+
+/** Only the features with a choice; a missing feature (or part) follows the server's default. */
+export type AiModelSettings = Partial<Record<AiFeatureId, ModelOverride>>;
+
+export function parseAiModels(v: unknown): AiModelSettings {
+  const out: AiModelSettings = {};
+  const o = obj(v);
+  if (!o) return out;
+  for (const id of AI_FEATURE_IDS) {
+    const c = obj(o[id]);
+    if (!c) continue;
+    const pick: ModelOverride = {};
+    if (typeof c.model === 'string' && (AI_MODEL_CHOICES as readonly string[]).includes(c.model)) pick.model = c.model;
+    if (typeof c.effort === 'string' && (AI_EFFORTS as readonly string[]).includes(c.effort)) pick.effort = c.effort as Effort;
+    if (pick.model || pick.effort) out[id] = pick;
+  }
+  return out;
+}
+
 // ---------- All of them ----------
 
 export interface ServerSettings {
   featureAccess: FeatureAccess;
+  /** On, testers only, or off, per feature. */
+  featureSwitches: FeatureSwitches;
+  /** The admin's model and effort per AI feature. */
+  aiModels: AiModelSettings;
   /** Null: not set in Admin, so STRIPE_TRIAL_DAYS decides. */
   trialDays: number | null;
   referral: ReferralSettings;
@@ -170,6 +226,8 @@ export interface ServerSettings {
 
 export const DEFAULT_SERVER_SETTINGS: ServerSettings = {
   featureAccess: DEFAULT_FEATURE_ACCESS,
+  featureSwitches: DEFAULT_FEATURE_SWITCHES,
+  aiModels: {},
   trialDays: null,
   referral: DEFAULT_REFERRAL_SETTINGS,
   aiPause: DEFAULT_AI_PAUSE,
@@ -181,6 +239,8 @@ export function parseServerSettings(rows: { key?: unknown; value?: unknown }[]):
   const get = (key: string) => rows.find((r) => r.key === key)?.value;
   return {
     featureAccess: parseFeatureAccess(get(SETTING_KEYS.paidFeatures)),
+    featureSwitches: parseFeatureSwitches(get(SETTING_KEYS.featureSwitches)),
+    aiModels: parseAiModels(get(SETTING_KEYS.aiModels)),
     trialDays: parseTrialDaysSetting(get(SETTING_KEYS.trialDays)),
     referral: parseReferralSettings(get(SETTING_KEYS.referral)),
     aiPause: parseAiPause(get(SETTING_KEYS.aiPause)),

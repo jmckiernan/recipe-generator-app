@@ -61,7 +61,11 @@ export interface AdminStats {
   /** Published recipes, not counting versions, and how many are desserts or bakes. Missing on an older server. */
   dessertBank?: Metric<{ published: number; desserts: number }>;
   /** Settings the server reads from Netlify (none of them secret). Missing on an older server. */
-  serverConfig?: { stripeTrialDays: number };
+  serverConfig?: {
+    stripeTrialDays: number;
+    /** The AI models used when Admin → AI picks none (AI_MODEL_* on Netlify, or the defaults). */
+    aiModels?: Record<'recipes' | 'reading', { model: string; effort: string }>;
+  };
 }
 
 export async function loadAdminStats(): Promise<AdminStats> {
