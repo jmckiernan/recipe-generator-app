@@ -8,6 +8,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData } from '../state';
 import { getProfile, saveProfile } from '../db/repo';
 import { isValidInviteCode, portionLabel } from '../domain/household';
+import { REPLAY_PRIVATE } from '../domain/analytics';
 import { Button, useColors, Card, Chip, H2, Input, Muted, Row } from '../components/ui';
 import { Page } from '../components/layout';
 import { ShareChoices } from '../components/ShareChoices';
@@ -37,7 +38,7 @@ export default function HouseholdScreen() {
   const { t } = useT();
 
   return (
-    <Page title={t('account.household.title')} maxWidth={820}>
+    <Page title={t('account.household.title')} maxWidth={820} replayPrivate>
       <Muted>{t('account.household.intro')}</Muted>
       {!hh.configured ? <NotConfigured /> : !hh.session ? <SignIn /> : !hh.household ? <CreateOrJoin /> : <InHousehold />}
       <HouseholdPeople />
@@ -220,7 +221,10 @@ function InHousehold() {
       <Card>
         <H2>{h.name}</H2>
         <Muted>{t('account.household.inviteCode')}</Muted>
-        <Text style={{ fontSize: 32, fontWeight: '700', letterSpacing: 4, color: C.text }}>{code}</Text>
+        {/* Never shown in session replays: the code lets anyone join this household. */}
+        <Text testID={`${REPLAY_PRIVATE}-household-code`} style={{ fontSize: 32, fontWeight: '700', letterSpacing: 4, color: C.text }}>
+          {code}
+        </Text>
         <Button
           label={t('account.household.shareInvite')}
           onPress={() =>

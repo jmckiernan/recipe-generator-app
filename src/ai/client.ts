@@ -15,6 +15,7 @@ import { getSupabase } from '../sync/supabase';
 import { describeTypes } from '../domain/recipeTypes';
 import { cleanPhotoItems, type PhotoFoodItem } from '../domain/foodReview';
 import { getLanguage, t } from '../i18n';
+import { track } from '../lib/analytics';
 
 const AI_URL = process.env.EXPO_PUBLIC_AI_URL;
 const AI_TOKEN = process.env.EXPO_PUBLIC_AI_TOKEN;
@@ -135,6 +136,13 @@ export async function generateRecipes(args: {
 
   // Defense in depth: the prompt says no allergens, and we check again here.
   const safe = recipes.filter((r) => !violatesAllergies(r, profile.allergies));
+  track('recipe_ideas_generated', {
+    count: safe.length,
+    style: body.style,
+    meal: body.meal ?? null,
+    typed_request: !!args.request?.trim(),
+    food_count: inventory.length,
+  });
   return { recipes: safe, tryNext: json.tryNext ?? [], blocked: recipes.length - safe.length };
 }
 

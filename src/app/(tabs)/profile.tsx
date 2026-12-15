@@ -119,8 +119,9 @@ export default function ProfileScreen() {
     persist({ [key]: merged });
   }
 
+  // replayPrivate: allergies, likes and household names never show in session replays.
   return (
-    <Page title={t('account.profile.title')} subtitle={t('account.profile.subtitle')}>
+    <Page title={t('account.profile.title')} subtitle={t('account.profile.subtitle')} replayPrivate>
       <Masonry
         columns={cols}
         blocks={[

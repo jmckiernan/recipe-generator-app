@@ -1,0 +1,177 @@
+// Product analytics (PostHog): the events the app sends, their properties, and what's
+// scrubbed before anything leaves the device. Pure, so it's tested without React Native
+// (__tests__/analytics.test.ts). The SDKs and the on/off switch live in lib/analytics.
+//
+// Never sent:
+// - email addresses: scrubbed from every text property, and from session replays;
+// - anything typed into a field (session replay masks inputs), and text marked private
+//   (a testID starting with REPLAY_PRIVATE, e.g. the household invite code);
+// - admin pages, and anything while an admin is signed in (the owner's own testing
+//   would skew the numbers, and admin pages show other people's accounts).
+// Signed-in people are known by their account id only, never their email.
+
+export type Store = 'amazon' | 'walmart' | 'instacart' | 'other';
+
+/** Where in the app a store link was tapped. */
+export type LinkPlacement = 'recipe_gear' | 'gear_wishlist' | 'kitchen_basics' | 'protein_powder' | 'grocery_list';
+
+/** Where the link goes: a hand-picked product page, a store search, a shoppable list, or the store's home page. */
+export type LinkDestination = 'product' | 'search' | 'list' | 'home';
+
+/** `store_link_clicked`: someone tapped a link to an outside store. */
+export interface StoreClick {
+  store: Store;
+  placement: LinkPlacement;
+  destination: LinkDestination;
+  /** The link carries an affiliate id (Amazon `tag=`, Walmart's Impact link). */
+  tagged: boolean;
+  /** The gear item (an id from domain/equipment), when the link is for one. */
+  item: string | null;
+  /** The recipe the link was shown on, if any. */
+  recipe_id: string | null;
+}
+
+/** Every custom event and its properties. Screen views and web autocapture come from the SDKs. */
+export interface AnalyticsEvents {
+  store_link_clicked: StoreClick;
+  /** AI recipe ideas came back (ai/client generateRecipes). */
+  recipe_ideas_generated: {
+    count: number;
+    style: string;
+    meal: string | null;
+    /** They typed what they're in the mood for. */
+    typed_request: boolean;
+    /** How many foods were in their kitchen. */
+    food_count: number;
+  };
+  /** A recipe went out through the share sheet, or its link was copied (lib/shareRecipe). */
+  recipe_shared: { recipe_id: string; how: 'share_sheet' | 'copied' };
+  /** Stripe checkout opened for a plan (sync/billing billingLink). */
+  checkout_started: { period: string; tier: string };
+}
+
+export type AnalyticsEvent = keyof AnalyticsEvents;
+
+const hostOf = (u: URL) => u.hostname.toLowerCase().replace(/^www\./, '');
+const onDomain = (host: string, domain: string) => host === domain || host.endsWith(`.${domain}`);
+
+function parse(url: string): URL | undefined {
+  try {
+    return new URL(url);
+  } catch {
+    return undefined;
+  }
+}
+
+/** Walmart affiliate links wrap the real page: goto.walmart.com/c/…?u=<page>. */
+function unwrapWalmart(u: URL): URL {
+  if (hostOf(u) !== 'goto.walmart.com') return u;
+  return parse(u.searchParams.get('u') ?? '') ?? u;
+}
+
+export function storeOf(url: string): Store {
+  const u = parse(url);
+  if (!u) return 'other';
+  const host = hostOf(u);
+  if (onDomain(host, 'amazon.com') || host === 'amzn.to') return 'amazon';
+  if (onDomain(host, 'walmart.com')) return 'walmart';
+  if (onDomain(host, 'instacart.com')) return 'instacart';
+  return 'other';
+}
+
+function destinationOf(store: Store, url: string): LinkDestination {
+  const u = parse(url);
+  if (!u) return 'home';
+  const page = store === 'walmart' ? unwrapWalmart(u) : u;
+  const path = page.pathname;
+  if (store === 'amazon') {
+    if (/^\/(?:[^/]+\/)?dp\/|^\/gp\/product\//.test(path)) return 'product';
+    if (path === '/s' || path.startsWith('/s/')) return 'search';
+    return 'home';
+  }
+  if (store === 'walmart') {
+    if (path.startsWith('/ip/')) return 'product';
+    if (path.startsWith('/search')) return 'search';
+    return 'home';
+  }
+  if (store === 'instacart') return path === '/' || path === '' ? 'home' : 'list';
+  return 'home';
+}
+
+/** True when the link pays a commission: Amazon's `tag=` or Walmart's Impact wrapper. */
+export function isTagged(url: string): boolean {
+  const u = parse(url);
+  if (!u) return false;
+  const store = storeOf(url);
+  if (store === 'amazon') return !!u.searchParams.get('tag');
+  if (store === 'walmart') return hostOf(u) === 'goto.walmart.com';
+  return false;
+}
+
+/** The `store_link_clicked` properties for a link. */
+export function storeClick(url: string, placement: LinkPlacement, extra: { item?: string; recipeId?: string } = {}): StoreClick {
+  const store = storeOf(url);
+  return {
+    store,
+    placement,
+    destination: destinationOf(store, url),
+    tagged: isTagged(url),
+    item: extra.item ?? null,
+    recipe_id: extra.recipeId ?? null,
+  };
+}
+
+// ---------- Screens ----------
+
+// Dynamic routes in src/app, so screens group by kind ("/recipe/[id]"), not by every id.
+const DYNAMIC_ROUTES: [RegExp, string][] = [
+  [/^\/recipe\/[^/]+$/, '/recipe/[id]'],
+  [/^\/cook\/[^/]+$/, '/cook/[id]'],
+  [/^\/i\/[^/]+$/, '/i/[code]'],
+  [/^\/admin\/user\/[^/]+$/, '/admin/user/[id]'],
+  [/^\/admin\/bank\/[^/]+$/, '/admin/bank/[id]'],
+];
+
+/** "/recipe/abc123" → "/recipe/[id]"; static paths stay as they are. */
+export function screenName(pathname: string): string {
+  const path = pathname.replace(/\/+$/, '') || '/';
+  for (const [re, name] of DYNAMIC_ROUTES) if (re.test(path)) return name;
+  return path;
+}
+
+/** Admin pages are never tracked or recorded. */
+export function isPrivatePath(pathname: string): boolean {
+  return /^\/admin(?:\/|$)/.test(pathname);
+}
+
+// ---------- Scrubbing ----------
+
+const EMAIL = /[A-Z0-9._%+-]+@[A-Z0-9-]+(?:\.[A-Z0-9-]+)*\.[A-Z]{2,}/gi;
+
+/** Hides email addresses in a piece of text (a URL, a button's text, a replay's text). */
+export function scrubText(text: string): string {
+  return text.replace(EMAIL, '[email]');
+}
+
+/**
+ * Text whose testID starts with this is hidden in web session replays (react-native-web
+ * renders testID as data-testid). For things like the household invite code.
+ */
+export const REPLAY_PRIVATE = 'replay-private';
+
+type Json = string | number | boolean | null | undefined | Json[] | { [key: string]: Json };
+
+/** scrubText on every string in an event's properties, however deep. */
+export function scrubProperties<T>(value: T): T {
+  const walk = (v: Json): Json => {
+    if (typeof v === 'string') return scrubText(v);
+    if (Array.isArray(v)) return v.map(walk);
+    if (v && typeof v === 'object') {
+      const out: { [key: string]: Json } = {};
+      for (const [k, x] of Object.entries(v)) out[k] = walk(x);
+      return out;
+    }
+    return v;
+  };
+  return walk(value as Json) as T;
+}

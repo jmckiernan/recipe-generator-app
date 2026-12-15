@@ -130,6 +130,7 @@ Already in the app:
 
 ### 22. Click tracking
 - Count clicks (privacy-friendly, counts only) by gear item and placement, so changes are tuned with data, not guesses.
+- Done: PostHog counts every store link click (`store_link_clicked`) by store, placement and gear item. See README → Analytics with PostHog.
 
 ### 23. Price-drop alerts on the Kitchen gear wishlist
 - e.g. "The Vitamix you saved is 25% off."

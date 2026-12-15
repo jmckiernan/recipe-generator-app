@@ -13,11 +13,17 @@ import { ReminderSync } from '../components/usePlanReminder';
 import { CookSync } from '../components/useMealCooks';
 import { InviteRedeemer } from '../components/InviteRedeemer';
 import { ActiveCounter } from '../components/ActiveCounter';
+import { AnalyticsSync } from '../components/AnalyticsSync';
+import { startAnalytics } from '../lib/analytics';
+import { createClient as createAnalyticsClient } from '../lib/analytics/client';
 import { LanguageProvider, useT } from '../i18n/LanguageProvider';
 import { rescheduleNudges } from '../notifications';
 import { ThemeProvider } from '../components/useTheme';
 import { NavigationTheme, ThemedStatusBar, ThemePrefSync } from '../components/ThemeChrome';
 import { ADMIN_SCREENS } from '../components/admin/screens';
+
+// Before anything renders, so the first page view and where the visitor came from count.
+startAnalytics(createAnalyticsClient);
 
 function Shell({ children }: { children: React.ReactNode }) {
   const C = useColors();
@@ -235,6 +241,7 @@ export default function RootLayout() {
                   <CookSync />
                   <InviteRedeemer />
                   <ActiveCounter />
+                  <AnalyticsSync />
                   <Shell>
                     <AppStack />
                   </Shell>

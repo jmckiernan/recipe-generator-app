@@ -781,6 +781,8 @@ Amazon Fresh isn't used: groceries still go through Send to… (Instacart, Walma
 - **Walmart:** the same three `EXPO_PUBLIC_WALMART_AFFILIATE_*` ids as the grocery links
   (above), read in one place (`src/lib/affiliateConfig.ts`).
 - With no ids set, the links still work, just untagged.
+- Every click on these links is counted, by store, placement and item (see "Analytics with
+  PostHog").
 
 **Hand-picked products.** Each tool in `src/domain/equipment.ts` has `amazonAsin` and
 `walmartItemId`, both `null` for now. To recommend a specific product, fill them in:
@@ -802,6 +804,87 @@ plant protein stays as it is); with no safe choice, there's no link. That covers
 bank recipes with protein powder, the high-protein versions that add it, and AI or your
 own recipes. The public recipe page (`/r/<id>`) doesn't have it: it's cached and served
 the same to everyone, so it can't keep to US only.
+
+## Analytics with PostHog (new)
+
+[PostHog](https://posthog.com) shows how people use the app: visitors and where they came
+from, page views, clicks, funnels, retention, and on the web session replays and heatmaps.
+It's off until the build has a project key, and always off in development
+(`npx expo start`), so your own testing never counts.
+
+**Turn it on.**
+1. Sign up at posthog.com and create a project. Pick US Cloud unless most of your users are
+   in the EU (the region can't be changed later).
+2. Copy the project's token from its settings. It starts with `phc_` and is public: it can
+   only send events, not read them.
+3. In Netlify's environment variables, set `EXPO_PUBLIC_POSTHOG_API_KEY` to it (for an EU
+   project, also `EXPO_PUBLIC_POSTHOG_HOST=https://eu.i.posthog.com`), then redeploy. For
+   phone builds, put the same lines in `.env.local`.
+4. In PostHog's project settings, turn on Session replay and Heatmaps if you want them.
+   Autocapture (clicks on the web) is on by default.
+
+**Store link clicks.** Every tap on a link to an outside store sends `store_link_clicked`.
+The links still go straight to amazon.com, walmart.com and instacart.com: nothing is
+redirected through FridgeChef.
+
+| Property | Values |
+|---|---|
+| `store` | `amazon`, `walmart`, `instacart` |
+| `placement` | `recipe_gear` (bottom of a recipe), `gear_wishlist`, `kitchen_basics`, `protein_powder`, `grocery_list` (Send to… on the shopping list) |
+| `destination` | `product` (a hand-picked product), `search`, `list` (an Instacart list page), `home` |
+| `tagged` | `true` when the link carries your affiliate id |
+| `item` | the gear item, e.g. `slow-cooker` (gear links only) |
+| `recipe_id` | the recipe the link was shown on (recipe gear and protein powder) |
+
+To see them: PostHog → Product analytics → new insight → Trends, event
+`store_link_clicked`, broken down by `store` (or `placement` or `item`), by week.
+
+*When to join Amazon Associates:* Amazon closes an application that doesn't make 3
+qualifying sales within 180 days of applying, and your own orders don't count. As a rough
+guide (not Amazon's figure), if a few percent of clicks become orders, about 100 Amazon
+clicks over six months (15–20 a month) gives a good chance. Once you have the tracking id,
+set it as described in "Kitchen gear and affiliate links"; `tagged` is `true` from then on.
+The same numbers show whether the Walmart links get enough use to be worth joining
+Walmart's program.
+
+**Other events.**
+- Page views on every route change (web); screen views on phones, grouped by route
+  (`/recipe/[id]`), plus app opened and backgrounded.
+- `recipe_ideas_generated`: `count`, `style`, `meal`, `typed_request` (they typed what
+  they're in the mood for), `food_count`.
+- `recipe_shared`: `recipe_id`, `how` (`share_sheet` or `copied`).
+- `checkout_started`: `period`, `tier`.
+- On the web, PostHog's autocapture records clicks with no code.
+
+To add an event, add it to `AnalyticsEvents` in `src/domain/analytics.ts` and call
+`track()` from `src/lib/analytics`.
+
+PostHog is separate from Admin → Stats' own counts (the Desserts and baking card's
+`feature_use` table). Those stay in Supabase and keep working with or without PostHog.
+
+**Privacy.**
+- Signed-in people are known by their account id only, never their email. Signing out
+  starts a new anonymous visitor. Anonymous visitors don't get a person profile.
+- Email addresses are removed from every event and from session replay text. What's typed
+  into fields is never recorded.
+- In web session replays, all text is hidden on Taste & settings, Household and the setup
+  screens (allergies, likes, household names, the invite code): pages with
+  `<Page replayPrivate>`, or any element whose `testID` starts with `replay-private`.
+- Other screens' text is recorded as shown, including food lists, shopping lists, recipes
+  and household first names where they appear (e.g. "Cooking for"). The app's masking
+  settings override PostHog's project "Privacy and masking" setting, so to hide more, mark
+  it here rather than in PostHog.
+- Nothing is sent from admin pages, or while an admin account is signed in (from the moment
+  the app knows; the first page view of a visit can still count).
+- Session replay on phones is off: it needs a development build and PostHog's native plugin.
+- Before the App Store release, the privacy policy and the App Store privacy questions must
+  mention analytics (usage data, linked to the account id, not used for advertising). If
+  many visitors are in the EU, add a cookie banner or turn on PostHog's cookieless mode.
+
+Code: `src/domain/analytics.ts` (events and scrubbing, tested in
+`__tests__/analytics.test.ts`), `src/lib/analytics/` (`client.web.ts` is posthog-js,
+`client.ts` is posthog-react-native), `src/components/AnalyticsSync.tsx` (sign-in, screens,
+the admin pause).
 
 ## Recipe search, "Made with" and the gear wishlist (new)
 
@@ -1116,6 +1199,8 @@ Environment variables**:
 | `INSTACART_API_KEY` | Instacart Developer Platform key (`keys.…`) | **Secret**, Functions scope only. Optional: Instacart list pages (see "Send the list to a delivery service") |
 | `INSTACART_API_URL` | `https://connect.dev.instacart.tools` | Only with a Development key; unset for production |
 | `EXPO_PUBLIC_WALMART_AFFILIATE_ID`, `…_AD_ID`, `…_CAMPAIGN_ID` | Impact publisher, ad and campaign ids | Optional, public. Walmart affiliate links |
+| `EXPO_PUBLIC_POSTHOG_API_KEY` | PostHog project token (`phc_…`) | Optional, public. Turns on analytics (see "Analytics with PostHog") |
+| `EXPO_PUBLIC_POSTHOG_HOST` | `https://eu.i.posthog.com` | Only for an EU Cloud PostHog project; default US |
 | `EXPO_PUBLIC_SITE_URL` | optional, e.g. `https://fridgechef-0791.netlify.app` | Public; where links shared from phones point. The web uses its own address |
 
 To test the production build locally: `npx expo export --platform web`, then serve `dist/`.
@@ -1186,6 +1271,7 @@ src/data/storeMeals.ts  Store meals: Trader Joe's, Costco, Aldi, Target, Walmart
 src/data/drinks.ts   Zero-proof drinks; cocktails are in cocktails.web.ts (web build only)
 src/db/              SQLite schema, migrations, and data access
 src/ai/client.ts     Calls the AI server
+src/lib/analytics/    PostHog analytics (events and scrubbing: src/domain/analytics.ts)
 src/notifications.ts Nightly "use it up" and weekly "plan next week" reminders
 src/sync/            Household sync: Supabase client, sign-in, sync engine, realtime
 supabase/            Database tables + security rules (migrations/) and their tests (tests/)

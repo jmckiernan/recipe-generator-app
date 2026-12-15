@@ -68,7 +68,7 @@ export default function Setup() {
   }
 
   return (
-    <Page title={t('account.setup.title')} subtitle={t('account.setup.subtitle')} maxWidth={780}>
+    <Page title={t('account.setup.title')} subtitle={t('account.setup.subtitle')} maxWidth={780} replayPrivate>
       <Progress step={step} onPick={(s) => s < step && setStep(s)} />
       {step === 0 && (
         <StepCard
