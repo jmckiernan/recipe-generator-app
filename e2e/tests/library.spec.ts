@@ -254,6 +254,46 @@ test.describe('store meals', () => {
     await app.nav('list');
     await expect(page.getByText('Costco').first()).toBeVisible();
   });
+
+  test("add your own meal to Trader Joe's, find it there, edit it, and shop for it under the store", async ({ app, page, t }) => {
+    const tj = "Trader Joe's";
+    await app.start('/store-meals');
+    await page.getByRole('button', { name: tj, exact: true }).click();
+    await expect(page.getByText(t('library.storeMealsScreen.yoursEmpty', { store: tj }))).toBeVisible();
+    await app.button(t('library.storeMealsScreen.addYours')).click();
+
+    await expect(page.getByText(t('library.newRecipe.addStoreSubtitle', { store: tj })).first()).toBeVisible();
+    await expect(app.button(tj)).toBeVisible();
+    await page.getByPlaceholder(t('library.newRecipe.storeNamePlaceholder')).fill('Orange chicken fried rice bowls');
+    // A store meal needs something from the store.
+    await app.button(t('common.save')).click();
+    await expect(page.getByText(t('library.newRecipe.productFirst', { store: tj }))).toBeVisible();
+    // The products box shows two of the store's own products as an example.
+    await page.getByPlaceholder(/Thai Red Curry Sauce/).fill('1 bag Mandarin Orange Chicken\nVegetable Fried Rice');
+    await page.getByPlaceholder(t('library.newRecipe.plusAnythingPlaceholder')).fill('green onions');
+    await app.button(t('common.save')).click();
+
+    // The recipe says where each product comes from.
+    await expect(app.live(page.getByText('Orange chicken fried rice bowls', { exact: true }))).toBeVisible();
+    await expect(app.live(page.getByText(`${tj}: Mandarin Orange Chicken`))).toBeVisible();
+    await app.button(t('common.edit')).click();
+    await expect(app.live(page.getByPlaceholder(/Thai Red Curry Sauce/))).toHaveValue('1 bag Mandarin Orange Chicken\nVegetable Fried Rice');
+    await expect(app.live(page.getByPlaceholder(t('library.newRecipe.plusAnythingPlaceholder')))).toHaveValue('green onion');
+    await app.button(t('common.cancel')).click();
+    await app.link(t('plan.recipe.moreStore', { store: tj })).click();
+
+    // On the store's page, above the built-in ideas, still there after a reload.
+    await expect(app.live(page.getByText(t('library.storeMealsScreen.yoursTitle', { store: tj })))).toBeVisible();
+    await app.reload();
+    await expect(page.getByText('Orange chicken fried rice bowls')).toBeVisible();
+    await expect(page.getByText(t('library.storeMealsScreen.yoursEmpty', { store: tj }))).toHaveCount(0);
+    await expect(page.getByText(t('library.storeMealsScreen.ideasTitle', { store: tj }))).toBeVisible();
+    await app.button(t('library.storeMealsScreen.addToList', { count: 3 })).first().click();
+    await expect(page.getByText(t('library.storeMealsScreen.added', { count: 3, store: tj }))).toBeVisible();
+    await app.nav('list');
+    await expect(page.getByText(tj).first()).toBeVisible();
+    await expect(page.getByText('mandarin orange chicken').first()).toBeVisible();
+  });
 });
 
 test.describe('web recipes', () => {

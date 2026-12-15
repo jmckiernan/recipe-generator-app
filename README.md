@@ -587,6 +587,13 @@ thighs.
   When you bring the items home, they go into My Food with the store as the brand.
 - **Add-ons:** some meals suggest an extra, like frozen shrimp for a high-protein pesto
   pasta, with its own "+ List" button.
+- **Your own store meals:** "+ Add your own" on a store's page saves a meal you put
+  together there ("Mandarin Orange Chicken + Vegetable Fried Rice" from Trader Joe's). List
+  the products as they read on the shelf, then anything else. It's one of your recipes (edit
+  it, share it with your household), and it shows first on that store's page, with the same
+  "+ List" button that adds what's missing under the store. The store's name in front of a
+  product ("Trader Joe's ...", "Kirkland Signature ...") is left out when matching it with
+  My Food, the way My Food names it once you've bought it.
 - **Allergies:** packaged products list allergens their names don't show (pesto has pine
   nuts and cheese, satay has peanuts, potstickers have wheat). The filter leans toward
   hiding too much, and every store meal reminds you to check the label.
