@@ -16,6 +16,7 @@
 
 import { ES, UNITS, formatQty, parseNum, plural, scaleStepText, singular } from './scale';
 import { getLanguage } from '../i18n';
+import { own } from './normalize';
 
 export type UnitSystem = 'us' | 'metric';
 
@@ -91,7 +92,7 @@ const ALIASES: Record<string, keyof typeof DEFS> = {
 function unitOf(word: string | undefined): UnitDef | undefined {
   if (!word) return undefined;
   const key = word.toLowerCase().replace(/\.$/, '').replace(/\s+/g, ' ').replace(/^fl\.? ?oz$/, 'fl oz');
-  const id = ALIASES[key];
+  const id = own(ALIASES, key);
   return id ? DEFS[id] : undefined;
 }
 
@@ -554,8 +555,8 @@ export function localizeAmount(text: string): string {
   return text
     .replace(ES_AMOUNT_RE, (m, pre: string, a: string, dash: string | undefined, b: string | undefined, sp: string, word: string) => {
       const bare = word.replace(/\.$/, '').toLowerCase();
-      const key = /^fl\.?\s?oz$/.test(bare) ? 'fl oz' : ES_UNIT_WORDS[bare] ? bare : singular(bare);
-      const words = ES_UNIT_WORDS[key];
+      const key = /^fl\.?\s?oz$/.test(bare) ? 'fl oz' : own(ES_UNIT_WORDS, bare) ? bare : singular(bare);
+      const words = own(ES_UNIT_WORDS, key);
       if (!words) return m;
       const n = num(b ?? a);
       const range = b ? `${a}${dash && /to/.test(dash) ? ' a ' : dash}${b}` : a;

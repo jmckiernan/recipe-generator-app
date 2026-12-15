@@ -4,7 +4,7 @@
 // contains an allergen for whoever you're cooking for, or something you dislike.
 
 import type { Recipe, RecipeIngredient } from './types';
-import { ingredientIs, ingredientMatches } from './normalize';
+import { ingredientIs, ingredientMatches, own } from './normalize';
 import { isAllergen } from './taste';
 import { t, type TKey } from '../i18n';
 
@@ -185,7 +185,7 @@ export type ChosenSwaps = Record<string, Swap>;
 export function applySwaps(recipe: Recipe, chosen: ChosenSwaps): Recipe {
   if (!Object.keys(chosen).length) return recipe;
   const ingredients: RecipeIngredient[] = recipe.ingredients.flatMap((ing) => {
-    const sw = chosen[ing.name];
+    const sw = own(chosen, ing.name);
     if (!sw) return [ing];
     return sw.use.map((name, i) => ({ name, use: i === 0 ? ing.use : 'some', optional: ing.optional }));
   });

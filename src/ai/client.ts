@@ -8,7 +8,7 @@ import { classify, GROUPS, type GroupId } from '../domain/taxonomy';
 import { computeExpiry, type DateKind, type NoteItem } from '../domain/noteParser';
 import { describeAmount } from '../domain/inventory';
 import { daysUntil, toISODate } from '../domain/shelfLife';
-import { normalizeName } from '../domain/normalize';
+import { normalizeName, own } from '../domain/normalize';
 import { saneNutrition } from '../domain/nutrition';
 import { violatesAllergies } from '../domain/taste';
 import { getSupabase } from '../sync/supabase';
@@ -391,7 +391,7 @@ export async function readUnclearLines(
   for (const a of list(r.items).filter(isParsedItem)) {
     const src = lines[a.line];
     if (!src || !a.name.trim()) continue;
-    const group: GroupId = a.group in GROUPS ? (a.group as GroupId) : classify(a.name);
+    const group: GroupId = own(GROUPS, a.group) ? (a.group as GroupId) : classify(a.name);
     const opened = a.opened === 'opened' ? true : a.opened === 'sealed' ? false : undefined;
     const printedDate = /^\d{4}-\d{2}-\d{2}$/.test(a.date) ? a.date : undefined;
     const kind: DateKind = printedDate && a.dateKind !== 'none' ? a.dateKind : printedDate ? 'best-by' : 'estimated';

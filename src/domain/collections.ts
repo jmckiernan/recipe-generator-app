@@ -15,6 +15,7 @@ import type { TablePrefs } from './household';
 import { isBaking, isDessert, RECIPE_TYPES, type RecipeTypeId } from './recipeTypes';
 import { recipeReady } from './recipeFacts';
 import { recipeGear } from './search';
+import { own } from './normalize';
 import { joinList, t } from '../i18n';
 
 /** Collections smaller than this are skipped. */
@@ -399,11 +400,11 @@ const CUISINE_TITLE: Record<string, { title: () => string; icon: string }> = {
 export function cuisineFamily(r: Recipe): string | undefined {
   const c = r.cuisine?.toLowerCase().trim();
   if (!c) return undefined;
-  return CUISINE_FAMILY[c] ?? c;
+  return own(CUISINE_FAMILY, c) ?? c;
 }
 
 function cuisineTitle(family: string): { title: string; icon: string } {
-  const known = CUISINE_TITLE[family];
+  const known = own(CUISINE_TITLE, family);
   if (known) return { title: known.title(), icon: known.icon };
   return { title: family.replace(/(^|[\s-])\w/g, (m) => m.toUpperCase()), icon: '🌍' };
 }

@@ -7,7 +7,7 @@
 // words that only say how it's prepped or served go ("hot water", "whole eggs").
 
 import type { RecipeIngredient, UseAmount } from './types';
-import { normalizeName, singularize } from './normalize';
+import { normalizeName, own, singularize } from './normalize';
 
 const UNICODE_FRACTIONS: Record<string, string> = {
   '½': ' 1/2', '⅓': ' 1/3', '⅔': ' 2/3', '¼': ' 1/4', '¾': ' 3/4', '⅛': ' 1/8', '⅕': ' 1/5',
@@ -167,7 +167,7 @@ function nameWords(text: string): string[] {
   }
   return words.filter((w, i) => {
     if (PREP_WORDS.has(w)) return false;
-    const rule = NAME_WORDS[w];
+    const rule = own(NAME_WORDS, w);
     return !rule || rule(words.slice(i + 1).join(' '));
   });
 }
