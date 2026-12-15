@@ -666,6 +666,8 @@ const FISH = [
   'merluza', 'anguila', 'corvina',
   // Fermented fish pastes of Southeast Asia (Cambodian prahok, Lao padaek, Burmese ngapi), and Filipino bagoong.
   'prahok', 'padaek', 'ngapi', 'bagoong',
+  // Sprats, and the Swedish tinned sprats called ansjovis.
+  'sprat', 'ansjovi',
 ];
 
 // Crustaceans and molluscs.

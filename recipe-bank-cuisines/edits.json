@@ -1,0 +1,339 @@
+[
+  {
+    "slug": "qorma-e-lubia-afghan-kidney-bean-stew",
+    "base": "2026-12-15T21:45:04.116Z",
+    "why": "A percentage in an ingredient name failed the checks; it moves to the amount.",
+    "changes": [
+      {
+        "version": "highProtein",
+        "ingredient": "plain 2% greek yogurt",
+        "name": "plain greek yogurt",
+        "amount": "1 cup (2%)"
+      }
+    ]
+  },
+  {
+    "slug": "kesakeitto-finnish-summer-vegetable-soup",
+    "base": "2026-12-15T21:45:04.148Z",
+    "why": "A percentage in an ingredient name failed the checks; it moves to the amount.",
+    "changes": [
+      {
+        "version": "highProtein",
+        "ingredient": "ultra-filtered 2% milk",
+        "name": "ultra-filtered milk",
+        "amount": "3 cups (2%)"
+      }
+    ]
+  },
+  {
+    "slug": "chalop-uzbek-cold-yogurt-soup-with-cucumber-and-herbs",
+    "base": "2026-12-15T21:45:04.168Z",
+    "why": "A percentage in an ingredient name failed the checks; it moves to the amount.",
+    "changes": [
+      {
+        "version": "highProtein",
+        "ingredient": "2% greek yogurt",
+        "name": "greek yogurt",
+        "amount": "5 cups (40 oz) (2%)"
+      }
+    ]
+  },
+  {
+    "slug": "saice-tarijeno-bolivian-spicy-beef-with-peas-and-potatoes",
+    "base": "2026-12-15T21:45:04.171Z",
+    "why": "A percentage in an ingredient name failed the checks; it moves to the amount.",
+    "changes": [
+      {
+        "version": "quick",
+        "ingredient": "90% lean ground beef",
+        "name": "lean ground beef",
+        "amount": "1½ lb (90% lean)"
+      }
+    ]
+  },
+  {
+    "slug": "tolma-armenian-grape-leaves-stuffed-with-beef-rice-and-herbs",
+    "base": "2026-12-15T21:45:04.223Z",
+    "why": "A percentage in an ingredient name failed the checks; it moves to the amount.",
+    "changes": [
+      {
+        "version": "highProtein",
+        "ingredient": "plain 2% greek yogurt",
+        "name": "plain greek yogurt",
+        "amount": "1½ cups (2%)"
+      }
+    ]
+  },
+  {
+    "slug": "mant-turkish-beef-dumplings-with-garlic-yogurt",
+    "base": "2026-12-15T21:45:04.234Z",
+    "why": "A percentage in an ingredient name failed the checks; it moves to the amount.",
+    "changes": [
+      {
+        "version": "highProtein",
+        "ingredient": "plain 2% greek yogurt",
+        "name": "plain greek yogurt",
+        "amount": "2 cups (2%)"
+      }
+    ]
+  },
+  {
+    "slug": "semmelknodel-mit-schwammerlsauce-bread-dumplings-with-creamy",
+    "base": "2026-12-15T21:45:04.236Z",
+    "why": "A percentage in an ingredient name failed the checks; it moves to the amount.",
+    "changes": [
+      {
+        "version": "highProtein",
+        "ingredient": "plain 2% greek yogurt",
+        "name": "plain greek yogurt",
+        "amount": "1 cup (2%)"
+      }
+    ]
+  },
+  {
+    "slug": "stegt-fl-sk-med-persillesovs-danish-crispy-pork-belly-with-p",
+    "base": "2026-12-15T21:45:04.249Z",
+    "why": "A percentage in an ingredient name failed the checks; it moves to the amount.",
+    "changes": [
+      {
+        "version": "highProtein",
+        "ingredient": "2% milk",
+        "name": "milk",
+        "amount": "2½ cups (2%)"
+      }
+    ]
+  },
+  {
+    "slug": "rice-water-ghanaian-sweet-rice-porridge",
+    "base": "2026-12-15T21:45:04.292Z",
+    "why": "A percentage in an ingredient name failed the checks; it moves to the amount.",
+    "changes": [
+      {
+        "version": "highProtein",
+        "ingredient": "2% milk",
+        "name": "milk",
+        "amount": "2 cups (2%)"
+      }
+    ]
+  },
+  {
+    "slug": "chicken-karahi-pakistani-tomato-ginger-chicken",
+    "base": "2026-12-15T21:45:04.297Z",
+    "why": "A percentage in an ingredient name failed the checks; it moves to the amount.",
+    "changes": [
+      {
+        "version": "highProtein",
+        "ingredient": "plain 2% greek yogurt",
+        "name": "plain greek yogurt",
+        "amount": "½ cup (2%)"
+      }
+    ]
+  },
+  {
+    "slug": "bolani-afghan-potato-and-scallion-stuffed-flatbread",
+    "base": "2026-12-15T21:45:04.298Z",
+    "why": "A percentage in an ingredient name failed the checks; it moves to the amount.",
+    "changes": [
+      {
+        "version": "highProtein",
+        "ingredient": "plain 2% greek yogurt",
+        "name": "plain greek yogurt",
+        "amount": "1½ cups (2%)"
+      }
+    ]
+  },
+  {
+    "slug": "mamaliga-cu-branza-smantana-si-ou-romanian-polenta-with-chee",
+    "base": "2026-12-15T21:45:04.325Z",
+    "why": "A percentage in an ingredient name failed the checks; it moves to the amount.",
+    "changes": [
+      {
+        "version": "highProtein",
+        "ingredient": "plain 2% greek yogurt",
+        "name": "plain greek yogurt",
+        "amount": "¾ cup (2%)"
+      }
+    ]
+  },
+  {
+    "slug": "ash-reshteh-persian-bean-herb-and-noodle-soup",
+    "base": "2026-12-15T21:45:04.326Z",
+    "why": "A percentage in an ingredient name failed the checks; it moves to the amount.",
+    "changes": [
+      {
+        "version": "highProtein",
+        "ingredient": "plain 2% greek yogurt",
+        "name": "plain greek yogurt",
+        "amount": "1 cup (2%)"
+      }
+    ]
+  },
+  {
+    "slug": "zurek-polish-sour-rye-soup-with-sausage-and-egg",
+    "base": "2026-12-15T21:45:04.247Z",
+    "why": "\"kiełbasa\" lost its ł on the way into the app (\"kie basa\"); spelled kielbasa, as US stores do.",
+    "changes": [
+      {
+        "version": "recipe",
+        "ingredient": "white kiełbasa",
+        "name": "white kielbasa"
+      },
+      {
+        "version": "recipe",
+        "replace": "the whole white kiełbasa links",
+        "with": "the whole white kielbasa links"
+      },
+      {
+        "version": "recipe",
+        "replace": "Lift out the kiełbasa",
+        "with": "Lift out the kielbasa"
+      },
+      {
+        "version": "recipe",
+        "replace": "the sliced kiełbasa",
+        "with": "the sliced kielbasa"
+      },
+      {
+        "version": "quick",
+        "ingredient": "smoked kiełbasa",
+        "name": "smoked kielbasa"
+      },
+      {
+        "version": "quick",
+        "replace": "the smoked kiełbasa",
+        "with": "the smoked kielbasa"
+      },
+      {
+        "version": "highProtein",
+        "ingredient": "white kiełbasa",
+        "name": "white kielbasa"
+      },
+      {
+        "version": "highProtein",
+        "replace": "all the white kiełbasa links",
+        "with": "all the white kielbasa links"
+      },
+      {
+        "version": "highProtein",
+        "replace": "Remove the kiełbasa",
+        "with": "Remove the kielbasa"
+      },
+      {
+        "version": "highProtein",
+        "replace": "sliced kiełbasa",
+        "with": "sliced kielbasa"
+      }
+    ]
+  },
+  {
+    "slug": "janssons-frestelse-jansson-s-temptation-potato-gratin",
+    "base": "2026-12-15T21:45:04.168Z",
+    "why": "The app on phones today doesn't know \"sprat\", so it would call this vegetarian, and no allergy filter caught \"ansjovis\". Named as US stores label the tins: Swedish anchovy fillets (they are sprats).",
+    "changes": [
+      {
+        "version": "recipe",
+        "ingredient": "swedish pickled sprat (ansjovis)",
+        "name": "swedish anchovy fillet"
+      },
+      {
+        "version": "quick",
+        "ingredient": "swedish pickled sprat (ansjovis)",
+        "name": "swedish anchovy fillet"
+      },
+      {
+        "version": "recipe",
+        "replace": "Drain the pickled sprats, saving the brine,",
+        "with": "Drain the Swedish anchovy fillets (pickled sprats), saving the brine,"
+      },
+      {
+        "version": "quick",
+        "replace": "Drain and halve the pickled sprats",
+        "with": "Drain and halve the Swedish anchovy fillets (pickled sprats)"
+      }
+    ]
+  },
+  {
+    "slug": "basturma-dzvadzegh-armenian-eggs-with-spiced-cured-beef",
+    "base": "2026-12-15T21:45:04.250Z",
+    "why": "The app on phones today doesn't know \"basturma\" and would call this vegetarian; \"beef basturma\" is how shops sell it.",
+    "changes": [
+      {
+        "version": "recipe",
+        "ingredient": "basturma",
+        "name": "beef basturma"
+      },
+      {
+        "version": "highProtein",
+        "ingredient": "basturma",
+        "name": "beef basturma"
+      },
+      {
+        "version": "recipe",
+        "replace": "Lay in the basturma slices in a single layer",
+        "with": "Lay in the beef basturma slices in a single layer"
+      },
+      {
+        "version": "highProtein",
+        "replace": "Lay in the basturma slices, overlapping",
+        "with": "Lay in the beef basturma slices, overlapping"
+      }
+    ]
+  },
+  {
+    "slug": "crispy-skin-barramundi-with-lemon",
+    "base": "2026-12-15T21:45:04.272Z",
+    "why": "The app on phones today doesn't know \"barramundi\" and would call this vegetarian.",
+    "changes": [
+      {
+        "version": "recipe",
+        "ingredient": "barramundi fillet",
+        "name": "barramundi fish fillet"
+      },
+      {
+        "version": "quick",
+        "ingredient": "barramundi fillet",
+        "name": "barramundi fish fillet"
+      },
+      {
+        "version": "recipe",
+        "replace": "pat the barramundi fillets very dry on both sides",
+        "with": "pat the barramundi fish fillets very dry on both sides"
+      },
+      {
+        "version": "quick",
+        "replace": "pat the barramundi fillets very dry with",
+        "with": "pat the barramundi fish fillets very dry with"
+      }
+    ]
+  },
+  {
+    "slug": "beignets-haricots-cameroonian-puff-puff-with-stewed-beans",
+    "base": "2026-12-15T21:45:04.135Z",
+    "why": "A plain bouillon cube is often chicken; this one is tagged vegan.",
+    "changes": [
+      {
+        "version": "recipe",
+        "ingredient": "bouillon cube",
+        "name": "vegetable bouillon cube"
+      },
+      {
+        "version": "highProtein",
+        "ingredient": "bouillon cube",
+        "name": "vegetable bouillon cube"
+      }
+    ]
+  },
+  {
+    "slug": "pastel-de-quinua-bolivian-baked-quinoa-and-cheese-casserole",
+    "base": "2026-12-15T21:45:04.033Z",
+    "why": "Quick version: main protein \"quinoa\" wasn't an ingredient name (\"precooked quinoa pouch\"), so the checks dropped it.",
+    "changes": [
+      {
+        "version": "quick",
+        "ingredient": "precooked quinoa pouch",
+        "name": "quinoa",
+        "amount": "2 pouches (8.5 oz each) precooked"
+      }
+    ]
+  }
+]

@@ -108,7 +108,7 @@ describe('meat and fish from cuisines around the world', () => {
   const seafood = (r: Recipe) => ids(r).includes('seafood');
 
   test('meats', () => {
-    for (const meat of ['goat meat', 'mutton', 'beef oxtail', 'rabbit', 'chicken liver', 'merguez', 'linguica', 'boerewors', 'sucuk', 'weisswurst']) {
+    for (const meat of ['goat meat', 'mutton', 'beef oxtail', 'rabbit', 'chicken liver', 'merguez', 'linguica', 'boerewors', 'sucuk', 'weisswurst', 'montreal smoked meat']) {
       expect([meat, vegetarian(dish(meat, 'onion'))]).toEqual([meat, false]);
     }
   });

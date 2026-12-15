@@ -13,7 +13,7 @@ const flagged = (allergy: string, foods: string[]) => foods.filter((f) => isAlle
 
 describe('allergens under other names', () => {
   test('fish and shrimp pastes from Southeast Asia', () => {
-    expect(missed('fish', ['prahok', 'padaek', 'ngapi', 'bagoong', 'saltfish', 'stockfish', 'bacalao'])).toEqual([]);
+    expect(missed('fish', ['prahok', 'padaek', 'ngapi', 'bagoong', 'saltfish', 'stockfish', 'bacalao', 'sprat', 'swedish ansjovis'])).toEqual([]);
     expect(missed('shellfish', ['belacan', 'terasi', 'bagoong alamang'])).toEqual([]);
   });
 
