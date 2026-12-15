@@ -5,7 +5,7 @@
 --
 -- What it adds:
 -- - account_flags: switches the admin sets on one account (Admin → People → an account):
---   tester (may use features the admin set to "Testers only" under Admin → Free & paid)
+--   tester (may use features the admin set to "Testers only" under Admin → Features)
 --   and ai_blocked (the server refuses this account's AI features and YouTube search).
 --   Admins count as testers without a row. Every change is logged.
 -- - my_account_flags(): the signed-in person's own switches, so the app shows the right

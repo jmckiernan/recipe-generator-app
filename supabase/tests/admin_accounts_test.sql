@@ -1,6 +1,6 @@
--- Admin accounts (0018): testers and the AI block on one account, who may read and
+-- Admin accounts (0019): testers and the AI block on one account, who may read and
 -- change them, and the database half of deleting an account.
--- Run after auth_stub.sql and every migration up to 0018, in order (README, "Checks",
+-- Run after auth_stub.sql and every migration up to 0019, in order (README, "Checks",
 -- has the full command).
 
 alter table auth.users add column if not exists created_at timestamptz not null default now();

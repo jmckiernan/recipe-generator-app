@@ -26,7 +26,7 @@
 //                      SUPABASE_SERVICE_ROLE_KEY is read too, as an older name for it.
 //                      Also records what each AI request cost in public.ai_calls
 //                      (needs 0013_ai_calls.sql; Admin → Stats shows the totals).
-//                      With 0018_admin_accounts.sql it also reads the switches the admin
+//                      With 0019_admin_accounts.sql it also reads the switches the admin
 //                      sets on one account (tester, blocked from AI) and on each feature
 //                      (on, testers only, off).
 //   AI_MODEL_RECIPES, AI_MODEL_READING, AI_MODEL  optional: which Claude model the AI

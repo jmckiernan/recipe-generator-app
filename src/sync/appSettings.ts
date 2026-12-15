@@ -3,7 +3,7 @@
 // phone keeps a copy so the app works offline, and refreshes it at start, when it
 // comes back to the front and every few minutes while open (at most every 5
 // minutes), and at once when Supabase Realtime says a setting changed (migration
-// 0018; src/sync/appSettingsLive.ts). Only admins can change them: the database
+// 0019; src/sync/appSettingsLive.ts). Only admins can change them: the database
 // enforces that, not the app.
 
 import type { SupabaseClient } from '@supabase/supabase-js';

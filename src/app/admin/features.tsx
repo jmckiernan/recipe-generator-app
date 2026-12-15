@@ -1,7 +1,7 @@
 // Admin → Features: for each costly feature, whether it's on, open to testers only or
 // off (app_settings feature_switches), and whether it needs the paid plan
 // (paid_features); and who the testers are. The server reads both within a minute and
-// refuses the feature; open apps show the new locks within seconds (Realtime, 0018).
+// refuses the feature; open apps show the new locks within seconds (Realtime, 0019).
 
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';

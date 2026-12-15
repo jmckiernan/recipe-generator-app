@@ -116,7 +116,7 @@ export function parseFeatureSwitches(value: unknown): FeatureSwitches {
   return out;
 }
 
-/** The admin's switches on your own account (my_account_flags(), migration 0018). */
+/** The admin's switches on your own account (my_account_flags(), migration 0019). */
 export interface AccountFlags {
   tester: boolean;
   aiBlocked: boolean;

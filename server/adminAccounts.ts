@@ -10,7 +10,7 @@
 //    they're never charged again (no refund: that's done in Stripe). With
 //    deleteStripeCustomer, the Stripe customer goes too (their card and email in Stripe;
 //    past payments stay in Stripe's reports). If Stripe can't be reached, nothing is deleted.
-// 4. delete_account_prepare() (0018): out of their household, which goes with its shared
+// 4. delete_account_prepare() (0019): out of their household, which goes with its shared
 //    food if they were the last one in it.
 // 5. Supabase Auth deletes the sign-in, and the rows that belong to the account go with
 //    it (plans, usage, invites, switches). AI cost records stay, without the account.
@@ -31,7 +31,7 @@ const STRIPE_CUSTOMER = /^cus_[A-Za-z0-9]{1,250}$/;
 const ENDED = new Set(['canceled', 'incomplete_expired']);
 export const stillRunning = (status: string | null | undefined) => !!status && !ENDED.has(status);
 
-export const RUN_0018 = 'Run supabase/migrations/0018_admin_accounts.sql in the Supabase SQL Editor first, then try again.';
+export const RUN_0019 = 'Run supabase/migrations/0019_admin_accounts.sql in the Supabase SQL Editor first, then try again.';
 
 // ---------- What it talks to ----------
 
@@ -58,7 +58,7 @@ export interface AccountsBackend {
   isAdmin(id: string): Promise<boolean>;
   /** Their row in billing_customers, if they ever started a checkout. */
   billingRow(id: string): Promise<{ stripe_customer_id: string; subscription_status: string | null } | null>;
-  /** delete_account_prepare() from 0018. Throws MissingMigrationError before 0018 is run. */
+  /** delete_account_prepare() from 0019. Throws MissingMigrationError before 0019 is run. */
   prepare(id: string): Promise<PrepareResult>;
   deleteAuthUser(id: string): Promise<void>;
 }
@@ -94,7 +94,7 @@ export function supabaseAccountsBackend(url: string, secretKey: string, fetcher:
       const res = await call('/rest/v1/rpc/delete_account_prepare', { method: 'POST', body: JSON.stringify({ p_user: id }) });
       if (!res.ok) {
         const text = await res.text();
-        if (res.status === 404 || /PGRST202|42883/.test(text)) throw new MissingMigrationError(RUN_0018);
+        if (res.status === 404 || /PGRST202|42883/.test(text)) throw new MissingMigrationError(RUN_0019);
         throw new Error(`delete_account_prepare ${res.status}: ${text.slice(0, 200)}`);
       }
       return (await res.json()) as PrepareResult;

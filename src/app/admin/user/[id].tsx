@@ -2,7 +2,7 @@
 // usage, invites, household, what admins changed on the account) and the
 // fixes: give paid time, end it, reset their limits, make them a tester, block them
 // from AI. Every change goes through an admin-only database function that also writes
-// the activity log (0016_admin_controls.sql, 0018_admin_accounts.sql). The Payments
+// the activity log (0016_admin_controls.sql, 0019_admin_accounts.sql). The Payments
 // card reads their recent payments from Stripe (GET /api/admin/payments). Deleting the
 // account goes through the server (POST /api/admin/delete-account), which also
 // cancels their Stripe subscription; nothing else here changes Stripe.

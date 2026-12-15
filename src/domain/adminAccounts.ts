@@ -1,5 +1,5 @@
 // Admin → People → an account: its switches and deleting it. The shapes the database
-// functions (supabase/migrations/0018_admin_accounts.sql) and the server
+// functions (supabase/migrations/0019_admin_accounts.sql) and the server
 // (server/adminAccounts.ts) send back, and what deleting will do, in plain English.
 // Pure, so it's tested without Supabase. Admin stays in English.
 

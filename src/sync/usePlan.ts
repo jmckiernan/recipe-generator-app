@@ -2,7 +2,7 @@
 // made paid (src/domain/features.ts) before someone taps them. Reads my_plan() from
 // Supabase, like the Plan screen; before migration 0014, your own rows (user_plans,
 // plan_grants for paid time the admin gave, and referral_rewards for a free week from an
-// invite). Also your account's switches from Admin → People (my_account_flags(), 0018):
+// invite). Also your account's switches from Admin → People (my_account_flags(), 0019):
 // a tester, or blocked from AI. Only for showing: the server checks again on every request.
 
 import { useEffect, useState } from 'react';
@@ -95,7 +95,7 @@ export function usePlan(): PlanName | undefined {
 let flagsKnown: { userId: string; flags: AccountFlags | undefined; at: number } | undefined;
 let flagsLoading: string | undefined;
 
-/** my_account_flags() (0018); undefined when it can't be read (before 0018: no tester, no block). */
+/** my_account_flags() (0019); undefined when it can't be read (before 0019: no tester, no block). */
 export async function loadAccountFlags(sb: SupabaseClient): Promise<AccountFlags | undefined> {
   const { data, error } = await sb.rpc('my_account_flags');
   if (error || !data || typeof data !== 'object') return undefined;

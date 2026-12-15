@@ -115,7 +115,7 @@ export const en = {
         c1: 'Switch Receipt scanning off and save. Within seconds, Scan a receipt shows "turned off for now". Switch it back on.',
         c2: 'Set Food photos to Testers only. On a test account that isn\'t a tester, it shows "still being tested"; mark the account as a tester and it works. Set it back to On.',
       },
-      needs: '{signIn} Migrations 0005_app_settings.sql and 0018_admin_accounts.sql, SUPABASE_SECRET_KEY in Netlify, and an admin account.',
+      needs: '{signIn} Migrations 0005_app_settings.sql and 0019_admin_accounts.sql, SUPABASE_SECRET_KEY in Netlify, and an admin account.',
     },
     'who-is-admin': {
       name: 'Who sees the Admin screen',
@@ -174,7 +174,7 @@ export const en = {
       check: {
         c1: 'Block a test account from AI and save. A minute later, asking Tonight for fresh ideas on that account says AI is turned off for it. Unblock it.',
       },
-      needs: '{signIn} Migration 0018_admin_accounts.sql, SUPABASE_SECRET_KEY in Netlify, and an admin account.',
+      needs: '{signIn} Migration 0019_admin_accounts.sql, SUPABASE_SECRET_KEY in Netlify, and an admin account.',
     },
     'admin-delete': {
       name: 'Delete an account',
@@ -187,7 +187,7 @@ export const en = {
       check: {
         c1: 'Make a test account, sign in with it once, then delete it here: it\'s gone from People, and the Activity log says an account was deleted.',
       },
-      needs: 'Migration 0018_admin_accounts.sql, SUPABASE_SECRET_KEY in Netlify (and STRIPE_SECRET_KEY to cancel a subscription), and an admin account.',
+      needs: 'Migration 0019_admin_accounts.sql, SUPABASE_SECRET_KEY in Netlify (and STRIPE_SECRET_KEY to cancel a subscription), and an admin account.',
     },
     'admin-revenue': {
       name: 'Revenue: monthly revenue, trials, churn, failed payments',
@@ -1459,7 +1459,7 @@ export const es: typeof en = {
         c1: 'Pon Receipt scanning en Off y guarda. En segundos, Escanear un ticket dice "fuera de servicio por ahora". Vuelve a ponerlo en On.',
         c2: 'Pon Food photos en Testers only. Con una cuenta de prueba que no es tester, dice "todavía en pruebas"; marca la cuenta como tester y funciona. Vuelve a ponerlo en On.',
       },
-      needs: '{signIn} Las migraciones 0005_app_settings.sql y 0018_admin_accounts.sql, SUPABASE_SECRET_KEY en Netlify y una cuenta de administrador.',
+      needs: '{signIn} Las migraciones 0005_app_settings.sql y 0019_admin_accounts.sql, SUPABASE_SECRET_KEY en Netlify y una cuenta de administrador.',
     },
     'who-is-admin': {
       name: 'Quién ve la pantalla Admin',
@@ -1518,7 +1518,7 @@ export const es: typeof en = {
       check: {
         c1: 'Bloquea la IA a una cuenta de prueba y guarda. Un minuto después, pedir ideas nuevas en Esta noche con esa cuenta dice que la IA está desactivada para ella. Desbloquéala.',
       },
-      needs: '{signIn} La migración 0018_admin_accounts.sql, SUPABASE_SECRET_KEY en Netlify y una cuenta de administrador.',
+      needs: '{signIn} La migración 0019_admin_accounts.sql, SUPABASE_SECRET_KEY en Netlify y una cuenta de administrador.',
     },
     'admin-delete': {
       name: 'Eliminar una cuenta',
@@ -1531,7 +1531,7 @@ export const es: typeof en = {
       check: {
         c1: 'Crea una cuenta de prueba, inicia sesión con ella una vez y luego elimínala aquí: ya no aparece en People, y el registro de actividad dice que se eliminó una cuenta.',
       },
-      needs: 'La migración 0018_admin_accounts.sql, SUPABASE_SECRET_KEY en Netlify (y STRIPE_SECRET_KEY para cancelar una suscripción) y una cuenta de administrador.',
+      needs: 'La migración 0019_admin_accounts.sql, SUPABASE_SECRET_KEY en Netlify (y STRIPE_SECRET_KEY para cancelar una suscripción) y una cuenta de administrador.',
     },
     'admin-revenue': {
       name: 'Ingresos: ingreso mensual, pruebas, bajas, pagos fallidos',

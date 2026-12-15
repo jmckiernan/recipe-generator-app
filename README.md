@@ -1250,7 +1250,7 @@ and split into sections:
 
 Settings for everyone live in Supabase `app_settings` (`0005_app_settings.sql`); the server
 reads them within a minute; apps that are open pick them up within seconds (Supabase
-Realtime, `0018_admin_accounts.sql`) and others when they next open or come back to the
+Realtime, `0019_admin_accounts.sql`) and others when they next open or come back to the
 front (at most every 5 minutes while open). Prices stay in Stripe.
 
 **Turning on the new sections:** run `supabase/migrations/0016_admin_controls.sql` in the
@@ -1265,7 +1265,7 @@ logged. No new Netlify variables.
 0007 and 0016; safe to run again). Until then it says to run it, and drafts stay hidden.
 
 **Testers, blocking AI, deleting accounts, and open apps hearing about changes** need
-`supabase/migrations/0018_admin_accounts.sql` (after 0016; safe to run again). It adds the
+`supabase/migrations/0019_admin_accounts.sql` (after 0016; safe to run again). It adds the
 `account_flags` table and its admin-only functions, `delete_account_prepare()` for the server,
 and puts `app_settings` in Supabase Realtime. Until it's run, the Access and Delete cards say
 to run it, nobody is a tester or blocked, and apps pick changes up at their regular check.
@@ -1300,7 +1300,7 @@ changed on the account. **Email them** opens your mail app.
   features and YouTube search (they see "turned off for this account"; everything else
   works), for abuse or a bill that's running away. Admin accounts can't be blocked. A note
   only admins see says why. The server picks a change up within 30 seconds, their app within
-  a few minutes. Stored in `account_flags` (0018); every change is in the Activity log.
+  a few minutes. Stored in `account_flags` (0019); every change is in the Activity log.
 - **Delete account**, for when someone asks. The card lists what will happen, and you type
   their email to confirm. The server (`POST /api/admin/delete-account`,
   `server/adminAccounts.ts`) then, stopping at the first thing that fails:
@@ -1308,7 +1308,7 @@ changed on the account. **Email them** opens your mail app.
      tick **Also delete them in Stripe**, deletes the Stripe customer (their card and
      details; past payments stay in Stripe). If Stripe fails, nothing is deleted. A running
      subscription with `STRIPE_SECRET_KEY` not set is refused;
-  2. takes them out of their household (`delete_account_prepare()`, 0018): the household
+  2. takes them out of their household (`delete_account_prepare()`, 0019): the household
      and its shared food go if no one else is in it, and nights they were cooking go back to
      "anyone";
   3. deletes the sign-in through the Supabase Auth admin API, and with it everything stored
@@ -1488,7 +1488,7 @@ everything is on. Saved as the `feature_switches` row of `app_settings`.
 - **Off**: nobody can use it, on any plan, admins included. The app shows a lock saying it's
   turned off for now, and the server refuses it (HTTP 403) without using an AI request.
 - **Testers only**: just the accounts marked as testers (Admin → People → an account →
-  Access, `0018`) and admins, whatever their plan; testers skip the paid lock too. Everyone
+  Access, `0019`) and admins, whatever their plan; testers skip the paid lock too. Everyone
   else sees that it's still being tested. The Features page lists the testers.
 - The server checks, in order: switched off, this account blocked from AI, testers only, then
   free or paid. It reads the switches within a minute; open apps show them within seconds.

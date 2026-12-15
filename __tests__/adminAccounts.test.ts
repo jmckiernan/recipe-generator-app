@@ -389,7 +389,7 @@ function deleteHarness(opts: { billing?: { stripe_customer_id: string; subscript
     isAdmin: async (id) => id === ADMIN || id === OTHER_ADMIN,
     billingRow: async () => opts.billing ?? null,
     prepare: async (id) => {
-      if (opts.prepareMissing) throw new MissingMigrationError('Run 0018');
+      if (opts.prepareMissing) throw new MissingMigrationError('Run 0019');
       log.push(`prepare ${id}`);
       return { found: true, household_left: true, household_removed: false, members_left: 2 };
     },
@@ -510,10 +510,10 @@ describe('deleting an account', () => {
     expect((await ended.send({ user: TARGET, confirm: 'cook@example.com' })).status).toBe(200);
   });
 
-  test('before 0018 is run: says so, and the sign-in is kept', async () => {
+  test('before 0019 is run: says so, and the sign-in is kept', async () => {
     const h = deleteHarness({ prepareMissing: true });
     const out = await h.send({ user: TARGET, confirm: 'cook@example.com' });
-    expect(out).toEqual({ status: 503, body: { error: 'Run 0018' } });
+    expect(out).toEqual({ status: 503, body: { error: 'Run 0019' } });
     expect(h.accounts.has(TARGET)).toBe(true);
   });
 

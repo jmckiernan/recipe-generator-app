@@ -58,11 +58,11 @@ export interface ApiContext {
   aiUsedToday?: () => Promise<number | undefined>;
   /** Dollars of AI everyone used today, measured; undefined if it can't be read (the cap then counts requests). */
   aiSpentToday?: () => Promise<number | undefined>;
-  /** The caller's switches from Admin → People (migration 0018); undefined if they can't be read. */
+  /** The caller's switches from Admin → People (migration 0019); undefined if they can't be read. */
   accountFlags?: () => Promise<AccountFlags | undefined>;
 }
 
-/** One account's switches (account_flags_of(), 0018): a tester (admins are), or blocked from AI. */
+/** One account's switches (account_flags_of(), 0019): a tester (admins are), or blocked from AI. */
 export interface AccountFlags {
   tester: boolean;
   aiBlocked: boolean;
@@ -113,7 +113,7 @@ export interface SupabaseServer {
   aiUsedToday(): Promise<number | undefined>;
   /** Dollars of AI everyone used today, measured (ai_spend_today(), 0016, over 0013_ai_calls); undefined if it can't be read. */
   aiSpentToday(): Promise<number | undefined>;
-  /** One account's switches (account_flags_of(), 0018), kept for 30 seconds; undefined if they can't be read. */
+  /** One account's switches (account_flags_of(), 0019), kept for 30 seconds; undefined if they can't be read. */
   accountFlags(userId: string): Promise<AccountFlags | undefined>;
 }
 
@@ -224,8 +224,8 @@ export function supabaseServer(url: string, key: string, fetcher: typeof fetch =
       const f = (await res.json()) as { tester?: unknown; ai_blocked?: unknown } | null;
       value = { tester: f?.tester === true, aiBlocked: f?.ai_blocked === true };
     } catch (e) {
-      // Not there yet (0018 not run): nobody is blocked or a tester. Say so once.
-      if (!flagsMissingLogged) console.warn('account switches read failed (has 0018_admin_accounts.sql been run?)', e instanceof Error ? e.message : e);
+      // Not there yet (0019 not run): nobody is blocked or a tester. Say so once.
+      if (!flagsMissingLogged) console.warn('account switches read failed (has 0019_admin_accounts.sql been run?)', e instanceof Error ? e.message : e);
       flagsMissingLogged = true;
       value = undefined;
     }

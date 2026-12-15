@@ -10,7 +10,7 @@
 //   POST /api/admin/promo             make a promotion code, or turn one on or off (logged)
 //   POST /api/admin/delete-account    delete one account: cancels their Stripe subscription,
 //                                     takes them out of their household, deletes the sign-in
-//                                     (logged; server/adminAccounts.ts, needs 0018)
+//                                     (logged; server/adminAccounts.ts, needs 0019)
 // Only for accounts listed in public.app_admins, checked here on every request; everyone
 // else gets 401 / 403. Everything else on the Admin screen talks to Supabase directly: the
 // database checks is_admin() itself (migrations 0005 and 0016).

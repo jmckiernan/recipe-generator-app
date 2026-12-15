@@ -1,7 +1,7 @@
 // Admin changes reach an open app within seconds: Supabase Realtime says when a row of
-// app_settings changes (migration 0018 adds the table to Realtime), and the app reads
+// app_settings changes (migration 0019 adds the table to Realtime), and the app reads
 // the settings again. Only while the app is in front, so a phone in a pocket doesn't
-// keep a connection open. Before 0018 nothing arrives, and the regular check (on start,
+// keep a connection open. Before 0019 nothing arrives, and the regular check (on start,
 // on coming back to the front, and every 5 minutes; src/sync/appSettings.ts) still
 // picks changes up.
 
