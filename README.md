@@ -378,7 +378,7 @@ Drinks never count (juice before 1 and sweet drinks before 2 aren't for babies);
 their own page anyway. When the rules can't tell, they say no.
 
 **A little plain chili powder.** American chili powder is a mild blend, mostly ground ancho
-with cumin, garlic and oregano. Up to ½ teaspoon a serving (all of the dish's chili powder
+with cumin, garlic and oregano. Less than ½ teaspoon a serving (all of the dish's chili powder
 together) can stay in a dish, with the tip "Set aside the baby's portion before you add the
 chili powder", when all of these hold:
 
