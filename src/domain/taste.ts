@@ -360,16 +360,19 @@ const GLUTEN = [
   // Bread rolls by name: "roll" alone would take in sushi, cabbage, summer and pork rolls, and rolled oats.
   'hero roll', 'sandwich roll', 'slider roll', 'burger roll', 'hot dog roll', 'hotdog roll', 'potato roll', 'french roll',
   'crusty roll', 'onion roll', 'parker house roll', 'yeast roll', 'cloverleaf roll', 'torpedo roll', 'bulkie roll',
-  'portuguese roll', 'split-top roll', 'split top roll',
+  'portuguese roll', 'split-top roll', 'split top roll', 'sweet roll', 'hawaiian roll',
   // Mexican bread rolls ("bolillos", "teleras") by the start of the word: the Spanish dictionary reads
   // the whole words as any roll, and as allergy words they would take in sushi rolls too.
   'bolill', 'teler',
   // Matzo is made from wheat, spelt, rye or barley. Oat matzo is the exception (MADE_WITHOUT).
   'matzo', 'matza',
+  // Flatbreads. Roti isn't rotisserie chicken (NOT_ALLERGEN). Injera is made from teff, but often with wheat
+  // or barley flour in it too; gluten-free injera says so.
+  'roti', 'injera',
   'pasta', 'noodle', 'spaghetti', 'penne', 'macaroni', 'fettuccine', 'fettucine', 'linguine', 'linguini', 'rigatoni', 'ziti', 'rotini',
   'fusilli', 'farfalle', 'orecchiette', 'tagliatelle', 'pappardelle', 'bucatini', 'cavatappi', 'campanelle', 'gemelli', 'manicotti',
-  'cannelloni', 'ravioli', 'tortellini', 'tortelloni', 'agnolotti', 'capellini', 'vermicelli', 'orzo', 'pastina', 'ditalini',
-  'lasagna', 'lasagne', 'gnocchi', 'spaetzle', 'pierog', 'perog', 'udon', 'ramen', 'soba', 'somen', 'lo mein', 'chow mein',
+  'cannelloni', 'ravioli', 'tortellini', 'tortelloni', 'agnolotti', 'capellini', 'vermicelli', 'orzo', 'pastina', 'ditalini', 'acini',
+  'lasagna', 'lasagne', 'gnocchi', 'spaetzle', 'pierog', 'perog', 'pelmen', 'udon', 'ramen', 'soba', 'somen', 'lo mein', 'chow mein',
   'wonton', 'dumpling', 'gyoza', 'potsticker', 'egg roll', 'spring roll', 'empanada',
   // Sauces and mixes made with wheat, and beer, brewed from barley or wheat.
   'soy sauce', 'shoyu', 'teriyaki', 'hoisin', 'oyster sauce', 'ponzu', 'gochujang', 'doenjang', 'kecap', 'roux', 'gravy',
@@ -493,6 +496,7 @@ const NOT_ALLERGEN: Record<string, RegExp | undefined> = {
   bagel: safe(/\bbagel seasoning$/),
   bread: safe(/\bbreadfruits?\b/, /\bsweetbreads?\b/),
   bun: safe(/\bbunch(?:es|ing)?\b/),
+  roti: safe(/\brotiss?er\w*/),
   // Pepitas are pumpkin seeds.
   pita: safe(/\bpita(?:ha)?yas?\b/, /\b(?:papitas?|pepitas?)\b/),
   cake: safe(/\brice cakes?$/),
