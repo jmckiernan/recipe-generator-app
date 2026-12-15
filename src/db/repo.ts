@@ -21,7 +21,7 @@ import { isStoreId, storeName } from '../data/storeMeals';
 import { coreName, ingredientMatches } from '../domain/normalize';
 import type { Macros } from '../domain/nutrition';
 import { UUID_SQL } from './schema';
-import { inTransaction } from './transaction';
+import { inTransaction, type Statements } from './transaction';
 import { classify, GROUPS, REFILED_FROM, savedGroup, usualPlace, type GroupId } from '../domain/taxonomy';
 import { computeExpiry, openedExpiry, type DateKind } from '../domain/noteParser';
 import { checkRecipe } from '../domain/recipeCheck';
@@ -95,7 +95,7 @@ export interface NewItem {
   useSoon?: boolean;
 }
 
-export async function addItem(db: SQLiteDatabase, n: NewItem): Promise<void> {
+export async function addItem(db: Statements, n: NewItem): Promise<void> {
   const group = n.group ?? classify(n.name);
   const g = GROUPS[group];
   const category = n.category ?? (group !== 'other' ? g.category : categorize(n.name));
@@ -135,6 +135,18 @@ export async function addItem(db: SQLiteDatabase, n: NewItem): Promise<void> {
     n.useSoon ? 1 : 0,
     now(),
   );
+}
+
+/**
+ * Add several foods in one transaction: all of them are saved or none are, so a page
+ * closed partway can't keep half a list. While the first launch saves the recipe bank
+ * this waits for one of its batches, not one per food.
+ */
+export async function addItems(db: SQLiteDatabase, items: NewItem[]): Promise<void> {
+  if (!items.length) return;
+  await inTransaction(db, async (tx) => {
+    for (const n of items) await addItem(tx, n);
+  });
 }
 
 export async function updateItem(

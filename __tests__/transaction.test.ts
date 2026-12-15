@@ -3,7 +3,7 @@
 // the first launch was still saving the recipe bank.
 
 import { migrate } from '../src/db/schema';
-import { addItem, deleteItems } from '../src/db/repo';
+import { addItem, addItems, deleteItems } from '../src/db/repo';
 import { mkdtempSync, readdirSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, sep } from 'node:path';
@@ -120,6 +120,31 @@ describe('nothing else runs inside an open transaction', () => {
     db.closeSync();
     await saving;
     expect(await names(nodeDb(file))).toEqual(['chicken']);
+  });
+
+  test('a list of food added while the recipe bank saves goes in at once, between two of its batches', async () => {
+    const file = join(mkdtempSync(join(tmpdir(), 'fridgechef-')), 'app.db');
+    const db = nodeDb(file);
+    gateConnection(db);
+    await migrate(db);
+    const saving = applyBankRows(db, Array.from({ length: 300 }, (_, i) => bankRow(i))).catch((e: Error) => e);
+    for (let i = 0; i < 20; i++) await Promise.resolve();
+    const list = Array.from({ length: 29 }, (_, i) => ({ name: `food ${String(i).padStart(2, '0')}` }));
+    await addItems(db, list as Parameters<typeof addItems>[1]);
+    // It waited for the batch that was open, not for the whole save.
+    const saved = await nodeDb(file).getFirstAsync<{ n: number }>('SELECT COUNT(*) AS n FROM bank_recipes');
+    expect(saved?.n).toBeLessThan(300);
+    // The page closes now: the whole list is kept.
+    db.closeSync();
+    await saving;
+    expect(await names(nodeDb(file))).toEqual(list.map((f) => f.name));
+  });
+
+  test('a list that fails partway saves none of it', async () => {
+    const db = await phone();
+    const list = [{ name: 'milk' }, { name: null }, { name: 'eggs' }] as unknown as Parameters<typeof addItems>[1];
+    await expect(addItems(db, list)).rejects.toThrow();
+    expect(await names(db)).toEqual([]);
   });
 });
 

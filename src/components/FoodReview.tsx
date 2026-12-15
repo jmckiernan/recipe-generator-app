@@ -1,6 +1,6 @@
 // Review foods before they're added (photo of food, voice add): untick, rename,
 // change amounts, and pick fridge / freezer / pantry. Adding goes through the
-// same repo.addItem as quick add, so each food gets a category and an estimated expiry.
+// same repo.addItems as quick add, so each food gets a category and an estimated expiry.
 
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
@@ -42,7 +42,7 @@ export function FoodReview({
     if (!foods.length || busy) return;
     setBusy(true);
     try {
-      for (const f of foods) await repo.addItem(db, f);
+      await repo.addItems(db, foods);
       await refresh();
       ensurePermission().catch(() => {});
       onAdded(foods.map((f) => f.name));

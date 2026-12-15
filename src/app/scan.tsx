@@ -262,7 +262,10 @@ function ReceiptScan() {
 
   async function addAll() {
     const keep = items.filter((i) => i.keep);
-    for (const i of keep) await repo.addItem(db, { name: i.name, count: i.count });
+    await repo.addItems(
+      db,
+      keep.map((i) => ({ name: i.name, count: i.count })),
+    );
     await refresh();
     router.replace('/fridge');
   }

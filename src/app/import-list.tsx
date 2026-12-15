@@ -116,23 +116,26 @@ export default function ImportList() {
     if (!lines) return;
     setBusy('import');
     try {
-      for (const l of lines.filter((x) => x.include)) {
-        await repo.addItem(db, {
-          name: l.name,
-          count: l.count,
-          qtyLevel: l.qtyLevel,
-          location: l.location,
-          group: l.group,
-          brand: l.brand,
-          size: l.size,
-          opened: l.opened,
-          expiresAt: l.expiresAt,
-          expiryEstimated: l.expiryEstimated,
-          dateKind: l.dateKind,
-          notes: l.notes,
-          useSoon: l.useSoon,
-        });
-      }
+      await repo.addItems(
+        db,
+        lines
+          .filter((x) => x.include)
+          .map((l) => ({
+            name: l.name,
+            count: l.count,
+            qtyLevel: l.qtyLevel,
+            location: l.location,
+            group: l.group,
+            brand: l.brand,
+            size: l.size,
+            opened: l.opened,
+            expiresAt: l.expiresAt,
+            expiryEstimated: l.expiryEstimated,
+            dateKind: l.dateKind,
+            notes: l.notes,
+            useSoon: l.useSoon,
+          })),
+      );
       await refresh();
       if (fromSetup && router.canGoBack()) router.back();
       else router.replace('/fridge');

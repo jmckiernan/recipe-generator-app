@@ -10,6 +10,6 @@ import * as repo from '../db/repo';
 /** Adds the foods in `text`; `where` overrides each food's usual place. Returns their names. */
 export async function addFoodText(db: SQLiteDatabase, text: string, where?: Location): Promise<string[]> {
   const foods = readFoodText(text, { location: where });
-  for (const f of foods) await repo.addItem(db, f);
+  await repo.addItems(db, foods);
   return foods.map((f) => f.name);
 }

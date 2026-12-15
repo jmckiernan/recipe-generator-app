@@ -114,7 +114,10 @@ export default function Fridge() {
   }
 
   // One add at a time, and the box empties at once: a double tap must not save the food twice.
+  // The Add button stays busy until the food shows in the list (saving can wait a moment
+  // while the first launch saves recipes).
   const adding = useRef(false);
+  const [saving, setSaving] = useState(false);
   // Phones open the share sheet; browsers without one copy the list.
   async function shareKitchen() {
     setShareNote(undefined);
@@ -128,18 +131,19 @@ export default function Fridge() {
     if (adding.current || !typed.trim()) return;
     adding.current = true;
     setText('');
+    setSaving(true);
     let added: unknown[] = [];
     try {
       added = await addFoodText(db, typed, loc === 'auto' ? undefined : loc);
+      if (added.length) await refresh();
     } finally {
       adding.current = false;
+      setSaving(false);
       // Nothing read (or saving failed): give the text back to fix.
       if (!added.length) setText(typed);
     }
-    if (!added.length) return;
-    await refresh();
     // Ask for notification permission the first time food is added, when it makes sense.
-    ensurePermission().catch(() => {});
+    if (added.length) ensurePermission().catch(() => {});
   }
 
   const addCard = (
@@ -172,7 +176,7 @@ export default function Fridge() {
         value={loc}
         onChange={setLoc}
       />
-      <Button label={t('common.add')} onPress={add} disabled={!text.trim()} />
+      <Button label={t('common.add')} onPress={add} disabled={!text.trim()} busy={saving} />
       <Muted>{t('food.fridge.addHint')}</Muted>
       <Button label={t('food.fridge.importList')} kind="secondary" onPress={() => router.push('/import-list')} />
       <Button label={t('food.fridge.scan')} kind="secondary" onPress={() => router.push('/scan')} />
