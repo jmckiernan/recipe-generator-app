@@ -3,8 +3,9 @@
 // something you don't (you find out halfway through the recipe). Each table is
 // [what you have, what the recipe asks for, does it count].
 
-import { ingredientMatches, staplesCover } from '../src/domain/normalize';
+import { ingredientMatches, matchName, SAID_AFTER, staplesCover } from '../src/domain/normalize';
 import { itemMatches } from '../src/domain/inventory';
+import { isAllergen } from '../src/domain/taste';
 import { DEFAULT_STAPLES } from '../src/data/recipes';
 import type { Location } from '../src/domain/types';
 
@@ -322,5 +323,59 @@ describe('the default staples', () => {
     ['whole wheat flour', false],
   ])('%s → %s', (name, ok) => {
     expect(staplesCover(DEFAULT_STAPLES, name)).toBe(ok);
+  });
+});
+
+describe('names made only of words said after a food', () => {
+  // These words move to the front ("shrimp, cooked" → "cooked shrimp"). A name that is
+  // nothing but them ("canned sliced", left when an allergy rule takes "water chestnut"
+  // out of "canned sliced water chestnut") once rotated them forever and froze the app.
+  // Run in a vm with a timeout so a loop fails the test rather than hanging the run.
+  const finishes = (fn: () => void) => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const vm = require('node:vm') as typeof import('node:vm');
+    vm.runInNewContext('fn()', { fn }, { timeout: 5000 });
+  };
+
+  test.each(['canned sliced', 'sliced canned', 'drained canned', 'chopped cooked', 'cooked', 'canned'])('%s', (name) => {
+    finishes(() => {
+      matchName(name);
+      ingredientMatches(name, 'chestnut');
+      ingredientMatches('chestnut', name);
+      ingredientMatches(name, name);
+    });
+    expect(ingredientMatches(name, 'chestnut')).toBe(false);
+  });
+
+  test('a food is still read with them in front', () => {
+    expect(matchName('canned sliced water chestnut')).toBe(matchName('water chestnuts, canned, sliced'));
+    expect(matchName('shrimp cooked')).toBe(matchName('cooked shrimp'));
+  });
+
+  test('canned sliced water chestnuts are not a nut', () => {
+    finishes(() => {
+      isAllergen('canned sliced water chestnut', ['nuts']);
+      isAllergen('canned sliced water chestnut', ['tree nuts']);
+    });
+    expect(isAllergen('canned sliced water chestnut', ['nuts'])).toBe(false);
+  });
+
+  test('every word alone and every pair of them finishes', () => {
+    const words = [...SAID_AFTER];
+    finishes(() => {
+      for (const a of words) {
+        matchName(a);
+        ingredientMatches(a, 'onion');
+        ingredientMatches('onion', a);
+        for (const b of words) {
+          const name = `${a} ${b}`;
+          matchName(name);
+          ingredientMatches(name, a);
+          ingredientMatches(a, name);
+          ingredientMatches(name, 'onion');
+          ingredientMatches(`onion ${name}`, 'onion');
+        }
+      }
+    });
   });
 });

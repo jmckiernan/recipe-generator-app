@@ -301,7 +301,7 @@ const SAME_FOOD: [RegExp, string][] = [
 ];
 
 /** "Chickpeas, canned", "shrimp cooked": how it's kept or made, said after the food. Read as said before it. */
-const SAID_AFTER = new Set([
+export const SAID_AFTER: ReadonlySet<string> = new Set([
   'cooked', 'uncooked', 'raw', 'thawed', 'defrosted', 'canned', 'drained', 'rinsed', 'peeled', 'deveined', 'chopped',
   'diced', 'minced', 'sliced', 'shredded', 'grated', 'softened', 'melted', 'cubed', 'halved', 'quartered', 'trimmed',
   'cleaned', 'crumbled', 'toasted', 'roasted', 'cold', 'chilled', 'warm', 'divided', 'optional', 'packed', 'sifted',
@@ -331,8 +331,11 @@ const matchCore = memoString((name: string): string => {
   if (packed && packed.index > 0 && !packed[0].includes('adobo')) n = n.slice(0, packed.index);
   for (const [re, joined] of JOINED) n = n.replace(re, joined);
   let words = n.split(' ');
-  // "Jumbo shrimp, cooked" → "cooked jumbo shrimp", so the food is the last word.
-  while (words.length > 1 && SAID_AFTER.has(words[words.length - 1])) words = [words.pop()!, ...words];
+  // "Jumbo shrimp, cooked" → "cooked jumbo shrimp", so the food is the last word. Only when
+  // there is a food word to bring last: "canned sliced" alone stays as it is.
+  if (words.some((w) => !SAID_AFTER.has(w))) {
+    while (SAID_AFTER.has(words[words.length - 1])) words.unshift(words.pop()!);
+  }
   words[words.length - 1] = singularize(words[words.length - 1]);
   n = words.join(' ');
   for (const [re, same] of SAME_FOOD) n = n.replace(re, same);
