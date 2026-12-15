@@ -1,0 +1,90 @@
+// Allergies as people type them (src/domain/taste.ts): in the plural, by another name for
+// the allergen, or with words around it. Each still blocks every food that has it.
+
+import { isAllergen } from '../src/domain/taste';
+import { hiddenAllergens } from '../src/domain/packagedAllergens';
+
+/** [food, allergy, blocked?] for each case, so a failure names the case. */
+function blocked(cases: [string, string][]): [string, string, boolean][] {
+  return cases.map(([food, allergy]) => [food, allergy, isAllergen(food, [allergy])]);
+}
+const all = (cases: [string, string][], flag: boolean) => cases.map(([f, a]): [string, string, boolean] => [f, a, flag]);
+
+test('a food typed in the plural blocks it in the singular too', () => {
+  const cases: [string, string][] = [
+    ['almond milk', 'almonds'], ['almond flour', 'almonds'], ['almond butter', 'almonds'], ['almond extract', 'almonds'],
+    ['cashew butter', 'cashews'], ['cashew milk', 'cashews'], ['pecan pie', 'pecans'], ['walnut oil', 'walnuts'],
+    ['pistachio gelato', 'pistachios'], ['hazelnut spread', 'hazelnuts'], ['pine nut pesto', 'pine nuts'],
+    ['clam juice', 'clams'], ['mussel broth', 'mussels'], ['shrimp paste', 'shrimps'],
+    ['strawberry jam', 'strawberries'], ['strawberry', 'strawberries'], ['tomato sauce', 'tomatoes'], ['peach yogurt', 'peaches'],
+    ['mango salsa', 'mangoes'], ['oat milk', 'oats'], ['split peas', 'peas'], ['pea protein powder', 'peas'], ['green bean', 'beans'],
+    // In Spanish, and through the English name.
+    ['leche de almendra', 'almendras'], ['almond flour', 'almendras'], ['camarón', 'camarones'], ['shrimp', 'camarones'],
+  ];
+  expect(blocked(cases)).toEqual(all(cases, true));
+});
+
+test('shrimp and prawns are the same food, and scampi either', () => {
+  const cases: [string, string][] = [
+    ['shrimp', 'prawns'], ['prawn', 'shrimp'], ['king prawns', 'shrimp'], ['scampi', 'shrimp'], ['shrimp scampi', 'prawns'], ['gambas', 'shrimp'],
+  ];
+  expect(blocked(cases)).toEqual(all(cases, true));
+});
+
+test('other names for an allergy group block the whole group', () => {
+  const cases: [string, string][] = [
+    // Milk is dairy: someone allergic to milk can't have cheese or whey either.
+    ['cheese', 'milk'], ['butter', 'milk'], ['cream', 'milk'], ['yogurt', 'milk'], ['parmesan', 'milk'], ['ghee', 'milk'],
+    ['vanilla protein powder', 'milk'], ['cheese', 'cow milk'], ['cheese', "cow's milk"], ['milk', 'lactose'], ['cheese', 'casein'],
+    ['cheese', 'whey'],
+    ['shrimp', 'seafood'], ['salmon', 'seafood'], ['crab', 'crustaceans'], ['clam', 'molluscs'], ['squid', 'mollusks'], ['shrimp', 'shell fish'],
+    ['almond', 'tree nut'], ['almond', 'tree-nuts'], ['almond', 'nut'], ['cashew', 'nut'], ['peanut', 'nut'],
+    ['hummus', 'sesame seeds'], ['tahini', 'sesame seeds'], ['tofu', 'soybeans'], ['tofu', 'soybean'], ['miso', 'soya'],
+    ['bread', 'celiac'], ['pasta', 'coeliac'], ['bread', 'celiac disease'], ['meringue', 'egg whites'], ['mayo', 'egg yolk'],
+    // In Spanish.
+    ['cheese', 'leche'], ['queso', 'lactosa'], ['pan', 'celíaco'], ['calamar', 'moluscos'], ['salmón', 'pescados y mariscos'],
+    ['tahini', 'semillas de sésamo'],
+  ];
+  expect(blocked(cases)).toEqual(all(cases, true));
+});
+
+test('the words people put around an allergy', () => {
+  const cases: [string, string][] = [
+    ['peanut', 'peanut allergy'], ['peanut butter', 'peanut allergy'], ['bread', 'wheat allergy'], ['shrimp', 'allergic to shrimp'],
+    ['shrimp', 'an allergy to shellfish'], ['egg', 'allergy to eggs'], ['cheese', 'lactose intolerance'], ['cheese', 'lactose intolerant'],
+    ['bread', 'gluten-free'], ['bread', 'gluten free'], ['cheese', 'dairy-free'], ['almond', 'nut-free'], ['walnut', 'no nuts'],
+    ['maní', 'alergia al maní'], ['cacahuate', 'alérgico a los cacahuates'], ['queso', 'intolerancia a la lactosa'], ['pan', 'sin gluten'],
+  ];
+  expect(blocked(cases)).toEqual(all(cases, true));
+});
+
+test('foods made with milk under their own names, with or without accents', () => {
+  const cases: [string, string][] = [
+    ['chèvre', 'dairy'], ['comté', 'dairy'], ['neufchâtel', 'dairy'], ['edam', 'dairy'], ['grana padano', 'dairy'], ['munster', 'milk'],
+    ['curd', 'dairy'], ['dahi', 'dairy'], ['lassi', 'dairy'], ['cuajada', 'dairy'], ['hollandaise', 'dairy'], ['beurre blanc', 'dairy'],
+    ['margarine', 'dairy'], ['tiramisu', 'dairy'], ['tiramisu', 'eggs'], ['tiramisu', 'gluten'], ['crème brûlée', 'dairy'],
+    ['crème brûlée', 'eggs'], ['crêpes', 'dairy'], ['crêpes', 'eggs'],
+  ];
+  expect(blocked(cases)).toEqual(all(cases, true));
+  expect(hiddenAllergens('bean curd')).toEqual([]);
+  expect(hiddenAllergens('vegan margarine')).toEqual([]);
+});
+
+test('foods that only look like the allergy stay', () => {
+  const cases: [string, string][] = [
+    // Plant milks and nut butters have no milk; buckwheat, corn and rice no gluten.
+    ['almond milk', 'milk'], ['coconut milk', 'milk'], ['oat milk', 'milk'], ['peanut butter', 'milk'], ['cocoa butter', 'milk'],
+    ['butternut squash', 'milk'], ['pea protein powder', 'milk'], ['leche de coco', 'leche'], ['leche de almendra', 'lactosa'],
+    ['eggplant', 'egg whites'], ['buckwheat', 'celiac'], ['corn tortillas', 'celiac'], ['rice noodles', 'coeliac'], ['rice', 'gluten free'],
+    // Peanuts aren't tree nuts; coconut, nutmeg, doughnuts and water chestnuts aren't nuts.
+    ['peanut', 'tree nut'], ['coconut', 'nut'], ['nutmeg', 'nut'], ['nuez moscada', 'nueces'], ['doughnut', 'nut'], ['water chestnuts', 'nut'],
+    ['oyster mushrooms', 'molluscs'], ['crab apples', 'crustaceans'], ['crab apples', 'crabs'], ['oyster crackers', 'oysters'],
+    ['salmon', 'shellfish'], ['crayfish', 'fish'], ['sesame oil', 'soybeans'],
+    // A whole word only: peanuts aren't peas, goat cheese isn't oats, and white chocolate isn't any chocolate.
+    ['peanut', 'peas'], ['pear', 'peas'], ['goat cheese', 'oats'], ['vanilla bean', 'green beans'], ['banana', 'strawberries'],
+    ['chocolate', 'white chocolate'], ['dark chocolate', 'white chocolate'], ['pasta sauce', 'pasta'], ['butternut squash', 'butters'],
+    // The allergy, not the words around it.
+    ['cashew', 'peanut allergy'], ['cheese', 'peanut allergy'],
+  ];
+  expect(blocked(cases)).toEqual(all(cases, false));
+});

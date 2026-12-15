@@ -95,11 +95,26 @@ const RULES: [RegExp, string[]][] = [
     /\b(ricotta|mascarpone|paneer|halloumi|burrata|stracciatella|labneh|labne|ghee|kefir|skyr|cotija|crema|pecorino|manchego|camembert|havarti|chevre|boursin|asiago|fontina|taleggio|gorgonzola|roquefort|stilton|emmental|jarlsberg|comte|raclette|muenster|monterey jack|pepper jack|colby|quark|whey|casein|bocconcini|oaxaca|panela|cottage)\b/,
     ['milk'],
   ],
+  [
+    /\b(edam|neufchatel|grana padano|parmigiano|scamorza|caciocavallo|fior di latte|reblochon|limburger|munster|appenzeller|kasseri|kefalotyri|wensleydale|cheshire|leicester|gloucester|port salut|cambozola|babybel|laughing cow|cheez|velveeta|tvorog|requeson|cuajada)\b/,
+    ['milk'],
+  ],
+  // Curd is yogurt in Indian recipes (not "bean curd", tofu); and Indian milk sweets.
+  [/(?<!\bbean )\bcurds?\b|\b(dahi|lassi|malai|khoya|khoa|chhena|chenna|kulfi|rasmalai|ras malai|rasgulla|gulab jamun|barfi|burfi|kheer|shrikhand)\b/, ['milk']],
+  // Butter sauces and desserts made with cream.
+  [/\b(hollandaise|bearnaise|beurre|panna cotta|tres leches|tiramisu|creme brulee|creme anglaise|pastry cream|natillas)\b/, ['milk']],
+  [/\b(creme brulee|creme anglaise|pastry cream|natillas)\b/, ['egg']],
+  [/\b(tres leches|tiramisu)\b/, [WHEAT, 'egg']],
+  // Most margarine has buttermilk, whey or milk solids; a dairy-free one says so (NO_MILK).
+  [/\bmargarines?\b/, ['milk']],
 ];
 
 function cleanEnglish(name: string): string {
   return (englishFood(name) ?? name)
     .toLowerCase()
+    // Accents fold rather than split the word: "chèvre" is chevre, "crêpes" crepes.
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
     .replace(/[^a-z\s-]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
