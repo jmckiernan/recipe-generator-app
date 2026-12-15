@@ -30,7 +30,7 @@ import {
 } from '../src/domain/drinks';
 import { alcoholIn } from '../src/domain/bar';
 import { classify, GROUPS, savedGroup, SECTIONS } from '../src/domain/taxonomy';
-import { violatesAllergies } from '../src/domain/taste';
+import { isAllergen, violatesAllergies } from '../src/domain/taste';
 import { EQUIPMENT, gearNeeds } from '../src/domain/equipment';
 import { parseQuery } from '../src/domain/search';
 import { DEFAULT_RESTOCK_PREFS, restockSuggestions, type FoodHistory } from '../src/domain/restock';
@@ -482,6 +482,22 @@ describe('allergens in drinks', () => {
     expect(violatesAllergies(r('cerveza oscura'), ['gluten'])).toBe(true);
     expect(violatesAllergies(r('cerveza sin alcohol'), ['gluten'])).toBe(true);
     expect(violatesAllergies(r('rompope'), ['egg'])).toBe(true);
+  });
+
+  // However it's written: the English name doesn't read every phrasing as beer.
+  test.each([
+    'cerveza',
+    'cerveza oscura',
+    'una cerveza oscura',
+    '1 lata de cerveza',
+    '1 taza de cerveza',
+    'cerveza clara',
+    'cerveza negra',
+    'cerveza artesanal',
+    'cerveza mexicana',
+    'cerveza sin alcohol',
+  ])('%s has gluten', (name) => {
+    expect(isAllergen(name, ['gluten'])).toBe(true);
   });
 
   test('nut liqueurs and syrups count as nuts; cream liqueurs as dairy; egg liqueurs as egg', () => {
