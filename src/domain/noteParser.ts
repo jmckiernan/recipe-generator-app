@@ -531,9 +531,9 @@ export function parseNoteLine(rawLine: string, opts: { location?: Location; toda
     count = num(containers[1]);
     t = t.replace(containers[0], ' ');
   }
-  // Leading count: "10 sweet Hawaiian rolls", "Two Philadelphia …", "1.5 blocks …"
+  // Leading count: "10 sweet Hawaiian rolls", "Two Philadelphia …", "1.5 blocks …", "2 onions"
   // Not a count when the number is part of the name: "four cheese ravioli", "21 seasoning salute".
-  const lead = new RegExp(`^\\s*${NUM}\\s+(?!%|seasoning|spice|cheese|bean|grain|layer|berry|pepper|onion|alarm|minute)`, 'i').exec(t);
+  const lead = new RegExp(`^\\s*${NUM}\\s+(?!%|(?:seasoning|spice|cheese|bean|grain|layer|berry|pepper|onion|alarm|minute)\\b)`, 'i').exec(t);
   if (count === undefined && lead && !/^\s*\d{3,}/.test(t)) {
     const n = num(lead[1]);
     if (n > 0 && n <= 100) {

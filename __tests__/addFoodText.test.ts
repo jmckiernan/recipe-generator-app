@@ -121,6 +121,15 @@ describe('reading each food on its own', () => {
     expect(walnuts).toMatchObject({ brand: 'Costco', qtyLevel: 'half' });
   });
 
+  test('a count on a food with details is kept', () => {
+    expect(read('eggs, 2 onions use soon, 3 peppers opened')).toEqual([
+      { name: 'egg', count: 1, qtyLevel: 'full', location: undefined },
+      expect.objectContaining({ name: 'onion', count: 2, useSoon: true }),
+      expect.objectContaining({ name: 'pepper', count: 3, opened: true }),
+    ]);
+    expect(read('2 onions, opened')).toEqual([expect.objectContaining({ name: 'onion', count: 2, opened: true })]);
+  });
+
   test('one food with its details after commas is still one food', () => {
     expect(read('Two Philadelphia cream cheese, unopened, best by January 4th 2027')).toEqual([
       expect.objectContaining({ name: 'cream cheese', count: 2, brand: 'Philadelphia', opened: false, expiresAt: '2027-01-04' }),
