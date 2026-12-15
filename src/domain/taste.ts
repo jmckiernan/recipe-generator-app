@@ -2,7 +2,7 @@
 // become per-ingredient and per-tag scores. No ML model needed for v1.
 
 import type { Profile, Rating, Recipe, RecipeMark } from './types';
-import { coreName, ingredientMatches, ingredientMentions } from './normalize';
+import { coreName, ingredientMatches, ingredientMentions, matchName } from './normalize';
 import { memoString } from './memo';
 import { hiddenAllergens } from './packagedAllergens';
 import type { TablePrefs } from './household';
@@ -235,7 +235,9 @@ function allergenCheck(allergies: string[]): (name: string) => boolean {
     const all = terms.flatMap(expand);
     check = memoString((name: string) => {
       const n = name.toLowerCase();
-      return terms.includes(n) || all.some((a) => n.includes(a) || ingredientMatches(n, a));
+      // The English, brand-resolved name too: "ajonjolí" is sesame, and Nutella has hazelnuts.
+      const en = matchName(name);
+      return terms.includes(n) || all.some((a) => n.includes(a) || en.includes(a) || ingredientMentions(n, a));
     });
     if (allergenChecks.size >= 50) allergenChecks.clear();
     allergenChecks.set(key, check);
