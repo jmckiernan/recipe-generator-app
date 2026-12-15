@@ -42,7 +42,7 @@ export function MoneySavedCard() {
         {t('tonight.money.cookedThisMonth', { count: month.meals })} ·{' '}
         {t('tonight.money.savedAllTime', { amount: formatEstimate(allTime.saved), count: allTime.meals })}
       </Muted>
-      <Pressable onPress={() => setOpen((o) => !o)} accessibilityRole="button" accessibilityState={{ expanded: open }}>
+      <Pressable onPress={() => setOpen((o) => !o)} accessibilityRole="button" aria-expanded={open}>
         <Text style={{ color: C.primary, fontWeight: '600' }}>{open ? t('tonight.money.hideHow') : t('tonight.money.showHow')}</Text>
       </Pressable>
       {open && <Muted>{savingsExplainer(takeout)} {t('tonight.money.changeTakeout')}</Muted>}

@@ -63,14 +63,30 @@ create policy usage_daily_read_own on public.usage_daily for select to authentic
 revoke all on public.plan_limits, public.user_plans, public.usage_daily, public.api_cache from anon, authenticated;
 grant select on public.plan_limits, public.user_plans, public.usage_daily to authenticated;
 grant select, insert, update, delete on public.plan_limits, public.user_plans, public.usage_daily, public.api_cache to service_role;
+-- Admin controls (0016_admin_controls.sql) let admins change the limits; running this
+-- file again keeps that.
+do $$
+begin
+  if exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'plan_limits' and policyname = 'plan_limits_admin_update') then
+    grant insert, update on public.plan_limits to authenticated;
+  end if;
+end
+$$;
 
--- 0012_referrals.sql and then 0014_family_plan.sql replace this version: if you run
--- this file again, run those two again after it.
+-- 0012_referrals.sql and then 0014_family_plan.sql replace this version. Once one of
+-- them has, running this file again leaves theirs in place.
 -- Use, refund, or just look at today's (UTC) allowance in one step.
 --   p_amount > 0  take that many if they all fit (all or nothing)
 --   p_amount < 0  give that many back (after a call that failed)
 --   p_amount = 0  look only
 -- Returns {allowed, plan, kind, used, limit}.
+do $guard$
+begin
+  -- A later version is in place (0012's counts invites, 0014's Family plans): keep it.
+  if to_regclass('public.referral_rewards') is not null or to_regprocedure('public.plan_status(uuid)') is not null then
+    return;
+  end if;
+  execute $fn$
 create or replace function public.use_quota(p_user uuid, p_kind text, p_amount integer default 1)
 returns jsonb
 language plpgsql
@@ -113,7 +129,10 @@ begin
   select u.used into v_used from public.usage_daily u where u.user_id = p_user and u.day = v_day and u.kind = p_kind;
   return jsonb_build_object('allowed', p_amount <= 0, 'plan', v_plan, 'kind', p_kind, 'used', coalesce(v_used, 0), 'limit', v_limit);
 end;
-$$;
+$$
+  $fn$;
+end
+$guard$;
 
 revoke execute on function public.use_quota(uuid, text, integer) from public, anon, authenticated;
 grant execute on function public.use_quota(uuid, text, integer) to service_role;

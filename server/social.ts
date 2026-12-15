@@ -7,7 +7,7 @@
 // The default quota is 10,000 units a day: a search costs 100, everything else 1.
 
 import { z } from 'zod';
-import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
+import { outputFormat } from './structuredOutput.js';
 import type Anthropic from '@anthropic-ai/sdk';
 import type { AiTally } from './aiCost.js';
 import { type AiModelChoice, aiModelFor, fallbackParams } from './aiModels.js';
@@ -412,7 +412,7 @@ export async function readRecipeText(client: Anthropic, raw: unknown, tally?: Ai
     max_tokens: 8000,
     ...fallbackParams(model),
     system: READ_SYSTEM,
-    output_config: { effort, format: betaZodOutputFormat(ExtractedSchema) },
+    output_config: { effort, format: outputFormat(ExtractedSchema) },
     messages: [
       {
         role: 'user',

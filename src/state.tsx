@@ -30,6 +30,7 @@ import type { Macros } from './domain/nutrition';
 import { useHouseholdSync, type HouseholdSync } from './sync/useHouseholdSync';
 import { planTable, type Member, type Person } from './domain/household';
 import { listPeople } from './db/people';
+import { loadSavedMembers, type SavedMembers } from './db/householdMembers';
 import { bankCheckDue, combineRecipes, listBankRecipes, pullBank, supabaseBankRemote, type BankRecipes } from './sync/bank';
 import {
   appSettingsCheckDue,
@@ -123,15 +124,23 @@ interface Loaded {
   /** App-wide settings an admin can change (src/sync/appSettings.ts). */
   appSettings: AppSettings;
   people: Person[];
+  /** The household's members as last seen (db/householdMembers): their allergies before the list arrives. */
+  savedMembers: SavedMembers | null;
 }
 
+/**
+ * The app's own recipes and drinks. A saved copy never stands in for one: nothing in
+ * the app saves one under its id, so such a copy came from somewhere else.
+ */
+const APP_RECIPE_IDS = new Set([...BUILTIN_RECIPES, ...BUILTIN_DRINKS, ...COCKTAILS, ...STORE_MEALS].map((r) => r.id));
+
 async function loadAll(db: SQLiteDatabase): Promise<Loaded> {
-  const [items, profile, ratings, marks, savedRecipes, recentCooks, stats, shopping, usedCounts, today, appSettings, people] = await Promise.all([
+  const [items, profile, ratings, marks, savedRecipes, recentCooks, stats, shopping, usedCounts, today, appSettings, people, savedMembers] = await Promise.all([
     repo.listItems(db),
     repo.getProfile(db),
     repo.listRatings(db),
     repo.listMarks(db),
-    repo.listSavedRecipes(db),
+    repo.listSavedRecipes(db).then((saved) => saved.filter((r) => !APP_RECIPE_IDS.has(r.id))),
     repo.recentCooks(db),
     repo.wasteStats(db),
     repo.listShopping(db),
@@ -139,8 +148,9 @@ async function loadAll(db: SQLiteDatabase): Promise<Loaded> {
     repo.todayTotals(db),
     loadAppSettings(db),
     listPeople(db),
+    loadSavedMembers(db),
   ]);
-  return { items, profile, ratings, marks, savedRecipes, recentCooks, stats, shopping, usedCounts, today, appSettings, people };
+  return { items, profile, ratings, marks, savedRecipes, recentCooks, stats, shopping, usedCounts, today, appSettings, people, savedMembers };
 }
 
 const NOTHING_LOADED: Loaded = {
@@ -156,6 +166,7 @@ const NOTHING_LOADED: Loaded = {
   usedCounts: new Map<string, number>(),
   today: { kcal: 0, protein: 0, carbs: 0, fat: 0, meals: 0 },
   people: [],
+  savedMembers: null,
 };
 const NO_BANK: BankRecipes = { recipes: [], variants: new Map<string, Recipe>() };
 const NO_MEMBERS: Member[] = [];
@@ -289,7 +300,13 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
 
   // Who you're cooking for: household members (if in one) and people without an account.
   // Their allergies are absolute; their dislikes and spice preference only rank recipes lower.
-  const members = household.household ? household.members : NO_MEMBERS;
+  // Until the household's list is read (at start, or with no connection) the members last
+  // seen stand in, so their allergies count from the first screen.
+  const members = household.membersReady
+    ? household.members
+    : household.householdKnown && !household.household
+      ? NO_MEMBERS
+      : (d.savedMembers?.members ?? NO_MEMBERS);
   const { myUserId } = household;
   const planningProfile = useMemo<Profile>(() => {
     const table = planTable(profile, members, people, profile.cookingFor, myUserId);

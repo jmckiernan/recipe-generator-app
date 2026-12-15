@@ -35,6 +35,7 @@ import {
   parsePeriod,
   parseTier,
   parseTrialDays,
+  refusal,
   type Reply,
   supabaseBillingStore,
 } from '../../server/billing.js';
@@ -66,7 +67,7 @@ export default async (req: Request, context: Context) => {
   if (!['checkout', 'portal', 'options', 'webhook'].includes(action)) return json({ status: 404, body: { error: 'Not found' } });
 
   const d = deps(req);
-  if (!d) return json({ status: 503, body: { error: 'Payments are not set up yet.' } });
+  if (!d) return json(refusal(503, 'not_set_up'));
 
   try {
     // Admin settings (cached for a minute; the defaults if they can't be read).
@@ -74,14 +75,14 @@ export default async (req: Request, context: Context) => {
     d.settings = saved.billing;
     if (action === 'webhook') {
       const secret = env('STRIPE_WEBHOOK_SECRET');
-      if (!secret) return json({ status: 503, body: { error: 'Payments are not set up yet.' } });
+      if (!secret) return json(refusal(503, 'not_set_up'));
       // The signature covers the exact bytes Stripe sent, so read the body as text, unparsed.
       return json(await handleWebhook(d, await req.text(), req.headers.get('stripe-signature'), secret));
     }
 
     // Who is paying comes from their Supabase login, never from the request body.
     const user = await signedInUser(req, env('SUPABASE_URL'), env('SUPABASE_ANON_KEY'));
-    if (!user) return json({ status: 401, body: { error: 'Sign in (Taste → Household) to upgrade.' } });
+    if (!user) return json(refusal(401, 'sign_in'));
     // The trial length saved in Admin wins over STRIPE_TRIAL_DAYS.
     d.trialDays = chooseTrialDays(saved.trialDays, env('STRIPE_TRIAL_DAYS'));
     if (action === 'options') return json(await billingOptions(d, user));
@@ -91,7 +92,7 @@ export default async (req: Request, context: Context) => {
     return json(await createCheckout(d, user, parsePeriod(body), parseTier(body)));
   } catch (e) {
     console.error(`billing ${action} failed`, e);
-    return json({ status: 500, body: { error: 'Something went wrong with payments. Try again in a minute.' } });
+    return json(refusal(500, 'failed'));
   }
 };
 

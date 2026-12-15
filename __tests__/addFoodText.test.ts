@@ -171,9 +171,9 @@ describe('reading each food on its own', () => {
 
   test('a half gallon is the size of the food it follows, not half of a food', () => {
     expect(read('milk, half gallon')).toEqual([expect.objectContaining({ name: 'milk', size: 'half gallon', qtyLevel: 'full' })]);
-    // Without details it's quick add's: milk, full, and "and" still splits.
+    // Without details it's quick add's: milk, full, in a half gallon, and "and" still splits.
     expect(read('half gallon of milk and eggs')).toEqual([
-      { name: 'milk', count: 1, qtyLevel: 'full', location: undefined },
+      { name: 'milk', count: 1, qtyLevel: 'full', size: 'half gallon', location: undefined },
       { name: 'egg', count: 1, qtyLevel: 'full', location: undefined },
     ]);
     // "1/2" is not a date (January 2).
@@ -189,6 +189,18 @@ describe('reading each food on its own', () => {
       expect.objectContaining({ name: 'shrimp', location: 'freezer', useSoon: true }),
       expect.objectContaining({ name: 'black bean', count: 2, location: 'pantry' }),
     ]);
+  });
+
+  test('a food written in another alphabet keeps its name', () => {
+    expect(read('حليب')).toEqual([expect.objectContaining({ name: 'حليب', count: 1 })]);
+    expect(read('Молоко, 2 яйца, 牛奶').map((f) => [f.name, f.count])).toEqual([
+      ['молоко', 1],
+      ['яйца', 2],
+      ['牛奶', 1],
+    ]);
+    // Its details are read as usual.
+    expect(read('حليب best by Jan 4')).toEqual([expect.objectContaining({ name: 'حليب', expiresAt: '2027-01-04', dateKind: 'best-by' })]);
+    expect(read('молоко\nхлеб').map((f) => f.name)).toEqual(['молоко', 'хлеб']);
   });
 });
 
@@ -317,6 +329,7 @@ describe('adding to My Food', () => {
     ['Birds Eye frozen peas', 'birds eye frozen pea', 'veg', 240],
     // Written after the food, "frozen" goes first, so the name is singular like the rest.
     ['chicken thighs (frozen)', 'frozen chicken thigh', 'poultry', 270],
+    ['bread frozen', 'frozen bread', 'bread', 90],
     // Fries and sides, saved singular by quick add.
     ['tater tots', 'tater tot', 'frozen_sides', 240],
     ['hash browns', 'hash brown', 'frozen_sides', 240],
@@ -375,6 +388,13 @@ describe('adding to My Food', () => {
     expect(count).toBe(1);
     expect(item('ground beef')).toMatchObject({ location: 'fridge', group: 'beef_pork', notes: 'thawed' });
     expect(daysUntil(item('ground beef')!.expiresAt)).toBe(3);
+  });
+
+  test('a food written in another alphabet is saved under its own name', async () => {
+    const { names, item, count } = await add('حليب, ミルク');
+    expect(names).toEqual(['حليب', 'ミルク']);
+    expect(count).toBe(2);
+    expect(item('حليب')).toMatchObject({ count: 1 });
   });
 
   test.each([

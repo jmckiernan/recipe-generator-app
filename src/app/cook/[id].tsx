@@ -267,10 +267,10 @@ export default function CookScreen() {
                       })
                     }
                     accessibilityRole="checkbox"
-                    accessibilityState={{ checked: on }}
+                    aria-checked={on}
                     style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start', paddingVertical: 4 }}
                   >
-                    <Text style={{ fontSize: big - 2, color: on ? C.primary : C.muted, width: 32 }}>{on ? '☑' : '☐'}</Text>
+                    <Text aria-hidden style={{ fontSize: big - 2, color: on ? C.primary : C.muted, width: 32 }}>{on ? '☑' : '☐'}</Text>
                     <View style={{ flex: 1 }}>
                       <Text
                         style={{

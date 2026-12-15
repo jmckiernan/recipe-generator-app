@@ -2,9 +2,10 @@
 
 import type { SQLiteDatabase } from 'expo-sqlite';
 import { decideMerge, EPOCH, TABLES, type LocalStore, type PendingRow, type Table, type WireRow } from './engine';
+import { inTransaction } from '../db/transaction';
 
 /** The subset of expo-sqlite we use (lets tests run the same code on Node's SQLite). */
-export type Db = Pick<SQLiteDatabase, 'runAsync' | 'getAllAsync' | 'getFirstAsync' | 'execAsync' | 'withTransactionAsync'>;
+export type Db = Pick<SQLiteDatabase, 'runAsync' | 'getAllAsync' | 'getFirstAsync' | 'execAsync'>;
 
 type Row = Record<string, string | number | null>;
 
@@ -129,9 +130,9 @@ export function sqliteLocalStore(db: Db): LocalStore {
 
     async applyRemote(table, rows) {
       let changed = 0;
-      await db.withTransactionAsync(async () => {
+      await inTransaction(db, async (tx) => {
         for (const w of rows) {
-          const mine = await db.getFirstAsync<{ dirty: number; updated_at: string }>(
+          const mine = await tx.getFirstAsync<{ dirty: number; updated_at: string }>(
             `SELECT dirty, updated_at FROM ${local(table)} WHERE ${key(table)} = ?`,
             w.id,
           );
@@ -143,10 +144,10 @@ export function sqliteLocalStore(db: Db): LocalStore {
           if (table === 'bookmarks') {
             if (action === 'delete') {
               // Un-bookmark only; a like on the same recipe stays.
-              await db.runAsync('UPDATE recipe_marks SET bookmarked = 0, dirty = 0, updated_at = ? WHERE recipe_id = ?', ts, w.id);
+              await tx.runAsync('UPDATE recipe_marks SET bookmarked = 0, dirty = 0, updated_at = ? WHERE recipe_id = ?', ts, w.id);
             } else {
               // tags/ingredients only feed likes into your taste, so a bookmark from someone else leaves them empty.
-              await db.runAsync(
+              await tx.runAsync(
                 `INSERT INTO recipe_marks (recipe_id, bookmarked, liked, tags, ingredients, marked_at, updated_at, dirty)
                  VALUES (?, 1, 0, '[]', '[]', ?, ?, 0)
                  ON CONFLICT(recipe_id) DO UPDATE SET bookmarked = 1, marked_at = excluded.marked_at, updated_at = excluded.updated_at, dirty = 0`,
@@ -156,7 +157,7 @@ export function sqliteLocalStore(db: Db): LocalStore {
               );
             }
           } else if (action === 'delete') {
-            await db.runAsync(`UPDATE ${table} SET deleted = 1, dirty = 0, updated_at = ? WHERE ${key(table)} = ?`, ts, w.id);
+            await tx.runAsync(`UPDATE ${table} SET deleted = 1, dirty = 0, updated_at = ? WHERE ${key(table)} = ?`, ts, w.id);
           } else if (table === 'items') {
             const vals = [
               w.name, w.category, w.location, w.count, w.qty_level, day(w.purchased_at), day(w.expires_at),
@@ -167,7 +168,7 @@ export function sqliteLocalStore(db: Db): LocalStore {
               ts,
             ] as (string | number | null)[];
             if (action === 'insert') {
-              await db.runAsync(
+              await tx.runAsync(
                 `INSERT INTO items (name, category, location, count, qty_level, purchased_at, expires_at, expiry_estimated,
                    grp, brand, size, opened, date_kind, notes, use_soon, updated_at, uid, dirty, deleted)
                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0)`,
@@ -175,7 +176,7 @@ export function sqliteLocalStore(db: Db): LocalStore {
                 w.id,
               );
             } else {
-              await db.runAsync(
+              await tx.runAsync(
                 `UPDATE items SET name = ?, category = ?, location = ?, count = ?, qty_level = ?, purchased_at = ?, expires_at = ?,
                  expiry_estimated = ?, grp = ?, brand = ?, size = ?, opened = ?, date_kind = ?, notes = ?, use_soon = ?,
                  updated_at = ?, dirty = 0, deleted = 0 WHERE uid = ?`,
@@ -186,13 +187,13 @@ export function sqliteLocalStore(db: Db): LocalStore {
           } else if (table === 'waste_log') {
             const vals = [w.name, w.outcome, String(w.logged_at ?? ts), ts] as string[];
             if (action === 'insert') {
-              await db.runAsync(
+              await tx.runAsync(
                 `INSERT INTO waste_log (name, outcome, logged_at, updated_at, uid, dirty, deleted) VALUES (?, ?, ?, ?, ?, 0, 0)`,
                 ...vals,
                 w.id,
               );
             } else {
-              await db.runAsync(
+              await tx.runAsync(
                 `UPDATE waste_log SET name = ?, outcome = ?, logged_at = ?, updated_at = ?, dirty = 0, deleted = 0 WHERE uid = ?`,
                 ...vals,
                 w.id,
@@ -203,20 +204,20 @@ export function sqliteLocalStore(db: Db): LocalStore {
             const store = typeof w.store === 'string' ? w.store : null;
             const vals = [w.name, w.reason ?? '', bool(w.checked), String(w.added_at ?? ts), store, ts] as (string | number | null)[];
             if (action === 'insert') {
-              await db.runAsync(
+              await tx.runAsync(
                 `INSERT INTO shopping (name, reason, checked, added_at, store, updated_at, uid, dirty, deleted) VALUES (?, ?, ?, ?, ?, ?, ?, 0, 0)`,
                 ...vals,
                 w.id,
               );
             } else {
-              await db.runAsync(
+              await tx.runAsync(
                 `UPDATE shopping SET name = ?, reason = ?, checked = ?, added_at = ?, store = ?, updated_at = ?, dirty = 0, deleted = 0 WHERE uid = ?`,
                 ...vals,
                 w.id,
               );
             }
           } else if (table === 'household_people') {
-            await db.runAsync(
+            await tx.runAsync(
               `INSERT INTO household_people (id, name, allergies, dislikes, portion, mild, created_at, updated_at, dirty, deleted)
                VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, 0)
                ON CONFLICT(id) DO UPDATE SET name = excluded.name, allergies = excluded.allergies, dislikes = excluded.dislikes,
@@ -232,7 +233,7 @@ export function sqliteLocalStore(db: Db): LocalStore {
             );
           } else {
             const json = JSON.stringify(w.json);
-            await db.runAsync(
+            await tx.runAsync(
               `INSERT INTO recipes (id, json, created_at, updated_at, dirty, deleted) VALUES (?, ?, ?, ?, 0, 0)
                ON CONFLICT(id) DO UPDATE SET json = excluded.json, updated_at = excluded.updated_at, dirty = 0, deleted = 0`,
               w.id,
@@ -279,17 +280,17 @@ export function sqliteLocalStore(db: Db): LocalStore {
  * into the household. Pass `tables` to do this for just those.
  */
 export async function prepareForHousehold(db: Db, tables: Table[] = TABLES): Promise<void> {
-  await db.withTransactionAsync(async () => {
+  await inTransaction(db, async (tx) => {
     for (const t of tables) {
       if (t === 'bookmarks') {
         // Upload your bookmarks; an un-bookmark (or a like) was never shared, so there's nothing to send for it.
-        await db.runAsync('DELETE FROM recipe_marks WHERE bookmarked = 0 AND liked = 0');
-        await db.runAsync('UPDATE recipe_marks SET dirty = bookmarked');
+        await tx.runAsync('DELETE FROM recipe_marks WHERE bookmarked = 0 AND liked = 0');
+        await tx.runAsync('UPDATE recipe_marks SET dirty = bookmarked');
       } else {
-        await db.runAsync(`DELETE FROM ${t} WHERE deleted = 1`);
-        await db.runAsync(`UPDATE ${t} SET dirty = 1`);
+        await tx.runAsync(`DELETE FROM ${t} WHERE deleted = 1`);
+        await tx.runAsync(`UPDATE ${t} SET dirty = 1`);
       }
-      await db.runAsync('DELETE FROM settings WHERE key = ?', `sync_cursor_${t}`);
+      await tx.runAsync('DELETE FROM settings WHERE key = ?', `sync_cursor_${t}`);
     }
   });
 }

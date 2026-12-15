@@ -461,7 +461,8 @@ Likes, ratings, nutrition, and the week plan stay personal.
 
 - **Sign in** with a 6-digit code emailed to you (Taste → Household). No password needed.
 - **Create** a household, or **join** one with a 6-character invite code like `K7Q-2MX`.
-  Food already on your phone is added to the household.
+  Food already on your phone is added to the household. After 10 wrong codes in an hour,
+  joining waits until the hour is up (`0020_household_join_guard.sql`).
 - **Works offline:** changes are saved on the phone and sync when you're back online. If two
   people edit the same item, the change that reaches the server last wins.
 - **Cooking for** (on Tonight): **Everyone** avoids every member's allergies, **Just me**
@@ -483,7 +484,11 @@ Likes, ratings, nutrition, and the week plan stay personal.
    `0005_app_settings.sql`, `0006_shopping_store.sql`, `0007_recipe_bank.sql`,
    `0008_bookmarks.sql` for the shared Want to cook list, … `0010_household_people.sql`,
    `0011_meal_plan_cooks.sql` for shared cooks, … `0015_meal_plan_daytime_cooks.sql` for
-   breakfast and lunch cooks). Each is safe to run again.
+   breakfast and lunch cooks, `0020_household_join_guard.sql` for invite codes and the
+   activity log). Each is safe
+   to run again, except that running `0014_family_plan.sql` again puts the plan limits back
+   to its numbers. Run `0020_household_join_guard.sql` only once the app version that comes
+   with it is live: it answers a wrong invite code in a way older versions don't expect.
    Until a file is run, the app keeps that kind of data on the phone and shares it once
    the table exists.
 2. Go to **Authentication → Emails → Templates**. In both **Magic Link** and
@@ -980,7 +985,9 @@ monthly ones on the 1st (UTC):
 - **Family**: the person who pays and the first 5 others to join their household share one
   allowance, counted on the payer's row. However many people join, a family can't cost more
   than that one allowance.
-- A failed call is given back.
+- A request that fails before the AI does any work (a bad request, a page that won't load,
+  the AI service busy) is given back. Once the AI has answered, or run out of time while
+  answering, the request counts even if its answer couldn't be used, because it was paid for.
 - Each plan stays profitable even if every request is used, counting 0.5¢ per AI request and
   5¢ per site search (both above what they really cost on Haiku; see "What AI costs"):
   Individual at most about $2.75 a month against $3.20 after Stripe's fee on the yearly
@@ -993,9 +1000,9 @@ To turn this on:
 
 1. Run `supabase/migrations/0004_usage_limits.sql`, then `0014_family_plan.sql` (it needs
    0001 and 0012 too), in the Supabase SQL Editor. 0014 sets the numbers above; running it
-   again puts them back. Run 0014 after any other migration that redefines `use_quota`
-   (0004, 0012, and Admin controls' `0016_admin_controls.sql`), and again if you re-run one
-   of those: theirs don't know about Family. 0014 keeps Admin controls' paid time.
+   again puts them back. Run 0014 after 0004 and 0012, which have older versions of
+   `use_quota` that don't know about Family. Running 0004 or 0012 again later leaves
+   0014's version in place. 0014 keeps Admin controls' paid time.
 2. In Supabase, open **Project Settings → API Keys** and create (or copy) a **secret key**
    (`sb_secret_…`). In Netlify, add it as `SUPABASE_SECRET_KEY`, marked secret, Functions
    scope only. This key can read and write everything, so it must never go in the app or in
@@ -1229,7 +1236,8 @@ Claude Console.
 Then copy `.env.example` to `.env.local` and set `EXPO_PUBLIC_AI_URL` to the server's
 address (your computer's LAN IP while developing). Restart `npm start`. The API key stays on
 the server and is never bundled into the app. Set `APP_TOKEN` on the server and
-`EXPO_PUBLIC_AI_TOKEN` in the app to stop strangers from using your server.
+`EXPO_PUBLIC_AI_TOKEN` in the app to stop strangers from using your server; without it the
+server warns when it starts, and web pages can use it only from this computer (localhost).
 
 ### Which AI model, and what AI costs
 
@@ -1564,7 +1572,8 @@ written by the database itself into `admin_activity`, with who did it and when. 
 accounts are written there by the server, without the email. New
 promotion codes and turning one off or on are written there by the server. Settings
 and limits changed in the SQL Editor are logged too, without a name. Only the admin can read
-it (Admin → Activity log, newest first).
+it (Admin → Activity log, newest first). The server's secret key can add entries but not
+change or delete them.
 
 ### Switching a feature off, or to testers only (Admin → Features)
 
@@ -1695,6 +1704,7 @@ cd supabase/tests && createdb fc_settings_test && psql -v ON_ERROR_STOP=1 -d fc_
 cd supabase/tests && createdb fc_referral_test && psql -v ON_ERROR_STOP=1 -d fc_referral_test -f auth_stub.sql -f ../migrations/0004_usage_limits.sql -f ../migrations/0012_referrals.sql -f referral_test.sql
 cd supabase/tests && createdb fc_family_test && psql -v ON_ERROR_STOP=1 -d fc_family_test -f auth_stub.sql -f ../migrations/0001_household.sql -f ../migrations/0004_usage_limits.sql -f ../migrations/0012_referrals.sql -f ../migrations/0014_family_plan.sql -f family_test.sql
 cd supabase/tests && createdb fc_cooks_test && psql -v ON_ERROR_STOP=1 -d fc_cooks_test -f auth_stub.sql -f ../migrations/0001_household.sql -f ../migrations/0011_meal_plan_cooks.sql -f ../migrations/0015_meal_plan_daytime_cooks.sql -f meal_plan_cooks_test.sql
+cd supabase/tests && createdb fc_join_test && psql -v ON_ERROR_STOP=1 -d fc_join_test -f auth_stub.sql -f ../migrations/0001_household.sql -f ../migrations/0020_household_join_guard.sql -f household_join_test.sql
 ```
 
 And the Admin controls (every migration, then the test):
@@ -1703,6 +1713,13 @@ And the Admin controls (every migration, then the test):
 cd supabase/tests && createdb fc_admin_test && psql -v ON_ERROR_STOP=1 -d fc_admin_test -f auth_stub.sql $(for f in ../migrations/00*.sql; do printf -- '-f %s ' "$f"; done) -f admin_controls_test.sql
 cd supabase/tests && createdb fc_admin_bank_test && psql -v ON_ERROR_STOP=1 -d fc_admin_bank_test -f auth_stub.sql $(for f in ../migrations/00*.sql; do printf -- '-f %s ' "$f"; done) -f admin_recipe_bank_test.sql
 cd supabase/tests && createdb fc_admin_accounts_test && psql -v ON_ERROR_STOP=1 -d fc_admin_accounts_test -f auth_stub.sql $(for f in ../migrations/00*.sql; do printf -- '-f %s ' "$f"; done) -f admin_accounts_test.sql
+```
+
+And running 0004 and 0012 again after everything (they keep the later `use_quota`), then the
+Admin controls test on the result:
+
+```bash
+cd supabase/tests && createdb fc_rerun_test && psql -v ON_ERROR_STOP=1 -d fc_rerun_test -f auth_stub.sql $(for f in ../migrations/00*.sql; do printf -- '-f %s ' "$f"; done) -f rerun_test.sql -f admin_controls_test.sql
 ```
 
 ## Shipping to the App Store

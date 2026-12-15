@@ -11,6 +11,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useAppData } from '../state';
+import { WhenReady } from '../components/WhenReady';
 import { entryFor, sortEntries, entryStatus, sortOptions, type Collection, type CollectionEntry, type CollectionSort } from '../domain/collections';
 import { expiringItems } from '../domain/matcher';
 import { cleanGear, gearLabel } from '../domain/equipment';
@@ -250,7 +251,16 @@ function SearchResults({
   );
 }
 
+// Waits for the saved data: the allergies of whoever you're cooking for come from it.
 export default function Collections() {
+  return (
+    <WhenReady>
+      <CollectionsScreen />
+    </WhenReady>
+  );
+}
+
+function CollectionsScreen() {
   const { t } = useT();
   const st = useCollectionStyles();
   const params = useLocalSearchParams<{ c?: string; sort?: string; seasonal?: string; q?: string; gear?: string; type?: string }>();

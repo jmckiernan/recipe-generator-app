@@ -45,6 +45,20 @@ describe('batch scaling', () => {
   });
 });
 
+describe('the unit agrees with the scaled number', () => {
+  test.each([
+    ['2 cups', 0.5, '1 cup'],
+    ['2 (15-oz) cans', 0.5, '1 (15-oz) can'],
+    ['1 (15-oz) can', 3, '3 (15-oz) cans'],
+    ['3 cloves', 1 / 3, '1 clove'],
+    ['2 large heads', 0.5, '1 large head'],
+    ['1 cup', 2, '2 cups'],
+    ['2 cups', 0.25, '½ cup'],
+  ])('%s × %d → %s', (amount, factor, want) => {
+    expect(scaleAmount(amount, factor)).toBe(want);
+  });
+});
+
 describe('scaling step text', () => {
   const foods = ['milk', 'cheddar', 'flour', 'egg', 'orange', 'soy sauce', 'sugar', 'garlic', 'chicken breast'];
   test('food amounts multiply', () => {

@@ -24,6 +24,7 @@ jest.mock('@anthropic-ai/sdk', () => {
 });
 
 // Imported after the mock so the server uses the fake client.
+import Anthropic from '@anthropic-ai/sdk';
 import { BODY_LIMIT, FoodPhotoSchema, handleApi, ROUTES } from '../server/core';
 
 // ---------- Fixture replies ----------
@@ -91,10 +92,20 @@ describe('food-photo route', () => {
     expect(calls).toEqual(['take:ai']);
   });
 
-  it('rejects a reply that does not fit the shape, and gives the request back', async () => {
+  it('rejects a reply that does not fit the shape; the request still counts, since the AI answered', async () => {
     mockParse.mockResolvedValue({ stop_reason: 'end_turn', parsed_output: { items: [{ name: 'milk', count: 'one' }] } });
     const { meter, calls } = fakeMeter();
     const out = await handleApi('food-photo', IMAGE, { meter });
+    expect(out.status).toBe(502);
+    expect(calls).toEqual(['take:ai']);
+  });
+
+  it('gives the request back when the AI service turns the call away', async () => {
+    mockParse.mockRejectedValue(new Anthropic.APIError(529, undefined, 'Overloaded', undefined));
+    const { meter, calls } = fakeMeter();
+    const errors = jest.spyOn(console, 'error').mockImplementation(() => {});
+    const out = await handleApi('food-photo', IMAGE, { meter });
+    errors.mockRestore();
     expect(out.status).toBe(502);
     expect(calls).toEqual(['take:ai', 'refund:ai']);
   });
@@ -334,11 +345,11 @@ describe('voice add', () => {
 
   it('hears a half gallon as the size, not half of one', () => {
     expect(voiceEntries('I bought a half gallon of milk and eggs')).toEqual([
-      { name: 'milk', count: 1, qtyLevel: 'full' },
+      { name: 'milk', count: 1, qtyLevel: 'full', size: 'half gallon' },
       { name: 'egg', count: 1, qtyLevel: 'full' },
     ]);
     expect(voiceEntries('half gallon of half and half in the fridge')).toEqual([
-      { name: 'half and half', count: 1, qtyLevel: 'full', location: 'fridge' },
+      { name: 'half and half', count: 1, qtyLevel: 'full', size: 'half gallon', location: 'fridge' },
     ]);
   });
 });

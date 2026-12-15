@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, Text, View } from 'react-native';
-import { Stack, type ErrorBoundaryProps } from 'expo-router';
+import { Stack, useNavigationContainerRef, usePathname, type ErrorBoundaryProps } from 'expo-router';
 import { SQLiteProvider } from 'expo-sqlite';
 import { DB_NAME, migrate } from '../db/schema';
 import { repairRefiledItems } from '../db/repo';
+import { gateConnection } from '../db/transaction';
 import { AppDataProvider, useAppData } from '../state';
 import { Button, useColors } from '../components/ui';
 import { Sidebar } from '../components/Sidebar';
@@ -17,10 +18,24 @@ import { AnalyticsSync } from '../components/AnalyticsSync';
 import { startAnalytics } from '../lib/analytics';
 import { createClient as createAnalyticsClient } from '../lib/analytics/client';
 import { LanguageProvider, useT } from '../i18n/LanguageProvider';
+import type { TKey } from '../i18n/core';
 import { rescheduleNudges } from '../notifications';
 import { ThemeProvider } from '../components/useTheme';
 import { NavigationTheme, ThemedStatusBar, ThemePrefSync } from '../components/ThemeChrome';
 import { ADMIN_SCREENS } from '../components/admin/screens';
+
+// A screen opened straight from a link (a shared recipe, Stripe's return to /my-plan, an
+// invite) has the tabs under it, so it has a back button.
+export const unstable_settings = { anchor: '(tabs)' };
+
+/** The tab under a stack screen names its back button ("Taste", not "(tabs)"). */
+const TAB_TITLE: Record<string, TKey> = {
+  index: 'nav.tabs.tonight',
+  plan: 'nav.tabs.plan',
+  fridge: 'nav.tabs.myFood',
+  list: 'nav.tabs.list',
+  profile: 'nav.tabs.taste',
+};
 
 // Before anything renders, so the first page view and where the visitor came from count.
 startAnalytics(createAnalyticsClient);
@@ -52,7 +67,14 @@ function AppStack() {
         animation: wide ? 'none' : 'default',
       }}
     >
-      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen
+        name="(tabs)"
+        options={({ route }) => {
+          const tabs = (route as { state?: { index?: number; routes?: { name: string }[] } }).state;
+          const tab = tabs?.routes?.[tabs.index ?? 0]?.name ?? 'index';
+          return { headerShown: false, title: t(TAB_TITLE[tab] ?? 'nav.tabs.tonight') };
+        }}
+      />
       <Stack.Screen name="recipe/[id]" options={{ title: t('nav.stack.recipe') }} />
       <Stack.Screen name="meal-prep" options={{ title: t('nav.stack.mealPrep') }} />
       <Stack.Screen name="scan" options={{ title: t('nav.stack.scan') }} />
@@ -77,6 +99,29 @@ function AppStack() {
       <Stack.Screen name="i/[code]" options={{ title: t('nav.stack.invite') }} />
     </Stack>
   );
+}
+
+/** On the web, the browser tab names the screen you're on ("Household · FridgeChef"). */
+function DocumentTitle() {
+  const nav = useNavigationContainerRef();
+  const pathname = usePathname();
+  const { lang } = useT();
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof document === 'undefined') return;
+    const update = () => {
+      const title = (nav.getCurrentOptions() as { title?: unknown } | undefined)?.title;
+      document.title = typeof title === 'string' && title ? `${title} · FridgeChef` : 'FridgeChef';
+    };
+    update();
+    const unsubscribe = nav.addListener('state', update);
+    // The first screen's options can be ready only just after this runs.
+    const later = setTimeout(update, 0);
+    return () => {
+      unsubscribe();
+      clearTimeout(later);
+    };
+  }, [nav, pathname, lang]);
+  return null;
 }
 
 const RELOADS_KEY = 'fridgechef-db-reloads';
@@ -108,6 +153,8 @@ function Database({ children }: { children: React.ReactNode }) {
     }, 0);
   }, []);
   const opened = useCallback(async (db: Parameters<typeof migrate>[0]) => {
+    // Before anything uses it: saves wait while a transaction is open (src/db/transaction.ts).
+    gateConnection(db);
     await migrate(db);
     // Tidying old data must never keep the app from opening.
     await repairRefiledItems(db).catch((e) => console.warn('Could not refile old food', e));
@@ -240,6 +287,7 @@ export default function RootLayout() {
                   <ReminderSync />
                   <CookSync />
                   <InviteRedeemer />
+                  <DocumentTitle />
                   <ActiveCounter />
                   <AnalyticsSync />
                   <Shell>

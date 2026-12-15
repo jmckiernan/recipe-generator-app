@@ -66,11 +66,15 @@ export function scaleAmount(amount: string, factor: number): string {
     if (/^\d+ \d+-/.test(whole.slice(offset))) return m;
     return formatQty(parseNum(m) * factor);
   });
-  // Pluralize a unit right after a number above one: "2 large head" → "2 large heads".
-  return out.replace(/(\d[\d½⅓⅔¼¾⅛]*|[½⅓⅔¼¾⅛])(\s+(?:large|medium|small|big|whole)?\s*)([a-z]+)\b/gi, (m, n: string, mid: string, word: string) => {
+  // The unit after the number agrees with it, after a size too: "2 large head" → "2 large
+  // heads", "1 (15-oz) cans" → "1 (15-oz) can", "1 cups" → "1 cup".
+  return out.replace(/(\d[\d½⅓⅔¼¾⅛]*|[½⅓⅔¼¾⅛])(\s+(?:\([^()]*\)\s*)?(?:large|medium|small|big|whole)?\s*)([a-z]+)\b/gi, (m, n: string, mid: string, word: string) => {
     const value = parseNum(n);
-    if (!(value > 1) || !UNITS.has(word.toLowerCase()) && !ES.has(word.toLowerCase())) return m;
-    return `${n}${mid}${plural(word)}`;
+    const one = singular(word);
+    if (!UNITS.has(one) && !ES.has(one)) return m;
+    if (value > 1 && one === word.toLowerCase()) return `${n}${mid}${plural(word)}`;
+    if (value <= 1 && one !== word.toLowerCase()) return `${n}${mid}${one}`;
+    return m;
   });
 }
 

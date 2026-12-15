@@ -32,7 +32,7 @@ jest.mock('@anthropic-ai/sdk', () => {
 });
 
 // Imported after the mock so the server uses the fake client.
-import Anthropic from '@anthropic-ai/sdk';
+import Anthropic, { APIConnectionError } from '@anthropic-ai/sdk';
 import { handleApi } from '../server/core';
 import type { Meter, QuotaKind } from '../server/limits';
 
@@ -352,6 +352,7 @@ describe('handleApi records what each AI request cost', () => {
 
 describe('which allowance a request counts against', () => {
   const FIND = { sites: ['example.com'], ingredients: ['onion'], likes: [], allergies: [] };
+  const ITEMS = { lines: ['milk, eggs'], today: '2026-12-15', groups: ['dairy: Dairy'] };
   const found = {
     stop_reason: 'tool_use',
     model: 'claude-haiku-5-5',
@@ -401,12 +402,82 @@ describe('which allowance a request counts against', () => {
     expect(calls).toEqual(['take site_search 1']);
   });
 
-  it('a site search that fails is given back', async () => {
+  it('a site search the AI service turns away is given back', async () => {
+    mockCreate.mockRejectedValue(new Anthropic.APIError(529, undefined, 'Overloaded', undefined));
+    const { meter, calls } = fakeMeter();
+    const errors = jest.spyOn(console, 'error').mockImplementation(() => {});
+    const out = await handleApi('find-recipes', FIND, { meter });
+    errors.mockRestore();
+    expect(out.status).toBe(502);
+    expect(calls).toEqual(['take site_search 1', 'refund site_search 1']);
+  });
+
+  it('the AI service having trouble, or out of reach, says to try again', async () => {
+    const errors = jest.spyOn(console, 'error').mockImplementation(() => {});
+    mockCreate.mockRejectedValueOnce(new Anthropic.APIError(529, undefined, 'Overloaded', undefined));
+    const busy = await handleApi('find-recipes', FIND, { meter: fakeMeter().meter });
+    mockCreate.mockRejectedValueOnce(new APIConnectionError({ message: 'Connection error.' }));
+    const dropped = await handleApi('find-recipes', FIND, { meter: fakeMeter().meter });
+    mockCreate.mockRejectedValueOnce(new APIConnectionError({ message: 'Connection error.' }));
+    const spanish = await handleApi('find-recipes', { ...FIND, lang: 'es' }, { meter: fakeMeter().meter });
+    errors.mockRestore();
+    expect(busy).toEqual({ status: 502, body: { error: 'The AI is having trouble right now. Try again in a minute.' } });
+    expect(dropped).toEqual({ status: 502, body: { error: 'Could not reach the AI. Try again.' } });
+    expect(spanish).toEqual({ status: 502, body: { error: 'No se pudo conectar con la IA. Intenta de nuevo.' } });
+  });
+
+  it('a site search that runs out of time still counts: Claude may have done the work', async () => {
     mockCreate.mockRejectedValue(new Anthropic.APIConnectionTimeoutError());
     const { meter, calls } = fakeMeter();
     const out = await handleApi('find-recipes', FIND, { meter });
     expect(out.status).toBe(504);
-    expect(calls).toEqual(['take site_search 1', 'refund site_search 1']);
+    expect(calls).toEqual(['take site_search 1']);
+  });
+
+  it('a site search that never finishes still counts, and every turn is recorded', async () => {
+    mockCreate.mockResolvedValue({
+      stop_reason: 'pause_turn',
+      model: 'claude-haiku-5-5',
+      content: [],
+      usage: { input_tokens: 8000, output_tokens: 300, server_tool_use: { web_search_requests: 1 } },
+    });
+    const { meter, calls } = fakeMeter();
+    const records: AiCallRecord[] = [];
+    const out = await handleApi('find-recipes', FIND, { meter, ledger: { record: async (r) => void records.push(r) } });
+    expect(out.status).toBe(502);
+    expect(calls).toEqual(['take site_search 1']);
+    const turns = mockCreate.mock.calls.length;
+    expect(turns).toBeGreaterThan(1);
+    expect(records).toHaveLength(1);
+    expect(records[0].usage).toMatchObject({ calls: turns, webSearches: turns });
+    expect(records[0].usage.costUsd).toBeGreaterThan(0);
+  });
+
+  it('an answer cut off at max_tokens counts, with its real tokens and cost recorded', async () => {
+    // What the SDK's parse() does with the answer: hand its text to the format's parse.
+    mockParse.mockImplementation(async (params: { output_config: { format: { parse(text: string): unknown } } }) => ({
+      stop_reason: 'max_tokens',
+      model: 'claude-haiku-5-5',
+      content: [],
+      usage: { input_tokens: 1000, output_tokens: 8000 },
+      parsed_output: params.output_config.format.parse('{"items": [{"name": "mi'),
+    }));
+    const { meter, calls } = fakeMeter();
+    const records: AiCallRecord[] = [];
+    const out = await handleApi('parse-items', ITEMS, { meter, ledger: { record: async (r) => void records.push(r) } });
+    expect(out.status).toBe(502);
+    expect(calls).toEqual(['take ai 1']);
+    expect(records).toHaveLength(1);
+    expect(records[0]).toMatchObject({ status: 502, usage: { calls: 1, failedCalls: 0, outputTokens: 8000 } });
+    expect(records[0].usage.costUsd).toBeCloseTo((1000 * 0.1 + 8000 * 0.5) / M, 12);
+  });
+
+  it('a refused request counts: Claude answered it', async () => {
+    mockParse.mockResolvedValue({ stop_reason: 'refusal', model: 'claude-haiku-5-5', content: [], usage: { input_tokens: 500, output_tokens: 5 }, parsed_output: null });
+    const { meter, calls } = fakeMeter();
+    const out = await handleApi('parse-items', ITEMS, { meter });
+    expect(out.status).toBeGreaterThanOrEqual(400);
+    expect(calls).toEqual(['take ai 1']);
   });
 
   it('other AI features still use daily AI requests (a bad request gives it back)', async () => {

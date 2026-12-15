@@ -25,6 +25,10 @@
     Cross-Origin-Opener-Policy = "same-origin"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
+    # No other site may show the app in a frame (clickjacking), and no plugins or
+    # <base> tricks. Scripts are left alone: the web build loads its own.
+    Content-Security-Policy = "frame-ancestors 'none'; object-src 'none'; base-uri 'self'"
+    X-Frame-Options = "DENY"
 
 # Public recipe pages (/r/<id>), /sitemap.xml and /robots.txt are served by
 # netlify/functions/share.mts. Functions with a `path` in their config run before

@@ -192,7 +192,8 @@ export function adjacentSuggestions(
     .sort((a, b) => b[1] - a[1])
     .map(([k]) => k);
   for (const l of liked) {
-    for (const adj of ADJACENT[l] ?? []) {
+    // own(): a like typed as "constructors" isn't a table entry (it made Tonight throw).
+    for (const adj of own(ADJACENT, l) ?? []) {
       if (alreadyKnown.some((k) => ingredientMatches(k, adj.name))) continue;
       if (out.some((o) => o.name === adj.name)) continue;
       const whyKey = ADJACENT_WHY[`${l}>${adj.name}`];
@@ -214,12 +215,20 @@ export function isAllergen(ingredient: string, allergies: string[]): boolean {
 export function violatesAllergies(recipe: Recipe, allergies: string[]): boolean {
   if (allergies.length === 0) return false;
   const hasAllergen = allergenCheck(allergies);
-  // Packaged products also list what they contain ("pesto" → pine nut, parmesan), and
-  // common ones are known by name even when a recipe doesn't say (domain/packagedAllergens).
-  return recipe.ingredients.some(
-    (ing) => hasAllergen(ing.name) || (ing.contains ?? []).some(hasAllergen) || hiddenAllergens(ing.name).some(hasAllergen),
-  );
+  return recipe.ingredients.some((ing) => holdsAllergen(ing, hasAllergen));
 }
+
+/** The ingredients of a recipe that hold an allergen, by name, for saying which ones. */
+export function allergenIngredients(recipe: Recipe, allergies: string[]): string[] {
+  if (allergies.length === 0) return [];
+  const hasAllergen = allergenCheck(allergies);
+  return recipe.ingredients.filter((ing) => holdsAllergen(ing, hasAllergen)).map((ing) => ing.name);
+}
+
+// Packaged products also list what they contain ("pesto" → pine nut, parmesan), and
+// common ones are known by name even when a recipe doesn't say (domain/packagedAllergens).
+const holdsAllergen = (ing: Recipe['ingredients'][number], hasAllergen: (name: string) => boolean) =>
+  hasAllergen(ing.name) || (ing.contains ?? []).some(hasAllergen) || hiddenAllergens(ing.name).some(hasAllergen);
 
 /**
  * "Does this food name conflict with these allergies?", remembered per set of allergies
@@ -231,12 +240,16 @@ function allergenCheck(allergies: string[]): (name: string) => boolean {
   if (!check) {
     const terms = allergies.map((a) => a.toLowerCase().trim()).filter(Boolean);
     const groupList = (group: string) => ({ words: ALLERGEN_GROUPS[group].map((w) => allergenWord(w, true)), free: FREE_FROM[group] });
-    const lists = terms.flatMap((a) => {
+    // Each allergy as typed, and each one in it without the words around it: "peanuts and
+    // tree nuts", "lactose intolerant", "alergia al maní".
+    const typed = new Set(terms.flatMap((t) => [t, ...allergyParts(t).map(allergyName)]));
+    const lists = [...typed].flatMap((a) => {
       // An allergy group ("dairy"; in Spanish "lácteos") stands for its words.
       const group = own(ALLERGEN_GROUPS, a) ? a : own(SPANISH_ALLERGEN_GROUPS, fold(a));
       if (group) return [groupList(group)];
-      // Anything else for itself, and for the groups it names another way ("tree nut", "lactose").
-      return [{ words: [allergenWord(a, false)], free: undefined }, ...typedGroups(a).map(groupList)];
+      // Anything else for itself, as typed and under its other names, and for the groups it
+      // names another way ("tree nut", "lactose", "leche").
+      return [{ words: [asTyped(a), typedFood(a)], free: undefined }, ...typedGroups(a).map(groupList)];
     });
     check = memoString((name: string) => {
       const n = name.toLowerCase();
@@ -268,20 +281,70 @@ interface AllergenWord {
    * an allergy group the same food made without it (MADE_WITHOUT).
    */
   safe: RegExp | undefined;
-  /** For a food you type in the plural, its singular as a whole word (singularOf). */
-  singular?: RegExp;
+  /** For a food you type: how it is found in a food's name (asTyped, typedFood). */
+  whole?: RegExp;
 }
 
 const allergenWord = (word: string, inGroup: boolean): AllergenWord => {
   const look = (m: Record<string, RegExp | undefined>) => own(m, word) ?? own(m, coreName(word));
   const patterns = [look(NOT_ALLERGEN), inGroup ? look(MADE_WITHOUT) : undefined].filter((p): p is RegExp => p !== undefined);
-  return {
-    word,
-    folded: fold(word),
-    safe: patterns.length ? safe(...patterns) : undefined,
-    singular: inGroup ? undefined : singularOf(word),
-  };
+  return { word, folded: fold(word), safe: patterns.length ? safe(...patterns) : undefined };
 };
+
+/**
+ * The food name holds this allergen word ("buttermilk" holds milk), other than in a food
+ * that never holds the allergen (NOT_ALLERGEN). Those are taken out and the rest of the
+ * name still counts: "coconut milk and butter" holds butter. A food typed in the plural
+ * also counts in the singular: "almond milk" holds almonds.
+ */
+function hasAllergenWord(name: string, folded: string, { word, folded: w, safe, whole }: AllergenWord): boolean {
+  // A food you type is found as asTyped and typedFood say; a group's words anywhere in the name.
+  const found = (s: string) => (whole ? whole.test(s) : s.includes(w));
+  const rest = safe ? folded.replace(safe, ' ') : folded;
+  if (rest === folded) return found(folded) || sameFood(name, word);
+  const left = rest.replace(/\s+/g, ' ').trim();
+  return left !== '' && (found(left) || sameFood(left, word));
+}
+
+/**
+ * The allergy itself, without the words people put around it: "peanut allergy", "allergic
+ * to shrimp", "lactose intolerance", "dairy-free", "no nuts"; in Spanish "alergia al
+ * maní", "intolerancia a la lactosa", "sin gluten".
+ */
+function allergyName(typed: string): string {
+  const name = typed
+    .replace(/^(?:(?:an? )?(?:allerg(?:y|ies|ic)|intoleran(?:ce|t)|sensitiv(?:e|ity)) (?:to|of) |no )/, '')
+    .replace(/^(?:al[eé]rgi(?:a|c[oa])|intoleran(?:cia|te)|sensibilidad) (?:a la |a los |a las |al |a |de la |del |de )|^sin /, '')
+    // What's left of "… y a las nueces" once the allergies in it are apart.
+    .replace(/^(?:a la |a los |a las |al |a )/, '')
+    .replace(/[\s-]+(?:allerg(?:y|ies|ic)|intoleran(?:ce|t)|sensitiv(?:e|ity)|free)$/, '')
+    .trim();
+  return name || typed;
+}
+
+/**
+ * An allergy typed with others in it ("peanuts and tree nuts", "dairy/eggs", "gluten y
+ * lácteos"): the whole and each part. Half and half is one food.
+ */
+function allergyParts(typed: string): string[] {
+  if (normalizeName(typed) === 'half and half') return [typed];
+  const parts = typed
+    .split(/\s+(?:and|or|plus|y|o)\s+|\s*[/;&+]\s*/)
+    .map((p) => p.trim())
+    .filter((p) => p.length >= 2);
+  return parts.length > 1 ? [typed, ...parts] : [typed];
+}
+
+/**
+ * The allergy as typed, anywhere in a name: the safe reading, so foods that only hold the
+ * letters count too, unless they never hold it (NOT_ALLERGEN). A plural's singular counts as
+ * a whole word (singularOf).
+ */
+function asTyped(typed: string): AllergenWord {
+  const word = allergenWord(typed, false);
+  const singular = singularOf(typed);
+  return singular ? { ...word, whole: new RegExp(`${escapeRe(word.folded)}|${singular.source}`) } : word;
+}
 
 /**
  * A food typed in the plural, in the singular as a whole word: "almonds" are in "almond
@@ -303,17 +366,69 @@ function singularOf(typed: string): RegExp | undefined {
 }
 
 /**
- * The food name holds this allergen word ("buttermilk" holds milk), other than in a food
- * that never holds the allergen (NOT_ALLERGEN). Those are taken out and the rest of the
- * name still counts: "coconut milk and butter" holds butter. A food typed in the plural
- * also counts in the singular: "almond milk" holds almonds.
+ * A food you type under its other names, besides the name as typed (asTyped): its singular
+ * and English names, plural or not. "Strawberries" are in "strawberry jam"; in Spanish
+ * "almendras" in "leche de almendra" and, through the English name, in "almond flour". A
+ * name of four letters or more counts inside longer words too, as foods made of it are often
+ * one word ("berries" in strawberry jam), but not in foods that only look like it (NOT_ALLERGEN,
+ * TYPED_LOOK_ALIKES). A shorter one counts as a whole word, or in the few foods made of it
+ * (SHORT_COMPOUNDS): "peas" are in split pea soup but not in peanuts, and "oats" in oatmeal.
+ * Not a shorter name for it: "white chocolate" isn't any chocolate. A name with digits or
+ * signs is found as typed: "red 40" isn't red onion.
  */
-function hasAllergenWord(name: string, folded: string, { word, folded: w, safe, singular }: AllergenWord): boolean {
-  const rest = safe ? folded.replace(safe, ' ') : folded;
-  if (rest === folded) return folded.includes(w) || singular?.test(folded) || sameFood(name, word);
-  const left = rest.replace(/\s+/g, ' ').trim();
-  return left !== '' && (left.includes(w) || singular?.test(left) || sameFood(left, word));
+function typedFood(term: string): AllergenWord {
+  const word = allergenWord(term, false);
+  const typed = fold(term).replace(/\s+/g, ' ').trim();
+  if (!/^[a-z][a-z' -]*$/.test(typed)) {
+    // No letters or digits to go by ("—", "🥜"): only a food named exactly that (allergenCheck).
+    const asTyped = /[\p{L}\p{N}]/u.test(typed) ? escapeRe(typed).replace(/ /g, '[\\s-]+') : '(?!)';
+    return { ...word, whole: new RegExp(asTyped) };
+  }
+  const singular = fold(normalizeName(term)).trim();
+  const english = fold(matchName(term)).trim();
+  const words = singular.split(' ');
+  const shorter = english.split(' ').every((w) => words.includes(w)) && english.split(' ').length < words.length;
+  // The plural less its -s or -es where the app's singular takes too much or too little:
+  // "brioches" is brioche, not brioch, and "mangoes" mango, not mangoe.
+  const lessS = typed.endsWith('s') ? [typed.slice(0, -1), typed.replace(/([a-z]{3,}o)es$/, '$1')].filter((f) => f !== typed) : [];
+  // Read that way only when the last word keeps three letters or more: "des" isn't "de".
+  const read = [singular, shorter ? '' : english, ...lessS].filter((f) => /^(?:[a-z']+[ -])*[a-z']{3,}$/.test(f));
+  const forms = new Set(read.length ? read : [typed]);
+  for (const f of [...forms]) for (const other of own(SAME_FOOD, f) ?? []) forms.add(other);
+  const lookAlikes = [word.safe, ...[...forms].flatMap((f) => [own(NOT_ALLERGEN, f), own(TYPED_LOOK_ALIKES, f)])].filter(
+    (p): p is RegExp => p !== undefined,
+  );
+  const patterns = [...forms].map((f) =>
+    f.replace(/[^a-z]/g, '').length <= 3
+      ? `(?<![a-z])(?:${[f, ...(own(SHORT_COMPOUNDS, f) ?? [])].map(withPlural).join('|')})(?![a-z])`
+      : withPlural(f),
+  );
+  return { ...word, safe: lookAlikes.length ? safe(...lookAlikes) : undefined, whole: new RegExp(patterns.join('|')) };
 }
+
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** Foods made of a short food you type, written as one word: oatmeal is oats. */
+const SHORT_COMPOUNDS: Record<string, readonly string[]> = {
+  oat: ['oatmeal', 'oatcake', 'oatmilk', 'oatbran'],
+  pea: ['peapod'],
+  tea: ['teabag'],
+};
+
+/** A singular food name as a pattern that also takes its plural: strawberr(y|ies), nue(z|ces), almond(s|es). */
+function withPlural(singular: string): string {
+  const pattern = escapeRe(singular).replace(/ /g, '[\\s-]+');
+  if (/[^aeiou]y$/.test(singular)) return `${pattern.slice(0, -1)}(?:y|ies)`;
+  if (singular.endsWith('z')) return `${pattern.slice(0, -1)}(?:z|ces)`;
+  return `${pattern}(?:s|es)?`;
+}
+
+/** Foods with more than one name, for an allergy you type: prawns are shrimp, and scampi either. */
+const SAME_FOOD: Record<string, readonly string[]> = {
+  shrimp: ['prawn', 'scampi'],
+  prawn: ['shrimp', 'scampi'],
+  scampi: ['shrimp', 'prawn', 'langoustine'],
+};
 
 /**
  * The name is this allergen word, in other words ("anchovies", or in Spanish "salsa de
@@ -336,11 +451,15 @@ const SPANISH_ALLERGEN_GROUPS: Record<string, string> = {
   trigo: 'wheat',
   marisco: 'shellfish',
   mariscos: 'shellfish',
+  crustaceo: 'shellfish',
   crustaceos: 'shellfish',
   nuez: 'nuts',
   nueces: 'nuts',
+  'fruto seco': 'nuts',
   'frutos secos': 'nuts',
+  'nuez de arbol': 'tree nuts',
   'nueces de arbol': 'tree nuts',
+  'frutos de cascara': 'tree nuts',
   cacahuate: 'peanut',
   cacahuates: 'peanut',
   cacahuete: 'peanut',
@@ -363,9 +482,11 @@ const SPANISH_ALLERGEN_GROUPS: Record<string, string> = {
  */
 const TYPED_ALLERGEN_GROUPS: Record<string, string[]> = {
   milk: ['dairy'],
+  milks: ['dairy'],
   'cow milk': ['dairy'],
   'cows milk': ['dairy'],
   'milk protein': ['dairy'],
+  'milk proteins': ['dairy'],
   'milk products': ['dairy'],
   'dairy products': ['dairy'],
   // Lactose intolerance: all of dairy is the safe reading.
@@ -374,10 +495,20 @@ const TYPED_ALLERGEN_GROUPS: Record<string, string[]> = {
   whey: ['dairy'],
   // Milk in Spanish, as for "milk": the word still counts for itself too.
   leche: ['dairy'],
+  'leche de vaca': ['dairy'],
+  lactosa: ['dairy'],
+  'proteina de leche': ['dairy'],
+  'proteina de la leche': ['dairy'],
+  caseina: ['dairy'],
   celiac: ['gluten'],
   coeliac: ['gluten'],
   'celiac disease': ['gluten'],
   'coeliac disease': ['gluten'],
+  celiaco: ['gluten'],
+  celiaca: ['gluten'],
+  celiaquia: ['gluten'],
+  'enfermedad celiaca': ['gluten'],
+  'wheat flour': ['wheat'],
   nut: ['nuts'],
   'tree nut': ['tree nuts'],
   treenut: ['tree nuts'],
@@ -391,8 +522,12 @@ const TYPED_ALLERGEN_GROUPS: Record<string, string[]> = {
   molluscs: ['shellfish'],
   mollusk: ['shellfish'],
   mollusks: ['shellfish'],
+  molusco: ['shellfish'],
+  moluscos: ['shellfish'],
   seafood: ['fish', 'shellfish'],
   'sea food': ['fish', 'shellfish'],
+  seafoods: ['fish', 'shellfish'],
+  'frutos del mar': ['fish', 'shellfish'],
   fishes: ['fish'],
   finfish: ['fish'],
   'fin fish': ['fish'],
@@ -400,6 +535,10 @@ const TYPED_ALLERGEN_GROUPS: Record<string, string[]> = {
   'egg whites': ['eggs'],
   'egg yolk': ['eggs'],
   'egg yolks': ['eggs'],
+  'clara de huevo': ['eggs'],
+  'claras de huevo': ['eggs'],
+  'yema de huevo': ['eggs'],
+  'yemas de huevo': ['eggs'],
   soya: ['soy'],
   soybean: ['soy'],
   soybeans: ['soy'],
@@ -407,8 +546,14 @@ const TYPED_ALLERGEN_GROUPS: Record<string, string[]> = {
   'soy beans': ['soy'],
   'soya bean': ['soy'],
   'soya beans': ['soy'],
+  'frijol de soya': ['soy'],
+  'frijoles de soya': ['soy'],
+  'semilla de soja': ['soy'],
   'sesame seed': ['sesame'],
   'sesame seeds': ['sesame'],
+  'semilla de sesamo': ['sesame'],
+  'semillas de sesamo': ['sesame'],
+  'semillas de ajonjoli': ['sesame'],
 };
 
 /**
@@ -418,7 +563,7 @@ const TYPED_ALLERGEN_GROUPS: Record<string, string[]> = {
 function typedGroups(allergy: string): string[] {
   const a = fold(allergy)
     .replace(/['’]/g, '')
-    .replace(/[-_/]+/g, ' ')
+    .replace(/[^a-z\s]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
     .replace(/^(?:no|allergic to|allergy to) /, '')
@@ -638,6 +783,24 @@ const NOT_ALLERGEN: Record<string, RegExp | undefined> = {
   // Soy
   tamari: safe(/\btamarinds?\b/),
   natto: safe(/\bannatto\b/),
+};
+
+/**
+ * Foods that only look like a food you type, under the other names typedFood finds it by:
+ * "lemons" aren't in lemongrass, "pears" in pearl barley or "apples" in pineapple. The name
+ * as typed still counts anywhere (asTyped).
+ */
+const TYPED_LOOK_ALIKES: Record<string, RegExp | undefined> = {
+  corn: safe(/\bpeppercorns?\b/, /\bacorns?(?: squash(?:es)?)?\b/, /\bcornichons?\b/, /\bcornish (?:game )?hens?\b/),
+  cherry: safe(/\bcherry tomato(?:e?s)?\b/, /\btomates? cherry\b/),
+  pear: safe(/\bpearl(?:s|ed)?\b/, /\bspears?\b/, /\bprickly pears?\b/),
+  apple: safe(/\bpineapples?\b/, /\bcustard apples?\b/),
+  pine: safe(/\bpineapples?\b/),
+  lemon: safe(/\blemon ?grass\b/, /\blemon (?:balm|verbena)\b/),
+  pepper: safe(/\bpeppermints?\b/),
+  rice: safe(/\bli(?:c|qu)orice\b/),
+  beef: safe(/\bbeefsteak tomato(?:e?s)?\b/),
+  honey: safe(/\bhoneydews?(?: melons?)?\b/),
 };
 
 /**

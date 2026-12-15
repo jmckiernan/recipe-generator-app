@@ -1,13 +1,14 @@
 // "My Food": quick add + inventory grouped by food section (or by place),
 // with anything expiring soon pinned to the top.
 
-import { useState } from 'react';
-import { Pressable, Share, Text, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { Platform, Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData } from '../../state';
 import { findDate } from '../../domain/noteParser';
 import { addFoodText } from '../../lib/addFoodText';
+import { TYPED_MAX } from '../../domain/typedAmount';
 import { classify, GROUPS, SECTIONS, type GroupId } from '../../domain/taxonomy';
 import { describeAmount, amountAfterUse, placeLabel, placeWord } from '../../domain/inventory';
 import type { InventoryItem, Location, QtyLevel } from '../../domain/types';
@@ -18,6 +19,7 @@ import { Button, useColors, Card, Chip, ExpiryBadge, H2, Input, Muted, Row } fro
 import { Columns, Masonry, Page, SectionTitle, Segmented, useMainColumns, useWide } from '../../components/layout';
 import { AnnouncementBanner } from '../../components/AnnouncementBanner';
 import { confirm } from '../../components/confirm';
+import { shareOrCopy } from '../../lib/shareText';
 import { useVoiceAdd } from '../../components/VoiceAdd';
 import { daysUntil } from '../../domain/shelfLife';
 import { useT } from '../../i18n/LanguageProvider';
@@ -64,6 +66,7 @@ export default function Fridge() {
   const [selecting, setSelecting] = useState(false);
   const [query, setQuery] = useState('');
   const [picked, setPicked] = useState<Set<number>>(new Set());
+  const [shareNote, setShareNote] = useState<string>();
   const foodCols = useMainColumns(340, 260);
   const wide = useWide();
 
@@ -110,13 +113,37 @@ export default function Fridge() {
     if (action !== 'soon' && action !== 'opened') stopSelecting();
   }
 
+  // One add at a time, and the box empties at once: a double tap must not save the food twice.
+  // The Add button stays busy until the food shows in the list (saving can wait a moment
+  // while the first launch saves recipes).
+  const adding = useRef(false);
+  const [saving, setSaving] = useState(false);
+  // Phones open the share sheet; browsers without one copy the list.
+  async function shareKitchen() {
+    setShareNote(undefined);
+    const lines = items.map((i) => t('food.fridge.shareLine', { name: i.name, amount: describeAmount(i), place: placeWord(i.location), date: i.expiresAt }));
+    const outcome = await shareOrCopy(`${t('food.fridge.shareHeader')}\n${lines.join('\n')}`);
+    if (outcome !== 'shared') setShareNote(t(outcome === 'copied' ? 'food.fridge.shareCopied' : 'food.fridge.shareFailed'));
+  }
+
   async function add() {
-    const added = await addFoodText(db, text, loc === 'auto' ? undefined : loc);
-    if (!added.length) return;
+    const typed = text;
+    if (adding.current || !typed.trim()) return;
+    adding.current = true;
     setText('');
-    await refresh();
+    setSaving(true);
+    let added: unknown[] = [];
+    try {
+      added = await addFoodText(db, typed, loc === 'auto' ? undefined : loc);
+      if (added.length) await refresh();
+    } finally {
+      adding.current = false;
+      setSaving(false);
+      // Nothing read (or saving failed): give the text back to fix.
+      if (!added.length) setText(typed);
+    }
     // Ask for notification permission the first time food is added, when it makes sense.
-    ensurePermission().catch(() => {});
+    if (added.length) ensurePermission().catch(() => {});
   }
 
   const addCard = (
@@ -129,8 +156,13 @@ export default function Fridge() {
           placeholder={t('food.fridge.addPlaceholder')}
           returnKeyType="done"
           onSubmitEditing={add}
-          multiline={false}
-          style={{ flex: 1, minWidth: 0 }}
+          // Several lines, so a pasted list keeps one food per line; Enter still adds
+          // (Shift+Enter starts a new line on the web).
+          multiline
+          blurOnSubmit
+          numberOfLines={Platform.OS === 'web' ? 1 : undefined}
+          maxLength={TYPED_MAX}
+          style={{ flex: 1, minWidth: 0, maxHeight: 120 }}
         />
         {voice.button}
       </Row>
@@ -144,7 +176,7 @@ export default function Fridge() {
         value={loc}
         onChange={setLoc}
       />
-      <Button label={t('common.add')} onPress={add} disabled={!text.trim()} />
+      <Button label={t('common.add')} onPress={add} disabled={!text.trim()} busy={saving} />
       <Muted>{t('food.fridge.addHint')}</Muted>
       <Button label={t('food.fridge.importList')} kind="secondary" onPress={() => router.push('/import-list')} />
       <Button label={t('food.fridge.scan')} kind="secondary" onPress={() => router.push('/scan')} />
@@ -275,21 +307,8 @@ export default function Fridge() {
       />
       {selecting && <View style={{ height: wide ? 90 : 150 }} />}
       {!wide && !selecting && <Button label={t('food.fridge.report')} kind="secondary" onPress={() => router.push('/report')} />}
-      {items.length > 0 && !selecting && (
-        <Button
-          label={t('food.fridge.share')}
-          kind="secondary"
-          onPress={() =>
-            Share.share({
-              message:
-                `${t('food.fridge.shareHeader')}\n` +
-                items
-                  .map((i) => t('food.fridge.shareLine', { name: i.name, amount: describeAmount(i), place: placeWord(i.location), date: i.expiresAt }))
-                  .join('\n'),
-            })
-          }
-        />
-      )}
+      {items.length > 0 && !selecting && <Button label={t('food.fridge.share')} kind="secondary" onPress={() => void shareKitchen()} />}
+      {shareNote && !selecting && <Text style={{ color: C.primary, fontSize: 14 }}>{shareNote}</Text>}
     </>
   );
 
@@ -426,11 +445,11 @@ function ItemRow({
       <Pressable
         onPress={onToggle}
         accessibilityRole={selecting ? 'checkbox' : 'button'}
-        accessibilityState={selecting ? { checked: picked } : undefined}
+        aria-checked={selecting ? picked : undefined}
       >
         <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
           {selecting && (
-            <View style={[f2.box, picked && f2.boxOn]}>{picked ? <Text style={{ color: C.onPrimary, fontSize: 13, fontWeight: '700' }}>✓</Text> : null}</View>
+            <View style={[f2.box, picked && f2.boxOn]}>{picked ? <Text aria-hidden style={{ color: C.onPrimary, fontSize: 13, fontWeight: '700' }}>✓</Text> : null}</View>
           )}
           <Text style={{ fontSize: 16, color: C.text, flexShrink: 1, flex: 1 }}>
             {item.name} <Text style={{ color: C.muted }}>· {describeAmount(item)}</Text>

@@ -3,7 +3,7 @@
 // food history, and the Want to cook list (bookmarks).
 
 import { useState } from 'react';
-import { ActivityIndicator, Alert, Platform, Share, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, Text, View } from 'react-native';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData } from '../state';
 import { getProfile, saveProfile } from '../db/repo';
@@ -11,6 +11,8 @@ import { isValidInviteCode, portionLabel } from '../domain/household';
 import { REPLAY_PRIVATE } from '../domain/analytics';
 import { Button, useColors, Card, Chip, H2, Input, Muted, Row } from '../components/ui';
 import { Page } from '../components/layout';
+import { confirm } from '../components/confirm';
+import { shareOrCopy } from '../lib/shareText';
 import { ShareChoices } from '../components/ShareChoices';
 import { HouseholdPeople } from '../components/HouseholdPeople';
 import { useT } from '../i18n/LanguageProvider';
@@ -204,16 +206,27 @@ function InHousehold() {
   const { household: hh } = useAppData();
   const { t } = useT();
   const { busy, error, run } = useAction();
+  const [note, setNote] = useState<string>();
   const h = hh.household!;
   const code = `${h.inviteCode.slice(0, 3)}-${h.inviteCode.slice(3)}`;
 
-  const leave = () => {
-    const doIt = () => run(hh.leaveHousehold);
-    if (Platform.OS === 'web') return doIt();
-    Alert.alert(t('account.household.leaveTitle', { name: h.name }), t('account.household.leaveBody'), [
-      { text: t('common.cancel'), style: 'cancel' },
-      { text: t('account.household.leave'), style: 'destructive', onPress: doIt },
-    ]);
+  // Ask first on every platform: the last one out deletes the household and what it shares.
+  const leave = async () => {
+    if (busy) return;
+    const last = hh.members.length <= 1;
+    const ok = await confirm(
+      t('account.household.leaveTitle', { name: h.name }),
+      t(last ? 'account.household.leaveLastBody' : 'account.household.leaveBody'),
+      t('account.household.leave'),
+    );
+    if (ok) await run(hh.leaveHousehold);
+  };
+
+  // Phones open the share sheet; browsers without one copy the invite.
+  const shareInvite = async () => {
+    setNote(undefined);
+    const outcome = await shareOrCopy(t('account.household.inviteMessage', { code }));
+    if (outcome !== 'shared') setNote(t(outcome === 'copied' ? 'account.household.inviteCopied' : 'account.household.inviteCopyFailed'));
   };
 
   return (
@@ -225,14 +238,8 @@ function InHousehold() {
         <Text testID={`${REPLAY_PRIVATE}-household-code`} style={{ fontSize: 32, fontWeight: '700', letterSpacing: 4, color: C.text }}>
           {code}
         </Text>
-        <Button
-          label={t('account.household.shareInvite')}
-          onPress={() =>
-            Share.share({
-              message: t('account.household.inviteMessage', { code }),
-            })
-          }
-        />
+        <Button label={t('account.household.shareInvite')} onPress={() => void shareInvite()} />
+        {note && <Text style={{ color: C.primary, fontSize: 14 }}>{note}</Text>}
       </Card>
 
       <Card>
@@ -273,7 +280,7 @@ function InHousehold() {
 
       {error && <Text style={{ color: C.danger }}>{error}</Text>}
       <Row>
-        <Chip label={busy ? t('account.household.leaving') : t('account.household.leaveHousehold')} onPress={leave} />
+        <Chip label={busy ? t('account.household.leaving') : t('account.household.leaveHousehold')} onPress={() => void leave()} />
         <Chip label={t('account.household.signOut', { email: hh.email ?? '' })} onPress={() => hh.signOut()} />
 
       </Row>

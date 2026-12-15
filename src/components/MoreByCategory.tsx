@@ -46,7 +46,7 @@ export function MoreByCategory<T>({
       {more && (
         <Pressable
           accessibilityRole="button"
-          accessibilityState={{ expanded: open }}
+          aria-expanded={open}
           hitSlop={8}
           onPress={() => setOpen((v) => !v)}
           style={{ alignSelf: 'flex-start', marginTop: 2 }}

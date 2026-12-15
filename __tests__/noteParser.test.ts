@@ -26,6 +26,19 @@ describe('reading dates', () => {
     expect(findDate('best by Jan 4', today)!.date).toBe('2027-01-04');
   });
 
+  test('a date without a year that passed a few days ago is last year\'s across New Year', () => {
+    const jan2 = new Date('2027-01-02T09:00:00');
+    expect(findDate('best by Dec 30', jan2)!.date).toBe('2026-12-30');
+    expect(findDate('best by 12/30', jan2)!.date).toBe('2026-12-30');
+    expect(findDate('use by Dec 28', new Date('2027-01-10T09:00:00'))!.date).toBe('2026-12-28');
+    expect(findDate('best by Dec 31', new Date('2027-02-10T09:00:00'))!.date).toBe('2026-12-31');
+    // Further back than that, it's the next one coming, as in the rest of the year.
+    expect(findDate('best by Nov 1', jan2)!.date).toBe('2027-11-01');
+    expect(findDate('best by Jun 10', new Date('2027-06-15T09:00:00'))!.date).toBe('2027-06-10');
+    expect(findDate('best by Apr 1', new Date('2027-06-15T09:00:00'))!.date).toBe('2028-04-01');
+    expect(findDate('best by Jan 5', new Date('2026-12-20T09:00:00'))!.date).toBe('2027-01-05');
+  });
+
   test('garbled dates are flagged, not guessed', () => {
     const i = line('Two Icelandic sky yogurt 5.3 Oz expires 15 2027');
     expect(i.issues.join(' ')).toMatch(/unclear date/i);

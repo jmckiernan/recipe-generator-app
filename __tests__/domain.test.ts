@@ -122,16 +122,16 @@ describe('quick add parser', () => {
   it.each(['half gallon of milk', 'a half gallon of milk', 'half-gallon of milk', 'half a gallon of milk', '1/2 gallon of milk', '½ gal milk', 'milk half gallon'])(
     '%s is milk, full',
     (text) => {
-      expect(parseQuickAdd(text)).toEqual([{ name: 'milk', count: 1, qtyLevel: 'full' }]);
+      expect(parseQuickAdd(text)).toEqual([{ name: 'milk', count: 1, qtyLevel: 'full', size: 'half gallon' }]);
     },
   );
   it('counts half gallons, and still reads half of one', () => {
-    expect(parseQuickAdd('2 half gallons of milk')).toEqual([{ name: 'milk', count: 2, qtyLevel: 'full' }]);
+    expect(parseQuickAdd('2 half gallons of milk')).toEqual([{ name: 'milk', count: 2, qtyLevel: 'full', size: 'half gallon' }]);
     expect(parseQuickAdd('half gallon half and half, eggs')).toEqual([
-      { name: 'half and half', count: 1, qtyLevel: 'full' },
+      { name: 'half and half', count: 1, qtyLevel: 'full', size: 'half gallon' },
       { name: 'egg', count: 1, qtyLevel: 'full' },
     ]);
-    expect(parseQuickAdd('half of a half gallon of milk')).toEqual([{ name: 'milk', count: 1, qtyLevel: 'half' }]);
+    expect(parseQuickAdd('half of a half gallon of milk')).toEqual([{ name: 'milk', count: 1, qtyLevel: 'half', size: 'half gallon' }]);
     expect(parseQuickAdd('half a carton of milk')).toEqual([{ name: 'milk', count: 1, qtyLevel: 'half' }]);
   });
 });
@@ -246,6 +246,12 @@ describe('taste', () => {
     const t = buildTaste({ ...profile, likes: ['onion'] }, []);
     const adj = adjacentSuggestions(t, []);
     expect(adj[0]).toMatchObject({ name: 'shallot', because: 'onion' });
+  });
+  it('a like named like a built-in ("constructors", "__proto__") suggests nothing and does not throw', () => {
+    for (const like of ['constructor', 'constructors', '__proto__', 'toString', 'valueOf']) {
+      const t = buildTaste({ ...profile, likes: [like, 'onion'] }, []);
+      expect([like, adjacentSuggestions(t, []).map((a) => a.name)]).toEqual([like, expect.arrayContaining(['shallot'])]);
+    }
   });
   it('ratings shift the score', () => {
     const t = buildTaste(profile, [{ recipeId: 'a', stars: 5, tags: ['mexican'], ingredients: ['tortilla'] }]);

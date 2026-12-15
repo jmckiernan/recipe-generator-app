@@ -10,6 +10,7 @@ import { FridgeIcon } from './FridgeIcon';
 import type { PressState } from './layout';
 import type { TKey } from '../i18n';
 import { useT } from '../i18n/LanguageProvider';
+import { currentPageState } from './a11yState';
 
 // Labels are dictionary keys, looked up when rendering (the language can change).
 const MAIN: { href: Href; path: string; label: TKey; icon: string }[] = [
@@ -40,7 +41,7 @@ function NavItem({ label, icon, active, badge, onPress }: { label: string; icon?
     <Pressable
       onPress={onPress}
       accessibilityRole="link"
-      accessibilityState={{ selected: active }}
+      {...currentPageState(active)}
       style={({ hovered }: PressState) => [n.item, active ? n.itemActive : hovered ? n.itemHover : null]}
     >
       {icon === 'fridge' ? (

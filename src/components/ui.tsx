@@ -7,6 +7,7 @@ import { useWide, type PressState } from './layout';
 
 import { makeStyles, useColors, useTheme } from './useTheme';
 import { useT } from '../i18n/LanguageProvider';
+import { toggleState } from './a11yState';
 
 export { useColors };
 
@@ -44,7 +45,7 @@ export function Chip({
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityState={{ selected: !!active }}
+      {...toggleState(!!active)}
       style={[s.chip, active && s.chipActive]}
     >
       <Text style={[s.chipText, active && s.chipTextActive]}>{label}</Text>
@@ -57,12 +58,15 @@ export function Button({
   onPress,
   kind = 'primary',
   disabled,
+  busy,
   center,
 }: {
   label: string;
   onPress: () => void;
   kind?: 'primary' | 'secondary' | 'danger';
   disabled?: boolean;
+  /** Working on the last press (saving, say): it can't be pressed again, and screen readers hear "busy". */
+  busy?: boolean;
   /** Center the label-sized desktop button instead of pinning it left (for centered layouts). */
   center?: boolean;
 }) {
@@ -74,13 +78,14 @@ export function Button({
   return (
     <Pressable
       onPress={onPress}
-      disabled={disabled}
+      disabled={disabled || busy}
+      aria-busy={busy || undefined}
       accessibilityRole="button"
       style={({ pressed, hovered }: PressState) => [
         s.btn,
         // Full-width buttons suit phones; on desktop they size to their label.
         wide && { alignSelf: center ? 'center' : 'flex-start', paddingHorizontal: 20, paddingVertical: 10 },
-        { backgroundColor: bg, opacity: disabled ? 0.5 : pressed ? 0.8 : hovered ? 0.92 : 1 },
+        { backgroundColor: bg, opacity: disabled || busy ? 0.5 : pressed ? 0.8 : hovered ? 0.92 : 1 },
       ]}
     >
       <Text style={[s.btnText, { color: fg }]}>{label}</Text>

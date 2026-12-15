@@ -10,6 +10,7 @@
 // Prices are Anthropic's standard list prices (not batch), US dollars per million
 // tokens. Update MODEL_PRICES when prices change or a new model is added.
 
+import { APIConnectionTimeoutError } from '@anthropic-ai/sdk';
 import { supabaseHeaders } from './limits.js';
 
 // ---------- Prices ----------
@@ -178,6 +179,7 @@ export function addUsage(a: AiUsage, b: AiUsage): AiUsage {
 
 export class AiTally {
   private total = emptyUsage();
+  private timedOut = 0;
 
   /** Counts a Claude call: its answer's cost, or a failure if it threw. */
   async track<T extends PricedResponse>(model: string, call: Promise<T>): Promise<T> {
@@ -186,10 +188,20 @@ export class AiTally {
       res = await call;
     } catch (e) {
       this.total = addUsage(this.total, { ...emptyUsage(), models: [model], failedCalls: 1 });
+      if (e instanceof APIConnectionTimeoutError) this.timedOut += 1;
       throw e;
     }
     this.total = addUsage(this.total, usageOf(res, model));
     return res;
+  }
+
+  /**
+   * Whether Claude may have done paid work for this request: a call answered
+   * (even if the answer couldn't be used), or one ran out of time while Claude
+   * was still writing. A call the API turned away (busy, an error) costs nothing.
+   */
+  mayHaveCost(): boolean {
+    return this.total.calls > 0 || this.timedOut > 0;
   }
 
   /** Everything counted so far, or null if no Claude call was made. */

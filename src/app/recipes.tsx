@@ -9,6 +9,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData } from '../state';
 import { setMark } from '../db/repo';
 import { cookLaterList, missingLabel, type CookLaterEntry } from '../domain/bookmarks';
+import { violatesAllergies } from '../domain/taste';
 import { STORE_MEALS } from '../data/storeMeals';
 import { recipeSourceLabel } from '../domain/social';
 import { isIdea, minutesLabel } from '../domain/userRecipe';
@@ -30,7 +31,22 @@ function origin(r: Recipe): string {
   return '';
 }
 
-function RecipeRow({ r, stars, bookmarked, liked, budget }: { r: Recipe; stars?: number; bookmarked?: boolean; liked?: boolean; budget?: boolean }) {
+function RecipeRow({
+  r,
+  stars,
+  bookmarked,
+  liked,
+  budget,
+  unsafe,
+}: {
+  r: Recipe;
+  stars?: number;
+  bookmarked?: boolean;
+  liked?: boolean;
+  budget?: boolean;
+  /** It has an allergen for whoever you're cooking for: said on every list, as Want to cook does. */
+  unsafe?: boolean;
+}) {
   const { t } = useT();
   // Budget mode: "about $2.40/serving (est.)" instead of the plain cost.
   const C = useColors();
@@ -44,6 +60,7 @@ function RecipeRow({ r, stars, bookmarked, liked, budget }: { r: Recipe; stars?:
           <View style={{ flexShrink: 1 }}>
             <Text style={{ fontSize: 16, color: C.text }}>{r.title}</Text>
             {meta ? <Muted>{meta}</Muted> : null}
+            {unsafe ? <Text style={{ fontSize: 13, color: C.danger }}>{t('library.recipes.unsafe')}</Text> : null}
             {r.notes ? (
               <Text style={{ fontSize: 13, color: C.muted, fontStyle: 'italic' }} numberOfLines={1}>
                 {r.notes}
@@ -139,7 +156,17 @@ export default function MyRecipes() {
 
   const row = (r: Recipe) => {
     const m = markOf(r.id);
-    return <RecipeRow key={r.id} r={r} stars={starsOf.get(r.id)} bookmarked={m?.bookmarked} liked={m?.liked} budget={budgetOn} />;
+    return (
+      <RecipeRow
+        key={r.id}
+        r={r}
+        stars={starsOf.get(r.id)}
+        bookmarked={m?.bookmarked}
+        liked={m?.liked}
+        budget={budgetOn}
+        unsafe={violatesAllergies(r, planningProfile.allergies)}
+      />
+    );
   };
   const add = () => router.push('/new-recipe');
 

@@ -12,6 +12,7 @@ import {
   type BillingPeriod,
   type BillingRow,
   type MyPlan,
+  refusalMessage,
   type PlanLimitRow,
   type Tier,
   type UsageRow,
@@ -96,13 +97,13 @@ export async function loadBillingOptions(): Promise<BillingOptions | null> {
 /** Asks the server for a Stripe Checkout or Customer Portal link. Checkout names a period and a plan, never a price. */
 export async function billingLink(action: 'checkout' | 'portal', period: BillingPeriod = 'monthly', tier: Tier = 'individual'): Promise<string> {
   const res = await billingPost(action, action === 'checkout' ? { plan: period, tier } : {});
-  let body: { url?: string; error?: string } = {};
+  let body: { url?: string; error?: string; code?: string } = {};
   try {
-    body = await res.json();
+    body = (await res.json()) ?? {};
   } catch {
     // Not JSON (e.g. the function isn't deployed); fall through to the message below.
   }
-  if (!res.ok || !body.url) throw new Error(body.error ?? t('account.errors.paymentsUnavailable', { status: res.status }));
+  if (!res.ok || typeof body.url !== 'string' || !body.url) throw new Error(refusalMessage(res.status, body));
   if (action === 'checkout') track('checkout_started', { period, tier });
 
   return body.url;

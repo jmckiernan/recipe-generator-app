@@ -8,6 +8,7 @@ import { Pressable, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData } from '../state';
+import { WhenReady } from '../components/WhenReady';
 import { addToShopping } from '../db/repo';
 import { SIMPLE_COUNTS, SIMPLE_KINDS, type SimpleCount, type SimpleEntry, type SimpleKind, type SimpleUnlock } from '../domain/simpleMeals';
 import type { Recipe } from '../domain/types';
@@ -25,7 +26,16 @@ const PAGE = 24;
 const isCount = (v: string | undefined) => SIMPLE_COUNTS.some((c) => String(c) === v);
 const isKind = (v: string | undefined): v is SimpleKind => SIMPLE_KINDS.includes(v as SimpleKind);
 
+// Waits for the saved data: the allergies of whoever you're cooking for come from it.
 export default function SimpleMeals() {
+  return (
+    <WhenReady>
+      <SimpleMealsScreen />
+    </WhenReady>
+  );
+}
+
+function SimpleMealsScreen() {
   const { t } = useT();
   const s = useStyles();
   const wide = useWide();

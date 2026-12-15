@@ -131,6 +131,7 @@ export const en = {
     brandTip: 'e.g. {brand}',
     moreSimple: 'More simple meals ›',
     back: '← Back',
+    allergens: 'Has an allergen for who you’re cooking for: {items}.',
     titleIdea: 'Your idea',
     titleQuick: 'Quick idea',
     titleRecipe: 'Recipe',
@@ -394,6 +395,8 @@ export const en = {
     notFound: 'Recipe not found.',
     website: 'See it on the FridgeChef website ↗',
     goTonight: 'Go to Tonight',
+    pageTitle: 'Not found',
+    page: 'There’s no page at this address.',
   },
   planLink: {
     title: 'Your plan',
@@ -744,6 +747,7 @@ export const es: typeof en = {
     brandTip: 'p. ej. {brand}',
     moreSimple: 'Más comidas sencillas ›',
     back: '← Atrás',
+    allergens: 'Tiene un alérgeno para quien vas a cocinar: {items}.',
     titleIdea: 'Tu idea',
     titleQuick: 'Idea rápida',
     titleRecipe: 'Receta',
@@ -1009,6 +1013,8 @@ export const es: typeof en = {
     notFound: 'No se encontró la receta.',
     website: 'Verla en el sitio de FridgeChef ↗',
     goTonight: 'Ir a Esta noche',
+    pageTitle: 'No encontrado',
+    page: 'No hay ninguna página en esta dirección.',
   },
   planLink: {
     title: 'Tu plan',

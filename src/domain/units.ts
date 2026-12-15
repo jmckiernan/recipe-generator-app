@@ -452,7 +452,8 @@ function rewrite(text: string, opts: RewriteOpts): string {
 
 const MORE_UNITS = new Set(['ounce', 'gram', 'kilogram', 'liter', 'litre', 'milliliter', 'millilitre', 'gallon', 'tortilla', 'fillet']);
 // "2 large head" → "2 large heads"; "1 cloves" → "1 clove".
-const PLURAL_RE = /(^|[^\w/.])(\d+(?:\.\d+)?[½⅓⅔¼¾⅛]?|[½⅓⅔¼¾⅛])(\s+(?:large|medium|small|big|whole)?\s*)([a-z]+)\b/gi;
+// A count, then maybe a size ("2 (15-oz) cans") or "large", then the unit word.
+const PLURAL_RE = /(^|[^\w/.])(\d+(?:\.\d+)?[½⅓⅔¼¾⅛]?|[½⅓⅔¼¾⅛])(\s+(?:\([^()]*\)\s*)?(?:large|medium|small|big|whole)?\s*)([a-z]+)\b/gi;
 function fixPlurals(text: string): string {
   return text.replace(PLURAL_RE, (m, pre: string, n: string, mid: string, word: string) => {
     const value = parseNum(n);
@@ -567,7 +568,14 @@ export function localizeAmount(text: string): string {
 
 // ---- Temperatures ----
 
-const TEMP_RE = /(\d{2,3})(?:(\s*(?:-|–|to)\s*)(\d{2,3}))?(?:\s*[°º]\s*|\s*degrees?\s+)(F|C|Fahrenheit|Celsius)\b|(\d{3})(F|C)\b/gi;
+/**
+ * A temperature: "350°F", "180 °C", "-18°C" (below zero keeps its sign), "350–375°F", "200
+ * degrees C", "350F" or "350 F", and an oven's "425 degrees" with no scale (300–550: °F).
+ */
+const TEMP_RE =
+  /(?<![\d.])([-−]?\d{1,3})(?:(\s*(?:-|–|to)\s*)([-−]?\d{1,3}))?(?:\s*[°º]\s*|\s*degrees?\s+)(F|C|Fahrenheit|Celsius)\b|(?<![\d.])(\d{3})\s?(F|C)\b|(?<![\d.])(\d{3})\s*degrees?\b(?!\s*[°º]|\s+(?:F|C|Fahrenheit|Celsius)\b)/gi;
+/** "-18" and "−18" (a minus sign) as numbers. */
+const degrees = (s: string) => Number(s.replace('−', '-'));
 
 /** Oven temperatures to the nearest 5 °C / 25 °F; food temperatures to the degree. */
 export function fToC(f: number): number {
@@ -582,14 +590,22 @@ export function cToF(c: number): number {
 /** "350°F" → "175°C" (metric), "200°C" → "400°F" (US). Ranges too: "350–375°F". */
 export function convertTemperatures(text: string, system: UnitSystem): string {
   if (!text) return text;
-  return text.replace(TEMP_RE, (m, a: string | undefined, dash: string | undefined, b: string | undefined, scale: string | undefined, solo: string | undefined, soloScale: string | undefined) => {
-    const from = (scale ?? soloScale ?? '').charAt(0).toUpperCase();
-    if ((system === 'metric' && from !== 'F') || (system === 'us' && from !== 'C')) return m;
-    const conv = system === 'metric' ? fToC : cToF;
-    const unit = system === 'metric' ? '°C' : '°F';
-    if (solo) return `${conv(+solo)}${unit}`;
-    return b ? `${conv(+a!)}${dash}${conv(+b)}${unit}` : `${conv(+a!)}${unit}`;
-  });
+  return text.replace(
+    TEMP_RE,
+    (m, a?: string, dash?: string, b?: string, scale?: string, solo?: string, soloScale?: string, oven?: string) => {
+      // An oven with no scale: Fahrenheit if it's hotter than any oven goes in Celsius.
+      if (oven && !(+oven >= 300 && +oven <= 550)) return m;
+      const from = oven ? 'F' : (scale ?? soloScale ?? '').charAt(0).toUpperCase();
+      if ((system === 'metric' && from !== 'F') || (system === 'us' && from !== 'C')) return m;
+      const toUnit = system === 'metric' ? fToC : cToF;
+      // + 0: -0.4 °F rounds to -0, shown as 0.
+      const conv = (t: string) => toUnit(degrees(t)) + 0;
+      const unit = system === 'metric' ? '°C' : '°F';
+      const one = solo ?? oven;
+      if (one) return `${conv(one)}${unit}`;
+      return b ? `${conv(a!)}${dash}${conv(b)}${unit}` : `${conv(a!)}${unit}`;
+    },
+  );
 }
 
 // ---- Step text ----

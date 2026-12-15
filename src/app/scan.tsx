@@ -262,7 +262,10 @@ function ReceiptScan() {
 
   async function addAll() {
     const keep = items.filter((i) => i.keep);
-    for (const i of keep) await repo.addItem(db, { name: i.name, count: i.count });
+    await repo.addItems(
+      db,
+      keep.map((i) => ({ name: i.name, count: i.count })),
+    );
     await refresh();
     router.replace('/fridge');
   }
@@ -311,11 +314,11 @@ function ReceiptScan() {
             <Pressable
               key={`${i.name}-${idx}`}
               accessibilityRole="checkbox"
-              accessibilityState={{ checked: i.keep }}
+              aria-checked={i.keep}
               onPress={() => setItems(items.map((x, j) => (j === idx ? { ...x, keep: !x.keep } : x)))}
               style={{ flexDirection: 'row', gap: 10, alignItems: 'center', paddingVertical: 3 }}
             >
-              <Text style={{ fontSize: 20, color: i.keep ? C.primary : C.border }}>{i.keep ? '☑' : '☐'}</Text>
+              <Text aria-hidden style={{ fontSize: 20, color: i.keep ? C.primary : C.border }}>{i.keep ? '☑' : '☐'}</Text>
               <Text style={{ fontSize: 16, color: C.text }}>
                 {i.name}
                 {i.count > 1 ? ` ×${i.count}` : ''}

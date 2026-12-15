@@ -19,6 +19,7 @@ import { cookingChanges } from '../../domain/remix';
 import { isStaple } from '../../domain/matcher';
 import { isInSeasonIngredient } from '../../domain/seasonal';
 import { hasStyles, makeVariant, parseVariantId } from '../../domain/variants';
+import { videoLink, webLink } from '../../domain/recipeCheck';
 import { defaultStyle } from '../../domain/nutrition';
 import { siteName } from '../../domain/recipeImport';
 import { versionLinks } from '../../domain/bankVersions';
@@ -62,7 +63,8 @@ import { BabyNote } from '../../components/BabyNote';
 import { PaidLock } from '../../components/PaidLock';
 import { useFeatureLocked } from '../../sync/usePlan';
 import { useT } from '../../i18n/LanguageProvider';
-import type { TKey } from '../../i18n';
+import { joinList, type TKey } from '../../i18n';
+import { allergenIngredients } from '../../domain/taste';
 
 /** Versions, in order; labels are under plan.recipe.styles. High protein is a chip beside them. */
 const STYLES: Style[] = ['lighter', 'classic', 'hearty'];
@@ -279,6 +281,11 @@ function FoodRecipeScreen() {
   }
   const pans = panNotes(recipe, batches, units, amountOf);
   const bigger = batches > 1 && !panPlan(recipe, batches) ? ` ${t('plan.recipe.biggerBatch')}` : '';
+  // Only a web link opens: a recipe can come from a household member.
+  const sourceLink = webLink(base.sourceUrl);
+  // Opened from a saved list, a link or Back: say which ingredients hold an allergen for
+  // whoever you're cooking for. A swap you pick that takes it out clears it.
+  const withAllergens = allergenIngredients(recipe, data.planningProfile.allergies);
 
   return (
     <Page maxWidth={1100}>
@@ -299,6 +306,9 @@ function FoodRecipeScreen() {
           .filter(Boolean)
           .join(' · ')}
       </Muted>
+      {withAllergens.length > 0 && (
+        <Text style={{ color: C.danger, fontWeight: '600' }}>{t('plan.recipe.allergens', { items: joinList(withAllergens) })}</Text>
+      )}
       <RecipeCost recipe={recipe} servings={servings} />
       <CookingForNote recipe={recipe} servings={servings} />
       {links.length > 0 && (
@@ -339,10 +349,11 @@ function FoodRecipeScreen() {
       )}
       {base.notes && <Text style={{ color: C.text }}>📝 {base.notes}</Text>}
       {base.why && <Text style={{ fontStyle: 'italic', color: C.text }}>{base.why}</Text>}
-      {base.video && <VideoLink video={base.video} />}
-      {base.sourceUrl && base.sourceUrl !== base.video?.url && (
-        <Pressable onPress={() => Linking.openURL(base.sourceUrl!)}>
-          <Text style={{ color: C.primary, fontWeight: '600' }}>{t('plan.recipe.fullRecipeOn', { site: siteName(base.sourceUrl) })}</Text>
+      {/* Only links that go where they say: a recipe can come from a household member. */}
+      {base.video && videoLink(base.video.platform, base.video.url) && <VideoLink video={base.video} />}
+      {sourceLink && sourceLink !== base.video?.url && (
+        <Pressable onPress={() => Linking.openURL(sourceLink)}>
+          <Text style={{ color: C.primary, fontWeight: '600' }}>{t('plan.recipe.fullRecipeOn', { site: siteName(sourceLink) })}</Text>
         </Pressable>
       )}
       {base.copycat && (
@@ -709,7 +720,7 @@ function VideoLink({ video }: { video: NonNullable<Recipe['video']> }) {
       accessibilityLabel={t('plan.recipe.watchOn', { platform })}
       style={{ flexDirection: 'row', alignItems: 'center', gap: 12, maxWidth: 520 }}
     >
-      {video.thumbnail ? (
+      {webLink(video.thumbnail) ? (
         <Image source={{ uri: video.thumbnail }} style={{ width: 120, aspectRatio: 16 / 9, borderRadius: 8, backgroundColor: C.border }} />
       ) : null}
       <View style={{ flexShrink: 1, gap: 2 }}>

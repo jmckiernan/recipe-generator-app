@@ -319,7 +319,10 @@ function AiOfferSetting() {
   const db = useSQLiteContext();
   const { appSettings, refresh } = useAppData();
   const saved = appSettings.aiOfferMinGoodMatches;
-  const [value, setValue] = useState(saved);
+  // Your change over what's saved, so the saved number shows once it's read, also when this
+  // is the first page opened.
+  const [edited, setEdited] = useState<number>();
+  const value = edited ?? saved;
   const act = useAction();
 
   const save = () =>
@@ -331,7 +334,7 @@ function AiOfferSetting() {
       return 'Saved. Open apps pick it up within seconds, others when they next open.';
     });
 
-  const step = (d: number) => setValue((v) => Math.min(AI_OFFER_RANGE.max, Math.max(AI_OFFER_RANGE.min, v + d)));
+  const step = (d: number) => setEdited(Math.min(AI_OFFER_RANGE.max, Math.max(AI_OFFER_RANGE.min, value + d)));
 
   return (
     <Card>

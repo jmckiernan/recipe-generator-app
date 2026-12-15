@@ -506,6 +506,10 @@ describe('baby-friendly: real recipes', () => {
     'remix-buffalo-chicken-wraps',
     'remix-rice-pudding',
     'remix-bbq-pork-sweet-potatoes',
+    // More than a teaspoon of soy sauce a serving (it's in their steps, and listed as an ingredient).
+    'chicken-stir-fry',
+    'fried-rice',
+    'salmon-rice-bowl',
     // Desserts and bakes: sweets and added sugar (and honey in the bark).
     'bake-apple-crisp',
     'bake-banana-bread',

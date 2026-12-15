@@ -7,8 +7,9 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 import type { Db } from '../../src/sync/localStore';
 
 type Param = string | number | null;
-export function nodeDb(): Db & SQLiteDatabase {
-  const d = new DatabaseSync(':memory:');
+/** In memory, or in a file (then closeSync and opening the file again act like an app restart). */
+export function nodeDb(path = ':memory:'): Db & SQLiteDatabase {
+  const d = new DatabaseSync(path);
   const args = (p: unknown[]): Param[] => (p.length === 1 && Array.isArray(p[0]) ? (p[0] as Param[]) : (p as Param[]));
   const db = {
     async execAsync(sql: string) {
@@ -33,6 +34,10 @@ export function nodeDb(): Db & SQLiteDatabase {
         d.exec('ROLLBACK');
         throw e;
       }
+    },
+    /** Close at once. An open transaction is rolled back, as when the app is closed mid-save. */
+    closeSync() {
+      d.close();
     },
   };
   return db as unknown as Db & SQLiteDatabase;

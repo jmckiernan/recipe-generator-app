@@ -109,6 +109,8 @@ export default function Tonight() {
   const [ask, setAsk] = useState(params.ask ?? '');
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState<string>();
+  // Which "Get fresh ideas" was pressed: the error shows under that one only.
+  const [aiFrom, setAiFrom] = useState<'offer' | 'ask'>('ask');
   const [aiRecipes, setAiRecipes] = useState<Recipe[]>([]);
   const [tryNext, setTryNext] = useState<{ ingredient: string; why: string }[]>([]);
   const [style, setStyle] = useState<Style>(defaultStyle(profile.goal));
@@ -207,7 +209,11 @@ export default function Tonight() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, params.ask, params.buy, params.meal]);
 
-  async function getAiIdeas(requestOverride?: string, filtersOverride?: Filters) {
+  /** Nothing came back to show: say why rather than doing nothing. */
+  const noIdeas = (blocked: number) => (blocked ? tr('tonight.results.allHadAllergens', { count: blocked }) : tr('tonight.results.noIdeas'));
+
+  async function getAiIdeas(requestOverride?: string, filtersOverride?: Filters, from: 'offer' | 'ask' = 'ask') {
+    setAiFrom(from);
     setAiLoading(true);
     setAiError(undefined);
     try {
@@ -225,6 +231,7 @@ export default function Tonight() {
       res.recipes.forEach((r) => pendingRecipes.put(r));
       setAiRecipes(res.recipes);
       setTryNext(res.tryNext);
+      if (!res.recipes.length) setAiError(noIdeas(res.blocked));
     } catch (e) {
       setAiError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -249,6 +256,7 @@ export default function Tonight() {
       });
       res.recipes.forEach((r) => pendingRecipes.put(r));
       setAiRecipes((prev) => [...res.recipes, ...prev.filter((p) => !res.recipes.some((r) => r.id === p.id))]);
+      if (!res.recipes.length) setMoreError(noIdeas(res.blocked));
     } catch (e) {
       setMoreError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -443,9 +451,13 @@ export default function Tonight() {
             {ideasLocked ? (
               <PaidLock feature="ai_ideas" />
             ) : (
-              <Button label={aiLoading ? tr('tonight.results.thinking') : `✨ ${tr('tonight.results.getFreshIdeas')}`} onPress={() => getAiIdeas()} disabled={aiLoading} />
+              <Button
+                label={aiLoading ? tr('tonight.results.thinking') : `✨ ${tr('tonight.results.getFreshIdeas')}`}
+                onPress={() => getAiIdeas(undefined, undefined, 'offer')}
+                disabled={aiLoading}
+              />
             )}
-            {aiError && <Text style={{ color: C.danger }}>{aiError}</Text>}
+            {aiError && aiFrom === 'offer' && <Text style={{ color: C.danger }}>{aiError}</Text>}
           </Card>
         )}
         {groups.map(({ n, list }) => {
@@ -535,7 +547,7 @@ export default function Tonight() {
           <Button label={aiLoading ? tr('tonight.results.thinking') : tr('tonight.results.getFreshIdeas')} onPress={() => getAiIdeas()} disabled={aiLoading} />
         </>
       )}
-      {aiError && <Text style={{ color: C.danger }}>{aiError}</Text>}
+      {aiError && aiFrom === 'ask' && <Text style={{ color: C.danger }}>{aiError}</Text>}
     </Card>
   );
 

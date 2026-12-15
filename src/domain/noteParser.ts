@@ -3,12 +3,27 @@
 // Used for importing lists and for the quick-add box.
 
 import type { Location, QtyLevel } from './types';
-import { frozenFirst, holdAndFoods, nameAndFoods, normalizeName } from './normalize';
+import { frozenFirst, holdAndFoods, KEPT_ONLY, nameAndFoods, normalizeName, otherAlphabetName } from './normalize';
 import { HALF_GALLON } from './quickAdd';
 import { spanishName } from './spanishFood';
 import { getLanguage, t as tr } from '../i18n';
 import { addDays, toISODate } from './shelfLife';
 import { classify, GROUPS, groupDays, THAWED, usualPlace, type GroupId } from './taxonomy';
+import {
+  AMOUNT,
+  amountValue,
+  capName,
+  COUNT_AFTER,
+  countPhrase,
+  looksLikeFraction,
+  MEASURE,
+  numberWord,
+  numberWords,
+  plainTyped,
+  RANGE,
+  sizeLabel,
+  ZERO_IN_NAME,
+} from './typedAmount';
 
 export type DateKind = 'best-by' | 'use-by' | 'sell-by' | 'packed' | 'estimated';
 
@@ -39,14 +54,11 @@ export interface NoteItem {
 
 // ---------- Small helpers ----------
 
-const NUM_WORDS: Record<string, number> = {
-  a: 1, an: 1, one: 1, single: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9,
-  ten: 10, eleven: 11, twelve: 12, couple: 2, pair: 2,
-};
-const NUM = '(\\d+(?:\\.\\d+)?|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)';
+/** A count: digits, or a number word up to twenty ("twelve", "doce"). */
+const numPattern = () => `(\\d+(?:\\.\\d+)?|${numberWords()})`;
 function num(s: string): number {
   const n = Number(s);
-  return Number.isFinite(n) ? n : NUM_WORDS[s.toLowerCase()] ?? 1;
+  return Number.isFinite(n) ? n : numberWord(s) ?? 1;
 }
 
 const MONTHS: Record<string, number> = {
@@ -106,16 +118,14 @@ const STORES = new Set(['Costco', "Trader Joe's", 'Whole Foods', 'Kirkland']);
 const FILLER =
   /\b(organic|all[- ]natural|natural|single|singles|individual|individually wrapped|packs?|packets?|bags?|boxes|box|bottles?|jars?|containers?|tubs?|blocks?|pouches|pouch|cartons?|cans?|loaf|loaves|to go|both|each|about|approximately|approx|bunch(?:es)?|of|the)\b/gi;
 
-const UNIT = '(fl\\.?\\s*oz|oz|ounces?|lbs?|pounds?|kg|kilograms?|grams?|g|ml|l|liters?|litres?|gal|gallons?|qt|quarts?|pt|pints?)';
+const UNIT = `(${MEASURE})`;
+const cleanSize = sizeLabel;
 
-function cleanSize(amount: string, unit: string): string {
-  const u = unit.toLowerCase().replace(/\.$/, '');
-  const map: Record<string, string> = {
-    ounce: 'oz', ounces: 'oz', lbs: 'lb', pound: 'lb', pounds: 'lb', grams: 'g', gram: 'g', kilogram: 'kg', kilograms: 'kg',
-    liter: 'l', liters: 'l', litre: 'l', litres: 'l', gallons: 'gal', gallon: 'gal', quart: 'qt', quarts: 'qt', pint: 'pt', pints: 'pt',
-  };
-  return `${amount} ${map[u] ?? u.replace(/\s+/g, ' ')}`;
-}
+/** "3/4 bottle", "1/2 left", "1/3 gone": how much is left. Not a size ("1/2 lb", "1 1/2 cups"). */
+const FRACTION_LEFT = new RegExp(
+  String.raw`(?<!\d\s)\b(\d)\/(\d)(?!\d)(?!\s*-?\s*(?:${MEASURE})\b)\s*(?:of\s+(?:a\s+|the\s+)?)?(?:bottle|bag|jar|box|container|block|tub|carton)?\s*(full|left|gone|remaining)?`,
+  'i',
+);
 
 // ---------- Dates ----------
 
@@ -131,7 +141,7 @@ const KIND_RULES: [RegExp, DateKind | 'expired'][] = [
   [/\bexpired\b|\b(vencid[oa]s?|caducad[oa]s?)(?=\s|$|[,.])/i, 'expired'],
   // Spanish: "consumir (preferentemente) antes de", "vence", "caduca", "fecha de caducidad", "envasado".
   [/\bconsumir\s+(?:preferentemente\s+)?antes\s+(?:del?)?/i, 'best-by'],
-  [/\b(?:vence|vencimiento|caduca|caducidad|fecha\s+de\s+caducidad|cad\.)(?:\s+(?:el|en|del?))?(?=\s|$|[,.:])/i, 'use-by'],
+  [/\b(?:vencen?|vencimiento|caducan?|caducidad|fecha\s+de\s+caducidad|cad\.)(?:\s+(?:el|en|del?))?(?=\s|$|[,.:])/i, 'use-by'],
   [/\benvasad[oa](?:\s+el)?\b/i, 'packed'],
   [/\bbest\s*(?:by|before|if\s+used\s+by)\b|\bbb\b/i, 'best-by'],
   [/\bsell\s*by\b/i, 'sell-by'],
@@ -139,12 +149,17 @@ const KIND_RULES: [RegExp, DateKind | 'expired'][] = [
   [/\b(?:use[ds]?(?:\s+or\s+freeze)?\s+by|use-by|expir(?:es|ing|ation)(?:\s+(?:on|date))?|exp\.?|good\s+(?:until|till|thru|through))\b/i, 'use-by'],
 ];
 
+/**
+ * The year a date written without one means. Expired: the latest one not after tomorrow.
+ * Otherwise the one that puts it between 45 days ago and about ten months ahead, in any
+ * year: "Dec 30" typed on Jan 2 was three days ago, not next December, and "Jan 5" on
+ * Dec 20 is next month.
+ */
 function inferYear(m: number, d: number, today: Date, expired: boolean): number {
   const y = today.getFullYear();
-  const candidate = new Date(y, m - 1, d);
-  const diffDays = (candidate.getTime() - today.getTime()) / 86_400_000;
-  if (expired) return diffDays > 1 ? y - 1 : y;
-  return diffDays < -45 ? y + 1 : y;
+  const daysAway = (year: number) => (new Date(year, m - 1, d).getTime() - today.getTime()) / 86_400_000;
+  if (expired) return daysAway(y) > 1 ? y - 1 : y;
+  return [y - 1, y, y + 1].find((year) => daysAway(year) >= -45 && daysAway(year) < 320) ?? (daysAway(y) < -45 ? y + 1 : y);
 }
 
 function makeDate(y: number | undefined, m: number, d: number | undefined, today: Date, expired: boolean): string | undefined {
@@ -157,6 +172,38 @@ function makeDate(y: number | undefined, m: number, d: number | undefined, today
   const yy = year ?? inferYear(m, d, today, expired);
   if (!(d >= 1 && d <= lastDay(yy, m))) return undefined;
   return `${yy}-${pad(m)}-${pad(d)}`;
+}
+
+const WEEKDAYS: Record<string, number> = {
+  sunday: 0, monday: 1, tuesday: 2, wednesday: 3, thursday: 4, friday: 5, saturday: 6,
+  domingo: 0, lunes: 1, martes: 2, miercoles: 3, jueves: 4, viernes: 5, sabado: 6,
+};
+const RELATIVE_DAY = new RegExp(
+  String.raw`^[\s,.:]*(?:(today|tonight|hoy|esta\s+noche)|(tomorrow|tmrw|ma[ñn]ana)|(day\s+after\s+tomorrow|pasado\s+ma[ñn]ana)` +
+    String.raw`|(?:in\s+|en\s+)?(\d{1,3}|a|one|two|three|four|five|six|seven|eight|nine|ten|un|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez)\s+(days?|d[ií]as?|weeks?|semanas?)` +
+    String.raw`|(next\s+week|(?:la\s+)?pr[oó]xima\s+semana|la\s+semana\s+que\s+viene)` +
+    String.raw`|(?:this\s+|next\s+|el\s+|este\s+)?(sunday|monday|tuesday|wednesday|thursday|friday|saturday|domingo|lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado))\b`,
+  'i',
+);
+const SMALL_NUMBER: Record<string, number> = {
+  a: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
+  un: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10,
+};
+
+/** "tomorrow", "in 3 days", "Friday" (the next one, or today) as a date from `today`. */
+function relativeDay(m: RegExpExecArray, today: Date): string | undefined {
+  const from = toISODate(today);
+  if (m[1]) return from;
+  if (m[2]) return addDays(from, 1);
+  if (m[3]) return addDays(from, 2);
+  if (m[4]) {
+    const n = /\d/.test(m[4]) ? Number(m[4]) : SMALL_NUMBER[m[4].toLowerCase()];
+    const days = /^(w|s)/i.test(m[5]) ? n * 7 : n;
+    return days >= 0 && days <= 400 ? addDays(from, days) : undefined;
+  }
+  if (m[6]) return addDays(from, 7);
+  const day = WEEKDAYS[m[7].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')];
+  return addDays(from, (day - today.getDay() + 7) % 7);
 }
 
 /** Find a date (and what kind of date) in the text. */
@@ -177,7 +224,7 @@ export function findDate(text: string, today: Date): DateHit | undefined {
   const from = kwEnd >= 0 ? kwEnd : 0;
   const tail = text.slice(from);
   const sep = '[\\s,.:/-]*';
-  const patterns: { re: RegExp; build: (m: RegExpExecArray) => string | undefined; needsKeyword?: boolean }[] = [
+  const patterns: { re: RegExp; build: (m: RegExpExecArray) => string | undefined; needsKeyword?: boolean; maybeAmount?: boolean }[] = [
     // January 4th 2027 · Jan 28th/2027 · February 15th. 2027 · July 9, 2027 · December 20th
     {
       re: new RegExp(`^${sep}${MONTH}\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b(?:${sep}(\\d{4}))?`, 'i'),
@@ -200,6 +247,13 @@ export function findDate(text: string, today: Date): DateHit | undefined {
         dayFirst()
           ? makeDate(m[3] ? Number(m[3]) : undefined, Number(m[2]), Number(m[1]), today, expired)
           : makeDate(m[3] ? Number(m[3]) : undefined, Number(m[1]), Number(m[2]), today, expired),
+      maybeAmount: true,
+    },
+    // today · tomorrow · in 3 days · next week · Friday · mañana — only right after a keyword
+    {
+      re: RELATIVE_DAY,
+      build: (m) => relativeDay(m, today),
+      needsKeyword: true,
     },
     // 12 14 2026 (dictated, spaces) — only right after a keyword
     {
@@ -212,6 +266,8 @@ export function findDate(text: string, today: Date): DateHit | undefined {
     if (p.needsKeyword && kwEnd < 0) continue;
     const m = p.re.exec(tail);
     if (!m) continue;
+    // With no date word before it, "1/2 onion" or "3/4 bottle ketchup" is how much, not a date.
+    if (p.maybeAmount && kwEnd < 0 && !m[3] && looksLikeFraction(Number(m[1]), Number(m[2]))) continue;
     const date = p.build(m);
     if (!date) return { kind, issue: tr('food.notes.badDate', { date: m[0].trim() }), start: kwStart >= 0 ? kwStart : from + m.index, end: from + m.index + m[0].length };
     return { date, kind: kind ?? 'best-by', start: kwStart >= 0 ? kwStart : from + m.index, end: from + m.index + m[0].length };
@@ -379,7 +435,8 @@ export function locationHeader(line: string): Location | undefined {
 
 export function parseNoteLine(rawLine: string, opts: { location?: Location; today?: Date } = {}): NoteItem | null {
   const today = opts.today ?? new Date();
-  const raw = rawLine.replace(/^\s*(?:\\?[-•*·]|\d+[.)])\s+/, '').trim(); // bullets
+  const NUM = numPattern();
+  const raw = rawLine.replace(/^\s*(?:\\?[-•*·]|\d+[.)])\s+/, '').replace(/^\s*[-–—+]+(?=\d)/, '').trim(); // bullets, "-3 eggs"
   if (!raw || /^list item$/i.test(raw)) return null;
   // Titles like "Fridge chef list" or "Groceries" are not food.
   if (/^[\w' ]{0,30}\b(list|inventory|groceries|grocery list|notes?)\s*:?$/i.test(raw)) return null;
@@ -465,7 +522,7 @@ export function parseNoteLine(rawLine: string, opts: { location?: Location; toda
     qtyLevel = fraction >= 0.75 ? 'full' : fraction >= 0.35 ? 'half' : 'little';
     if (opened === undefined) opened = true;
   };
-  const frac = /\b(\d)\/(\d)\s*(?:of\s+(?:a\s+|the\s+)?)?(?:bottle|bag|jar|box|container|block|tub|carton)?\s*(full|left|gone|remaining)?/i.exec(t);
+  const frac = FRACTION_LEFT.exec(t);
   const words = /\b(?:about\s+)?(two|one)[- ]thirds?\s*(full|left|gone|remaining)?/i.exec(t);
   const half =
     /\b(?:about\s+)?half(?:\s+a)?(?:\s+(?:bag|box|bottle|jar|block|tub|carton|container|gallon))?\s*(left|gone|full|remaining)?\b|\b(?:queda\s+)?(?:la\s+)?mitad\b|\ba\s+la\s+mitad\b/i.exec(t);
@@ -507,7 +564,7 @@ export function parseNoteLine(rawLine: string, opts: { location?: Location; toda
     size = `${compound[1]} lb ${compound[3]} oz`;
     t = t.replace(compound[0], ' ');
   }
-  const single = new RegExp(`\\b(\\d+(?:\\.\\d+)?)\\s*-?\\s*${UNIT}\\.?(?=\\s|,|$)`, 'i').exec(t);
+  const single = new RegExp(`\\b(${AMOUNT})\\s*-?\\s*${UNIT}\\.?(?=\\s|,|$)`, 'i').exec(t);
   if (!size && single) {
     size = cleanSize(single[1], single[2]);
     t = t.replace(single[0], ' ');
@@ -524,7 +581,7 @@ export function parseNoteLine(rawLine: string, opts: { location?: Location; toda
     count = Number(packOne[1]);
     t = t.replace(packOne[0], ' ');
   }
-  const dozen = new RegExp(`\\b(?:${NUM}\\s+)?dozen\\b`, 'i').exec(t);
+  const dozen = new RegExp(`\\b(?:${NUM}\\s+)?(?:dozen|docenas?)(?:\\s+de)?\\b`, 'i').exec(t);
   if (count === undefined && dozen) {
     count = Math.round((dozen[1] ? num(dozen[1]) : 1) * 12);
     t = t.replace(dozen[0], ' ');
@@ -544,16 +601,38 @@ export function parseNoteLine(rawLine: string, opts: { location?: Location; toda
     count = num(containers[1]);
     t = t.replace(containers[0], ' ');
   }
+  // "a couple of apples", "a few carrots", "un par de aguacates", "unos cuantos huevos".
+  const phrase = countPhrase(t.trimStart());
+  if (count === undefined && phrase) {
+    count = phrase.count;
+    t = ` ${phrase.rest}`;
+  }
+  // A range is its first number: "2-3 eggs", "2 to 3 eggs".
+  const range = RANGE.exec(t.trimStart());
+  if (count === undefined && range) {
+    count = amountValue(range[1]);
+    t = ` ${t.trimStart().slice(range[0].length)}`;
+  }
   // Leading count: "10 sweet Hawaiian rolls", "Two Philadelphia …", "1.5 blocks …", "2 onions"
   // Not a count when the number is part of the name: "four cheese ravioli", "21 seasoning salute".
-  const lead = new RegExp(`^\\s*${NUM}\\s+(?!%|(?:seasoning|spice|cheese|bean|grain|layer|berry|pepper|onion|alarm|minute)\\b)`, 'i').exec(t);
+  const lead = new RegExp(`^\\s*${NUM}\\s+(?!%|(?:seasoning|spice|cheese|bean|grain|layer|berry|pepper|onion|alarm|minute|leches)\\b)`, 'i').exec(t);
   if (count === undefined && lead && !/^\s*\d{3,}/.test(t)) {
     const n = num(lead[1]);
+    // None of it ("0 eggs"), unless the zero is the food's ("0 sugar ketchup").
+    if (n === 0 && !ZERO_IN_NAME.test(t.slice(lead[0].length))) return null;
     if (n > 0 && n <= 100) {
       count = n;
       t = t.slice(lead[0].length);
     }
   }
+  // How many, after the food: "eggs x2", "eggs (2)".
+  const after = COUNT_AFTER.exec(t.trimEnd());
+  if (count === undefined && after && after.index > 0 && /\p{L}/u.test(t.slice(0, after.index))) {
+    count = Number(after[1] ?? after[2]);
+    t = t.slice(0, after.index);
+  }
+  // None of it: "eggs x0".
+  if (count === 0) return null;
   // Trailing count after a comma: "Pedialyte freezer pops, 3"
   const trail = /,\s*(\d{1,2})\s*[.]?\s*$/.exec(t.trimEnd());
   if (count === undefined && trail) {
@@ -593,6 +672,10 @@ export function parseNoteLine(rawLine: string, opts: { location?: Location; toda
     .trim()
     .toLowerCase();
   name = name.replace(/^(and|with|&|from)\s+|\s+(and|with|&|from)$/g, '').trim();
+  // How a food is kept, with no food: "frozen" on its own.
+  if (KEPT_ONLY.test(name)) name = '';
+  // A food written in another alphabet ("حليب best by Jan 4") keeps its name as written.
+  if (!name) name = otherAlphabetName(t);
   if (!name) {
     issues.push(tr('food.notes.noName'));
     name = raw.toLowerCase();
@@ -608,6 +691,8 @@ export function parseNoteLine(rawLine: string, opts: { location?: Location; toda
     nameWords[nameWords.length - 1] = normalizeName(nameWords[nameWords.length - 1]) || nameWords[nameWords.length - 1];
     name = nameWords.join(' ');
   }
+
+  name = capName(name);
 
   // Two foods on one line? ("…jalapeno dip Olive oil mayonnaise")
   if (suggestSplit(name)) issues.push(TWO_FOODS);
@@ -637,7 +722,12 @@ export function parseNoteLine(rawLine: string, opts: { location?: Location; toda
  */
 export function onlyDetails(text: string, opts: { today?: Date } = {}): boolean {
   const item = parseNoteLine(text, opts);
-  if (!item?.issues.includes(tr('food.notes.noName'))) return false;
+  return !!item && namesNoFood(item);
+}
+
+/** True when a line read by parseNoteLine named no food ("best by Jan 4", "12", "Costco"). */
+export function namesNoFood(item: NoteItem): boolean {
+  if (!item.issues.includes(tr('food.notes.noName'))) return false;
   return !item.brand || STORES.has(item.brand);
 }
 
@@ -670,7 +760,7 @@ export function parseNote(text: string, opts: { today?: Date; defaultLocation?: 
   const today = opts.today ?? new Date();
   let location = opts.defaultLocation;
   const out: NoteItem[] = [];
-  for (const line of text.split(/\r?\n/)) {
+  for (const line of plainTyped(text).split(/\r?\n/)) {
     if (!line.trim()) continue;
     const header = locationHeader(line);
     if (header) {

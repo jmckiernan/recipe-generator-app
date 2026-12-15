@@ -55,7 +55,7 @@ function FeatureRow({ feature: f, open, onToggle }: { feature: Feature; open: bo
   const C = useColors();
   return (
     <View style={{ borderTopWidth: 1, borderTopColor: C.border, paddingTop: 8, gap: 6 }}>
-      <Pressable onPress={onToggle} accessibilityRole="button" accessibilityState={{ expanded: open }}>
+      <Pressable onPress={onToggle} accessibilityRole="button" aria-expanded={open}>
         <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
           <Text style={{ fontSize: 15, fontWeight: '600', color: C.text, flexShrink: 1 }}>{f.name}</Text>
           <Text style={{ color: C.primary, fontSize: 16 }}>{open ? '−' : '+'}</Text>

@@ -110,6 +110,13 @@ export function nameAndFoods(text: string): string {
   return text.replace(AND_FOOD_OR_HELD, (...args) => matched(args).name);
 }
 
+/**
+ * Words that only say how a food is kept, with no food in them: "frozen", "flash frozen",
+ * "previously frozen", "congelados". Said after a food they go with it ("chicken thighs,
+ * frozen"); on their own they name nothing.
+ */
+export const KEPT_ONLY = /^(?:(?:(?:previously|never|not|non)[\s-])?(?:(?:flash|fresh|quick|deep)\s+)?frozen|(?:(?:previamente|nunca|no)\s)?congelad[oa]s?)$/;
+
 /** "frozen" written after the food, punctuation gone: "peas frozen", "shrimp - frozen", "salmon flash frozen". */
 const FROZEN_AFTER = /^(.*?\S)(?:\s+-)?\s+((?:flash|fresh|quick|deep)\s+)?frozen$/;
 
@@ -131,6 +138,21 @@ export function frozenFirst(name: string): string {
 /** Lowercase, singular, Spanish kept as Spanish. Cached: the bank repeats the same names. */
 export const normalizeName = memoString(normalizeNameNow);
 
+/**
+ * A name written only in another alphabet ("حليب", "молоко", "牛奶"), which folding to a–z
+ * would empty: kept as written, in lower case. '' when the text has a–z letters (those are
+ * read as usual) or no letters at all ("12", "🥚").
+ */
+export function otherAlphabetName(text: string): string {
+  const kept = text
+    .normalize('NFC')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{M}\s-]/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return /\p{L}/u.test(kept) && !/[a-z]/.test(kept.normalize('NFD')) ? kept : '';
+}
+
 function normalizeNameNow(raw: string): string {
   // Spanish food: its Spanish name, singular, as the user would write it ("Limones" → "limón").
   const es = spanishName(raw);
@@ -145,7 +167,7 @@ function normalizeNameNow(raw: string): string {
     .replace(/[^a-z\s-]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
-  if (!cleaned) return '';
+  if (!cleaned) return otherAlphabetName(raw);
   // "chicken thighs (frozen)" → "frozen chicken thigh", like "frozen chicken thighs".
   const words = frozenFirst(cleaned).split(' ');
   words[words.length - 1] = singularize(words[words.length - 1]);

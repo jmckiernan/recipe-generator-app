@@ -13,9 +13,10 @@
 
 import type { SQLiteDatabase } from 'expo-sqlite';
 import { coreName } from '../domain/normalize';
+import { inTransaction } from './transaction';
 import { normalizePrefs, type FoodHistory, groupHistory, type RestockPrefs } from '../domain/restock';
 
-type Db = Pick<SQLiteDatabase, 'execAsync' | 'runAsync' | 'getAllAsync' | 'getFirstAsync' | 'withTransactionAsync'>;
+type Db = Pick<SQLiteDatabase, 'execAsync' | 'runAsync' | 'getAllAsync' | 'getFirstAsync'>;
 
 const PREFS_KEY = 'restock_prefs';
 
@@ -49,9 +50,9 @@ export async function recordPurchases(db: Db): Promise<void> {
     if (!known.has(k)) fresh.set(k, { food, name: r.name.trim().toLowerCase(), day });
   }
   if (!fresh.size) return;
-  await db.withTransactionAsync(async () => {
+  await inTransaction(db, async (tx) => {
     for (const p of fresh.values()) {
-      await db.runAsync('INSERT OR IGNORE INTO restock_purchases (food, name, day) VALUES (?, ?, ?)', p.food, p.name, p.day);
+      await tx.runAsync('INSERT OR IGNORE INTO restock_purchases (food, name, day) VALUES (?, ?, ?)', p.food, p.name, p.day);
     }
   });
 }

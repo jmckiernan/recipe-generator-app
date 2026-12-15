@@ -5,8 +5,8 @@
 // Kitchen gear saved for later is its own section (components/GearWishlist), kept on
 // this device: it's never in the store groups, the grocery share text or the household list.
 
-import { useMemo, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { useMemo, useRef, useState } from 'react';
+import { Platform, Pressable, Text, View } from 'react-native';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData } from '../../state';
 import { listSuggestions } from '../../domain/shopping';
@@ -14,6 +14,7 @@ import { groupByStore } from '../../domain/storeMeals';
 import { storeName } from '../../data/storeMeals';
 import type { StoreId } from '../../domain/types';
 import { parseQuickAdd } from '../../domain/quickAdd';
+import { TYPED_MAX } from '../../domain/typedAmount';
 import * as repo from '../../db/repo';
 import { Button, useColors, Card, Chip, H2, Input, Muted, Row } from '../../components/ui';
 import { Columns, Page } from '../../components/layout';
@@ -66,11 +67,22 @@ export default function ShoppingList() {
       .map((grp) => (storeSections ? `${sectionTitle(grp.store)}:\n` : '') + grp.items.map((i) => `☐ ${i.name}`).join('\n'))
       .join('\n\n');
 
+  // One add at a time, and the box empties at once: a double tap must not add twice.
+  const adding = useRef(false);
   async function addTyped() {
     const names = parseQuickAdd(text).map((e) => ({ name: e.name }));
-    if (!names.length) return;
-    await repo.addToShopping(db, names);
+    if (adding.current || !names.length) return;
+    const typed = text;
+    adding.current = true;
     setText('');
+    try {
+      await repo.addToShopping(db, names);
+    } catch (e) {
+      setText(typed);
+      throw e;
+    } finally {
+      adding.current = false;
+    }
     await refresh();
   }
 
@@ -102,7 +114,12 @@ export default function ShoppingList() {
                   placeholder={t('food.list.addPlaceholder')}
                   onSubmitEditing={addTyped}
                   returnKeyType="done"
-                  style={{ flex: 1 }}
+                  // A pasted list keeps one item per line; Enter still adds.
+                  multiline
+                  blurOnSubmit
+                  numberOfLines={Platform.OS === 'web' ? 1 : undefined}
+                  maxLength={TYPED_MAX}
+                  style={{ flex: 1, maxHeight: 120 }}
                 />
                 <Chip label={t('common.add')} onPress={addTyped} />
               </Row>
@@ -209,7 +226,7 @@ function ListRow({ id, name, reason, checked }: { id: number; name: string; reas
       <Pressable
         style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}
         accessibilityRole="checkbox"
-        accessibilityState={{ checked }}
+        aria-checked={checked}
         accessibilityLabel={name}
         onPress={async () => {
           await repo.setShoppingChecked(db, id, !checked);

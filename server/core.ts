@@ -5,7 +5,6 @@
 // sent to the app.
 
 import Anthropic from '@anthropic-ai/sdk';
-import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { z } from 'zod';
 import { AiTally, type PricedResponse } from './aiCost.js';
 import { type AiModelChoice, aiModelFor, fallbackParams } from './aiModels.js';
@@ -23,6 +22,11 @@ import {
 } from './features.js';
 import { AI_BUDGET_MESSAGE, AI_FEATURE_TASK, type AiFeatureId, pauseMessage } from './settings.js';
 import { dailyRequestCap } from './aiEstimate.js';
+import { outputFormat } from './structuredOutput.js';
+import { BlockedAddressError, getPage, type PageFetchOptions, pageUrl, readUpTo } from './pageFetch.js';
+
+/** An answer that came back but can't be used (cut off, or not in the shape asked for). */
+const UNREADABLE_ANSWER = "Could not read the AI's answer. Try again.";
 
 let client: Anthropic | undefined;
 function anthropic(): Anthropic {
@@ -280,7 +284,7 @@ async function generate(r: RecipeRequest, tally?: AiTally, pick: AiModelChoice =
       // On Sonnet or Opus, a request a safety check declines is retried on a fallback model.
       ...fallbackParams(model),
       system: r.lang === 'es' ? `${SYSTEM}\n\n${SPANISH_RECIPES}` : SYSTEM,
-      output_config: { effort, format: betaZodOutputFormat(ResponseSchema) },
+      output_config: { effort, format: outputFormat(ResponseSchema) },
       messages: [{ role: 'user', content: userPrompt(r) }],
     }),
   );
@@ -288,7 +292,7 @@ async function generate(r: RecipeRequest, tally?: AiTally, pick: AiModelChoice =
     throw new HttpError(422, 'The model declined this request. Try rephrasing your extra request.');
   }
   if (!response.parsed_output) {
-    throw new HttpError(502, `Could not parse model output (stop_reason: ${response.stop_reason})`);
+    throw new HttpError(502, UNREADABLE_ANSWER);
   }
   return response.parsed_output;
 }
@@ -374,13 +378,13 @@ async function rewriteHighProtein(r: HighProteinRequest, tally?: AiTally, pick: 
       // On Sonnet or Opus, a request a safety check declines is retried on a fallback model.
       ...fallbackParams(model),
       system: r.lang === 'es' ? `${HIGH_PROTEIN_SYSTEM}\n\n${SPANISH_REWRITE}` : HIGH_PROTEIN_SYSTEM,
-      output_config: { effort, format: betaZodOutputFormat(HighProteinResponseSchema) },
+      output_config: { effort, format: outputFormat(HighProteinResponseSchema) },
       messages: [{ role: 'user', content: highProteinPrompt(r) }],
     }),
   );
   if (response.stop_reason === 'refusal') throw new HttpError(422, 'The AI could not rewrite this recipe.');
   if (!response.parsed_output) {
-    throw new HttpError(502, `Could not parse model output (stop_reason: ${response.stop_reason})`);
+    throw new HttpError(502, UNREADABLE_ANSWER);
   }
   return response.parsed_output;
 }
@@ -417,7 +421,7 @@ async function readReceipt(r: z.infer<typeof ReceiptRequestSchema>, tally?: AiTa
       max_tokens: 8000,
       ...fallbackParams(model),
       system: RECEIPT_SYSTEM,
-      output_config: { effort, format: betaZodOutputFormat(ReceiptSchema) },
+      output_config: { effort, format: outputFormat(ReceiptSchema) },
       messages: [
         {
           role: 'user',
@@ -430,7 +434,7 @@ async function readReceipt(r: z.infer<typeof ReceiptRequestSchema>, tally?: AiTa
     }),
   );
   if (response.stop_reason === 'refusal') throw new HttpError(422, 'Could not read this image.');
-  if (!response.parsed_output) throw new HttpError(502, 'Could not read the receipt. Try a clearer, flatter photo.');
+  if (!response.parsed_output) throw new HttpError(502, 'Could not read the receipt. Try again with a clearer, flatter photo.');
   return response.parsed_output;
 }
 
@@ -471,7 +475,7 @@ async function readFoodPhoto(r: z.infer<typeof FoodPhotoRequestSchema>, tally?: 
       max_tokens: 8000,
       ...fallbackParams(model),
       system: FOOD_PHOTO_SYSTEM,
-      output_config: { effort, format: betaZodOutputFormat(FoodPhotoSchema) },
+      output_config: { effort, format: outputFormat(FoodPhotoSchema) },
       messages: [
         {
           role: 'user',
@@ -486,7 +490,7 @@ async function readFoodPhoto(r: z.infer<typeof FoodPhotoRequestSchema>, tally?: 
   if (response.stop_reason === 'refusal') throw new HttpError(422, 'Could not read this image.');
   // Parse strictly: anything that doesn't fit the shape is an error, never half-read.
   const parsed = FoodPhotoSchema.safeParse(response.parsed_output);
-  if (!parsed.success) throw new HttpError(502, 'Could not make out the food in this photo. Try a closer, brighter photo.');
+  if (!parsed.success) throw new HttpError(502, 'Could not make out the food in this photo. Try again with a closer, brighter photo.');
   return parsed.data;
 }
 
@@ -640,71 +644,75 @@ async function findRecipes(
 
 const FetchRequestSchema = z.object({ url: z.string().url().max(2000) });
 
-/** Block obvious internal addresses so this can't be used to probe private networks. */
-function isPublicHttpUrl(raw: string): boolean {
-  let u: URL;
-  try {
-    u = new URL(raw);
-  } catch {
-    return false;
-  }
-  if (u.protocol !== 'https:' && u.protocol !== 'http:') return false;
-  if (u.username || u.password) return false;
-  const host = u.hostname.toLowerCase().replace(/^\[|\]$/g, '');
-  if (host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.local') || host.endsWith('.internal')) return false;
-  if (/^(127\.|10\.|0\.|169\.254\.|192\.168\.)/.test(host)) return false;
-  if (/^172\.(1[6-9]|2\d|3[01])\./.test(host)) return false;
-  if (/^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(host)) return false; // carrier-grade NAT
-  if (host === '::1' || host.startsWith('fc') || host.startsWith('fd') || host.startsWith('fe80')) return false;
-  if (!host.includes('.') && !host.includes(':')) return false; // single-label names
-  return true;
-}
-
 const MAX_PAGE_BYTES = 3_000_000;
 
-export async function fetchRecipePage(raw: unknown): Promise<{ url: string; html: string }> {
+/**
+ * Fetches a recipe page for the app. Only public pages: the link and every redirect
+ * are checked, and so is each address a name leads to (server/pageFetch.ts).
+ * `opts` is for tests.
+ */
+export async function fetchRecipePage(raw: unknown, opts: PageFetchOptions = {}): Promise<{ url: string; html: string }> {
   const parsed = FetchRequestSchema.safeParse(raw);
   if (!parsed.success) throw new HttpError(400, 'Send a full link starting with https://');
   let url = parsed.data.url;
   // Follow redirects ourselves so every hop is checked.
   for (let hop = 0; hop < 5; hop++) {
-    if (!isPublicHttpUrl(url)) throw new HttpError(400, 'That link is not a public web page.');
-    const res = await fetch(url, {
-      redirect: 'manual',
-      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; FridgeChef/1.0; recipe import)', Accept: 'text/html' },
-      signal: AbortSignal.timeout(15_000),
-    });
-    if (res.status >= 300 && res.status < 400 && res.headers.get('location')) {
-      url = new URL(res.headers.get('location')!, url).toString();
+    const target = pageUrl(url, opts);
+    if (!target) throw new HttpError(400, 'That link is not a public web page.');
+    let res;
+    try {
+      res = await getPage(target, opts, AbortSignal.timeout(15_000), {
+        'User-Agent': 'Mozilla/5.0 (compatible; FridgeChef/1.0; recipe import)',
+        Accept: 'text/html',
+      });
+    } catch (e) {
+      throw pageError(e);
+    }
+    const location = res.header('location');
+    if (res.status >= 300 && res.status < 400 && location) {
+      res.body.destroy();
+      try {
+        url = new URL(location, target).toString();
+      } catch {
+        throw new HttpError(502, 'The site sent a broken redirect.');
+      }
       continue;
     }
     if (res.status === 401 || res.status === 403 || res.status === 429) {
-      const host = new URL(url).hostname.replace(/^www\./, '');
+      res.body.destroy();
+      const host = target.hostname.replace(/^www\./, '');
       throw new HttpError(
         502,
         `${host} doesn't allow automatic imports from our server. Open the recipe on the site and add it under New recipe, or try importing it in the phone app.`,
       );
     }
-    if (!res.ok) throw new HttpError(502, `The site answered ${res.status}.`);
-    const type = res.headers.get('content-type') ?? '';
-    if (type && !type.includes('html')) throw new HttpError(415, 'That link is not a web page.');
-    const reader = res.body?.getReader();
-    if (!reader) throw new HttpError(502, 'The site sent an empty page.');
-    const chunks: Uint8Array[] = [];
-    let size = 0;
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      size += value.length;
-      if (size > MAX_PAGE_BYTES) {
-        await reader.cancel();
-        break; // recipe data is near the top of the page; a partial page is fine
-      }
-      chunks.push(value);
+    if (res.status < 200 || res.status >= 300) {
+      res.body.destroy();
+      throw new HttpError(502, `The site answered ${res.status}.`);
     }
-    return { url, html: new TextDecoder().decode(Buffer.concat(chunks)) };
+    const type = res.header('content-type') ?? '';
+    if (type && !type.includes('html')) {
+      res.body.destroy();
+      throw new HttpError(415, 'That link is not a web page.');
+    }
+    let page: Buffer;
+    try {
+      // Recipe data is near the top of the page; a page cut off at the limit is fine.
+      page = await readUpTo(res.body, MAX_PAGE_BYTES);
+    } catch (e) {
+      throw pageError(e);
+    }
+    return { url: target.toString(), html: new TextDecoder().decode(page) };
   }
   throw new HttpError(502, 'Too many redirects.');
+}
+
+/** What the app is told when a page couldn't be fetched. */
+function pageError(e: unknown): HttpError {
+  if (e instanceof BlockedAddressError) return new HttpError(400, 'That link is not a public web page.');
+  const name = e instanceof Error ? e.name : '';
+  if (name === 'AbortError' || name === 'TimeoutError') return new HttpError(504, 'The site took too long to answer.');
+  return new HttpError(502, 'Could not reach that site.');
 }
 
 // ---------- Reading unclear lines from a kitchen list ----------
@@ -757,7 +765,7 @@ async function parseItems(r: z.infer<typeof ParseItemsRequestSchema>, tally?: Ai
         r.lang === 'es'
           ? `${PARSE_SYSTEM}\nThe lines may be in Spanish ("dos pimientos", "queso crema, vence el 4 de enero"). Keep each food name in the language it was written in. ${writeInSpanish('"notes"')}`
           : PARSE_SYSTEM,
-      output_config: { effort, format: betaZodOutputFormat(ParsedItemsSchema) },
+      output_config: { effort, format: outputFormat(ParsedItemsSchema) },
       messages: [
         {
           role: 'user',
@@ -836,6 +844,10 @@ export const AI_ROUTES: Partial<Record<Route, QuotaKind>> = {
   'parse-items': 'ai',
   'read-recipe-text': 'ai',
 };
+
+/** What the app is told when the AI service can't be reached, or is having trouble. */
+export const AI_UNREACHABLE_MESSAGE = 'Could not reach the AI. Try again.';
+export const AI_TROUBLE_MESSAGE = 'The AI is having trouble right now. Try again in a minute.';
 
 export async function handleApi(route: Route, body: unknown, ctx: ApiContext = {}): Promise<{ status: number; body: unknown }> {
   const lang = langOf(body);
@@ -925,7 +937,8 @@ async function handleInLanguage(route: Route, body: unknown, ctx: ApiContext, la
   if (refused) return refused;
   const kind = AI_ROUTES[route];
   const isAi = kind !== undefined;
-  // Take one from the allowance up front; give it back if the call fails.
+  // Take one from the allowance up front; give it back if the request fails before
+  // Claude does any paid work for it.
   const meter = kind ? ctx.meter : undefined;
   const q = meter && kind ? await meter.take(kind) : undefined;
   if (q && !q.allowed) return { status: 429, body: { error: quotaMessage(q), quota: q } };
@@ -936,7 +949,9 @@ async function handleInLanguage(route: Route, body: unknown, ctx: ApiContext, la
   const out = await dispatch(route, body, ctx, lang, tally, pick);
   const usage = tally?.summary();
   if (usage && ctx.ledger) await ctx.ledger.record({ route, status: out.status, durationMs: Date.now() - started, usage });
-  if (meter && kind && out.status >= 400) await meter.refund(kind);
+  // Once Claude has answered (or timed out mid-answer) the call is paid for, so the
+  // request counts even if its answer couldn't be used.
+  if (meter && kind && out.status >= 400 && !tally?.mayHaveCost()) await meter.refund(kind);
   // Food photos show "N AI requests left today" in the app.
   if (q && route === 'food-photo' && out.status < 400) return { ...out, body: { ...(out.body as object), quota: q } };
   return out;
@@ -999,6 +1014,10 @@ async function dispatch(
     if (err instanceof Anthropic.AuthenticationError) return { status: 500, body: { error: 'The server\'s Claude API key is invalid' } };
     if (err instanceof Anthropic.APIError) {
       console.error('Claude API error', err.status, err.message);
+      // No status: the request never reached the AI service (a dropped connection).
+      if (err.status === undefined) return { status: 502, body: { error: AI_UNREACHABLE_MESSAGE } };
+      // 5xx, and 529 when it's overloaded: trouble on the AI service's side, which usually passes.
+      if (err.status >= 500) return { status: 502, body: { error: AI_TROUBLE_MESSAGE } };
       return { status: 502, body: { error: `AI error ${err.status}` } };
     }
     console.error(err);

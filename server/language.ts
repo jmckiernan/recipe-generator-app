@@ -27,8 +27,9 @@ const EXACT: Record<string, string> = {
   'AI is not set up on the server yet (ANTHROPIC_API_KEY is missing).': 'La IA todavía no está configurada en el servidor (falta ANTHROPIC_API_KEY).',
   'The model declined this request. Try rephrasing your extra request.': 'La IA no quiso responder a esto. Intenta pedirlo con otras palabras.',
   'Could not read this image.': 'No se pudo leer esta imagen.',
-  'Could not read the receipt. Try a clearer, flatter photo.': 'No se pudo leer el ticket. Prueba con una foto más nítida y con el ticket bien estirado.',
-  'Could not make out the food in this photo. Try a closer, brighter photo.': 'No se distingue la comida en esta foto. Prueba con una foto más cerca y con más luz.',
+  'Could not read the receipt. Try again with a clearer, flatter photo.': 'No se pudo leer el ticket. Intenta de nuevo con una foto más nítida y con el ticket bien estirado.',
+  'Could not make out the food in this photo. Try again with a closer, brighter photo.': 'No se distingue la comida en esta foto. Intenta de nuevo con una foto más cerca y con más luz.',
+  "Could not read the AI's answer. Try again.": 'No se pudo leer la respuesta de la IA. Intenta de nuevo.',
   'The search was declined. Try different wording.': 'No se pudo hacer la búsqueda. Intenta con otras palabras.',
   'Search did not finish. Try again.': 'La búsqueda no terminó. Intenta de nuevo.',
   'Send a full link starting with https://': 'Envía el enlace completo, que empiece con https://',
@@ -40,6 +41,8 @@ const EXACT: Record<string, string> = {
   'Could not read these lines. Try again.': 'No se pudieron leer estas líneas. Intenta de nuevo.',
   'The AI took too long to answer. Try again, or ask for something simpler.': 'La IA tardó demasiado en responder. Intenta de nuevo o pide algo más sencillo.',
   'Busy, try again shortly': 'Hay mucha demanda, intenta de nuevo en un momento',
+  'Could not reach the AI. Try again.': 'No se pudo conectar con la IA. Intenta de nuevo.',
+  'The AI is having trouble right now. Try again in a minute.': 'La IA está teniendo problemas en este momento. Intenta de nuevo en un minuto.',
   "The server's Claude API key is invalid": 'La clave de la API de Claude del servidor no es válida',
   'Internal error': 'Error interno',
   "YouTube's search limit for today is used up. Try again tomorrow.": 'Ya se acabó el límite de búsquedas de YouTube por hoy. Intenta mañana.',
@@ -76,7 +79,6 @@ const EXACT: Record<string, string> = {
 };
 
 const PATTERNS: [RegExp, (m: RegExpMatchArray) => string][] = [
-  [/^Could not parse model output \(stop_reason: (.*)\)$/, (m) => `No se pudo entender la respuesta de la IA (stop_reason: ${m[1]})`],
   [/^AI error (\d+)$/, (m) => `Error de la IA ${m[1]}`],
   [/^YouTube error (\d+)$/, (m) => `Error de YouTube ${m[1]}`],
   [/^The site answered (\d+)\.$/, (m) => `El sitio respondió ${m[1]}.`],

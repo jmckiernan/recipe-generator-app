@@ -135,6 +135,27 @@ describe('AI answers in the app language', () => {
     const out = await handleApi('food-photo', { imageBase64: 'x'.repeat(200), mediaType: 'image/jpeg', lang: 'es' });
     expect(out).toEqual({ status: 422, body: { error: 'No se pudo leer esta imagen.' } });
   });
+
+  // An answer that came back cut off or in the wrong shape: words a person understands.
+  test.each([
+    ['recipes', REQUEST, "Could not read the AI's answer. Try again.", 'No se pudo leer la respuesta de la IA. Intenta de nuevo.'],
+    [
+      'receipt',
+      { imageBase64: 'x'.repeat(200), mediaType: 'image/jpeg' },
+      'Could not read the receipt. Try again with a clearer, flatter photo.',
+      'No se pudo leer el ticket. Intenta de nuevo con una foto más nítida y con el ticket bien estirado.',
+    ],
+  ] as const)('an unreadable answer to %s says to try again, in both languages', async (route, request, en, es) => {
+    for (const [lang, error] of [
+      ['en', en],
+      ['es', es],
+    ] as const) {
+      mockParse.mockResolvedValue({ stop_reason: 'max_tokens', parsed_output: null });
+      const out = await handleApi(route, { ...request, lang });
+      expect(out).toEqual({ status: 502, body: { error } });
+      expect(error).not.toMatch(/stop_reason|model output|parse/i);
+    }
+  });
 });
 
 describe('YouTube cache is kept per language', () => {

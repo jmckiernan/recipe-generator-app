@@ -3,6 +3,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { MissingTableError, type RemoteStore, type Table, type WireRow } from './engine';
 import { isPortionSize, normalizeInviteCode, type Member, type PortionSize } from '../domain/household';
+import { t } from '../i18n';
 
 export interface Household {
   id: string;
@@ -103,8 +104,20 @@ export async function createHousehold(sb: SupabaseClient, name: string, displayN
 
 export async function joinHousehold(sb: SupabaseClient, code: string, displayName: string): Promise<Household> {
   const { data, error } = await sb.rpc('join_household', { p_code: normalizeInviteCode(code), p_display_name: displayName });
-  fail(error);
-  return toHousehold(data as HouseholdRow);
+  if (error) throw new Error(joinErrorMessage(error.message));
+  // A wrong code gets an empty answer (0020_household_join_guard.sql counts wrong codes, and
+  // an error would undo the count): null, or a row with no id.
+  const row = data as HouseholdRow | null;
+  if (!row?.id) throw new Error(t('account.household.noSuchCode'));
+  return toHousehold(row);
+}
+
+/** The database's join errors (English), in the app's language. */
+export function joinErrorMessage(message: string): string {
+  if (/^No household with that code/i.test(message)) return t('account.household.noSuchCode');
+  if (/^Too many wrong codes/i.test(message)) return t('account.household.tooManyCodes');
+  if (/^You are already in a household/i.test(message)) return t('account.household.alreadyInHousehold');
+  return message;
 }
 
 export async function leaveHousehold(sb: SupabaseClient): Promise<void> {

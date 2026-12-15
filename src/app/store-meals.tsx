@@ -12,9 +12,19 @@ import type { StoreId } from '../domain/types';
 import { addToShopping, getProfile, saveProfile } from '../db/repo';
 import { useColors, Card, Chip, H2, Muted, Row } from '../components/ui';
 import { Grid, Page, useMainColumns } from '../components/layout';
+import { WhenReady } from '../components/WhenReady';
 import { useT } from '../i18n/LanguageProvider';
 
+// Waits for the saved data: the allergies and the stores you shop at come from it.
 export default function StoreMeals() {
+  return (
+    <WhenReady>
+      <StoreMealsScreen />
+    </WhenReady>
+  );
+}
+
+function StoreMealsScreen() {
   const { t } = useT();
   const db = useSQLiteContext();
   const { items, profile, planningProfile, refresh } = useAppData();
