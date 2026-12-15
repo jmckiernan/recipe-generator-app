@@ -443,7 +443,7 @@ function ItemRow({
       >
         <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
           {selecting && (
-            <View style={[f2.box, picked && f2.boxOn]}>{picked ? <Text style={{ color: C.onPrimary, fontSize: 13, fontWeight: '700' }}>✓</Text> : null}</View>
+            <View style={[f2.box, picked && f2.boxOn]}>{picked ? <Text aria-hidden style={{ color: C.onPrimary, fontSize: 13, fontWeight: '700' }}>✓</Text> : null}</View>
           )}
           <Text style={{ fontSize: 16, color: C.text, flexShrink: 1, flex: 1 }}>
             {item.name} <Text style={{ color: C.muted }}>· {describeAmount(item)}</Text>

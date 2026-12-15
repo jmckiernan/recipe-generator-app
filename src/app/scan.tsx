@@ -315,7 +315,7 @@ function ReceiptScan() {
               onPress={() => setItems(items.map((x, j) => (j === idx ? { ...x, keep: !x.keep } : x)))}
               style={{ flexDirection: 'row', gap: 10, alignItems: 'center', paddingVertical: 3 }}
             >
-              <Text style={{ fontSize: 20, color: i.keep ? C.primary : C.border }}>{i.keep ? '☑' : '☐'}</Text>
+              <Text aria-hidden style={{ fontSize: 20, color: i.keep ? C.primary : C.border }}>{i.keep ? '☑' : '☐'}</Text>
               <Text style={{ fontSize: 16, color: C.text }}>
                 {i.name}
                 {i.count > 1 ? ` ×${i.count}` : ''}
