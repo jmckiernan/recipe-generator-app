@@ -530,6 +530,7 @@ export const en = {
         h4: 'Servings: the batch stepper still does 2x, 3x...; next to it a servings stepper picks any number (1 to 48), including fewer than the recipe makes. Amounts round to things you can measure: ¼, ⅓, ½ cups, half tablespoons, whole eggs, cloves and slices, 5 or 10 g steps. "To taste", "a handful" and the like stay as written.',
         h5: 'Display only: the saved recipe never changes, and matching recipes against My Food uses the original ingredients. "I made this" takes servings ÷ recipe servings times the usual amount out of My Food.',
         h6: 'Bakes: at another size, the steps card and cook mode say which pan to use and how the time changes, from the pan in the recipe\'s steps (src/domain/pans.ts). Brownies doubled go from an 8x8 into a 9x13 at about the usual time; a loaf doubled is two loaves; muffins count cups and tins; cookies bake in more rounds; layer cakes stay in layers; pies only multiply. Eggs in a bake keep the half (1½ eggs) with a note on measuring half an egg.',
+        h7: 'Bake by weight: under Units, "Bake by weight (grams)", or the "⚖️ Grams for baking" switch on any bake or dessert. Its ingredients, steps and cook mode then show grams for flour, sugars, butter, cocoa, oats, nuts, chocolate and other foods with a steady weight per cup (from King Arthur\'s weight chart), and every oz or lb. Liquids, eggs and teaspoons stay as they are; savory recipes don\'t change.',
       },
       check: {
         c1: 'Taste & settings → Units → Metric. Open a recipe with cups of flour or sugar: they show in grams, milk in ml. A step with "350°F" says "175°C".',
@@ -537,6 +538,7 @@ export const en = {
         c3: 'On a 4-serving recipe tap the Servings + twice (6 servings): 2 eggs become 3, ⅓ cup becomes ½ cup. Tap "Start cooking": the checklist matches.',
         c4: 'Tap Servings − down to 1: amounts shrink and round (¼ tsp, 1 egg), and "to taste" stays.',
         c5: 'Open Fudgy cocoa brownies and set a 2x batch: above the steps, "Pan: use a 9x13-inch pan instead of an 8x8-inch pan." Open banana bread and halve the servings: two mini loaf pans, start checking at about half the time, and ½ egg with how to measure it.',
+        c6: 'On Fudgy cocoa brownies tap "⚖️ Grams for baking": butter shows 115 g, sugar 200 g, cocoa 28 g, flour 63 g; the eggs, vanilla and teaspoons don\'t change. Tap "Start cooking": the checklist shows the same grams.',
       },
     },
     'dark-mode': {
@@ -1609,6 +1611,7 @@ export const es: typeof en = {
         h4: 'Porciones: el selector de tanda sigue haciendo 2x, 3x...; a su lado, un selector de porciones elige cualquier número (de 1 a 48), incluso menos de lo que rinde la receta. Las cantidades se redondean a algo que puedas medir: ¼, ⅓, ½ taza, media cucharada, huevos, dientes y rebanadas enteros, pasos de 5 o 10 g. "Al gusto", "un puñado" y similares se quedan como están.',
         h5: 'Solo cambia lo que se muestra: la receta guardada nunca cambia, y la comparación con Mi comida usa los ingredientes originales. "Lo cociné" descuenta de Mi comida la cantidad habitual multiplicada por porciones ÷ porciones de la receta.',
         h6: 'Horneados: en otro tamaño, la tarjeta de pasos y el modo cocina dicen qué molde usar y cómo cambia el tiempo, según el molde de los pasos de la receta (src/domain/pans.ts). Los brownies al doble pasan de un molde de 8x8 a uno de 9x13 con más o menos el tiempo de siempre; un pan de molde al doble son dos panes; los muffins cuentan cavidades y moldes; las galletas se hornean en más tandas; los pasteles de capas siguen en capas; los pays solo se multiplican. Los huevos de un horneado conservan la mitad (1½ huevos), con una nota para medir medio huevo.',
+        h7: 'Hornear por peso: en Unidades, "Hornear por peso (gramos)", o el botón "⚖️ Gramos para hornear" en cualquier horneado o postre. Sus ingredientes, pasos y el modo cocina muestran entonces en gramos la harina, los azúcares, la mantequilla, el cacao, la avena, las nueces, el chocolate y otros alimentos con un peso estable por taza (de la tabla de pesos de King Arthur), y cualquier oz o lb. Los líquidos, los huevos y las cucharaditas se quedan como están; las recetas saladas no cambian.',
       },
       check: {
         c1: 'Gustos y ajustes → Unidades → Métricas. Abre una receta con tazas de harina o azúcar: aparecen en gramos, y la leche en ml. Un paso con "350°F" dice "175°C".',
@@ -1616,6 +1619,7 @@ export const es: typeof en = {
         c3: 'En una receta de 4 porciones toca dos veces el + de Porciones (6 porciones): 2 huevos pasan a 3, ⅓ de taza pasa a ½ taza. Toca "Empezar a cocinar": la lista coincide.',
         c4: 'Toca el − de Porciones hasta 1: las cantidades se reducen y se redondean (¼ cdita, 1 huevo), y "al gusto" se queda igual.',
         c5: 'Abre Fudgy cocoa brownies y elige una tanda de 2x: arriba de los pasos, "Molde: usa un molde de 9x13 pulgadas en lugar de un molde de 8x8 pulgadas." Abre el pan de plátano y baja a la mitad de porciones: dos moldes mini, empieza a revisar a la mitad del tiempo, y ½ huevo con cómo medirlo.',
+        c6: 'En Fudgy cocoa brownies toca "⚖️ Gramos para hornear": la mantequilla aparece en 115 g, el azúcar en 200 g, el cacao en 28 g y la harina en 63 g; los huevos, la vainilla y las cucharaditas no cambian. Toca "Empezar a cocinar": la lista muestra los mismos gramos.',
       },
     },
     'dark-mode': {

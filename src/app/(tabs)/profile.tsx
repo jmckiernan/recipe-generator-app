@@ -394,6 +394,10 @@ export default function ProfileScreen() {
                 {!p.units && (
                   <Muted>{t('account.profile.unitsFromDevice', { system: unitSystemForLocale(deviceLocale()) === 'metric' ? t('account.profile.metric') : t('account.profile.us') })}</Muted>
                 )}
+                <Row>
+                  <Chip label={t('account.profile.weigh')} active={!!p.bakeByWeight} onPress={() => persist({ bakeByWeight: !p.bakeByWeight })} />
+                </Row>
+                <Muted>{t('account.profile.weighHint')}</Muted>
               </Card>
             ),
           },

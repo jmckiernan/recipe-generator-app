@@ -342,6 +342,11 @@ export function halfEggs(recipe: Recipe): boolean {
   return (isBaking(recipe) || isDessert(recipe)) && !eggWashOnly(recipe);
 }
 
+/** Bake by weight (your setting) shows grams only in bakes and desserts; other cooking keeps its measures. */
+export function weighsIn(recipe: Recipe, bakeByWeight: boolean | undefined): boolean {
+  return !!bakeByWeight && (isBaking(recipe) || isDessert(recipe));
+}
+
 /** A bake whose eggs come out as half an egg at this batch size ("1½"). */
 export function needsHalfEgg(recipe: Recipe, factor: number, amountOf: (i: RecipeIngredient) => string | undefined = (i) => i.amount): boolean {
   if (factor === 1 || !halfEggs(recipe)) return false;

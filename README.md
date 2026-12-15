@@ -1009,5 +1009,6 @@ you own. Deploy `server/` somewhere public (Fly.io, Render, or similar) first, a
 - Daily nutrition that also counts leftovers and snacks, and uses packaged-food nutrition
   from barcodes.
 - An App Store build: icon, splash screen, onboarding, and a privacy policy.
-- Desserts and baking, Phase 2: weights. See
+- Desserts and baking, Phase 2: shelf life for baked goods, desserts in meal prep and the
+  household, and analytics. See
   [docs/desserts-and-baking.md](docs/desserts-and-baking.md).

@@ -34,7 +34,8 @@ import { batchesFor } from '../../domain/household';
 import { LeftoverIdeas } from '../../components/LeftoverRemix';
 import { nameForAmount } from '../../domain/scale';
 import { displayAmount, displayStep, servingsFactor, unitSystemFor } from '../../domain/units';
-import { halfEggs, panNotes, panPlan } from '../../domain/pans';
+import { halfEggs, panNotes, panPlan, weighsIn } from '../../domain/pans';
+import { isBaking, isDessert } from '../../domain/recipeTypes';
 import { isIdea, minutesLabel } from '../../domain/userRecipe';
 import { aiConfigured } from '../../ai/client';
 import { confirm } from '../../components/confirm';
@@ -226,7 +227,14 @@ export default function RecipeScreen() {
   const foods = recipe.ingredients.map((i) => i.name);
   // A bake at another size: which pan, how the time changes, half an egg (domain/pans).
   const amountOf = (i: { name: string; amount?: string }) => i.amount ?? amountFor(base.id, i.name, baseServings);
-  const eggOpts = { halfEggs: halfEggs(recipe) };
+  // Bake by weight (your setting): grams for flour, sugar, butter... in bakes, with a switch right here.
+  const bake = isBaking(recipe) || isDessert(recipe);
+  const weigh = weighsIn(recipe, data.profile.bakeByWeight);
+  const eggOpts = { halfEggs: halfEggs(recipe), weigh };
+  async function toggleWeigh() {
+    await repo.saveProfile(db, { ...(await repo.getProfile(db)), bakeByWeight: !data.profile.bakeByWeight });
+    await data.refresh();
+  }
   const pans = panNotes(recipe, batches, units, amountOf);
   const bigger = batches > 1 && !panPlan(recipe, batches) ? ` ${t('plan.recipe.biggerBatch')}` : '';
 
@@ -383,6 +391,11 @@ export default function RecipeScreen() {
                   </Muted>
                 </Pressable>
               )}
+              {recipe.ingredients.length > 0 && bake && (
+                <Row>
+                  <Chip label={t('plan.recipe.weigh')} active={weigh} onPress={toggleWeigh} />
+                </Row>
+              )}
               {recipe.ingredients.map((ing) => {
                 const staple = isStaple(ing.name, data.profile.staples);
                 const swapped = chosen[ing.name];
@@ -485,7 +498,7 @@ export default function RecipeScreen() {
               {recipe.steps.map((st, idx) => (
                 <Text key={idx} style={{ fontSize: 15, color: C.text, lineHeight: 22 }}>
                   {recipe.steps.length > 1 ? `${idx + 1}. ` : ''}
-                  {displayStep(st, batches, foods, units)}
+                  {displayStep(st, batches, foods, units, { weigh })}
                 </Text>
               ))}
             </Card>

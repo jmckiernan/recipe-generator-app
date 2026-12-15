@@ -139,8 +139,23 @@ In rough priority order.
    Eggs in a bake keep the half ("1½ eggs", with how to measure half an egg) instead of
    rounding to 2, unless the only egg is a wash. Everything else still rounds to whole eggs.
    Pan sizes show in inches or cm with the unit setting. Tests: `__tests__/pans.test.ts`.
-7. **Weights.** Bakers want grams. A "weights" toggle next to US/metric, with per-ingredient
-   cup weights for flour, sugars, butter, cocoa and oats.
+7. **Weights.** Done. "Bake by weight (grams)" sits under Units in Taste and settings, and a
+   "⚖️ Grams for baking" switch sits under the units line on every bake and dessert (saved
+   to your profile; savory recipes don't show it). With it on, a bake's ingredients, steps
+   and cook mode show grams, in US or metric:
+   - Volumes of foods with a steady weight per cup: "1½ cups flour" → 190 g, "⅔ cup cocoa"
+     → 57 g, "1 cup (2 sticks) butter" → 225 g (2 sticks). Spoons from a tablespoon up
+     ("2 tbsp butter" → 28 g); teaspoons stay teaspoons.
+   - Every weight: "8 oz cream cheese" → 225 g. Can sizes ("14-oz can") stay as written.
+   - Liquids, eggs and anything without a known weight per cup keep their usual units.
+   - Grams to the gram under 100 g, then 5 g, then 10 g, and never kilograms.
+   The weight-per-cup table in `src/domain/units.ts` gained 47 baking entries from King
+   Arthur's ingredient weight chart (cake, almond, coconut, oat, rice and chickpea flours,
+   cornmeal, masa harina, turbinado and coconut sugars, nuts, raisins, dried cranberries,
+   shredded coconut, graham crumbs, chips and more). Metric mode uses it too, so ½ cup
+   chopped walnuts now shows 55 g instead of 120 ml; across the bank's 23,102 amounts, 124
+   metric amounts changed this way, and no US amount changed with the setting off.
+   Tests: "bake by weight" in `__tests__/units.test.ts`.
 8. **Shelf life for baked goods.** "Saved leftovers" of a bake should expire on the bake's
    clock (cookies 5 days at room temperature, banana bread 4 days, cheesecake 5 days in the
    fridge), and "Freeze it" should offer freezing cookie dough and muffins.
