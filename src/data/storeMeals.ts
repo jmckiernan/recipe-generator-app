@@ -540,6 +540,7 @@ const COSTCO: Omit<Recipe, 'store' | 'source'>[] = [
       p('stir fry vegetable blend', 'Kirkland Signature Stir Fry Vegetable Blend', 'frozen', { amount: '2 cups', use: 'some' }),
       g('rice', { amount: '3 cups cooked' }),
       g('egg', { amount: '3' }),
+      g('soy sauce', { amount: '3 tbsp', use: 'some' }),
     ],
     steps: [
       'Scramble the eggs in a hot oiled pan and set aside.',
@@ -948,6 +949,7 @@ const WALMART: Omit<Recipe, 'store' | 'source'>[] = [
       p('stir fry vegetables', 'Great Value Stir Fry Vegetables', 'frozen', { amount: '2 cups', use: 'some' }),
       g('rice', { amount: '3 cups cooked' }),
       g('egg', { amount: '3' }),
+      g('soy sauce', { amount: '3 tbsp', use: 'some' }),
     ],
     steps: [
       'Scramble the eggs in a hot oiled pan and set aside.',
@@ -1033,6 +1035,7 @@ const SPROUTS: Omit<Recipe, 'store' | 'source'>[] = [
       p('stir fry vegetables', 'Sprouts Organic Stir Fry Vegetables', 'frozen', { amount: '1 bag' }),
       p('cauliflower rice', 'Sprouts Organic Cauliflower Rice', 'frozen', { amount: '1 bag' }),
       g('chicken breast', { amount: '1 lb' }),
+      g('soy sauce', { amount: '3 tbsp', use: 'some' }),
     ],
     steps: [
       'Brown bite-size chicken in a hot pan, 6 min.',
