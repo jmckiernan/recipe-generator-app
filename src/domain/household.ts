@@ -4,27 +4,53 @@
 
 import { t, type TKey } from '../i18n';
 
-/** How much someone eats, as a share of an adult serving. */
-export type PortionSize = 'adult' | 'teen' | 'child' | 'small';
+/**
+ * How much someone eats, as a share of an adult serving. Adults come in sizes
+ * too: a petite adult eats far less than a tall, heavy one. A serving is sized
+ * for an average adult (about 2,000 calories a day), so the multipliers follow
+ * daily calories: smaller adult ~1,500, larger ~2,500, very large ~3,000+.
+ */
+export type PortionSize = 'small_adult' | 'adult' | 'large_adult' | 'xl_adult' | 'teen' | 'child' | 'small';
+
+export interface PortionOption {
+  value: PortionSize;
+  readonly label: string;
+  multiplier: number;
+  /** Grown-ups (by size) or kids (by age), for showing them as two rows. */
+  group: 'adult' | 'kid';
+}
 
 /** `label` is read in the current language each time (a getter). */
-const portion = (value: PortionSize, multiplier: number): { value: PortionSize; readonly label: string; multiplier: number } => ({
+const portion = (value: PortionSize, multiplier: number, group: PortionOption['group']): PortionOption => ({
   value,
   multiplier,
+  group,
   get label() {
     return t(`account.household.portions.${value}` as TKey);
   },
 });
 
-export const PORTIONS: { value: PortionSize; readonly label: string; multiplier: number }[] = [
-  portion('adult', 1),
-  portion('teen', 1.25),
-  portion('child', 0.6),
-  portion('small', 0.4),
+/** Adults smallest to largest, then kids oldest to youngest. Also the order of portionSummary. */
+export const PORTIONS: PortionOption[] = [
+  portion('small_adult', 0.75, 'adult'),
+  portion('adult', 1, 'adult'),
+  portion('large_adult', 1.25, 'adult'),
+  portion('xl_adult', 1.5, 'adult'),
+  portion('teen', 1.25, 'kid'),
+  portion('child', 0.6, 'kid'),
+  portion('small', 0.4, 'kid'),
 ];
 
 export function portionMultiplier(p: PortionSize | undefined): number {
   return PORTIONS.find((x) => x.value === p)?.multiplier ?? 1;
+}
+
+/**
+ * The portion a household database without the adult sizes (before migration
+ * 0021) accepts: any adult size is stored as a plain adult there.
+ */
+export function legacyPortion(p: PortionSize): 'adult' | 'teen' | 'child' | 'small' {
+  return p === 'small_adult' || p === 'large_adult' || p === 'xl_adult' ? 'adult' : p;
 }
 
 export function portionLabel(p: PortionSize | undefined): string {
@@ -126,7 +152,7 @@ export const NO_TABLE_PREFS: TablePrefs = { dislikes: [], mild: [] };
 export interface TablePlan {
   allergies: string[];
   prefs: TablePrefs;
-  /** Adult-sized servings needed, e.g. 2 adults + a child = 2.6. */
+  /** Adult-sized servings needed, e.g. 2 adults + a child = 2.6, a very large adult + a smaller one = 2.3. */
   servings: number;
   /** "2 adults, 1 child". */
   summary: string;
@@ -160,7 +186,7 @@ export function servingsFor(portions: (PortionSize | undefined)[]): number {
   return Math.round(portions.reduce((s, p) => s + portionMultiplier(p), 0) * 10) / 10;
 }
 
-/** "2 adults, 1 teen, 2 small children". */
+/** "2 adults, 1 very large adult, 1 teen, 2 small children". */
 export function portionSummary(portions: (PortionSize | undefined)[]): string {
   return PORTIONS.map((p) => {
     const n = portions.filter((x) => (x ?? 'adult') === p.value).length;

@@ -1,17 +1,27 @@
 // Recipe videos: search YouTube (all of it, or just your favorite creators),
 // see your creators' latest videos, follow Instagram creators, and import the
-// written recipe from any video or post. Always links out to watch it.
+// written recipe from any video or post. Each result says up front whether it has a
+// written recipe; when one doesn't, AI can write a recipe for its dish instead
+// (marked as AI-written, not the creator's). Always links out to watch it.
 
 import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Image, Linking, Pressable, Text, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { useAppData } from '../state';
 import { expiringItems, isStaple } from '../domain/matcher';
-import { instagramProfileUrl, instagramTagUrl, youtubeChannelUrl, youtubeSearchUrl, youtubeWatchUrl } from '../domain/social';
+import {
+  instagramProfileUrl,
+  instagramTagUrl,
+  recipeHint,
+  youtubeChannelUrl,
+  youtubeSearchUrl,
+  youtubeVideoMeta,
+  youtubeWatchUrl,
+} from '../domain/social';
 import { aiConfigured, type Quota, searchYoutube, type VideoSummary } from '../ai/client';
 import { Button, useColors, Card, Chip, H2, Input, Muted, Row } from '../components/ui';
 import { Grid, Page, Segmented, useMainColumns } from '../components/layout';
-import { ImportByLink, ImportPreview, useRecipeImport } from '../components/ImportByLink';
+import { ImportByLink, ImportPreview, useRecipeImport, WriteForVideo } from '../components/ImportByLink';
 import { CreatorsEditor, creatorLabel } from '../components/CreatorsEditor';
 import { KitchenPicker } from '../components/KitchenPicker';
 import { PaidLock } from '../components/PaidLock';
@@ -107,6 +117,11 @@ export default function VideosScreen() {
   function getRecipe(v: VideoSummary) {
     setImporting(v.id);
     imp.importUrl(youtubeWatchUrl(v.id));
+  }
+
+  function writeRecipe(v: VideoSummary, dish: string) {
+    setImporting(v.id);
+    imp.writeFor(youtubeVideoMeta(v), dish);
   }
 
   const searchText = query.trim() || terms.slice(0, 2).join(' ');
@@ -228,7 +243,11 @@ export default function VideosScreen() {
                   video={v}
                   loading={fromResult === v.id && imp.busy}
                   onGetRecipe={() => getRecipe(v)}
+                  onWrite={(dish) => writeRecipe(v, dish)}
                   error={fromResult === v.id && !imp.busy && !imp.preview ? imp.error : undefined}
+                  // Tried and found nothing: offer AI right away.
+                  noRecipe={fromResult === v.id && !imp.preview && !!imp.noRecipe}
+                  done={fromResult === v.id && !!imp.preview}
                 />
                 {fromResult === v.id && <ImportPreview imp={imp} inline />}
               </View>
@@ -265,16 +284,30 @@ function VideoCard({
   video: v,
   loading,
   error,
+  noRecipe,
+  done,
   onGetRecipe,
+  onWrite,
 }: {
   video: VideoSummary;
   loading: boolean;
   error?: string;
+  /** "Get recipe" found no written recipe for this video. */
+  noRecipe: boolean;
+  /** Its recipe is showing under the card. */
+  done: boolean;
   onGetRecipe: () => void;
+  onWrite: (dish: string) => void;
 }) {
   const { t } = useT();
   const C = useColors();
   const watch = () => Linking.openURL(youtubeWatchUrl(v.id));
+  // From the description the search sent: no need to tap to find out there's no recipe.
+  const hint = useMemo(() => recipeHint(v.description), [v.description]);
+  const none = hint === 'none';
+  const [writing, setWriting] = useState(false);
+  const canWrite = aiConfigured();
+  const showWriter = !done && (noRecipe || (none && writing));
   return (
     <Card style={{ padding: 0, overflow: 'hidden', gap: 0 }}>
       <Pressable onPress={watch} accessibilityRole="link" accessibilityLabel={t('library.videos.watchTitle', { title: v.title })}>
@@ -289,11 +322,25 @@ function VideoCard({
           {v.title}
         </Text>
         <Muted>{v.channelTitle}</Muted>
+        {hint === 'written' || hint === 'link' ? (
+          <Text style={{ color: C.primary, fontSize: 13, fontWeight: '600' }}>
+            {t(hint === 'written' ? 'library.videos.hintWritten' : 'library.videos.hintLink')}
+          </Text>
+        ) : none ? (
+          <Muted>{t('library.videos.hintNone')}</Muted>
+        ) : null}
         <Row>
-          <Chip label={loading ? t('library.videos.reading') : t('library.videos.getRecipe')} active onPress={onGetRecipe} />
+          {none ? (
+            canWrite && !showWriter && !done && (
+              <Chip label={t('library.videos.writeWithAi')} active onPress={() => setWriting(true)} />
+            )
+          ) : (
+            <Chip label={loading ? t('library.videos.reading') : t('library.videos.getRecipe')} active onPress={onGetRecipe} />
+          )}
           <Chip label={t('library.videos.watch')} onPress={watch} />
         </Row>
         {error ? <Text style={{ color: C.danger, fontSize: 13 }}>{error}</Text> : null}
+        {showWriter && <WriteForVideo title={v.title} busy={loading} onWrite={onWrite} />}
       </View>
     </Card>
   );

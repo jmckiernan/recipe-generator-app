@@ -747,6 +747,8 @@ function VideoLink({ video }: { video: NonNullable<Recipe['video']> }) {
           </Text>
         ) : video.recipeFrom === 'site' ? (
           <Text style={{ color: C.muted, fontSize: 13 }}>{t('plan.recipe.fromSite')}</Text>
+        ) : video.recipeFrom === 'inspired' ? (
+          <Text style={{ color: C.muted, fontSize: 13 }}>{t('plan.recipe.inspired')}</Text>
         ) : null}
       </View>
     </Pressable>

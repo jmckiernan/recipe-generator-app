@@ -33,6 +33,12 @@ export interface VideoSummary {
   channelTitle: string;
   thumbnail?: string;
   publishedAt?: string;
+  /**
+   * The full description, where creators write the recipe. Search results carry it so
+   * the app can say which videos have a written recipe before anyone taps "Get recipe".
+   * Missing if YouTube couldn't be asked.
+   */
+  description?: string;
 }
 
 export interface ChannelSummary {
@@ -229,8 +235,41 @@ export async function youtubeSearch(raw: unknown, ctx: ApiContext = {}): Promise
     throw r;
   });
   const all = interleave(lists);
-  const videos = q ? all : all.sort((a, b) => (b.publishedAt ?? '').localeCompare(a.publishedAt ?? ''));
+  const sorted = q ? all : all.sort((a, b) => (b.publishedAt ?? '').localeCompare(a.publishedAt ?? ''));
+  const videos = await withDescriptions(sorted, ctx);
   return { videos, quota: quota ?? (await ctx.meter?.peek('youtube_search')) };
+}
+
+/** YouTube answers up to 50 videos in one call. */
+const VIDEOS_PER_CALL = 50;
+
+/**
+ * Add each video's full description (search results only carry the first line or two).
+ * One call per 50 videos, 1 unit each, cached, and not counted as a search. If YouTube
+ * can't be asked, the videos come back without descriptions: the app then just offers
+ * "Get recipe" as before.
+ */
+async function withDescriptions(videos: VideoSummary[], ctx: ApiContext): Promise<VideoSummary[]> {
+  const ids = Array.from(new Set(videos.map((v) => v.id)));
+  if (!ids.length) return videos;
+  const calls: YtCall[] = [];
+  for (let i = 0; i < ids.length; i += VIDEOS_PER_CALL) {
+    calls.push({ path: 'videos', params: { part: 'snippet', id: ids.slice(i, i + VIDEOS_PER_CALL).join(','), maxResults: String(VIDEOS_PER_CALL) } });
+  }
+  let results: (VideoList | SocialError)[];
+  try {
+    ({ results } = await ytMany<VideoList>(calls, ctx));
+  } catch {
+    return videos;
+  }
+  const descriptions = new Map<string, string>();
+  for (const r of results) {
+    if (r instanceof SocialError) continue;
+    for (const item of r.items ?? []) {
+      if (item.id && typeof item.snippet?.description === 'string') descriptions.set(item.id, item.snippet.description);
+    }
+  }
+  return videos.map((v) => (descriptions.has(v.id) ? { ...v, description: descriptions.get(v.id) } : v));
 }
 
 export const YoutubeChannelSchema = z.object({
@@ -287,13 +326,15 @@ function isoMinutes(d: string | undefined): number | undefined {
   return total || undefined;
 }
 
+type VideoList = {
+  items?: { id?: string; snippet?: SearchItem['snippet'] & { description?: string }; contentDetails?: { duration?: string } }[];
+};
+
 /** A video's title and full description (where creators write the recipe). */
 export async function youtubeVideo(raw: unknown, ctx: ApiContext = {}): Promise<VideoDetails> {
   const p = YoutubeVideoSchema.safeParse(raw);
   if (!p.success) throw new SocialError(400, 'That is not a YouTube video link.');
-  const r = await yt<{
-    items?: { id?: string; snippet?: SearchItem['snippet'] & { description?: string }; contentDetails?: { duration?: string } }[];
-  }>('videos', { part: 'snippet,contentDetails', id: p.data.videoId }, ctx);
+  const r = await yt<VideoList>('videos', { part: 'snippet,contentDetails', id: p.data.videoId }, ctx);
   const item = r.items?.[0];
   const v = toVideo(item?.id, item?.snippet);
   if (!item || !v) throw new SocialError(404, 'That video is private, deleted, or not on YouTube.');

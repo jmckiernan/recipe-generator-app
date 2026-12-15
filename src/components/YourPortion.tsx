@@ -6,8 +6,9 @@
 import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData } from '../state';
 import { getProfile, saveProfile } from '../db/repo';
-import { PORTIONS, type PortionSize } from '../domain/household';
+import type { PortionSize } from '../domain/household';
 import { Card, Chip, H2, Muted, Row } from './ui';
+import { PortionPicker } from './PortionPicker';
 import { useT } from '../i18n/LanguageProvider';
 
 export function YourPortion() {
@@ -26,10 +27,8 @@ export function YourPortion() {
     <Card>
       <H2>{t('account.profile.portionTitle')}</H2>
       <Muted>{t('account.profile.portionHint')}</Muted>
+      <PortionPicker value={profile.portion ?? 'adult'} onChange={(portion) => setMine({ portion })} />
       <Row>
-        {PORTIONS.map((p) => (
-          <Chip key={p.value} label={p.label} active={(profile.portion ?? 'adult') === p.value} onPress={() => setMine({ portion: p.value })} />
-        ))}
         <Chip label={t('account.people.prefersMild')} active={!!profile.mild} onPress={() => setMine({ mild: !profile.mild })} />
       </Row>
     </Card>

@@ -5,12 +5,13 @@
 // The video link is always kept so the app can send you to watch it.
 
 import { Platform } from 'react-native';
-import type { Recipe, RecipeIngredient } from '../domain/types';
+import type { InventoryItem, Profile, Recipe, RecipeIngredient } from '../domain/types';
 import { recipeFromHtml } from '../domain/recipeImport';
 import { parseIngredientLine } from '../domain/ingredientLine';
 import { normalizeName } from '../domain/normalize';
 import {
   cleanVideoTitle,
+  inspiredByVideo,
   instagramPostUrl,
   parseCaption,
   recipeFromCaption,
@@ -22,13 +23,39 @@ import {
   type VideoMeta,
 } from '../domain/social';
 import { t } from '../i18n';
-import { aiConfigured, fetchRecipeHtml, getInstagramPost, getYoutubeVideo, readRecipeText, type ReadRecipe } from './client';
+import { aiConfigured, fetchRecipeHtml, getInstagramPost, getYoutubeVideo, readRecipeText, recipeFromIdea, type ReadRecipe } from './client';
 
 /** Instagram didn't show us the caption: ask the person to paste it. */
 export class NeedCaptionError extends Error {
   constructor(public author?: string) {
     super(t('library.socialImport.needCaption'));
   }
+}
+
+/** The video or post has no written recipe we could find. Carries the video so AI can write one for its dish. */
+export class NoRecipeError extends Error {
+  constructor(public video: VideoMeta) {
+    super(t(video.platform === 'youtube' ? 'library.socialImport.noRecipeVideo' : 'library.socialImport.noRecipePost'));
+  }
+}
+
+/**
+ * No written recipe: AI writes one for the dish the person names (the video's title,
+ * or what they changed it to). Marked as AI-written, never as the creator's recipe.
+ */
+export async function writeForVideo(
+  video: VideoMeta,
+  dish: string,
+  ctx: { inventory: InventoryItem[]; profile: Profile },
+): Promise<Recipe> {
+  const where = video.platform === 'youtube' ? 'YouTube video' : 'Instagram post';
+  const r = await recipeFromIdea({
+    dish: dish.trim().slice(0, 200),
+    notes: `From the ${where} "${video.title}"${video.creator ? ` by ${video.creator}` : ''}.`.slice(0, 500),
+    inventory: ctx.inventory,
+    profile: ctx.profile,
+  });
+  return inspiredByVideo(r, video);
 }
 
 /** A web page's HTML: straight from the phone, or through the server on the web (browsers block reading other sites). */
@@ -97,7 +124,7 @@ async function recipeFromText(text: string, meta: VideoMeta): Promise<Recipe> {
     if (r) return r;
   }
 
-  throw new Error(t(meta.platform === 'youtube' ? 'library.socialImport.noRecipeVideo' : 'library.socialImport.noRecipePost'));
+  throw new NoRecipeError(meta);
 }
 
 function fromRead(read: ReadRecipe, meta: VideoMeta): Recipe | null {

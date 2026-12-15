@@ -116,14 +116,20 @@ function youtube(ns: string, url: URL): Response {
     return json(200, { items: [{ id: 'UCe2eChannel000000000001', snippet: { title: 'E2E Kitchen', customUrl: '@e2ekitchen', thumbnails: { medium: { url: YT_THUMB } } } }] });
   }
   if (path === 'videos') {
-    const id = url.searchParams.get('id') ?? '';
-    if (id === 'e2eMissing0') return json(200, { items: [] });
-    const description =
-      id === 'e2eNoRecipe'
+    // One id (Get recipe), or several at once (the descriptions sent with search results).
+    const ids = (url.searchParams.get('id') ?? '').split(',').filter((id) => id && id !== 'e2eMissing0');
+    // The third search result, like a challenge video, has no written recipe.
+    const noRecipe = (id: string) => id === 'e2eNoRecipe' || id === vid(3);
+    const description = (id: string) =>
+      noRecipe(id)
         ? 'Thanks for watching! Follow me on Instagram. Gear I use: https://example.invalid/gear'
         : 'Garlic butter noodles\n\nIngredients:\n- 8 oz spaghetti\n- 3 tbsp butter\n- 4 cloves garlic\n- 1/4 cup parmesan\n\n1. Boil the pasta.\n2. Melt butter with garlic.\n3. Toss and top with parmesan.\n\n#pasta #easy';
     return json(200, {
-      items: [{ id, snippet: { ...snippet(1, 'Garlic butter noodles #shorts'), description }, contentDetails: { duration: 'PT12M31S' } }],
+      items: ids.map((id) => ({
+        id,
+        snippet: { ...snippet(1, 'Garlic butter noodles #shorts'), description: description(id) },
+        contentDetails: { duration: 'PT12M31S' },
+      })),
     });
   }
   return json(404, { error: { code: 404, message: 'not found', errors: [{ reason: 'notFound' }] } });
