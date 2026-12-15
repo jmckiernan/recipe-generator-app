@@ -607,6 +607,24 @@ export const en = {
         c4: 'On Tonight, under Search recipes → Browse by appliance, pick Ninja Creami with the search box empty: Creami recipes show even if none fit tonight\'s filters, with "See all … in Collections".',
       },
     },
+    'simple-meals': {
+      name: 'Simple meals',
+      where: 'Tonight → Simple meals, or Collections → Simple meals (sidebar: Simple meals)',
+      how: {
+        h1: 'Every recipe made from only 2, 3 or 4 ingredients, including the recipe bank\'s set written for this. Salt, black pepper, plain cooking oil and water are free; everything else counts, butter, sugar, flour, soy sauce and spices included. Optional garnishes don\'t count (src/domain/simpleMeals.ts).',
+        h2: 'Filter by number of ingredients (Any, 2, 3, 4; a 1-ingredient dish goes with the 2s) and kind of dish (Breakfast, Lunch & dinner, Snacks & sides, Sweets), each with its count. The filters stay in the address, so Back from a recipe keeps them.',
+        h3: '"You can make now" uses My Food, with your staples counted as had. "Worth picking up" names the one thing that finishes the most meals you\'re one thing away from. "+ List" adds what a meal is missing.',
+        h4: 'Ingredients name the kind of product, with a brand as a tip: "garlic and herb cheese spread (e.g. Boursin)". Brand names and other spellings in My Food match too: Boursin, SPAM, Nutella, scallions for green onion, za\'atar.',
+        h5: 'Allergens that packaged foods hide (pesto, curry roux, chili crisp, tsuyu, kimchi…) count for the allergy filter everywhere. Meals with an allergen for whoever you\'re cooking for are left out.',
+        h6: 'The recipe page of any 2-4 ingredient dish says "3 ingredients + salt, pepper and oil" and links back here.',
+      },
+      check: {
+        c1: 'Open Simple meals and tap 2: only 2-ingredient dishes show, and the kind chips count 2-ingredient dishes.',
+        c2: 'With eggs in My Food, egg dishes that need one more thing show under "One thing away"; "+ List" puts that thing on the shopping list.',
+        c3: 'Add a tree-nut allergy in Taste: dishes with pesto disappear.',
+        c4: 'Open a 3-ingredient dish: under Ingredients it says "3 ingredients + …", and "More simple meals ›" opens this screen on 3.',
+      },
+    },
     collections: {
       name: 'Collections',
       where: 'Sidebar → Collections (phone: Taste & settings → Collections, or My recipes → Browse collections)',
@@ -1681,6 +1699,24 @@ export const es: typeof en = {
         c2: 'En Colecciones elige Ninja Creami en Hecho con y luego toca Sin cocinar: la lista se reduce a ambas.',
         c3: 'En Esta noche, con "Solo recetas con mis utensilios" activado, toca "Hecho con…" y elige un utensilio que no tienes: sus recetas aparecen, con una nota.',
         c4: 'En Esta noche, en Buscar recetas → Buscar por aparato, elige Ninja Creami con el buscador vacío: aparecen recetas de Creami aunque ninguna encaje con los filtros de esta noche, con "Ver los … resultados en Colecciones".',
+      },
+    },
+    'simple-meals': {
+      name: 'Comidas sencillas',
+      where: 'Esta noche → Comidas sencillas, o Colecciones → Comidas sencillas (barra lateral: Comidas sencillas)',
+      how: {
+        h1: 'Todas las recetas con solo 2, 3 o 4 ingredientes, incluida la colección del banco de recetas escrita para esto. La sal, la pimienta negra, el aceite común y el agua no cuentan; todo lo demás sí, incluidos la mantequilla, el azúcar, la harina, la salsa de soya y las especias. Las guarniciones opcionales no cuentan (src/domain/simpleMeals.ts).',
+        h2: 'Filtra por número de ingredientes (Cualquiera, 2, 3, 4; un platillo de 1 ingrediente va con los de 2) y tipo de platillo (Desayuno, Comida y cena, Botanas y guarniciones, Dulces), cada uno con su número. Los filtros quedan en la dirección, así que Atrás desde una receta los conserva.',
+        h3: '"Puedes preparar ya" usa Mi comida y cuenta tus básicos como que los tienes. "Vale la pena comprar" muestra la cosa que completa más comidas a las que les falta una. "+ Lista" agrega lo que le falta a una comida.',
+        h4: 'Los ingredientes dicen el tipo de producto, con una marca como sugerencia: "queso untable de ajo y finas hierbas (p. ej. Boursin)". Las marcas y otras formas de escribir en Mi comida también coinciden: Boursin, SPAM, Nutella, scallions por cebollín, za\'atar.',
+        h5: 'Los alérgenos que esconden los alimentos empacados (pesto, roux de curry, chili crisp, tsuyu, kimchi…) cuentan para el filtro de alergias en toda la app. Se omiten las comidas con un alérgeno para quienes van a comer.',
+        h6: 'La página de cualquier receta de 2 a 4 ingredientes dice "3 ingredientes + sal, pimienta y aceite" y enlaza de vuelta aquí.',
+      },
+      check: {
+        c1: 'Abre Comidas sencillas y toca 2: solo aparecen platillos de 2 ingredientes, y las opciones de tipo cuentan los de 2 ingredientes.',
+        c2: 'Con huevos en Mi comida, los platillos de huevo a los que les falta una cosa aparecen en "Te falta una cosa"; "+ Lista" pone esa cosa en la lista de compras.',
+        c3: 'Agrega una alergia a las nueces en Gustos: desaparecen los platillos con pesto.',
+        c4: 'Abre un platillo de 3 ingredientes: bajo Ingredientes dice "3 ingredientes + …", y "Más comidas sencillas ›" abre esta pantalla en 3.',
       },
     },
     collections: {

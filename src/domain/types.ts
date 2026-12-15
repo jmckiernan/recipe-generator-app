@@ -63,6 +63,8 @@ export interface RecipeIngredient {
   aisle?: Aisle;
   /** Allergens a packaged product contains that its name doesn't show ("pesto" → pine nuts, dairy). */
   contains?: string[];
+  /** A brand to look for, as a tip ("Boursin" for garlic and herb cheese spread). Any brand of the product works. */
+  brand?: string;
 }
 
 /** Grocery chains with built-in store meals. */

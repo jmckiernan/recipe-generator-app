@@ -14,7 +14,8 @@ export interface Targets {
 
 /** Shares of the bank. Weeknight dinners dominate because that's what people ask for most. */
 export const SHARES: Targets = {
-  meal: { dinner: 0.55, lunch: 0.25, breakfast: 0.15, side: 0.05 },
+  // Snacks and desserts are only planned by hand, for simple dishes (recipe-bank-simple).
+  meal: { dinner: 0.55, lunch: 0.25, breakfast: 0.15, side: 0.05, snack: 0, dessert: 0 },
   protein: {
     chicken: 0.2,
     beef: 0.1,

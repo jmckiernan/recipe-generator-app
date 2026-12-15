@@ -19,6 +19,7 @@ const MAIN: { href: Href; path: string; label: TKey; icon: string }[] = [
   { href: '/list', path: '/list', label: 'nav.sidebar.shoppingList', icon: '🛒' },
   { href: '/recipes', path: '/recipes', label: 'nav.sidebar.myRecipes', icon: '📖' },
   { href: '/collections', path: '/collections', label: 'nav.sidebar.collections', icon: '📚' },
+  { href: '/simple-meals', path: '/simple-meals', label: 'nav.sidebar.simpleMeals', icon: '🥄' },
 ];
 
 const MORE: { href: Href; path: string; label: TKey }[] = [

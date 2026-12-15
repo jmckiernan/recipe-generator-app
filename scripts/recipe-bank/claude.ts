@@ -7,7 +7,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { GeneratedSetSchema, PlanRoundSchema, type Brief, type GeneratedSet, type PlannedDish } from './schema';
-import { PLAN_SYSTEM, RECIPE_SYSTEM, planPrompt, recipePrompt } from './prompts';
+import { PLAN_SYSTEM, planPrompt, recipePrompt, systemFor } from './prompts';
 import type { Targets } from './coverage';
 
 export const DEFAULT_MODEL = 'claude-opus-5-5';
@@ -62,9 +62,23 @@ function readSet(slug: string, msg: Pick<Anthropic.Message, 'content' | 'stop_re
   } catch {
     return { slug, ok: false, error: 'reply was not JSON', retry: true };
   }
-  const parsed = GeneratedSetSchema.safeParse(json);
+  const parsed = GeneratedSetSchema.safeParse(withContains(json));
   if (!parsed.success) return { slug, ok: false, error: `reply didn't match the recipe shape: ${parsed.error.issues[0]?.message ?? ''}`, retry: true };
   return { slug, ok: true, set: parsed.data };
+}
+
+/**
+ * Replies from before ingredients had `contains` (a batch downloaded again on a new
+ * machine) read as containing nothing extra, so they still parse.
+ */
+function withContains(json: unknown): unknown {
+  if (!json || typeof json !== 'object') return json;
+  for (const part of ['recipe', 'quick', 'highProtein']) {
+    const r = (json as Record<string, { ingredients?: unknown } | null | undefined>)[part];
+    if (!r || !Array.isArray(r.ingredients)) continue;
+    for (const ing of r.ingredients) if (ing && typeof ing === 'object' && !('contains' in ing)) (ing as { contains: string[] }).contains = [];
+  }
+  return json;
 }
 
 export function anthropicClient(opts: { model?: string; effort?: Effort } = {}): ModelClient {
@@ -97,7 +111,7 @@ export function anthropicClient(opts: { model?: string; effort?: Effort } = {}):
         max_tokens: RECIPE_MAX_TOKENS,
         betas: ['server-side-fallback-2026-07-01'],
         fallbacks: 'default',
-        system: RECIPE_SYSTEM,
+        system: systemFor(brief),
         output_config: { effort, format: betaZodOutputFormat(GeneratedSetSchema) },
         messages: [{ role: 'user', content: recipePrompt(brief) }],
       });
@@ -113,7 +127,7 @@ export function anthropicClient(opts: { model?: string; effort?: Effort } = {}):
           params: {
             model,
             max_tokens: RECIPE_MAX_TOKENS,
-            system: RECIPE_SYSTEM,
+            system: systemFor(b),
             output_config: { effort, format },
             messages: [{ role: 'user', content: recipePrompt(b) }],
           },

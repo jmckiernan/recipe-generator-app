@@ -141,6 +141,8 @@ describe('ingredient swaps', () => {
     expect(swapsListedFor('fresh basil').map((s) => s.id)).toEqual(['basil-dried']);
     expect(swapsListedFor('heavy cream').length).toBeGreaterThan(0);
     expect(swapsListedFor('ice cream')).toEqual([]);
+    // A spread with garlic in its name isn't garlic.
+    expect(swapsListedFor('garlic and herb cheese spread')).toEqual([]);
   });
   test('never suggests an allergen for whoever you are cooking for', () => {
     const items = [item(1, 'milk'), item(2, 'lemon'), item(3, 'plain yogurt'), item(4, 'oat milk')];
