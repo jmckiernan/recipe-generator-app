@@ -175,6 +175,7 @@ describe('frozen food', () => {
     // Leafy greens has no freezer time; frozen greens keep like other frozen vegetables.
     ['frozen spinach', 'veg'],
     ['frozen chopped spinach', 'veg'],
+    ['birds eye frozen spinach', 'veg'],
     ['espinacas congeladas', 'veg'],
   ])('%s → %s', (name, group) => {
     expect(classify(name)).toBe(group);
@@ -200,8 +201,15 @@ describe('frozen food', () => {
     'frozen shrimp',
     'frozen bread',
     'organic frozen blueberries',
+    // "frozen" after a brand or after the food.
+    'birds eye frozen peas',
+    'great value frozen broccoli',
+    'kirkland frozen blueberry',
+    'chicken thighs frozen',
+    'flash frozen salmon',
     'chícharos congelados',
     'espinacas congeladas',
+    'pollo congelado',
   ])('%s lives in the freezer', (name) => {
     expect(place(name)).toBe('freezer');
   });
@@ -211,7 +219,13 @@ describe('frozen food', () => {
     expect(place('spinach')).toBe('fridge');
     expect(place('bread')).toBe('pantry');
     expect(place('previously frozen salmon')).toBe('fridge');
+    expect(place('previously-frozen shrimp')).toBe('fridge');
+    expect(place('fresh never frozen chicken')).toBe('fridge');
+    expect(place('thawed frozen shrimp')).toBe('fridge');
+    expect(place('frozen shrimp thawed')).toBe('fridge');
     expect(place('salmón previamente congelado')).toBe('fridge');
+    expect(place('pollo nunca congelado')).toBe('fridge');
+    expect(place('pollo descongelado')).toBe('fridge');
   });
 
   test('frozen food still counts for recipes that call for the food', () => {
