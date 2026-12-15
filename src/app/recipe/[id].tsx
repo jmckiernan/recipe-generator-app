@@ -484,7 +484,7 @@ function FoodRecipeScreen() {
                       </Text>
                     </Row>
                     {!have && !ing.optional && <SwapHint name={ing.name} chosen={swapped} options={swapOptions(ing.name, swapCtx)} onPick={pickSwap} />}
-                    {isProteinPowder(ing.name) && <ProteinPowderLink name={ing.name} allergies={data.planningProfile.allergies} />}
+                    {isProteinPowder(ing.name) && <ProteinPowderLink name={ing.name} allergies={data.planningProfile.allergies} recipeId={recipe.id} />}
                   </View>
                 );
               })}

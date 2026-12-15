@@ -11,7 +11,7 @@ import { useT } from '../i18n/LanguageProvider';
 import { useColors } from './ui';
 import { StoreLink } from './GearLinks';
 
-export function ProteinPowderLink({ name, allergies }: { name: string; allergies: string[] }) {
+export function ProteinPowderLink({ name, allergies, recipeId }: { name: string; allergies: string[]; recipeId?: string }) {
   const { t } = useT();
   const C = useColors();
   const shop = useShopLinks();
@@ -21,7 +21,7 @@ export function ProteinPowderLink({ name, allergies }: { name: string; allergies
   const label = link.plant ? t('tonight.gear.plantProteinPowderOptions') : t('tonight.gear.proteinPowderOptions');
   return (
     <View style={{ paddingLeft: 18, gap: 2, alignItems: 'flex-start' }}>
-      <StoreLink url={link.url} label={label} a11y={label} />
+      <StoreLink url={link.url} label={label} a11y={label} placement="protein_powder" recipeId={recipeId} />
       <Text style={{ fontSize: 12, color: C.muted }}>{amazonDisclosure()}</Text>
     </View>
   );
