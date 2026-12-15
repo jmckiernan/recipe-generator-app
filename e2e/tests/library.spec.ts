@@ -81,30 +81,33 @@ test.describe('simple meals', () => {
   });
 
   test('with food: make now, one thing away, and the one thing worth buying goes on the list once', async ({ app, page, t }) => {
+    // Tonight, mounted under this screen and hidden, shows some of the same dishes and the
+    // same "finishes N meals" section: look at this screen only.
+    const text = (what: string | RegExp, exact?: boolean) => app.live(page.getByText(what, { exact }));
     await app.start();
     await app.addFood('bread, tortillas, eggs');
     await app.open('/simple-meals');
     const now = t('library.simpleMealsScreen.canMakeTitle');
-    await expect(page.getByText(now)).toBeVisible();
+    await expect(text(now)).toBeVisible();
     // Fried egg on toast: egg and bread, both had.
-    await expect(page.getByText('Fried egg on toast', { exact: true })).toBeVisible();
+    await expect(text('Fried egg on toast', true)).toBeVisible();
     // Cheese finishes grilled cheese and a quesadilla.
-    await expect(page.getByText(t('tonight.unlocks.title'))).toBeVisible();
-    const cheese = page.getByText(/^cheese: finishes \d+ meals: /);
+    await expect(text(t('tonight.unlocks.title'))).toBeVisible();
+    const cheese = text(/^cheese: finishes \d+ meals: /);
     await expect(cheese).toContainText('Grilled cheese');
     await expect(cheese).toContainText('Cheese quesadilla');
     const unlockCard = page.locator('div').filter({ has: cheese }).filter({ has: page.getByRole('button', { name: t('tonight.unlocks.addToList'), exact: true }) }).last();
     await unlockCard.getByRole('button', { name: t('tonight.unlocks.addToList'), exact: true }).first().click();
-    await expect(page.getByText(t('tonight.unlocks.added', { item: 'cheese' }))).toBeVisible();
+    await expect(text(t('tonight.unlocks.added', { item: 'cheese' }))).toBeVisible();
     await unlockCard.getByRole('button', { name: t('tonight.unlocks.addToList'), exact: true }).first().click();
-    await expect(page.getByText(t('tonight.unlocks.alreadyOnList', { item: 'cheese' }))).toBeVisible();
+    await expect(text(t('tonight.unlocks.alreadyOnList', { item: 'cheese' }))).toBeVisible();
     await app.nav('list');
-    await expect(page.getByText('cheese', { exact: true }).first()).toBeVisible();
+    await expect(text('cheese', true).first()).toBeVisible();
 
     // Buy it: grilled cheese is ready.
     await app.addFood('cheese');
     await app.open('/simple-meals');
-    const ready = page.locator('div').filter({ has: page.getByText(now, { exact: true }) }).filter({ has: page.getByText('Grilled cheese', { exact: true }) }).last();
+    const ready = page.locator('div').filter({ has: text(now, true) }).filter({ has: text('Grilled cheese', true) }).last();
     await expect(ready).toBeVisible();
   });
 });

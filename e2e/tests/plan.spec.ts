@@ -5,7 +5,7 @@
 
 import type { Page } from '@playwright/test';
 import { expect, test } from '../support/fixtures';
-import type { App } from '../support/app';
+import { LIVE, type App } from '../support/app';
 
 const KITCHEN =
   'milk, cheese, butter, 6 eggs, bread, pasta, chicken, rice, 2 onions, garlic, spinach, 3 tomatoes, black beans, tortillas, oats, banana, yogurt, ground beef, lettuce, potatoes';
@@ -34,9 +34,9 @@ function meal(page: Page, label: string, which: 'Breakfast' | 'Lunch' | 'Dinner'
     .last();
 }
 
-/** The recipe titles of the plan, in order. */
+/** The recipe titles of the plan, in order (not Tonight's, still in the page behind it). */
 async function planTitles(page: Page) {
-  return page.getByRole('link').filter({ hasNot: page.getByRole('img') }).allInnerTexts();
+  return page.getByRole('link').filter({ hasNot: page.getByRole('img') }).and(page.locator(LIVE)).allInnerTexts();
 }
 
 async function startWithFood(app: App) {
@@ -50,7 +50,8 @@ async function makePlan(page: Page, t: App['t']) {
   await expect(page.getByRole('button', { name: t('plan.week.replan') })).toBeVisible({ timeout: 20_000 });
 }
 
-const chip = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+// Tonight has Breakfast, Lunch and Dinner chips too, on its screen behind this one.
+const chip = (page: Page, name: string) => page.getByRole('button', { name, exact: true }).and(page.locator(LIVE));
 
 test.describe('week plan', () => {
   test('Plan my week waits for food, and says so @es @desktop', async ({ app, page, t }) => {

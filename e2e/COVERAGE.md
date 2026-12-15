@@ -212,8 +212,8 @@ Each of the 7 AI routes is called with a valid request from a paid account: reci
 
 For each route, the tests check:
 - a success, which counts against the allowance;
-- the AI declining: a 422 with words for that screen, not counted;
-- each failure of the Claude API: 429, 500, 529, timeout, dropped connection, text that isn't JSON, empty text, and JSON of the wrong shape (find-recipes only for the first five; its answer is a tool call). Each must give a message a person understands, no raw programming text, and the request back.
+- the AI declining: a 422 with words for that screen; it counts, since the AI read the request;
+- each failure of the Claude API: 429, 500, 529, timeout, dropped connection, text that isn't JSON, empty text, and JSON of the wrong shape (find-recipes only for the first five; its answer is a tool call). Each must give a message a person understands and no raw programming text. A request the API turned away or that never reached it (429, 500, 529, dropped connection) is given back; one the AI answered or timed out on counts, because it was paid for.
 
 67 tests. ✓ (was E2E-039 in 7 of them, E2E-041 in 32). Tonight's screen shows the same messages for /api/recipes (ai.spec).
 

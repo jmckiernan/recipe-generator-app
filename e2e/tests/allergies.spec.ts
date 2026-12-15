@@ -188,7 +188,17 @@ test.describe('allergies hide food everywhere', () => {
     watch.dialogAnswer = 'dismiss';
     await app.button(t('common.remove')).click();
     expect.soft(watch.dialogs.some((d) => d.startsWith('confirm:')), 'a confirm was shown').toBe(true);
-    await expect(page.getByText('Mia', { exact: true })).toBeVisible({ timeout: 3_000 });
+    // Kept, and still being edited.
+    await expect(page.getByPlaceholder(t('account.people.namePlaceholder'))).toHaveValue('Mia');
+    await app.button(t('common.cancel')).click();
+    // Listed by name and portion size ("Mia · Adult").
+    const mia = page.getByText(/^Mia · /);
+    await expect(mia).toBeVisible();
+    // Saying yes removes them.
+    await app.button(t('common.edit')).first().click();
+    watch.dialogAnswer = 'accept';
+    await app.button(t('common.remove')).click();
+    await expect(mia).toHaveCount(0);
   });
 });
 

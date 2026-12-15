@@ -96,6 +96,7 @@ All run in the America/New_York time zone.
 - No fixed sleeps. Wait for what the person would see (`expect(…).toBeVisible()`, `expect.poll`).
 - react-native-web drops `accessibilityState`; only `aria-*` props reach the page. Chips say whether they're on with `aria-pressed`, the sidebar marks the open screen with `aria-current="page"`, checkboxes use `aria-checked` and expanders `aria-expanded` (`src/components/a11yState.ts`). `setting()` in `settings.spec.ts` waits for `aria-pressed`.
 - Inactive tab screens stay mounted, so their text counts in `getByText` and in `document.body.innerText`. Scope locators to the card or screen you mean.
+- On the web those screens are marked `inert`, which Playwright's role queries don't skip: `app.button`, `app.link`, `app.heading` and `app.foodRows` leave them out, and `locator.and(page.locator(LIVE))` does the same for any locator.
 - **Before a reload or `page.goto`:**
   - wait for the app to confirm a save ("Added 1 to your shopping list"); a reload can cut off a write still in flight;
   - wait for the address after a click that navigates (`toHaveURL`). Going back to a tab steps back through the browser history a moment after the screen draws, and a `page.goto` started before then is cancelled (`net::ERR_ABORTED`). `app.nav()` already waits.

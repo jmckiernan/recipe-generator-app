@@ -85,22 +85,23 @@ test.describe('AI ideas', () => {
     await expect(page.getByLabel(t('account.plan.usageA11y', { label: t('account.plan.kinds.ai'), used: 3, limit: 3 }))).toBeVisible();
   });
 
-  // [what the fake Claude API does, what the person should be told, open finding]
-  const FAILURES: [string, AiReply, RegExp, string?][] = [
-    ['429 rate limit', { status: 429, type: 'rate_limit_error', message: 'Too many requests' }, /busy|try again/i],
-    ['500 from the AI', { status: 500, type: 'api_error', message: 'Internal error' }, /try again/i],
-    ['529 overloaded', { status: 529, type: 'overloaded_error', message: 'Overloaded' }, /busy|try again/i],
-    ['a timeout', { timeout: true }, /took too long/i],
-    ['a dropped connection', { networkError: true }, /reach|connection|try again/i],
-    ['text that isn\'t JSON', { text: 'Sure! Here are some recipes: 1. Soup' }, /try again/i],
-    ['empty text', { text: '' }, /try again/i],
-    ['whitespace only', { text: '   \n  ' }, /try again/i],
-    ['JSON of the wrong shape', { json: { recipes: 'none' } }, /try again/i],
-    ['a refusal', { refusal: true }, /declined this request\. Try rephrasing/],
+  // [what the fake Claude API does, what the person should be told, whether the request is
+  // given back]: it is when the AI turned it away or couldn't be reached; once the AI answered
+  // (or timed out mid-answer) it was paid for, so it counts (server/core.ts).
+  const FAILURES: [string, AiReply, RegExp, boolean][] = [
+    ['429 rate limit', { status: 429, type: 'rate_limit_error', message: 'Too many requests' }, /busy|try again/i, true],
+    ['500 from the AI', { status: 500, type: 'api_error', message: 'Internal error' }, /try again/i, true],
+    ['529 overloaded', { status: 529, type: 'overloaded_error', message: 'Overloaded' }, /busy|try again/i, true],
+    ['a timeout', { timeout: true }, /took too long/i, false],
+    ['a dropped connection', { networkError: true }, /reach|connection|try again/i, true],
+    ['text that isn\'t JSON', { text: 'Sure! Here are some recipes: 1. Soup' }, /try again/i, false],
+    ['empty text', { text: '' }, /try again/i, false],
+    ['whitespace only', { text: '   \n  ' }, /try again/i, false],
+    ['JSON of the wrong shape', { json: { recipes: 'none' } }, /try again/i, false],
+    ['a refusal', { refusal: true }, /declined this request\. Try rephrasing/, false],
   ];
-  for (const [what, reply, told, finding] of FAILURES) {
+  for (const [what, reply, told, givenBack] of FAILURES) {
     test(`the AI answering with ${what} shows a message and the next try works`, async ({ app, page, control, allow }) => {
-      if (finding) bug(finding);
       // Our server answers these with a 5xx, which the browser logs as a failed resource.
       allow(/the server responded with a status of 5\d\d/);
       await control.ai('recipes', [reply]);
@@ -108,7 +109,9 @@ test.describe('AI ideas', () => {
       await askButton(app).click();
       await expect(said(page, told)).toBeVisible();
       await expect(page.getByText(RAW)).toHaveCount(0);
-      expect(await control.rows('usage_daily'), 'a failed request is given back').toEqual([expect.objectContaining({ kind: 'ai', used: 0 })]);
+      expect(await control.rows('usage_daily'), givenBack ? 'turned away before the AI did any work: given back' : 'the AI did the work: it counts').toEqual([
+        expect.objectContaining({ kind: 'ai', used: givenBack ? 0 : 1 }),
+      ]);
       await askButton(app).click();
       await expect(ideaLinks(page).first()).toBeVisible();
       await expect(said(page, told)).toBeHidden();

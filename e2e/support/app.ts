@@ -16,6 +16,13 @@ export const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** Matches the whole accessible name, ignoring an emoji or icon before it. */
 export const named = (text: string) => new RegExp(`^(?:\\W+\\s)?${escape(text)}$`);
 
+/**
+ * Only what's on the screen in front. Tab screens you've left stay in the page, marked
+ * `inert` on the web (expo-router): nobody can click, focus or hear them, but Playwright's
+ * role queries still find them. Use as `locator.and(page.locator(LIVE))`.
+ */
+export const LIVE = ':not([inert], [inert] *)';
+
 export class App {
   constructor(
     readonly page: Page,
@@ -81,16 +88,21 @@ export class App {
     }
   }
 
+  /** `locator`, without what's on tab screens you've left (see LIVE). */
+  live(locator: Locator): Locator {
+    return locator.and(this.page.locator(LIVE));
+  }
+
   heading(name: string | RegExp, level = 1) {
-    return this.page.getByRole('heading', { name, level });
+    return this.live(this.page.getByRole('heading', { name, level }));
   }
 
   button(name: string | RegExp, exact = true): Locator {
-    return this.page.getByRole('button', { name: typeof name === 'string' && exact ? named(name) : name });
+    return this.live(this.page.getByRole('button', { name: typeof name === 'string' && exact ? named(name) : name }));
   }
 
   link(name: string | RegExp): Locator {
-    return this.page.getByRole('link', { name });
+    return this.live(this.page.getByRole('link', { name }));
   }
 
   /** Go to a main area with the tab bar (phone) or the sidebar (wide screens). */
@@ -118,19 +130,22 @@ export class App {
     await this.ready();
   }
 
-  /** Type into My Food's quick add and press Add. */
+  /** Type into My Food's quick add, press Add, and wait until the food is saved and shown. */
   async addFood(text: string, where?: 'fridge' | 'freezer' | 'pantry') {
     await this.nav('food');
     const box = this.page.getByPlaceholder(this.t('food.fridge.addPlaceholder'));
     await box.fill(text);
     if (where) await this.button(this.t(`food.places.${where}`)).first().click();
-    await this.button(this.t('common.add')).first().click();
+    const add = this.button(this.t('common.add')).first();
+    await add.click();
+    // The box empties at once; Add stays busy until the food is saved and in the list.
     await expect(box).toHaveValue('');
+    await expect(add).not.toHaveAttribute('aria-busy', 'true');
   }
 
   /** The rows on My Food, as their accessible names ("milk · 1 ~10 days Fridge"). */
   foodRows() {
-    return this.page.getByRole('button', { name: /·/ });
+    return this.live(this.page.getByRole('button', { name: /·/ }));
   }
 
   /** Sign in with the email code, through the Household screen. */
