@@ -4,13 +4,14 @@
 // in; in a household, any member can add or change them and everyone sees it.
 
 import { useState } from 'react';
-import { Platform, Alert, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData } from '../state';
 import { getProfile, saveProfile } from '../db/repo';
 import { removePerson, savePerson } from '../db/people';
 import { parseFoodList, PORTIONS, portionLabel, type Person, type PortionSize } from '../domain/household';
 import { Button, useColors, Card, Chip, H2, Input, Muted, Row } from './ui';
+import { confirm } from './confirm';
 import { useT } from '../i18n/LanguageProvider';
 
 interface Draft {
@@ -53,17 +54,12 @@ export function HouseholdPeople() {
     await refresh();
   };
 
-  const remove = (p: Person) => {
-    const doIt = async () => {
-      await removePerson(db, p.id);
-      setDraft(null);
-      await refresh();
-    };
-    if (Platform.OS === 'web') return doIt();
-    Alert.alert(t('account.people.removeTitle', { name: p.name }), t('account.people.removeBody'), [
-      { text: t('common.cancel'), style: 'cancel' },
-      { text: t('common.remove'), style: 'destructive', onPress: doIt },
-    ]);
+  // Asks first on the web too: their allergies stop counting once they're removed.
+  const remove = async (p: Person) => {
+    if (!(await confirm(t('account.people.removeTitle', { name: p.name }), t('account.people.removeBody'), t('common.remove')))) return;
+    await removePerson(db, p.id);
+    setDraft(null);
+    await refresh();
   };
 
   return (
@@ -81,7 +77,7 @@ export function HouseholdPeople() {
 
       {people.map((p) =>
         draft?.id === p.id ? (
-          <PersonForm key={p.id} draft={draft} onChange={setDraft} onSave={save} onCancel={() => setDraft(null)} onRemove={() => remove(p)} />
+          <PersonForm key={p.id} draft={draft} onChange={setDraft} onSave={save} onCancel={() => setDraft(null)} onRemove={() => void remove(p)} />
         ) : (
           <View key={p.id} style={{ paddingVertical: 4, gap: 2 }}>
             <Row style={{ justifyContent: 'space-between' }}>
