@@ -15,10 +15,10 @@ function StepButton({ text, onPress, disabled, a11y }: { text: string; onPress: 
   const C = useColors();
   return (
     <Pressable
-      onPress={() => !disabled && onPress()}
+      onPress={onPress}
+      disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={a11y}
-      accessibilityState={{ disabled }}
       hitSlop={6}
       style={{
         width: 38,

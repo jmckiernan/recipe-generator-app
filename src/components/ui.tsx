@@ -7,6 +7,7 @@ import { useWide, type PressState } from './layout';
 
 import { makeStyles, useColors, useTheme } from './useTheme';
 import { useT } from '../i18n/LanguageProvider';
+import { toggleState } from './a11yState';
 
 export { useColors };
 
@@ -44,7 +45,7 @@ export function Chip({
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityState={{ selected: !!active }}
+      {...toggleState(!!active)}
       style={[s.chip, active && s.chipActive]}
     >
       <Text style={[s.chipText, active && s.chipTextActive]}>{label}</Text>

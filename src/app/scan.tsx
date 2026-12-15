@@ -311,7 +311,7 @@ function ReceiptScan() {
             <Pressable
               key={`${i.name}-${idx}`}
               accessibilityRole="checkbox"
-              accessibilityState={{ checked: i.keep }}
+              aria-checked={i.keep}
               onPress={() => setItems(items.map((x, j) => (j === idx ? { ...x, keep: !x.keep } : x)))}
               style={{ flexDirection: 'row', gap: 10, alignItems: 'center', paddingVertical: 3 }}
             >

@@ -24,7 +24,7 @@ export function BabyNote({ recipe }: { recipe: Recipe }) {
     <Card>
       <H2>{`👶 ${t('plan.recipe.baby.title')}`}</H2>
       <Muted>{t('plan.recipe.baby.intro')}</Muted>
-      <Pressable onPress={() => setOpen((o) => !o)} accessibilityRole="button" accessibilityState={{ expanded: open }} testID="baby-note-toggle">
+      <Pressable onPress={() => setOpen((o) => !o)} accessibilityRole="button" aria-expanded={open} testID="baby-note-toggle">
         <Text style={{ color: C.primary, fontWeight: '600' }}>{open ? t('plan.recipe.baby.hide') : t('plan.recipe.baby.show')}</Text>
       </Pressable>
       {open && (

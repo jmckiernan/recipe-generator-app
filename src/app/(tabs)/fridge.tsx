@@ -439,7 +439,7 @@ function ItemRow({
       <Pressable
         onPress={onToggle}
         accessibilityRole={selecting ? 'checkbox' : 'button'}
-        accessibilityState={selecting ? { checked: picked } : undefined}
+        aria-checked={selecting ? picked : undefined}
       >
         <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
           {selecting && (

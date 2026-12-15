@@ -6,6 +6,7 @@ import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type PressableStateCallbackType, type ViewStyle } from 'react-native';
 import { router, type Href } from 'expo-router';
 import { useColors, makeStyles } from './useTheme';
+import { toggleState } from './a11yState';
 
 /** Pressable state on the web also reports mouse hover. */
 export type PressState = PressableStateCallbackType & { hovered?: boolean };
@@ -208,7 +209,7 @@ export function Segmented<T>({
               key={o.label}
               onPress={() => onChange(o.value)}
               accessibilityRole="button"
-              accessibilityState={{ selected: active }}
+              {...toggleState(active)}
               style={[l.segItem, i > 0 && l.segDivider, active && l.segActive]}
             >
               <Text style={[l.segText, active && l.segTextActive]} numberOfLines={1}>

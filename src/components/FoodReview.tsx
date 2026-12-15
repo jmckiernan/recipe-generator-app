@@ -64,7 +64,7 @@ export function FoodReview({
             <Pressable
               accessibilityRole="checkbox"
               accessibilityLabel={t('food.review.keep', { name: r.name })}
-              accessibilityState={{ checked: r.keep }}
+              aria-checked={r.keep}
               onPress={() => set(r.key, { keep: !r.keep })}
               hitSlop={8}
             >

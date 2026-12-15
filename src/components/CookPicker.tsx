@@ -50,7 +50,7 @@ export function CookPicker({
         onPress={() => setOpen((o) => !o)}
         accessibilityRole="button"
         accessibilityLabel={label}
-        accessibilityState={{ expanded: open }}
+        aria-expanded={open}
         style={{
           flexDirection: 'row',
           alignItems: 'center',

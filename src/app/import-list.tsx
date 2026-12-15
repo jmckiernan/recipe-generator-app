@@ -308,7 +308,7 @@ function LineCard({
         <Pressable
           onPress={() => onChange({ include: !l.include })}
           accessibilityRole="checkbox"
-          accessibilityState={{ checked: l.include }}
+          aria-checked={l.include}
           accessibilityLabel={t('food.import.importName', { name: l.name })}
           hitSlop={8}
           style={{

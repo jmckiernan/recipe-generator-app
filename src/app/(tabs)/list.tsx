@@ -224,7 +224,7 @@ function ListRow({ id, name, reason, checked }: { id: number; name: string; reas
       <Pressable
         style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}
         accessibilityRole="checkbox"
-        accessibilityState={{ checked }}
+        aria-checked={checked}
         accessibilityLabel={name}
         onPress={async () => {
           await repo.setShoppingChecked(db, id, !checked);
