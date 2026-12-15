@@ -70,6 +70,36 @@ describe('Spanish food names', () => {
     expect(classify('espinacas')).toBe('leafy');
     expect(classify('frijoles negros')).toBe('canned');
   });
+  test('everyday pantry words: olives, capers, pickles, syrups, molasses, piloncillo', () => {
+    expect(englishFood('aceitunas')).toBe('olives');
+    expect(englishFood('aceitunas negras')).toBe('black olives');
+    expect(englishFood('alcaparras')).toBe('capers');
+    expect(englishFood('pepinillos')).toBe('pickle');
+    expect(englishFood('jarabe')).toBe('syrup');
+    expect(englishFood('jarabe de maíz')).toBe('corn syrup');
+    expect(englishFood('melaza')).toBe('molasses');
+    expect(englishFood('piloncillo')).toBe('brown sugar');
+    // Kept in Spanish, singular, for display.
+    expect(normalizeName('Aceitunas verdes')).toBe('aceituna verde');
+    expect(normalizeName('alcaparras')).toBe('alcaparra');
+    // They match the recipes' English names.
+    expect(ingredientMatches('aceitunas', 'kalamata olive')).toBe(true);
+    expect(ingredientMatches('alcaparras', 'caper')).toBe(true);
+    expect(ingredientMatches('pepinillos', 'dill pickle')).toBe(true);
+    expect(ingredientMatches('piloncillo', 'brown sugar')).toBe(true);
+    expect(ingredientMatches('melaza', 'molasses')).toBe(true);
+    expect(ingredientMatches('aceitunas', 'olive oil')).toBe(false);
+    // And go where the English ones go.
+    expect(classify('aceitunas')).toBe('canned');
+    expect(classify('alcaparras')).toBe('condiments');
+    expect(classify('pepinillos')).toBe('condiments');
+    expect(classify('jarabe')).toBe('sweeteners');
+    expect(classify('melaza')).toBe('sweeteners');
+    expect(classify('piloncillo')).toBe('sweeteners');
+    // "Panela" alone is left out on purpose (queso panela in Mexico, cane sugar in Colombia).
+    expect(englishFood('panela')).toBeUndefined();
+    expect(classify('queso panela')).toBe('cheese');
+  });
 });
 
 describe('group and section labels', () => {
