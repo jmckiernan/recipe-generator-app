@@ -1,7 +1,7 @@
 // Cook mode: a recipe as big, one-at-a-time steps, after an ingredient checklist.
 
 import type { Recipe } from './types';
-import { nameForAmount, scaleAmount, scaleStepText } from './scale';
+import { ingredientParts, ingredientText, scaleAmount, scaleStepText } from './scale';
 import { swapFoods, type ChosenSwaps } from './swaps';
 import { displayAmount, displayStep, type UnitSystem } from './units';
 import { halfEggs } from './pans';
@@ -69,7 +69,7 @@ export function stepParts(text: string): StepPart[] {
 
 export interface ChecklistItem {
   key: string;
-  /** "1½ cups milk" */
+  /** "1½ cups milk", "1 lb ripe strawberry, hulled and quartered" */
   label: string;
   optional: boolean;
   /** Swapped: what you're using instead, and how much. */
@@ -96,7 +96,8 @@ export function cookChecklist(
   return recipe.ingredients.map((ing) => {
     const one = ing.amount ?? amountOf(ing.name);
     const amt = one ? (system ? displayAmount(one, ing.name, batches, system, opts) : scaleAmount(one, batches)) : undefined;
-    const label = `${amt ? `${amt} ` : ''}${nameForAmount(amt, ing.name)}`;
+    // "1 lb ripe strawberry, hulled and quartered": a note in the amount goes after the name.
+    const label = ingredientText(ingredientParts(amt, ing.name));
     const sw = chosen[ing.name];
     return {
       key: ing.name,

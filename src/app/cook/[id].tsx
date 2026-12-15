@@ -16,7 +16,7 @@ import { makeVariant, parseVariantId } from '../../domain/variants';
 import { defaultStyle } from '../../domain/nutrition';
 import { cookChecklist, cookSteps, stepParts } from '../../domain/cookMode';
 import { panNotes, weighsIn } from '../../domain/pans';
-import { formatClock, parseStepTimes } from '../../domain/cookTimes';
+import { formatClock, stepTimers } from '../../domain/cookTimes';
 import { decodeSwaps } from '../../domain/swaps';
 import { servingsFactor, unitSystemFor } from '../../domain/units';
 import type { Style } from '../../domain/types';
@@ -168,7 +168,7 @@ export default function CookScreen() {
 
   const big = wide ? 30 : 24;
   const step = page > 0 ? steps[page - 1] : undefined;
-  const stepTimes = step ? parseStepTimes(step.text) : [];
+  const stepTimes = step ? stepTimers(step.text) : [];
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top', 'bottom', 'left', 'right']}>

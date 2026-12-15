@@ -1,4 +1,4 @@
-import { formatClock, formatDuration, parseStepTimes } from '../src/domain/cookTimes';
+import { formatClock, formatDuration, parseStepTimes, stepTimers } from '../src/domain/cookTimes';
 import { cookChecklist, cookSteps, stepParts } from '../src/domain/cookMode';
 import { applySwaps, decodeSwaps, encodeSwaps, haveLabel, swapOptions, SWAPS, swapsListedFor, type SwapContext } from '../src/domain/swaps';
 import { changesForCooking, findItemFor } from '../src/domain/inventory';
@@ -46,6 +46,17 @@ describe('step timers', () => {
     expect(formatDuration(45)).toBe('45 sec');
     expect(formatDuration(7200)).toBe('2 hr');
   });
+  test('cook mode offers no timer for a limit or a warning', () => {
+    const timers = (st: string) => stepTimers(st).map((x) => x.label);
+    expect(timers("Let them macerate 15 minutes, tossing once halfway. Don't leave them much past an hour or they go mushy.")).toEqual(['15 min']);
+    expect(timers('Steep 3 minutes; longer than 5 minutes and it turns bitter.')).toEqual(['3 min']);
+    expect(timers('Marinate 30 minutes or up to 2 hours. Serve within 30 minutes.')).toEqual(['30 min']);
+    expect(timers('Do not cook beyond 2 minutes, or more than about 3 minutes.')).toEqual([]);
+    expect(timers('Sear no more than 2 minutes per side.')).toEqual(['2 min']);
+    expect(timers("Don't stir for 2 minutes, then bake 20-25 minutes.")).toEqual(['2 min', '20–25 min']);
+    // The full list still has them, for the wait-time checks that read it.
+    expect(parseStepTimes("Don't leave them much past an hour.").map((x) => x.label)).toEqual(['1 hr']);
+  });
   test('built-in recipes parse without throwing', () => {
     for (const r of BUILTIN_RECIPES) for (const st of r.steps) for (const t of parseStepTimes(st)) expect(t.seconds).toBeGreaterThan(0);
   });
@@ -86,6 +97,22 @@ describe('cook mode steps and checklist', () => {
     expect(list.map((i) => i.label)).toEqual(['2 cups flour', '2 cups buttermilk', '2 eggs']);
     expect(list[1].swap).toEqual({ foods: 'milk + lemon', ratio: sw.ratio, note: sw.note });
     expect(list[0].swap).toBeUndefined();
+  });
+  test('checklist puts a note in the amount after the name', () => {
+    const r = recipe({
+      ingredients: [
+        { name: 'strawberry', use: 'all', amount: '1 lb ripe, hulled and quartered (halved if small)' },
+        { name: 'balsamic vinegar', use: 'some', amount: '1½ tbsp, preferably aged' },
+        { name: 'avocado', use: 'all', amount: '2, diced' },
+        { name: 'chicken thigh', use: 'all', amount: '6 bone-in, skin-on' },
+      ],
+    });
+    expect(cookChecklist(r, 1, {}, () => undefined).map((i) => i.label)).toEqual([
+      '1 lb ripe strawberry, hulled and quartered (halved if small)',
+      '1½ tbsp balsamic vinegar, preferably aged',
+      '2 avocados, diced',
+      '6 bone-in, skin-on chicken thigh',
+    ]);
   });
   test('checklist falls back to the amounts table', () => {
     const r = recipe({ ingredients: [{ name: 'onion', use: 'half' }] });

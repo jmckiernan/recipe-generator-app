@@ -1,4 +1,4 @@
-import { formatQty, nameForAmount, scaleAmount, scaleStepText } from '../src/domain/scale';
+import { formatQty, ingredientParts, ingredientText, nameForAmount, scaleAmount, scaleStepText, splitAmountNote } from '../src/domain/scale';
 import { BUILTIN_RECIPES } from '../src/data/recipes';
 
 describe('batch scaling', () => {
@@ -33,6 +33,9 @@ describe('batch scaling', () => {
     expect(nameForAmount('3', 'tomato')).toBe('tomatoes');
     expect(nameForAmount('2', 'avocado')).toBe('avocados');
     expect(nameForAmount('2 cups', 'milk')).toBe('milk');
+    expect(nameForAmount('3 large', 'egg')).toBe('eggs');
+    expect(nameForAmount('1 medium', 'onion')).toBe('onion');
+    expect(nameForAmount('2 thick', 'slice')).toBe('slice');
   });
   test('every built-in amount scales without breaking', () => {
     for (const r of BUILTIN_RECIPES)
@@ -89,5 +92,61 @@ describe('scaling step text', () => {
   test('every built-in step scales without breaking', () => {
     for (const r of BUILTIN_RECIPES)
       for (const s of r.steps) expect(scaleStepText(s, 3, r.ingredients.map((i) => i.name))).not.toMatch(/NaN|undefined/);
+  });
+});
+
+describe('a note in an amount goes after the food name', () => {
+  test.each<[string | undefined, [string | undefined, string]]>([
+    ['1 lb ripe, hulled and quartered (halved if small)', ['1 lb ripe', ', hulled and quartered (halved if small)']],
+    ['1½ tbsp, preferably aged and slightly thick', ['1½ tbsp', ', preferably aged and slightly thick']],
+    ['¼ tsp freshly cracked, plus more to finish', ['¼ tsp freshly cracked', ', plus more to finish']],
+    ['½ cup (1 stick) unsalted, softened', ['½ cup (1 stick) unsalted', ', softened']],
+    ['½ cup (1 stick), softened', ['½ cup (1 stick)', ', softened']],
+    ['2, halved', ['2', ', halved']],
+    ['1 cup, packed', ['1 cup', ', packed']],
+    ['1 tbsp, fresh', ['1 tbsp', ', fresh']],
+    ['6 bone-in, skin-on, trimmed', ['6 bone-in, skin-on', ', trimmed']],
+    ['2 large, ripe', ['2 large, ripe', '']],
+    ['2 boneless, skinless', ['2 boneless, skinless', '']],
+    ['1 (14.5-oz, fire-roasted) can, drained', ['1 (14.5-oz, fire-roasted) can', ', drained']],
+    ['1 (14.5-oz, fire-roasted) can', ['1 (14.5-oz, fire-roasted) can', '']],
+    ['⅓ cup melted for the dough, ¼ cup soft for the frosting', ['⅓ cup melted', ' for the dough, ¼ cup soft for the frosting']],
+    ['1⅔ cups: ⅔ cup for the filling, 1 cup for the topping', ['1⅔ cups', ': ⅔ cup for the filling, 1 cup for the topping']],
+    ['1 cup, for the glaze', ['1 cup', ', for the glaze']],
+    ['2 cups (enough for 4)', ['2 cups (enough for 4)', '']],
+    ['1,000 g', ['1,000 g', '']],
+    ['1 lb thinly sliced', ['1 lb thinly sliced', '']],
+    ['2 cups', ['2 cups', '']],
+    [', for serving', [undefined, ', for serving']],
+    ['  ', [undefined, '']],
+    [undefined, [undefined, '']],
+  ])('%s', (amount, want) => {
+    expect(splitAmountNote(amount)).toEqual(want);
+  });
+});
+
+describe('ingredient lines', () => {
+  const line = (amount: string | undefined, food: string) => ingredientText(ingredientParts(amount, food));
+  test('a note goes after the name, and counts make the name plural', () => {
+    expect(line('1 lb ripe, hulled and quartered (halved if small)', 'strawberry')).toBe('1 lb ripe strawberry, hulled and quartered (halved if small)');
+    expect(line('¼ tsp freshly cracked, plus more to finish', 'black pepper')).toBe('¼ tsp freshly cracked black pepper, plus more to finish');
+    expect(line('3 large, at room temperature', 'egg')).toBe('3 large eggs, at room temperature');
+    expect(line('2, sliced', 'green onion')).toBe('2 green onions, sliced');
+    expect(line('1½ cups', 'milk')).toBe('1½ cups milk');
+    expect(line(undefined, 'salt')).toBe('salt');
+    expect(line('⅓ cup melted for the dough, ¼ cup soft for the frosting', 'butter')).toBe('⅓ cup melted butter for the dough, ¼ cup soft for the frosting');
+    expect(line('1⅔ cups: ⅔ cup for the filling, 1 cup for the topping', 'sour cream')).toBe('1⅔ cups sour cream: ⅔ cup for the filling, 1 cup for the topping');
+    expect(line(', for serving', 'basil')).toBe('basil, for serving');
+  });
+  test('the name is left out when the amount already says it', () => {
+    expect(line('8 leftover cookies, about 3 inches across', 'cookie')).toBe('8 leftover cookies, about 3 inches across');
+    expect(line('6 cups cubed leftover cake, pound cake or brownies (about 1 lb)', 'cake')).toBe(
+      '6 cups cubed leftover cake, pound cake or brownies (about 1 lb)',
+    );
+    expect(line('2 cloves', 'clove')).toBe('2 cloves');
+    expect(ingredientParts('8 leftover cookies', 'cookie')).toEqual({ measure: '8 leftover cookies', name: '', note: '' });
+    // Only the whole name counts: "1 cup chips" isn't "chocolate chip".
+    expect(line('1 cup chips', 'chocolate chip')).toBe('1 cup chips chocolate chip');
+    expect(line('2', 'egg')).toBe('2 eggs');
   });
 });

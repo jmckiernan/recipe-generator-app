@@ -37,7 +37,7 @@ import { BatchStepper, ServingsStepper } from '../../components/BatchStepper';
 import { CookingForNote } from '../../components/CookingForNote';
 import { batchesFor } from '../../domain/household';
 import { LeftoverIdeas } from '../../components/LeftoverRemix';
-import { nameForAmount } from '../../domain/scale';
+import { ingredientParts } from '../../domain/scale';
 import { isSimpleMeal, simpleBucket } from '../../domain/simpleMeals';
 import { simpleCountLabel } from '../../components/useSimpleMeals';
 import { displayAmount, displayStep, servingsFactor, unitSystemFor } from '../../domain/units';
@@ -469,13 +469,17 @@ function FoodRecipeScreen() {
                 const have = staple || !!findItemFor(data.items, ing.name);
                 const one = amountOf(ing);
                 const amt = one ? displayAmount(one, ing.name, batches, units, eggOpts) : undefined;
+                // "1 lb ripe strawberry, hulled and quartered": a note in the amount goes after the name.
+                const line = ingredientParts(amt, ing.name);
                 return (
                   <View key={ing.name} style={{ gap: 4 }}>
                     <Row style={{ justifyContent: 'space-between' }}>
                       <Text style={{ fontSize: 15, color: C.text, flexShrink: 1 }}>
                         {have || swapped ? '✓' : '○'}{' '}
-                        {amt ? <Text style={{ fontWeight: '600' }}>{amt} </Text> : null}
-                        {nameForAmount(amt, ing.name)}
+                        {line.measure ? <Text style={{ fontWeight: '600' }}>{line.measure}</Text> : null}
+                        {line.measure && line.name ? ' ' : null}
+                        {line.name}
+                        {line.note || null}
                         {ing.brand ? <Text style={{ color: C.muted, fontSize: 13 }}>{` (${t('plan.recipe.brandTip', { brand: ing.brand })})`}</Text> : null}
                         {!staple && isInSeasonIngredient(ing.name, today) ? (
                           <Text accessibilityLabel={t('plan.recipe.inSeason')} style={{ fontSize: 12 }}>
