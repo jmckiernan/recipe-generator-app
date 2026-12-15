@@ -10,7 +10,12 @@
 //   would skew the numbers, and admin pages show other people's accounts).
 // Signed-in people are known by their account id only, never their email.
 
+import type { ShareTargetId } from './shareTargets';
+
 export type Store = 'amazon' | 'walmart' | 'instacart' | 'other';
+
+/** How something left the share menu: an app or site, the system share sheet, or copied. */
+export type ShareHow = ShareTargetId | 'share_sheet' | 'copied';
 
 /** Where in the app a store link was tapped. */
 export type LinkPlacement = 'recipe_gear' | 'gear_wishlist' | 'kitchen_basics' | 'protein_powder' | 'grocery_list';
@@ -44,8 +49,11 @@ export interface AnalyticsEvents {
     /** How many foods were in their kitchen. */
     food_count: number;
   };
-  /** A recipe went out through the share sheet, or its link was copied (lib/shareRecipe). */
-  recipe_shared: { recipe_id: string; how: 'share_sheet' | 'copied' };
+  /**
+   * A recipe went out from the share menu (components/ShareMenu): to an app or site
+   * (messages, whatsapp, email, facebook, pinterest, x), the system share sheet, or copied.
+   */
+  recipe_shared: { recipe_id: string; how: ShareHow };
   /** Stripe checkout opened for a plan (sync/billing billingLink). */
   checkout_started: { period: string; tier: string };
 }

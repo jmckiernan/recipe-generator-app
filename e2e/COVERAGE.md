@@ -115,7 +115,8 @@ Fixed settings:
 | "Add N missing to shopping list" (recipe, drink, store meal, simple meal) | offline, library | ✓ |
 | Allergen notice on a saved recipe with an allergen | allergies | ✓ (was E2E-053) |
 | Cook mode open / Exit | navigation | ✓ |
-| Rate, favorite, Want to cook, notes, "I made this", share, swaps, AI high-protein rewrite in the UI, cook mode steps and timers | – | – Not driven (time). The high-protein route is covered at the API (§12). |
+| Share opens FridgeChef's own share menu: a bank recipe's public link (Copy link, Facebook opens with the link; Messages and More hidden on Linux Chromium), a built-in recipe as text (Copy, no social sites), Escape closes | sharing | ✓ |
+| Rate, favorite, Want to cook, notes, "I made this", swaps, AI high-protein rewrite in the UI, cook mode steps and timers | – | – Not driven (time). The high-protein route is covered at the API (§12). |
 
 ## 6. Week plan (`plan`), daytime plans, Who's cooking
 
@@ -301,7 +302,7 @@ Switches reaching the app and the server are in §4 and §12: a feature switched
 - **Native builds (iOS/Android).** The suite runs the web export. Native-only paths aren't exercised: camera and barcode scanning, the share sheet, notifications, "manage on the web" notices, SQLite on device.
 - **Scan.** Barcode (needs a camera), receipt photo, food photo: the screen opens. The receipt and food-photo routes are covered at the API (§12).
 - **Web recipes and videos.** Find on my sites, fetch a recipe page, YouTube and Instagram: the screens open, Find on my sites' food chips are driven (§7), and find-recipes is covered at the API. YouTube search, its written-recipe hints and the AI-written fallback are driven (`videos`, §12). The site search itself, page-fetching, a successful "Get recipe" and Instagram aren't driven.
-- **Import a list, Food report, New recipe, Meal prep's own workflow, cook mode steps and timers, recipe actions** (rate, favorite, notes, I made this, swaps, share). Not driven (time). Their screens open by URL and from the sidebar.
+- **Import a list, Food report, New recipe, Meal prep's own workflow, cook mode steps and timers, recipe actions** (rate, favorite, notes, I made this, swaps). Not driven (time). Their screens open by URL and from the sidebar.
 - **Shopping list actions** (check off, clear, move to My Food, Send to…) and **Running low**. Not driven (time).
 - **Taste settings without a visible effect elsewhere**: likes, staples, restaurants, sites, creators, gear, reminders, takeout cost, protein target, weigh when baking. Not driven.
 - **Setup's other steps.** Not driven.
