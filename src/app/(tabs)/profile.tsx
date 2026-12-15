@@ -10,7 +10,7 @@ import type { Goal, Profile } from '../../domain/types';
 import { getProfile, saveProfile } from '../../db/repo';
 import { ensurePermission } from '../../notifications';
 import { Button, useColors, Card, Chip, H2, Input, Muted, Row } from '../../components/ui';
-import { Masonry, Page, useGridColumns } from '../../components/layout';
+import { LinkCard, Masonry, Page, useGridColumns } from '../../components/layout';
 import { PlanLinkCard } from '../../components/PlanLinkCard';
 import { FavoriteSitesEditor } from '../../components/FavoriteSitesEditor';
 import { CreatorsEditor } from '../../components/CreatorsEditor';
@@ -232,6 +232,7 @@ export default function ProfileScreen() {
             node: (
               <Card>
                 <GearPicker />
+                <LinkCard href="/kitchen-basics" title={t('tonight.basics.linkTitle')} body={t('tonight.basics.linkBody')} />
               </Card>
             ),
           },

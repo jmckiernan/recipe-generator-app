@@ -29,6 +29,7 @@ export const en = {
     getStarted: 'Get started',
     invite: 'Invite',
     drinks: 'Drinks',
+    kitchenBasics: 'Kitchen basics',
   },
   sidebar: {
     tonight: 'Tonight',
@@ -88,6 +89,7 @@ export const es: typeof en = {
     getStarted: 'Comenzar',
     invite: 'Invitación',
     drinks: 'Bebidas',
+    kitchenBasics: 'Básicos de cocina',
   },
   sidebar: {
     tonight: 'Esta noche',

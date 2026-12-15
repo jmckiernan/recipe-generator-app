@@ -134,6 +134,7 @@ const GUIDE: { id: GroupId; features: { id: FeatureId; href?: Href }[] }[] = [
       { id: 'send-to-delivery' },
       { id: 'kitchen-gear', href: '/profile' },
       { id: 'gear-wishlist', href: '/list' },
+      { id: 'kitchen-basics', href: '/kitchen-basics' },
       { id: 'store-meals', href: '/store-meals' },
     ],
   },
