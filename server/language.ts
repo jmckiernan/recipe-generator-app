@@ -40,6 +40,8 @@ const EXACT: Record<string, string> = {
   'Could not read these lines. Try again.': 'No se pudieron leer estas líneas. Intenta de nuevo.',
   'The AI took too long to answer. Try again, or ask for something simpler.': 'La IA tardó demasiado en responder. Intenta de nuevo o pide algo más sencillo.',
   'Busy, try again shortly': 'Hay mucha demanda, intenta de nuevo en un momento',
+  'Could not reach the AI. Try again.': 'No se pudo conectar con la IA. Intenta de nuevo.',
+  'The AI is having trouble right now. Try again in a minute.': 'La IA está teniendo problemas en este momento. Intenta de nuevo en un minuto.',
   "The server's Claude API key is invalid": 'La clave de la API de Claude del servidor no es válida',
   'Internal error': 'Error interno',
   "YouTube's search limit for today is used up. Try again tomorrow.": 'Ya se acabó el límite de búsquedas de YouTube por hoy. Intenta mañana.',

@@ -811,6 +811,10 @@ export const AI_ROUTES: Partial<Record<Route, QuotaKind>> = {
   'read-recipe-text': 'ai',
 };
 
+/** What the app is told when the AI service can't be reached, or is having trouble. */
+export const AI_UNREACHABLE_MESSAGE = 'Could not reach the AI. Try again.';
+export const AI_TROUBLE_MESSAGE = 'The AI is having trouble right now. Try again in a minute.';
+
 export async function handleApi(route: Route, body: unknown, ctx: ApiContext = {}): Promise<{ status: number; body: unknown }> {
   const lang = langOf(body);
   const out = await handleInLanguage(route, body, ctx, lang);
@@ -936,6 +940,10 @@ async function dispatch(route: Route, body: unknown, ctx: ApiContext, lang: Lang
     if (err instanceof Anthropic.AuthenticationError) return { status: 500, body: { error: 'The server\'s Claude API key is invalid' } };
     if (err instanceof Anthropic.APIError) {
       console.error('Claude API error', err.status, err.message);
+      // No status: the request never reached the AI service (a dropped connection).
+      if (err.status === undefined) return { status: 502, body: { error: AI_UNREACHABLE_MESSAGE } };
+      // 5xx, and 529 when it's overloaded: trouble on the AI service's side, which usually passes.
+      if (err.status >= 500) return { status: 502, body: { error: AI_TROUBLE_MESSAGE } };
       return { status: 502, body: { error: `AI error ${err.status}` } };
     }
     console.error(err);

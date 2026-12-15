@@ -32,7 +32,7 @@ jest.mock('@anthropic-ai/sdk', () => {
 });
 
 // Imported after the mock so the server uses the fake client.
-import Anthropic from '@anthropic-ai/sdk';
+import Anthropic, { APIConnectionError } from '@anthropic-ai/sdk';
 import { handleApi } from '../server/core';
 import type { Meter, QuotaKind } from '../server/limits';
 
@@ -410,6 +410,20 @@ describe('which allowance a request counts against', () => {
     errors.mockRestore();
     expect(out.status).toBe(502);
     expect(calls).toEqual(['take site_search 1', 'refund site_search 1']);
+  });
+
+  it('the AI service having trouble, or out of reach, says to try again', async () => {
+    const errors = jest.spyOn(console, 'error').mockImplementation(() => {});
+    mockCreate.mockRejectedValueOnce(new Anthropic.APIError(529, undefined, 'Overloaded', undefined));
+    const busy = await handleApi('find-recipes', FIND, { meter: fakeMeter().meter });
+    mockCreate.mockRejectedValueOnce(new APIConnectionError({ message: 'Connection error.' }));
+    const dropped = await handleApi('find-recipes', FIND, { meter: fakeMeter().meter });
+    mockCreate.mockRejectedValueOnce(new APIConnectionError({ message: 'Connection error.' }));
+    const spanish = await handleApi('find-recipes', { ...FIND, lang: 'es' }, { meter: fakeMeter().meter });
+    errors.mockRestore();
+    expect(busy).toEqual({ status: 502, body: { error: 'The AI is having trouble right now. Try again in a minute.' } });
+    expect(dropped).toEqual({ status: 502, body: { error: 'Could not reach the AI. Try again.' } });
+    expect(spanish).toEqual({ status: 502, body: { error: 'No se pudo conectar con la IA. Intenta de nuevo.' } });
   });
 
   it('a site search that runs out of time still counts: Claude may have done the work', async () => {
