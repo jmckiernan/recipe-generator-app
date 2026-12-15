@@ -126,7 +126,7 @@ describe('the AI client and odd answers', () => {
       blocked: ['x.com', 3],
     });
     const out = await client.findOnSites({ sites: ['example.com'], ingredients: ['onion'], likes: [], allergies: [] });
-    expect(out).toEqual({ recipes: [{ title: 'Soup', url: 'https://example.com/soup', site: 'example.com', why: 'Onions' }], blocked: ['x.com'] });
+    expect(out).toEqual({ recipes: [{ title: 'Soup', url: 'https://example.com/soup', site: 'example.com', why: 'Onions' }], blocked: ['x.com'], engine: 'ai' });
     answer({ recipes: 'soup' });
     await expect(client.findOnSites({ sites: [], ingredients: [], likes: [], allergies: [] })).rejects.toThrow(UNEXPECTED);
   });

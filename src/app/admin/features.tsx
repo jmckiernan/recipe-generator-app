@@ -2,6 +2,8 @@
 // off (app_settings feature_switches), and whether it needs the paid plan
 // (paid_features); and who the testers are. The server reads both within a minute and
 // refuses the feature; open apps show the new locks within seconds (Realtime, 0019).
+// Also how "Find on your sites" searches: Claude's web search (the default) or the paid
+// Brave Search API (app_settings site_search_engine; server/siteSearch.ts).
 
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
@@ -9,7 +11,8 @@ import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData } from '../../state';
 import { getSupabase } from '../../sync/supabase';
-import { saveFeatureAccess, saveFeatureSwitches, supabaseSettingsRemote } from '../../sync/appSettings';
+import { saveFeatureAccess, saveFeatureSwitches, saveSiteSearchEngine, supabaseSettingsRemote } from '../../sync/appSettings';
+import { BRAVE_MAX_SEARCHES, type SiteSearchEngine } from '../../domain/sites';
 import { listTesters } from '../../sync/adminAccounts';
 import {
   type Access,
@@ -24,7 +27,7 @@ import {
 import { ADMIN_FEATURES, day } from '../../domain/adminUsers';
 import { confirm } from '../../components/confirm';
 import { AdminPage, Loading, NoteLine, useAction } from '../../components/admin/AdminPage';
-import { useLoad } from '../../components/admin/hooks';
+import { useAdminStats, useLoad } from '../../components/admin/hooks';
 import { Button, Card, Chip, H2, Muted, Row, useColors } from '../../components/ui';
 
 export default function AdminFeatures() {
@@ -32,6 +35,7 @@ export default function AdminFeatures() {
     <AdminPage title="Features">
       <FeatureSwitchesSetting />
       <FeatureAccessSetting />
+      <SiteSearchEngineSetting />
       <TestersCard />
     </AdminPage>
   );
@@ -155,6 +159,70 @@ function FeatureAccessSetting() {
         {!isDefault && <Button label="Back to the defaults" kind="secondary" onPress={() => setEdits({ ...DEFAULT_FEATURE_ACCESS })} disabled={busy} />}
       </Row>
       <Muted>Default: everything free except the AI high-protein version.</Muted>
+      <NoteLine note={note} />
+    </Card>
+  );
+}
+
+const ENGINES: { value: SiteSearchEngine; label: string }[] = [
+  { value: 'ai', label: 'AI web search' },
+  { value: 'brave', label: 'Brave Search (paid)' },
+];
+
+function SiteSearchEngineSetting() {
+  const db = useSQLiteContext();
+  const { appSettings, refresh } = useAppData();
+  const saved = appSettings.siteSearchEngine;
+  const [edit, setEdit] = useState<SiteSearchEngine>();
+  const value = edit ?? saved;
+  const { busy, note, setNote, run } = useAction();
+  const { stats } = useAdminStats();
+  const keySet = stats?.serverConfig?.braveSearchKey;
+
+  const save = async () => {
+    if (value === 'brave' && !(await confirm('Use Brave Search?', `Each tap of "Search my sites for me" runs one Brave search per site for each food picked, up to ${BRAVE_MAX_SEARCHES}, billed to your Brave account (answers are kept for a day, so repeats are free).`, 'Use Brave Search', false))) {
+      return;
+    }
+    await run(async () => {
+      const sb = getSupabase();
+      if (!sb) throw new Error('Admin needs the hosted app.');
+      await saveSiteSearchEngine(db, supabaseSettingsRemote(sb), value);
+      await refresh();
+      setEdit(undefined);
+      return 'Saved. The server uses it within a minute; open apps within seconds.';
+    });
+  };
+
+  return (
+    <Card>
+      <H2>Recipe site search</H2>
+      <Muted>
+        How &ldquo;Search my sites for me&rdquo; (Web recipes &rarr; Find on your sites) searches. AI web search is included, but many big recipe
+        sites block it (allrecipes.com, seriouseats.com, bonappetit.com, epicurious.com and more): the app skips them and offers their search links
+        instead. Brave Search is an ordinary search engine that searches every site, but it&apos;s a paid API. Either way, each tap counts as one of the
+        Recipe-site searches in Plans &amp; limits.
+      </Muted>
+      <Row>
+        {ENGINES.map((e) => (
+          <Chip
+            key={e.value}
+            label={e.label}
+            active={value === e.value}
+            onPress={() => {
+              setNote(undefined);
+              setEdit(e.value);
+            }}
+          />
+        ))}
+      </Row>
+      {keySet === false && (
+        <Muted>
+          BRAVE_SEARCH_API_KEY isn&apos;t set on Netlify, so searches use AI web search even with Brave Search picked. Get a key at
+          api-dashboard.search.brave.com, add it on Netlify (mark it secret) and redeploy.
+        </Muted>
+      )}
+      {keySet === true && <Muted>BRAVE_SEARCH_API_KEY is set on Netlify.</Muted>}
+      <Button label={busy ? 'Saving…' : 'Save for everyone'} onPress={save} disabled={busy || value === saved} />
       <NoteLine note={note} />
     </Card>
   );

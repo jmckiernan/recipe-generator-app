@@ -24,6 +24,7 @@ import {
 } from './features.js';
 import type { AiTask, Effort, ModelOverride } from './aiModels.js';
 import { REFERRAL_RULES } from './referral.js';
+import { DEFAULT_SITE_SEARCH_ENGINE, parseSiteSearchEngine, SITE_SEARCH_ENGINE_KEY, type SiteSearchEngine } from './siteSearch.js';
 import { supabaseHeaders } from './supabaseKey.js';
 
 /** The app_settings key of each setting. */
@@ -36,6 +37,7 @@ export const SETTING_KEYS = {
   aiPause: 'ai_pause',
   aiDailyBudgetUsd: 'ai_daily_budget_usd',
   billing: 'billing_options',
+  siteSearchEngine: SITE_SEARCH_ENGINE_KEY,
 } as const;
 
 interface Range {
@@ -222,6 +224,8 @@ export interface ServerSettings {
   aiPause: AiPause;
   aiDailyBudgetUsd: number;
   billing: BillingSettings;
+  /** How "Find on your sites" searches: Claude's web search, or Brave Search (server/siteSearch.ts). */
+  siteSearchEngine: SiteSearchEngine;
 }
 
 export const DEFAULT_SERVER_SETTINGS: ServerSettings = {
@@ -233,6 +237,7 @@ export const DEFAULT_SERVER_SETTINGS: ServerSettings = {
   aiPause: DEFAULT_AI_PAUSE,
   aiDailyBudgetUsd: 0,
   billing: DEFAULT_BILLING_SETTINGS,
+  siteSearchEngine: DEFAULT_SITE_SEARCH_ENGINE,
 };
 
 export function parseServerSettings(rows: { key?: unknown; value?: unknown }[]): ServerSettings {
@@ -246,6 +251,7 @@ export function parseServerSettings(rows: { key?: unknown; value?: unknown }[]):
     aiPause: parseAiPause(get(SETTING_KEYS.aiPause)),
     aiDailyBudgetUsd: parseAiBudget(get(SETTING_KEYS.aiDailyBudgetUsd)),
     billing: parseBillingSettings(get(SETTING_KEYS.billing)),
+    siteSearchEngine: parseSiteSearchEngine(get(SETTING_KEYS.siteSearchEngine)),
   };
 }
 

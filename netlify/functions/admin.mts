@@ -55,7 +55,9 @@ export default async (req: Request, context: Context) => {
       // Shown under Admin → Plans & limits: the trial until one is saved there.
       // The models the AI features use when Admin → AI picks none (from AI_MODEL_* here).
       const aiModels = { recipes: aiModelFor('recipes'), reading: aiModelFor('reading') };
-      const { status, body } = await handleAdminStats(req, { ...supabase, stripeTrialDays: trialEnvDays, aiModels });
+      // Only whether the Brave Search key is set, for Admin → Features; never the key.
+      const braveSearchKey = Boolean(env('BRAVE_SEARCH_API_KEY'));
+      const { status, body } = await handleAdminStats(req, { ...supabase, stripeTrialDays: trialEnvDays, aiModels, braveSearchKey });
       return json(status, body);
     }
     const stripeKey = env('STRIPE_SECRET_KEY');

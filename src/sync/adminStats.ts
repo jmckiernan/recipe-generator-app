@@ -65,6 +65,8 @@ export interface AdminStats {
     stripeTrialDays: number;
     /** The AI models used when Admin → AI picks none (AI_MODEL_* on Netlify, or the defaults). */
     aiModels?: Record<'recipes' | 'reading', { model: string; effort: string }>;
+    /** Whether BRAVE_SEARCH_API_KEY is set on Netlify (never the key). Missing on an older server. */
+    braveSearchKey?: boolean;
   };
 }
 

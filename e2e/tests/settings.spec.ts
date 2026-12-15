@@ -182,6 +182,51 @@ test.describe('settings', () => {
     await expect(page.getByTestId('budget-bar')).toHaveCount(0);
   });
 
+  test('the size helper suggests a portion from height, weight, age, activity and goal, and Use picks it', async ({ app, page, t }) => {
+    await app.start();
+    await app.nav('taste');
+    await app.button(t('account.profile.sizeHelper.open')).click();
+    await expect(page.getByText(t('account.profile.sizeHelper.incomplete'))).toBeVisible();
+    // 6'5", 250 lb, 35, light exercise: about 3,000 calories a day.
+    await page.getByLabel(t('account.profile.sizeHelper.feetLabel')).fill('6');
+    await page.getByLabel(t('account.profile.sizeHelper.inchesLabel')).fill('5');
+    await page.getByLabel(t('account.profile.sizeHelper.poundsLabel')).fill('250');
+    await page.getByLabel(t('account.profile.sizeHelper.ageLabel')).fill('35');
+    await app.button(t('account.profile.sizeHelper.male')).click();
+    await app.button(t('account.profile.sizeHelper.activity.light')).click();
+    const xl = t('account.household.portions.xl_adult');
+    await expect(page.getByText(t('account.profile.sizeHelper.result', { calories: '3,000', size: xl }))).toBeVisible();
+    await app.button(t('account.profile.sizeHelper.use', { size: xl })).click();
+    await expect(app.button(xl)).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByText(t('account.profile.sizeHelper.chosen', { size: xl }))).toBeVisible();
+    // Losing weight: 500 a day less, a size down.
+    await app.button(t('account.profile.sizeHelper.goal.lose')).click();
+    const large = t('account.household.portions.large_adult');
+    await expect(page.getByText(t('account.profile.sizeHelper.result', { calories: '2,500', size: large }))).toBeVisible();
+    // A typo (inches in the feet box) is questioned, not turned into a size.
+    await page.getByLabel(t('account.profile.sizeHelper.feetLabel')).fill('65');
+    await expect(page.getByText(t('account.profile.sizeHelper.range'))).toBeVisible();
+    // The size picked stays after a reload; what was typed isn't kept.
+    await app.reload();
+    await app.nav('taste');
+    await expect(app.button(xl)).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByLabel(t('account.profile.sizeHelper.feetLabel'))).toHaveCount(0);
+  });
+
+  test('with metric units the size helper asks for centimeters and kilograms', async ({ app, page, t }) => {
+    await app.start();
+    await setting(app, t('account.profile.unitsTitle'), t('account.profile.unitsMetric'));
+    await app.button(t('account.profile.sizeHelper.open')).click();
+    await expect(page.getByLabel(t('account.profile.sizeHelper.feetLabel'))).toHaveCount(0);
+    // 196 cm, 113 kg, 35, mostly sitting, no sex given: about 2,500 calories a day.
+    await page.getByLabel(t('account.profile.sizeHelper.centimetersLabel')).fill('196');
+    await page.getByLabel(t('account.profile.sizeHelper.kilogramsLabel')).fill('113');
+    await page.getByLabel(t('account.profile.sizeHelper.ageLabel')).fill('35');
+    await app.button(t('account.profile.sizeHelper.activity.sitting')).click();
+    const large = t('account.household.portions.large_adult');
+    await expect(page.getByText(t('account.profile.sizeHelper.result', { calories: '2,500', size: large }))).toBeVisible();
+  });
+
   test('servings on a recipe scale its amounts, stay at 1 or more, and odd ?servings= values are kept sane', async ({ app, page, t }) => {
     await app.start('/recipe/roasted-broccoli-parm');
     await expect(page.getByText('2 servings', { exact: true })).toBeVisible();

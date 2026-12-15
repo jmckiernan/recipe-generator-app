@@ -303,7 +303,7 @@ test.describe('web recipes', () => {
     await app.start();
     await app.addFood('blackberries, blueberries, carrots');
     await app.open('/import');
-    await app.button(`+ allrecipes.com`).click();
+    await app.button(`+ budgetbytes.com`).click();
     const blackberry = app.button('blackberry');
     const blueberry = app.button('blueberry');
     const carrot = app.button('carrot');
@@ -323,5 +323,38 @@ test.describe('web recipes', () => {
     await on({ blackberry: false, blueberry: false, carrot: true });
     await blackberry.click();
     await on({ blackberry: true, blueberry: false, carrot: true });
+  });
+
+  // Was: every site was sent to AI search, which most big recipe sites block, so after a
+  // long wait it said to search them yourself, with the links last. Now the links come
+  // first (a row per food), and a site AI search can't use is said so before searching.
+  test('find on my sites: links for each food first; a site that blocks AI search is said so before searching @es', async ({ app, page, t }) => {
+    await app.start();
+    await app.addFood('blackberries, blueberries');
+    await app.open('/import');
+    await app.button(`+ budgetbytes.com`).click();
+    await app.button(t('library.importScreen.editSites')).click();
+    const box = page.getByPlaceholder('budgetbytes.com');
+    await box.fill('seriouseats.com');
+    await box.press('Enter');
+    await expect(page.getByText(t('account.sites.noAi', { count: 1, sites: 'seriouseats.com' }))).toBeVisible();
+    await app.button(t('common.done')).click();
+
+    // Before any search: which sites it covers, and the links to search the others yourself.
+    await expect(page.getByText(t('library.importScreen.partlyBlocked', { count: 1, searchable: 'budgetbytes.com', blocked: 'seriouseats.com' }))).toBeVisible();
+    await expect(app.button(t('library.importScreen.searchMySites'))).toBeVisible();
+    // blackberry, blueberry, and both together.
+    await expect(app.link('seriouseats.com ↗')).toHaveCount(3);
+    await expect(app.link('budgetbytes.com ↗')).toHaveCount(3);
+    await expect(page.getByText(t('library.importScreen.together'))).toBeVisible();
+    await app.button('blueberry').click();
+    await expect(app.link('seriouseats.com ↗')).toHaveCount(1);
+
+    // Only sites AI search can't use: no button to wait on, just the links.
+    await app.button(t('library.importScreen.editSites')).click();
+    await app.button('budgetbytes.com ✕').click();
+    await expect(page.getByText(t('library.importScreen.noAiSites', { count: 1, sites: 'seriouseats.com' }))).toBeVisible();
+    await expect(app.button(t('library.importScreen.searchMySites'))).toHaveCount(0);
+    await expect(app.link('seriouseats.com ↗')).toHaveCount(1);
   });
 });
