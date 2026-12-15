@@ -296,6 +296,14 @@ test('an allergy named like something every object has is a food like any other'
     expect(isAllergen(typed, [typed])).toBe(true);
     expect(isAllergen('cheddar', [typed, 'dairy'])).toBe(true);
   }
+  // Each table a typed name is looked up in: the allergy groups (any food), the kinds a food is
+  // named with ("beef stew", "olive oil") and what a food gives ("chicken broth", "soy sauce").
+  for (const typed of ['constructor allergy', '__proto__ allergy', 'toString allergy']) {
+    for (const food of ['peanut butter', 'beef stew', 'olive oil', 'chicken broth', 'soy sauce']) {
+      expect(isAllergen(food, [typed])).toBe(false);
+    }
+    expect(isAllergen('soy sauce', [typed, 'soy'])).toBe(true);
+  }
 });
 
 test('what packaged food contains counts too', () => {
