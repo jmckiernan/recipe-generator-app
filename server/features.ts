@@ -95,3 +95,45 @@ export function featureFor(route: string, body: unknown): FeatureId | undefined 
 
 /** Why a paid feature was refused. The app shows its own words with the feature's name; this is for older apps. */
 export const PAID_ONLY_MESSAGE = 'This is part of the paid plan. See Taste & settings → Your plan.';
+
+// ---------- On, testers only, or off (Admin → Features) ----------
+//
+// Apart from free or paid, the admin can switch a feature off for everyone, or open it
+// only to testers (accounts marked as testers on Admin → People, and admins) while
+// trying it out. Testers get it whatever their plan. The 'feature_switches' row of
+// app_settings; the app reads the same row to show the lock (src/domain/features.ts).
+
+export type Switch = 'on' | 'testers' | 'off';
+export type FeatureSwitches = Record<FeatureId, Switch>;
+
+export const SWITCH_SETTING_KEY = 'feature_switches';
+
+export const DEFAULT_FEATURE_SWITCHES: FeatureSwitches = {
+  ai_high_protein: 'on',
+  ai_ideas: 'on',
+  ai_recipe: 'on',
+  receipt_scan: 'on',
+  food_photo: 'on',
+  item_reader: 'on',
+  site_search: 'on',
+  video_recipe: 'on',
+  youtube_search: 'on',
+};
+
+const isSwitch = (v: unknown): v is Switch => v === 'on' || v === 'testers' || v === 'off';
+
+/** The saved switches, read defensively: anything missing or unknown stays on. */
+export function parseFeatureSwitches(value: unknown): FeatureSwitches {
+  const out = { ...DEFAULT_FEATURE_SWITCHES };
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return out;
+  for (const id of FEATURE_IDS) {
+    const v = (value as Record<string, unknown>)[id];
+    if (isSwitch(v)) out[id] = v;
+  }
+  return out;
+}
+
+/** Why a feature was refused. server/language.ts has them in Spanish. */
+export const FEATURE_OFF_MESSAGE = 'This feature is turned off for now. Everything else in FridgeChef still works.';
+export const TESTERS_ONLY_MESSAGE = "This feature is still being tested and isn't open to everyone yet.";
+export const AI_BLOCKED_MESSAGE = 'AI features and YouTube search are turned off for this account.';

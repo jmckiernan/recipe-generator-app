@@ -230,13 +230,13 @@ function allergenCheck(allergies: string[]): (name: string) => boolean {
   let check = allergenChecks.get(key);
   if (!check) {
     const terms = allergies.map((a) => a.toLowerCase().trim()).filter(Boolean);
-    // An allergy group ("dairy"; in Spanish "lácteos") stands for its words; anything else for itself.
-    const lists = terms.map((a) => {
+    const groupList = (group: string) => ({ words: ALLERGEN_GROUPS[group].map((w) => allergenWord(w, true)), free: FREE_FROM[group] });
+    const lists = terms.flatMap((a) => {
+      // An allergy group ("dairy"; in Spanish "lácteos") stands for its words.
       const group = own(ALLERGEN_GROUPS, a) ? a : own(SPANISH_ALLERGEN_GROUPS, fold(a));
-      return {
-        words: group ? ALLERGEN_GROUPS[group].map((w) => allergenWord(w, true)) : [allergenWord(a, false)],
-        free: group ? FREE_FROM[group] : undefined,
-      };
+      if (group) return [groupList(group)];
+      // Anything else for itself, and for the groups it names another way ("tree nut", "lactose").
+      return [{ words: [allergenWord(a, false)], free: undefined }, ...typedGroups(a).map(groupList)];
     });
     check = memoString((name: string) => {
       const n = name.toLowerCase();
@@ -356,6 +356,75 @@ const SPANISH_ALLERGEN_GROUPS: Record<string, string> = {
   ajonjoli: 'sesame',
   sesamo: 'sesame',
 };
+
+/**
+ * Allergy groups typed another way, as typedGroups() reads them, other than the groups'
+ * own names. Safety: keep these broad. A group only adds to what the typed words flag.
+ */
+const TYPED_ALLERGEN_GROUPS: Record<string, string[]> = {
+  milk: ['dairy'],
+  'cow milk': ['dairy'],
+  'cows milk': ['dairy'],
+  'milk protein': ['dairy'],
+  'milk products': ['dairy'],
+  'dairy products': ['dairy'],
+  // Lactose intolerance: all of dairy is the safe reading.
+  lactose: ['dairy'],
+  casein: ['dairy'],
+  whey: ['dairy'],
+  celiac: ['gluten'],
+  coeliac: ['gluten'],
+  'celiac disease': ['gluten'],
+  'coeliac disease': ['gluten'],
+  nut: ['nuts'],
+  'tree nut': ['tree nuts'],
+  treenut: ['tree nuts'],
+  treenuts: ['tree nuts'],
+  groundnut: ['peanuts'],
+  groundnuts: ['peanuts'],
+  'shell fish': ['shellfish'],
+  crustacean: ['shellfish'],
+  crustaceans: ['shellfish'],
+  mollusc: ['shellfish'],
+  molluscs: ['shellfish'],
+  mollusk: ['shellfish'],
+  mollusks: ['shellfish'],
+  seafood: ['fish', 'shellfish'],
+  'sea food': ['fish', 'shellfish'],
+  fishes: ['fish'],
+  finfish: ['fish'],
+  'fin fish': ['fish'],
+  'egg white': ['eggs'],
+  'egg whites': ['eggs'],
+  'egg yolk': ['eggs'],
+  'egg yolks': ['eggs'],
+  soya: ['soy'],
+  soybean: ['soy'],
+  soybeans: ['soy'],
+  'soy bean': ['soy'],
+  'soy beans': ['soy'],
+  'soya bean': ['soy'],
+  'soya beans': ['soy'],
+  'sesame seed': ['sesame'],
+  'sesame seeds': ['sesame'],
+};
+
+/**
+ * The allergy groups an allergy typed another way names: "tree-nut", "shell fish", "cow's
+ * milk", "peanut allergy", "lactose intolerant", "gluten free", "celiac".
+ */
+function typedGroups(allergy: string): string[] {
+  const a = fold(allergy)
+    .replace(/['’]/g, '')
+    .replace(/[-_/]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/^(?:no|allergic to|allergy to) /, '')
+    .replace(/ (?:allerg(?:y|ies|ic)|intoleran(?:ce|t)|sensitiv(?:e|ity)|free)$/, '');
+  if (own(ALLERGEN_GROUPS, a)) return [a];
+  const spanish = own(SPANISH_ALLERGEN_GROUPS, a);
+  return spanish ? [spanish] : (own(TYPED_ALLERGEN_GROUPS, a) ?? []);
+}
 
 // The words of each allergy group. A word counts anywhere in a name ("buttermilk",
 // "cheesecake", "walnuts"), so keep them long enough not to turn up in other foods:

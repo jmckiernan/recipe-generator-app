@@ -8,7 +8,7 @@ export const ADMIN_SCREENS: { name: string; title: string }[] = [
   { name: 'admin/revenue', title: 'Revenue' },
   { name: 'admin/billing', title: 'Billing' },
   { name: 'admin/plans', title: 'Plans & limits' },
-  { name: 'admin/features', title: 'Free & paid' },
+  { name: 'admin/features', title: 'Features' },
   { name: 'admin/invites', title: 'Invites' },
   { name: 'admin/ai', title: 'AI' },
   { name: 'admin/content', title: 'Content' },

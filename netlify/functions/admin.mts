@@ -8,6 +8,9 @@
 //                                     and the promotion codes
 //   GET  /api/admin/payments?user=ID  one person's payments, for support
 //   POST /api/admin/promo             make a promotion code, or turn one on or off (logged)
+//   POST /api/admin/delete-account    delete one account: cancels their Stripe subscription,
+//                                     takes them out of their household, deletes the sign-in
+//                                     (logged; server/adminAccounts.ts, needs 0019)
 // Only for accounts listed in public.app_admins, checked here on every request; everyone
 // else gets 401 / 403. Everything else on the Admin screen talks to Supabase directly: the
 // database checks is_admin() itself (migrations 0005 and 0016).
@@ -25,14 +28,16 @@
 import type { Config, Context } from '@netlify/functions';
 import Stripe from 'stripe';
 import { type BillingAction, handleAdminBilling } from '../../server/adminBilling.js';
+import { handleDeleteAccount } from '../../server/adminAccounts.js';
 import { handleAdminStats } from '../../server/adminStats.js';
+import { aiModelFor } from '../../server/aiModels.js';
 import { parseTrialDays } from '../../server/billing.js';
 
 const env = (name: string) => Netlify.env.get(name) || undefined;
 const json = (status: number, body: unknown) => Response.json(body, { status, headers: { 'cache-control': 'private, no-store' } });
 
 const GET_ACTIONS = new Set(['stats', 'revenue', 'billing', 'payments']);
-const POST_ACTIONS = new Set(['promo']);
+const POST_ACTIONS = new Set(['promo', 'delete-account']);
 
 export default async (req: Request, context: Context) => {
   const action = context.params.action;
@@ -48,10 +53,17 @@ export default async (req: Request, context: Context) => {
   try {
     if (action === 'stats') {
       // Shown under Admin → Plans & limits: the trial until one is saved there.
-      const { status, body } = await handleAdminStats(req, { ...supabase, stripeTrialDays: trialEnvDays });
+      // The models the AI features use when Admin → AI picks none (from AI_MODEL_* here).
+      const aiModels = { recipes: aiModelFor('recipes'), reading: aiModelFor('reading') };
+      const { status, body } = await handleAdminStats(req, { ...supabase, stripeTrialDays: trialEnvDays, aiModels });
       return json(status, body);
     }
     const stripeKey = env('STRIPE_SECRET_KEY');
+    if (action === 'delete-account') {
+      const stripe = stripeKey ? new Stripe(stripeKey, { maxNetworkRetries: 1, timeout: 8_000 }) : null;
+      const { status, body } = await handleDeleteAccount(req, { ...supabase, stripe });
+      return json(status, body);
+    }
     const { status, body } = await handleAdminBilling(req, action as BillingAction, {
       ...supabase,
       stripe: stripeKey ? new Stripe(stripeKey, { maxNetworkRetries: 1, timeout: 8_000 }) : null,

@@ -36,9 +36,14 @@ describe('settings', () => {
   const odd: unknown[] = [undefined, null, 'x', 3, -1, 1.5, 731, 730, 0, [], {}, { paused: 'yes' }, { paused: true, scope: 'all' }, { scope: 'everything' }, { enabled: false, bonusDays: 14 }];
 
   test('the same keys, defaults and ranges on both sides', () => {
-    const { paidFeatures, ...rest } = serverSettings.SETTING_KEYS;
+    // Free / paid and on / testers / off are read by the app too (src/sync/appSettings.ts).
+    const { paidFeatures, featureSwitches, ...rest } = serverSettings.SETTING_KEYS;
     expect(paidFeatures).toBe('paid_features');
+    expect(featureSwitches).toBe('feature_switches');
     expect(rest).toEqual(app.ADMIN_SETTING_KEYS);
+    expect(app.AI_FEATURE_TASK).toEqual(serverSettings.AI_FEATURE_TASK);
+    expect([...app.AI_MODEL_CHOICES]).toEqual([...serverSettings.AI_MODEL_CHOICES]);
+    expect([...app.AI_EFFORTS]).toEqual([...serverSettings.AI_EFFORTS]);
     expect(app.TRIAL_DAYS_RANGE).toEqual(serverSettings.TRIAL_DAYS_RANGE);
     expect(app.DEFAULT_REFERRAL_SETTINGS).toEqual(serverSettings.DEFAULT_REFERRAL_SETTINGS);
     expect(app.REFERRAL_RANGES).toEqual(serverSettings.REFERRAL_RANGES);
@@ -57,7 +62,16 @@ describe('settings', () => {
       expect(app.parseAiPause(v)).toEqual(serverSettings.parseAiPause(v));
       expect(app.parseAiBudget(v)).toEqual(serverSettings.parseAiBudget(v));
       expect(app.parseBillingSettings(v)).toEqual(serverSettings.parseBillingSettings(v));
+      expect(app.parseAiModels(v)).toEqual(serverSettings.parseAiModels(v));
     }
+    const models: unknown[] = [
+      { ai_ideas: { model: 'claude-sonnet-5-5', effort: 'high' } },
+      { ai_ideas: { model: 'claude-sonnet-5-5' }, receipt_scan: { effort: 'medium' } },
+      { ai_ideas: { model: 'gpt-4', effort: 'max' }, youtube_search: { model: 'claude-opus-5-5' }, nope: { model: 'claude-opus-5-5' } },
+      { video_recipe: 'claude-opus-5-5', food_photo: null },
+    ];
+    for (const v of models) expect(app.parseAiModels(v)).toEqual(serverSettings.parseAiModels(v));
+    expect(app.parseAiModels(models[2])).toEqual({});
   });
 
   test('trial days: a whole number in range, otherwise "use the Netlify setting"', () => {
@@ -99,6 +113,7 @@ describe('settings', () => {
       aiPause: { paused: true, scope: 'ai', message: '', messageEs: '' },
       aiDailyBudgetUsd: 25,
       billing: app.DEFAULT_BILLING_SETTINGS,
+      aiModels: {},
     });
     const s = serverSettings.parseServerSettings(rows);
     expect(s.trialDays).toBe(30);
