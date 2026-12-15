@@ -181,8 +181,34 @@ In rough priority order.
    the counter get "Freeze it" in "Use these up soon". My Food now files "cookie dough" as
    Other (it was Chocolate & sweets, a year in the pantry) and muffins as Pastries.
    Tests: `__tests__/bakeKeeping.test.ts`.
-9. **Dessert in meal prep and household.** Let the meal-prep planner add a make-ahead dessert,
-   and let "Who's cooking" assign the weekly treat.
+9. **Dessert in meal prep and household.** Meal prep: done. "Who's cooking" for the weekly
+   treat: not now (see below).
+   - Meal prep has a **🧁 Make-ahead treat** chip, off by default. With it on, one dessert or
+     sweet bake is picked after the dishes, from the food they leave, so it never takes a
+     dish's eggs (`planMealPrep` in `src/domain/mealPrep.ts`). It is one batch, whatever
+     the dishes' batch size, and doesn't count in the dishes' servings.
+   - It has to last as long as the prep: 4 days, the leftovers clock the dishes keep on
+     (`prepKeeping`). A treat that keeps 4 days or more where it's kept qualifies as it is
+     (cookies 5 on the counter, brownies, bars and banana bread 4, cheesecake 5 in the
+     fridge, energy bites 7, chia pudding 5, frozen treats). One that goes sooner but
+     freezes qualifies with "Freeze half on prep day and thaw it midweek" (muffins and cakes
+     3, scones 2), ranked a little lower. Puddings, cream pies, tiramisu and other treats
+     that neither last nor freeze don't qualify; nor do toppings (caramel sauce, lemon
+     curd), treats made to eat at once (sundaes, shakes, mug and lava cakes, skillet
+     cookies) or ones known to make fewer than 4. A leftover remix (cake truffles)
+     qualifies only when you have its base food, not as something to buy.
+   - Treats that pack in a lunch (cookies, bars, muffins, quick breads, energy bites) and
+     ones tagged make-ahead rank a little higher.
+   - The card shows how much it makes, what it needs, how it keeps (the shelf-life line)
+     and Swap. Its ingredients join the shopping list and "Uses up", and it takes its place
+     in the game plan by cooking time.
+   - Desserts are never one of the dishes now; before, nothing stopped one being picked.
+   - Chia pudding keeps 5 days in the fridge in shelf life (it read as a cooked pudding, 3).
+   - Why not "Who's cooking" for the treat: it is one bake a week, and whoever cooks that
+     day's dinner covers it in practice. Syncing it would need a database change (the
+     breakfast and lunch cooks table only accepts those two meals), sync, reminders and the
+     picker. Worth it if analytics show households use the weekly treat.
+   Tests: `__tests__/mealPrepTreat.test.ts`.
 10. **Analytics.** Track the Dessert meal, the treat chip and the sweet card in the owner
     dashboard, to see whether desserts pull their weight before growing their bank share past
     10%.
