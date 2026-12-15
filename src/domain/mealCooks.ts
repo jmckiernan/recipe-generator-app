@@ -1,14 +1,17 @@
-// Who's cooking tonight: each planned dinner can have a cook, and the cook gets a
-// reminder the day before. Pure, so it's tested without SQLite, Supabase or
-// notifications.
+// Who's cooking: each planned meal (dinner, and breakfast and lunch when the week
+// plan has them) can have a cook, and the cook gets a reminder the day before.
+// Pure, so it's tested without SQLite, Supabase or notifications.
 //
-// Assignments are keyed by date (the week plan has one dinner a night). They live
-// on this device first (src/db/mealCooks.ts) and, in a household whose database has
-// run 0011_meal_plan_cooks.sql, sync through Supabase (src/sync/cookSync.ts).
+// Assignments are keyed by meal: a dinner by its date (as before breakfast and lunch
+// had cooks), a breakfast or lunch by "date:meal" (slotKey). They live on this device
+// first (src/db/mealCooks.ts) and, in a household, sync through Supabase
+// (src/sync/cookSync.ts): dinners in meal_plan_cooks (0011_meal_plan_cooks.sql),
+// breakfasts and lunches in meal_plan_daytime_cooks (0013_meal_plan_daytime_cooks.sql).
 
 import type { Member, Person } from './household';
+import type { MealId } from './recipeTypes';
 import { addDays } from './shelfLife';
-import { t } from '../i18n';
+import { joinList, t, type TKey } from '../i18n';
 
 /**
  * Who cooks: "me" (whoever uses this device), a household member (account), or a
@@ -17,13 +20,15 @@ import { t } from '../i18n';
 export type CookRef = { kind: 'me' } | { kind: 'member'; id: string } | { kind: 'person'; id: string };
 
 export interface CookAssignment {
-  /** The night, YYYY-MM-DD. */
+  /** The day, YYYY-MM-DD. */
   date: string;
+  /** Breakfast or lunch; missing = dinner. */
+  meal?: MealId;
   /** null = Anyone (kept as a row so un-assigning reaches the other phones). */
   cook: CookRef | null;
   /** The cook's name when it was set, shown if they've since left the household. */
   cookName?: string;
-  /** The dinner planned that night when the cook was set (other phones may not have the same plan). */
+  /** The meal planned when the cook was set (other phones may not have the same plan). */
   recipeId?: string;
   recipeTitle?: string;
   /** Local change time (or the server's, after a pull). */
@@ -32,7 +37,22 @@ export interface CookAssignment {
   dirty: boolean;
 }
 
+/** Assignments by slotKey(date, meal). */
 export type CookMap = Record<string, CookAssignment>;
+
+/** A meal on a day. A bare date is that day's dinner. */
+export type MealSlot = string | { date: string; meal?: MealId };
+
+/** The map key for a meal: the date for dinner, "date:meal" for breakfast and lunch. */
+export function slotKey(date: string, meal: MealId = 'dinner'): string {
+  return meal === 'dinner' ? date : `${date}:${meal}`;
+}
+
+function slotOf(s: MealSlot): { date: string; meal: MealId } {
+  return typeof s === 'string' ? { date: s, meal: 'dinner' } : { date: s.date, meal: s.meal ?? 'dinner' };
+}
+
+const MEAL_ORDER: Record<MealId, number> = { breakfast: 0, lunch: 1, dinner: 2 };
 
 // ---------- Who can cook ----------
 
@@ -107,24 +127,28 @@ export function optionFor(ref: CookRef | null | undefined, options: CookOption[]
 
 // ---------- Changing assignments ----------
 
-export function cookOn(map: CookMap, date: string): CookRef | null {
-  return map[date]?.cook ?? null;
+export function cookOn(map: CookMap, at: MealSlot): CookRef | null {
+  const { date, meal } = slotOf(at);
+  return map[slotKey(date, meal)]?.cook ?? null;
 }
 
-/** Set (or clear, with null) the cook for a night. Returns a new map. */
+/** Set (or clear, with null) the cook for a meal (a bare date: that night's dinner). Returns a new map. */
 export function setCook(
   map: CookMap,
-  date: string,
+  at: MealSlot,
   cook: CookRef | null,
   meta: { cookName?: string; recipeId?: string; recipeTitle?: string } = {},
   now: Date = new Date(),
 ): CookMap {
-  const prev = map[date];
+  const { date, meal } = slotOf(at);
+  const key = slotKey(date, meal);
+  const prev = map[key];
   if (!prev && !cook) return map; // already Anyone
   return {
     ...map,
-    [date]: {
+    [key]: {
       date,
+      ...(meal !== 'dinner' ? { meal } : {}),
       cook,
       cookName: cook ? meta.cookName : undefined,
       recipeId: meta.recipeId ?? prev?.recipeId,
@@ -137,51 +161,92 @@ export function setCook(
 
 export interface PlanNight {
   date: string;
+  /** Breakfast or lunch; missing = dinner. */
+  meal?: MealId;
   recipeId?: string;
   title?: string;
-  /** Night off: no dinner, no cook. */
+  /** Night (or meal) off: nothing to cook, no cook. */
   off?: boolean;
 }
 
 /**
- * Spread the unassigned dinners of the week fairly: each goes to whoever has the
- * fewest dinners so far (counting ones already assigned), ties to whoever cooked
- * least recently, then picker order. Assigned nights are left alone.
+ * Spread the week's unassigned meals fairly: each goes to whoever has cooked that meal
+ * (breakfast, lunch or dinner) the fewest times so far, then the fewest meals in all
+ * (counting ones already assigned), ties to whoever cooked least recently, then picker
+ * order. So nobody ends up with every dinner while someone else gets the breakfasts.
+ * Assigned meals are left alone.
  */
 export function rotateCooks(nights: PlanNight[], map: CookMap, candidates: CookOption[], myUserId?: string, now: Date = new Date()): CookMap {
   if (!candidates.length) return map;
-  const sorted = [...nights].filter((n) => n.recipeId && !n.off).sort((a, b) => a.date.localeCompare(b.date));
-  const count = new Map(candidates.map((c) => [c.key, 0]));
+  const sorted = [...nights]
+    .filter((n) => n.recipeId && !n.off)
+    .sort((a, b) => a.date.localeCompare(b.date) || MEAL_ORDER[a.meal ?? 'dinner'] - MEAL_ORDER[b.meal ?? 'dinner']);
+  const zero = () => new Map(candidates.map((c) => [c.key, 0]));
+  const count = zero();
+  const byMeal: Record<MealId, Map<string, number>> = { breakfast: zero(), lunch: zero(), dinner: zero() };
   const last = new Map(candidates.map((c) => [c.key, -1]));
+  const counted = (k: string, meal: MealId, i: number) => {
+    count.set(k, count.get(k)! + 1);
+    byMeal[meal].set(k, byMeal[meal].get(k)! + 1);
+    last.set(k, i);
+  };
   sorted.forEach((n, i) => {
-    const k = cookKey(normalize(cookOn(map, n.date), myUserId));
-    if (count.has(k)) {
-      count.set(k, count.get(k)! + 1);
-      last.set(k, i);
-    }
+    const k = cookKey(normalize(cookOn(map, n), myUserId));
+    if (count.has(k)) counted(k, n.meal ?? 'dinner', i);
   });
   let next = map;
   sorted.forEach((n, i) => {
-    if (cookOn(next, n.date)) return;
+    if (cookOn(next, n)) return;
+    const meal = byMeal[n.meal ?? 'dinner'];
     const pick = [...candidates].sort(
-      (a, b) => count.get(a.key)! - count.get(b.key)! || last.get(a.key)! - last.get(b.key)! || candidates.indexOf(a) - candidates.indexOf(b),
+      (a, b) =>
+        meal.get(a.key)! - meal.get(b.key)! ||
+        count.get(a.key)! - count.get(b.key)! ||
+        last.get(a.key)! - last.get(b.key)! ||
+        candidates.indexOf(a) - candidates.indexOf(b),
     )[0];
-    count.set(pick.key, count.get(pick.key)! + 1);
-    last.set(pick.key, i);
-    next = setCook(next, n.date, pick.ref, { cookName: pick.name, recipeId: n.recipeId, recipeTitle: n.title }, now);
+    counted(pick.key, n.meal ?? 'dinner', i);
+    next = setCook(next, n, pick.ref, { cookName: pick.name, recipeId: n.recipeId, recipeTitle: n.title }, now);
   });
   return next;
 }
 
-/** Drop assignments for nights more than `keepDays` ago that have nothing left to upload. */
+/** Drop assignments for days more than `keepDays` ago that have nothing left to upload. */
 export function pruneOld(map: CookMap, today: string, keepDays = 14): CookMap {
   const cutoff = addDays(today, -keepDays);
   const out: CookMap = {};
-  for (const [date, a] of Object.entries(map)) if (date >= cutoff || a.dirty) out[date] = a;
+  for (const [key, a] of Object.entries(map)) if (a.date >= cutoff || a.dirty) out[key] = a;
   return out;
 }
 
 // ---------- Tonight ----------
+
+const LINES: Record<MealId, { you: TKey; other: TKey }> = {
+  breakfast: { you: 'plan.cookReminder.youBreakfast', other: 'plan.cookReminder.otherBreakfast' },
+  lunch: { you: 'plan.cookReminder.youLunch', other: 'plan.cookReminder.otherLunch' },
+  dinner: { you: 'plan.cookReminder.youTonight', other: 'plan.cookReminder.otherTonight' },
+};
+
+/**
+ * "Breakfast: Sam is cooking Pancakes", "You're cooking Soup for lunch", "Tonight: Sam is
+ * cooking Chicken tikka", "You're cooking Chicken tikka tonight", or null (no cook).
+ */
+export function mealLine(
+  map: CookMap,
+  today: string,
+  meal: MealId,
+  plannedTitle: string | undefined,
+  options: CookOption[],
+  myUserId?: string,
+): string | null {
+  const a = map[slotKey(today, meal)];
+  if (!a?.cook) return null;
+  const title = plannedTitle ?? a.recipeTitle;
+  if (!title) return null;
+  if (isMine(a.cook, myUserId)) return t(LINES[meal].you, { title });
+  const who = optionFor(a.cook, options, myUserId, a.cookName)?.name ?? t('plan.cookReminder.someone');
+  return t(LINES[meal].other, { who, title });
+}
 
 /** "Tonight: Sam is cooking Chicken tikka", "You're cooking Chicken tikka tonight", or null (no cook). */
 export function tonightLine(
@@ -191,13 +256,7 @@ export function tonightLine(
   options: CookOption[],
   myUserId?: string,
 ): string | null {
-  const a = map[today];
-  if (!a?.cook) return null;
-  const title = plannedTitle ?? a.recipeTitle;
-  if (!title) return null;
-  if (isMine(a.cook, myUserId)) return t('plan.cookReminder.youTonight', { title });
-  const who = optionFor(a.cook, options, myUserId, a.cookName)?.name ?? t('plan.cookReminder.someone');
-  return t('plan.cookReminder.otherTonight', { who, title });
+  return mealLine(map, today, 'dinner', plannedTitle, options, myUserId);
 }
 
 // ---------- Reminders the day before ----------
@@ -208,7 +267,7 @@ export interface CookReminderSettings {
   minute: number;
 }
 
-/** On by default (it only fires for dinners assigned to you), at 6 pm the day before. */
+/** On by default (it only fires for meals assigned to you), at 6 pm the day before. */
 export const DEFAULT_COOK_REMINDER: CookReminderSettings = { on: true, hour: 18, minute: 0 };
 
 export function cookReminderOf(profile: { cookReminder?: Partial<CookReminderSettings> }): CookReminderSettings {
@@ -224,16 +283,37 @@ export interface CookReminder {
   at: Date;
   title: string;
   body: string;
-  /** The night it's about. */
+  /** The day it's about. */
   date: string;
 }
 
 export interface ReminderNight {
   date: string;
+  /** Breakfast or lunch; missing = dinner. */
+  meal?: MealId;
   title?: string;
-  /** Ingredients still to buy for that dinner; undefined = not known on this device. */
+  /** Ingredients still to buy for that meal; undefined = not known on this device. */
   missing?: number;
   off?: boolean;
+}
+
+const FOR_MEAL: Record<MealId, TKey> = {
+  breakfast: 'plan.cookReminder.forBreakfast',
+  lunch: 'plan.cookReminder.forLunch',
+  dinner: 'plan.cookReminder.forDinner',
+};
+
+/**
+ * The reminder for the meals you cook tomorrow, breakfast first. Dinner alone reads as
+ * it always has ("You're cooking Chicken tikka tomorrow."); otherwise each dish says its
+ * meal ("You're cooking Pancakes for breakfast and Chicken tikka for dinner tomorrow.").
+ * `missing` is the total still to buy; undefined when this device doesn't know it.
+ */
+export function mealsReminderText(meals: { meal?: MealId; title: string }[], missing?: number): { title: string; body: string } {
+  const sorted = [...meals].sort((a, b) => MEAL_ORDER[a.meal ?? 'dinner'] - MEAL_ORDER[b.meal ?? 'dinner']);
+  const only = sorted.length === 1 && (sorted[0].meal ?? 'dinner') === 'dinner';
+  const title = only ? sorted[0].title : joinList(sorted.map((m) => t(FOR_MEAL[m.meal ?? 'dinner'], { title: m.title })));
+  return cookReminderText(title, missing);
 }
 
 export function cookReminderText(title: string, missing?: number): { title: string; body: string } {
@@ -250,9 +330,10 @@ export function cookReminderText(title: string, missing?: number): { title: stri
 }
 
 /**
- * The reminders this device should have: one the day before each upcoming dinner
+ * The reminders this device should have: one the day before each day with a meal
  * assigned to the person signed in here ("me" when nobody is), at the chosen time,
- * if that time hasn't passed.
+ * if that time hasn't passed. A day with several of your meals gets one reminder
+ * that names them all.
  */
 export function desiredCookReminders(args: {
   nights: ReminderNight[];
@@ -262,17 +343,27 @@ export function desiredCookReminders(args: {
   now: Date;
 }): CookReminder[] {
   if (!args.settings.on) return [];
-  const out: CookReminder[] = [];
+  const byDate = new Map<string, { meal?: MealId; title: string; missing?: number }[]>();
+  const seen = new Set<string>();
   for (const n of args.nights) {
-    const a = args.map[n.date];
-    if (n.off || !a || !isMine(a.cook, args.myUserId)) continue;
+    const key = slotKey(n.date, n.meal);
+    const a = args.map[key];
+    if (n.off || !a || seen.has(key) || !isMine(a.cook, args.myUserId)) continue;
     const title = n.title ?? a.recipeTitle;
     if (!title) continue;
-    const at = new Date(`${n.date}T12:00:00`);
+    seen.add(key);
+    const list = byDate.get(n.date) ?? [];
+    list.push({ meal: n.meal, title, missing: n.missing });
+    byDate.set(n.date, list);
+  }
+  const out: CookReminder[] = [];
+  for (const [date, meals] of [...byDate].sort(([a], [b]) => a.localeCompare(b))) {
+    const at = new Date(`${date}T12:00:00`);
     at.setDate(at.getDate() - 1);
     at.setHours(args.settings.hour, args.settings.minute, 0, 0);
     if (at <= args.now) continue;
-    out.push({ id: `${COOK_REMINDER_PREFIX}${n.date}`, at, date: n.date, ...cookReminderText(title, n.missing) });
+    const missing = meals.every((m) => m.missing !== undefined) ? meals.reduce((n, m) => n + m.missing!, 0) : undefined;
+    out.push({ id: `${COOK_REMINDER_PREFIX}${date}`, at, date, ...mealsReminderText(meals, missing) });
   }
   return out;
 }
@@ -303,12 +394,17 @@ export function diffCookReminders(scheduled: ScheduledReminder[], desired: CookR
   return { cancel, schedule: desired.filter((d) => !keep.has(d.id)) };
 }
 
-// ---------- Sync (meal_plan_cooks, migration 0011) ----------
+// ---------- Sync (meal_plan_cooks 0011, meal_plan_daytime_cooks 0013) ----------
 
-/** A row of public.meal_plan_cooks. */
+/**
+ * A row of public.meal_plan_cooks (dinners; no meal column) or
+ * public.meal_plan_daytime_cooks (breakfasts and lunches; meal says which).
+ */
 export interface CookWireRow {
   household_id: string;
   plan_date: string;
+  /** Only in meal_plan_daytime_cooks. */
+  meal?: 'breakfast' | 'lunch';
   recipe_id: string | null;
   recipe_title: string | null;
   cook_kind: 'member' | 'person' | null;
@@ -333,6 +429,7 @@ export function toWire(a: CookAssignment, householdId: string, myUserId: string 
   return {
     household_id: householdId,
     plan_date: a.date,
+    ...(a.meal && a.meal !== 'dinner' ? { meal: a.meal } : {}),
     recipe_id: a.recipeId ?? null,
     recipe_title: a.recipeTitle ?? null,
     cook_kind: kind,
@@ -347,6 +444,7 @@ export function fromWire(r: CookWireRow): CookAssignment {
   const cook: CookRef | null = r.deleted || !r.cook_kind || !r.cook_id ? null : { kind: r.cook_kind, id: r.cook_id };
   return {
     date,
+    ...(r.meal === 'breakfast' || r.meal === 'lunch' ? { meal: r.meal } : {}),
     cook,
     cookName: cook ? (r.cook_name ?? undefined) : undefined,
     recipeId: r.recipe_id ?? undefined,
@@ -362,28 +460,30 @@ export function applyRemote(map: CookMap, rows: CookWireRow[]): { map: CookMap; 
   const next = { ...map };
   for (const r of rows) {
     const incoming = fromWire(r);
-    const mine = next[incoming.date];
+    const key = slotKey(incoming.date, incoming.meal);
+    const mine = next[key];
     if (mine?.dirty) continue;
     if (mine && mine.updatedAt === incoming.updatedAt) continue;
     if (!mine && !incoming.cook) continue; // nothing to un-assign
-    next[incoming.date] = incoming;
+    next[key] = incoming;
     changed += 1;
   }
   return { map: next, changed };
 }
 
 /** After an upload: rows that haven't changed since we read them are no longer dirty. */
-export function markClean(map: CookMap, sent: { date: string; updatedAt: string }[]): CookMap {
+export function markClean(map: CookMap, sent: { date: string; meal?: MealId; updatedAt: string }[]): CookMap {
   const next = { ...map };
   for (const s of sent) {
-    const a = next[s.date];
-    if (a && a.dirty && a.updatedAt === s.updatedAt) next[s.date] = { ...a, dirty: false };
+    const key = slotKey(s.date, s.meal);
+    const a = next[key];
+    if (a && a.dirty && a.updatedAt === s.updatedAt) next[key] = { ...a, dirty: false };
   }
   return next;
 }
 
 /**
- * The household database hasn't run 0011 yet: PostgREST answers 404 with PGRST205
+ * The household database hasn't run 0011 (or 0013) yet: PostgREST answers 404 with PGRST205
  * ("Could not find the table … in the schema cache"), or Postgres says 42P01.
  */
 export function isMissingTable(err: { code?: string | null; message?: string | null; status?: number | null } | null | undefined): boolean {
