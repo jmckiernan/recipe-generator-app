@@ -29,7 +29,8 @@ const RULES: [RegExp, string[]][] = [
   [/\b(udon|ramen|soba|lo mein|chow mein|egg noodles?|instant noodles?|yakisoba)\b/, [WHEAT, 'egg', 'soy']],
   [/\b(gnocchi|spaetzle)\b/, [WHEAT, 'egg']],
   [/\b(tortellini|ravioli|agnolotti|cappelletti|fresh pasta)\b/, [WHEAT, 'egg', 'milk']],
-  [/\b(meatballs?|nuggets?|chicken tenders?|fish sticks?|breaded|katsu|tempura|battered|corn dogs?)\b/, [WHEAT, 'egg', 'milk']],
+  // Not plain "chicken tenders": recipes use the name for the raw cut and list their own breading.
+  [/\b(meatballs?|nuggets?|chicken fingers?|popcorn chicken|fish sticks?|breaded|katsu|tempura|battered|corn dogs?)\b/, [WHEAT, 'egg', 'milk']],
   [/\b(fried onions?|crispy onions?|french fried onions?|crispy shallots?|fried shallots?)\b/, [WHEAT]],
   [/\bcream of (mushroom|chicken|celery|potato)\b/, ['milk', WHEAT]],
   [/\b(onion soup mix|soup mix|gravy mix|gravy)\b/, [WHEAT, 'soy', 'milk']],

@@ -279,9 +279,18 @@ describe('allergens packaged foods hide', () => {
   });
 
   test('whole foods and look-alikes hide nothing', () => {
-    for (const n of ['banana', 'chicken thigh', 'bean curd', 'caramelized onion', 'cocoa powder', 'ranchero sauce', 'oyster mushroom']) {
+    for (const n of ['banana', 'chicken thigh', 'chicken tenders', 'bean curd', 'caramelized onion', 'cocoa powder', 'ranchero sauce', 'oyster mushroom']) {
       expect([n, hiddenAllergens(n)]).toEqual([n, []]);
     }
+    expect(hiddenAllergens('breaded chicken tenders')).toEqual(expect.arrayContaining(['wheat flour', 'egg']));
+  });
+
+  test('a food named vegan, dairy-free or plant protein hides no milk or egg', () => {
+    expect(hiddenAllergens('vegan pesto')).not.toContain('milk');
+    expect(hiddenAllergens('vegan pesto')).toContain('pine nut');
+    expect(hiddenAllergens('dairy-free chocolate chips')).toEqual(['soy']);
+    expect(hiddenAllergens('chocolate plant-based protein powder')).not.toContain('milk');
+    expect(hiddenAllergens('chocolate chips')).toContain('milk');
   });
 
   test('the allergy filter reads them, even when a recipe does not say', () => {
