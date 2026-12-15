@@ -307,11 +307,11 @@ const RULES: [RegExp, GroupId][] = [
 ];
 
 /** "frozen" anywhere in the name: after a brand ("birds eye frozen peas") or the food ("chicken thighs (frozen)"). */
-const FROZEN = /(?<!\b(?:previously|never|not)[\s-])\bfrozen\b/;
+const FROZEN = /(?<!\b(?:previously|never|not|non)[\s-])\bfrozen\b/;
 /** Spanish puts it after the food: "espinacas congeladas". */
 const CONGELADO = /(?<!\b(?:previamente|nunca|no)\s)\bcongelad[oa]s?\b/;
-/** Frozen once, thawed now: it's kept in the fridge. */
-const THAWED = /\b(?:thawed|defrosted|descongelad[oa]s?)\b/;
+/** Frozen once, thawed now ("ground beef, thawed"): it's kept in the fridge. */
+export const THAWED = /\b(?:thaw(?:ed|ing)|defrost(?:ed|ing)|descongelad[oa]s?|descongelando)\b/i;
 
 /**
  * Food bought frozen, by its name: "frozen peas", "Birds Eye frozen peas", "chicken thighs
@@ -319,7 +319,7 @@ const THAWED = /\b(?:thawed|defrosted|descongelad[oa]s?)\b/;
  * "previously frozen salmon" ("previamente congelado"), "never frozen chicken", "thawed
  * frozen shrimp".
  */
-function isFrozenFood(name: string): boolean {
+export function isFrozenFood(name: string): boolean {
   const n = name.toLowerCase();
   return (FROZEN.test(n) || CONGELADO.test(n)) && !THAWED.test(n);
 }

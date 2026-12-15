@@ -9,8 +9,8 @@ import * as ImagePicker from 'expo-image-picker';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData } from '../state';
-import { lookupBarcode, type Product } from '../domain/barcode';
-import { categorize, defaultLocation, estimateExpiry, toISODate } from '../domain/shelfLife';
+import { lookupBarcode, productPlace, type Product } from '../domain/barcode';
+import { categorize, estimateExpiry, toISODate } from '../domain/shelfLife';
 import type { Location } from '../domain/types';
 import { aiConfigured, scanFoodPhoto, scanReceipt, type Quota } from '../ai/client';
 import { STORE_MEALS, storeForBrand, storeName } from '../data/storeMeals';
@@ -72,7 +72,7 @@ function BarcodeScan() {
       setProduct(p);
       if (p) {
         setName(p.name);
-        setLoc(defaultLocation(p.category));
+        setLoc(productPlace(p));
       } else {
         setName('');
       }

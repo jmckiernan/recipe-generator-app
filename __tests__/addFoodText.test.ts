@@ -25,6 +25,9 @@ describe('splitting a typed line into foods', () => {
     ['eggs, butter, cheddar, tortillas', ['eggs', 'butter', 'cheddar', 'tortillas']],
     ['milk; eggs + butter best by 1/4', ['milk', 'eggs', 'butter best by 1/4']],
     ['milk,, eggs,', ['milk', 'eggs']],
+    // Thawed is how a food is, not a food.
+    ['ground beef, thawed', ['ground beef, thawed']],
+    ['milk, chicken thighs, defrosted, eggs', ['milk', 'chicken thighs, defrosted', 'eggs']],
   ])('%s', (text, parts) => {
     expect(splitFoods(text)).toEqual(parts);
   });
@@ -288,6 +291,24 @@ describe('adding to My Food', () => {
   test('food never frozen, or thawed since, goes in the fridge', async () => {
     const { item } = await add('fresh never frozen chicken; thawed frozen shrimp');
     expect(item('fresh never frozen chicken')?.location).toBe('fridge');
-    expect(item('thawed frozen shrimp')?.location).toBe('fridge');
+    expect(item('frozen shrimp')).toMatchObject({ location: 'fridge', notes: 'thawed' });
+  });
+
+  test('"thawed" after a comma stays with its food, which goes in the fridge', async () => {
+    const { names, item, count } = await add('ground beef, thawed');
+    expect(names).toEqual(['ground beef']);
+    expect(count).toBe(1);
+    expect(item('ground beef')).toMatchObject({ location: 'fridge', group: 'beef_pork', notes: 'thawed' });
+    expect(daysUntil(item('ground beef')!.expiresAt)).toBe(3);
+  });
+
+  test.each([
+    ['frozen shrimp, thawed', 'frozen shrimp'],
+    ['chicken thighs, defrosted', 'chicken thigh'],
+    ['pollo, descongelado', 'pollo'],
+  ])('%s is one food, in the fridge', async (text, name) => {
+    const { names, item } = await add(text);
+    expect(names).toEqual([name]);
+    expect(item(name)?.location).toBe('fridge');
   });
 });

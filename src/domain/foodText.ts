@@ -4,7 +4,7 @@
 // add. Pure; src/lib/addFoodText.ts saves what this finds.
 
 import type { Location, QtyLevel } from './types';
-import type { GroupId } from './taxonomy';
+import { THAWED, type GroupId } from './taxonomy';
 import { parseQuickAdd } from './quickAdd';
 import { onlyDetails, parseNote, parseNoteLine, writtenDates, type DateKind, type NoteItem } from './noteParser';
 
@@ -67,7 +67,7 @@ function foodParts(line: string): Part[] {
       } else lead ??= p.start;
       continue;
     }
-    const details = lead !== undefined || DETAIL.test(text) || writtenDates(text).length > 0;
+    const details = lead !== undefined || DETAIL.test(text) || THAWED.test(text) || writtenDates(text).length > 0;
     parts.push({ start: lead ?? p.start, end: p.end, details });
     lead = undefined;
   }
