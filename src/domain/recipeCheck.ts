@@ -64,6 +64,15 @@ function checkDrink(raw: unknown): DrinkInfo | undefined {
   return out;
 }
 
+/** The bank's baby-friendly review: a yes or no, and tips that are text. */
+function checkBaby(raw: unknown): Recipe['baby'] {
+  if (!isObj(raw) || typeof raw.ok !== 'boolean') return undefined;
+  const out = { ...raw, ok: raw.ok } as NonNullable<Recipe['baby']>;
+  put(out, 'tips', Array.isArray(raw.tips) ? strList(raw.tips) : undefined);
+  put(out, 'tipsEs', Array.isArray(raw.tipsEs) ? strList(raw.tipsEs) : undefined);
+  return out;
+}
+
 function checkVideo(raw: unknown): Recipe['video'] {
   if (!isObj(raw)) return undefined;
   const platform = oneOf(raw.platform, ['youtube', 'instagram'] as const);
@@ -131,5 +140,6 @@ export function checkRecipe(raw: unknown): Recipe | null {
   );
   put(out, 'video', checkVideo(raw.video));
   put(out, 'drink', raw.drink === undefined ? undefined : checkDrink(raw.drink));
+  put(out, 'baby', checkBaby(raw.baby));
   return out;
 }

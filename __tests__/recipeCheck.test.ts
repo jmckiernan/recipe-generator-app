@@ -9,6 +9,7 @@ import { STORE_MEALS } from '../src/data/storeMeals';
 import { listSavedRecipes } from '../src/db/repo';
 import { checkRecipe, videoLink, webLink } from '../src/domain/recipeCheck';
 import { violatesAllergies } from '../src/domain/taste';
+import { babyReviewTips } from '../src/domain/baby';
 import type { Recipe } from '../src/domain/types';
 
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x));
@@ -103,6 +104,23 @@ describe('checkRecipe', () => {
       recipeFrom: 'caption',
     });
     expect(checkRecipe({ ...good, video: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' })!.video).toBeUndefined();
+  });
+});
+
+describe('the baby-friendly review on a synced recipe', () => {
+  test('a good review comes through unchanged', () => {
+    const baby = { ok: true, tips: ['Mash the rice.'], tipsEs: ['Haz puré el arroz.'] };
+    expect(checkRecipe({ ...good, baby })!.baby).toEqual(baby);
+    expect(checkRecipe({ ...good, baby: { ok: false } })!.baby).toEqual({ ok: false });
+  });
+
+  test('an odd one is fixed or dropped, and the tips screen reads it without breaking', () => {
+    expect(checkRecipe({ ...good, baby: 'yes' })!.baby).toBeUndefined();
+    expect(checkRecipe({ ...good, baby: { ok: 'yes', tips: ['x'] } })!.baby).toBeUndefined();
+    const r = checkRecipe({ ...good, baby: { ok: true, tips: 'Mash it.', tipsEs: [3, 'Haz puré.'] } })!;
+    expect(r.baby).toEqual({ ok: true, tipsEs: ['Haz puré.'] });
+    expect(babyReviewTips(r, 'en')).toEqual([]);
+    expect(babyReviewTips(r, 'es')).toEqual(['Haz puré.']);
   });
 });
 
