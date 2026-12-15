@@ -34,6 +34,8 @@ export const en = {
     dislikesHint: 'Strongly avoided.',
     allergiesTitle: 'Allergies & restrictions',
     allergiesHint: 'Hard rule. Never suggested. Groups like dairy, gluten, nuts are expanded.',
+    portionTitle: 'Your portion',
+    portionHint: 'How much you eat, for working out how many servings to make. "Prefers mild" puts spicy recipes lower.',
     staplesTitle: 'Always on hand',
     staplesHint: "Assumed you have these. They don't count toward 2- or 3-ingredient recipes.",
     restaurantsTitle: 'Favorite restaurants & bakeries',
@@ -242,7 +244,7 @@ export const en = {
     youMark: '(you)',
     portionOf: '{portion} portion',
     membersHint:
-      "Allergies and dislikes come from each person's Taste tab. Kids without an account go under People you cook for. Choose who you're cooking for on Tonight.",
+      "Allergies, dislikes and portion size come from each person's Taste tab. Kids and others without an account go under People without an account. Choose who you're cooking for on Tonight.",
     syncing: 'Syncing…',
     syncOffline: 'Offline. Changes are saved on this phone and will sync later. ({error})',
     syncedAt: 'Synced at {time}',
@@ -254,10 +256,12 @@ export const en = {
   people: {
     removeTitle: 'Remove {name}?',
     removeBody: 'Suggestions will stop avoiding their allergies.',
-    title: 'People you cook for',
+    title: 'People without an account',
     intro:
-      'Add kids and anyone else without an account. Their allergies are always avoided. Dislikes and "prefers mild" only rank recipes lower, so you can still pick them. Portion sizes set how many servings to make.',
-    you: 'You',
+      'Kids and anyone else who eats with you but doesn\'t use the app. Their allergies are always avoided. Dislikes and "prefers mild" only rank recipes lower, so you can still pick them. Portion size sets how many servings to make.',
+    canCook:
+      'They can cook too: on Plan, tap “Cook” on a meal and pick them. Their reminder comes to your phone.',
+    portion: 'Portion size',
     prefersMild: 'Prefers mild',
     prefersMildLower: 'prefers mild',
     allergiesList: 'Allergies: {list}',
@@ -581,6 +585,8 @@ export const es: typeof en = {
     dislikesHint: 'Se evitan lo más posible.',
     allergiesTitle: 'Alergias y restricciones',
     allergiesHint: 'Regla estricta: nunca se sugieren. Grupos como lácteos, gluten o nueces se amplían a todo lo que incluyen.',
+    portionTitle: 'Tu porción',
+    portionHint: 'Cuánto comes, para calcular cuántas porciones preparar. "Prefiere suave" pone más abajo las recetas picantes.',
     staplesTitle: 'Siempre tengo',
     staplesHint: 'Damos por hecho que los tienes. No cuentan en las recetas de 2 o 3 ingredientes.',
     restaurantsTitle: 'Restaurantes y panaderías favoritos',
@@ -789,7 +795,7 @@ export const es: typeof en = {
     youMark: '(tú)',
     portionOf: 'porción: {portion}',
     membersHint:
-      'Las alergias y lo que no le gusta a cada quien vienen de su pestaña Gustos. Los niños sin cuenta van en Personas para las que cocinas. Elige para quién cocinas en Esta noche.',
+      'Las alergias, lo que no le gusta y el tamaño de porción de cada quien vienen de su pestaña Gustos. Los niños y otras personas sin cuenta van en Personas sin cuenta. Elige para quién cocinas en Esta noche.',
     syncing: 'Sincronizando…',
     syncOffline: 'Sin conexión. Los cambios se guardan en este teléfono y se sincronizarán después. ({error})',
     syncedAt: 'Sincronizado a las {time}',
@@ -801,10 +807,12 @@ export const es: typeof en = {
   people: {
     removeTitle: '¿Quitar a {name}?',
     removeBody: 'Las sugerencias dejarán de evitar sus alergias.',
-    title: 'Personas para las que cocinas',
+    title: 'Personas sin cuenta',
     intro:
-      'Agrega a los niños y a cualquier otra persona sin cuenta. Sus alergias siempre se evitan. Lo que no les gusta y "prefiere suave" solo hacen que las recetas aparezcan más abajo, así que aún puedes elegirlas. El tamaño de porción define cuántas porciones preparar.',
-    you: 'Tú',
+      'Los niños y cualquier otra persona que come contigo pero no usa la app. Sus alergias siempre se evitan. Lo que no les gusta y "prefiere suave" solo hacen que las recetas aparezcan más abajo, así que aún puedes elegirlas. El tamaño de porción define cuántas porciones preparar.',
+    canCook:
+      'También pueden cocinar: en Plan, toca “Cocina” en un plato y elige a la persona. Su recordatorio te llega a ti.',
+    portion: 'Tamaño de porción',
     prefersMild: 'Prefiere suave',
     prefersMildLower: 'prefiere suave',
     allergiesList: 'Alergias: {list}',
