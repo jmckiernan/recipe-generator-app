@@ -7,12 +7,15 @@ import { AppState, Platform } from 'react-native';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData } from '../state';
 import { cookListeners, loadCooks, saveCooks, updateCooks } from '../db/mealCooks';
+import { getProfile, saveProfile } from '../db/repo';
 import {
   cookOptions,
   cookReminderOf,
   desiredCookReminders,
-  isMine,
+  inRotation,
   optionFor,
+  pickForRotation,
+  remindsHere,
   rotateCooks,
   rotationCandidates,
   setCook as setCookIn,
@@ -59,14 +62,19 @@ export interface MealCooks {
   /** The picker option for a night's cook, or null for Anyone. */
   cookOf: (date: string) => CookOption | null;
   setCook: (night: PlanNight, cook: CookRef | null) => Promise<void>;
-  /** Spread the week's unassigned dinners across the household. Returns how many were assigned. */
+  /** Does "Rotate cooks" include this person? Your choice on this device, else everyone but young children. */
+  takesTurns: (o: CookOption) => boolean;
+  /** Put someone in or out of the rotation (saved on this device). */
+  setTakesTurns: (o: CookOption, on: boolean) => Promise<void>;
+  /** Spread the week's unassigned dinners between those who take turns. Returns how many were assigned. */
   rotate: (nights: PlanNight[]) => Promise<number>;
 }
 
 export function useMealCooks(): MealCooks {
   const db = useSQLiteContext();
-  const { household, people } = useAppData();
+  const { household, people, profile, refresh } = useAppData();
   const map = useCookMap();
+  const picks = profile.cookRotation;
   const myUserId = household.myUserId;
   const inHousehold = !!household.household;
   // "Me" / "Someone" are in the app language: rebuild when it changes.
@@ -92,22 +100,33 @@ export function useMealCooks(): MealCooks {
     [db, options, myUserId],
   );
 
+  const takesTurns = useCallback((o: CookOption) => inRotation(o, picks), [picks]);
+
+  const setTakesTurns = useCallback(
+    async (o: CookOption, on: boolean) => {
+      const current = await getProfile(db);
+      await saveProfile(db, { ...current, cookRotation: pickForRotation(current.cookRotation, o, on) });
+      await refresh();
+    },
+    [db, refresh],
+  );
+
   const rotate = useCallback(
     async (nights: PlanNight[]) => {
       let before = 0;
       let after = 0;
       await updateCooks(db, (m) => {
         before = Object.values(m).filter((a) => a.cook).length;
-        const next = rotateCooks(nights, m, rotationCandidates(options), myUserId);
+        const next = rotateCooks(nights, m, rotationCandidates(options, picks), myUserId);
         after = Object.values(next).filter((a) => a.cook).length;
         return next;
       });
       return after - before;
     },
-    [db, options, myUserId],
+    [db, options, picks, myUserId],
   );
 
-  return { cooks, ready: map !== undefined, options, myUserId, cookOf, setCook, rotate };
+  return { cooks, ready: map !== undefined, options, myUserId, cookOf, setCook, takesTurns, setTakesTurns, rotate };
 }
 
 // ---------- Background: household sync + reminders ----------
@@ -185,11 +204,12 @@ function useCookHouseholdSync(): void {
 
 /** Phones: keep the "you're cooking tomorrow" reminders in step with the plan, the cooks and the settings. */
 function useCookReminders(): void {
-  const { ready, items, profile, planningProfile, tasteRatings, allRecipes, bankVersions, household } = useAppData();
+  const { ready, items, profile, planningProfile, tasteRatings, allRecipes, bankVersions, household, people } = useAppData();
   const saved = useSavedPlan();
   const map = useCookMap();
   const myUserId = household.myUserId;
-  const { on, hour, minute } = cookReminderOf(profile);
+  const members = household.household ? household.members : undefined;
+  const { on, hour, minute, people: forPeople } = cookReminderOf(profile);
   const [wake, setWake] = useState(0);
   // Reminder text is in the app language: reschedule when it changes.
   const { lang } = useT();
@@ -207,21 +227,24 @@ function useCookReminders(): void {
     const t = setTimeout(() => {
       const now = new Date();
       const today = toISODate(now);
-      const mine = Object.values(map).some((a) => a.date > today && isMine(a.cook, myUserId));
+      const settings = { on, hour, minute, people: forPeople };
+      const due = Object.values(map).some((a) => a.date > today && remindsHere(a.cook, myUserId, settings));
       // Only plan the week (for "ingredients missing") when a reminder is due.
       const days =
-        mine && saved
+        due && saved
           ? planWeek(allRecipes, items, planningProfile, tasteRatings, { ...saved, versions: bankVersions }, new Date(`${saved.start}T12:00:00`)).days
           : [];
       const nights: ReminderNight[] = days.map((d) => ({ date: d.date, title: d.title, missing: d.missing.length, off: saved?.skip.includes(d.date) }));
-      // Dinners assigned to you that aren't in this device's plan (another member planned them).
+      // Dinners to remind about that aren't in this device's plan (another member planned them).
       for (const a of Object.values(map)) {
         if (a.date > today && !nights.some((n) => n.date === a.date)) nights.push({ date: a.date, title: a.recipeTitle, off: false });
       }
-      rescheduleCookReminders(desiredCookReminders({ nights, map, myUserId, settings: { on, hour, minute }, now })).catch(() => {});
+      // Names for "Mia is cooking … tomorrow".
+      const options = cookOptions(members ?? [], people, myUserId);
+      rescheduleCookReminders(desiredCookReminders({ nights, map, myUserId, settings, now, options })).catch(() => {});
     }, 1500);
     return () => clearTimeout(t);
-  }, [ready, saved, map, myUserId, on, hour, minute, allRecipes, items, planningProfile, tasteRatings, bankVersions, wake, lang]);
+  }, [ready, saved, map, myUserId, members, people, on, hour, minute, forPeople, allRecipes, items, planningProfile, tasteRatings, bankVersions, wake, lang]);
 }
 
 /** Mounted once inside the app's data provider (src/app/_layout.tsx). */

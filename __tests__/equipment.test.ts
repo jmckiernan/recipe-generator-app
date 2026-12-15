@@ -30,11 +30,12 @@ describe('equipment list', () => {
     }
   });
 
-  it('ships no invented product ids (the owner fills them in)', () => {
-    for (const e of EQUIPMENT) {
-      expect(e.amazonAsin ?? null).toBeNull();
-      expect(e.walmartItemId ?? null).toBeNull();
-    }
+  it('has a well-formed hand-picked Amazon product for every tool, and no Walmart ids yet', () => {
+    const asins = EQUIPMENT.map((e) => e.amazonAsin);
+    for (const a of asins) expect(a).toMatch(/^[A-Z0-9]{10}$/);
+    // One product per tool: a copy-paste slip would send two tools to the same page.
+    expect(new Set(asins).size).toBe(asins.length);
+    for (const e of EQUIPMENT) expect(e.walmartItemId ?? null).toBeNull();
   });
 
   it('never lists the basics', () => {
@@ -338,7 +339,7 @@ describe('affiliate links', () => {
   const walmartIds = { publisherId: '111', adId: '222', campaignId: '333' };
 
   it('searches Amazon with an encoded query, untagged without an id', () => {
-    const u = new URL(amazonUrl(skillet));
+    const u = new URL(amazonUrl({ ...skillet, amazonAsin: null }));
     expect(u.origin + u.pathname).toBe('https://www.amazon.com/s');
     expect(u.searchParams.get('k')).toBe('cast iron skillet 12 inch');
     expect(u.searchParams.has('tag')).toBe(false);
@@ -376,7 +377,9 @@ describe('affiliate links', () => {
     const l = gearLinks(skillet, { amazonTag: 'fc-20', walmart: walmartIds });
     expect(l.amazon).toContain('tag=fc-20');
     expect(l.walmart).toMatch(/^https:\/\/goto\.walmart\.com\//);
-    expect(l.amazonCurated).toBe(false);
+    // The skillet has a hand-picked Amazon product; Walmart still falls back to a search.
+    expect(l.amazon).toMatch(/^https:\/\/www\.amazon\.com\/dp\/[A-Z0-9]{10}\?tag=fc-20$/);
+    expect(l.amazonCurated).toBe(true);
     expect(l.walmartCurated).toBe(false);
     expect(AMAZON_DISCLOSURE).toBe('As an Amazon Associate we earn from qualifying purchases.');
   });

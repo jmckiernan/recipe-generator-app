@@ -237,6 +237,8 @@ export interface Profile {
   planReminder?: import('./planReminder').PlanReminderSettings;
   /** "You're cooking … tomorrow" reminder time. Kept on this device only. Missing = on at 6 pm (domain/mealCooks). */
   cookReminder?: import('./mealCooks').CookReminderSettings;
+  /** Who takes turns when you tap "Rotate cooks". Kept on this device only. Missing = everyone but young children (domain/mealCooks). */
+  cookRotation?: import('./mealCooks').RotationPicks;
   /** "My kitchen gear": ids from domain/equipment. Kept on this device only. Missing = not set (no gear filter). */
   gear?: string[];
   /** Gear wishlist ("Save for later"): tools you want, shown on the List tab. Kept on this device only (domain/gearWishlist). */
