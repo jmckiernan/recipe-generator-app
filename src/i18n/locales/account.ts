@@ -443,7 +443,11 @@ export const en = {
     noBudget: 'Recipe cards show about how much a serving costs. Add a budget to see it on the week plan and shopping list.',
   },
   sites: {
-    badAddress: 'Use a site address like seriouseats.com',
+    badAddress: 'Use a site address like budgetbytes.com',
+    noAi: {
+      one: "{sites} doesn't allow AI search, so \"Search my sites for me\" skips it. Its search link still works.",
+      other: "{sites} don't allow AI search, so \"Search my sites for me\" skips them. Their search links still work.",
+    },
   },
   creators: {
     badHandle: 'Use an Instagram handle like @halfbakedharvest',
@@ -1016,7 +1020,11 @@ export const es: typeof en = {
     noBudget: 'Las tarjetas de recetas muestran más o menos cuánto cuesta una porción. Agrega un presupuesto para verlo en el plan de la semana y la lista de compras.',
   },
   sites: {
-    badAddress: 'Escribe la dirección de un sitio, como seriouseats.com',
+    badAddress: 'Escribe la dirección de un sitio, como budgetbytes.com',
+    noAi: {
+      one: '{sites} no permite búsquedas con IA, así que "Buscar en mis sitios" lo omite. Su enlace de búsqueda sigue funcionando.',
+      other: '{sites} no permiten búsquedas con IA, así que "Buscar en mis sitios" los omite. Sus enlaces de búsqueda siguen funcionando.',
+    },
   },
   creators: {
     badHandle: 'Escribe un usuario de Instagram, como @halfbakedharvest',

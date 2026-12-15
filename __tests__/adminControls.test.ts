@@ -36,10 +36,12 @@ describe('settings', () => {
   const odd: unknown[] = [undefined, null, 'x', 3, -1, 1.5, 731, 730, 0, [], {}, { paused: 'yes' }, { paused: true, scope: 'all' }, { scope: 'everything' }, { enabled: false, bonusDays: 14 }];
 
   test('the same keys, defaults and ranges on both sides', () => {
-    // Free / paid and on / testers / off are read by the app too (src/sync/appSettings.ts).
-    const { paidFeatures, featureSwitches, ...rest } = serverSettings.SETTING_KEYS;
+    // Free / paid, on / testers / off and the site search engine are read by the app too
+    // (src/sync/appSettings.ts; the engine is checked in siteSearch.test.ts).
+    const { paidFeatures, featureSwitches, siteSearchEngine, ...rest } = serverSettings.SETTING_KEYS;
     expect(paidFeatures).toBe('paid_features');
     expect(featureSwitches).toBe('feature_switches');
+    expect(siteSearchEngine).toBe('site_search_engine');
     expect(rest).toEqual(app.ADMIN_SETTING_KEYS);
     expect(app.AI_FEATURE_TASK).toEqual(serverSettings.AI_FEATURE_TASK);
     expect([...app.AI_MODEL_CHOICES]).toEqual([...serverSettings.AI_MODEL_CHOICES]);

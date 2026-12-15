@@ -345,23 +345,32 @@ export interface FoundRecipe {
   url: string;
   site: string;
   why: string;
+  /** Which of the foods searched for found it (Brave Search only). */
+  uses?: string[];
 }
 
-/** Web search limited to the user's favorite recipe sites. */
+/**
+ * Web search limited to the user's favorite recipe sites: Claude's web search, or
+ * Brave Search when the admin turned it on. `blocked`: sites AI search couldn't use.
+ */
 export async function findOnSites(args: {
   sites: string[];
   ingredients: string[];
   likes: string[];
   allergies: string[];
   request?: string;
-}): Promise<{ recipes: FoundRecipe[]; blocked: string[] }> {
-  const r = await post<{ recipes?: unknown; blocked?: unknown }>('/find-recipes', args);
+}): Promise<{ recipes: FoundRecipe[]; blocked: string[]; engine: 'ai' | 'brave' }> {
+  const r = await post<{ recipes?: unknown; blocked?: unknown; engine?: unknown }>('/find-recipes', args);
   const text = (v: unknown) => (typeof v === 'string' ? v : '');
+  const strings = (v: unknown) => list(v).filter((b): b is string => typeof b === 'string');
   const recipes = list(r.recipes)
     .filter(isObj)
-    .map((x) => ({ title: text(x.title).trim(), url: webLink(x.url) ?? '', site: text(x.site), why: text(x.why) }))
+    .map((x) => {
+      const uses = strings(x.uses);
+      return { title: text(x.title).trim(), url: webLink(x.url) ?? '', site: text(x.site), why: text(x.why), ...(uses.length ? { uses } : {}) };
+    })
     .filter((x) => x.title && x.url);
-  return { recipes, blocked: list(r.blocked).filter((b): b is string => typeof b === 'string') };
+  return { recipes, blocked: strings(r.blocked), engine: r.engine === 'brave' ? 'brave' : 'ai' };
 }
 
 /**
