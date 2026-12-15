@@ -1,8 +1,8 @@
 // The admin's announcement (Admin → Content), at the top of the main tabs: news, a
 // sale, planned maintenance. Words in the app's language (Spanish falls back to
 // English). Closing it hides it on this phone until the admin writes something new
-// (a new id). Phones refresh settings at most every 30 minutes, so it can take that
-// long to appear or go.
+// (a new id). Open apps pick up the change within seconds (src/sync/appSettingsLive.ts);
+// others when they next open or come back to the front.
 
 import { useEffect, useState } from 'react';
 import { Linking, Pressable, Text, View } from 'react-native';

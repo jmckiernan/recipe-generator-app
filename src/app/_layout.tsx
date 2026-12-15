@@ -12,6 +12,7 @@ import { TabGuard } from '../components/TabGuard';
 import { ReminderSync } from '../components/usePlanReminder';
 import { CookSync } from '../components/useMealCooks';
 import { InviteRedeemer } from '../components/InviteRedeemer';
+import { ActiveCounter } from '../components/ActiveCounter';
 import { AnalyticsSync } from '../components/AnalyticsSync';
 import { startAnalytics } from '../lib/analytics';
 import { createClient as createAnalyticsClient } from '../lib/analytics/client';
@@ -239,6 +240,7 @@ export default function RootLayout() {
                   <ReminderSync />
                   <CookSync />
                   <InviteRedeemer />
+                  <ActiveCounter />
                   <AnalyticsSync />
                   <Shell>
                     <AppStack />

@@ -17,6 +17,11 @@
 // The defaults are low for reading, and for recipes medium on Haiku (it costs
 // little there and helps with the allergy, time and must-use rules) and low on
 // the bigger models.
+//
+// Admin → AI can also pick the model and effort for each AI feature (app_settings
+// 'ai_models', server/settings.ts). A choice made there wins over these variables
+// (a picked model without an effort gets the usual effort for that model, not
+// AI_EFFORT_*); a feature left on "Server default" follows them.
 
 import type Anthropic from '@anthropic-ai/sdk';
 import { isPricedModel } from './aiCost.js';
@@ -41,8 +46,18 @@ function warnOnce(msg: string) {
   console.warn(msg);
 }
 
-/** The model and effort for a group of features, from the environment or the defaults. */
-export function aiModelFor(task: AiTask, env: Env = process.env): AiModelChoice {
+/** The admin's choice for one feature (Admin → AI); a missing part follows the server's default. */
+export interface ModelOverride {
+  model?: string;
+  effort?: Effort;
+}
+
+/**
+ * The model and effort for a group of features: the admin's choice for the feature
+ * when there is one, else the environment, else the defaults. A model the server
+ * can't price is ignored (server/settings.ts only lets AI_MODEL_CHOICES through anyway).
+ */
+export function aiModelFor(task: AiTask, env: Env = process.env, override?: ModelOverride): AiModelChoice {
   const varName = task === 'recipes' ? 'AI_MODEL_RECIPES' : 'AI_MODEL_READING';
   let model = DEFAULT_MODEL;
   for (const name of ['AI_MODEL', varName]) {
@@ -51,10 +66,16 @@ export function aiModelFor(task: AiTask, env: Env = process.env): AiModelChoice 
     if (isPricedModel(v)) model = v;
     else warnOnce(`${name}="${v.slice(0, 40)}" is not a model this server can price (server/aiCost.ts); using ${model}`);
   }
+  // A model picked in Admin → AI replaces the server's setting for that feature, effort
+  // included: the pick's effort, or the usual one for that model.
+  const chosen = override?.model && isPricedModel(override.model) ? override.model : undefined;
+  if (chosen) model = chosen;
   const effortVar = task === 'recipes' ? 'AI_EFFORT_RECIPES' : 'AI_EFFORT_READING';
   const e = env[effortVar]?.trim().toLowerCase();
   let effort: Effort = task === 'recipes' && isHaiku(model) ? 'medium' : 'low';
-  if (e) {
+  if (override?.effort && (EFFORTS as readonly string[]).includes(override.effort)) {
+    effort = override.effort;
+  } else if (e && !chosen) {
     if ((EFFORTS as readonly string[]).includes(e)) effort = e as Effort;
     else warnOnce(`${effortVar}="${e.slice(0, 20)}" should be low, medium or high; using ${effort}`);
   }

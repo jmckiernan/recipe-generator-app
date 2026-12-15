@@ -522,6 +522,9 @@ export const en = {
     paidOnlyAny: 'This is part of the paid plan. See Taste & settings → Your plan.',
     seePlans: 'See plans',
     perkOnly: '{feature} (paid plan only)',
+    off: '{feature}: turned off for now.',
+    testersOnly: '{feature}: still being tested, coming soon.',
+    blocked: '{feature}: not available on this account.',
   },
 };
 
@@ -1045,5 +1048,8 @@ export const es: typeof en = {
     paidOnlyAny: 'Esto es parte del plan de pago. Mira Gustos y ajustes → Tu plan.',
     seePlans: 'Ver planes',
     perkOnly: '{feature} (solo en el plan de pago)',
+    off: '{feature}: fuera de servicio por ahora.',
+    testersOnly: '{feature}: todavía en pruebas, muy pronto.',
+    blocked: '{feature}: sin acceso en esta cuenta.',
   },
 };

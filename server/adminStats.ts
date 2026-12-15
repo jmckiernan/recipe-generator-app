@@ -18,9 +18,14 @@
 // AI cost: measured from public.ai_calls (0013_ai_calls.sql), where the server
 // records each request's real token counts and price. The estimate below is
 // only for the daily chart and for before that table exists.
+//
+// Feature use: counts only, from public.feature_use (0018_feature_use.sql): how many
+// people used each counted feature in the window, and how many times. The Desserts card
+// compares them with the recipe bank's share of desserts and bakes.
 
 import { AI_PRICE_USD_PER_MTOK, AI_TOKENS_PER_REQUEST_ESTIMATE, EST_AI_COST_PER_REQUEST_USD, estimateAiCostUsd } from './aiEstimate.js';
 import { signedInUser } from './auth.js';
+import type { AiModelChoice, AiTask } from './aiModels.js';
 import { type CacheStore, memoryCache } from './limits.js';
 import { supabaseHeaders } from './supabaseKey.js';
 
@@ -95,8 +100,26 @@ export interface AdminStats {
   subscriptions: Metric<{ customers: number; active: number }>;
   households: Metric<{ households: number; members: number }>;
   recipeBank: Metric<{ total: number; published: number; draft: number }>;
+  /** Each counted feature over the last `windowDays` days (missing before 0018_feature_use.sql). */
+  featureUse: Metric<FeatureUse>;
+  /** Published recipes (not their quick or high-protein versions), and how many are desserts or bakes. */
+  dessertBank: Metric<{ published: number; desserts: number }>;
   /** Server settings the admin can't change in the app, shown next to the ones they can. */
-  serverConfig: { stripeTrialDays: number };
+  /** Set on the server (Netlify), never a key: the trial from STRIPE_TRIAL_DAYS and the AI models from AI_MODEL_*. */
+  serverConfig: { stripeTrialDays: number; aiModels?: Record<AiTask, AiModelChoice> };
+}
+
+/** People who used a feature, and how many times in all. */
+export interface FeatureCount {
+  people: number;
+  uses: number;
+}
+
+export interface FeatureUse {
+  /** By feature name (active, meal_dessert, cooked...). Features nobody used are missing. */
+  features: Record<string, FeatureCount>;
+  /** The first day anything was counted in the window: counting may have started inside it. */
+  since: string | null;
 }
 
 // ---------- Reading Supabase (GET/HEAD only) ----------
@@ -112,7 +135,7 @@ const USAGE_PAGE = 1000;
 
 export const utcDay = (d: Date) => d.toISOString().slice(0, 10);
 
-class ReadError extends Error {
+export class ReadError extends Error {
   constructor(
     message: string,
     readonly missing = false,
@@ -345,6 +368,49 @@ async function aiCallRows(reader: Reader, fromIso: string): Promise<AiCallRow[]>
   return all;
 }
 
+interface FeatureRow {
+  user_id: string;
+  day: string;
+  feature: string;
+  used: number;
+}
+
+/** People and uses per feature from feature_use rows. A row with no uses counts nobody. */
+export function featureUseFromRows(rows: FeatureRow[]): FeatureUse {
+  const people = new Map<string, Set<string>>();
+  const uses = new Map<string, number>();
+  let since: string | null = null;
+  for (const r of rows) {
+    const used = Math.max(0, Number(r.used) || 0);
+    if (!used) continue;
+    const day = String(r.day).slice(0, 10);
+    if (!since || day < since) since = day;
+    if (!people.has(r.feature)) people.set(r.feature, new Set());
+    people.get(r.feature)!.add(r.user_id);
+    uses.set(r.feature, (uses.get(r.feature) ?? 0) + used);
+  }
+  const features: Record<string, FeatureCount> = {};
+  for (const [f, who] of people) features[f] = { people: who.size, uses: uses.get(f) ?? 0 };
+  return { features, since };
+}
+
+async function featureRows(reader: Reader, from: string): Promise<FeatureRow[]> {
+  const all: FeatureRow[] = [];
+  for (let page = 0; page < MAX_USAGE_PAGES; page++) {
+    const rows = await reader.rows<FeatureRow>(
+      'feature_use',
+      `select=user_id,day,feature,used&day=gte.${from}&order=day.asc,user_id.asc,feature.asc&limit=${USAGE_PAGE}&offset=${page * USAGE_PAGE}`,
+    );
+    all.push(...rows);
+    if (rows.length < USAGE_PAGE) break;
+  }
+  return all;
+}
+
+/** Published recipes that aren't versions of another, and those of them tagged dessert or baking. */
+export const BANK_MAINS = 'status=eq.published&variant_of=is.null';
+export const BANK_SWEETS = `${BANK_MAINS}&tags=ov.${encodeURIComponent('{dessert,baking}')}`;
+
 async function usageRows(reader: Reader, from: string): Promise<UsageRow[]> {
   const all: UsageRow[] = [];
   for (let page = 0; page < MAX_USAGE_PAGES; page++) {
@@ -365,7 +431,7 @@ export async function computeStats(reader: Reader, now = new Date(), serverConfi
   const live = `or=(paid_until.is.null,paid_until.gt.${encodeURIComponent(nowIso)})`;
   // Individual ('paid') and Family ('family', 0014_family_plan.sql) both pay.
   const paidFilter = `plan=in.(paid,family)&${live}`;
-  const [signups, daily, paid, subscriptions, households, recipeBank, viaInvite, viaGift, aiSpend30] = await Promise.all([
+  const [signups, daily, paid, subscriptions, households, recipeBank, viaInvite, viaGift, aiSpend30, featureUse, dessertBank] = await Promise.all([
     metric('auth users', async () => {
       const { times, truncated } = await reader.signupTimes();
       const since = (d: number) => times.filter((t) => Date.parse(t) >= now.getTime() - d * DAY_MS).length;
@@ -401,6 +467,11 @@ export async function computeStats(reader: Reader, now = new Date(), serverConfi
     metric('ai_calls', async () => {
       const rows = await aiCallRows(reader, `${days[0]}T00:00:00Z`);
       return { ...aiSpendFromRows(rows), todayUsd: aiSpentTodayFromRows(rows, now) };
+    }),
+    metric('feature_use', async () => featureUseFromRows(await featureRows(reader, days[0]))),
+    metric('recipe_bank', async () => {
+      const [published, desserts] = await Promise.all([reader.count('recipe_bank', BANK_MAINS), reader.count('recipe_bank', BANK_SWEETS)]);
+      return { published, desserts };
     }),
   ]);
 
@@ -445,6 +516,8 @@ export async function computeStats(reader: Reader, now = new Date(), serverConfi
     subscriptions,
     households,
     recipeBank,
+    featureUse,
+    dessertBank,
     serverConfig,
   };
 }
@@ -461,6 +534,8 @@ export interface StatsDeps {
   cache?: CacheStore;
   /** STRIPE_TRIAL_DAYS as the billing function reads it (0 = none). */
   stripeTrialDays?: number;
+  /** The AI models the server uses when Admin → AI picks none. */
+  aiModels?: Record<AiTask, AiModelChoice>;
 }
 
 export interface StatsReply {
@@ -470,7 +545,7 @@ export interface StatsReply {
 
 /** Shared by every request this function instance serves. */
 export const statsCache = memoryCache(4);
-const CACHE_KEY = 'admin-stats-v2';
+const CACHE_KEY = 'admin-stats-v3';
 
 export async function handleAdminStats(req: Request, deps: StatsDeps): Promise<StatsReply> {
   const fetcher = deps.fetcher ?? fetch;
@@ -485,7 +560,10 @@ export async function handleAdminStats(req: Request, deps: StatsDeps): Promise<S
   const cache = deps.cache ?? statsCache;
   const hit = (await cache.get(CACHE_KEY)) as AdminStats | undefined;
   if (hit) return { status: 200, body: hit };
-  const stats = await computeStats(reader, deps.now?.() ?? new Date(), { stripeTrialDays: deps.stripeTrialDays ?? 0 });
+  const stats = await computeStats(reader, deps.now?.() ?? new Date(), {
+    stripeTrialDays: deps.stripeTrialDays ?? 0,
+    ...(deps.aiModels ? { aiModels: deps.aiModels } : {}),
+  });
   await cache.put(CACHE_KEY, stats, STATS_CACHE_MS);
   return { status: 200, body: stats };
 }

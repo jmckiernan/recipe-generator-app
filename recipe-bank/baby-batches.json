@@ -1,0 +1,5814 @@
+[
+  {
+    "id": "msgbatch_01TjVupSP62An8mwajH7fycj",
+    "createdAt": "2026-12-15T08:43:32.320Z",
+    "items": [
+      {
+        "id": "air-fryer-baked-potatoes-high-protein",
+        "title": "High-protein air fryer baked potatoes",
+        "sig": "c81bcaa548ac444e"
+      },
+      {
+        "id": "air-fryer-baked-potatoes-quick",
+        "title": "20-minute air fryer baked potatoes",
+        "sig": "b410d7f406e5a0fa"
+      },
+      {
+        "id": "air-fryer-black-bean-and-cheese-taquitos",
+        "title": "Air fryer black bean and cheese taquitos",
+        "sig": "321fd4480854df32"
+      },
+      {
+        "id": "air-fryer-black-bean-and-cheese-taquitos-high-protein",
+        "title": "High-protein air fryer black bean and cheese taquitos",
+        "sig": "80aba0716b5a6a3e"
+      },
+      {
+        "id": "air-fryer-black-bean-and-cheese-taquitos-quick",
+        "title": "20-minute air fryer black bean and cheese taquitos",
+        "sig": "7f22ccadfcf2bfbd"
+      },
+      {
+        "id": "air-fryer-breakfast-potatoes-with-peppers",
+        "title": "Air fryer breakfast potatoes with peppers",
+        "sig": "98f4e2828bf7ad08"
+      },
+      {
+        "id": "air-fryer-breakfast-potatoes-with-peppers-high-protein",
+        "title": "High-protein air fryer breakfast potatoes with peppers and eggs",
+        "sig": "1f8d6a80d4e03c6d"
+      },
+      {
+        "id": "air-fryer-breakfast-potatoes-with-peppers-quick",
+        "title": "20-minute air fryer breakfast potatoes with peppers",
+        "sig": "557eb287f3cec1e6"
+      },
+      {
+        "id": "air-fryer-chicken-parmesan",
+        "title": "Air fryer chicken parmesan",
+        "sig": "d4b8d3775db508c0"
+      },
+      {
+        "id": "air-fryer-chicken-parmesan-quick",
+        "title": "20-minute air fryer chicken parmesan",
+        "sig": "531efec2a0dc3035"
+      },
+      {
+        "id": "air-fryer-chicken-taquitos",
+        "title": "Air fryer chicken taquitos",
+        "sig": "07e042cb417ec4de"
+      },
+      {
+        "id": "air-fryer-chicken-taquitos-high-protein",
+        "title": "High-protein air fryer chicken taquitos",
+        "sig": "eca803b4f4fce135"
+      },
+      {
+        "id": "air-fryer-chicken-taquitos-quick",
+        "title": "15-minute air fryer chicken taquitos",
+        "sig": "e4456fcddc3ad6d6"
+      },
+      {
+        "id": "air-fryer-crispy-chickpeas",
+        "title": "Air fryer crispy chickpeas",
+        "sig": "bffc931211533837"
+      },
+      {
+        "id": "air-fryer-crispy-potato-wedges",
+        "title": "Air fryer crispy potato wedges",
+        "sig": "39cfe69eac06284e"
+      },
+      {
+        "id": "air-fryer-crispy-potato-wedges-high-protein",
+        "title": "High-protein air fryer potato wedges with Greek yogurt garlic dip",
+        "sig": "958efa4ddcadcb74"
+      },
+      {
+        "id": "air-fryer-crispy-potato-wedges-quick",
+        "title": "20-minute air fryer potato wedges",
+        "sig": "07dcb7513f7d3f60"
+      },
+      {
+        "id": "air-fryer-falafel",
+        "title": "Air fryer falafel pitas with tahini sauce",
+        "sig": "dcaef8f1c5d5447f"
+      },
+      {
+        "id": "air-fryer-falafel-high-protein",
+        "title": "High-protein air fryer falafel pitas with yogurt tahini sauce",
+        "sig": "1c9e46fa19508379"
+      },
+      {
+        "id": "air-fryer-falafel-quick",
+        "title": "20-minute air fryer falafel pitas",
+        "sig": "c1fffb1c2864ee0c"
+      },
+      {
+        "id": "air-fryer-italian-meatballs-with-marinara",
+        "title": "Air fryer Italian meatballs with marinara",
+        "sig": "46f814a5e3f5d980"
+      },
+      {
+        "id": "air-fryer-italian-meatballs-with-marinara-high-protein",
+        "title": "High-protein air fryer Italian meatballs with marinara",
+        "sig": "b989591fd10dc880"
+      },
+      {
+        "id": "air-fryer-italian-meatballs-with-marinara-quick",
+        "title": "20-minute air fryer Italian meatballs with marinara",
+        "sig": "9650ab78df90fca5"
+      },
+      {
+        "id": "air-fryer-lemon-pepper-chicken-wings",
+        "title": "Air fryer lemon pepper chicken wings",
+        "sig": "3225763f244b31f6"
+      },
+      {
+        "id": "air-fryer-lemon-pepper-chicken-wings-high-protein",
+        "title": "High-protein air fryer lemon pepper chicken wings with yogurt dip",
+        "sig": "b0a0b9692ea5913a"
+      },
+      {
+        "id": "air-fryer-lemon-pepper-chicken-wings-quick",
+        "title": "20-minute air fryer lemon pepper chicken bites",
+        "sig": "7c91862a0411d785"
+      },
+      {
+        "id": "air-fryer-mozzarella-sticks",
+        "title": "Air fryer mozzarella sticks",
+        "sig": "fe7d264ca7f5eee2"
+      },
+      {
+        "id": "air-fryer-mozzarella-sticks-high-protein",
+        "title": "High-protein air fryer mozzarella sticks",
+        "sig": "a761692ae3625f34"
+      },
+      {
+        "id": "air-fryer-mozzarella-sticks-quick",
+        "title": "20-minute air fryer mozzarella sticks",
+        "sig": "ba63238a87c37a76"
+      },
+      {
+        "id": "air-fryer-parmesan-crusted-pork-chops",
+        "title": "Air fryer parmesan-crusted pork chops",
+        "sig": "dcf738bc4ed26e97"
+      },
+      {
+        "id": "air-fryer-parmesan-crusted-pork-chops-high-protein",
+        "title": "High-protein air fryer parmesan-crusted pork chops",
+        "sig": "521a76f4c1d071c7"
+      },
+      {
+        "id": "air-fryer-pasta-chips",
+        "title": "Air fryer pasta chips",
+        "sig": "cbc1abcd8ec13d58"
+      },
+      {
+        "id": "air-fryer-pork-tenderloin-with-dijon-rub",
+        "title": "Air fryer pork tenderloin with Dijon rub",
+        "sig": "36acacd643c8bf5d"
+      },
+      {
+        "id": "air-fryer-pork-tenderloin-with-dijon-rub-quick",
+        "title": "20-minute air fryer Dijon pork medallions with potatoes",
+        "sig": "4d4f5955e1fa8f2a"
+      },
+      {
+        "id": "air-fryer-steak-bites-with-garlic-butter",
+        "title": "Air fryer garlic butter steak bites with green beans",
+        "sig": "1dac8a67c15856a9"
+      },
+      {
+        "id": "air-fryer-steak-bites-with-garlic-butter-quick",
+        "title": "20-minute air fryer garlic butter steak bites with green beans",
+        "sig": "047c1284145b6640"
+      },
+      {
+        "id": "air-fryer-stuffed-bell-peppers",
+        "title": "Air fryer stuffed bell peppers",
+        "sig": "a12084aef3d1fae1"
+      },
+      {
+        "id": "air-fryer-stuffed-bell-peppers-high-protein",
+        "title": "High-protein air fryer stuffed bell peppers",
+        "sig": "6ea0967f112989f8"
+      },
+      {
+        "id": "air-fryer-stuffed-bell-peppers-quick",
+        "title": "20-minute air fryer stuffed bell peppers",
+        "sig": "a05b2f3f99bdfd3f"
+      },
+      {
+        "id": "air-fryer-turkey-meatballs",
+        "title": "Air fryer turkey meatballs with marinara pasta",
+        "sig": "d5d348c8e77ae252"
+      },
+      {
+        "id": "air-fryer-turkey-meatballs-high-protein",
+        "title": "High-protein air fryer turkey meatballs with marinara",
+        "sig": "e7bca2c49517ce38"
+      },
+      {
+        "id": "air-fryer-turkey-meatballs-quick",
+        "title": "20-minute air fryer turkey meatballs with marinara",
+        "sig": "bb306a9a435859c7"
+      },
+      {
+        "id": "air-fryer-zucchini-fries-with-marinara",
+        "title": "Air fryer zucchini fries with marinara",
+        "sig": "c9db68b4dc9e31f4"
+      },
+      {
+        "id": "aloo-gobi",
+        "title": "Aloo gobi",
+        "sig": "06280f34423f5fb4"
+      },
+      {
+        "id": "aloo-gobi-high-protein",
+        "title": "High-protein aloo gobi with paneer and chickpeas",
+        "sig": "0fd08dcbc5225a81"
+      },
+      {
+        "id": "aloo-gobi-quick",
+        "title": "20-minute aloo gobi",
+        "sig": "1cb4b41ee3a1ba8f"
+      },
+      {
+        "id": "arayes-beef-stuffed-crispy-pitas",
+        "title": "Arayes (beef-stuffed crispy pitas)",
+        "sig": "fb9e2d554cef944a"
+      },
+      {
+        "id": "arayes-beef-stuffed-crispy-pitas-high-protein",
+        "title": "High-protein arayes (beef-stuffed crispy pitas)",
+        "sig": "c5d2bb4ae64641da"
+      },
+      {
+        "id": "arayes-beef-stuffed-crispy-pitas-quick",
+        "title": "20-minute arayes skillet pitas",
+        "sig": "66a7c56c4ef0e3b5"
+      },
+      {
+        "id": "arroz-con-pollo",
+        "title": "Arroz con pollo",
+        "sig": "00ad96161bb960aa"
+      },
+      {
+        "id": "arroz-con-pollo-high-protein",
+        "title": "High-protein arroz con pollo",
+        "sig": "70a2651b83c1aa67"
+      },
+      {
+        "id": "arroz-con-pollo-quick",
+        "title": "20-minute arroz con pollo",
+        "sig": "0cd3e2956b271d72"
+      },
+      {
+        "id": "artichoke-and-butter-sandwich",
+        "title": "Artichoke and butter sandwich",
+        "sig": "74b7d8963cf10fc9"
+      },
+      {
+        "id": "austrian-chicken-schnitzel-with-potato-salad",
+        "title": "Austrian chicken schnitzel with warm potato salad",
+        "sig": "2ad5fa79a422cfc6"
+      },
+      {
+        "id": "austrian-chicken-schnitzel-with-potato-salad-quick",
+        "title": "20-minute chicken schnitzel with potato salad",
+        "sig": "829e3d608e0f2c5c"
+      },
+      {
+        "id": "baked-brie-in-puff-pastry",
+        "title": "Baked brie in puff pastry",
+        "sig": "de0c057e779bc5eb"
+      },
+      {
+        "id": "baked-cod-with-lemon-breadcrumbs",
+        "title": "Baked cod with lemon breadcrumbs",
+        "sig": "fb75c37e53189ab6"
+      },
+      {
+        "id": "baked-cod-with-lemon-breadcrumbs-high-protein",
+        "title": "High-protein baked cod with lemon parmesan breadcrumbs",
+        "sig": "35042121ca2c4058"
+      },
+      {
+        "id": "baked-cod-with-lemon-breadcrumbs-quick",
+        "title": "20-minute baked cod with lemon breadcrumbs",
+        "sig": "e4d764b9a9dc84fc"
+      },
+      {
+        "id": "baked-cottage-cheese-flatbread-wraps",
+        "title": "Baked cottage cheese flatbread wraps",
+        "sig": "242e8a0576932769"
+      },
+      {
+        "id": "baked-cottage-cheese-flatbread-wraps-high-protein",
+        "title": "High-protein baked cottage cheese flatbread wraps",
+        "sig": "de5b64a918d57adf"
+      },
+      {
+        "id": "baked-cottage-cheese-flatbread-wraps-quick",
+        "title": "20-minute skillet cottage cheese flatbread wraps",
+        "sig": "c3dd736ee5a9cf20"
+      },
+      {
+        "id": "baked-crab-cakes",
+        "title": "Baked crab cakes",
+        "sig": "815403ea91d49579"
+      },
+      {
+        "id": "baked-crab-cakes-high-protein",
+        "title": "High-protein baked crab cakes",
+        "sig": "89416513c43eeea8"
+      },
+      {
+        "id": "baked-crab-cakes-quick",
+        "title": "20-minute pan-seared crab cakes",
+        "sig": "77566712a99eed2c"
+      },
+      {
+        "id": "baked-eggs-in-avocado-halves",
+        "title": "Baked eggs in avocado halves",
+        "sig": "76f590716c58bf96"
+      },
+      {
+        "id": "baked-eggs-with-spinach-and-cream",
+        "title": "Baked eggs with spinach and cream",
+        "sig": "eb6726844fdaccaf"
+      },
+      {
+        "id": "baked-eggs-with-spinach-and-cream-high-protein",
+        "title": "High-protein baked eggs with spinach and cream",
+        "sig": "06510784208d24e8"
+      },
+      {
+        "id": "baked-falafel-pitas",
+        "title": "Baked falafel pitas",
+        "sig": "fdd13a32f7baabb1"
+      },
+      {
+        "id": "baked-falafel-pitas-high-protein",
+        "title": "High-protein baked falafel pitas",
+        "sig": "51b7647073ae0df3"
+      },
+      {
+        "id": "baked-falafel-pitas-quick",
+        "title": "20-minute broiled falafel pitas",
+        "sig": "cd2da684273aefd7"
+      },
+      {
+        "id": "baked-feta-pasta",
+        "title": "Baked feta pasta",
+        "sig": "63ebcaae58f2ac4e"
+      },
+      {
+        "id": "baked-feta-pasta-high-protein",
+        "title": "High-protein baked feta pasta with shrimp",
+        "sig": "d9d087376a1a47e3"
+      },
+      {
+        "id": "baked-feta-pasta-quick",
+        "title": "20-minute skillet feta pasta",
+        "sig": "ef2c263041d32a14"
+      },
+      {
+        "id": "baked-garlic-parmesan-chicken-tenders",
+        "title": "Baked garlic parmesan chicken tenders",
+        "sig": "426e69abb1931571"
+      },
+      {
+        "id": "baked-garlic-parmesan-chicken-tenders-high-protein",
+        "title": "High-protein baked garlic parmesan chicken tenders",
+        "sig": "d3453ff8f5b58269"
+      },
+      {
+        "id": "baked-garlic-parmesan-chicken-tenders-quick",
+        "title": "20-minute garlic parmesan chicken tenders",
+        "sig": "642f8caefeb111b0"
+      },
+      {
+        "id": "baked-lemon-pepper-chicken-wings",
+        "title": "Baked lemon pepper chicken wings",
+        "sig": "a5ed7901c03ed44d"
+      },
+      {
+        "id": "baked-lemon-pepper-chicken-wings-high-protein",
+        "title": "High-protein baked lemon pepper chicken wings with yogurt dip",
+        "sig": "d6e87e0fc5779309"
+      },
+      {
+        "id": "baked-lemon-pepper-chicken-wings-quick",
+        "title": "20-minute lemon pepper chicken wings",
+        "sig": "cb2bb78e3d480c2d"
+      },
+      {
+        "id": "baked-mac-and-cheese",
+        "title": "Baked mac and cheese",
+        "sig": "87202a359e23f3af"
+      },
+      {
+        "id": "baked-mac-and-cheese-quick",
+        "title": "20-minute stovetop mac and cheese with broiled crumbs",
+        "sig": "08700f51177c1ab3"
+      },
+      {
+        "id": "baked-spinach-artichoke-dip",
+        "title": "Baked spinach artichoke dip",
+        "sig": "57f0ae0191bcea4f"
+      },
+      {
+        "id": "baked-spinach-artichoke-dip-quick",
+        "title": "20-minute spinach artichoke dip",
+        "sig": "90889ddbc3d5d871"
+      },
+      {
+        "id": "baked-sweet-potato-fries",
+        "title": "Crispy baked sweet potato fries",
+        "sig": "8893db3174599e33"
+      },
+      {
+        "id": "baked-sweet-potato-fries-quick",
+        "title": "20-minute sweet potato fries",
+        "sig": "90e7c8c139f2f33d"
+      },
+      {
+        "id": "baked-ziti",
+        "title": "Baked ziti",
+        "sig": "6217637b382d1433"
+      },
+      {
+        "id": "baked-ziti-high-protein",
+        "title": "High-protein baked ziti with turkey",
+        "sig": "a4259b00c620671c"
+      },
+      {
+        "id": "baked-ziti-quick",
+        "title": "20-minute stovetop-and-broiler baked ziti",
+        "sig": "f0ed1ad1290727a1"
+      },
+      {
+        "id": "baking-powder-crispy-wings",
+        "title": "Baking powder crispy wings",
+        "sig": "c31cb39791b3bd34"
+      },
+      {
+        "id": "bean-and-cheese-burritos",
+        "title": "Bean and cheese burritos",
+        "sig": "654c949c606031da"
+      },
+      {
+        "id": "bean-and-cheese-burritos-high-protein",
+        "title": "High-protein bean and cheese burritos",
+        "sig": "8175b880cf6874a7"
+      },
+      {
+        "id": "bean-and-cheese-pupusas",
+        "title": "Bean and cheese pupusas with quick curtido",
+        "sig": "5ebd7c0d0028e8fe"
+      },
+      {
+        "id": "bean-and-cheese-pupusas-high-protein",
+        "title": "High-protein bean and cheese pupusas",
+        "sig": "c885aad7622fe2a2"
+      },
+      {
+        "id": "bean-and-cheese-pupusas-quick",
+        "title": "20-minute bean and cheese pupusas",
+        "sig": "bb16626c4a19ab64"
+      },
+      {
+        "id": "beans-on-toast",
+        "title": "Beans on toast",
+        "sig": "38cacff85b3695c4"
+      },
+      {
+        "id": "beans-on-toast-high-protein",
+        "title": "High-protein beans on toast",
+        "sig": "4a600ce3ea4f0600"
+      },
+      {
+        "id": "beef-barley-soup",
+        "title": "Beef barley soup",
+        "sig": "9896c4ddc7e5bb52"
+      },
+      {
+        "id": "beef-barley-soup-high-protein",
+        "title": "High-protein beef barley soup",
+        "sig": "11587901286affc1"
+      },
+      {
+        "id": "beef-barley-soup-quick",
+        "title": "20-minute beef barley soup",
+        "sig": "acc67a29b73269cd"
+      },
+      {
+        "id": "beef-kofta-with-yogurt-sauce",
+        "title": "Beef kofta with garlicky yogurt sauce",
+        "sig": "1b3d3ee087cbff71"
+      },
+      {
+        "id": "beef-kofta-with-yogurt-sauce-quick",
+        "title": "20-minute beef kofta patties with yogurt sauce",
+        "sig": "32979f7cdbf3357d"
+      },
+      {
+        "id": "beef-stroganoff",
+        "title": "Beef stroganoff",
+        "sig": "ef3cf166ead78798"
+      },
+      {
+        "id": "beef-stroganoff-high-protein",
+        "title": "High-protein beef stroganoff",
+        "sig": "6d6dc81a605595e1"
+      },
+      {
+        "id": "beef-stroganoff-quick",
+        "title": "20-minute beef stroganoff",
+        "sig": "cf3ee171dd2d7813"
+      },
+      {
+        "id": "beef-tips-and-gravy-over-rice",
+        "title": "Beef tips and gravy over rice",
+        "sig": "3218e743346704e7"
+      },
+      {
+        "id": "beef-tips-and-gravy-over-rice-quick",
+        "title": "20-minute beef tips and gravy over rice",
+        "sig": "da07c624f7690c42"
+      },
+      {
+        "id": "bell-pepper-egg-in-a-hole-with-cheddar",
+        "title": "Bell pepper egg-in-a-hole with cheddar",
+        "sig": "aa2bc1e9359138e6"
+      },
+      {
+        "id": "bell-pepper-egg-in-a-hole-with-cheddar-high-protein",
+        "title": "High-protein bell pepper egg-in-a-hole with cheddar",
+        "sig": "ac8d5a4fa2876fdb"
+      },
+      {
+        "id": "bircher-muesli",
+        "title": "Bircher muesli",
+        "sig": "3fd48bc4d4680331"
+      },
+      {
+        "id": "bircher-muesli-high-protein",
+        "title": "High-protein Bircher muesli",
+        "sig": "618c718b04f60fef"
+      },
+      {
+        "id": "bistec-encebollado-steak-and-onions",
+        "title": "Bistec encebollado (Puerto Rican steak and onions)",
+        "sig": "2205440075344a6f"
+      },
+      {
+        "id": "bistec-encebollado-steak-and-onions-quick",
+        "title": "20-minute bistec encebollado",
+        "sig": "3645cae258a58662"
+      },
+      {
+        "id": "black-bean-and-corn-salad",
+        "title": "Black bean and corn salad",
+        "sig": "10661035ccccd35b"
+      },
+      {
+        "id": "black-bean-and-quinoa-skillet",
+        "title": "Black bean and quinoa skillet",
+        "sig": "b2805370615e467d"
+      },
+      {
+        "id": "black-bean-and-quinoa-skillet-high-protein",
+        "title": "High-protein black bean and quinoa skillet",
+        "sig": "8b7feb5132b76489"
+      },
+      {
+        "id": "black-bean-breakfast-bowl",
+        "title": "Black bean breakfast bowl",
+        "sig": "30ffb9e5b7e2f77f"
+      },
+      {
+        "id": "black-bean-breakfast-bowl-high-protein",
+        "title": "High-protein black bean breakfast bowl with fried eggs",
+        "sig": "2ddebaddef194383"
+      },
+      {
+        "id": "black-bean-burgers",
+        "title": "Black bean burgers",
+        "sig": "998896cd377e4c5e"
+      },
+      {
+        "id": "black-bean-burgers-high-protein",
+        "title": "High-protein black bean burgers",
+        "sig": "bd856387c7a9357e"
+      },
+      {
+        "id": "black-bean-burgers-quick",
+        "title": "20-minute black bean burgers",
+        "sig": "9498419f45684229"
+      },
+      {
+        "id": "black-bean-enchilada-casserole",
+        "title": "Black bean enchilada casserole",
+        "sig": "9a7fcbffb8c17a2a"
+      },
+      {
+        "id": "black-bean-enchilada-casserole-quick",
+        "title": "20-minute black bean enchilada skillet casserole",
+        "sig": "195770e2487cb690"
+      },
+      {
+        "id": "black-bean-sopes-with-queso-fresco",
+        "title": "Black bean sopes with queso fresco",
+        "sig": "64bac5f058d9e46e"
+      },
+      {
+        "id": "black-bean-sopes-with-queso-fresco-high-protein",
+        "title": "High-protein black bean sopes with queso fresco",
+        "sig": "e6f4be4aae8f2762"
+      },
+      {
+        "id": "black-bean-sopes-with-queso-fresco-quick",
+        "title": "20-minute black bean sopes",
+        "sig": "7fe6fcf56cf0c5d0"
+      },
+      {
+        "id": "black-bean-soup",
+        "title": "Cuban black bean soup",
+        "sig": "5c7940992a6fb859"
+      },
+      {
+        "id": "black-bean-soup-high-protein",
+        "title": "High-protein Cuban black bean soup",
+        "sig": "585d1441ac4d5c2b"
+      },
+      {
+        "id": "black-bean-soup-quick",
+        "title": "20-minute Cuban black bean soup",
+        "sig": "29c11c5c8ffc7108"
+      },
+      {
+        "id": "black-eyed-pea-and-collard-green-soup",
+        "title": "Black-eyed pea and collard green soup",
+        "sig": "a65f6200254414e4"
+      },
+      {
+        "id": "black-eyed-pea-and-collard-green-soup-quick",
+        "title": "20-minute black-eyed pea and collard green soup",
+        "sig": "7d5e6c62fed0ee50"
+      },
+      {
+        "id": "blender-butternut-squash-and-ginger-soup",
+        "title": "Blender butternut squash and ginger soup",
+        "sig": "783b551fb6143036"
+      },
+      {
+        "id": "blender-butternut-squash-and-ginger-soup-high-protein",
+        "title": "High-protein blender butternut squash and ginger soup",
+        "sig": "6478122fda5d296d"
+      },
+      {
+        "id": "blender-butternut-squash-and-ginger-soup-quick",
+        "title": "20-minute blender butternut squash and ginger soup",
+        "sig": "ada5b4d56ac7ba6d"
+      },
+      {
+        "id": "blender-creamy-broccoli-cheddar-soup",
+        "title": "Blender creamy broccoli cheddar soup",
+        "sig": "423d39f379ff9356"
+      },
+      {
+        "id": "blender-creamy-broccoli-cheddar-soup-high-protein",
+        "title": "High-protein blender broccoli cheddar soup",
+        "sig": "b1036c3762959152"
+      },
+      {
+        "id": "blender-creamy-broccoli-cheddar-soup-quick",
+        "title": "20-minute blender broccoli cheddar soup",
+        "sig": "23163b3a0fc14027"
+      },
+      {
+        "id": "blender-homemade-oat-milk",
+        "title": "Blender homemade oat milk",
+        "sig": "735b80c081272a96"
+      },
+      {
+        "id": "blender-oat-flour-banana-pancakes",
+        "title": "Blender oat flour banana pancakes",
+        "sig": "919e5f1687ce1da2"
+      },
+      {
+        "id": "blender-oat-flour-banana-pancakes-high-protein",
+        "title": "High-protein blender oat flour banana pancakes",
+        "sig": "3d59d302bc8e0e80"
+      },
+      {
+        "id": "blender-roasted-tomato-and-red-pepper-soup",
+        "title": "Blender roasted tomato and red pepper soup",
+        "sig": "91fdf02796be2d8a"
+      },
+      {
+        "id": "blender-silky-roasted-garlic-hummus",
+        "title": "Blender silky roasted garlic hummus",
+        "sig": "06a3822e83571f12"
+      },
+      {
+        "id": "boursin-mashed-potatoes",
+        "title": "Boursin mashed potatoes",
+        "sig": "07cdc6137b74c4e6"
+      },
+      {
+        "id": "boursin-pasta",
+        "title": "Boursin pasta",
+        "sig": "7fc0353aa4c250a5"
+      },
+      {
+        "id": "boursin-pasta-high-protein",
+        "title": "High-protein Boursin pasta",
+        "sig": "e559d9092f8c3603"
+      },
+      {
+        "id": "boursin-soft-scrambled-eggs",
+        "title": "Boursin soft-scrambled eggs",
+        "sig": "8aa72c8d367c4257"
+      },
+      {
+        "id": "boursin-soft-scrambled-eggs-high-protein",
+        "title": "High-protein Boursin soft-scrambled eggs",
+        "sig": "f92a369602c7a91b"
+      },
+      {
+        "id": "boursin-stuffed-mushrooms",
+        "title": "Boursin stuffed mushrooms",
+        "sig": "264cdb9bcdf70613"
+      },
+      {
+        "id": "brazilian-moqueca-fish-and-coconut-stew",
+        "title": "Brazilian moqueca (fish and shrimp coconut stew)",
+        "sig": "bda72a7c25a25970"
+      },
+      {
+        "id": "brazilian-moqueca-fish-and-coconut-stew-quick",
+        "title": "20-minute Brazilian moqueca",
+        "sig": "a33e705e6f73e8a7"
+      },
+      {
+        "id": "bread-machine-cheddar-bread",
+        "title": "Bread machine cheddar bread",
+        "sig": "65a42402109eb913"
+      },
+      {
+        "id": "bread-machine-classic-white-bread",
+        "title": "Bread machine classic white bread",
+        "sig": "518f3a60498c2d9c"
+      },
+      {
+        "id": "bread-machine-italian-herb-bread",
+        "title": "Bread machine Italian herb and parmesan bread",
+        "sig": "91a751fc6053dc3d"
+      },
+      {
+        "id": "bread-machine-pizza-dough",
+        "title": "Bread machine pizza dough pizza",
+        "sig": "44a7bdfc3ee6e7cf"
+      },
+      {
+        "id": "breakfast-quesadilla-with-scrambled-eggs",
+        "title": "Breakfast quesadilla with scrambled eggs",
+        "sig": "e00f14f7889ac998"
+      },
+      {
+        "id": "breakfast-quesadilla-with-scrambled-eggs-high-protein",
+        "title": "High-protein breakfast quesadilla with scrambled eggs",
+        "sig": "419d6aae65046bf0"
+      },
+      {
+        "id": "broiled-beef-kebabs-with-peppers-and-onions",
+        "title": "Broiled beef kebabs with peppers and onions",
+        "sig": "5894a1866e0a17ba"
+      },
+      {
+        "id": "broiled-beef-kebabs-with-peppers-and-onions-quick",
+        "title": "20-minute sheet-pan broiled beef kebab bites",
+        "sig": "98fc0a7374119653"
+      },
+      {
+        "id": "brown-butter-sage-cheese-ravioli",
+        "title": "Brown butter sage cheese ravioli",
+        "sig": "48f4e0299510a5e5"
+      },
+      {
+        "id": "brown-butter-sole",
+        "title": "Brown butter sole",
+        "sig": "a966c8f051edb454"
+      },
+      {
+        "id": "brown-butter-sole-high-protein",
+        "title": "High-protein brown butter sole",
+        "sig": "7cfa1652308a4b4b"
+      },
+      {
+        "id": "brown-lentil-soup",
+        "title": "Brown lentil soup",
+        "sig": "67a43bfd34e798c0"
+      },
+      {
+        "id": "brown-lentil-soup-high-protein",
+        "title": "High-protein brown lentil soup",
+        "sig": "5be02b1d9312157f"
+      },
+      {
+        "id": "brown-lentil-soup-quick",
+        "title": "20-minute brown lentil soup",
+        "sig": "086eeb5c64999285"
+      },
+      {
+        "id": "bruschetta-chicken",
+        "title": "Bruschetta chicken",
+        "sig": "0137e122a9082d22"
+      },
+      {
+        "id": "bruschetta-chicken-quick",
+        "title": "20-minute bruschetta chicken",
+        "sig": "d8cc6650060efa7f"
+      },
+      {
+        "id": "brussels-sprouts-with-a-frico-skirt",
+        "title": "Brussels sprouts with a frico skirt",
+        "sig": "643619a176cac000"
+      },
+      {
+        "id": "burrata-with-peaches-tomatoes-and-basil",
+        "title": "Burrata with peaches, tomatoes and basil",
+        "sig": "f91f469e8d678c82"
+      },
+      {
+        "id": "butter-basted-ribeye",
+        "title": "Butter-basted ribeye",
+        "sig": "ceae98e52b7f1044"
+      },
+      {
+        "id": "buttered-peas-with-mint",
+        "title": "Buttered peas with mint",
+        "sig": "79cd352e198fb829"
+      },
+      {
+        "id": "buttermilk-brined-roast-chicken",
+        "title": "Buttermilk-brined roast chicken",
+        "sig": "ee2a47f9d1c30365"
+      },
+      {
+        "id": "cacio-e-pepe",
+        "title": "Cacio e pepe",
+        "sig": "90fd9159b7c95004"
+      },
+      {
+        "id": "cacio-e-pepe-high-protein",
+        "title": "High-protein cacio e pepe",
+        "sig": "b3054f4e3c07c098"
+      },
+      {
+        "id": "caldo-de-pollo-mexican-chicken-soup",
+        "title": "Caldo de pollo (Mexican chicken soup)",
+        "sig": "4bdbb1aeeba4b55f"
+      },
+      {
+        "id": "caldo-de-pollo-mexican-chicken-soup-high-protein",
+        "title": "High-protein caldo de pollo",
+        "sig": "4da15d33d938a321"
+      },
+      {
+        "id": "caldo-de-pollo-mexican-chicken-soup-quick",
+        "title": "20-minute caldo de pollo",
+        "sig": "332adb960833b49a"
+      },
+      {
+        "id": "carne-asada-tacos",
+        "title": "Carne asada tacos",
+        "sig": "a9698075b2ff2d3c"
+      },
+      {
+        "id": "carne-asada-tacos-quick",
+        "title": "20-minute carne asada tacos",
+        "sig": "9c7f7ba53f830a0e"
+      },
+      {
+        "id": "cast-iron-crispy-smashed-burgers-with-onions-high-protein",
+        "title": "High-protein cast iron onion smash burgers",
+        "sig": "ffacc413fd7d626e"
+      },
+      {
+        "id": "cast-iron-pork-chops-with-apples-and-onions",
+        "title": "Cast iron pork chops with apples and onions",
+        "sig": "18bae1ddc9bf8621"
+      },
+      {
+        "id": "cast-iron-pork-chops-with-apples-and-onions-high-protein",
+        "title": "High-protein cast iron pork chops with apples and onions",
+        "sig": "5eb7b54f8a3e5c5c"
+      },
+      {
+        "id": "cast-iron-pork-chops-with-apples-and-onions-quick",
+        "title": "20-minute cast iron pork chops with apples and onions",
+        "sig": "5bb9915e64d69465"
+      },
+      {
+        "id": "cast-iron-reverse-seared-strip-steak",
+        "title": "Cast iron reverse-seared strip steak",
+        "sig": "5d6e5271039fc781"
+      },
+      {
+        "id": "cast-iron-reverse-seared-strip-steak-quick",
+        "title": "20-minute cast iron skillet strip steak",
+        "sig": "5c0457a9faf59082"
+      },
+      {
+        "id": "cast-iron-skillet-chicken-thighs-with-lemon",
+        "title": "Cast iron skillet chicken thighs with lemon",
+        "sig": "3ff54eb138dc098c"
+      },
+      {
+        "id": "cast-iron-skillet-chicken-thighs-with-lemon-high-protein",
+        "title": "High-protein cast iron skillet chicken thighs with lemon yogurt sauce",
+        "sig": "e38d9095f838d6cc"
+      },
+      {
+        "id": "cast-iron-skillet-chicken-thighs-with-lemon-quick",
+        "title": "20-minute cast iron skillet lemon chicken thighs",
+        "sig": "320142eec89619c9"
+      },
+      {
+        "id": "cast-iron-skillet-cornbread",
+        "title": "Cast iron skillet cornbread",
+        "sig": "2b4f72526cb2c153"
+      },
+      {
+        "id": "cast-iron-skillet-cornbread-high-protein",
+        "title": "High-protein cheddar cast iron skillet cornbread",
+        "sig": "e26a397abd74eb3d"
+      },
+      {
+        "id": "cast-iron-skillet-cornbread-quick",
+        "title": "20-minute cast iron skillet cornbread",
+        "sig": "d4a45214e67343e7"
+      },
+      {
+        "id": "cast-iron-skillet-frittata",
+        "title": "Cast iron skillet frittata with potatoes, spinach and feta",
+        "sig": "feeb11cd009bf8a3"
+      },
+      {
+        "id": "cast-iron-skillet-frittata-high-protein",
+        "title": "High-protein cast iron skillet frittata with cottage cheese, spinach and feta",
+        "sig": "91da6b45a7a680c7"
+      },
+      {
+        "id": "cast-iron-skillet-frittata-quick",
+        "title": "20-minute cast iron skillet frittata with potato, spinach and feta",
+        "sig": "2437c465d96a4cb8"
+      },
+      {
+        "id": "cast-iron-skillet-pizza",
+        "title": "Cast iron skillet pizza",
+        "sig": "946a84653ba6e92f"
+      },
+      {
+        "id": "cast-iron-skillet-pizza-high-protein",
+        "title": "High-protein cast iron skillet pizza",
+        "sig": "cd56e9ed47502716"
+      },
+      {
+        "id": "cast-iron-skillet-pizza-quick",
+        "title": "20-minute cast iron skillet pizza",
+        "sig": "b4a52df9f773765a"
+      },
+      {
+        "id": "cauliflower-cheese",
+        "title": "Cauliflower cheese",
+        "sig": "245c0d9dc2c9fc6f"
+      },
+      {
+        "id": "cauliflower-steaks-with-romesco",
+        "title": "Cauliflower steaks with romesco",
+        "sig": "9cab12eccc80c090"
+      },
+      {
+        "id": "celeriac-remoulade",
+        "title": "Celeriac remoulade",
+        "sig": "ed21f13bc2b5e24f"
+      },
+      {
+        "id": "chana-chaat-indian-chickpea-salad",
+        "title": "Chana chaat (Indian chickpea salad)",
+        "sig": "563ad4c2f11465d0"
+      },
+      {
+        "id": "chana-chaat-indian-chickpea-salad-high-protein",
+        "title": "High-protein chana chaat with spiced yogurt",
+        "sig": "16b36df334b29f34"
+      },
+      {
+        "id": "chapati",
+        "title": "Chapati",
+        "sig": "ad3f26b3f0496689"
+      },
+      {
+        "id": "cheddar-cheese-scones",
+        "title": "Cheddar cheese scones",
+        "sig": "f4605acd8dbd05eb"
+      },
+      {
+        "id": "cheddar-chive-drop-biscuits",
+        "title": "Cheddar chive drop biscuits",
+        "sig": "a064f637d77600f1"
+      },
+      {
+        "id": "cheddar-chive-drop-biscuits-high-protein",
+        "title": "High-protein cheddar chive drop biscuits",
+        "sig": "266deee4178b8b52"
+      },
+      {
+        "id": "cheddar-chive-drop-biscuits-quick",
+        "title": "20-minute cheddar chive drop biscuits",
+        "sig": "4d8ea3f583dac985"
+      },
+      {
+        "id": "cheddar-grits-with-a-jammy-egg",
+        "title": "Cheddar grits with a jammy egg",
+        "sig": "bef4f580c2933054"
+      },
+      {
+        "id": "cheese-omelet",
+        "title": "Soft French-style cheese omelet",
+        "sig": "4239015436200d73"
+      },
+      {
+        "id": "cheese-omelet-high-protein",
+        "title": "High-protein cheese omelet",
+        "sig": "2a50a13c39c6b43d"
+      },
+      {
+        "id": "cheese-stuffed-arepas",
+        "title": "Cheese-stuffed arepas",
+        "sig": "f782196098726adf"
+      },
+      {
+        "id": "cheese-stuffed-arepas-high-protein",
+        "title": "High-protein cheese-stuffed arepas",
+        "sig": "a214ceedc177e6ff"
+      },
+      {
+        "id": "cheese-stuffed-arepas-quick",
+        "title": "20-minute cheese-stuffed arepas",
+        "sig": "e3ed0fa0b47e73a2"
+      },
+      {
+        "id": "cheese-tortellini-in-tomato-cream-sauce",
+        "title": "Cheese tortellini in tomato cream sauce",
+        "sig": "43251bd4e740d899"
+      },
+      {
+        "id": "cheese-tortellini-in-tomato-cream-sauce-high-protein",
+        "title": "High-protein cheese tortellini in tomato cream sauce",
+        "sig": "2727a7af3edb57e5"
+      },
+      {
+        "id": "cheeseburger-soup",
+        "title": "Cheeseburger soup",
+        "sig": "cfa5d951f2533a43"
+      },
+      {
+        "id": "cheeseburger-soup-quick",
+        "title": "20-minute cheeseburger soup",
+        "sig": "db054c00b9e0c40a"
+      },
+      {
+        "id": "cheesy-baked-polenta-with-marinara",
+        "title": "Cheesy baked polenta with marinara",
+        "sig": "6835bbcdcf9ca5cc"
+      },
+      {
+        "id": "cheesy-baked-polenta-with-marinara-high-protein",
+        "title": "High-protein cheesy baked polenta with marinara",
+        "sig": "b657715eeb3ac333"
+      },
+      {
+        "id": "cheesy-baked-polenta-with-marinara-quick",
+        "title": "20-minute cheesy polenta with marinara",
+        "sig": "b609fad536e46a19"
+      },
+      {
+        "id": "cheesy-chicken-broccoli-and-rice-casserole",
+        "title": "Cheesy chicken, broccoli and rice casserole",
+        "sig": "7cdf0b128d00dceb"
+      },
+      {
+        "id": "cheesy-chicken-broccoli-and-rice-casserole-high-protein",
+        "title": "High-protein cheesy chicken, broccoli and rice casserole",
+        "sig": "4dd6ae8e8c8575c8"
+      },
+      {
+        "id": "cheesy-chicken-broccoli-and-rice-casserole-quick",
+        "title": "20-minute cheesy chicken, broccoli and rice skillet",
+        "sig": "832d1e46beb1d0ee"
+      },
+      {
+        "id": "cheesy-grits-with-scallions",
+        "title": "Cheesy grits with scallions",
+        "sig": "c41e13221a5e4e0f"
+      },
+      {
+        "id": "cheesy-grits-with-scallions-high-protein",
+        "title": "High-protein cheesy grits with scallions and eggs",
+        "sig": "d43c86644d84f515"
+      },
+      {
+        "id": "cherry-tomato-confit",
+        "title": "Cherry tomato confit",
+        "sig": "409ff58dee937205"
+      },
+      {
+        "id": "chicken-a-la-king-over-toast-or-rice",
+        "title": "Chicken à la king over toast",
+        "sig": "8a46a98bb1a4e268"
+      },
+      {
+        "id": "chicken-a-la-king-over-toast-or-rice-high-protein",
+        "title": "High-protein chicken à la king",
+        "sig": "697be2b7fe4d8351"
+      },
+      {
+        "id": "chicken-a-la-king-over-toast-or-rice-quick",
+        "title": "20-minute chicken à la king",
+        "sig": "e592f96bf7d5fed5"
+      },
+      {
+        "id": "chicken-and-black-bean-quesadillas",
+        "title": "Chicken and black bean quesadillas",
+        "sig": "6c978531e39e64f4"
+      },
+      {
+        "id": "chicken-and-dumplings",
+        "title": "Chicken and dumplings",
+        "sig": "35862c2e9a543262"
+      },
+      {
+        "id": "chicken-and-dumplings-high-protein",
+        "title": "High-protein chicken and dumplings",
+        "sig": "8db3226cf3a1742a"
+      },
+      {
+        "id": "chicken-and-dumplings-quick",
+        "title": "20-minute chicken and dumplings",
+        "sig": "4f042065ac413e44"
+      },
+      {
+        "id": "chicken-and-leek-pie-quick",
+        "title": "20-minute chicken and leek pie",
+        "sig": "340cb69b26e9849b"
+      },
+      {
+        "id": "chicken-broccoli-cheddar-stuffed-baked-potatoes",
+        "title": "Chicken broccoli cheddar stuffed baked potatoes",
+        "sig": "9545712f18089808"
+      },
+      {
+        "id": "chicken-broccoli-cheddar-stuffed-baked-potatoes-quick",
+        "title": "20-minute chicken broccoli cheddar stuffed potatoes",
+        "sig": "89e3b910d089ad3a"
+      },
+      {
+        "id": "chicken-cacciatore",
+        "title": "Chicken cacciatore",
+        "sig": "b2953e4d7c5d7de0"
+      },
+      {
+        "id": "chicken-cacciatore-quick",
+        "title": "20-minute chicken cacciatore",
+        "sig": "4683f7419feee6ed"
+      },
+      {
+        "id": "chicken-enchiladas",
+        "title": "Chicken enchiladas",
+        "sig": "66fb716fdfac9ac6"
+      },
+      {
+        "id": "chicken-enchiladas-quick",
+        "title": "20-minute chicken enchiladas",
+        "sig": "c02bd41239ec527f"
+      },
+      {
+        "id": "chicken-florentine-pasta",
+        "title": "Chicken Florentine pasta",
+        "sig": "75815426ef137a75"
+      },
+      {
+        "id": "chicken-florentine-pasta-quick",
+        "title": "20-minute chicken Florentine pasta",
+        "sig": "42d6eab99ab5807e"
+      },
+      {
+        "id": "chicken-gnocchi-soup-olive-garden-style",
+        "title": "Chicken gnocchi soup (Olive Garden-style)",
+        "sig": "75fde0628f52e97b"
+      },
+      {
+        "id": "chicken-gnocchi-soup-olive-garden-style-high-protein",
+        "title": "High-protein chicken gnocchi soup",
+        "sig": "41b247790df8a68a"
+      },
+      {
+        "id": "chicken-gnocchi-soup-olive-garden-style-quick",
+        "title": "20-minute chicken gnocchi soup",
+        "sig": "d3eb07383b1183e2"
+      },
+      {
+        "id": "chicken-in-mole",
+        "title": "Chicken in mole",
+        "sig": "dc42e5eeb9dbd934"
+      },
+      {
+        "id": "chicken-korma",
+        "title": "Chicken korma",
+        "sig": "d8cc1c1a4cc53179"
+      },
+      {
+        "id": "chicken-korma-high-protein",
+        "title": "High-protein chicken korma",
+        "sig": "7ac048139d73c215"
+      },
+      {
+        "id": "chicken-korma-quick",
+        "title": "20-minute chicken korma",
+        "sig": "d80e342c8fed2a71"
+      },
+      {
+        "id": "chicken-mulligatawny-soup",
+        "title": "Chicken mulligatawny soup",
+        "sig": "0da18eeb978712c6"
+      },
+      {
+        "id": "chicken-mulligatawny-soup-high-protein",
+        "title": "High-protein chicken mulligatawny soup",
+        "sig": "186b2f9e11fc0c68"
+      },
+      {
+        "id": "chicken-mulligatawny-soup-quick",
+        "title": "20-minute chicken mulligatawny soup",
+        "sig": "5ff9168c00580d86"
+      },
+      {
+        "id": "chicken-noodle-soup",
+        "title": "Classic chicken noodle soup",
+        "sig": "eea0ddd6d6b17123"
+      },
+      {
+        "id": "chicken-noodle-soup-high-protein",
+        "title": "High-protein chicken noodle soup",
+        "sig": "578eda5e2b572825"
+      },
+      {
+        "id": "chicken-noodle-soup-quick",
+        "title": "20-minute chicken noodle soup",
+        "sig": "e1c6062f4f2d34d4"
+      },
+      {
+        "id": "chicken-parmesan",
+        "title": "Chicken parmesan",
+        "sig": "a699109485f9d89b"
+      },
+      {
+        "id": "chicken-parmesan-quick",
+        "title": "20-minute chicken parmesan",
+        "sig": "f68470874a00dde3"
+      },
+      {
+        "id": "chicken-parmesan-sliders",
+        "title": "Chicken parmesan sliders",
+        "sig": "2d9c4e3b4c2e1e75"
+      },
+      {
+        "id": "chicken-parmesan-sliders-quick",
+        "title": "15-minute broiler chicken parmesan sliders",
+        "sig": "3c980f191db4f87d"
+      },
+      {
+        "id": "chicken-pesto-panini",
+        "title": "Chicken pesto panini",
+        "sig": "afa8d7da11cd9b9d"
+      },
+      {
+        "id": "chicken-pesto-pasta-salad",
+        "title": "Chicken pesto pasta salad",
+        "sig": "db2abfdc04cab9b7"
+      },
+      {
+        "id": "chicken-pesto-pasta-salad-quick",
+        "title": "20-minute chicken pesto pasta salad",
+        "sig": "7affc805d9268759"
+      },
+      {
+        "id": "chicken-pot-pie-with-puff-pastry",
+        "title": "Chicken pot pie with puff pastry",
+        "sig": "eb4a1b62d68dd594"
+      },
+      {
+        "id": "chicken-pot-pie-with-puff-pastry-quick",
+        "title": "20-minute chicken pot pie with puff pastry squares",
+        "sig": "fea7140538926fe2"
+      },
+      {
+        "id": "chicken-saag-chicken-in-spiced-spinach-sauce",
+        "title": "Chicken saag",
+        "sig": "1650ea12621b0e1d"
+      },
+      {
+        "id": "chicken-saag-chicken-in-spiced-spinach-sauce-quick",
+        "title": "20-minute chicken saag",
+        "sig": "030dcef9eda4c06b"
+      },
+      {
+        "id": "chicken-salad-sandwich",
+        "title": "Chicken salad sandwich",
+        "sig": "4323dca2ca97c40a"
+      },
+      {
+        "id": "chicken-salad-sandwich-high-protein",
+        "title": "High-protein chicken salad sandwich",
+        "sig": "cf89c3efadfa4f49"
+      },
+      {
+        "id": "chicken-salad-with-grapes",
+        "title": "Chicken salad with grapes",
+        "sig": "868ada7d24c593c0"
+      },
+      {
+        "id": "chicken-shawarma-bowls",
+        "title": "Chicken shawarma bowls",
+        "sig": "49e40297d810215a"
+      },
+      {
+        "id": "chicken-shawarma-bowls-quick",
+        "title": "20-minute chicken shawarma bowls",
+        "sig": "92ac0ab8e5aaa5c3"
+      },
+      {
+        "id": "chicken-souvlaki-skewers-with-rice",
+        "title": "Chicken souvlaki skewers with rice",
+        "sig": "02dae1c3a8e14c0d"
+      },
+      {
+        "id": "chicken-souvlaki-skewers-with-rice-high-protein",
+        "title": "High-protein chicken souvlaki skewers with rice",
+        "sig": "10b446a743b739de"
+      },
+      {
+        "id": "chicken-souvlaki-skewers-with-rice-quick",
+        "title": "20-minute chicken souvlaki skewers with rice",
+        "sig": "f3196373bf38ac70"
+      },
+      {
+        "id": "chicken-sweet-corn-soup",
+        "title": "Chicken sweet corn soup",
+        "sig": "c9c16299c9fc9564"
+      },
+      {
+        "id": "chicken-sweet-corn-soup-quick",
+        "title": "15-minute chicken sweet corn soup",
+        "sig": "12b4fcba0d4bcc1f"
+      },
+      {
+        "id": "chicken-tikka-masala",
+        "title": "Chicken tikka masala",
+        "sig": "0454902268b1b4eb"
+      },
+      {
+        "id": "chicken-tikka-masala-quick",
+        "title": "20-minute chicken tikka masala",
+        "sig": "04435af71c59b2ab"
+      },
+      {
+        "id": "chicken-tortellini-soup-with-spinach",
+        "title": "Chicken tortellini soup with spinach",
+        "sig": "4dbad25fae7be687"
+      },
+      {
+        "id": "chicken-tortellini-soup-with-spinach-high-protein",
+        "title": "High-protein chicken tortellini soup with spinach",
+        "sig": "c93ea1da5791a027"
+      },
+      {
+        "id": "chicken-tortellini-soup-with-spinach-quick",
+        "title": "20-minute chicken tortellini soup with spinach",
+        "sig": "283289be4628d8e1"
+      },
+      {
+        "id": "chicken-white-bean-and-spinach-skillet",
+        "title": "Chicken, white bean and spinach skillet",
+        "sig": "3b6007d7a0aad3ea"
+      },
+      {
+        "id": "chicken-white-bean-and-spinach-skillet-high-protein",
+        "title": "High-protein chicken, white bean and spinach skillet",
+        "sig": "68c4c04600f8e393"
+      },
+      {
+        "id": "chicken-with-vinegar-and-shallots",
+        "title": "Chicken with vinegar and shallots",
+        "sig": "7fb3d119b16119fd"
+      },
+      {
+        "id": "chickpea-and-vegetable-tagine",
+        "title": "Chickpea and vegetable tagine",
+        "sig": "1cc2d6436783475b"
+      },
+      {
+        "id": "chickpea-and-vegetable-tagine-high-protein",
+        "title": "High-protein chickpea and vegetable tagine",
+        "sig": "28385e86948ac5a2"
+      },
+      {
+        "id": "chickpea-and-vegetable-tagine-quick",
+        "title": "20-minute chickpea and vegetable tagine",
+        "sig": "e24967d2d5ce98c5"
+      },
+      {
+        "id": "chickpea-korma-with-spinach",
+        "title": "Chickpea korma with spinach",
+        "sig": "e2b7ec2f004d87a5"
+      },
+      {
+        "id": "chickpea-korma-with-spinach-high-protein",
+        "title": "High-protein chickpea korma with spinach",
+        "sig": "e79bfa1c9bc0685f"
+      },
+      {
+        "id": "chickpea-noodle-soup",
+        "title": "Chickpea noodle soup",
+        "sig": "0f69ea91abd2e44f"
+      },
+      {
+        "id": "chickpea-noodle-soup-high-protein",
+        "title": "High-protein chickpea noodle soup",
+        "sig": "de0fb2460146294b"
+      },
+      {
+        "id": "chickpea-noodle-soup-quick",
+        "title": "20-minute chickpea noodle soup",
+        "sig": "34bfc7298962b63b"
+      },
+      {
+        "id": "chilaquiles-rojos",
+        "title": "Chilaquiles rojos",
+        "sig": "5f6adbf859eba5c7"
+      },
+      {
+        "id": "chilaquiles-rojos-high-protein",
+        "title": "High-protein chilaquiles rojos",
+        "sig": "de40206753fd5ae0"
+      },
+      {
+        "id": "chinese-tomato-and-egg-stir-fry",
+        "title": "Chinese tomato and egg stir-fry",
+        "sig": "384b4590cb00ad32"
+      },
+      {
+        "id": "cilantro-lime-chicken-rice-bowls-quick",
+        "title": "20-minute cilantro lime chicken rice bowls",
+        "sig": "6a699f8798b42df8"
+      },
+      {
+        "id": "cilantro-lime-rice",
+        "title": "Cilantro lime rice",
+        "sig": "725f9fdc28acccb9"
+      },
+      {
+        "id": "classic-beef-stew",
+        "title": "Classic beef stew",
+        "sig": "3f086d476eacfa0e"
+      },
+      {
+        "id": "classic-beef-stew-high-protein",
+        "title": "High-protein classic beef stew",
+        "sig": "f0fba752fa7f2f60"
+      },
+      {
+        "id": "classic-beef-stew-quick",
+        "title": "20-minute beef stew",
+        "sig": "b18442c7663e815e"
+      },
+      {
+        "id": "classic-meat-lasagna",
+        "title": "Classic meat lasagna",
+        "sig": "4aa14fb16c89c283"
+      },
+      {
+        "id": "classic-meat-lasagna-quick",
+        "title": "20-minute skillet lasagna",
+        "sig": "a19f88d62ae85a27"
+      },
+      {
+        "id": "classic-pot-roast-with-carrots-and-potatoes",
+        "title": "Classic pot roast with carrots and potatoes",
+        "sig": "d3f3fbb6c193e6fd"
+      },
+      {
+        "id": "classic-pot-roast-with-carrots-and-potatoes-quick",
+        "title": "20-minute skillet pot roast with carrots and potatoes",
+        "sig": "d109f71cd6ed7109"
+      },
+      {
+        "id": "cloud-eggs-high-protein",
+        "title": "High-protein cloud eggs",
+        "sig": "1dbc85735d6bc69a"
+      },
+      {
+        "id": "cochinita-pibil",
+        "title": "Cochinita pibil",
+        "sig": "0d977bd9c57a9810"
+      },
+      {
+        "id": "coconut-fish-curry",
+        "title": "Coconut fish curry",
+        "sig": "eb8a95c269fdda3b"
+      },
+      {
+        "id": "coconut-fish-curry-quick",
+        "title": "20-minute coconut fish curry",
+        "sig": "fad490c403ae9614"
+      },
+      {
+        "id": "coconut-rice",
+        "title": "Coconut rice",
+        "sig": "430080778ac01157"
+      },
+      {
+        "id": "colombian-arepas-con-huevo",
+        "title": "Colombian arepas con huevo",
+        "sig": "515f0de46de6d2fa"
+      },
+      {
+        "id": "colombian-arepas-con-huevo-high-protein",
+        "title": "High-protein arepas con huevo",
+        "sig": "216b7590495cf8ab"
+      },
+      {
+        "id": "colombian-arepas-con-huevo-quick",
+        "title": "20-minute arepas con huevo",
+        "sig": "42bc27cc9102c0c2"
+      },
+      {
+        "id": "creamed-spinach",
+        "title": "Creamed spinach",
+        "sig": "df3f4255ba63d769"
+      },
+      {
+        "id": "creamy-cottage-cheese-pasta",
+        "title": "Creamy cottage cheese pasta with spinach and peas",
+        "sig": "31967f90854b5c94"
+      },
+      {
+        "id": "creamy-cottage-cheese-pasta-high-protein",
+        "title": "High-protein creamy cottage cheese pasta",
+        "sig": "17e93d351f341a94"
+      },
+      {
+        "id": "creamy-lemon-salmon-pasta",
+        "title": "Creamy lemon salmon pasta",
+        "sig": "d4811aee255325ec"
+      },
+      {
+        "id": "creamy-lemon-salmon-pasta-quick",
+        "title": "20-minute creamy lemon salmon pasta",
+        "sig": "5ea53e8d1ba0fd27"
+      },
+      {
+        "id": "creamy-tuscan-chicken",
+        "title": "Creamy Tuscan chicken",
+        "sig": "1a23fa69d1e4d613"
+      },
+      {
+        "id": "creamy-tuscan-chicken-quick",
+        "title": "20-minute creamy Tuscan chicken",
+        "sig": "7c3d92e11d634d3d"
+      },
+      {
+        "id": "crispy-black-bean-tacos-with-cotija",
+        "title": "Crispy black bean tacos with cotija",
+        "sig": "3e0c01eb4518a066"
+      },
+      {
+        "id": "crispy-black-bean-tacos-with-cotija-high-protein",
+        "title": "High-protein crispy black bean tacos with cotija",
+        "sig": "ec21c0959fe18f12"
+      },
+      {
+        "id": "crispy-black-bean-tacos-with-cotija-quick",
+        "title": "20-minute crispy black bean tacos with cotija",
+        "sig": "6a37efb2be19c9c4"
+      },
+      {
+        "id": "crispy-chickpea-and-feta-pita-pizzas",
+        "title": "Crispy chickpea and feta pita pizzas",
+        "sig": "e5bd7cf062554e46"
+      },
+      {
+        "id": "crispy-chickpea-and-feta-pita-pizzas-high-protein",
+        "title": "High-protein crispy chickpea and feta pita pizzas",
+        "sig": "d214c7748f0f810a"
+      },
+      {
+        "id": "crispy-pesto-gnocchi",
+        "title": "Crispy pesto gnocchi",
+        "sig": "89893df0092e55af"
+      },
+      {
+        "id": "crispy-roasted-chickpeas",
+        "title": "Crispy roasted chickpeas",
+        "sig": "7747f73b2d344630"
+      },
+      {
+        "id": "crispy-roasted-chickpeas-high-protein",
+        "title": "High-protein parmesan crispy chickpeas",
+        "sig": "b9fe413d0f78237d"
+      },
+      {
+        "id": "crispy-roasted-chickpeas-quick",
+        "title": "15-minute skillet crispy chickpeas",
+        "sig": "3eb2ff248a1c7b76"
+      },
+      {
+        "id": "crispy-shredded-hash-browns",
+        "title": "Crispy shredded hash browns",
+        "sig": "67c57aa1b0027f40"
+      },
+      {
+        "id": "crispy-shredded-hash-browns-high-protein",
+        "title": "High-protein crispy hash browns with cheddar and eggs",
+        "sig": "eca2151e331b85e0"
+      },
+      {
+        "id": "crispy-shredded-hash-browns-quick",
+        "title": "20-minute crispy hash browns",
+        "sig": "3fd804a444d2117c"
+      },
+      {
+        "id": "crispy-skirt-dumplings",
+        "title": "Crispy-skirt dumplings",
+        "sig": "2a5dc472906b6c7c"
+      },
+      {
+        "id": "crispy-smashed-potatoes-with-parmesan",
+        "title": "Crispy smashed potatoes with parmesan",
+        "sig": "7b3e5e21fad45337"
+      },
+      {
+        "id": "crispy-thai-omelet-khai-jiao",
+        "title": "Crispy Thai omelet (khai jiao)",
+        "sig": "afac366e6eaa7bca"
+      },
+      {
+        "id": "crispy-yogurt-tahdig",
+        "title": "Crispy yogurt tahdig",
+        "sig": "8ba4cf29c19290e6"
+      },
+      {
+        "id": "cuban-black-beans-and-rice",
+        "title": "Cuban black beans and rice",
+        "sig": "402f70b901138cfa"
+      },
+      {
+        "id": "cuban-black-beans-and-rice-high-protein",
+        "title": "High-protein Cuban black beans and rice with fried eggs",
+        "sig": "442fdadfd8a7ccaf"
+      },
+      {
+        "id": "cuban-black-beans-and-rice-quick",
+        "title": "20-minute Cuban black beans and rice",
+        "sig": "09f9fdfdb38bf6f1"
+      },
+      {
+        "id": "cuban-mojo-pork-chops",
+        "title": "Cuban mojo pork chops",
+        "sig": "ca291666d342dda1"
+      },
+      {
+        "id": "cuban-mojo-pork-chops-quick",
+        "title": "20-minute Cuban mojo pork chops",
+        "sig": "486b3816c4189ed3"
+      },
+      {
+        "id": "cucumber-raita",
+        "title": "Cucumber raita",
+        "sig": "13f78fbec33083f9"
+      },
+      {
+        "id": "cucumber-tea-sandwiches",
+        "title": "Cucumber tea sandwiches",
+        "sig": "f666d89f2a264965"
+      },
+      {
+        "id": "curried-lentils-with-sweet-potato-and-spinach",
+        "title": "Curried lentils with sweet potato and spinach",
+        "sig": "2072b6432a93a4a6"
+      },
+      {
+        "id": "curried-lentils-with-sweet-potato-and-spinach-high-protein",
+        "title": "High-protein curried lentils with sweet potato and spinach",
+        "sig": "ad0356111f278fee"
+      },
+      {
+        "id": "curried-lentils-with-sweet-potato-and-spinach-quick",
+        "title": "20-minute curried lentils with sweet potato and spinach",
+        "sig": "a083a7659c70505c"
+      },
+      {
+        "id": "curried-tofu-salad-sandwich",
+        "title": "Curried tofu salad sandwich",
+        "sig": "9def407af091c7b8"
+      },
+      {
+        "id": "curried-tofu-salad-sandwich-high-protein",
+        "title": "High-protein curried tofu salad sandwich",
+        "sig": "79ca1f6e643332e5"
+      },
+      {
+        "id": "curry-udon",
+        "title": "Curry udon",
+        "sig": "97783909f6c920e8"
+      },
+      {
+        "id": "czech-mushroom-and-barley-soup-kulajda-style",
+        "title": "Czech creamy mushroom and barley soup with dill and poached egg (kulajda-style)",
+        "sig": "7052c25ad388a172"
+      },
+      {
+        "id": "deviled-eggs",
+        "title": "Classic deviled eggs",
+        "sig": "59129daada6e66af"
+      },
+      {
+        "id": "deviled-eggs-quick",
+        "title": "20-minute deviled eggs",
+        "sig": "e81a547c20553111"
+      },
+      {
+        "id": "dominican-mangu-with-fried-eggs",
+        "title": "Dominican mangu with fried eggs and fried cheese",
+        "sig": "948c25ebffaa1ead"
+      },
+      {
+        "id": "dominican-mangu-with-fried-eggs-quick",
+        "title": "20-minute Dominican mangu with fried eggs and fried cheese",
+        "sig": "40db0c0d019a2b82"
+      },
+      {
+        "id": "duck-breast-with-cherry-sauce",
+        "title": "Duck breast with cherry sauce",
+        "sig": "a5fcad78f7fc7f22"
+      },
+      {
+        "id": "duck-fat-potatoes",
+        "title": "Duck fat potatoes",
+        "sig": "c84c06b2254915ae"
+      },
+      {
+        "id": "dutch-oven-rosemary-garlic-no-knead-bread",
+        "title": "Dutch oven rosemary garlic no-knead bread",
+        "sig": "9fd0208dbc15407b"
+      },
+      {
+        "id": "dutch-oven-same-day-no-knead-bread",
+        "title": "Dutch Oven same-day no-knead bread",
+        "sig": "4af2e71b9d684999"
+      },
+      {
+        "id": "dutch-oven-whole-wheat-no-knead-bread",
+        "title": "Dutch oven whole wheat no-knead bread",
+        "sig": "8048300e7a4157c2"
+      },
+      {
+        "id": "egg-and-cheese-breakfast-tacos",
+        "title": "Egg and cheese breakfast tacos",
+        "sig": "eec87f027d575c67"
+      },
+      {
+        "id": "egg-and-cheese-breakfast-tacos-high-protein",
+        "title": "High-protein egg and cheese breakfast tacos",
+        "sig": "0371ccfec4610fec"
+      },
+      {
+        "id": "egg-and-cheese-breakfast-taquitos",
+        "title": "Egg and cheese breakfast taquitos",
+        "sig": "563188fa140d8ab4"
+      },
+      {
+        "id": "egg-and-cheese-breakfast-taquitos-high-protein",
+        "title": "High-protein egg and cheese breakfast taquitos",
+        "sig": "320e542881faae73"
+      },
+      {
+        "id": "egg-and-cheese-breakfast-taquitos-quick",
+        "title": "20-minute egg and cheese breakfast taquitos",
+        "sig": "3a67b3bb387b1b31"
+      },
+      {
+        "id": "egg-drop-soup",
+        "title": "Egg drop soup",
+        "sig": "3f84673d691dcdd3"
+      },
+      {
+        "id": "egg-drop-soup-high-protein",
+        "title": "High-protein egg drop soup",
+        "sig": "5d745f54f6024ff3"
+      },
+      {
+        "id": "egg-in-a-hole-toast",
+        "title": "Egg-in-a-hole toast with cheddar",
+        "sig": "18d4553b8bfc5399"
+      },
+      {
+        "id": "egg-salad-sandwich",
+        "title": "Classic egg salad sandwich",
+        "sig": "b6c85520cc03a219"
+      },
+      {
+        "id": "egg-salad-sandwich-high-protein",
+        "title": "High-protein egg salad sandwich",
+        "sig": "85d7121bb4c233e7"
+      },
+      {
+        "id": "egg-stuffed-baked-tomatoes",
+        "title": "Egg-stuffed baked tomatoes",
+        "sig": "9ccad0a6ed2399c6"
+      },
+      {
+        "id": "eggplant-parmesan",
+        "title": "Baked eggplant parmesan",
+        "sig": "82e50edaa68edd1e"
+      },
+      {
+        "id": "eggplant-parmesan-high-protein",
+        "title": "High-protein eggplant parmesan",
+        "sig": "ffe1be1fced59423"
+      },
+      {
+        "id": "eggplant-parmesan-quick",
+        "title": "20-minute broiled eggplant parmesan",
+        "sig": "51ef83592e5969a9"
+      },
+      {
+        "id": "eggs-in-purgatory",
+        "title": "Eggs in purgatory",
+        "sig": "499a9f2620bfa487"
+      },
+      {
+        "id": "eggs-in-purgatory-high-protein",
+        "title": "High-protein eggs in purgatory",
+        "sig": "94af161518aa4ed0"
+      },
+      {
+        "id": "escalivada",
+        "title": "Escalivada",
+        "sig": "886a5ad7e5bea1ed"
+      },
+      {
+        "id": "ethiopian-gomen-garlicky-collard-greens",
+        "title": "Ethiopian gomen (garlicky collard greens)",
+        "sig": "408307c8b1e73873"
+      },
+      {
+        "id": "ethiopian-gomen-garlicky-collard-greens-quick",
+        "title": "20-minute Ethiopian gomen",
+        "sig": "9c96fd0411f8cf4d"
+      },
+      {
+        "id": "everything-bagel-salmon",
+        "title": "Everything bagel salmon",
+        "sig": "19498b7579803a7c"
+      },
+      {
+        "id": "everything-cottage-cheese-chips",
+        "title": "Everything cottage cheese chips",
+        "sig": "d850edb09268a328"
+      },
+      {
+        "id": "feta-brine-chicken",
+        "title": "Feta-brine chicken",
+        "sig": "2de1c67db9647cbe"
+      },
+      {
+        "id": "fettuccine-al-burro",
+        "title": "Fettuccine al burro",
+        "sig": "c9ceeb9005be73cb"
+      },
+      {
+        "id": "fettuccine-al-burro-high-protein",
+        "title": "High-protein fettuccine al burro",
+        "sig": "55dcd57ab827406e"
+      },
+      {
+        "id": "fettuccine-alfredo",
+        "title": "Fettuccine Alfredo",
+        "sig": "2a3a1f5911e0f5f1"
+      },
+      {
+        "id": "fettuccine-alfredo-high-protein",
+        "title": "High-protein fettuccine Alfredo with chicken",
+        "sig": "dae47c5037aea6ad"
+      },
+      {
+        "id": "fish-in-crazy-water",
+        "title": "Fish in crazy water",
+        "sig": "a33380cf8af44349"
+      },
+      {
+        "id": "food-dehydrator-apple-chips",
+        "title": "Food dehydrator apple chips",
+        "sig": "fdaeee3e3361148b"
+      },
+      {
+        "id": "food-dehydrator-banana-chips",
+        "title": "Food dehydrator banana chips",
+        "sig": "1c3ac5de70cb30aa"
+      },
+      {
+        "id": "food-dehydrator-mango-fruit-leather",
+        "title": "Food dehydrator mango fruit leather",
+        "sig": "3981310267f88e02"
+      },
+      {
+        "id": "food-dehydrator-sun-dried-style-tomatoes",
+        "title": "Food dehydrator sun-dried-style tomatoes in olive oil",
+        "sig": "ee86ddde836b8241"
+      },
+      {
+        "id": "food-processor-beef-and-vegetable-bolognese",
+        "title": "Food processor beef and vegetable bolognese",
+        "sig": "378c5874f5ebb2e9"
+      },
+      {
+        "id": "food-processor-beef-and-vegetable-bolognese-high-protein",
+        "title": "High-protein beef and vegetable bolognese",
+        "sig": "a19981460cccb857"
+      },
+      {
+        "id": "food-processor-beef-and-vegetable-bolognese-quick",
+        "title": "20-minute beef and vegetable bolognese",
+        "sig": "8734583ae5d6433e"
+      },
+      {
+        "id": "food-processor-black-bean-burgers",
+        "title": "Food processor black bean burgers",
+        "sig": "f5b75e85880acdb8"
+      },
+      {
+        "id": "food-processor-black-bean-burgers-high-protein",
+        "title": "High-protein food processor black bean burgers",
+        "sig": "58a7ba8ac8ee451f"
+      },
+      {
+        "id": "food-processor-black-bean-burgers-quick",
+        "title": "20-minute food processor black bean burgers",
+        "sig": "61777e92a0abac23"
+      },
+      {
+        "id": "food-processor-chicken-meatballs",
+        "title": "Food processor chicken meatballs with marinara",
+        "sig": "1eb4094a868c6040"
+      },
+      {
+        "id": "food-processor-chicken-meatballs-quick",
+        "title": "20-minute skillet chicken meatballs in marinara",
+        "sig": "84500247a7917f7e"
+      },
+      {
+        "id": "food-processor-falafel-spiced-chickpea-patties",
+        "title": "Food processor falafel-spiced chickpea patties with tahini sauce",
+        "sig": "a8ab4aa382398b12"
+      },
+      {
+        "id": "food-processor-falafel-spiced-chickpea-patties-high-protein",
+        "title": "High-protein falafel-spiced chickpea patties with tahini yogurt sauce",
+        "sig": "b567d6ea820085dc"
+      },
+      {
+        "id": "food-processor-falafel-spiced-chickpea-patties-quick",
+        "title": "20-minute falafel-spiced chickpea patties with tahini sauce",
+        "sig": "77da15b25e45bc9f"
+      },
+      {
+        "id": "food-processor-mediterranean-white-bean-dip",
+        "title": "Food processor Mediterranean white bean dip",
+        "sig": "a9a6854af78145c2"
+      },
+      {
+        "id": "food-processor-pie-crust-for-chicken-pot-pie",
+        "title": "Chicken pot pie with food processor all-butter crust",
+        "sig": "6b5e27ad76924bfe"
+      },
+      {
+        "id": "food-processor-pie-crust-for-chicken-pot-pie-high-protein",
+        "title": "High-protein chicken pot pie with food processor crust",
+        "sig": "66a6444ac817be5a"
+      },
+      {
+        "id": "food-processor-pie-crust-for-chicken-pot-pie-quick",
+        "title": "20-minute chicken pot pie with food processor crust rounds",
+        "sig": "98271228fadf1cf0"
+      },
+      {
+        "id": "food-processor-potato-latkes",
+        "title": "Food processor potato latkes",
+        "sig": "ca556eb93e998e0f"
+      },
+      {
+        "id": "food-processor-potato-latkes-high-protein",
+        "title": "High-protein food processor potato latkes",
+        "sig": "319ac6354f995177"
+      },
+      {
+        "id": "food-processor-potato-latkes-quick",
+        "title": "20-minute food processor potato latkes",
+        "sig": "9825b23eea45058f"
+      },
+      {
+        "id": "french-bread-pizza",
+        "title": "French bread pizza",
+        "sig": "4db4ab7b166edb46"
+      },
+      {
+        "id": "french-crepes",
+        "title": "French crepes",
+        "sig": "8490379634b832ea"
+      },
+      {
+        "id": "french-onion-soup-quick",
+        "title": "20-minute French onion soup",
+        "sig": "97edef081bffccc0"
+      },
+      {
+        "id": "fresh-pappardelle-with-butter-and-parmesan",
+        "title": "Fresh pappardelle with butter and parmesan",
+        "sig": "de96bee547581a95"
+      },
+      {
+        "id": "frico-fried-eggs",
+        "title": "Frico fried eggs",
+        "sig": "0f906f4e7ce1cad0"
+      },
+      {
+        "id": "frico-fried-eggs-high-protein",
+        "title": "High-protein frico fried eggs",
+        "sig": "94401a2f66b2df1f"
+      },
+      {
+        "id": "fried-okra",
+        "title": "Fried okra",
+        "sig": "6e12992aa52eecb4"
+      },
+      {
+        "id": "frozen-yogurt-covered-blueberries",
+        "title": "Frozen yogurt-covered blueberries",
+        "sig": "679bca26189899b0"
+      },
+      {
+        "id": "ful-medames-egyptian-fava-bean-breakfast",
+        "title": "Ful medames (Egyptian fava bean breakfast)",
+        "sig": "96dc17004f17d6b9"
+      },
+      {
+        "id": "ful-medames-egyptian-fava-bean-breakfast-high-protein",
+        "title": "High-protein ful medames with eggs",
+        "sig": "c6170152bf5a9dec"
+      },
+      {
+        "id": "furikake-baked-salmon",
+        "title": "Furikake baked salmon",
+        "sig": "1723df86f00b05e3"
+      },
+      {
+        "id": "furikake-baked-salmon-high-protein",
+        "title": "High-protein furikake baked salmon",
+        "sig": "28626d1d5ab69e30"
+      },
+      {
+        "id": "furikake-baked-salmon-quick",
+        "title": "20-minute furikake broiled salmon",
+        "sig": "d3b44bed0f6e9790"
+      },
+      {
+        "id": "furikake-rice-paper-chips",
+        "title": "Furikake rice paper chips",
+        "sig": "53b4333063463b47"
+      },
+      {
+        "id": "galbi",
+        "title": "Galbi",
+        "sig": "fc3c160321e91266"
+      },
+      {
+        "id": "garlic-butter-steak-bites-with-potatoes",
+        "title": "Garlic butter steak bites with crispy potatoes",
+        "sig": "359013873eb3238b"
+      },
+      {
+        "id": "garlic-butter-steak-bites-with-potatoes-high-protein",
+        "title": "High-protein garlic butter steak bites with potatoes",
+        "sig": "3c2668d751cd9eff"
+      },
+      {
+        "id": "garlic-butter-steak-bites-with-potatoes-quick",
+        "title": "20-minute garlic butter steak bites with potatoes",
+        "sig": "4a53ce4646fe7d28"
+      },
+      {
+        "id": "garlic-mashed-potatoes",
+        "title": "Garlic mashed potatoes",
+        "sig": "d51ca71e1fffc377"
+      },
+      {
+        "id": "garlic-mashed-potatoes-quick",
+        "title": "20-minute garlic mashed potatoes",
+        "sig": "823c118122f2925f"
+      },
+      {
+        "id": "garlic-roasted-potatoes",
+        "title": "Garlic roasted potatoes",
+        "sig": "43cf2c443076d048"
+      },
+      {
+        "id": "garlic-roasted-potatoes-high-protein",
+        "title": "High-protein garlic roasted potatoes with parmesan",
+        "sig": "868ae5d6717e458e"
+      },
+      {
+        "id": "garlic-roasted-potatoes-quick",
+        "title": "20-minute garlic roasted potatoes",
+        "sig": "fbab214142515443"
+      },
+      {
+        "id": "garlic-sesame-green-beans",
+        "title": "Garlic sesame green beans",
+        "sig": "cb4b2c8330e14ffc"
+      },
+      {
+        "id": "garlicky-white-bean-dip-with-rosemary",
+        "title": "Garlicky white bean dip with rosemary",
+        "sig": "5d5f43792902ee6a"
+      },
+      {
+        "id": "gazpacho",
+        "title": "Gazpacho",
+        "sig": "a4e2c7c824a05a87"
+      },
+      {
+        "id": "gazpacho-high-protein",
+        "title": "High-protein gazpacho",
+        "sig": "f8e9a9c32eb9aa2d"
+      },
+      {
+        "id": "german-potato-pancakes-kartoffelpuffer",
+        "title": "German potato pancakes (kartoffelpuffer)",
+        "sig": "eb669cf87ba9de1a"
+      },
+      {
+        "id": "german-potato-pancakes-kartoffelpuffer-high-protein",
+        "title": "High-protein German potato pancakes",
+        "sig": "9b5145b7834e16d8"
+      },
+      {
+        "id": "german-potato-pancakes-kartoffelpuffer-quick",
+        "title": "20-minute German potato pancakes",
+        "sig": "963f2bedd8a8cad1"
+      },
+      {
+        "id": "ghanaian-red-red-black-eyed-pea-stew-with-plantains",
+        "title": "Ghanaian red-red (black-eyed pea stew with fried plantains)",
+        "sig": "88dd6e7d87fc2904"
+      },
+      {
+        "id": "ghanaian-red-red-black-eyed-pea-stew-with-plantains-high-protein",
+        "title": "High-protein red-red with boiled eggs and fried plantains",
+        "sig": "020a1dfa1ae4f593"
+      },
+      {
+        "id": "ghanaian-red-red-black-eyed-pea-stew-with-plantains-quick",
+        "title": "20-minute red-red with fried plantains",
+        "sig": "17efefbeb8998014"
+      },
+      {
+        "id": "gnocchi-alla-sorrentina",
+        "title": "Gnocchi alla sorrentina",
+        "sig": "15f4e77d4c3441d0"
+      },
+      {
+        "id": "gougeres",
+        "title": "Gougeres",
+        "sig": "7ee1980fae3d1107"
+      },
+      {
+        "id": "gratin-dauphinois",
+        "title": "Gratin dauphinois",
+        "sig": "05ae5a485720cd5e"
+      },
+      {
+        "id": "greek-chicken-burgers-with-feta",
+        "title": "Greek chicken burgers with feta and tzatziki",
+        "sig": "0cecf9a97ca256a2"
+      },
+      {
+        "id": "greek-chicken-burgers-with-feta-high-protein",
+        "title": "High-protein Greek chicken burgers with feta",
+        "sig": "1ff4ced3cda71686"
+      },
+      {
+        "id": "greek-chicken-burgers-with-feta-quick",
+        "title": "20-minute Greek chicken burgers with feta",
+        "sig": "99e1192174574948"
+      },
+      {
+        "id": "greek-chicken-pita-with-tzatziki",
+        "title": "Greek chicken pita with tzatziki",
+        "sig": "7ee95c0252a8ff7e"
+      },
+      {
+        "id": "greek-lemon-chicken-soup-avgolemono",
+        "title": "Greek lemon chicken soup (avgolemono)",
+        "sig": "ac6b587a458d20e3"
+      },
+      {
+        "id": "greek-lemon-chicken-soup-avgolemono-high-protein",
+        "title": "High-protein Greek lemon chicken soup (avgolemono)",
+        "sig": "ef8e97a74de6246b"
+      },
+      {
+        "id": "greek-lemon-chicken-soup-avgolemono-quick",
+        "title": "20-minute Greek lemon chicken soup (avgolemono)",
+        "sig": "cfb3c048ef122be6"
+      },
+      {
+        "id": "greek-sheet-pan-chicken-and-potatoes",
+        "title": "Greek sheet-pan chicken and potatoes",
+        "sig": "41e005ba7bf3646a"
+      },
+      {
+        "id": "greek-sheet-pan-chicken-and-potatoes-high-protein",
+        "title": "High-protein Greek sheet-pan chicken and potatoes",
+        "sig": "2a4df1114331e8c2"
+      },
+      {
+        "id": "greek-sheet-pan-chicken-and-potatoes-quick",
+        "title": "20-minute Greek sheet-pan chicken and potatoes",
+        "sig": "b0507ae1e6f96bf7"
+      },
+      {
+        "id": "greek-style-butter-beans-with-tomato-and-feta",
+        "title": "Greek-style butter beans with tomato and feta",
+        "sig": "d05602438a9747df"
+      },
+      {
+        "id": "greek-style-butter-beans-with-tomato-and-feta-high-protein",
+        "title": "High-protein Greek-style butter beans with tomato and feta",
+        "sig": "1b58084dcad89d86"
+      },
+      {
+        "id": "greek-style-butter-beans-with-tomato-and-feta-quick",
+        "title": "20-minute Greek-style butter beans with tomato and feta",
+        "sig": "70d0132e1c89de8c"
+      },
+      {
+        "id": "greek-turkey-meatballs-with-lemon-orzo",
+        "title": "Greek turkey meatballs with lemon orzo",
+        "sig": "e0fb6674d15bef1f"
+      },
+      {
+        "id": "greek-turkey-meatballs-with-lemon-orzo-high-protein",
+        "title": "High-protein Greek turkey meatballs with lemon orzo",
+        "sig": "555f5132c90dc7e2"
+      },
+      {
+        "id": "greek-turkey-meatballs-with-lemon-orzo-quick",
+        "title": "20-minute Greek turkey meatballs with lemon orzo",
+        "sig": "ac0fb5f1cbc3c29e"
+      },
+      {
+        "id": "green-smoothie-with-spinach-and-pineapple",
+        "title": "Green smoothie with spinach and pineapple",
+        "sig": "3e392c7aee00a3e2"
+      },
+      {
+        "id": "griddle-chicken-philly-cheesesteaks",
+        "title": "Griddle chicken Philly cheesesteaks",
+        "sig": "2976b603c08fdf5c"
+      },
+      {
+        "id": "griddle-chicken-philly-cheesesteaks-quick",
+        "title": "20-minute griddle chicken Philly cheesesteaks",
+        "sig": "e48c2545b77e8789"
+      },
+      {
+        "id": "griddle-patty-melts",
+        "title": "Griddle patty melts",
+        "sig": "91f3be3070a91752"
+      },
+      {
+        "id": "griddle-patty-melts-quick",
+        "title": "20-minute griddle patty melts",
+        "sig": "4cc7c58b2ad5da5d"
+      },
+      {
+        "id": "griddle-salmon-with-lemon-dill-butter",
+        "title": "Griddle salmon with lemon-dill butter",
+        "sig": "c382f1ade7b1f9bc"
+      },
+      {
+        "id": "griddle-steak-fajitas",
+        "title": "Griddle steak fajitas",
+        "sig": "43443288903f3c19"
+      },
+      {
+        "id": "griddle-steak-fajitas-high-protein",
+        "title": "High-protein griddle steak fajitas",
+        "sig": "2ab75bcf1dc57762"
+      },
+      {
+        "id": "griddle-steak-fajitas-quick",
+        "title": "20-minute griddle steak fajitas",
+        "sig": "54c790403195f1ab"
+      },
+      {
+        "id": "ground-beef-gyros-with-tzatziki",
+        "title": "Ground beef gyros with tzatziki",
+        "sig": "6b587446508e4a00"
+      },
+      {
+        "id": "ground-beef-gyros-with-tzatziki-high-protein",
+        "title": "High-protein ground beef gyros with tzatziki",
+        "sig": "09b6a1016e637c3a"
+      },
+      {
+        "id": "ground-beef-gyros-with-tzatziki-quick",
+        "title": "20-minute ground beef gyros with tzatziki",
+        "sig": "b3da589096d7c41f"
+      },
+      {
+        "id": "ground-turkey-and-sweet-potato-skillet",
+        "title": "Ground turkey and sweet potato skillet",
+        "sig": "a6fa447961ca7185"
+      },
+      {
+        "id": "ground-turkey-and-sweet-potato-skillet-high-protein",
+        "title": "High-protein ground turkey and sweet potato skillet",
+        "sig": "7bb7a0fd2b4dc214"
+      },
+      {
+        "id": "ground-turkey-and-sweet-potato-skillet-quick",
+        "title": "20-minute ground turkey and sweet potato skillet",
+        "sig": "5bcc7441f8c661d0"
+      },
+      {
+        "id": "ground-turkey-and-zucchini-orzo-skillet",
+        "title": "Ground turkey and zucchini orzo skillet",
+        "sig": "2d7a851c904c7819"
+      },
+      {
+        "id": "ground-turkey-and-zucchini-orzo-skillet-high-protein",
+        "title": "High-protein ground turkey and zucchini orzo skillet",
+        "sig": "b23f16fcb2ce43ef"
+      },
+      {
+        "id": "ground-turkey-and-zucchini-orzo-skillet-quick",
+        "title": "20-minute ground turkey and zucchini orzo skillet",
+        "sig": "55f8553de27c7762"
+      },
+      {
+        "id": "ground-turkey-coconut-curry-with-spinach",
+        "title": "Ground turkey coconut curry with spinach",
+        "sig": "03d70c073a9a46ff"
+      },
+      {
+        "id": "ground-turkey-coconut-curry-with-spinach-high-protein",
+        "title": "High-protein ground turkey coconut curry with spinach",
+        "sig": "9afd0e289c71e60b"
+      },
+      {
+        "id": "ground-turkey-coconut-curry-with-spinach-quick",
+        "title": "20-minute ground turkey coconut curry with spinach",
+        "sig": "2cd6c1d5e26b49cc"
+      },
+      {
+        "id": "halloumi-pita-sandwiches",
+        "title": "Halloumi pita sandwiches with lemony yogurt sauce",
+        "sig": "80e8ea100f5153a9"
+      },
+      {
+        "id": "haluski",
+        "title": "Haluski",
+        "sig": "512be5e4d32ab756"
+      },
+      {
+        "id": "hash-brown-egg-nests",
+        "title": "Hash brown egg nests",
+        "sig": "c2f814e79657d979"
+      },
+      {
+        "id": "hash-brown-egg-nests-quick",
+        "title": "20-minute skillet hash brown egg nests",
+        "sig": "f0fe21f23df43f2a"
+      },
+      {
+        "id": "homemade-flour-tortillas",
+        "title": "Homemade flour tortillas",
+        "sig": "e9a71d3952692516"
+      },
+      {
+        "id": "homemade-hummus",
+        "title": "Homemade hummus",
+        "sig": "5fefd39a3bd45bfe"
+      },
+      {
+        "id": "homemade-pita",
+        "title": "Homemade pita",
+        "sig": "a330813c99dbda07"
+      },
+      {
+        "id": "homemade-refried-beans",
+        "title": "Homemade refried beans",
+        "sig": "938628a7688df49f"
+      },
+      {
+        "id": "huevos-rancheros",
+        "title": "Huevos rancheros",
+        "sig": "09d9dd9eb7a9bbf1"
+      },
+      {
+        "id": "huevos-rancheros-high-protein",
+        "title": "High-protein huevos rancheros",
+        "sig": "ac7e8d94411faf0e"
+      },
+      {
+        "id": "hummus-veggie-wrap",
+        "title": "Hummus veggie wrap",
+        "sig": "5ca48a4afc10fbfa"
+      },
+      {
+        "id": "hummus-veggie-wrap-high-protein",
+        "title": "High-protein hummus veggie wrap",
+        "sig": "0a78541be968e973"
+      },
+      {
+        "id": "hummus-with-spiced-lamb",
+        "title": "Hummus with spiced lamb",
+        "sig": "7e0778d330bd2e92"
+      },
+      {
+        "id": "hungarian-beef-goulash",
+        "title": "Hungarian beef goulash",
+        "sig": "ac1b942eb561cb0b"
+      },
+      {
+        "id": "hungarian-beef-goulash-quick",
+        "title": "20-minute Hungarian beef goulash",
+        "sig": "5c71e918a3711c57"
+      },
+      {
+        "id": "indian-chickpea-pulao",
+        "title": "Indian chickpea pulao",
+        "sig": "918307598379cd1f"
+      },
+      {
+        "id": "indian-chickpea-pulao-high-protein",
+        "title": "High-protein chickpea pulao",
+        "sig": "1b66fe6662a73f99"
+      },
+      {
+        "id": "indian-chickpea-pulao-quick",
+        "title": "20-minute chickpea pulao",
+        "sig": "99d72c60b0e1fd61"
+      },
+      {
+        "id": "instant-pot-beef-stew",
+        "title": "Instant Pot beef stew",
+        "sig": "b12e7c0aefab58cf"
+      },
+      {
+        "id": "instant-pot-beef-stew-high-protein",
+        "title": "High-protein Instant Pot beef stew",
+        "sig": "c15635dc0a7bbd1a"
+      },
+      {
+        "id": "instant-pot-beef-stew-quick",
+        "title": "20-minute skillet beef stew",
+        "sig": "a33dba860f24eaf8"
+      },
+      {
+        "id": "instant-pot-black-bean-soup",
+        "title": "Instant Pot Cuban black bean soup",
+        "sig": "2f087d2804146901"
+      },
+      {
+        "id": "instant-pot-black-bean-soup-quick",
+        "title": "20-minute Cuban black bean soup",
+        "sig": "cf57894cd96142cd"
+      },
+      {
+        "id": "instant-pot-cheesy-potato-soup",
+        "title": "Instant Pot cheesy potato soup",
+        "sig": "8f15bf14ce3a408e"
+      },
+      {
+        "id": "instant-pot-cheesy-potato-soup-high-protein",
+        "title": "High-protein Instant Pot cheesy potato soup",
+        "sig": "559b7f9d6a907178"
+      },
+      {
+        "id": "instant-pot-cheesy-potato-soup-quick",
+        "title": "20-minute stovetop cheesy potato soup",
+        "sig": "2ba62b7ab18e7f84"
+      },
+      {
+        "id": "instant-pot-chicken-and-rice",
+        "title": "Instant Pot chicken and rice",
+        "sig": "7272b58c4f3c77e3"
+      },
+      {
+        "id": "instant-pot-chicken-and-rice-high-protein",
+        "title": "High-protein Instant Pot chicken and rice",
+        "sig": "52891d84d67dd0d9"
+      },
+      {
+        "id": "instant-pot-chicken-and-rice-quick",
+        "title": "20-minute skillet chicken and rice",
+        "sig": "8357536179e1bd76"
+      },
+      {
+        "id": "instant-pot-chicken-noodle-soup",
+        "title": "Instant Pot chicken noodle soup",
+        "sig": "657315d62beb55c9"
+      },
+      {
+        "id": "instant-pot-chicken-noodle-soup-high-protein",
+        "title": "High-protein Instant Pot chicken noodle soup",
+        "sig": "cc5ae762ac378c34"
+      },
+      {
+        "id": "instant-pot-chicken-noodle-soup-quick",
+        "title": "20-minute chicken noodle soup",
+        "sig": "3742d75f69f49aaf"
+      },
+      {
+        "id": "instant-pot-chickpea-tikka-masala",
+        "title": "Instant Pot chickpea tikka masala",
+        "sig": "8c83b731af16ed2e"
+      },
+      {
+        "id": "instant-pot-chickpea-tikka-masala-high-protein",
+        "title": "High-protein Instant Pot chickpea tikka masala",
+        "sig": "14446ce0aab3bc08"
+      },
+      {
+        "id": "instant-pot-chickpea-tikka-masala-quick",
+        "title": "20-minute stovetop chickpea tikka masala",
+        "sig": "c75e42a600b46d5a"
+      },
+      {
+        "id": "instant-pot-greek-lemon-chicken-and-potatoes",
+        "title": "Instant Pot Greek lemon chicken and potatoes",
+        "sig": "8677b66fba0f297e"
+      },
+      {
+        "id": "instant-pot-greek-lemon-chicken-and-potatoes-high-protein",
+        "title": "High-protein Instant Pot Greek lemon chicken and potatoes",
+        "sig": "631d004fec52c81d"
+      },
+      {
+        "id": "instant-pot-greek-lemon-chicken-and-potatoes-quick",
+        "title": "20-minute skillet Greek lemon chicken and potatoes",
+        "sig": "27604859b781c649"
+      },
+      {
+        "id": "instant-pot-hard-boiled-eggs",
+        "title": "Instant Pot hard-boiled eggs (5-5-5)",
+        "sig": "2be37c5596ae8f6b"
+      },
+      {
+        "id": "instant-pot-hard-boiled-eggs-high-protein",
+        "title": "High-protein Instant Pot hard-boiled eggs with cottage cheese toast",
+        "sig": "babcdc02f00011b9"
+      },
+      {
+        "id": "instant-pot-hard-boiled-eggs-quick",
+        "title": "20-minute steamed hard-boiled eggs with everything bagel toast",
+        "sig": "8687f1b16724cb72"
+      },
+      {
+        "id": "instant-pot-mac-and-cheese",
+        "title": "Instant Pot mac and cheese",
+        "sig": "fd2870e1b0acde36"
+      },
+      {
+        "id": "instant-pot-mac-and-cheese-high-protein",
+        "title": "High-protein Instant Pot mac and cheese",
+        "sig": "6be98aef52418d37"
+      },
+      {
+        "id": "instant-pot-pork-carnitas",
+        "title": "Instant Pot pork carnitas",
+        "sig": "6221bb2748ec1435"
+      },
+      {
+        "id": "instant-pot-pork-carnitas-high-protein",
+        "title": "High-protein Instant Pot pork carnitas",
+        "sig": "83c8166e3e867876"
+      },
+      {
+        "id": "instant-pot-pot-roast-quick",
+        "title": "20-minute skillet pot roast beef and potatoes",
+        "sig": "4bd0c335d148a8fb"
+      },
+      {
+        "id": "instant-pot-red-lentil-dal",
+        "title": "Instant Pot red lentil dal",
+        "sig": "d7eeeca613504409"
+      },
+      {
+        "id": "instant-pot-red-lentil-dal-high-protein",
+        "title": "High-protein Instant Pot red lentil dal",
+        "sig": "dc566096cb2d8390"
+      },
+      {
+        "id": "instant-pot-red-lentil-dal-quick",
+        "title": "20-minute stovetop red lentil dal",
+        "sig": "da6aec7f42d1e46b"
+      },
+      {
+        "id": "instant-pot-spaghetti-with-meat-sauce",
+        "title": "Instant Pot spaghetti with meat sauce",
+        "sig": "34b0dee244f1fcce"
+      },
+      {
+        "id": "instant-pot-spaghetti-with-meat-sauce-high-protein",
+        "title": "High-protein Instant Pot spaghetti with meat sauce",
+        "sig": "fc182d2903ffa7db"
+      },
+      {
+        "id": "instant-pot-spaghetti-with-meat-sauce-quick",
+        "title": "20-minute skillet spaghetti with meat sauce",
+        "sig": "4286c2c5e74ab66a"
+      },
+      {
+        "id": "italian-dressing-grilled-chicken",
+        "title": "Italian dressing grilled chicken",
+        "sig": "ee67b6902203d933"
+      },
+      {
+        "id": "italian-wedding-soup",
+        "title": "Italian wedding soup",
+        "sig": "82dd5af30a1972e8"
+      },
+      {
+        "id": "italian-wedding-soup-high-protein",
+        "title": "High-protein Italian wedding soup",
+        "sig": "625e6c19bcf68068"
+      },
+      {
+        "id": "italian-wedding-soup-quick",
+        "title": "20-minute Italian wedding soup",
+        "sig": "8af95f97368020d3"
+      },
+      {
+        "id": "japanese-chicken-curry",
+        "title": "Japanese chicken curry",
+        "sig": "c86b7d42ca757c13"
+      },
+      {
+        "id": "japanese-chicken-curry-high-protein",
+        "title": "High-protein Japanese chicken curry",
+        "sig": "d130a40684b1a0f2"
+      },
+      {
+        "id": "japanese-chicken-curry-quick",
+        "title": "20-minute Japanese chicken curry",
+        "sig": "da7668997189ab73"
+      },
+      {
+        "id": "japanese-egg-salad-sandwich-tamago-sando",
+        "title": "Japanese egg salad sandwich (tamago sando)",
+        "sig": "9459301348e77d9b"
+      },
+      {
+        "id": "japanese-egg-salad-sandwich-tamago-sando-high-protein",
+        "title": "High-protein Japanese egg salad sandwich (tamago sando)",
+        "sig": "33ea75533b73a8e1"
+      },
+      {
+        "id": "jeera-rice",
+        "title": "Jeera rice",
+        "sig": "fbe0a61582898b1d"
+      },
+      {
+        "id": "kaiserschmarrn",
+        "title": "Kaiserschmarrn",
+        "sig": "80ffa9e2940dbbee"
+      },
+      {
+        "id": "kaiserschmarrn-high-protein",
+        "title": "High-protein kaiserschmarrn",
+        "sig": "58508dca766c2d1b"
+      },
+      {
+        "id": "kenyan-sukuma-wiki-with-eggs",
+        "title": "Kenyan sukuma wiki with scrambled eggs",
+        "sig": "b240d857410993e9"
+      },
+      {
+        "id": "kenyan-sukuma-wiki-with-eggs-high-protein",
+        "title": "High-protein Kenyan sukuma wiki with scrambled eggs",
+        "sig": "8f9914e90ce871a2"
+      },
+      {
+        "id": "kiribath",
+        "title": "Kiribath",
+        "sig": "285d9dcda52d4d1d"
+      },
+      {
+        "id": "korean-corn-cheese",
+        "title": "Korean corn cheese",
+        "sig": "7eaf2e19d1d4cc0c"
+      },
+      {
+        "id": "korean-sesame-spinach",
+        "title": "Korean sesame spinach",
+        "sig": "ac0802d76bace0da"
+      },
+      {
+        "id": "korean-steamed-egg",
+        "title": "Korean steamed egg (gyeran jjim)",
+        "sig": "8b29a2554273b151"
+      },
+      {
+        "id": "koshari-egyptian-lentils-rice-and-pasta",
+        "title": "Koshari (Egyptian lentils, rice and pasta)",
+        "sig": "81aa9158750e3492"
+      },
+      {
+        "id": "koshari-egyptian-lentils-rice-and-pasta-high-protein",
+        "title": "High-protein koshari",
+        "sig": "35baccbfcb44320c"
+      },
+      {
+        "id": "koshari-egyptian-lentils-rice-and-pasta-quick",
+        "title": "20-minute koshari",
+        "sig": "4a5dc5cb296ac206"
+      },
+      {
+        "id": "kuku-sabzi-persian-herb-frittata",
+        "title": "Kuku sabzi (Persian herb frittata)",
+        "sig": "9b78bcabb0e93564"
+      },
+      {
+        "id": "kuku-sabzi-persian-herb-frittata-quick",
+        "title": "20-minute kuku sabzi",
+        "sig": "40553a6ae86464d1"
+      },
+      {
+        "id": "labneh-toast-with-cucumber-and-za-atar",
+        "title": "Labneh toast with cucumber and za'atar",
+        "sig": "02339ab66b8212eb"
+      },
+      {
+        "id": "labneh-toast-with-cucumber-and-za-atar-high-protein",
+        "title": "High-protein labneh toast with cucumber, za'atar and jammy eggs",
+        "sig": "ab05ccadaaa1498e"
+      },
+      {
+        "id": "labneh-with-za-atar",
+        "title": "Labneh with za'atar",
+        "sig": "678a7c8bbbf18582"
+      },
+      {
+        "id": "lasagna-soup-with-ground-turkey",
+        "title": "Lasagna soup with ground turkey",
+        "sig": "44ab65f528d0c479"
+      },
+      {
+        "id": "lasagna-soup-with-ground-turkey-quick",
+        "title": "20-minute lasagna soup with ground turkey",
+        "sig": "c561d6bb1a79638f"
+      },
+      {
+        "id": "lebanese-lentil-soup-with-lemon-shorbat-adas",
+        "title": "Lebanese lentil soup with lemon (shorbat adas)",
+        "sig": "fd2734b30721c977"
+      },
+      {
+        "id": "lebanese-lentil-soup-with-lemon-shorbat-adas-high-protein",
+        "title": "High-protein Lebanese lentil soup with lemon",
+        "sig": "d3a7bf0993af51e4"
+      },
+      {
+        "id": "lebanese-lentil-soup-with-lemon-shorbat-adas-quick",
+        "title": "20-minute Lebanese lentil soup with lemon",
+        "sig": "f337b15c80623e03"
+      },
+      {
+        "id": "leeks-vinaigrette",
+        "title": "Leeks vinaigrette",
+        "sig": "3f8d4a2b9cc44f20"
+      },
+      {
+        "id": "lemon-garlic-shrimp-orzo",
+        "title": "Lemon garlic shrimp orzo",
+        "sig": "bd6e59f3877d21ba"
+      },
+      {
+        "id": "lemon-garlic-shrimp-orzo-high-protein",
+        "title": "High-protein lemon garlic shrimp orzo",
+        "sig": "7c210ca7851b9f3f"
+      },
+      {
+        "id": "lemon-garlic-shrimp-orzo-quick",
+        "title": "20-minute lemon garlic shrimp orzo",
+        "sig": "e76a366bb12f7080"
+      },
+      {
+        "id": "lemon-herb-roast-chicken",
+        "title": "Lemon herb roast chicken",
+        "sig": "5233f99a9bf59d77"
+      },
+      {
+        "id": "lemon-herb-roast-chicken-quick",
+        "title": "20-minute lemon herb chicken",
+        "sig": "f878b43254cdfc01"
+      },
+      {
+        "id": "lemon-ricotta-pasta",
+        "title": "Lemon ricotta pasta",
+        "sig": "2a3f39b2f0ece1ae"
+      },
+      {
+        "id": "lemon-ricotta-pasta-high-protein",
+        "title": "High-protein lemon ricotta pasta",
+        "sig": "7eac4a442e1aeb4a"
+      },
+      {
+        "id": "lemony-hummus-pasta-with-chickpeas-and-spinach",
+        "title": "Lemony hummus pasta with crispy chickpeas and spinach",
+        "sig": "94eabf8cf3a62958"
+      },
+      {
+        "id": "lemony-hummus-pasta-with-chickpeas-and-spinach-high-protein",
+        "title": "High-protein lemony hummus pasta with crispy chickpeas",
+        "sig": "7aa24fe02af8d8a3"
+      },
+      {
+        "id": "lentil-bolognese-quick",
+        "title": "20-minute lentil bolognese",
+        "sig": "e276fb3dcc85ec47"
+      },
+      {
+        "id": "lentil-meatballs-in-marinara",
+        "title": "Lentil meatballs in marinara",
+        "sig": "0f6ee57f23a9524e"
+      },
+      {
+        "id": "lentil-meatballs-in-marinara-high-protein",
+        "title": "High-protein lentil meatballs in marinara",
+        "sig": "eb90a2b0df1d44f2"
+      },
+      {
+        "id": "lentil-meatballs-in-marinara-quick",
+        "title": "20-minute skillet lentil meatballs in marinara",
+        "sig": "bd5dbd3ccf5870c7"
+      },
+      {
+        "id": "lentil-salad-with-feta-and-lemon",
+        "title": "Lentil salad with feta and lemon",
+        "sig": "2d6da6338c726a14"
+      },
+      {
+        "id": "lentil-salad-with-feta-and-lemon-high-protein",
+        "title": "High-protein lentil salad with feta, egg and lemon",
+        "sig": "c683627c85f401af"
+      },
+      {
+        "id": "lentil-salad-with-feta-and-lemon-quick",
+        "title": "20-minute lentil salad with feta and lemon",
+        "sig": "d58ed301f4088ce3"
+      },
+      {
+        "id": "lentil-shepherd-s-pie",
+        "title": "Lentil shepherd's pie",
+        "sig": "24f3ebcb36f8addb"
+      },
+      {
+        "id": "lentil-shepherd-s-pie-quick",
+        "title": "20-minute lentil shepherd's pie",
+        "sig": "a623663f214a2a0d"
+      },
+      {
+        "id": "loco-moco",
+        "title": "Loco moco",
+        "sig": "3c0f56a2f762f1ff"
+      },
+      {
+        "id": "loco-moco-quick",
+        "title": "20-minute loco moco",
+        "sig": "375a726f41fdace0"
+      },
+      {
+        "id": "macaroni-and-peas",
+        "title": "Macaroni and peas",
+        "sig": "c1b2d8d4f908b6e7"
+      },
+      {
+        "id": "macaroni-and-peas-high-protein",
+        "title": "High-protein macaroni and peas",
+        "sig": "d29cc6204eb588b5"
+      },
+      {
+        "id": "marmite-butter-spaghetti",
+        "title": "Marmite butter spaghetti",
+        "sig": "3e48af53e73b86d1"
+      },
+      {
+        "id": "marmite-butter-spaghetti-high-protein",
+        "title": "High-protein Marmite butter spaghetti",
+        "sig": "11d2e29acb2a18cd"
+      },
+      {
+        "id": "marry-me-chickpeas",
+        "title": "Marry me chickpeas",
+        "sig": "864e821e10b3aff7"
+      },
+      {
+        "id": "marry-me-chickpeas-high-protein",
+        "title": "High-protein marry me chickpeas",
+        "sig": "a626521d64898440"
+      },
+      {
+        "id": "marry-me-chickpeas-quick",
+        "title": "20-minute marry me chickpeas",
+        "sig": "907d53b9d31110b0"
+      },
+      {
+        "id": "matzo-brei",
+        "title": "Matzo brei",
+        "sig": "4b78a6313f41d5be"
+      },
+      {
+        "id": "matzo-brei-high-protein",
+        "title": "High-protein matzo brei",
+        "sig": "de979ef749474e62"
+      },
+      {
+        "id": "meatball-subs",
+        "title": "Baked meatball subs",
+        "sig": "53a60237c2a2961b"
+      },
+      {
+        "id": "meatball-subs-quick",
+        "title": "20-minute skillet meatball subs",
+        "sig": "3c31f9a282f19098"
+      },
+      {
+        "id": "menemen-turkish-scrambled-eggs-with-peppers-and-tomatoes",
+        "title": "Menemen",
+        "sig": "1ce78589159b0b8b"
+      },
+      {
+        "id": "menemen-turkish-scrambled-eggs-with-peppers-and-tomatoes-high-protein",
+        "title": "High-protein menemen",
+        "sig": "47e8f305082e754f"
+      },
+      {
+        "id": "mexican-red-rice",
+        "title": "Mexican red rice",
+        "sig": "3dd79706f713292a"
+      },
+      {
+        "id": "mexican-red-rice-quick",
+        "title": "20-minute Mexican red rice",
+        "sig": "416ebf74178a4c80"
+      },
+      {
+        "id": "microwave-cheesy-broccoli-rice",
+        "title": "Microwave cheesy broccoli rice",
+        "sig": "1d95dcfec5e3e352"
+      },
+      {
+        "id": "microwave-lemon-garlic-shrimp",
+        "title": "Microwave lemon garlic shrimp over rice",
+        "sig": "725d01328b7b31b6"
+      },
+      {
+        "id": "microwave-lemon-garlic-shrimp-high-protein",
+        "title": "High-protein microwave lemon garlic shrimp over rice",
+        "sig": "87e82107a52db696"
+      },
+      {
+        "id": "microwave-mac-and-cheese-in-a-mug",
+        "title": "Microwave mac and cheese in a mug",
+        "sig": "0214986e324d5aa6"
+      },
+      {
+        "id": "microwave-mac-and-cheese-in-a-mug-high-protein",
+        "title": "High-protein microwave mac and cheese in a mug",
+        "sig": "4872b4d01140d10b"
+      },
+      {
+        "id": "microwave-poached-eggs-on-toast",
+        "title": "Microwave poached eggs on toast",
+        "sig": "de9c632608e69954"
+      },
+      {
+        "id": "microwave-poached-eggs-on-toast-high-protein",
+        "title": "High-protein Microwave poached eggs on toast with cottage cheese",
+        "sig": "326b405f22fd1122"
+      },
+      {
+        "id": "microwave-quesadilla",
+        "title": "Microwave quesadilla",
+        "sig": "bca50ca05e5a274b"
+      },
+      {
+        "id": "microwave-quesadilla-high-protein",
+        "title": "High-protein microwave quesadilla",
+        "sig": "021674a1ca30c1b7"
+      },
+      {
+        "id": "microwave-scrambled-eggs-breakfast-bowl",
+        "title": "Microwave scrambled egg breakfast bowl",
+        "sig": "ddaa739020ff4cf6"
+      },
+      {
+        "id": "microwave-scrambled-eggs-breakfast-bowl-high-protein",
+        "title": "High-protein microwave scrambled egg breakfast bowl",
+        "sig": "8670891a8687bc19"
+      },
+      {
+        "id": "microwave-sweet-potato-with-black-beans",
+        "title": "Microwave sweet potato with black beans",
+        "sig": "bda8f8592c99504f"
+      },
+      {
+        "id": "microwave-sweet-potato-with-black-beans-high-protein",
+        "title": "High-protein microwave sweet potato with black beans and cottage cheese",
+        "sig": "163f4d8dab70c951"
+      },
+      {
+        "id": "minestrone-soup",
+        "title": "Minestrone soup",
+        "sig": "38a8dbb4572d3c5f"
+      },
+      {
+        "id": "minestrone-soup-high-protein",
+        "title": "High-protein minestrone soup",
+        "sig": "e7c8e8743749576c"
+      },
+      {
+        "id": "minestrone-soup-quick",
+        "title": "20-minute minestrone soup",
+        "sig": "9b2111bb3b997b31"
+      },
+      {
+        "id": "mojo-pork-tenderloin",
+        "title": "Mojo pork tenderloin",
+        "sig": "c04423e57ebcc685"
+      },
+      {
+        "id": "moong-dal-khichdi",
+        "title": "Moong dal khichdi with cumin-garlic butter tadka",
+        "sig": "897503cada171a5d"
+      },
+      {
+        "id": "moong-dal-khichdi-high-protein",
+        "title": "High-protein moong dal khichdi",
+        "sig": "5f4f3d1dbfd858e3"
+      },
+      {
+        "id": "moong-dal-khichdi-quick",
+        "title": "20-minute moong dal khichdi",
+        "sig": "604f6a47a0a9984d"
+      },
+      {
+        "id": "moroccan-chicken-with-chickpeas-and-apricots",
+        "title": "Moroccan chicken with chickpeas and apricots",
+        "sig": "d319e266518d532f"
+      },
+      {
+        "id": "moroccan-chicken-with-chickpeas-and-apricots-quick",
+        "title": "20-minute Moroccan chicken with chickpeas and apricots",
+        "sig": "7094b7d5774b5a94"
+      },
+      {
+        "id": "moroccan-chickpea-couscous-salad",
+        "title": "Moroccan chickpea couscous salad",
+        "sig": "2f9bf13f5d42c3cf"
+      },
+      {
+        "id": "moroccan-chickpea-couscous-salad-high-protein",
+        "title": "High-protein Moroccan chickpea couscous salad",
+        "sig": "dbe355ee9285b97c"
+      },
+      {
+        "id": "moroccan-lentil-and-chickpea-soup-harira",
+        "title": "Moroccan lentil and chickpea soup (harira)",
+        "sig": "23d9e86d664b6933"
+      },
+      {
+        "id": "moroccan-lentil-and-chickpea-soup-harira-high-protein",
+        "title": "High-protein Moroccan lentil and chickpea soup (harira)",
+        "sig": "8d45e9284029e95c"
+      },
+      {
+        "id": "moroccan-lentil-and-chickpea-soup-harira-quick",
+        "title": "20-minute Moroccan lentil and chickpea soup",
+        "sig": "d5459b026736d390"
+      },
+      {
+        "id": "mozzarella-in-carrozza",
+        "title": "Mozzarella in carrozza",
+        "sig": "01b40459dfd88dfc"
+      },
+      {
+        "id": "mujadara",
+        "title": "Mujadara (Lebanese lentils and rice with caramelized onions)",
+        "sig": "1dec2461aa86a73a"
+      },
+      {
+        "id": "mujadara-high-protein",
+        "title": "High-protein mujadara",
+        "sig": "c2a6778179db5e01"
+      },
+      {
+        "id": "mujadara-quick",
+        "title": "20-minute mujadara",
+        "sig": "ab8b0d919b6577b6"
+      },
+      {
+        "id": "mushroom-risotto-quick",
+        "title": "20-minute mushroom risotto",
+        "sig": "d71335f1c9590053"
+      },
+      {
+        "id": "mushroom-stroganoff",
+        "title": "Mushroom stroganoff",
+        "sig": "79e253ca9d9b51c9"
+      },
+      {
+        "id": "mushroom-stroganoff-quick",
+        "title": "20-minute mushroom stroganoff",
+        "sig": "34a720ef740a501a"
+      },
+      {
+        "id": "naan-margherita-pizza",
+        "title": "Naan margherita pizza",
+        "sig": "5ce291fde94d7018"
+      },
+      {
+        "id": "naan-margherita-pizza-high-protein",
+        "title": "High-protein naan margherita pizza",
+        "sig": "6b0434e001725eb4"
+      },
+      {
+        "id": "natto-rice",
+        "title": "Natto rice",
+        "sig": "a210f909685260a9"
+      },
+      {
+        "id": "natto-rice-high-protein",
+        "title": "High-protein natto rice",
+        "sig": "b0e6a201bcdb5f97"
+      },
+      {
+        "id": "navy-bean-soup",
+        "title": "Creamy navy bean soup",
+        "sig": "f43647d15f56a7cf"
+      },
+      {
+        "id": "navy-bean-soup-quick",
+        "title": "20-minute navy bean soup",
+        "sig": "060f802c2b466674"
+      },
+      {
+        "id": "no-cook-black-bean-mango-salad",
+        "title": "No-Cook black bean mango salad",
+        "sig": "972c12e08fc9ff5b"
+      },
+      {
+        "id": "no-cook-black-bean-mango-salad-high-protein",
+        "title": "High-protein No-Cook black bean mango salad",
+        "sig": "013b1353c5d557b5"
+      },
+      {
+        "id": "no-cook-chicken-salad-stuffed-bell-peppers",
+        "title": "No-Cook chicken salad stuffed bell peppers",
+        "sig": "7baa41a0326e4187"
+      },
+      {
+        "id": "no-cook-cottage-cheese-savory-toast-free-bowl",
+        "title": "No-Cook cottage cheese savory toast-free bowl",
+        "sig": "733a11625b91df43"
+      },
+      {
+        "id": "no-cook-crab-salad-stuffed-avocados",
+        "title": "No-Cook crab salad stuffed avocados",
+        "sig": "e30b0d850720c93d"
+      },
+      {
+        "id": "no-cook-crab-salad-stuffed-avocados-high-protein",
+        "title": "High-protein No-Cook crab salad stuffed avocados",
+        "sig": "6ea1cd18b1dbc768"
+      },
+      {
+        "id": "no-cook-mediterranean-chickpea-wraps",
+        "title": "No-Cook Mediterranean chickpea wraps",
+        "sig": "d108a50b865d0e83"
+      },
+      {
+        "id": "no-cook-mediterranean-chickpea-wraps-high-protein",
+        "title": "High-protein No-Cook Mediterranean chickpea wraps",
+        "sig": "d6cacc9036b35a06"
+      },
+      {
+        "id": "no-cook-sardine-and-avocado-rice-cracker-stacks",
+        "title": "No-Cook sardine and avocado rice cracker stacks",
+        "sig": "f2043b20870bf131"
+      },
+      {
+        "id": "no-cook-sardine-and-avocado-rice-cracker-stacks-high-protein",
+        "title": "High-protein No-Cook sardine and avocado rice cracker stacks",
+        "sig": "53fdd1eda125d5fb"
+      },
+      {
+        "id": "oeufs-en-cocotte",
+        "title": "Oeufs en cocotte",
+        "sig": "abcffbf151525552"
+      },
+      {
+        "id": "oeufs-en-cocotte-high-protein",
+        "title": "High-protein oeufs en cocotte",
+        "sig": "01587aa0bd8b0477"
+      },
+      {
+        "id": "oeufs-mayonnaise",
+        "title": "Oeufs mayonnaise",
+        "sig": "8596fee21c846f32"
+      },
+      {
+        "id": "one-pan-egg-tortilla-wrap",
+        "title": "One-pan egg tortilla wrap",
+        "sig": "32fb102c11f02870"
+      },
+      {
+        "id": "one-pan-lemon-chicken-orzo",
+        "title": "One-pan lemon chicken orzo",
+        "sig": "4dcc192d3ef07a28"
+      },
+      {
+        "id": "one-pan-lemon-chicken-orzo-quick",
+        "title": "20-minute lemon chicken orzo",
+        "sig": "559bd4b2f1b49545"
+      },
+      {
+        "id": "one-pot-chicken-biryani-quick",
+        "title": "20-minute chicken biryani skillet",
+        "sig": "6b1bd33c4ee69203"
+      },
+      {
+        "id": "palak-paneer",
+        "title": "Palak paneer",
+        "sig": "2af73368306d468a"
+      },
+      {
+        "id": "palak-paneer-high-protein",
+        "title": "High-protein palak paneer",
+        "sig": "cc98ea3b77ae7500"
+      },
+      {
+        "id": "palak-paneer-quick",
+        "title": "20-minute palak paneer",
+        "sig": "7d2ce83a56e86dfb"
+      },
+      {
+        "id": "pan-con-tomate-with-manchego",
+        "title": "Pan con tomate with manchego",
+        "sig": "5388a88d61589ee4"
+      },
+      {
+        "id": "pan-seared-steak-with-garlic-butter",
+        "title": "Pan-seared steak with garlic butter",
+        "sig": "01a37f8679931f64"
+      },
+      {
+        "id": "pan-seared-steak-with-garlic-butter-quick",
+        "title": "20-minute garlic butter steak bites",
+        "sig": "7eb5e4a75eaa5fb4"
+      },
+      {
+        "id": "panzanella",
+        "title": "Panzanella",
+        "sig": "b67a619a71069f74"
+      },
+      {
+        "id": "panzanella-high-protein",
+        "title": "High-protein panzanella with white beans and mozzarella",
+        "sig": "265ca52286b76578"
+      },
+      {
+        "id": "pao-de-queijo",
+        "title": "Pao de queijo",
+        "sig": "f2cdd9f12edd7fac"
+      },
+      {
+        "id": "parmesan-cheese-straws",
+        "title": "Parmesan cheese straws",
+        "sig": "99427f8340f6cb7b"
+      },
+      {
+        "id": "parmesan-crusted-baked-pork-chops",
+        "title": "Parmesan-crusted baked pork chops",
+        "sig": "5ee23d8efd8e0f56"
+      },
+      {
+        "id": "parmesan-crusted-baked-pork-chops-quick",
+        "title": "20-minute skillet parmesan-crusted pork chops",
+        "sig": "33a3bcac70ab9912"
+      },
+      {
+        "id": "parmesan-mayo-crusted-chicken",
+        "title": "Parmesan-mayo crusted chicken",
+        "sig": "66c583ddde863d90"
+      },
+      {
+        "id": "pasta-al-limone",
+        "title": "Pasta al limone",
+        "sig": "273c9ddc955008cb"
+      },
+      {
+        "id": "pasta-al-limone-high-protein",
+        "title": "High-protein pasta al limone",
+        "sig": "2bb9ce52a1f2ec0c"
+      },
+      {
+        "id": "pasta-alla-norma",
+        "title": "Pasta alla Norma",
+        "sig": "2730d646a79471c4"
+      },
+      {
+        "id": "pasta-alla-norma-high-protein",
+        "title": "High-protein pasta alla Norma",
+        "sig": "ce2d904a994c7524"
+      },
+      {
+        "id": "pasta-alla-norma-quick",
+        "title": "20-minute pasta alla Norma",
+        "sig": "b06172de4a5976a1"
+      },
+      {
+        "id": "pasta-alla-poverella",
+        "title": "Pasta alla poverella",
+        "sig": "041fbea06e7e155f"
+      },
+      {
+        "id": "pasta-e-ceci",
+        "title": "Pasta e ceci",
+        "sig": "c58eed65589bdf8f"
+      },
+      {
+        "id": "pasta-e-ceci-high-protein",
+        "title": "High-protein pasta e ceci",
+        "sig": "e04da6d39c2ed4d4"
+      },
+      {
+        "id": "pasta-e-ceci-quick",
+        "title": "20-minute pasta e ceci",
+        "sig": "e62e86d70326eaf9"
+      },
+      {
+        "id": "pasta-e-fagioli",
+        "title": "Pasta e fagioli",
+        "sig": "c2be9c0b0bca6fcf"
+      },
+      {
+        "id": "pasta-e-fagioli-high-protein",
+        "title": "High-protein pasta e fagioli",
+        "sig": "b29e6e60ff3e6c02"
+      },
+      {
+        "id": "pasta-e-fagioli-quick",
+        "title": "20-minute pasta e fagioli",
+        "sig": "847ffcc4118f995a"
+      },
+      {
+        "id": "pasta-primavera",
+        "title": "Pasta primavera",
+        "sig": "2c0cf0b452c9c86c"
+      },
+      {
+        "id": "pasta-primavera-high-protein",
+        "title": "High-protein pasta primavera",
+        "sig": "46c2ac7c93aad53b"
+      },
+      {
+        "id": "pasta-primavera-quick",
+        "title": "20-minute pasta primavera",
+        "sig": "817e008083933d17"
+      },
+      {
+        "id": "pastina-with-egg-and-parmesan",
+        "title": "Pastina with egg and parmesan",
+        "sig": "d465a7954b0ddecd"
+      },
+      {
+        "id": "pastina-with-egg-and-parmesan-high-protein",
+        "title": "High-protein pastina with egg and parmesan",
+        "sig": "565df34b867726b7"
+      },
+      {
+        "id": "pastitsio",
+        "title": "Pastitsio",
+        "sig": "d3bcd0047767dce7"
+      },
+      {
+        "id": "pastitsio-quick",
+        "title": "20-minute skillet pastitsio",
+        "sig": "0c6522c80a47ab24"
+      },
+      {
+        "id": "patty-melt",
+        "title": "Patty melt",
+        "sig": "d35c46fac63ecb40"
+      },
+      {
+        "id": "patty-melt-quick",
+        "title": "20-minute patty melt",
+        "sig": "bb9dd4b4d94f82f5"
+      },
+      {
+        "id": "pea-and-mint-soup",
+        "title": "Pea and mint soup",
+        "sig": "141f6aa45a10986f"
+      },
+      {
+        "id": "pea-and-mint-soup-high-protein",
+        "title": "High-protein pea and mint soup",
+        "sig": "231d5b2264596c5c"
+      },
+      {
+        "id": "pelmeni-with-sour-cream",
+        "title": "Pelmeni with sour cream",
+        "sig": "50aed2d3b0849313"
+      },
+      {
+        "id": "pesto-baked-salmon",
+        "title": "Pesto baked salmon with cherry tomatoes",
+        "sig": "494727cddbdc391f"
+      },
+      {
+        "id": "pesto-baked-salmon-high-protein",
+        "title": "High-protein pesto baked salmon",
+        "sig": "08480306a2b25dfe"
+      },
+      {
+        "id": "pesto-burrata-naan-pizza",
+        "title": "Pesto burrata naan pizza",
+        "sig": "85611cf414e09f37"
+      },
+      {
+        "id": "pesto-eggs-on-toast",
+        "title": "Pesto eggs on toast",
+        "sig": "6179b9e0f7f46f54"
+      },
+      {
+        "id": "pesto-pasta",
+        "title": "Pesto pasta with cherry tomatoes",
+        "sig": "e35d7bd045f239fe"
+      },
+      {
+        "id": "pesto-pasta-high-protein",
+        "title": "High-protein pesto pasta with white beans",
+        "sig": "0a6d3fafe4f86567"
+      },
+      {
+        "id": "pesto-shrimp-skewers",
+        "title": "Pesto shrimp skewers",
+        "sig": "bf21df3a97529721"
+      },
+      {
+        "id": "pesto-tortellini",
+        "title": "Pesto tortellini",
+        "sig": "9b737471ef297fe8"
+      },
+      {
+        "id": "pesto-tortellini-high-protein",
+        "title": "High-protein pesto tortellini",
+        "sig": "b591c80afdb50b3c"
+      },
+      {
+        "id": "pesto-turkey-meatballs",
+        "title": "Pesto turkey meatballs",
+        "sig": "63d66d0e2b69ff37"
+      },
+      {
+        "id": "philly-cheesesteak",
+        "title": "Philly cheesesteak",
+        "sig": "47a4c4a7feb260a5"
+      },
+      {
+        "id": "philly-cheesesteak-quick",
+        "title": "20-minute Philly cheesesteak",
+        "sig": "0ecd5af21a517b35"
+      },
+      {
+        "id": "pickle-brined-chicken",
+        "title": "Pickle-brined chicken",
+        "sig": "f2d021cdbb6cc74e"
+      },
+      {
+        "id": "pierogi-with-onions",
+        "title": "Pierogi with onions",
+        "sig": "a9abd4dccbdd5642"
+      },
+      {
+        "id": "pimento-cheese-grilled-cheese",
+        "title": "Pimento cheese grilled cheese",
+        "sig": "511ef16ffc95a642"
+      },
+      {
+        "id": "pisto-with-fried-eggs",
+        "title": "Pisto with fried eggs",
+        "sig": "f74a251fc26f272d"
+      },
+      {
+        "id": "pisto-with-fried-eggs-high-protein",
+        "title": "High-protein pisto with fried eggs",
+        "sig": "065609a18af3b23b"
+      },
+      {
+        "id": "pisto-with-fried-eggs-quick",
+        "title": "20-minute pisto with eggs",
+        "sig": "82f066d1161ce5a8"
+      },
+      {
+        "id": "pizza-oven-garlic-flatbread",
+        "title": "Pizza oven garlic flatbread",
+        "sig": "124b007e9ebce154"
+      },
+      {
+        "id": "pizza-oven-garlic-flatbread-high-protein",
+        "title": "High-protein pizza oven garlic flatbread",
+        "sig": "f9dbd94239f0e9ab"
+      },
+      {
+        "id": "pizza-oven-garlic-flatbread-quick",
+        "title": "20-minute skillet garlic flatbread",
+        "sig": "70241039871d2561"
+      },
+      {
+        "id": "pizza-oven-neapolitan-margherita",
+        "title": "Pizza oven Neapolitan margherita",
+        "sig": "7cddcac3e1ae341a"
+      },
+      {
+        "id": "pizza-oven-neapolitan-margherita-high-protein",
+        "title": "High-protein Neapolitan margherita in the pizza oven",
+        "sig": "ec84b0fee1bde4ba"
+      },
+      {
+        "id": "pizza-oven-neapolitan-margherita-quick",
+        "title": "20-minute skillet margherita",
+        "sig": "5b4534a0ff054556"
+      },
+      {
+        "id": "pizza-oven-roasted-vegetable-pizza",
+        "title": "Pizza oven roasted vegetable pizza",
+        "sig": "a2e9e6ac7a7999bc"
+      },
+      {
+        "id": "pizza-oven-roasted-vegetable-pizza-high-protein",
+        "title": "High-protein pizza oven roasted vegetable pizza",
+        "sig": "5be69db6e337f3b3"
+      },
+      {
+        "id": "pizza-oven-roasted-vegetable-pizza-quick",
+        "title": "20-minute roasted vegetable skillet-and-broiler pizza",
+        "sig": "fbeb552922a45fce"
+      },
+      {
+        "id": "pizza-oven-white-pizza-with-ricotta-and-garlic",
+        "title": "Pizza oven white pizza with ricotta and garlic",
+        "sig": "8c2c5f5a19f2c97d"
+      },
+      {
+        "id": "pizza-oven-white-pizza-with-ricotta-and-garlic-high-protein",
+        "title": "High-protein pizza oven white pizza with ricotta and garlic",
+        "sig": "df0870993b125210"
+      },
+      {
+        "id": "pizza-oven-white-pizza-with-ricotta-and-garlic-quick",
+        "title": "20-minute skillet white pizza with ricotta and garlic",
+        "sig": "3c0dc2a711700cc0"
+      },
+      {
+        "id": "poached-chicken-with-ginger-scallion-oil",
+        "title": "Poached chicken with ginger-scallion oil",
+        "sig": "376e9c5d1215dca7"
+      },
+      {
+        "id": "poached-eggs-on-garlicky-greens-and-toast",
+        "title": "Poached eggs on garlicky greens and toast",
+        "sig": "e18e1738f3f076ec"
+      },
+      {
+        "id": "poached-eggs-on-garlicky-greens-and-toast-high-protein",
+        "title": "High-protein poached eggs on garlicky greens and ricotta toast",
+        "sig": "0ce13291b344c5fd"
+      },
+      {
+        "id": "polish-pierogi-with-potato-and-cheese-high-protein",
+        "title": "High-protein Polish pierogi with potato and cheese",
+        "sig": "d76405e579447917"
+      },
+      {
+        "id": "polish-pierogi-with-potato-and-cheese-quick",
+        "title": "20-minute pan-fried potato and cheese pierogi with buttery onions",
+        "sig": "7d54b81cac81aef2"
+      },
+      {
+        "id": "pommes-anna",
+        "title": "Pommes Anna",
+        "sig": "3032fdd21a3e93cd"
+      },
+      {
+        "id": "pork-carnitas-tacos",
+        "title": "Oven-braised pork carnitas tacos",
+        "sig": "207326d322db3dd2"
+      },
+      {
+        "id": "pork-carnitas-tacos-high-protein",
+        "title": "High-protein pork carnitas tacos",
+        "sig": "17cabf8917d52e64"
+      },
+      {
+        "id": "pork-carnitas-tacos-quick",
+        "title": "20-minute skillet pork carnitas tacos",
+        "sig": "b6533677a8546721"
+      },
+      {
+        "id": "pork-chops-with-vinegar-peppers",
+        "title": "Pork chops with vinegar peppers",
+        "sig": "f9a0705e688ab799"
+      },
+      {
+        "id": "pork-chops-with-vinegar-peppers-quick",
+        "title": "20-minute pork chops with vinegar peppers",
+        "sig": "7d70d14a8a3ee5fe"
+      },
+      {
+        "id": "pork-loin-braised-in-milk",
+        "title": "Pork loin braised in milk",
+        "sig": "82bf3490f7bf09d8"
+      },
+      {
+        "id": "pork-schnitzel",
+        "title": "Pork schnitzel",
+        "sig": "f06bda7abc4a884a"
+      },
+      {
+        "id": "pork-schnitzel-high-protein",
+        "title": "High-protein pork schnitzel",
+        "sig": "45d2252304def668"
+      },
+      {
+        "id": "pork-schnitzel-quick",
+        "title": "20-minute pork schnitzel",
+        "sig": "2c995bec33a39d22"
+      },
+      {
+        "id": "pork-souvlaki-pitas",
+        "title": "Pork souvlaki pitas",
+        "sig": "796e4e10ab182b09"
+      },
+      {
+        "id": "pork-souvlaki-pitas-quick",
+        "title": "20-minute pork souvlaki pitas",
+        "sig": "a5fbe868e1ab1531"
+      },
+      {
+        "id": "pork-tenderloin-medallions-with-mustard-cream-sauce",
+        "title": "Pork tenderloin medallions with mustard cream sauce",
+        "sig": "baea0d83c4fcf63f"
+      },
+      {
+        "id": "pork-tenderloin-medallions-with-mustard-cream-sauce-high-protein",
+        "title": "High-protein pork tenderloin medallions with mustard cream sauce",
+        "sig": "2980008f04df22bc"
+      },
+      {
+        "id": "pork-tenderloin-medallions-with-mustard-cream-sauce-quick",
+        "title": "20-minute pork medallions with mustard cream sauce",
+        "sig": "a5c07c81c0e14598"
+      },
+      {
+        "id": "pork-tenderloin-with-roasted-apples",
+        "title": "Pork tenderloin with roasted apples",
+        "sig": "5576134787075eaf"
+      },
+      {
+        "id": "pork-tenderloin-with-roasted-apples-high-protein",
+        "title": "High-protein pork tenderloin with roasted apples and Dijon yogurt sauce",
+        "sig": "a751a9f1bb75c105"
+      },
+      {
+        "id": "pork-tenderloin-with-roasted-apples-quick",
+        "title": "20-minute skillet pork medallions with apples",
+        "sig": "eab9aad4f98a9787"
+      },
+      {
+        "id": "potato-gnocchi-with-brown-butter",
+        "title": "Potato gnocchi with brown butter",
+        "sig": "445adb19af7bbbdf"
+      },
+      {
+        "id": "potato-leek-soup",
+        "title": "Potato leek soup",
+        "sig": "d2260a723677be7c"
+      },
+      {
+        "id": "potato-leek-soup-high-protein",
+        "title": "High-protein potato leek soup",
+        "sig": "d07710c817de47c0"
+      },
+      {
+        "id": "potato-leek-soup-quick",
+        "title": "20-minute potato leek soup",
+        "sig": "8aadb4520eca6abe"
+      },
+      {
+        "id": "puerto-rican-pernil-style-pork-shoulder-bowls",
+        "title": "Puerto Rican pernil-style pork shoulder bowls",
+        "sig": "82f547e1fda48c8f"
+      },
+      {
+        "id": "puerto-rican-pernil-style-pork-shoulder-bowls-high-protein",
+        "title": "High-protein pernil-style pork shoulder bowls",
+        "sig": "48d7f2d31ef98b1e"
+      },
+      {
+        "id": "puerto-rican-pernil-style-pork-shoulder-bowls-quick",
+        "title": "20-minute pernil-style pork bowls",
+        "sig": "a1f3b33352a570c1"
+      },
+      {
+        "id": "pumpkin-spice-pancakes",
+        "title": "Pumpkin spice pancakes",
+        "sig": "2e01daae2ea6e74c"
+      },
+      {
+        "id": "pumpkin-spice-pancakes-high-protein",
+        "title": "High-protein pumpkin spice pancakes",
+        "sig": "ff295a3da83b4b52"
+      },
+      {
+        "id": "quick-dill-pickles",
+        "title": "Quick dill pickles",
+        "sig": "f5dc46d300db03b4"
+      },
+      {
+        "id": "radishes-with-butter",
+        "title": "Radishes with butter",
+        "sig": "229d509a4562eaba"
+      },
+      {
+        "id": "rajas-con-crema",
+        "title": "Rajas con crema",
+        "sig": "60ee3c1cc24dc6d9"
+      },
+      {
+        "id": "rajma-kidney-bean-curry",
+        "title": "Rajma (kidney bean curry)",
+        "sig": "91191dd2f562f36c"
+      },
+      {
+        "id": "rajma-kidney-bean-curry-high-protein",
+        "title": "High-protein rajma with Greek yogurt",
+        "sig": "34ed78d95068bcbf"
+      },
+      {
+        "id": "rajma-kidney-bean-curry-quick",
+        "title": "20-minute rajma with microwave rice",
+        "sig": "7bd0ee1d9f4f0b20"
+      },
+      {
+        "id": "ratatouille",
+        "title": "Classic stovetop ratatouille",
+        "sig": "5255ca272f09b439"
+      },
+      {
+        "id": "ratatouille-high-protein",
+        "title": "High-protein ratatouille with white beans and feta",
+        "sig": "3714b5a583afba2a"
+      },
+      {
+        "id": "ratatouille-quick",
+        "title": "20-minute skillet ratatouille",
+        "sig": "d00cb9b3fbba3ea5"
+      },
+      {
+        "id": "ravioli-lasagna",
+        "title": "Ravioli lasagna",
+        "sig": "624337fc54e6cf13"
+      },
+      {
+        "id": "red-beans-and-rice",
+        "title": "Red beans and rice",
+        "sig": "c6a205dad89fff34"
+      },
+      {
+        "id": "red-beans-and-rice-quick",
+        "title": "20-minute red beans and rice",
+        "sig": "c0f60fcee29e2a33"
+      },
+      {
+        "id": "red-lentil-dal",
+        "title": "Red lentil dal",
+        "sig": "35df285223d05dcf"
+      },
+      {
+        "id": "red-lentil-dal-high-protein",
+        "title": "High-protein red lentil dal",
+        "sig": "6b98aac32afd92cc"
+      },
+      {
+        "id": "red-lentil-dal-quick",
+        "title": "20-minute red lentil dal",
+        "sig": "0fc53ab874441891"
+      },
+      {
+        "id": "rice-cooker-chicken-congee",
+        "title": "Rice cooker chicken congee",
+        "sig": "ac68f7a500603291"
+      },
+      {
+        "id": "rice-cooker-chicken-congee-high-protein",
+        "title": "High-protein rice cooker chicken congee",
+        "sig": "1915223233932c2f"
+      },
+      {
+        "id": "rice-cooker-chicken-congee-quick",
+        "title": "20-minute chicken congee",
+        "sig": "ecfe44e03df6a2b2"
+      },
+      {
+        "id": "rice-cooker-lentils-and-rice-mujadara",
+        "title": "Rice cooker mujadara (lentils and rice with caramelized onions)",
+        "sig": "9d8a7e0503a8e43c"
+      },
+      {
+        "id": "rice-cooker-lentils-and-rice-mujadara-high-protein",
+        "title": "High-protein rice cooker mujadara",
+        "sig": "454e76970ed3cbe5"
+      },
+      {
+        "id": "rice-cooker-lentils-and-rice-mujadara-quick",
+        "title": "20-minute mujadara with red lentils and microwave rice",
+        "sig": "b3a43e7c4b87893d"
+      },
+      {
+        "id": "rice-cooker-quinoa-black-bean-bowl",
+        "title": "Rice cooker quinoa black bean bowl",
+        "sig": "dac96b4bcb7487f5"
+      },
+      {
+        "id": "rice-cooker-quinoa-black-bean-bowl-high-protein",
+        "title": "High-protein rice cooker quinoa black bean bowl",
+        "sig": "5412d550c90b457b"
+      },
+      {
+        "id": "rice-cooker-quinoa-black-bean-bowl-quick",
+        "title": "20-minute stovetop quinoa black bean bowl",
+        "sig": "8e6d63df1088d321"
+      },
+      {
+        "id": "rice-pilaf-with-toasted-orzo",
+        "title": "Rice pilaf with toasted orzo",
+        "sig": "c31eafd2a37cd097"
+      },
+      {
+        "id": "ricotta-gnocchi-with-brown-butter",
+        "title": "Ricotta gnocchi with brown butter and peas",
+        "sig": "bd594e2958c17703"
+      },
+      {
+        "id": "ricotta-gnocchi-with-brown-butter-high-protein",
+        "title": "High-protein ricotta gnocchi with brown butter, peas and chicken",
+        "sig": "7c0c71a7f8e0b4dc"
+      },
+      {
+        "id": "ricotta-gnocchi-with-brown-butter-quick",
+        "title": "20-minute ricotta gnocchi with brown butter and peas",
+        "sig": "105c147a29deb66e"
+      },
+      {
+        "id": "ricotta-toast-with-cherry-tomatoes",
+        "title": "Ricotta toast with blistered cherry tomatoes",
+        "sig": "13215fd69a7dd20c"
+      },
+      {
+        "id": "ricotta-toast-with-cherry-tomatoes-high-protein",
+        "title": "High-protein ricotta toast with cherry tomatoes and egg",
+        "sig": "c72d362fe0b35f9b"
+      },
+      {
+        "id": "roast-chicken-with-two-lemons",
+        "title": "Roast chicken with two lemons",
+        "sig": "94df7af8fa9c8177"
+      },
+      {
+        "id": "roasted-asparagus-with-fried-eggs-and-parmesan",
+        "title": "Roasted asparagus with fried eggs and parmesan",
+        "sig": "42bd375e0692be03"
+      },
+      {
+        "id": "roasted-asparagus-with-fried-eggs-and-parmesan-high-protein",
+        "title": "High-protein roasted asparagus with fried eggs and parmesan",
+        "sig": "51982165da39e6c6"
+      },
+      {
+        "id": "roasted-beets-with-goat-cheese",
+        "title": "Roasted beets with goat cheese",
+        "sig": "a88453655acf0e29"
+      },
+      {
+        "id": "roasted-butternut-squash-soup",
+        "title": "Roasted butternut squash soup",
+        "sig": "937a34075950a820"
+      },
+      {
+        "id": "roasted-butternut-squash-soup-high-protein",
+        "title": "High-protein roasted butternut squash soup",
+        "sig": "cc9357d305924e98"
+      },
+      {
+        "id": "roasted-butternut-squash-soup-quick",
+        "title": "20-minute butternut squash soup",
+        "sig": "23bcee45195f1a9c"
+      },
+      {
+        "id": "roasted-grapes-with-ricotta",
+        "title": "Roasted grapes with ricotta",
+        "sig": "f2cdbfe702b6d07a"
+      },
+      {
+        "id": "roasted-turkey-tenderloin-with-herb-butter",
+        "title": "Roasted turkey tenderloin with herb butter and pan gravy",
+        "sig": "08eb5d258deb910e"
+      },
+      {
+        "id": "roasted-turkey-tenderloin-with-herb-butter-quick",
+        "title": "20-minute herb butter turkey medallions with pan gravy",
+        "sig": "c00c6cbecb71ccbf"
+      },
+      {
+        "id": "roasted-vegetable-farro-bowl",
+        "title": "Roasted vegetable farro bowl with lemon-tahini",
+        "sig": "47e6983c16042c7b"
+      },
+      {
+        "id": "roasted-vegetable-farro-bowl-high-protein",
+        "title": "High-protein roasted vegetable farro bowl",
+        "sig": "c4885f0f90470d30"
+      },
+      {
+        "id": "roasted-vegetable-farro-bowl-quick",
+        "title": "20-minute roasted vegetable farro bowl",
+        "sig": "a5aa37bcda3ddda0"
+      },
+      {
+        "id": "rosemary-garlic-focaccia",
+        "title": "Rosemary garlic focaccia",
+        "sig": "ebe932bc2827921f"
+      },
+      {
+        "id": "rotisserie-chicken-burritos-with-rice-and-beans",
+        "title": "Crispy rotisserie chicken burritos with rice and beans",
+        "sig": "a03d52aa5fadb8e0"
+      },
+      {
+        "id": "saag-paneer",
+        "title": "Saag paneer",
+        "sig": "da5ccc801553c366"
+      },
+      {
+        "id": "saag-paneer-high-protein",
+        "title": "High-protein saag paneer",
+        "sig": "bd129f85fd6d1ba2"
+      },
+      {
+        "id": "salmon-cakes",
+        "title": "Crispy salmon cakes with lemony mayo",
+        "sig": "04d0683837e4fd56"
+      },
+      {
+        "id": "salmon-cakes-high-protein",
+        "title": "High-protein salmon cakes with lemony yogurt sauce",
+        "sig": "3031e9816c950a67"
+      },
+      {
+        "id": "salmon-cakes-quick",
+        "title": "20-minute salmon cakes with lemony mayo",
+        "sig": "2b28e6371b01e027"
+      },
+      {
+        "id": "salmon-kedgeree",
+        "title": "Salmon kedgeree",
+        "sig": "18b969f472e74660"
+      },
+      {
+        "id": "salmon-kedgeree-high-protein",
+        "title": "High-protein salmon kedgeree",
+        "sig": "f6bf88016c7b27ca"
+      },
+      {
+        "id": "salmon-kedgeree-quick",
+        "title": "20-minute salmon kedgeree",
+        "sig": "51a1748e46eb6bad"
+      },
+      {
+        "id": "salmon-with-creamy-dill-sauce-and-roasted-potatoes",
+        "title": "Roasted salmon with creamy dill sauce and crispy baby potatoes",
+        "sig": "bc11792dfc720fb7"
+      },
+      {
+        "id": "salmon-with-creamy-dill-sauce-and-roasted-potatoes-quick",
+        "title": "20-minute broiled salmon with dill sauce and crispy potatoes",
+        "sig": "b6d95a01080ab588"
+      },
+      {
+        "id": "salmorejo",
+        "title": "Salmorejo (chilled Cordoba tomato soup with egg)",
+        "sig": "a2baab79874f1dae"
+      },
+      {
+        "id": "salt-baked-branzino",
+        "title": "Salt-baked branzino",
+        "sig": "19092573eb176d03"
+      },
+      {
+        "id": "salted-salmon-onigiri",
+        "title": "Salted salmon onigiri",
+        "sig": "cbd63893d6be0b40"
+      },
+      {
+        "id": "samgyeopsal-lettuce-wraps",
+        "title": "Samgyeopsal lettuce wraps",
+        "sig": "f8e76076fa9adc09"
+      },
+      {
+        "id": "sardines-on-toast",
+        "title": "Sardines on toast",
+        "sig": "d58f5e5694ec6ff4"
+      },
+      {
+        "id": "sardines-on-toast-high-protein",
+        "title": "High-protein sardines on toast",
+        "sig": "5b3b1c43114b4a88"
+      },
+      {
+        "id": "savory-cottage-cheese-bowl",
+        "title": "Savory cottage cheese bowl",
+        "sig": "cffc047afd4777d7"
+      },
+      {
+        "id": "savory-cottage-cheese-bowl-high-protein",
+        "title": "High-protein savory cottage cheese bowl",
+        "sig": "bf0765be03d1d3ba"
+      },
+      {
+        "id": "savory-oatmeal-with-fried-egg",
+        "title": "Savory oatmeal with fried egg",
+        "sig": "1e484153be555fc5"
+      },
+      {
+        "id": "savory-oatmeal-with-fried-egg-high-protein",
+        "title": "High-protein savory oatmeal with fried eggs",
+        "sig": "193c29d6f33b5094"
+      },
+      {
+        "id": "savory-rice-congee",
+        "title": "Savory rice congee",
+        "sig": "baec6b95b526f1b8"
+      },
+      {
+        "id": "savory-rice-congee-high-protein",
+        "title": "High-protein savory rice congee with tofu and eggs",
+        "sig": "900bf540f0f9cb65"
+      },
+      {
+        "id": "savory-rice-congee-quick",
+        "title": "20-minute savory rice congee",
+        "sig": "f1883473e5306405"
+      },
+      {
+        "id": "seared-scallops-with-lemon-butter",
+        "title": "Seared scallops with lemon butter",
+        "sig": "445169348c58dd12"
+      },
+      {
+        "id": "seared-scallops-with-lemon-butter-high-protein",
+        "title": "High-protein seared scallops with lemon butter",
+        "sig": "63a32545ee42f609"
+      },
+      {
+        "id": "senegalese-chicken-yassa",
+        "title": "Senegalese chicken yassa",
+        "sig": "2c817286e2ee1c71"
+      },
+      {
+        "id": "senegalese-chicken-yassa-high-protein",
+        "title": "High-protein chicken yassa",
+        "sig": "7e9f59d051ee1255"
+      },
+      {
+        "id": "senegalese-chicken-yassa-quick",
+        "title": "20-minute chicken yassa",
+        "sig": "20162661c42741ba"
+      },
+      {
+        "id": "shakshuka",
+        "title": "Shakshuka with feta and crusty bread",
+        "sig": "3d2fd2e9ed1977c8"
+      },
+      {
+        "id": "shakshuka-high-protein",
+        "title": "High-protein shakshuka with Greek yogurt",
+        "sig": "949c1b93325b2834"
+      },
+      {
+        "id": "shakshuka-quick",
+        "title": "20-minute shakshuka with feta",
+        "sig": "a278af4280c38dd8"
+      },
+      {
+        "id": "sheet-pan-blueberry-pancakes",
+        "title": "Sheet-pan blueberry pancakes",
+        "sig": "4f2730d33c38333e"
+      },
+      {
+        "id": "sheet-pan-blueberry-pancakes-high-protein",
+        "title": "High-protein sheet-pan blueberry pancakes",
+        "sig": "620fcf1cc94c6c4c"
+      },
+      {
+        "id": "sheet-pan-breakfast-nachos-with-fried-eggs",
+        "title": "Sheet-pan breakfast nachos with fried eggs",
+        "sig": "2609949ab3017bae"
+      },
+      {
+        "id": "sheet-pan-breakfast-nachos-with-fried-eggs-high-protein",
+        "title": "High-protein sheet-pan breakfast nachos with fried eggs",
+        "sig": "54f50e1405d5819c"
+      },
+      {
+        "id": "sheet-pan-chickpeas-and-sweet-potatoes-with-tahini",
+        "title": "Sheet-pan chickpeas and sweet potatoes with tahini",
+        "sig": "7a06050a5775476d"
+      },
+      {
+        "id": "sheet-pan-chickpeas-and-sweet-potatoes-with-tahini-high-protein",
+        "title": "High-protein sheet-pan chickpeas and sweet potatoes with yogurt tahini",
+        "sig": "83da6bce737f7556"
+      },
+      {
+        "id": "sheet-pan-chickpeas-and-sweet-potatoes-with-tahini-quick",
+        "title": "20-minute chickpeas and sweet potatoes with tahini",
+        "sig": "32fa80181ea4df0d"
+      },
+      {
+        "id": "sheet-pan-egg-squares-with-peppers-and-cheddar",
+        "title": "Sheet-pan egg squares with peppers and cheddar",
+        "sig": "ad68819e92a3daf3"
+      },
+      {
+        "id": "sheet-pan-egg-squares-with-peppers-and-cheddar-high-protein",
+        "title": "High-protein sheet-pan egg squares with peppers and cheddar",
+        "sig": "48e441fde0f190a9"
+      },
+      {
+        "id": "sheet-pan-egg-squares-with-peppers-and-cheddar-quick",
+        "title": "20-minute skillet egg squares with peppers and cheddar",
+        "sig": "63918f7bafd11477"
+      },
+      {
+        "id": "sheet-pan-halloumi-and-roasted-vegetables",
+        "title": "Sheet-pan halloumi and roasted vegetables",
+        "sig": "5232afd9ac1429cb"
+      },
+      {
+        "id": "sheet-pan-halloumi-and-roasted-vegetables-high-protein",
+        "title": "High-protein sheet-pan halloumi and roasted vegetables with chickpeas",
+        "sig": "fc3d13d1d7938067"
+      },
+      {
+        "id": "sheet-pan-halloumi-and-roasted-vegetables-quick",
+        "title": "20-minute sheet-pan halloumi and vegetables",
+        "sig": "b93c37259acc76a3"
+      },
+      {
+        "id": "sheet-pan-lemon-garlic-tilapia-with-green-beans",
+        "title": "Sheet-pan lemon garlic tilapia with green beans",
+        "sig": "a7f4cb6331277e99"
+      },
+      {
+        "id": "sheet-pan-lemon-garlic-tilapia-with-green-beans-high-protein",
+        "title": "High-protein sheet-pan lemon garlic tilapia with green beans",
+        "sig": "70710086b59cde00"
+      },
+      {
+        "id": "sheet-pan-lemon-garlic-tilapia-with-green-beans-quick",
+        "title": "20-minute broiled lemon garlic tilapia with green beans",
+        "sig": "a06f8bb09cf8b4af"
+      },
+      {
+        "id": "sheet-pan-salmon-with-asparagus",
+        "title": "Sheet-pan salmon with asparagus",
+        "sig": "60eae368e7cedfc4"
+      },
+      {
+        "id": "sheet-pan-salmon-with-asparagus-high-protein",
+        "title": "High-protein sheet-pan salmon with asparagus",
+        "sig": "58c1ff33558a4b1a"
+      },
+      {
+        "id": "sheet-pan-salmon-with-asparagus-quick",
+        "title": "20-minute sheet-pan salmon with asparagus",
+        "sig": "dc7708ccef56e515"
+      },
+      {
+        "id": "shepherd-s-pie",
+        "title": "Shepherd's pie",
+        "sig": "14760fe11116d9b4"
+      },
+      {
+        "id": "shepherd-s-pie-high-protein",
+        "title": "High-protein shepherd's pie",
+        "sig": "32a2be8a1bb3aba3"
+      },
+      {
+        "id": "shepherd-s-pie-quick",
+        "title": "20-minute shepherd's pie",
+        "sig": "799b4f7811566ddc"
+      },
+      {
+        "id": "shortcut-chicken-parm",
+        "title": "Shortcut chicken parm",
+        "sig": "40038dae92ef2d78"
+      },
+      {
+        "id": "shortcut-guacamole",
+        "title": "Shortcut guacamole",
+        "sig": "2afc78d7682221ae"
+      },
+      {
+        "id": "shrimp-and-avocado-salad",
+        "title": "Shrimp and avocado salad",
+        "sig": "a738c114bb8737b5"
+      },
+      {
+        "id": "shrimp-and-avocado-salad-high-protein",
+        "title": "High-protein shrimp and avocado salad",
+        "sig": "30fcb0db865dde9a"
+      },
+      {
+        "id": "shrimp-in-lobster-sauce",
+        "title": "Shrimp in lobster sauce",
+        "sig": "9d1faa3b36a6dfd8"
+      },
+      {
+        "id": "shrimp-in-lobster-sauce-quick",
+        "title": "20-minute shrimp in lobster sauce",
+        "sig": "65d5b5edc043950f"
+      },
+      {
+        "id": "shrimp-saganaki-quick",
+        "title": "20-minute shrimp saganaki",
+        "sig": "d27bbc7aaedc25b2"
+      },
+      {
+        "id": "shrimp-toast",
+        "title": "Shrimp toast",
+        "sig": "71804290d5a9e2a1"
+      },
+      {
+        "id": "shrimp-toast-high-protein",
+        "title": "High-protein shrimp toast",
+        "sig": "9dd194a139ff8af3"
+      },
+      {
+        "id": "shrimp-with-feta-and-tomato",
+        "title": "Shrimp with feta and tomato",
+        "sig": "538b021578885fed"
+      },
+      {
+        "id": "sinangag-garlic-fried-rice",
+        "title": "Sinangag garlic fried rice",
+        "sig": "2b486755c2b8cdfd"
+      },
+      {
+        "id": "skillet-apple-cider-chicken-thighs",
+        "title": "Skillet apple cider chicken thighs",
+        "sig": "bb6e505c7746ecbe"
+      },
+      {
+        "id": "skillet-apple-cider-chicken-thighs-high-protein",
+        "title": "High-protein skillet apple cider chicken thighs",
+        "sig": "2fd9cd5f150f204e"
+      },
+      {
+        "id": "skillet-apple-cider-chicken-thighs-quick",
+        "title": "20-minute apple cider chicken thighs",
+        "sig": "8f1e2cd829c20574"
+      },
+      {
+        "id": "skillet-breakfast-potatoes-with-peppers-and-onions",
+        "title": "Skillet breakfast potatoes with peppers and onions",
+        "sig": "4c39faa699aa8efc"
+      },
+      {
+        "id": "skillet-breakfast-potatoes-with-peppers-and-onions-high-protein",
+        "title": "High-protein skillet breakfast potatoes with eggs and cheddar",
+        "sig": "cdb78c6fd9bd84a3"
+      },
+      {
+        "id": "skillet-breakfast-potatoes-with-peppers-and-onions-quick",
+        "title": "20-minute skillet breakfast potatoes with peppers and onions",
+        "sig": "56bc43612dec233b"
+      },
+      {
+        "id": "skillet-elote-corn",
+        "title": "Skillet elote corn",
+        "sig": "be2e1da47564c1e3"
+      },
+      {
+        "id": "skillet-lemon-garlic-chicken-thighs",
+        "title": "Skillet lemon garlic chicken thighs",
+        "sig": "e1885ae8164b51a6"
+      },
+      {
+        "id": "skillet-lemon-garlic-chicken-thighs-high-protein",
+        "title": "High-protein lemon garlic chicken thighs",
+        "sig": "78086ce6b2e9fda2"
+      },
+      {
+        "id": "skillet-lemon-garlic-chicken-thighs-quick",
+        "title": "20-minute lemon garlic chicken thighs",
+        "sig": "5bc43e11385c107a"
+      },
+      {
+        "id": "skillet-shrimp-and-pesto-gnocchi",
+        "title": "Skillet shrimp and pesto gnocchi",
+        "sig": "15a5f48140615e46"
+      },
+      {
+        "id": "skillet-shrimp-and-pesto-gnocchi-high-protein",
+        "title": "High-protein skillet shrimp and pesto gnocchi",
+        "sig": "07596a0d95c78485"
+      },
+      {
+        "id": "slow-braised-beef-ragu-with-pappardelle-quick",
+        "title": "20-minute beef ragu with pappardelle",
+        "sig": "0a7c2c77a659cf37"
+      },
+      {
+        "id": "slow-cooker-beef-stroganoff",
+        "title": "Slow cooker beef stroganoff",
+        "sig": "9fa2466c25e6fab8"
+      },
+      {
+        "id": "slow-cooker-beef-stroganoff-high-protein",
+        "title": "High-protein slow cooker beef stroganoff",
+        "sig": "75416f4016e7c365"
+      },
+      {
+        "id": "slow-cooker-beef-stroganoff-quick",
+        "title": "20-minute beef stroganoff",
+        "sig": "425d175b042d997a"
+      },
+      {
+        "id": "slow-cooker-chicken-tikka-masala",
+        "title": "Slow cooker chicken tikka masala",
+        "sig": "25187d2478f4aadd"
+      },
+      {
+        "id": "slow-cooker-chicken-tikka-masala-quick",
+        "title": "20-minute chicken tikka masala",
+        "sig": "10cc455a5bbd1f7d"
+      },
+      {
+        "id": "slow-cooker-coconut-chickpea-curry-with-spinach",
+        "title": "Slow cooker coconut chickpea curry with spinach",
+        "sig": "885e7f4265baa5bc"
+      },
+      {
+        "id": "slow-cooker-coconut-chickpea-curry-with-spinach-high-protein",
+        "title": "High-protein slow cooker coconut chickpea curry with spinach",
+        "sig": "480172344a37f941"
+      },
+      {
+        "id": "slow-cooker-coconut-chickpea-curry-with-spinach-quick",
+        "title": "20-minute coconut chickpea curry with spinach",
+        "sig": "51e40068edd9ff2a"
+      },
+      {
+        "id": "slow-cooker-french-onion-soup",
+        "title": "Slow cooker French onion soup",
+        "sig": "90ee961ae3ba1874"
+      },
+      {
+        "id": "slow-cooker-french-onion-soup-high-protein",
+        "title": "High-protein slow cooker French onion soup",
+        "sig": "f9702aca4f937cb7"
+      },
+      {
+        "id": "slow-cooker-french-onion-soup-quick",
+        "title": "20-minute French onion soup",
+        "sig": "919bb33d7876bba3"
+      },
+      {
+        "id": "slow-cooker-kalua-pork-with-cabbage",
+        "title": "Slow cooker kalua pork with cabbage",
+        "sig": "d921838c69e1e91d"
+      },
+      {
+        "id": "slow-cooker-kalua-pork-with-cabbage-high-protein",
+        "title": "High-protein slow cooker kalua pork with cabbage",
+        "sig": "f6dba3522f62167d"
+      },
+      {
+        "id": "slow-cooker-kalua-pork-with-cabbage-quick",
+        "title": "20-minute kalua-style pork and cabbage",
+        "sig": "7df76ee21dbf344e"
+      },
+      {
+        "id": "slow-cooker-lentil-vegetable-soup",
+        "title": "Slow cooker lentil vegetable soup",
+        "sig": "5d20f0f0b5caf925"
+      },
+      {
+        "id": "slow-cooker-lentil-vegetable-soup-quick",
+        "title": "20-minute stovetop lentil vegetable soup",
+        "sig": "70bce4707c8ce99a"
+      },
+      {
+        "id": "slow-cooker-split-pea-and-carrot-soup",
+        "title": "Slow cooker split pea and carrot soup",
+        "sig": "6a3473d306814cda"
+      },
+      {
+        "id": "slow-cooker-split-pea-and-carrot-soup-high-protein",
+        "title": "High-protein slow cooker split pea and carrot soup",
+        "sig": "07636d96a9cfdde0"
+      },
+      {
+        "id": "slow-cooker-split-pea-and-carrot-soup-quick",
+        "title": "20-minute stovetop split pea and carrot soup",
+        "sig": "9b0963816fbebd71"
+      },
+      {
+        "id": "slow-cooker-sweet-potato-and-chickpea-coconut-curry",
+        "title": "Slow cooker sweet potato and chickpea coconut curry",
+        "sig": "874fc359f1c8d4d1"
+      },
+      {
+        "id": "slow-cooker-sweet-potato-and-chickpea-coconut-curry-high-protein",
+        "title": "High-protein slow cooker sweet potato and chickpea coconut curry",
+        "sig": "183e8af4905a060d"
+      },
+      {
+        "id": "slow-cooker-sweet-potato-and-chickpea-coconut-curry-quick",
+        "title": "20-minute sweet potato and chickpea coconut curry",
+        "sig": "80ad2c0756653831"
+      },
+      {
+        "id": "slow-cooker-tomato-basil-soup",
+        "title": "Slow cooker tomato basil soup",
+        "sig": "0eafb45daf95e867"
+      },
+      {
+        "id": "slow-cooker-tomato-basil-soup-high-protein",
+        "title": "High-protein slow cooker tomato basil soup",
+        "sig": "7b54fa3ade30c518"
+      },
+      {
+        "id": "slow-cooker-tomato-basil-soup-quick",
+        "title": "20-minute tomato basil soup",
+        "sig": "1cca2f5e71af2d1e"
+      },
+      {
+        "id": "smashed-chickpea-salad-sandwich",
+        "title": "Smashed chickpea salad sandwich",
+        "sig": "29958c29608570b9"
+      },
+      {
+        "id": "smashed-chickpea-salad-sandwich-high-protein",
+        "title": "High-protein smashed chickpea salad sandwich",
+        "sig": "39ac44b56cf8690e"
+      },
+      {
+        "id": "smoker-beef-brisket-flat",
+        "title": "Smoked beef brisket flat",
+        "sig": "4c52131b9692b67b"
+      },
+      {
+        "id": "smoker-beef-brisket-flat-quick",
+        "title": "20-minute brisket-rubbed skillet skirt steak",
+        "sig": "faba1168669c4b3c"
+      },
+      {
+        "id": "smoker-mac-and-cheese",
+        "title": "Smoker mac and cheese",
+        "sig": "177ccb8d52fa77be"
+      },
+      {
+        "id": "smoker-mac-and-cheese-high-protein",
+        "title": "High-protein smoker mac and cheese",
+        "sig": "f45829065cf7932b"
+      },
+      {
+        "id": "smoker-mac-and-cheese-quick",
+        "title": "20-minute stovetop mac and cheese",
+        "sig": "012314d914058119"
+      },
+      {
+        "id": "smoker-turkey-breast-quick",
+        "title": "20-minute smoky pan-seared turkey cutlets",
+        "sig": "0a8f587e65f3deb1"
+      },
+      {
+        "id": "smoker-whole-chicken",
+        "title": "Smoker whole chicken",
+        "sig": "95629188b20ed33c"
+      },
+      {
+        "id": "smoker-whole-chicken-quick",
+        "title": "20-minute herb-rubbed chicken cutlets",
+        "sig": "7d704af0a61999c1"
+      },
+      {
+        "id": "smothered-pork-chops",
+        "title": "Smothered pork chops",
+        "sig": "996323108fe800e7"
+      },
+      {
+        "id": "smothered-pork-chops-quick",
+        "title": "20-minute smothered pork chops",
+        "sig": "0b9e98ed9511f148"
+      },
+      {
+        "id": "socca",
+        "title": "Socca",
+        "sig": "b2b602cc83119dbf"
+      },
+      {
+        "id": "soft-boiled-eggs-with-toast-soldiers",
+        "title": "Soft-boiled eggs with toast soldiers",
+        "sig": "d42a3c2bde7482df"
+      },
+      {
+        "id": "soft-dinner-rolls",
+        "title": "Soft pull-apart dinner rolls",
+        "sig": "d53f8d5f6300f624"
+      },
+      {
+        "id": "soft-polenta-with-parmesan",
+        "title": "Soft polenta with parmesan",
+        "sig": "b1866a1c724e8766"
+      },
+      {
+        "id": "sopa-de-fideo",
+        "title": "Sopa de fideo",
+        "sig": "a807868bd1e87afd"
+      },
+      {
+        "id": "sous-vide-chicken-breast",
+        "title": "Sous vide chicken breast with lemon-herb pan sauce",
+        "sig": "8a6eff48cd045e29"
+      },
+      {
+        "id": "sous-vide-chicken-breast-high-protein",
+        "title": "High-protein sous vide chicken breast with lemon-herb yogurt pan sauce",
+        "sig": "b8fdbd341dbb79ea"
+      },
+      {
+        "id": "sous-vide-chicken-breast-quick",
+        "title": "20-minute lemon-herb chicken cutlets with pan sauce",
+        "sig": "56292342ddf370bc"
+      },
+      {
+        "id": "sous-vide-chicken-thighs-with-crispy-skin",
+        "title": "Sous vide chicken thighs with crispy skin",
+        "sig": "7bb8aca0bd298af0"
+      },
+      {
+        "id": "sous-vide-chicken-thighs-with-crispy-skin-high-protein",
+        "title": "High-protein sous vide chicken thighs with crispy skin",
+        "sig": "8df0acfeef13eceb"
+      },
+      {
+        "id": "sous-vide-chicken-thighs-with-crispy-skin-quick",
+        "title": "20-minute crispy skillet chicken thighs",
+        "sig": "2dfc180dba8ca857"
+      },
+      {
+        "id": "sous-vide-cod-with-lemon-and-herbs",
+        "title": "Sous vide cod with lemon-herb butter and potatoes",
+        "sig": "c0a3680bcf87f8be"
+      },
+      {
+        "id": "sous-vide-cod-with-lemon-and-herbs-high-protein",
+        "title": "High-protein sous vide cod with lemon-herb butter and white beans",
+        "sig": "bd5bb49edfaad41f"
+      },
+      {
+        "id": "sous-vide-cod-with-lemon-and-herbs-quick",
+        "title": "20-minute lemon-herb pan-seared cod with potatoes",
+        "sig": "246c0aef6cafa400"
+      },
+      {
+        "id": "sous-vide-garlic-herb-baby-potatoes",
+        "title": "Sous vide garlic herb baby potatoes",
+        "sig": "78141a83e61193a7"
+      },
+      {
+        "id": "sous-vide-pork-chops",
+        "title": "Sous vide pork chops with apple-mustard sauce",
+        "sig": "12a9adc58a28ac2a"
+      },
+      {
+        "id": "sous-vide-pork-chops-quick",
+        "title": "20-minute pan-seared pork chops with apple-mustard sauce",
+        "sig": "f04f8051c33b07af"
+      },
+      {
+        "id": "sous-vide-pork-shoulder-carnitas",
+        "title": "Sous vide pork shoulder carnitas",
+        "sig": "251925dd52359369"
+      },
+      {
+        "id": "sous-vide-pork-shoulder-carnitas-high-protein",
+        "title": "High-protein sous vide pork shoulder carnitas",
+        "sig": "04cb0b4d278ab262"
+      },
+      {
+        "id": "sous-vide-pork-shoulder-carnitas-quick",
+        "title": "20-minute skillet pork carnitas tacos",
+        "sig": "12fbe48ab2601995"
+      },
+      {
+        "id": "sous-vide-pork-tenderloin-with-garlic-and-rosemary",
+        "title": "Sous vide pork tenderloin with garlic and rosemary",
+        "sig": "d2cc78eccf5f7afc"
+      },
+      {
+        "id": "sous-vide-pork-tenderloin-with-garlic-and-rosemary-quick",
+        "title": "20-minute garlic rosemary pork medallions",
+        "sig": "99c95ae488fd8b2b"
+      },
+      {
+        "id": "sous-vide-ribeye-steak",
+        "title": "Sous vide ribeye steak with thyme butter",
+        "sig": "2fdc7dd7fbf4b310"
+      },
+      {
+        "id": "sous-vide-ribeye-steak-quick",
+        "title": "20-minute pan-seared ribeye with thyme butter",
+        "sig": "08f1e7d3eb9630cc"
+      },
+      {
+        "id": "sous-vide-salmon-with-dill-sauce",
+        "title": "Sous vide salmon with lemon-dill yogurt sauce",
+        "sig": "c1b94638518a4f08"
+      },
+      {
+        "id": "sous-vide-salmon-with-dill-sauce-high-protein",
+        "title": "High-protein sous vide salmon with lemon-dill yogurt sauce",
+        "sig": "4934d04b8f0c7178"
+      },
+      {
+        "id": "sous-vide-salmon-with-dill-sauce-quick",
+        "title": "20-minute pan-seared salmon with lemon-dill yogurt sauce",
+        "sig": "d68a3bd9eff35139"
+      },
+      {
+        "id": "sous-vide-shrimp-with-garlic-butter",
+        "title": "Sous vide garlic butter shrimp over pasta",
+        "sig": "addd5f5b5866907d"
+      },
+      {
+        "id": "sous-vide-shrimp-with-garlic-butter-high-protein",
+        "title": "High-protein sous vide garlic butter shrimp pasta",
+        "sig": "3728bec01c4efe12"
+      },
+      {
+        "id": "sous-vide-shrimp-with-garlic-butter-quick",
+        "title": "20-minute garlic butter shrimp pasta",
+        "sig": "84544bf6daca8894"
+      },
+      {
+        "id": "sous-vide-turkey-breast",
+        "title": "Sous vide turkey breast with pan gravy",
+        "sig": "6150feb349a52c3f"
+      },
+      {
+        "id": "sous-vide-turkey-breast-high-protein",
+        "title": "High-protein sous vide turkey breast with Greek yogurt gravy",
+        "sig": "924da24ab592ef8f"
+      },
+      {
+        "id": "sous-vide-turkey-breast-quick",
+        "title": "20-minute pan-seared turkey cutlets with quick gravy",
+        "sig": "7b30a7b33bb0175f"
+      },
+      {
+        "id": "southern-pinto-beans-and-cornbread",
+        "title": "Southern pinto beans and skillet cornbread",
+        "sig": "daa2f0ef2898e710"
+      },
+      {
+        "id": "southern-pinto-beans-and-cornbread-high-protein",
+        "title": "High-protein pinto beans and cornbread",
+        "sig": "f0e9cf44763659fe"
+      },
+      {
+        "id": "southern-pinto-beans-and-cornbread-quick",
+        "title": "20-minute pinto beans and skillet cornbread",
+        "sig": "b69434ce91885abb"
+      },
+      {
+        "id": "southern-tomato-sandwich",
+        "title": "Southern tomato sandwich",
+        "sig": "1ed5a819d1141c50"
+      },
+      {
+        "id": "spaghetti-alla-nerano",
+        "title": "Spaghetti alla Nerano",
+        "sig": "eb5a0fd4ae617c03"
+      },
+      {
+        "id": "spaghetti-alla-nerano-high-protein",
+        "title": "High-protein spaghetti alla Nerano",
+        "sig": "749bbd492a15b49f"
+      },
+      {
+        "id": "spaghetti-bolognese",
+        "title": "Spaghetti bolognese",
+        "sig": "a41b57f70d43068e"
+      },
+      {
+        "id": "spaghetti-bolognese-high-protein",
+        "title": "High-protein spaghetti bolognese",
+        "sig": "3a9284383c86f228"
+      },
+      {
+        "id": "spaghetti-bolognese-quick",
+        "title": "20-minute spaghetti bolognese",
+        "sig": "d66a945db6bf8aee"
+      },
+      {
+        "id": "spaghetti-squash-with-marinara",
+        "title": "Spaghetti squash with garlicky marinara and spinach",
+        "sig": "2afc894e26d2a369"
+      },
+      {
+        "id": "spaghetti-squash-with-marinara-high-protein",
+        "title": "High-protein spaghetti squash with white bean marinara",
+        "sig": "2ea68a10a54e8d8e"
+      },
+      {
+        "id": "spaghetti-squash-with-marinara-quick",
+        "title": "20-minute spaghetti squash with marinara and spinach",
+        "sig": "7fed96ecbc038fb5"
+      },
+      {
+        "id": "spaghetti-tonno-e-burro",
+        "title": "Spaghetti tonno e burro",
+        "sig": "b5e0c4732b29e57a"
+      },
+      {
+        "id": "spaghetti-with-tomato-butter-sauce",
+        "title": "Spaghetti with tomato butter sauce",
+        "sig": "3da087795323e9f5"
+      },
+      {
+        "id": "spaghetti-with-tomato-butter-sauce-high-protein",
+        "title": "High-protein spaghetti with tomato butter sauce",
+        "sig": "eda1be8dc78d5ad4"
+      },
+      {
+        "id": "spanish-chickpeas-and-spinach",
+        "title": "Spanish chickpeas and spinach (espinacas con garbanzos)",
+        "sig": "c04ed7ffdd84941a"
+      },
+      {
+        "id": "spanish-chickpeas-and-spinach-high-protein",
+        "title": "High-protein Spanish chickpeas and spinach",
+        "sig": "60df40faa167679f"
+      },
+      {
+        "id": "spanish-chickpeas-and-spinach-quick",
+        "title": "20-minute Spanish chickpeas and spinach",
+        "sig": "7863ee0c41894dc8"
+      },
+      {
+        "id": "spanish-garlic-soup",
+        "title": "Spanish garlic soup",
+        "sig": "038932c898dc08d7"
+      },
+      {
+        "id": "spanish-garlic-soup-high-protein",
+        "title": "High-protein Spanish garlic soup",
+        "sig": "2f5fd22a1a5e01f2"
+      },
+      {
+        "id": "spanish-tortilla",
+        "title": "Spanish tortilla",
+        "sig": "c5ea8b3331d2188b"
+      },
+      {
+        "id": "spanish-tortilla-quick",
+        "title": "20-minute Spanish tortilla",
+        "sig": "9fc87fb12347271d"
+      },
+      {
+        "id": "spiced-chickpeas-on-toast-with-yogurt",
+        "title": "Spiced chickpeas on toast with garlicky yogurt",
+        "sig": "ba62ea949c8d93f5"
+      },
+      {
+        "id": "spiced-chickpeas-on-toast-with-yogurt-high-protein",
+        "title": "High-protein spiced chickpeas on toast with yogurt and fried egg",
+        "sig": "09c57bb6939acd82"
+      },
+      {
+        "id": "spinach-and-feta-egg-white-wraps",
+        "title": "Spinach and feta egg white wraps",
+        "sig": "4908b896f49a08b1"
+      },
+      {
+        "id": "spinach-and-feta-egg-white-wraps-high-protein",
+        "title": "High-protein spinach and feta egg white wraps",
+        "sig": "d17c32579f8998c7"
+      },
+      {
+        "id": "spinach-and-feta-gozleme",
+        "title": "Spinach and feta gozleme",
+        "sig": "2bf699ba486f0565"
+      },
+      {
+        "id": "spinach-and-feta-gozleme-high-protein",
+        "title": "High-protein spinach and feta gozleme",
+        "sig": "8f189885a300b927"
+      },
+      {
+        "id": "spinach-and-feta-gozleme-quick",
+        "title": "20-minute spinach and feta gozleme",
+        "sig": "9ad5655789aac795"
+      },
+      {
+        "id": "spinach-and-feta-quiche",
+        "title": "Spinach and feta quiche",
+        "sig": "c2c3873fed608bbb"
+      },
+      {
+        "id": "spinach-and-feta-quiche-high-protein",
+        "title": "High-protein spinach and feta quiche",
+        "sig": "075073f99fde5923"
+      },
+      {
+        "id": "spinach-and-feta-quiche-quick",
+        "title": "20-minute crustless spinach and feta egg bake",
+        "sig": "9c7822ea19100ed8"
+      },
+      {
+        "id": "spinach-and-feta-stuffed-chicken-breasts",
+        "title": "Spinach and feta stuffed chicken breasts",
+        "sig": "52c4a5b7f20694f9"
+      },
+      {
+        "id": "spinach-and-feta-stuffed-chicken-breasts-quick",
+        "title": "20-minute spinach and feta chicken skillet",
+        "sig": "483fcd18f1486d4f"
+      },
+      {
+        "id": "spinach-and-mushroom-breakfast-strata",
+        "title": "Spinach and mushroom breakfast strata",
+        "sig": "3b78fe50897e7b40"
+      },
+      {
+        "id": "spinach-and-mushroom-breakfast-strata-quick",
+        "title": "20-minute skillet spinach and mushroom strata",
+        "sig": "aeea944a65703a2c"
+      },
+      {
+        "id": "spinach-and-ricotta-calzones",
+        "title": "Spinach and ricotta calzones",
+        "sig": "838120350cd10513"
+      },
+      {
+        "id": "spinach-and-ricotta-calzones-quick",
+        "title": "20-minute spinach and ricotta calzones",
+        "sig": "91cb54ba47d590c4"
+      },
+      {
+        "id": "spinach-feta-turkey-burgers",
+        "title": "Spinach feta turkey burgers",
+        "sig": "261b175f9dec1cbd"
+      },
+      {
+        "id": "spinach-ricotta-stuffed-shells",
+        "title": "Spinach ricotta stuffed shells",
+        "sig": "e49f97a9472e1335"
+      },
+      {
+        "id": "spinach-ricotta-stuffed-shells-high-protein",
+        "title": "High-protein spinach ricotta stuffed shells",
+        "sig": "7ee9602d2bff6517"
+      },
+      {
+        "id": "spinach-ricotta-stuffed-shells-quick",
+        "title": "20-minute skillet spinach ricotta shells",
+        "sig": "6d762ae9bd123da4"
+      },
+      {
+        "id": "stand-mixer-cheddar-biscuits",
+        "title": "Stand mixer cheddar chive biscuits",
+        "sig": "383bead857d59f39"
+      },
+      {
+        "id": "stand-mixer-cheddar-biscuits-quick",
+        "title": "20-minute cheddar chive drop biscuits",
+        "sig": "8f19b9ff3541584a"
+      },
+      {
+        "id": "stand-mixer-dinner-rolls-quick",
+        "title": "20-minute buttery drop rolls",
+        "sig": "0cedec0cd86a1364"
+      },
+      {
+        "id": "stand-mixer-focaccia",
+        "title": "Stand mixer focaccia",
+        "sig": "7d3bc687f6f8435a"
+      },
+      {
+        "id": "stand-mixer-focaccia-high-protein",
+        "title": "High-protein stand mixer focaccia",
+        "sig": "8b5a01b0e189638a"
+      },
+      {
+        "id": "stand-mixer-garlic-knots",
+        "title": "Stand mixer garlic knots",
+        "sig": "17c3cbd9982a478f"
+      },
+      {
+        "id": "stand-mixer-garlic-knots-high-protein",
+        "title": "High-protein stand mixer garlic knots",
+        "sig": "3034b71dbc3d6997"
+      },
+      {
+        "id": "stand-mixer-garlic-knots-quick",
+        "title": "20-minute garlic knots",
+        "sig": "f7c9c23fb9a03c72"
+      },
+      {
+        "id": "stand-mixer-homemade-pretzels",
+        "title": "Stand mixer homemade pretzels",
+        "sig": "3246b8b6d1451738"
+      },
+      {
+        "id": "stand-mixer-homemade-pretzels-high-protein",
+        "title": "High-protein stand mixer pretzels",
+        "sig": "aa79295ab5d4e108"
+      },
+      {
+        "id": "stand-mixer-homemade-pretzels-quick",
+        "title": "20-minute yogurt dough pretzel bites",
+        "sig": "ee640b9b09cd5b97"
+      },
+      {
+        "id": "stand-mixer-pizza-dough-margherita",
+        "title": "Stand mixer pizza dough Margherita",
+        "sig": "e831ed25c46b02ea"
+      },
+      {
+        "id": "stand-mixer-pizza-dough-margherita-high-protein",
+        "title": "High-protein stand mixer pizza Margherita",
+        "sig": "6d462e8e74aa124a"
+      },
+      {
+        "id": "stand-mixer-pizza-dough-margherita-quick",
+        "title": "20-minute naan pizza Margherita",
+        "sig": "49e2238cf243c18e"
+      },
+      {
+        "id": "stand-mixer-sandwich-bread",
+        "title": "Stand mixer sandwich bread",
+        "sig": "4cab8ceaa36d7995"
+      },
+      {
+        "id": "stand-mixer-sandwich-bread-quick",
+        "title": "20-minute yogurt flatbread for sandwiches",
+        "sig": "438d1e1f8498b25e"
+      },
+      {
+        "id": "stand-mixer-whipped-mashed-potatoes",
+        "title": "Stand mixer whipped mashed potatoes",
+        "sig": "d9b102aa4cab6c0a"
+      },
+      {
+        "id": "stand-mixer-whipped-mashed-potatoes-quick",
+        "title": "20-minute creamy mashed potatoes",
+        "sig": "bb23b4a51a2e673d"
+      },
+      {
+        "id": "steak-and-eggs",
+        "title": "Steak and eggs",
+        "sig": "86eeb920c6af7fc0"
+      },
+      {
+        "id": "steak-au-poivre",
+        "title": "Steak au poivre",
+        "sig": "21a63b221fb89611"
+      },
+      {
+        "id": "steak-au-poivre-quick",
+        "title": "20-minute steak au poivre",
+        "sig": "5b75e692601bc420"
+      },
+      {
+        "id": "steak-frites",
+        "title": "Steak frites",
+        "sig": "77bcb5048c949562"
+      },
+      {
+        "id": "steak-tacos-with-charred-onions",
+        "title": "Steak tacos with charred onions",
+        "sig": "7ba86956a0127c6d"
+      },
+      {
+        "id": "steak-with-blue-cheese-butter",
+        "title": "Steak with blue cheese butter",
+        "sig": "8c73b0ccebac9571"
+      },
+      {
+        "id": "stovetop-mac-and-cheese",
+        "title": "Stovetop mac and cheese",
+        "sig": "50a35d9c2ca064d0"
+      },
+      {
+        "id": "stracciatella-soup",
+        "title": "Stracciatella soup",
+        "sig": "853d6b28d26e1283"
+      },
+      {
+        "id": "stracciatella-soup-high-protein",
+        "title": "High-protein stracciatella soup",
+        "sig": "71504b5a2d20090b"
+      },
+      {
+        "id": "strawberry-kefir-overnight-oats",
+        "title": "Strawberry kefir overnight oats",
+        "sig": "a8c25a60cdb1141b"
+      },
+      {
+        "id": "stuffed-peppadews",
+        "title": "Stuffed peppadews",
+        "sig": "435ab85a55ad10b5"
+      },
+      {
+        "id": "stuffed-pepper-soup-with-ground-turkey",
+        "title": "Stuffed pepper soup with ground turkey",
+        "sig": "8cf9ec89d1ccff8b"
+      },
+      {
+        "id": "stuffed-pepper-soup-with-ground-turkey-high-protein",
+        "title": "High-protein stuffed pepper soup with ground turkey",
+        "sig": "426c518909119f8a"
+      },
+      {
+        "id": "stuffed-pepper-soup-with-ground-turkey-quick",
+        "title": "20-minute stuffed pepper soup with ground turkey",
+        "sig": "3dc7d1b4dd2e8f76"
+      },
+      {
+        "id": "stuffed-portobello-mushrooms",
+        "title": "Italian stuffed portobello mushrooms",
+        "sig": "70e622848d8353b8"
+      },
+      {
+        "id": "stuffed-portobello-mushrooms-high-protein",
+        "title": "High-protein stuffed portobello mushrooms",
+        "sig": "67c0c3fc199ff1e5"
+      },
+      {
+        "id": "stuffed-portobello-mushrooms-quick",
+        "title": "20-minute stuffed portobello mushrooms",
+        "sig": "157067c6119ba709"
+      },
+      {
+        "id": "swedish-meatballs",
+        "title": "Swedish meatballs with creamy gravy",
+        "sig": "13e5b17c29721b5e"
+      },
+      {
+        "id": "swedish-meatballs-high-protein",
+        "title": "High-protein Swedish meatballs",
+        "sig": "0828560ff6152d6b"
+      },
+      {
+        "id": "swedish-meatballs-quick",
+        "title": "20-minute Swedish meatball skillet",
+        "sig": "efad035ec511260a"
+      },
+      {
+        "id": "sweet-potato-toast-with-almond-butter",
+        "title": "Sweet potato toast with almond butter and banana",
+        "sig": "2f3303aaf7793b3f"
+      },
+      {
+        "id": "sweet-potato-toast-with-almond-butter-high-protein",
+        "title": "High-protein sweet potato toast with almond butter and Greek yogurt",
+        "sig": "90cd986dac99f198"
+      },
+      {
+        "id": "syracuse-salt-potatoes",
+        "title": "Syracuse salt potatoes",
+        "sig": "5d19ea6aed45ca59"
+      },
+      {
+        "id": "tabbouleh",
+        "title": "Tabbouleh",
+        "sig": "c6706b8f20d6ec16"
+      },
+      {
+        "id": "tabbouleh-high-protein",
+        "title": "High-protein tabbouleh with chickpeas and feta",
+        "sig": "bddac5ac9db0f38a"
+      },
+      {
+        "id": "tabbouleh-quick",
+        "title": "20-minute tabbouleh",
+        "sig": "c4c682db17fd784a"
+      },
+      {
+        "id": "tacos-de-papa-con-carne-beef-and-potato-tacos",
+        "title": "Tacos de papa con carne (beef and potato tacos)",
+        "sig": "cfc55463e27f8ec2"
+      },
+      {
+        "id": "tacos-de-papa-con-carne-beef-and-potato-tacos-high-protein",
+        "title": "High-protein tacos de papa con carne",
+        "sig": "aea546ecd63ac014"
+      },
+      {
+        "id": "tacos-de-papa-con-carne-beef-and-potato-tacos-quick",
+        "title": "20-minute beef and potato tacos",
+        "sig": "2011b38554d9dc53"
+      },
+      {
+        "id": "tacos-dorados-de-papa",
+        "title": "Tacos dorados de papa",
+        "sig": "b288bb405e4d2cd0"
+      },
+      {
+        "id": "tandoori-style-baked-chicken-thighs",
+        "title": "Tandoori-style baked chicken thighs",
+        "sig": "9e40c7d3ccc2fc26"
+      },
+      {
+        "id": "tandoori-style-baked-chicken-thighs-quick",
+        "title": "20-minute tandoori-style broiled chicken",
+        "sig": "881e653197f00914"
+      },
+      {
+        "id": "tanzanian-coconut-bean-curry-maharagwe",
+        "title": "Tanzanian coconut bean curry (maharagwe)",
+        "sig": "5b4ce75d5f8d6b5b"
+      },
+      {
+        "id": "tanzanian-coconut-bean-curry-maharagwe-high-protein",
+        "title": "High-protein Tanzanian coconut bean curry (maharagwe)",
+        "sig": "79a1a79e8efc9fb7"
+      },
+      {
+        "id": "tanzanian-coconut-bean-curry-maharagwe-quick",
+        "title": "20-minute Tanzanian coconut bean curry (maharagwe)",
+        "sig": "a0cfca314d3b501c"
+      },
+      {
+        "id": "texas-caviar",
+        "title": "Texas caviar",
+        "sig": "3c191b486b52a04a"
+      },
+      {
+        "id": "texas-caviar-high-protein",
+        "title": "High-protein Texas caviar",
+        "sig": "1c7f1fbe0cb1ac8b"
+      },
+      {
+        "id": "thai-garlic-pepper-pork-moo-kratiem",
+        "title": "Thai garlic pepper pork (moo kratiem)",
+        "sig": "e9be92060a4df21e"
+      },
+      {
+        "id": "toaster-oven-baked-eggs-in-tomato-sauce-high-protein",
+        "title": "High-protein toaster oven baked eggs in tomato sauce",
+        "sig": "1cf0dd44164c9f05"
+      },
+      {
+        "id": "toaster-oven-baked-eggs-in-tomato-sauce-quick",
+        "title": "20-minute toaster oven baked eggs in tomato sauce",
+        "sig": "6bdd01a575b815b0"
+      },
+      {
+        "id": "toaster-oven-chicken-thighs-with-potatoes",
+        "title": "Toaster oven chicken thighs with potatoes",
+        "sig": "621541a7034c5843"
+      },
+      {
+        "id": "toaster-oven-chicken-thighs-with-potatoes-high-protein",
+        "title": "High-protein toaster oven chicken thighs with potatoes",
+        "sig": "2eb4e103bd55d358"
+      },
+      {
+        "id": "toaster-oven-chicken-thighs-with-potatoes-quick",
+        "title": "20-minute toaster oven chicken thighs with potatoes",
+        "sig": "c7e29389f74d8f7c"
+      },
+      {
+        "id": "toaster-oven-roasted-vegetables",
+        "title": "Toaster oven roasted vegetables",
+        "sig": "2fe4186cadefc2e0"
+      },
+      {
+        "id": "toaster-oven-roasted-vegetables-high-protein",
+        "title": "High-protein toaster oven roasted vegetables",
+        "sig": "29fc2a3ee21a77c2"
+      },
+      {
+        "id": "toaster-oven-roasted-vegetables-quick",
+        "title": "20-minute toaster oven roasted vegetables",
+        "sig": "69b9b2d1c3edc3ac"
+      },
+      {
+        "id": "toaster-oven-salmon-with-lemon-and-herbs",
+        "title": "Toaster oven salmon with lemon and herbs",
+        "sig": "38c567cfe5b18f2f"
+      },
+      {
+        "id": "toaster-oven-salmon-with-lemon-and-herbs-high-protein",
+        "title": "High-protein toaster oven salmon with lemon and herbs",
+        "sig": "3c1ece9f4f112282"
+      },
+      {
+        "id": "toaster-oven-stuffed-sweet-potatoes",
+        "title": "Toaster oven stuffed sweet potatoes with black beans and cheese",
+        "sig": "2b07f4b68956275c"
+      },
+      {
+        "id": "toaster-oven-stuffed-sweet-potatoes-high-protein",
+        "title": "High-protein toaster oven stuffed sweet potatoes",
+        "sig": "fba53287b22c3345"
+      },
+      {
+        "id": "toaster-oven-stuffed-sweet-potatoes-quick",
+        "title": "20-minute toaster oven stuffed sweet potatoes",
+        "sig": "fec6533bdb0fd4a5"
+      },
+      {
+        "id": "toaster-oven-tuna-melts",
+        "title": "Toaster oven tuna melts",
+        "sig": "5363449881a6d9a7"
+      },
+      {
+        "id": "toaster-oven-tuna-melts-high-protein",
+        "title": "High-protein toaster oven tuna melts",
+        "sig": "3ea908e2dcac972d"
+      },
+      {
+        "id": "tofu-tikka-masala",
+        "title": "Tofu tikka masala",
+        "sig": "a3f17442d4af9046"
+      },
+      {
+        "id": "tofu-tikka-masala-high-protein",
+        "title": "High-protein tofu tikka masala",
+        "sig": "8908eeee49424f3b"
+      },
+      {
+        "id": "tofu-tikka-masala-quick",
+        "title": "20-minute tofu tikka masala",
+        "sig": "212dbd824b30772c"
+      },
+      {
+        "id": "tomato-and-cheese-puff-pastry-tart",
+        "title": "Tomato and cheese puff pastry tart",
+        "sig": "a4ccf32d8d11b481"
+      },
+      {
+        "id": "tomato-and-cheese-puff-pastry-tart-high-protein",
+        "title": "High-protein tomato and cheese puff pastry tart",
+        "sig": "9934bdc85aa6196c"
+      },
+      {
+        "id": "tomato-and-cheese-puff-pastry-tart-quick",
+        "title": "20-minute tomato and cheese puff pastry tarts",
+        "sig": "65ab64fea2ec3d0d"
+      },
+      {
+        "id": "tomato-pimento-cheese-galette",
+        "title": "Tomato pimento cheese galette",
+        "sig": "ab77c40e60909a1d"
+      },
+      {
+        "id": "tomato-salad-with-sumac-and-onion",
+        "title": "Tomato salad with sumac and onion",
+        "sig": "e29807ca19cc7672"
+      },
+      {
+        "id": "tortellini-in-brodo",
+        "title": "Tortellini in brodo",
+        "sig": "0b515449cc93958b"
+      },
+      {
+        "id": "tortellini-in-brodo-high-protein",
+        "title": "High-protein tortellini in brodo",
+        "sig": "cc99ab5ceb78f10f"
+      },
+      {
+        "id": "tuna-and-white-bean-salad",
+        "title": "Tuna and white bean salad",
+        "sig": "9df67d33454a143c"
+      },
+      {
+        "id": "tuna-and-white-bean-salad-high-protein",
+        "title": "High-protein tuna and white bean salad",
+        "sig": "3ec807d5bfd8890b"
+      },
+      {
+        "id": "tuna-kimbap",
+        "title": "Tuna kimbap",
+        "sig": "0673a4b406150a1b"
+      },
+      {
+        "id": "tuna-kimbap-high-protein",
+        "title": "High-protein tuna kimbap",
+        "sig": "71543e9820d5073f"
+      },
+      {
+        "id": "tuna-kimbap-quick",
+        "title": "20-minute tuna kimbap",
+        "sig": "20f24656515ed050"
+      },
+      {
+        "id": "tuna-mayo-rice-balls-onigiri",
+        "title": "Tuna mayo onigiri (Japanese rice balls)",
+        "sig": "2fc8bc1cc73fe55e"
+      },
+      {
+        "id": "tuna-mayo-rice-balls-onigiri-high-protein",
+        "title": "High-protein tuna mayo onigiri",
+        "sig": "3a68661da1561ff9"
+      },
+      {
+        "id": "tuna-mayo-rice-balls-onigiri-quick",
+        "title": "20-minute tuna mayo onigiri",
+        "sig": "d4fd1ed2a6bf47ab"
+      },
+      {
+        "id": "tuna-noodle-casserole",
+        "title": "Classic tuna noodle casserole",
+        "sig": "4db54d82fbf23618"
+      },
+      {
+        "id": "tuna-noodle-casserole-high-protein",
+        "title": "High-protein tuna noodle casserole",
+        "sig": "78cb8ecdc153ffa4"
+      },
+      {
+        "id": "tuna-noodle-casserole-quick",
+        "title": "20-minute stovetop tuna noodle skillet",
+        "sig": "347297f26e927164"
+      },
+      {
+        "id": "tuna-pasta-salad",
+        "title": "Tuna pasta salad",
+        "sig": "47a851e134d73488"
+      },
+      {
+        "id": "tuna-stuffed-avocados",
+        "title": "Tuna-stuffed avocados",
+        "sig": "46b6213c300d1333"
+      },
+      {
+        "id": "tuna-stuffed-avocados-high-protein",
+        "title": "High-protein tuna-stuffed avocados",
+        "sig": "b79dd9032e03039d"
+      },
+      {
+        "id": "turkey-and-stuffing-casserole",
+        "title": "Turkey and stuffing casserole",
+        "sig": "8978268ea9a7a6be"
+      },
+      {
+        "id": "turkey-and-stuffing-casserole-high-protein",
+        "title": "High-protein turkey and stuffing casserole",
+        "sig": "8a40711a01949e1b"
+      },
+      {
+        "id": "turkey-and-stuffing-casserole-quick",
+        "title": "20-minute turkey and stuffing skillet",
+        "sig": "0b6c5b28b3bf51a0"
+      },
+      {
+        "id": "turkey-and-wild-rice-soup",
+        "title": "Turkey and wild rice soup",
+        "sig": "6ce4a9fefee1e9b0"
+      },
+      {
+        "id": "turkey-and-wild-rice-soup-high-protein",
+        "title": "High-protein turkey and wild rice soup",
+        "sig": "5a6d40833501df39"
+      },
+      {
+        "id": "turkey-and-wild-rice-soup-quick",
+        "title": "20-minute turkey and wild rice soup",
+        "sig": "04576286fbf6860d"
+      },
+      {
+        "id": "turkey-burgers",
+        "title": "Juicy skillet turkey burgers",
+        "sig": "5f2970135386ebe4"
+      },
+      {
+        "id": "turkey-burgers-high-protein",
+        "title": "High-protein cheesy turkey burgers",
+        "sig": "3175d9c8500b80f8"
+      },
+      {
+        "id": "turkey-burgers-quick",
+        "title": "20-minute skillet turkey burgers",
+        "sig": "9b0629ffe8936b97"
+      },
+      {
+        "id": "turkey-cutlets-with-cranberry-dijon-pan-sauce",
+        "title": "Turkey cutlets with cranberry-Dijon pan sauce",
+        "sig": "ca60ca07c7ecec5f"
+      },
+      {
+        "id": "turkey-cutlets-with-mushroom-pan-sauce",
+        "title": "Turkey cutlets with mushroom pan sauce",
+        "sig": "6941c4399f89703e"
+      },
+      {
+        "id": "turkey-cutlets-with-mushroom-pan-sauce-quick",
+        "title": "20-minute turkey cutlets with mushroom pan sauce",
+        "sig": "0702fe45b4f55ba8"
+      },
+      {
+        "id": "turkey-cutlets-with-sage-butter",
+        "title": "Turkey cutlets with sage butter",
+        "sig": "4dd9b1047869564d"
+      },
+      {
+        "id": "turkey-gyro-bowls",
+        "title": "Turkey gyro bowls",
+        "sig": "5232c3feba50ff4c"
+      },
+      {
+        "id": "turkey-gyro-bowls-quick",
+        "title": "20-minute turkey gyro bowls",
+        "sig": "f88cb6a8dcccef97"
+      },
+      {
+        "id": "turkey-meatballs-with-marinara",
+        "title": "Baked turkey meatballs with marinara",
+        "sig": "b1139363209ab2b0"
+      },
+      {
+        "id": "turkey-meatballs-with-marinara-quick",
+        "title": "20-minute skillet turkey meatballs with marinara",
+        "sig": "b30e644ab9cdb60b"
+      },
+      {
+        "id": "turkey-pot-pie-with-biscuit-topping",
+        "title": "Skillet turkey pot pie with drop biscuit topping",
+        "sig": "27ade28867e859a9"
+      },
+      {
+        "id": "turkey-pot-pie-with-biscuit-topping-high-protein",
+        "title": "High-protein skillet turkey pot pie with Greek yogurt biscuits",
+        "sig": "bb608e361c6110c4"
+      },
+      {
+        "id": "turkey-pot-pie-with-biscuit-topping-quick",
+        "title": "20-minute turkey pot pie with biscuits",
+        "sig": "8fac42e1608850ca"
+      },
+      {
+        "id": "turkey-stuffed-zucchini-boats",
+        "title": "Turkey stuffed zucchini boats",
+        "sig": "fb1d2be33ef7612b"
+      },
+      {
+        "id": "turkey-stuffed-zucchini-boats-high-protein",
+        "title": "High-protein turkey stuffed zucchini boats",
+        "sig": "95fb8534632ded19"
+      },
+      {
+        "id": "turkey-stuffed-zucchini-boats-quick",
+        "title": "20-minute turkey stuffed zucchini boats",
+        "sig": "6d9bf345ffe116ad"
+      },
+      {
+        "id": "turkey-tetrazzini",
+        "title": "Turkey tetrazzini",
+        "sig": "e2ea273a2c3edda0"
+      },
+      {
+        "id": "turkey-tetrazzini-quick",
+        "title": "20-minute turkey tetrazzini",
+        "sig": "674c4a9ee65fc516"
+      },
+      {
+        "id": "turkish-red-lentil-soup-mercimek-corbas",
+        "title": "Turkish red lentil soup (mercimek çorbası)",
+        "sig": "a41ad89368eaf2c2"
+      },
+      {
+        "id": "turkish-red-lentil-soup-mercimek-corbas-high-protein",
+        "title": "High-protein Turkish red lentil soup",
+        "sig": "a9e854b6bcf10179"
+      },
+      {
+        "id": "turkish-red-lentil-soup-mercimek-corbas-quick",
+        "title": "20-minute Turkish red lentil soup",
+        "sig": "94d296ce820cbd79"
+      },
+      {
+        "id": "turkish-white-bean-stew-kuru-fasulye",
+        "title": "Turkish white bean stew (kuru fasulye) with rice pilaf",
+        "sig": "6d6d24af6316b165"
+      },
+      {
+        "id": "turkish-white-bean-stew-kuru-fasulye-high-protein",
+        "title": "High-protein Turkish white bean stew with beef (etli kuru fasulye)",
+        "sig": "62e431ca78cea7ac"
+      },
+      {
+        "id": "turkish-white-bean-stew-kuru-fasulye-quick",
+        "title": "20-minute Turkish white bean stew (kuru fasulye)",
+        "sig": "37ea010694e08a2d"
+      },
+      {
+        "id": "tuscan-white-bean-and-kale-soup",
+        "title": "Tuscan white bean and kale soup",
+        "sig": "e5360f4fe063211a"
+      },
+      {
+        "id": "tuscan-white-bean-and-kale-soup-quick",
+        "title": "20-minute Tuscan white bean and kale soup",
+        "sig": "08cbaced03d0ccc6"
+      },
+      {
+        "id": "two-can-black-bean-soup",
+        "title": "Two-can black bean soup",
+        "sig": "cf40db0cd73c2ecd"
+      },
+      {
+        "id": "two-can-black-bean-soup-high-protein",
+        "title": "High-protein two-can black bean soup",
+        "sig": "81cfdb2954f487b3"
+      },
+      {
+        "id": "two-ingredient-bagels",
+        "title": "Two-ingredient bagels",
+        "sig": "2ee19fe9e3b26a22"
+      },
+      {
+        "id": "two-ingredient-banana-pancakes",
+        "title": "Two-ingredient banana pancakes",
+        "sig": "a05c5ee9e565f942"
+      },
+      {
+        "id": "two-ingredient-cream-biscuits",
+        "title": "Two-ingredient cream biscuits",
+        "sig": "19f0d3b3234fd3d2"
+      },
+      {
+        "id": "tzatziki",
+        "title": "Tzatziki",
+        "sig": "cca223484337dbce"
+      },
+      {
+        "id": "ukrainian-borscht",
+        "title": "Ukrainian borscht",
+        "sig": "8f1ba17267cc06e7"
+      },
+      {
+        "id": "ukrainian-borscht-high-protein",
+        "title": "High-protein Ukrainian borscht",
+        "sig": "b6a43b6fc6d5417a"
+      },
+      {
+        "id": "ukrainian-borscht-quick",
+        "title": "20-minute Ukrainian borscht",
+        "sig": "37d8ed973de5dd2d"
+      },
+      {
+        "id": "unstuffed-cabbage-roll-skillet-with-ground-turkey",
+        "title": "Unstuffed cabbage roll skillet with ground turkey",
+        "sig": "6fb8ccb00ff056fd"
+      },
+      {
+        "id": "unstuffed-cabbage-roll-skillet-with-ground-turkey-high-protein",
+        "title": "High-protein unstuffed cabbage roll skillet with ground turkey",
+        "sig": "2582bb930f6916a4"
+      },
+      {
+        "id": "unstuffed-cabbage-roll-skillet-with-ground-turkey-quick",
+        "title": "20-minute unstuffed cabbage roll skillet with ground turkey",
+        "sig": "7467bd0fe7541739"
+      },
+      {
+        "id": "vegetable-lasagna",
+        "title": "Vegetable lasagna",
+        "sig": "6eb15659966b4cdc"
+      },
+      {
+        "id": "vegetable-lasagna-high-protein",
+        "title": "High-protein vegetable lasagna",
+        "sig": "7a4667cd742e7bee"
+      },
+      {
+        "id": "vegetable-lasagna-quick",
+        "title": "20-minute skillet vegetable lasagna",
+        "sig": "c440886b5407925f"
+      },
+      {
+        "id": "waffle-iron-falafel",
+        "title": "Waffle Iron Falafel Pitas with Tahini Sauce",
+        "sig": "9f448ac6232569f1"
+      },
+      {
+        "id": "waffle-iron-falafel-high-protein",
+        "title": "High-Protein Waffle Iron Falafel Pitas with Yogurt Tahini Sauce",
+        "sig": "6bb28363f6b0713e"
+      },
+      {
+        "id": "waffle-iron-grilled-cheese",
+        "title": "Waffle Iron Grilled Cheese",
+        "sig": "edca5d9a53ec518f"
+      },
+      {
+        "id": "waffle-iron-grilled-cheese-high-protein",
+        "title": "High-Protein Waffle Iron Grilled Cheese",
+        "sig": "344b5e1607fc5cd9"
+      },
+      {
+        "id": "waffle-iron-hash-browns",
+        "title": "Waffle Iron Hash Browns",
+        "sig": "612091bae00a4b49"
+      },
+      {
+        "id": "waffle-iron-hash-browns-high-protein",
+        "title": "High-Protein Waffle Iron Hash Browns with Egg and Cheddar",
+        "sig": "0b32dc8a232fa11b"
+      },
+      {
+        "id": "waffle-iron-quesadillas",
+        "title": "Waffle Iron Chicken Quesadillas",
+        "sig": "060dcef1a0993134"
+      },
+      {
+        "id": "waffle-iron-quesadillas-high-protein",
+        "title": "High-Protein Waffle Iron Chicken Quesadillas",
+        "sig": "3e4f08a674a447e1"
+      },
+      {
+        "id": "warm-fresh-ricotta",
+        "title": "Warm fresh ricotta",
+        "sig": "4452ec20260f845a"
+      },
+      {
+        "id": "watermelon-feta-salad-with-mint",
+        "title": "Watermelon feta salad with mint",
+        "sig": "654e69a02aa9c9ad"
+      },
+      {
+        "id": "watermelon-feta-salad-with-mint-high-protein",
+        "title": "High-protein watermelon feta salad with mint",
+        "sig": "efeb200f89ae77af"
+      },
+      {
+        "id": "weeknight-seafood-paella",
+        "title": "Weeknight seafood paella",
+        "sig": "2c25d79b0c2ad13b"
+      },
+      {
+        "id": "weeknight-seafood-paella-quick",
+        "title": "20-minute skillet shrimp paella",
+        "sig": "5de96303e1bb0a94"
+      },
+      {
+        "id": "whipped-feta-dip",
+        "title": "Whipped feta dip",
+        "sig": "ad17feff1e7799b5"
+      },
+      {
+        "id": "white-bean-and-sun-dried-tomato-pasta",
+        "title": "White bean and sun-dried tomato pasta",
+        "sig": "419892e24c175a00"
+      },
+      {
+        "id": "white-bean-and-sun-dried-tomato-pasta-high-protein",
+        "title": "High-protein white bean and sun-dried tomato pasta",
+        "sig": "389c95f2138162ad"
+      },
+      {
+        "id": "white-bean-bruschetta",
+        "title": "White bean bruschetta",
+        "sig": "c0c11a499fb86180"
+      },
+      {
+        "id": "white-pizza-with-ricotta-and-spinach",
+        "title": "Sheet-pan white pizza with ricotta and spinach",
+        "sig": "9981c12ef67e9a8f"
+      },
+      {
+        "id": "white-pizza-with-ricotta-and-spinach-high-protein",
+        "title": "High-protein white pizza with ricotta, spinach and chicken",
+        "sig": "809e471bbd743b34"
+      },
+      {
+        "id": "white-pizza-with-ricotta-and-spinach-quick",
+        "title": "20-minute white naan pizza with ricotta and spinach",
+        "sig": "50a53c418bb8417e"
+      },
+      {
+        "id": "yorkshire-puddings",
+        "title": "Yorkshire puddings",
+        "sig": "d39b56df876eb997"
+      },
+      {
+        "id": "za-atar-lamb-chops",
+        "title": "Za'atar lamb chops",
+        "sig": "8755dc2a3d62c34d"
+      },
+      {
+        "id": "za-atar-manakish",
+        "title": "Za'atar manakish",
+        "sig": "041bcc89a991dda2"
+      },
+      {
+        "id": "za-atar-roasted-chicken-thighs-with-cauliflower",
+        "title": "Za'atar roasted chicken thighs with cauliflower and garlicky yogurt",
+        "sig": "3374b577561f5e0c"
+      },
+      {
+        "id": "za-atar-roasted-chicken-thighs-with-cauliflower-quick",
+        "title": "20-minute za'atar chicken and cauliflower",
+        "sig": "6939f999800efe84"
+      },
+      {
+        "id": "zosui-rice-soup",
+        "title": "Zosui rice soup",
+        "sig": "5d50fc18b66ad981"
+      },
+      {
+        "id": "zosui-rice-soup-high-protein",
+        "title": "High-protein zosui rice soup",
+        "sig": "09e0e2f29842e3fb"
+      },
+      {
+        "id": "zucchini-fritters",
+        "title": "Zucchini fritters with garlicky yogurt",
+        "sig": "50a0eca5644bc768"
+      },
+      {
+        "id": "zucchini-fritters-high-protein",
+        "title": "High-protein zucchini fritters with garlicky yogurt",
+        "sig": "6ba27d9a3c1cb17d"
+      },
+      {
+        "id": "zucchini-fritters-quick",
+        "title": "20-minute zucchini fritters with garlicky yogurt",
+        "sig": "0fe233d39a626bff"
+      }
+    ],
+    "collected": true
+  }
+]

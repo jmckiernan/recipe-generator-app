@@ -11,6 +11,7 @@ import { Button, useColors, Card, Chip, H2, Muted, Row } from '../components/ui'
 import { Page } from '../components/layout';
 import { BatchStepper } from '../components/BatchStepper';
 import { keepLine } from '../components/keepText';
+import { countUse } from '../sync/featureUse';
 import { useT } from '../i18n/LanguageProvider';
 
 export default function MealPrep() {
@@ -71,7 +72,14 @@ export default function MealPrep() {
         </Row>
         <BatchStepper label={t('plan.mealPrep.batchLabel')} value={batches} onChange={setBatches} />
         <Row>
-          <Chip label={t('plan.mealPrep.treat')} active={treat} onPress={() => setTreat(!treat)} />
+          <Chip
+            label={t('plan.mealPrep.treat')}
+            active={treat}
+            onPress={() => {
+              if (!treat) countUse('prep_treat');
+              setTreat(!treat);
+            }}
+          />
           <Muted>{t('plan.mealPrep.treatHint')}</Muted>
         </Row>
       </Card>
