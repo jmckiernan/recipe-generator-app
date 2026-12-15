@@ -105,3 +105,34 @@ test('foods that only look like the allergy stay', () => {
   ];
   expect(blocked(cases)).toEqual(all(cases, false));
 });
+
+test('a short food you type is a whole word, so it hides only that food', () => {
+  const hidden: [string, string][] = [
+    ['peas', 'pea'], ['split pea soup', 'pea'], ['sugar snap peas', 'pea'], ['green tea', 'tea'], ['dark rum', 'rum'], ['gin', 'gin'],
+    ['smoked ham hock', 'ham'], ['rolled oats', 'oat'], ['oatmeal', 'oats'], ['oatmeal', 'oat'], ['té verde', 'té'],
+  ];
+  const kept: [string, string][] = [
+    ['peach', 'pea'], ['pear', 'pea'], ['peanut butter cookies', 'pea'], ['rice', 'ice'], ['spice blend', 'ice'], ['diced tomatoes', 'ice'],
+    ['ginger', 'gin'], ['gingerbread', 'gin'], ['extra virgin olive oil', 'gin'], ['steak', 'tea'], ['bread crumbs', 'rum'],
+    ['orange peel', 'eel'], ['steel-cut oats', 'eel'], ['graham crackers', 'ham'], ['goats cheese', 'oats'],
+    // A stray letter hides nothing.
+    ['bread', 'a'], ['pasta', 'a'], ['banana', 'a'],
+  ];
+  expect(blocked(hidden)).toEqual(all(hidden, true));
+  expect(blocked(kept)).toEqual(all(kept, false));
+});
+
+test('a longer food you type counts inside other words, but not in foods that only look like it', () => {
+  const hidden: [string, string][] = [
+    ['cornstarch', 'corn'], ['popcorn', 'corn'], ['sweetcorn', 'corn'], ['cornmeal', 'corn'], ['corn tortillas', 'corn'],
+    ['maicena', 'maíz'], ['cherry', 'cherries'], ['cherry pie', 'cherry'], ['blueberries', 'berries'], ['strawberry jam', 'berries'],
+    ['watermelon', 'melon'], ['applesauce', 'apple'], ['lemonade', 'lemon'], ['black peppercorns', 'pepper'], ['brown rice', 'rice'],
+  ];
+  const kept: [string, string][] = [
+    ['peppercorns', 'corn'], ['acorn squash', 'corn'], ['cornichons', 'corn'], ['cherry tomatoes', 'cherries'], ['cherry tomatoes', 'cherry'],
+    ['pineapple', 'apple'], ['lemongrass', 'lemon'], ['pearl barley', 'pear'], ['asparagus spears', 'pear'], ['licorice', 'rice'],
+    ['peppermint tea', 'pepper'], ['beefsteak tomatoes', 'beef'], ['honeydew melon', 'honey'],
+  ];
+  expect(blocked(hidden)).toEqual(all(hidden, true));
+  expect(blocked(kept)).toEqual(all(kept, false));
+});
