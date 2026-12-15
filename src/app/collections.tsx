@@ -204,7 +204,7 @@ function Overview({ collections, mine }: { collections: Collection[]; mine: Coll
       />
       <View style={st.group}>
         <View style={st.groupHead}>
-          <Text style={st.groupTitle} accessibilityRole="header">
+          <Text style={st.groupTitle} role="heading" aria-level={2}>
             {t('library.myCollections.yoursTitle')}
           </Text>
           {mine.length > 0 && !making && (
@@ -231,7 +231,7 @@ function Overview({ collections, mine }: { collections: Collection[]; mine: Coll
       {shown.length > 0 && (
         <View style={st.group}>
           <View style={{ gap: 2 }}>
-            <Text style={st.groupTitle} accessibilityRole="header">
+            <Text style={st.groupTitle} role="heading" aria-level={2}>
               {t('library.myCollections.readyMadeTitle')}
             </Text>
             <Muted>{t('library.myCollections.readyMadeNote')}</Muted>
