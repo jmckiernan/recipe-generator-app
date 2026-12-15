@@ -3,11 +3,13 @@
 // a version that fails is dropped and the main recipe is kept.
 
 import { ingredientMatches, normalizeName } from '../../src/domain/normalize';
-import type { Recipe } from '../../src/domain/types';
+import type { Recipe, RecipeIngredient } from '../../src/domain/types';
 import { DEFAULT_STAPLES } from '../../src/data/recipes';
-import { HIGH_PROTEIN_GRAMS } from '../../src/domain/recipeTypes';
+import { FISH, HIGH_PROTEIN_GRAMS, MEAT } from '../../src/domain/recipeTypes';
 import { waitAhead, waitPhrase } from '../../src/domain/waitTime';
-import type { Brief, GeneratedRecipe, GeneratedSet } from './schema';
+import { freeFood, simpleIngredients } from '../../src/domain/simpleMeals';
+import { hiddenAllergens } from '../../src/domain/packagedAllergens';
+import type { Brief, GeneratedRecipe, GeneratedSet, SimpleSpec } from './schema';
 
 /** A row ready for the recipe_bank table. */
 export interface BankEntry {
@@ -34,19 +36,27 @@ const HP_MIN_GRAMS = 8;
 /** Tagged "high-protein" at this many grams per serving (the app's "High protein" filter uses the same number). */
 export { HIGH_PROTEIN_GRAMS };
 
-const MEAT = /\b(chicken|beef|steak|turkey|pork|ham|bacon|sausage|chorizo|pepperoni|salami|prosciutto|lamb|meatball|ground meat|hot dog)\b/;
-const FISH = /\b(shrimp|prawn|salmon|tuna|fish|cod|tilapia|halibut|crab|lobster|scallop|clam|mussel|anchov|sardine)\w*/;
-const ANIMAL = /\b(egg|milk|butter|cheese|cream|yogurt|honey|mayo|parmesan|mozzarella|cheddar|feta|ricotta|ghee)\b/;
+// MEAT and FISH come from the app (src/domain/recipeTypes.ts), so the tags and the app agree.
+/** Not vegetarian, though neither meat nor a fish dish: gelatin, and sauces made from fish. */
+const NOT_VEGETARIAN = /\b(gelatin|marshmallows?|worcestershire|bonito|dashi|fish sauce|anchovy paste|oyster sauce|shrimp paste)\b/;
+/** A fish or shellfish name that's only a seasoning (fish sauce, oyster sauce): not a seafood dish. */
+const SEASONING = /\b(sauce|paste|powder|stock|broth|dashi|flakes?|seasoning)\b/;
+const ANIMAL =
+  /\b(eggs?|milk|butter|buttermilk|cheese|cream|yogurt|honey|mayo|mayonnaise|aioli|parmesan|pecorino|mozzarella|burrata|cheddar|feta|ricotta|ghee|mascarpone|paneer|halloumi|labneh|kefir|skyr|queso|cotija|crema|gruyere|brie|camembert|gouda|provolone|manchego|asiago|fontina|gorgonzola|havarti|boursin|whey|gelato|custard|meringue)\b/;
 
 const STAPLES = new Set([...DEFAULT_STAPLES, 'water', 'black pepper', 'kosher salt', 'sea salt', 'cooking spray'].map(normalizeName));
 
+/** Most servings a recipe may have: a batch of candy or cookies counts pieces, so it can serve more. */
+const MAX_SERVINGS = 16;
+const MAX_BATCH_SERVINGS = 48;
+
 /** Problems with one recipe. Empty means it's fine. */
-export function checkRecipe(r: GeneratedRecipe): string[] {
+export function checkRecipe(r: GeneratedRecipe, maxServings = MAX_SERVINGS): string[] {
   const p: string[] = [];
   if (!r.title.trim()) p.push('no title');
   if (!(r.minutes > 0 && r.minutes <= 600)) p.push(`minutes ${r.minutes} is not realistic`);
   if (!(r.activeMinutes >= 0 && r.activeMinutes <= r.minutes)) p.push(`hands-on minutes ${r.activeMinutes} is more than total ${r.minutes}`);
-  if (!(r.servings >= 1 && r.servings <= 16)) p.push(`servings ${r.servings} is not realistic`);
+  if (!(r.servings >= 1 && r.servings <= maxServings)) p.push(`servings ${r.servings} is not realistic`);
   if (r.ingredients.length < 2) p.push('fewer than 2 ingredients');
   if (r.steps.length < 1 || r.steps.some((s) => !s.trim())) p.push('missing or empty steps');
   const names = r.ingredients.map((i) => normalizeName(i.name));
@@ -140,15 +150,19 @@ export function methodTags(r: GeneratedRecipe): string[] {
 export function deriveTags(r: GeneratedRecipe, meal: Brief['meal'] | undefined): string[] {
   const tags = new Set<string>(r.tags);
   if (meal) tags.add(meal);
-  const names = r.ingredients.filter((i) => !i.optional).map((i) => normalizeName(i.name));
-  const meaty = names.some((n) => MEAT.test(n) || FISH.test(n));
+  const real = r.ingredients.filter((i) => !i.optional);
+  const names = real.map((i) => normalizeName(i.name));
+  // What packaged ingredients hide counts too: kimchi's fish sauce, puff pastry's butter.
+  const hidden = real.flatMap((i) => allergenWords(i));
+  const meaty =
+    names.some((n) => MEAT.test(n) || FISH.test(n) || NOT_VEGETARIAN.test(n)) || hidden.some((w) => FISH.test(w));
   tags.delete('vegetarian');
   tags.delete('vegan');
   if (!meaty) {
     tags.add('vegetarian');
-    if (!names.some((n) => ANIMAL.test(n))) tags.add('vegan');
+    if (!names.some((n) => ANIMAL.test(n)) && !hidden.some((w) => w === 'milk' || w === 'egg')) tags.add('vegan');
   }
-  if (names.some((n) => FISH.test(n))) tags.add('seafood');
+  if (names.some((n) => FISH.test(n) && !SEASONING.test(n))) tags.add('seafood');
   else tags.delete('seafood');
   if (r.nutrition.protein >= HIGH_PROTEIN_GRAMS) tags.add('high-protein');
   else tags.delete('high-protein');
@@ -160,10 +174,73 @@ export function deriveTags(r: GeneratedRecipe, meal: Brief['meal'] | undefined):
   return [...tags].sort();
 }
 
-function toRecipe(id: string, r: GeneratedRecipe, meal: Brief['meal'] | undefined): Recipe {
+/** The model's own words for an allergen, in the words the app's allergy filter reads. */
+const ALLERGEN_WORD: Record<string, string> = {
+  dairy: 'milk',
+  lactose: 'milk',
+  gluten: 'wheat flour',
+  wheat: 'wheat flour',
+  eggs: 'egg',
+  peanuts: 'peanut',
+  soybean: 'soy',
+  soybeans: 'soy',
+  soya: 'soy',
+  'sesame seed': 'sesame',
+  'sesame seeds': 'sesame',
+  shellfish: 'shrimp',
+  'tree nut': 'almond',
+  'tree nuts': 'almond',
+};
+
+/**
+ * What an ingredient hides: the model's `contains` plus what the app knows about
+ * the product (src/domain/packagedAllergens.ts), so a forgotten word still filters.
+ */
+export function allergenWords(i: Pick<GeneratedRecipe['ingredients'][number], 'name'> & { contains?: string[] }): string[] {
+  const words = (i.contains ?? []).map((w) => w.toLowerCase().trim()).filter(Boolean);
+  return [...new Set([...words.map((w) => ALLERGEN_WORD[w] ?? w), ...hiddenAllergens(i.name)])];
+}
+
+/** The brand tip the plan gives an ingredient, matched by name. */
+function brandFor(spec: SimpleSpec | undefined, name: string): string | undefined {
+  if (!spec?.brands) return undefined;
+  for (const [planned, brand] of Object.entries(spec.brands)) {
+    const p = normalizeName(planned);
+    if (p === name || ingredientMatches(name, p) || ingredientMatches(p, name)) return brand.trim() || undefined;
+  }
+  return undefined;
+}
+
+/**
+ * The amount without the ingredient's name at its end. The app shows "amount name", so
+ * "1 cup kosher salt" for salt would read "1 cup kosher salt salt"; trimmed it reads right.
+ * Kept as written when nothing that says how much would be left.
+ */
+export function tidyAmount(amount: string, name: string): string | undefined {
+  const a = amount.trim();
+  if (!a) return undefined;
+  const esc = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const left = a.replace(new RegExp(`(^|[\\s,]+)${esc}(e?s)?$`, 'i'), '').trim();
+  if (!left) return undefined;
+  return left !== a && /\d|[½⅓⅔¼¾⅛]|\b(a|an|one|some|pinch|dash|splash|handful|few)\b/i.test(left) ? left : a;
+}
+
+/** First words of planned titles that are names, so they keep their capital mid-title. */
+const NAMED = new Set(
+  'alabama bircher boursin brussels chinese coronation elvis french greek gruyere hong indian italian japanese korean marmite mexican nutella old oreo parmesan rotel southern spam spanish swiss syracuse thai yorkshire'.split(' '),
+);
+
+/** "High-protein" and the dish's planned title in sentence case: "High-protein salmon ochazuke", "High-protein Boursin pasta". */
+export function highProteinTitle(dish: string): string {
+  const t = dish.trim();
+  const first = t.split(/[\s,-]/)[0].toLowerCase();
+  return `High-protein ${NAMED.has(first) ? t : t.charAt(0).toLowerCase() + t.slice(1)}`;
+}
+
+function toRecipe(id: string, r: GeneratedRecipe, meal: Brief['meal'] | undefined, spec?: SimpleSpec, title = r.title.trim()): Recipe {
   return {
     id,
-    title: r.title.trim(),
+    title,
     minutes: r.minutes,
     activeMinutes: r.activeMinutes,
     kind: r.kind,
@@ -171,29 +248,79 @@ function toRecipe(id: string, r: GeneratedRecipe, meal: Brief['meal'] | undefine
     tags: deriveTags(r, meal),
     servings: r.servings,
     mainProtein: matchMainProtein(r),
-    ingredients: r.ingredients.map((i) => ({
-      name: normalizeName(i.name),
-      use: i.use,
-      optional: i.optional,
-      amount: i.amount.trim() || undefined,
-    })),
+    ingredients: r.ingredients.map((i): RecipeIngredient => {
+      const name = normalizeName(i.name);
+      const contains = allergenWords(i);
+      const brand = brandFor(spec, name);
+      return {
+        name,
+        use: i.use,
+        optional: i.optional,
+        amount: tidyAmount(i.amount, name),
+        ...(contains.length ? { contains } : {}),
+        ...(brand ? { brand } : {}),
+      };
+    }),
     steps: r.steps.map((s) => s.trim()),
     nutrition: r.nutrition,
     source: 'bank',
   };
 }
 
+const sameFood = (a: string, b: string) => a === b || ingredientMatches(a, b) || ingredientMatches(b, a);
+
+/**
+ * A simple dish must use exactly its planned ingredients (salt, pepper, oil and
+ * water are free), and nothing optional but the garnish the plan offers.
+ */
+export function checkSimple(spec: SimpleSpec, r: GeneratedRecipe): string[] {
+  const p: string[] = [];
+  const planned = spec.ingredients.map(normalizeName);
+  const used = simpleIngredients(r).map((i) => normalizeName(i.name));
+  const extra = used.filter((u) => !planned.some((pl) => sameFood(u, pl)));
+  const left = planned.filter((pl) => !used.some((u) => sameFood(u, pl)));
+  if (extra.length) p.push(`adds ${extra.join(', ')}, which isn't one of its ${planned.length} ingredients`);
+  if (left.length) p.push(`leaves out ${left.join(', ')}`);
+  if (!extra.length && !left.length && used.length !== planned.length) p.push(`counts ${used.length} ingredients, not ${planned.length}`);
+  const allowed = spec.optional ? normalizeName(spec.optional) : undefined;
+  const optional = r.ingredients.filter((i) => i.optional && !freeFood(i.name)).map((i) => normalizeName(i.name));
+  const unplanned = optional.filter((o) => !allowed || !sameFood(o, allowed));
+  if (unplanned.length) p.push(`adds optional ${unplanned.join(', ')}`);
+  return p;
+}
+
+/** A simple dish's high-protein version may use more of something, or swap one ingredient, but never add one. */
+function checkSimpleVersion(main: GeneratedRecipe, version: GeneratedRecipe): string[] {
+  const before = simpleIngredients(main).map((i) => normalizeName(i.name));
+  const after = simpleIngredients(version).map((i) => normalizeName(i.name));
+  const swapped = after.filter((a) => !before.some((b) => sameFood(a, b)));
+  const p: string[] = [];
+  if (after.length > before.length) p.push(`it has ${after.length} ingredients, the recipe ${before.length}`);
+  if (swapped.length > 1) p.push(`it changes ${swapped.length} ingredients (${swapped.join(', ')})`);
+  if (version.ingredients.some((i) => i.optional && !freeFood(i.name) && !main.ingredients.some((m) => m.optional && sameFood(normalizeName(m.name), normalizeName(i.name))))) {
+    p.push('it adds an optional ingredient');
+  }
+  return p;
+}
+
 /** Check a whole set (main recipe + versions) and build its rows. */
 export function validateSet(brief: Brief, set: GeneratedSet): SetResult {
   const slug = brief.slug;
   const notes: string[] = [];
-  const rejected = checkRecipe(set.recipe);
+  const spec = brief.simple;
+  // Simple snacks and sweets may count pieces (24 squares of fudge), as their prompt allows.
+  const maxServings = spec && (brief.meal === 'snack' || brief.meal === 'dessert') ? MAX_BATCH_SERVINGS : MAX_SERVINGS;
+  const rejected = [...checkRecipe(set.recipe, maxServings), ...(spec ? checkSimple(spec, set.recipe) : [])];
   if (rejected.length) return { slug, entries: [], rejected, notes };
 
-  const base = toRecipe(slug, set.recipe, brief.meal);
+  // A simple dish keeps its planned title: the plan checked it against the library, and it's sentence case.
+  const base = toRecipe(slug, set.recipe, brief.meal, spec, spec ? brief.title : undefined);
   const entries: BankEntry[] = [{ id: slug, variant_of: null, variant: null, recipe: base }];
 
-  if (set.quick) {
+  if (spec) {
+    // Simple dishes are quick already; a version with other ingredients would break the count.
+    if (set.quick) notes.push('quick version dropped: simple dishes have none');
+  } else if (set.quick) {
     const q = set.quick;
     const p = checkRecipe(q);
     if (q.minutes > QUICK_MAX_MINUTES) p.push(`quick version takes ${q.minutes} min (limit ${QUICK_MAX_MINUTES})`);
@@ -211,12 +338,13 @@ export function validateSet(brief: Brief, set: GeneratedSet): SetResult {
 
   if (set.highProtein) {
     const h = set.highProtein;
-    const p = checkRecipe(h);
+    const p = checkRecipe(h, maxServings);
     const need = Math.max(set.recipe.nutrition.protein * HP_MIN_RATIO, set.recipe.nutrition.protein + HP_MIN_GRAMS);
     if (h.nutrition.protein < need) {
       p.push(`high-protein version has ${h.nutrition.protein} g protein vs ${set.recipe.nutrition.protein} g (needs ${Math.ceil(need)} g)`);
     }
     if (h.servings !== set.recipe.servings) p.push('high-protein version changed the servings');
+    if (spec) p.push(...checkSimpleVersion(set.recipe, h));
     if (p.length) notes.push(...p.map((x) => `high-protein version dropped: ${x}`));
     else {
       const id = `${slug}-high-protein`;
@@ -224,7 +352,7 @@ export function validateSet(brief: Brief, set: GeneratedSet): SetResult {
         id,
         variant_of: slug,
         variant: 'high-protein',
-        recipe: { ...toRecipe(id, h, brief.meal), variantOf: slug, variant: 'high-protein' },
+        recipe: { ...toRecipe(id, h, brief.meal, spec, spec ? highProteinTitle(brief.title) : undefined), variantOf: slug, variant: 'high-protein' },
       });
     }
   }

@@ -4,6 +4,7 @@
 import type { Profile, Rating, Recipe, RecipeMark } from './types';
 import { coreName, ingredientMatches } from './normalize';
 import { memoString } from './memo';
+import { hiddenAllergens } from './packagedAllergens';
 import type { TablePrefs } from './household';
 import { joinList, t as tr, type TKey } from '../i18n';
 
@@ -213,8 +214,11 @@ export function isAllergen(ingredient: string, allergies: string[]): boolean {
 export function violatesAllergies(recipe: Recipe, allergies: string[]): boolean {
   if (allergies.length === 0) return false;
   const hasAllergen = allergenCheck(allergies);
-  // Packaged products also list what they contain ("pesto" → pine nut, parmesan).
-  return recipe.ingredients.some((ing) => hasAllergen(ing.name) || (ing.contains ?? []).some(hasAllergen));
+  // Packaged products also list what they contain ("pesto" → pine nut, parmesan), and
+  // common ones are known by name even when a recipe doesn't say (domain/packagedAllergens).
+  return recipe.ingredients.some(
+    (ing) => hasAllergen(ing.name) || (ing.contains ?? []).some(hasAllergen) || hiddenAllergens(ing.name).some(hasAllergen),
+  );
 }
 
 /**
@@ -275,19 +279,32 @@ const SPANISH_ALLERGEN_GROUPS: Record<string, string> = {
   sesamo: 'sesame',
 };
 
+// Matched as substrings, so a word here must not hide inside other foods ("eel" is in "peel", "jack" in "jackfruit").
+const DAIRY = [
+  'milk', 'cheese', 'butter', 'cream', 'yogurt', 'cheddar', 'mozzarella', 'parmesan', 'feta', 'gruyere', 'gouda', 'provolone', 'brie',
+  'sour cream', 'ricotta', 'mascarpone', 'pecorino', 'paneer', 'halloumi', 'burrata', 'ghee', 'kefir', 'labneh', 'skyr', 'queso', 'cotija',
+  'crema', 'manchego', 'camembert', 'havarti', 'asiago', 'fontina', 'gorgonzola', 'boursin', 'whey', 'gelato', 'custard', 'monterey jack',
+  'pepper jack',
+];
+const TREE_NUTS = ['almond', 'walnut', 'pecan', 'cashew', 'pistachio', 'hazelnut', 'pine nut', 'macadamia', 'brazil nut'];
+const EGG = ['egg', 'mayo', 'mayonnaise', 'aioli', 'meringue'];
+
 /** Common allergen groups → ingredient words that contain them. */
 const ALLERGEN_GROUPS: Record<string, string[]> = {
-  dairy: ['milk', 'cheese', 'butter', 'cream', 'yogurt', 'cheddar', 'mozzarella', 'parmesan', 'feta', 'gruyere', 'gouda', 'provolone', 'brie', 'sour cream'],
+  dairy: DAIRY,
   gluten: GLUTEN,
   wheat: GLUTEN,
-  shellfish: ['shrimp', 'crab', 'lobster', 'scallop', 'clam', 'mussel', 'oyster'],
-  nuts: ['almond', 'walnut', 'pecan', 'cashew', 'pistachio', 'hazelnut', 'peanut', 'pine nut'],
-  'tree nuts': ['almond', 'walnut', 'pecan', 'cashew', 'pistachio', 'hazelnut', 'pine nut'],
+  shellfish: ['shrimp', 'prawn', 'crab', 'lobster', 'scallop', 'clam', 'mussel', 'oyster', 'crawfish', 'crayfish', 'langoustine', 'squid', 'calamari', 'octopus'],
+  nuts: [...TREE_NUTS, 'peanut'],
+  'tree nuts': TREE_NUTS,
   peanut: ['peanut'],
   peanuts: ['peanut'],
-  egg: ['egg', 'mayo', 'mayonnaise'],
-  eggs: ['egg', 'mayo', 'mayonnaise'],
-  fish: ['salmon', 'tuna', 'cod', 'tilapia', 'anchovy', 'fish'],
-  soy: ['soy', 'tofu', 'edamame'],
-  sesame: ['sesame', 'tahini'],
+  egg: EGG,
+  eggs: EGG,
+  fish: [
+    'salmon', 'tuna', 'cod', 'tilapia', 'anchovy', 'fish', 'sardine', 'mackerel', 'trout', 'halibut', 'haddock', 'pollock', 'snapper',
+    'swordfish', 'mahi', 'catfish', 'herring', 'bonito', 'branzino', 'sea bass', 'flounder', 'lox', 'caviar', 'unagi',
+  ],
+  soy: ['soy', 'tofu', 'edamame', 'tempeh', 'miso', 'natto'],
+  sesame: ['sesame', 'tahini', 'halva'],
 };

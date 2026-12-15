@@ -1803,21 +1803,6 @@ exports[`golden ranking (en) suggest: 3 ingredients 1`] = `
   },
   {
     "have": [
-      "yogurt",
-    ],
-    "id": "yogurt-bowl",
-    "missing": [
-      "berry",
-    ],
-    "reasons": [
-      "Just grab berry",
-      "Ready in 3 min",
-    ],
-    "score": 15.3,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "egg",
       "cheese",
     ],
@@ -2423,21 +2408,6 @@ exports[`golden ranking (en) suggest: 30 minutes, buy 2 1`] = `
   },
   {
     "have": [
-      "yogurt",
-    ],
-    "id": "yogurt-bowl",
-    "missing": [
-      "berry",
-    ],
-    "reasons": [
-      "Just grab berry",
-      "Ready in 3 min",
-    ],
-    "score": 15.3,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "egg",
       "cheese",
     ],
@@ -2707,6 +2677,25 @@ exports[`golden ranking (en) suggest: 30 minutes, buy 2 1`] = `
       "Sam doesn't like onion",
     ],
     "score": 7.666666666666667,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "egg",
+      "egg yolk",
+      "canadian bacon",
+    ],
+    "id": "eggs-benedict",
+    "missing": [
+      "english muffin",
+      "lemon juice",
+    ],
+    "reasons": [
+      "Finishes your leftover bacon",
+      "Just grab english muffin and lemon juice",
+      "Spicy: Mia prefers mild",
+    ],
+    "score": 6.5,
     "usesExpiring": [],
   },
   {
@@ -3388,21 +3377,6 @@ exports[`golden ranking (en) suggest: budget mode 1`] = `
   },
   {
     "have": [
-      "yogurt",
-    ],
-    "id": "yogurt-bowl",
-    "missing": [
-      "berry",
-    ],
-    "reasons": [
-      "Just grab berry",
-      "Ready in 3 min",
-    ],
-    "score": 11.100000000000001,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "bacon",
       "sharp cheddar cheese",
     ],
@@ -3521,6 +3495,25 @@ exports[`golden ranking (en) suggest: budget mode 1`] = `
     "usesExpiring": [
       "spinach",
     ],
+  },
+  {
+    "have": [
+      "egg",
+      "egg yolk",
+      "canadian bacon",
+    ],
+    "id": "eggs-benedict",
+    "missing": [
+      "english muffin",
+      "lemon juice",
+    ],
+    "reasons": [
+      "Finishes your leftover bacon",
+      "Just grab english muffin and lemon juice",
+      "Spicy: Mia prefers mild",
+    ],
+    "score": 5.61875,
+    "usesExpiring": [],
   },
   {
     "have": [
@@ -4373,6 +4366,25 @@ exports[`golden ranking (en) suggest: high protein, 20 minutes 1`] = `
   },
   {
     "have": [
+      "egg",
+      "egg yolk",
+      "canadian bacon",
+    ],
+    "id": "eggs-benedict-quick",
+    "missing": [
+      "english muffin",
+      "lemon juice",
+    ],
+    "reasons": [
+      "Finishes your leftover bacon",
+      "Just grab english muffin and lemon juice",
+      "Spicy: Mia prefers mild",
+    ],
+    "score": 7.166666666666667,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "ground beef",
       "yellow onion",
     ],
@@ -4386,25 +4398,6 @@ exports[`golden ranking (en) suggest: high protein, 20 minutes 1`] = `
       "Sam doesn't like onion",
     ],
     "score": 2.8,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "egg",
-      "canadian bacon",
-    ],
-    "id": "eggs-benedict-quick",
-    "missing": [
-      "egg yolk",
-      "english muffin",
-      "lemon juice",
-    ],
-    "reasons": [
-      "Finishes your leftover bacon",
-      "Just grab egg yolk, english muffin, and lemon juice",
-      "Spicy: Mia prefers mild",
-    ],
-    "score": -0.33333333333333326,
     "usesExpiring": [],
   },
   {
@@ -5559,21 +5552,6 @@ exports[`golden ranking (en) suggest: three days on 1`] = `
   },
   {
     "have": [
-      "yogurt",
-    ],
-    "id": "yogurt-bowl",
-    "missing": [
-      "berry",
-    ],
-    "reasons": [
-      "Just grab berry",
-      "Ready in 3 min",
-    ],
-    "score": 15.3,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "egg",
       "cheese",
     ],
@@ -6192,21 +6170,6 @@ exports[`golden ranking (en) suggest: tonight 1`] = `
   },
   {
     "have": [
-      "yogurt",
-    ],
-    "id": "yogurt-bowl",
-    "missing": [
-      "berry",
-    ],
-    "reasons": [
-      "Just grab berry",
-      "Ready in 3 min",
-    ],
-    "score": 15.3,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "egg",
       "cheese",
     ],
@@ -6526,12 +6489,6 @@ exports[`golden ranking (en) unlock suggestions 1`] = `
     "ingredient": "cooking spray",
     "unlocks": [
       "Waffle Iron Hash Browns",
-    ],
-  },
-  {
-    "ingredient": "berry",
-    "unlocks": [
-      "Yogurt & fruit bowl",
     ],
   },
   {
@@ -8406,21 +8363,6 @@ exports[`golden ranking (es) suggest: 3 ingredients 1`] = `
   },
   {
     "have": [
-      "yogurt",
-    ],
-    "id": "yogurt-bowl",
-    "missing": [
-      "berry",
-    ],
-    "reasons": [
-      "Solo te falta: berry",
-      "Listo en 3 min",
-    ],
-    "score": 15.3,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "egg",
       "cheese",
     ],
@@ -9026,21 +8968,6 @@ exports[`golden ranking (es) suggest: 30 minutes, buy 2 1`] = `
   },
   {
     "have": [
-      "yogurt",
-    ],
-    "id": "yogurt-bowl",
-    "missing": [
-      "berry",
-    ],
-    "reasons": [
-      "Solo te falta: berry",
-      "Listo en 3 min",
-    ],
-    "score": 15.3,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "egg",
       "cheese",
     ],
@@ -9310,6 +9237,25 @@ exports[`golden ranking (es) suggest: 30 minutes, buy 2 1`] = `
       "A Sam no le gusta: onion",
     ],
     "score": 7.666666666666667,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "egg",
+      "egg yolk",
+      "canadian bacon",
+    ],
+    "id": "eggs-benedict",
+    "missing": [
+      "english muffin",
+      "lemon juice",
+    ],
+    "reasons": [
+      "Acaba con lo que te queda de bacon",
+      "Solo te falta: english muffin y lemon juice",
+      "Picante: Mia lo prefiere suave",
+    ],
+    "score": 6.5,
     "usesExpiring": [],
   },
   {
@@ -9991,21 +9937,6 @@ exports[`golden ranking (es) suggest: budget mode 1`] = `
   },
   {
     "have": [
-      "yogurt",
-    ],
-    "id": "yogurt-bowl",
-    "missing": [
-      "berry",
-    ],
-    "reasons": [
-      "Solo te falta: berry",
-      "Listo en 3 min",
-    ],
-    "score": 11.100000000000001,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "bacon",
       "sharp cheddar cheese",
     ],
@@ -10124,6 +10055,25 @@ exports[`golden ranking (es) suggest: budget mode 1`] = `
     "usesExpiring": [
       "spinach",
     ],
+  },
+  {
+    "have": [
+      "egg",
+      "egg yolk",
+      "canadian bacon",
+    ],
+    "id": "eggs-benedict",
+    "missing": [
+      "english muffin",
+      "lemon juice",
+    ],
+    "reasons": [
+      "Acaba con lo que te queda de bacon",
+      "Solo te falta: english muffin y lemon juice",
+      "Picante: Mia lo prefiere suave",
+    ],
+    "score": 5.61875,
+    "usesExpiring": [],
   },
   {
     "have": [
@@ -10976,6 +10926,25 @@ exports[`golden ranking (es) suggest: high protein, 20 minutes 1`] = `
   },
   {
     "have": [
+      "egg",
+      "egg yolk",
+      "canadian bacon",
+    ],
+    "id": "eggs-benedict-quick",
+    "missing": [
+      "english muffin",
+      "lemon juice",
+    ],
+    "reasons": [
+      "Acaba con lo que te queda de bacon",
+      "Solo te falta: english muffin y lemon juice",
+      "Picante: Mia lo prefiere suave",
+    ],
+    "score": 7.166666666666667,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "ground beef",
       "yellow onion",
     ],
@@ -10989,25 +10958,6 @@ exports[`golden ranking (es) suggest: high protein, 20 minutes 1`] = `
       "A Sam no le gusta: onion",
     ],
     "score": 2.8,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "egg",
-      "canadian bacon",
-    ],
-    "id": "eggs-benedict-quick",
-    "missing": [
-      "egg yolk",
-      "english muffin",
-      "lemon juice",
-    ],
-    "reasons": [
-      "Acaba con lo que te queda de bacon",
-      "Solo te falta: egg yolk, english muffin y lemon juice",
-      "Picante: Mia lo prefiere suave",
-    ],
-    "score": -0.33333333333333326,
     "usesExpiring": [],
   },
   {
@@ -12162,21 +12112,6 @@ exports[`golden ranking (es) suggest: three days on 1`] = `
   },
   {
     "have": [
-      "yogurt",
-    ],
-    "id": "yogurt-bowl",
-    "missing": [
-      "berry",
-    ],
-    "reasons": [
-      "Solo te falta: berry",
-      "Listo en 3 min",
-    ],
-    "score": 15.3,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "egg",
       "cheese",
     ],
@@ -12795,21 +12730,6 @@ exports[`golden ranking (es) suggest: tonight 1`] = `
   },
   {
     "have": [
-      "yogurt",
-    ],
-    "id": "yogurt-bowl",
-    "missing": [
-      "berry",
-    ],
-    "reasons": [
-      "Solo te falta: berry",
-      "Listo en 3 min",
-    ],
-    "score": 15.3,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "egg",
       "cheese",
     ],
@@ -13129,12 +13049,6 @@ exports[`golden ranking (es) unlock suggestions 1`] = `
     "ingredient": "cooking spray",
     "unlocks": [
       "Waffle Iron Hash Browns",
-    ],
-  },
-  {
-    "ingredient": "berry",
-    "unlocks": [
-      "Yogurt & fruit bowl",
     ],
   },
   {

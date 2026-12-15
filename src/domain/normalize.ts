@@ -3,6 +3,7 @@
 // match through their English meaning (spanishFood.ts).
 
 import { englishFood, spanishName } from './spanishFood';
+import { aliasFood } from './foodAliases';
 import { memoPair, memoString } from './memo';
 
 const IRREGULAR: Record<string, string> = {
@@ -103,6 +104,17 @@ function coreNameNow(name: string): string {
 }
 
 /**
+ * The core name, with brand names and other spellings read as the food recipes name
+ * ("Boursin" → garlic and herb cheese spread, "mayo" → mayonnaise). For matching food
+ * to recipes only: what a food is filed under, and how long it keeps, use coreName.
+ */
+export const matchName = memoString((name: string): string => {
+  const english = englishFood(name);
+  const alias = aliasFood(english ?? name);
+  return alias ? coreName(alias) : coreName(name);
+});
+
+/**
  * Multi-word ingredients that are a different food from their last word.
  * "peanut butter" is not butter; "garlic powder" is not fresh garlic.
  */
@@ -163,10 +175,13 @@ const PREPARED_HEADS = new Set(['potsticker', 'dumpling', 'mandu', 'gyoza', 'bur
  */
 export const ingredientMatches = memoPair(ingredientMatchesNow);
 
+/** Recipe foods that are part of a whole food: eggs in the fridge give a recipe its yolks ("egg white" is already "egg"). */
+const PART_OF: Record<string, string> = { 'egg yolk': 'egg' };
+
 function ingredientMatchesNow(inventoryName: string, recipeName: string): boolean {
-  const a = coreName(inventoryName);
-  const b = coreName(recipeName);
-  if (a === b) return true;
+  const a = matchName(inventoryName);
+  const b = matchName(recipeName);
+  if (a === b || PART_OF[b] === a) return true;
   if (COMPOUNDS.has(a) || COMPOUNDS.has(b)) {
     // Only "green bell pepper" → "bell pepper" style suffix matches are allowed.
     return COMPOUNDS.has(b) && a.endsWith(' ' + b);
