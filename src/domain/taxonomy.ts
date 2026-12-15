@@ -290,7 +290,8 @@ const RULES: [RegExp, GroupId][] = [
   [/\b(chips|crisps|crackers|goldfish|pretzels|puffs|rice cakes)\b/, 'chips'],
   [/\b(chocolate|candy|cookies|brownies|gummies)\b/, 'chocolate'],
   [/\b(juice|smoothie|kombucha)\b/, 'juice'],
-  [/\b(cider|soda|sparkling|seltzer|coffee|tea|water|lemonade|electrolyte|sports drink)\b/, 'drinks'],
+  // Not water chestnuts.
+  [/\b(cider|soda|sparkling|seltzer|coffee|tea|water(?! chestnuts?\b)|lemonade|electrolyte|sports drink)\b/, 'drinks'],
   [/\b(turkey breast|deli|salami|pepperoni|prosciutto|bologna|roast beef|ham|pastrami|lunch meat|cold cuts)\b/, 'deli'],
   [/\b(sausage|sausages|bratwurst|hot dog|hot dogs|kielbasa|chorizo|andouille)\b/, 'sausages'],
   [/\b(shrimp|prawn|salmon|tuna steak|cod|tilapia|halibut|scallop|crab|lobster|fish|mussel|clam|calamari)\b/, 'seafood'],
@@ -338,9 +339,18 @@ export function isFrozenFood(name: string): boolean {
 /** Pick a sub-group for a food name. */
 export const classify = memoString(classifyNow);
 
+/**
+ * The dish a Spanish name reads as, with what it's made of in front ("pastel de zanahoria"
+ * is carrot cake). It's sorted and kept as the dish: a cake doesn't keep like carrots, a
+ * potato omelette (Spain's tortilla) like potatoes, or a vanilla sponge cake like vanilla extract.
+ */
+export function spanishDish(name: string): string | undefined {
+  return englishFood(name)?.match(/\b(?:cake|omelette|empanada|crepe|pancake|waffle|wafer|crouton|pastry|custard|souffle)s?$/)?.[0];
+}
+
 function classifyNow(name: string): GroupId {
   // Spanish names are sorted by the English food they mean ("queso crema" is cream cheese, not a dip).
-  const g = classifyEnglish(englishFood(name) ?? name);
+  const g = classifyEnglish(spanishDish(name) ?? englishFood(name) ?? name);
   // Frozen greens are blanched and keep in the freezer like other frozen vegetables. Leafy
   // greens means fresh ones, which have no freezer time, so frozen spinach would get 5 days.
   return g === 'leafy' && isFrozenFood(name) ? 'veg' : g;
