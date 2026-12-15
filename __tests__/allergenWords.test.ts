@@ -272,4 +272,9 @@ describe('allergy groups typed another way', () => {
     expect(violatesAllergies(recipe('chicken thigh', 'cashews', 'soy sauce'), ['tree nut'])).toBe(true);
     expect(violatesAllergies(recipe('chicken thigh', 'jasmine rice', 'garlic'), ['lactose', 'tree nut', 'shell fish'])).toBe(false);
   });
+
+  test('a name that is no group stays no group, even an object key', () => {
+    expect(isAllergen('butter', ['constructor allergy'])).toBe(false);
+    expect(isAllergen('butter', ['to string'])).toBe(false);
+  });
 });

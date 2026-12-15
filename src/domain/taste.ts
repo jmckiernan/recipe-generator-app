@@ -394,9 +394,14 @@ function typedGroups(allergy: string): string[] {
     .trim()
     .replace(/^(?:no|allergic to|allergy to) /, '')
     .replace(/ (?:allerg(?:y|ies|ic)|intoleran(?:ce|t)|sensitiv(?:e|ity)|free)$/, '');
-  if (ALLERGEN_GROUPS[a]) return [a];
-  const spanish = SPANISH_ALLERGEN_GROUPS[a];
-  return spanish ? [spanish] : (TYPED_ALLERGEN_GROUPS[a] ?? []);
+  if (own(ALLERGEN_GROUPS, a)) return [a];
+  const spanish = own(SPANISH_ALLERGEN_GROUPS, a);
+  return spanish ? [spanish] : (own(TYPED_ALLERGEN_GROUPS, a) ?? []);
+}
+
+/** The table's own entry: a typed "constructor" is no group. */
+function own<T>(table: Record<string, T>, key: string): T | undefined {
+  return Object.prototype.hasOwnProperty.call(table, key) ? table[key] : undefined;
 }
 
 // The words of each allergy group. A word counts anywhere in a name ("buttermilk",
