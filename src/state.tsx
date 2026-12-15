@@ -8,13 +8,20 @@
 // refresh() re-reads the bookmarks but hands screens the same food, recipes and profile,
 // so nothing is worked out again. The recipe bank (thousands of recipes, megabytes) is
 // read at start and again only after a download brings new recipes.
+//
+// Drinks are kept apart from food (domain/drinks): allRecipes, savedRecipes and
+// findRecipe never hold one. `drinks` has the ones the Drinks setting shows.
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import { useSQLiteContext, type SQLiteDatabase } from 'expo-sqlite';
-import type { InventoryItem, Profile, Rating, Recipe, RecipeMark, ShoppingItem } from './domain/types';
+import type { DrinksSetting, InventoryItem, Profile, Rating, Recipe, RecipeMark, ShoppingItem } from './domain/types';
 import * as repo from './db/repo';
 import { BUILTIN_RECIPES } from './data/recipes';
+import { BUILTIN_DRINKS } from './data/drinks';
+// cocktails.web.ts on the web; cocktails.ts (none, and no alcohol) on iOS and Android.
+import { ALCOHOL_ALLOWED, COCKTAILS } from './data/cocktails';
+import { drinkVisible, effectiveDrinks, isDrink, splitDrinks } from './domain/drinks';
 import { STORE_MEALS, storeMealsFor } from './data/storeMeals';
 import { rescheduleNudges } from './notifications';
 import { makeVariant, parseVariantId } from './domain/variants';
@@ -59,10 +66,24 @@ interface AppData {
    */
   tasteRatings: Rating[];
   markOf: (recipeId: string) => RecipeMark | undefined;
+  /** Your saved and imported recipes. Food only: saved drinks are in `drinks`. */
   savedRecipes: Recipe[];
   /** Saved + recipe bank + built-in recipes (main recipes only, no bank versions),
-   *  plus store meals from the stores you shop at. */
+   *  plus store meals from the stores you shop at. Food only, never a drink. */
   allRecipes: Recipe[];
+  /**
+   * The drinks the Drinks setting shows, yours first: none when it's off; zero-proof
+   * drinks; and with "All drinks" (the web only) cocktails too.
+   */
+  drinks: Recipe[];
+  /** The Drinks setting in effect on this device. "all" only where this build may show alcohol. */
+  drinksSetting: DrinksSetting;
+  /** This build may show drinks with alcohol: the web app. The phone app shows zero-proof drinks only. */
+  alcoholAllowed: boolean;
+  /** A drink the Drinks setting shows, by id. */
+  findDrink: (id: string) => Recipe | undefined;
+  /** Why a drink isn't shown: Drinks are off, or it has alcohol. Undefined if there's no such drink. */
+  hiddenDrink: (id: string) => 'off' | 'alcohol' | undefined;
   /** Ready-made 20-minute and high-protein versions of bank dishes, by dish id. */
   bankVersions: Map<string, BankVersions>;
   /** App-wide settings an admin can change (Taste → Admin). */
@@ -73,6 +94,7 @@ interface AppData {
   usedCounts: Map<string, number>;
   today: Macros & { meals: number };
   refresh: () => Promise<void>;
+  /** A food recipe by id (or a version of one). Never a drink: see findDrink. */
   findRecipe: (id: string) => Recipe | undefined;
 }
 
@@ -219,10 +241,12 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
   // Store meals from the stores you shop at; other profile changes keep the same list.
   const storesKey = JSON.stringify(profile.myStores);
   const storeMeals = useMemo(() => storeMealsFor(JSON.parse(storesKey)), [storesKey]);
-  const allRecipes = useMemo(
-    () => combineRecipes(savedRecipes, b.recipes, BUILTIN_RECIPES, storeMeals),
+  // Food and drinks apart: no drink reaches Tonight, the week plan, search or any other food feature.
+  const split = useMemo(
+    () => splitDrinks(combineRecipes(savedRecipes, b.recipes, BUILTIN_RECIPES, storeMeals)),
     [savedRecipes, b.recipes, storeMeals],
   );
+  const allRecipes = split.food;
   const bankVersions = useMemo(() => versionsByMain(b.variants.values()), [b.variants]);
 
   // Who you're cooking for: household members (if in one) and people without an account.
@@ -246,7 +270,9 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
   const findRecipe = useMemo(() => {
     const byId = new Map(allRecipes.map((r) => [r.id, r]));
     // Store meals open from the Store meals page even for stores you haven't picked.
-    const lookup = (id: string) => byId.get(id) ?? b.variants.get(id) ?? pending.get(id) ?? STORE_MEALS.find((r) => r.id === id);
+    // An AI result waiting to be saved can be a drink: that's findDrink's.
+    const food = (r: Recipe | undefined) => (r && !isDrink(r) ? r : undefined);
+    const lookup = (id: string) => byId.get(id) ?? b.variants.get(id) ?? food(pending.get(id)) ?? STORE_MEALS.find((r) => r.id === id);
     return (id: string): Recipe | undefined => {
       const direct = lookup(id);
       if (direct) return direct;
@@ -256,10 +282,41 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
     };
   }, [allRecipes, b.variants, allergies, dislikes]);
 
+  // Drinks: the ones the Drinks setting shows, and lookups by id for a drink's page.
+  const drinksSetting = effectiveDrinks(profile.drinks, ALCOHOL_ALLOWED);
+  const drinkPool = useMemo(() => combineRecipes(split.drinks, BUILTIN_DRINKS, COCKTAILS), [split.drinks]);
+  const drinks = useMemo(() => drinkPool.filter((r) => drinkVisible(r, drinksSetting)), [drinkPool, drinksSetting]);
+  const { findDrink, hiddenDrink } = useMemo(() => {
+    const byId = new Map(drinkPool.map((r) => [r.id, r]));
+    // An AI result waiting to be saved can be a drink.
+    const anyDrink = (id: string) => {
+      const r = byId.get(id) ?? pending.get(id);
+      return r && isDrink(r) ? r : undefined;
+    };
+    return {
+      findDrink: (id: string) => {
+        const r = anyDrink(id);
+        return r && drinkVisible(r, drinksSetting) ? r : undefined;
+      },
+      hiddenDrink: (id: string): 'off' | 'alcohol' | undefined => {
+        const r = anyDrink(id);
+        if (!r || drinkVisible(r, drinksSetting)) return undefined;
+        return drinksSetting === 'off' ? 'off' : 'alcohol';
+      },
+    };
+  }, [drinkPool, drinksSetting]);
+  const savedFood = useMemo(() => savedRecipes.filter((r) => !isDrink(r)), [savedRecipes]);
+
   const ready = loaded !== null && bank !== null;
   const value = useMemo<AppData>(
     () => ({
       ...d,
+      savedRecipes: savedFood,
+      drinks,
+      drinksSetting,
+      alcoholAllowed: ALCOHOL_ALLOWED,
+      findDrink,
+      hiddenDrink,
       tasteRatings,
       markOf,
       planningProfile,
@@ -270,7 +327,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
       refresh,
       findRecipe,
     }),
-    [d, tasteRatings, markOf, planningProfile, household, ready, allRecipes, bankVersions, refresh, findRecipe],
+    [d, savedFood, drinks, drinksSetting, findDrink, hiddenDrink, tasteRatings, markOf, planningProfile, household, ready, allRecipes, bankVersions, refresh, findRecipe],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

@@ -587,6 +587,14 @@ export default function Tonight() {
             : tr('tonight.shortcuts.videosBody')
         }
       />
+      {/* Only once Drinks is turned on in Taste & settings. */}
+      {data.drinksSetting !== 'off' && (
+        <LinkCard
+          href="/drinks"
+          title={tr('drinks.shortcutTitle')}
+          body={data.drinksSetting === 'all' ? tr('drinks.shortcutBodyAll') : tr('drinks.shortcutBody')}
+        />
+      )}
     </View>
   );
 

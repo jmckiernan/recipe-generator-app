@@ -697,6 +697,20 @@ export const en = {
         c1: 'Add Chipotle to favorites. A Chipotle-style recipe shows on Tonight (if you have its foods) with savings.',
       },
     },
+    drinks: {
+      name: 'Drinks',
+      where: 'Taste & settings → Drinks (off by default); then Tonight → Drinks (sidebar: Drinks)',
+      how: {
+        h1: 'Off unless you turn it on, and kept on this device only. The phone app has zero-proof drinks only. On the web, "All drinks" adds about 50 classic cocktails after asking your age (21 or older in the US, the legal drinking age elsewhere).',
+        h2: 'Drinks never show up in Tonight\'s suggestions, the week plan, search or collections. Spirits, wine and beer go in a Bar section of My Food, and restock never suggests them.',
+        h3: 'The Drinks screen lists what you can make now, what\'s one thing away, and the one thing to buy that opens up the most drinks (never alcohol). It knows brands ("Cointreau" is orange liqueur), mixers that are the same thing (club soda, seltzer) and what you can make (simple syrup from sugar, lime juice from limes).',
+        h4: 'A drink\'s page shows bar measures (oz, or ml at 30 ml to the ounce), the glass and the garnish, and, for a cocktail, about how many US standard drinks it is. A drink only counts as zero-proof when nothing in it is alcohol: no bitters, no "non-alcoholic" beer or wine, no cocktail name.',
+      },
+      check: {
+        c1: 'Turn on Drinks in Taste & settings: Drinks shows on Tonight. Add limes, sugar, mint and soda water to My Food: Lime & mint fizz is under Make now.',
+        c2: 'On the web, choose All drinks and answer the age question: cocktails show, each with a link to its zero-proof version. In the phone app the setting offers only Off and Zero-proof drinks.',
+      },
+    },
     'week-plan': {
       name: 'Week plan',
       where: 'Plan tab (sidebar: Week plan)',
@@ -1789,6 +1803,20 @@ export const es: typeof en = {
       },
       check: {
         c1: 'Agrega Chipotle a tus favoritos. Una receta estilo Chipotle aparece en Esta noche (si tienes sus ingredientes) con el ahorro.',
+      },
+    },
+    drinks: {
+      name: 'Bebidas',
+      where: 'Gustos y ajustes → Bebidas (desactivado de inicio); luego Esta noche → Bebidas (barra lateral: Bebidas)',
+      how: {
+        h1: 'Desactivado a menos que lo actives, y se guarda solo en este dispositivo. La app del teléfono solo tiene bebidas sin alcohol. En la web, "Todas las bebidas" agrega unos 50 cócteles clásicos después de preguntar tu edad (21 años o más en EE. UU.; la edad legal para beber en otros lugares).',
+        h2: 'Las bebidas nunca aparecen en las sugerencias de Esta noche, el plan de la semana, la búsqueda ni las colecciones. Los destilados, el vino y la cerveza van en una sección Bar de Mi comida, y las sugerencias para reponer nunca los incluyen.',
+        h3: 'La pantalla Bebidas muestra lo que puedes preparar ya, lo que está a una cosa de distancia y la única cosa que conviene comprar para preparar más bebidas (nunca alcohol). Reconoce marcas ("Cointreau" es licor de naranja), mezcladores que son lo mismo (agua mineral, agua con gas) y lo que puedes preparar tú (jarabe simple con azúcar, jugo de limón con limones).',
+        h4: 'La página de una bebida muestra medidas de bar (oz, o ml a 30 ml por onza), el vaso y la decoración y, en un cóctel, aproximadamente cuántos tragos estándar de EE. UU. tiene. Una bebida solo cuenta como sin alcohol cuando nada en ella es alcohol: ni amargos, ni cerveza o vino "sin alcohol", ni nombre de cóctel.',
+      },
+      check: {
+        c1: 'Activa Bebidas en Gustos y ajustes: Bebidas aparece en Esta noche. Agrega limones, azúcar, menta y agua mineral a Mi comida: Lime & mint fizz aparece en Prepáralas ya.',
+        c2: 'En la web, elige Todas las bebidas y responde la pregunta de la edad: aparecen los cócteles, cada uno con un enlace a su versión sin alcohol. En la app del teléfono el ajuste solo ofrece Desactivado y Bebidas sin alcohol.',
       },
     },
     'week-plan': {
