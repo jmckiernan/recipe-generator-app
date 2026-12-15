@@ -230,14 +230,26 @@ function allergenCheck(allergies: string[]): (name: string) => boolean {
   let check = allergenChecks.get(key);
   if (!check) {
     const terms = allergies.map((a) => a.toLowerCase().trim()).filter(Boolean);
-    // Spanish group names ("lácteos", "mariscos", "nueces") expand like the English ones.
-    const expand = (a: string): string[] => ALLERGEN_GROUPS[a] ?? ALLERGEN_GROUPS[SPANISH_ALLERGEN_GROUPS[fold(a)] ?? ''] ?? [a];
-    const all = terms.flatMap(expand);
+    // An allergy group ("dairy"; in Spanish "lácteos") stands for its words; anything else for itself.
+    const lists = terms.map((a) => {
+      const group = ALLERGEN_GROUPS[a] ? a : SPANISH_ALLERGEN_GROUPS[fold(a)];
+      return {
+        words: group ? ALLERGEN_GROUPS[group].map((w) => allergenWord(w, true)) : [allergenWord(a, false)],
+        free: group ? FREE_FROM[group] : undefined,
+      };
+    });
     check = memoString((name: string) => {
       const n = name.toLowerCase();
-      // The English, brand-resolved name too: "ajonjolí" is sesame, and Nutella has hazelnuts.
+      if (terms.includes(n)) return true;
+      // The English, brand-resolved name too: "ajonjolí" is sesame seed, Nutella a hazelnut spread.
+      // A free-from label on either name holds ("vegan butter").
       const en = matchName(name);
-      return terms.includes(n) || all.some((a) => hasAllergenWord(n, en, a));
+      const names = en === n ? [n] : [n, en];
+      const folded = names.map(fold);
+      return lists.some(
+        ({ words, free }) =>
+          !folded.some((f) => free?.test(f)) && words.some((w) => names.some((x, i) => hasAllergenWord(x, folded[i], w))),
+      );
     });
     if (allergenChecks.size >= 50) allergenChecks.clear();
     allergenChecks.set(key, check);
@@ -247,57 +259,44 @@ function allergenCheck(allergies: string[]): (name: string) => boolean {
 
 const allergenChecks = new Map<string, (name: string) => boolean>();
 
-/**
- * True when a food name has this allergen word in it, as written (n) or in English (en).
- * Substrings, so "cheddar cheese" has cheese and "buttermilk" butter, but a look-alike
- * that only shares the word doesn't count: "peanut butter" isn't butter (LOOKALIKES).
- */
-function hasAllergenWord(n: string, en: string, a: string): boolean {
-  const n2 = withoutLookalike(n, a);
-  const en2 = withoutLookalike(en, a);
-  if (n2.includes(a) || en2.includes(a)) return true;
-  // Whole words through the English meaning ("camarones" are shrimp, "crema" is cream), but
-  // not the word in a look-alike: "butter lettuce" mentions butter, "cream of tartar" cream.
-  const en3 = withoutLookalike(en2, matchName(a));
-  return en3 === en ? ingredientMentions(n, a) : en3 !== '' && ingredientMentions(en3, a);
+interface AllergenWord {
+  word: string;
+  /** Without accents, as names are compared. */
+  folded: string;
+  /**
+   * Foods that never hold it, also under the name it stands for ("crema" is cream), and for
+   * an allergy group the same food made without it (MADE_WITHOUT).
+   */
+  safe: RegExp | undefined;
 }
 
-/**
- * Look-alikes: foods with an allergen word in their name that don't have the allergen,
- * by that word. Peanut butter has no butter, eggplant no egg, oyster mushrooms no oysters.
- * One counts only as the whole name or the end of it, singular or plural: "creamy peanut
- * butter" and "canned coconut milk" are look-alikes, but "peanut butter cups" (milk
- * chocolate) and "coconut milk powder" (often milk protein) are other foods. The rest of
- * the name still counts: "almond milk" is still almonds. Only the name: what a product is
- * made of is up to packagedAllergens (cookie butter is made of cookies, which have milk).
- * Safety: only foods that never have the allergen. When unsure, leave a food out.
- */
-const LOOKALIKES: Record<string, readonly string[]> = {
-  butter: [
-    'peanut butter', 'almond butter', 'cashew butter', 'apple butter', 'cocoa butter', 'cacao butter', 'cookie butter',
-    'butter bean', 'butter lettuce', 'butterhead lettuce', 'butternut', 'butternut squash',
-  ],
-  // "Creamy" peanut butter is smooth, not made with cream.
-  cream: ['cream of tartar', 'creamy peanut butter', 'creamy almond butter', 'creamy cashew butter'],
-  // Peanut butter, in Spanish ("crema" is a dairy word too).
-  crema: ['crema de cacahuate', 'crema de maní', 'crema de mani'],
-  milk: ['coconut milk', 'almond milk', 'oat milk'],
-  egg: ['eggplant'],
-  oyster: ['oyster mushroom', 'oyster cracker'],
+const allergenWord = (word: string, inGroup: boolean): AllergenWord => {
+  const look = (m: Record<string, RegExp | undefined>) => m[word] ?? m[coreName(word)];
+  const patterns = [look(NOT_ALLERGEN), inGroup ? look(MADE_WITHOUT) : undefined].filter((p): p is RegExp => p !== undefined);
+  return { word, folded: fold(word), safe: patterns.length ? safe(...patterns) : undefined };
 };
 
-/** Each word's look-alikes as one pattern: the whole name or its last words, singular or plural. */
-const LOOKALIKE_AT_END = new Map(
-  Object.entries(LOOKALIKES).map(([word, foods]) => [word, new RegExp(`(?:^|[^a-z])(?:${foods.join('|')})(?:e?s)?$`)]),
-);
-
-/** The name without a look-alike for this word at its end: "creamy peanut butter" → "creamy", for butter. */
-function withoutLookalike(name: string, word: string): string {
-  const m = LOOKALIKE_AT_END.get(word)?.exec(name);
-  return m ? name.slice(0, m.index) : name;
+/**
+ * The food name holds this allergen word ("buttermilk" holds milk), other than in a food
+ * that never holds the allergen (NOT_ALLERGEN). Those are taken out and the rest of the
+ * name still counts: "coconut milk and butter" holds butter.
+ */
+function hasAllergenWord(name: string, folded: string, { word, folded: w, safe }: AllergenWord): boolean {
+  const rest = safe ? folded.replace(safe, ' ') : folded;
+  if (rest === folded) return folded.includes(w) || sameFood(name, word);
+  const left = rest.replace(/\s+/g, ' ').trim();
+  return left !== '' && (left.includes(w) || sameFood(left, word));
 }
 
-const GLUTEN = ['bread', 'pasta', 'flour', 'tortilla', 'bun', 'bagel', 'pita', 'naan', 'noodle', 'couscous', 'soy sauce', 'gnocchi', 'english muffin', 'crouton', 'wheat', 'pizza dough', 'penne', 'spaghetti'];
+/**
+ * The name is this allergen word, in other words ("anchovies", or in Spanish "salsa de
+ * soya" for soy sauce). An allergen of several words needs a food named as fully:
+ * "chicken" isn't "cream of chicken", and "white chocolate" isn't any chocolate.
+ */
+function sameFood(name: string, word: string): boolean {
+  if (word.includes(' ') && !(coreName(name).includes(' ') && coreName(word).includes(' '))) return false;
+  return ingredientMatches(name, word);
+}
 
 const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
@@ -331,35 +330,181 @@ const SPANISH_ALLERGEN_GROUPS: Record<string, string> = {
   sesamo: 'sesame',
 };
 
-// Matched as substrings, so a word here must not hide inside other foods ("eel" is in "peel", "jack" in
-// "jackfruit"), except look-alikes listed in LOOKALIKES ("peanut butter", "eggplant").
+// The words of each allergy group. A word counts anywhere in a name ("buttermilk",
+// "cheesecake", "walnuts"), so keep them long enough not to turn up in other foods:
+// not "ale" (kale), "eel" (orange peel), "lassi" (classic), "jack" (jackfruit).
+
 const DAIRY = [
-  'milk', 'cheese', 'butter', 'cream', 'yogurt', 'cheddar', 'mozzarella', 'parmesan', 'feta', 'gruyere', 'gouda', 'provolone', 'brie',
-  'sour cream', 'ricotta', 'mascarpone', 'pecorino', 'paneer', 'halloumi', 'burrata', 'ghee', 'kefir', 'labneh', 'skyr', 'queso', 'cotija',
-  'crema', 'manchego', 'camembert', 'havarti', 'asiago', 'fontina', 'gorgonzola', 'boursin', 'whey', 'gelato', 'custard', 'monterey jack',
-  'pepper jack',
-  // Milk and cream under names without either word. Accents are dropped in the English name ("crème fraîche").
-  'half-and-half', 'half and half', 'half & half', 'creme fraiche',
+  'milk', 'cream', 'butter', 'cheese', 'yogurt', 'yoghurt', 'ghee', 'whey', 'casein', 'lactose', 'kefir', 'skyr', 'labneh', 'quark',
+  'creme fraiche', 'crema', 'half-and-half', 'half and half', 'custard', 'gelato', 'dulce de leche', 'white chocolate', 'chocolate chip',
+  'nutella', 'hazelnut spread',
+  'cheddar', 'mozzarella', 'parmesan', 'feta', 'gruyere', 'gouda', 'provolone', 'brie', 'ricotta', 'mascarpone', 'paneer', 'burrata',
+  'halloumi', 'queso', 'cotija', 'pecorino', 'romano', 'asiago', 'gorgonzola', 'roquefort', 'camembert', 'fontina', 'havarti', 'emment',
+  'manchego', 'monterey jack', 'pepper jack', 'colby', 'muenster',
+  // Made with milk, cream, butter or cheese.
+  'alfredo', 'bechamel', 'tzatziki', 'raita', 'ranch', 'pesto', 'caesar', 'brioche', 'croissant',
+  // Most protein powder is whey or casein; plant protein says so.
+  'protein powder',
 ];
-const TREE_NUTS = ['almond', 'walnut', 'pecan', 'cashew', 'pistachio', 'hazelnut', 'pine nut', 'macadamia', 'brazil nut'];
-const EGG = ['egg', 'mayo', 'mayonnaise', 'aioli', 'meringue'];
+
+// Wheat, barley and rye, and what's made from them.
+const GLUTEN = [
+  'wheat', 'flour', 'gluten', 'barley', 'rye', 'malt', 'semolina', 'farro', 'spelt', 'bulgur', 'bulghur', 'freekeh', 'kamut', 'einkorn',
+  'triticale', 'seitan', 'couscous', 'tabbouleh', 'tabouleh', 'tabouli',
+  'bread', 'bun', 'bagel', 'pita', 'naan', 'tortilla', 'muffin', 'crouton', 'panko', 'cracker', 'graham', 'pretzel', 'pastry', 'pie crust',
+  'pie shell', 'phyllo', 'filo', 'croissant', 'brioche', 'challah', 'baguette', 'ciabatta', 'focaccia', 'dinner roll', 'crescent roll',
+  'cinnamon roll', 'hoagie roll', 'sub roll', 'kaiser roll', 'dough', 'biscuit', 'scone', 'cake', 'cookie', 'wafer', 'oreo', 'pancake',
+  'waffle', 'crepe', 'batter', 'tempura', 'stuffing', 'cereal', 'caesar salad',
+  'pasta', 'noodle', 'spaghetti', 'penne', 'macaroni', 'fettuccine', 'fettucine', 'linguine', 'linguini', 'rigatoni', 'ziti', 'rotini',
+  'fusilli', 'farfalle', 'orecchiette', 'tagliatelle', 'pappardelle', 'bucatini', 'cavatappi', 'campanelle', 'gemelli', 'manicotti',
+  'cannelloni', 'ravioli', 'tortellini', 'tortelloni', 'agnolotti', 'capellini', 'vermicelli', 'orzo', 'pastina', 'lasagna', 'lasagne',
+  'gnocchi', 'spaetzle', 'pierog', 'perog', 'udon', 'ramen', 'soba', 'somen', 'lo mein', 'chow mein', 'wonton', 'dumpling', 'gyoza',
+  'potsticker', 'egg roll', 'spring roll', 'empanada',
+  // Sauces and mixes made with wheat, and beer, brewed from barley or wheat.
+  'soy sauce', 'shoyu', 'teriyaki', 'hoisin', 'oyster sauce', 'ponzu', 'gochujang', 'doenjang', 'kecap', 'roux', 'gravy',
+  'cream of chicken', 'cream of mushroom', 'cream of celery', 'cream of potato', 'imitation crab', 'surimi', 'beer', 'stout', 'lager',
+];
+
+const EGG = [
+  'egg', 'mayo', 'aioli', 'meringue', 'hollandaise', 'bearnaise', 'custard', 'brioche', 'challah', 'tartar sauce', 'caesar',
+  'ranch dressing', 'wonton', 'lo mein', 'quiche', 'frittata', 'omelet', 'souffle', 'pavlova',
+];
+
+const TREE_NUTS = [
+  'almond', 'walnut', 'pecan', 'cashew', 'pistachio', 'hazelnut', 'filbert', 'pine nut', 'pignoli', 'pinoli', 'macadamia', 'brazil nut',
+  'nuts', 'mixed nut', 'nut butter', 'nut milk', 'marzipan', 'nutella', 'praline', 'frangipane', 'gianduja', 'nougat', 'baklava',
+  'amaretti', 'pesto',
+];
+
+const PEANUT = ['peanut', 'groundnut', 'satay', 'arachis'];
+
+const FISH = [
+  'fish', 'anchov', 'salmon', 'tuna', 'cod', 'tilapia', 'sardine', 'mackerel', 'trout', 'halibut', 'haddock', 'pollock', 'pollack',
+  'snapper', 'bass', 'mahi', 'herring', 'flounder', 'sole', 'branzino', 'grouper', 'swai', 'barramundi', 'arctic char', 'bonito', 'dashi',
+  'katsuobushi', 'worcester', 'caesar', 'nam pla', 'caviar', 'tobiko', 'masago', 'ikura', 'lox', 'gravlax', 'bacalao', 'bacalhau',
+  'kipper', 'imitation crab', 'surimi', 'kamaboko', 'furikake', 'unagi',
+];
+
+// Crustaceans and molluscs.
+const SHELLFISH = [
+  'shellfish', 'shrimp', 'prawn', 'crab', 'lobster', 'crayfish', 'crawfish', 'langoustine', 'langostino', 'scampi', 'krill', 'scallop',
+  'clam', 'mussel', 'oyster', 'squid', 'calamari', 'octopus', 'cuttlefish', 'abalone', 'cockle', 'whelk', 'conch',
+];
+
+const SOY = [
+  'soy', 'tofu', 'edamame', 'miso', 'tempeh', 'tamari', 'shoyu', 'natto', 'teriyaki', 'hoisin', 'ponzu', 'gochujang', 'doenjang', 'kecap',
+  'black bean sauce', 'bean curd', 'yuba', 'okara',
+];
+
+const SESAME = [
+  'sesame', 'tahin', 'hummus', 'houmous', 'halva', 'zaatar', "za'atar", 'za atar', 'furikake', 'gomasio', 'gomashio', 'benne',
+  'baba ganoush', 'baba ghanoush', 'everything bagel',
+];
 
 /** Common allergen groups → ingredient words that contain them. */
 const ALLERGEN_GROUPS: Record<string, string[]> = {
   dairy: DAIRY,
   gluten: GLUTEN,
   wheat: GLUTEN,
-  shellfish: ['shrimp', 'prawn', 'crab', 'lobster', 'scallop', 'clam', 'mussel', 'oyster', 'crawfish', 'crayfish', 'langoustine', 'squid', 'calamari', 'octopus'],
-  nuts: [...TREE_NUTS, 'peanut'],
+  shellfish: SHELLFISH,
+  nuts: [...TREE_NUTS, ...PEANUT],
   'tree nuts': TREE_NUTS,
-  peanut: ['peanut'],
-  peanuts: ['peanut'],
+  peanut: PEANUT,
+  peanuts: PEANUT,
   egg: EGG,
   eggs: EGG,
-  fish: [
-    'salmon', 'tuna', 'cod', 'tilapia', 'anchovy', 'fish', 'sardine', 'mackerel', 'trout', 'halibut', 'haddock', 'pollock', 'snapper',
-    'swordfish', 'mahi', 'catfish', 'herring', 'bonito', 'branzino', 'sea bass', 'flounder', 'lox', 'caviar', 'unagi',
-  ],
-  soy: ['soy', 'tofu', 'edamame', 'tempeh', 'miso', 'natto'],
-  sesame: ['sesame', 'tahini', 'halva'],
+  fish: FISH,
+  soy: SOY,
+  sesame: SESAME,
+};
+
+/**
+ * Names that say a food is free of the allergen ("gluten-free pasta", "vegan butter"): the
+ * group's words don't count in them. Only claims that hold: not "non-dairy" (non-dairy
+ * creamer can hold milk protein), "lactose-free" (still milk) or, for a wheat allergy,
+ * "gluten-free" (gluten-free food can be made with wheat starch).
+ */
+const FREE_FROM: Record<string, RegExp | undefined> = {
+  dairy: /\b(?:vegan|dairy[- ]free)\b/,
+  gluten: /\bgluten[- ]free\b/,
+  egg: /\b(?:vegan|egg[- ]free|eggless)\b/,
+  eggs: /\b(?:vegan|egg[- ]free|eggless)\b/,
+};
+
+/** One pattern from several, to take out every match. */
+const safe = (...patterns: RegExp[]) => new RegExp(patterns.map((p) => p.source).join('|'), 'g');
+
+// A pattern ending in $ is the food itself, with words before it only describing it
+// ("creamy peanut butter", "canned light coconut milk"). Food made with it may hold the
+// allergen: "peanut butter cups" (milk chocolate), "butternut squash soup" (cream).
+const NUT_BUTTER = /(?:\b(?:creamy|crunchy|smooth|chunky) )?\b(?:peanut|almond|cashew|pistachio|hazelnut|walnut|pecan|macadamia|sunflower(?: seed)?|pumpkin seed|seed|nut|soy ?nut|cocoa|cacao|apple|pumpkin) butters?$/;
+const PLANT_MILK = /\b(?:coconut|almond|oat|soy|soya|rice|cashew|hemp|pea|flax(?:seed)?|macadamia|hazelnut|pistachio|walnut|nut)(?: milk)? (?:milk|cream|creamer|yogurt|yoghurt)s?$|\bcream of coconut$/;
+const GF_FLOUR = /\b(?:almond|coconut|(?:brown |sweet |white |glutinous )?rice|chickpea|garbanzo(?: bean)?|tapioca|cassava|potato|sorghum|teff|millet|corn|buckwheat|quinoa|amaranth|arrowroot|banana|lupin|hazelnut|cashew|pistachio|walnut|pecan|peanut|tiger ?nut|sunflower(?: seed)?|flax(?:seed)?|lentil|chestnut|plantain) ?flours?$/;
+
+/**
+ * Foods whose names hold an allergen word but never the allergen, by allergen word:
+ * no butter in butternut squash or peanut butter, no egg in eggplant, no wheat in
+ * buckwheat, no oyster in oyster crackers. Only foods that never hold it go here; they
+ * hold for any allergy, a group or one you type.
+ */
+const NOT_ALLERGEN: Record<string, RegExp | undefined> = {
+  // Dairy
+  milk: safe(PLANT_MILK),
+  cream: safe(PLANT_MILK, NUT_BUTTER, /\bcream of tartar\b/, /\bcream sodas?$/),
+  yogurt: safe(PLANT_MILK),
+  yoghurt: safe(PLANT_MILK),
+  butter: safe(NUT_BUTTER, /\bbutternut(?: squash(?:es)?)?$/, /\bbuttercup squash(?:es)?$/, /\bbutter ?beans?$/, /\bbutter(?:head)? lettuce$/, /\bbutterflied\b/),
+  cheese: safe(/\bcheesecloth\b/),
+  romano: safe(/\bromano beans?\b/),
+  ranch: safe(/\brancher[oa]s?\b/),
+  // Gluten
+  wheat: safe(/\bbuckwheat\b/),
+  pasta: safe(/\bpasta sauces?$/),
+  spaghetti: safe(/\bspaghetti squash(?:es)?$/),
+  bagel: safe(/\bbagel seasoning$/),
+  bread: safe(/\bbreadfruits?\b/, /\bsweetbreads?\b/),
+  bun: safe(/\bbunch(?:es|ing)?\b/),
+  pita: safe(/\bpita(?:ha)?yas?\b/, /\bpapitas?\b/),
+  cake: safe(/\brice cakes?$/),
+  malt: safe(/\bmalt(?:odextrin|ose|itol)\b/),
+  rye: safe(/\b(?:air ?)?fryers?\b/),
+  beer: safe(/\b(?:ginger|root|birch) ?beers?\b/),
+  // Nuts: peanuts are legumes and coconut isn't a tree nut.
+  nuts: safe(/\b(?:dough|do|coco|pea|ground)nuts\b/, /\bwater chestnuts\b/),
+  'nut butter': safe(/\b(?:pea|ground|coco)nut butters?\b/),
+  'nut milk': safe(/\b(?:pea|ground|coco)nut milks?\b/),
+  // Egg
+  egg: safe(/\beggplants?$/, /\bvegg(?:ies|ie|y)\b/, /\breggiano\b/),
+  // Fish and shellfish: crayfish and cuttlefish are shellfish.
+  fish: safe(/\b(?:shell|cray|craw|jelly|star|cuttle)fish\b/),
+  tuna: safe(/\baceitunas?\b/),
+  sole: safe(/\bposoles?\b/),
+  caviar: safe(/\b(?:texas|cowboy|eggplant) caviar\b/),
+  crab: safe(/\bcrab ?apples?\b/),
+  lobster: safe(/\blobster mushrooms?\b/),
+  oyster: safe(/\boyster (?:mushrooms?|crackers?)\b/),
+  scallop: safe(/\bscalloped\b/),
+  conch: safe(/\bconch(?:as?|iglie|iglioni)\b/),
+  // Soy
+  tamari: safe(/\btamarinds?\b/),
+  natto: safe(/\bannatto\b/),
+};
+
+/**
+ * The same food made without the allergen: corn tortillas and rice noodles hold no gluten,
+ * plant protein powder no milk. Only for an allergy group, like the free-from labels above:
+ * someone who types "tortilla" or "protein powder" as an allergy means every one.
+ */
+const MADE_WITHOUT: Record<string, RegExp | undefined> = {
+  // Dairy: most protein powder is whey or casein; plant protein says so.
+  'protein powder': safe(/\b(?:pea|soy|rice|brown rice|hemp|pumpkin seed|plant|plant[- ]based) protein powders?$/),
+  // Gluten
+  flour: safe(GF_FLOUR),
+  tortilla: safe(/\bcorn tortillas?$/),
+  noodle: safe(
+    /\b(?:rice|rice vermicelli|glass|cellophane|mung bean|bean thread|sweet potato(?: starch)?|potato starch|shirataki|konjac|kelp|zucchini|squash|vegetable|veggie|tofu) noodles?$/,
+  ),
+  vermicelli: safe(/\b(?:rice vermicelli|vermicelli rice)(?: noodles?)?$/),
+  pasta: safe(/\b(?:chickpea|lentil|black bean|edamame|soybean|rice|corn|quinoa|zucchini|konjac) pastas?$/),
+  rye: safe(/\brye whiske?y\b/),
 };

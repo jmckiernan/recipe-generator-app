@@ -5,8 +5,8 @@
 //   2. swaps that add protein without much else (Greek yogurt for sour cream or
 //      mayo, chickpea pasta for pasta);
 //   3. add-ins that suit the dish (egg whites or cottage cheese in eggs, Greek
-//      yogurt or protein powder in oats, an egg on a bowl, edamame in a stir-fry,
-//      beans in a soup, chili or taco filling).
+//      yogurt or protein powder in oats, plant protein powder with a dairy allergy,
+//      an egg on a bowl, edamame in a stir-fry, beans in a soup, chili or taco filling).
 // Like Lighter, it never adds an allergen or a food you dislike, and never sends you
 // shopping just for a swap: when you have the original but not the swap, it's a tip.
 // Bank dishes with a curated high-protein version show that one instead.
@@ -54,6 +54,10 @@ const cans = (n: number) => {
   return q > 1 ? `${niceNumber(q)} cans (15 oz each)` : `${niceNumber(q)} can (15 oz)`;
 };
 const count = (n: number, size = 'large') => `${Math.max(1, Math.round(n))} ${size}`;
+const scoops = (n: number) => `${n} ${n === 1 ? 'scoop' : 'scoops'}`;
+
+/** Dishes a scoop of protein powder suits. */
+const POWDER_DISH = /\b(oat|oats|oatmeal|smoothie|shake|pancakes?|waffles?|chia|parfait|yogurt bowl|protein balls?|energy bites?)\b/;
 
 interface AddIn {
   name: string;
@@ -86,12 +90,11 @@ const ADD_INS: AddIn[] = [
     note: 'plan.variants.protein.yogurtIn',
     fits: (_r, x) => /\b(oat|oats|oatmeal|granola|parfait|smoothie|chia|pancake|waffle)\b/.test(x),
   },
-  {
-    name: 'protein powder',
-    amount: (s) => `${s} ${s === 1 ? 'scoop' : 'scoops'}`,
-    note: 'plan.variants.protein.powder',
-    fits: (_r, x) => /\b(oat|oats|oatmeal|smoothie|shake|pancakes?|waffles?|chia|parfait|yogurt bowl|protein balls?|energy bites?)\b/.test(x),
-  },
+  { name: 'protein powder', amount: scoops, note: 'plan.variants.protein.powder', fits: (_r, x) => POWDER_DISH.test(x) },
+  // Most protein powder is whey, so with a dairy allergy it's plant protein instead. Only
+  // then: to the nutrition table every protein powder is the same food, so once one is
+  // in, this one is skipped.
+  { name: 'plant protein powder', amount: scoops, note: 'plan.variants.protein.plantPowder', fits: (_r, x) => POWDER_DISH.test(x) },
   {
     name: 'edamame',
     amount: (s) => cups(s / 2),

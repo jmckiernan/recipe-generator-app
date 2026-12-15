@@ -159,6 +159,7 @@ grant execute on function public.redeem_referral(uuid, text, integer, integer, i
 
 -- Same as 0004's use_quota, except a free week from an invite counts as paid.
 -- (If you change use_quota again later, keep the referral_rewards check.)
+-- 0014_family_plan.sql replaces this version: if you run this file again, run 0014 again after it.
 create or replace function public.use_quota(p_user uuid, p_kind text, p_amount integer default 1)
 returns jsonb
 language plpgsql

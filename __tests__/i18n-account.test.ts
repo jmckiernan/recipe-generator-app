@@ -52,7 +52,10 @@ test('setup: step names and choice chips (values stay English)', () => {
 test('plan and billing', () => {
   const now = new Date('2026-12-14T12:00:00Z');
   setLanguage('es');
-  expect(paidPerks(DEFAULT_LIMITS)[0]).toBe('200 Solicitudes de IA al día (gratis: 20)');
+  expect(paidPerks(DEFAULT_LIMITS)[0]).toBe('15 solicitudes de IA al día (gratis: 3)');
+  expect(paidPerks(DEFAULT_LIMITS)[1]).toBe('10 búsquedas en sitios de recetas al mes (gratis: 2)');
+  expect(paidPerks(DEFAULT_LIMITS, 'family')[0]).toBe('30 solicitudes de IA al día, compartidas (gratis: 3 por persona)');
+  expect(upgradeLabel(0, 'yearly', 'family')).toBe('Obtener el plan Familiar (anual)');
   expect(summarizePlan({ plan: null, limits: DEFAULT_LIMITS, usage: [], billing: null, now }).usage[0].label).toBe('Solicitudes de IA');
   expect(checkoutReturnMessage('cancelled')?.text).toBe('Se canceló el pago. No se te cobró nada.');
   expect(upgradeLabel(7, 'monthly')).toBe('Empezar prueba gratis de 7 días');
