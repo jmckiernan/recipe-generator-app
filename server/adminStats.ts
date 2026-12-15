@@ -135,7 +135,7 @@ const USAGE_PAGE = 1000;
 
 export const utcDay = (d: Date) => d.toISOString().slice(0, 10);
 
-class ReadError extends Error {
+export class ReadError extends Error {
   constructor(
     message: string,
     readonly missing = false,

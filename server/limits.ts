@@ -227,7 +227,8 @@ export function supabaseServer(url: string, key: string, fetcher: typeof fetch =
       // Not there yet (0019 not run): nobody is blocked or a tester. Say so once.
       if (!flagsMissingLogged) console.warn('account switches read failed (has 0019_admin_accounts.sql been run?)', e instanceof Error ? e.message : e);
       flagsMissingLogged = true;
-      value = undefined;
+      // A blip: keep the last answer, so a blocked account stays blocked. Never read: none.
+      value = hit?.value;
     }
     if (flagsCache.size > 5_000) flagsCache.clear();
     flagsCache.set(userId, { until: now + ACCOUNT_FLAGS_TTL_MS, value });

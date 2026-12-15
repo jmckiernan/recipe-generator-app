@@ -27,7 +27,15 @@ import { aiModelFor } from '../server/aiModels';
 import { isPricedModel, MODEL_PRICES } from '../server/aiCost';
 import { AI_BLOCKED_MESSAGE } from '../server/features';
 import { clearAccountFlagsCache, type Meter, type Quota, type QuotaKind, supabaseServer } from '../server/limits';
-import { type AccountsBackend, confirmMatches, type DeleteStripeApi, handleDeleteAccount, MissingMigrationError, parseDeleteInput } from '../server/adminAccounts';
+import {
+  type AccountsBackend,
+  confirmMatches,
+  type DeleteStripeApi,
+  handleDeleteAccount,
+  MissingMigrationError,
+  parseDeleteInput,
+  supabaseAccountsBackend,
+} from '../server/adminAccounts';
 import type { ActivityWriter, Page } from '../server/adminBilling';
 import * as app from '../src/domain/features';
 import * as adminSettings from '../src/domain/adminSettings';
@@ -258,6 +266,29 @@ describe('reading an account\'s switches on the server', () => {
     expect(await supabaseServer('https://x.supabase.co', 'k', missing).accountFlags('user-2')).toBeUndefined();
     warn.mockRestore();
   });
+
+  test('a blocked account stays blocked through a failed read', async () => {
+    let up = true;
+    const f = (async () =>
+      up ? new Response(JSON.stringify({ tester: false, ai_blocked: true }), { status: 200 }) : new Response('timeout', { status: 503 })) as unknown as typeof fetch;
+    const sb = supabaseServer('https://x.supabase.co', 'k', f);
+    const now = jest.spyOn(Date, 'now');
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      now.mockReturnValue(1_000_000);
+      expect(await sb.accountFlags('user-3')).toEqual({ tester: false, aiBlocked: true });
+      up = false;
+      now.mockReturnValue(1_000_000 + 31_000);
+      expect(await sb.accountFlags('user-3')).toEqual({ tester: false, aiBlocked: true });
+      // Once it can be read again, the new answer counts.
+      up = true;
+      now.mockReturnValue(1_000_000 + 62_000);
+      expect(await sb.accountFlags('user-3')).toEqual({ tester: false, aiBlocked: true });
+    } finally {
+      now.mockRestore();
+      warn.mockRestore();
+    }
+  });
 });
 
 // ---------- The AI model for each feature ----------
@@ -377,7 +408,17 @@ const ADMIN = '00000000-0000-4000-8000-000000000001';
 const TARGET = '00000000-0000-4000-8000-0000000000aa';
 const OTHER_ADMIN = '00000000-0000-4000-8000-0000000000bb';
 
-function deleteHarness(opts: { billing?: { stripe_customer_id: string; subscription_status: string | null } | null; subs?: { id: string; status: string }[]; stripe?: boolean; prepareMissing?: boolean; stripeFails?: boolean } = {}) {
+function deleteHarness(
+  opts: {
+    billing?: { stripe_customer_id: string; subscription_status: string | null } | null;
+    /** Replaces the billing lookup (e.g. the real one over a fake Supabase). */
+    billingRow?: AccountsBackend['billingRow'];
+    subs?: { id: string; status: string }[];
+    stripe?: boolean;
+    prepareMissing?: boolean;
+    stripeFails?: boolean;
+  } = {},
+) {
   const log: string[] = [];
   const activity: Parameters<ActivityWriter>[0][] = [];
   const accounts = new Map([
@@ -387,7 +428,7 @@ function deleteHarness(opts: { billing?: { stripe_customer_id: string; subscript
   const backend: AccountsBackend = {
     authUser: async (id) => accounts.get(id) ?? null,
     isAdmin: async (id) => id === ADMIN || id === OTHER_ADMIN,
-    billingRow: async () => opts.billing ?? null,
+    billingRow: opts.billingRow ?? (async () => opts.billing ?? null),
     prepare: async (id) => {
       if (opts.prepareMissing) throw new MissingMigrationError('Run 0019');
       log.push(`prepare ${id}`);
@@ -508,6 +549,48 @@ describe('deleting an account', () => {
     // A subscription that already ended is fine without Stripe.
     const ended = deleteHarness({ billing: { stripe_customer_id: 'cus_1', subscription_status: 'canceled' }, stripe: false });
     expect((await ended.send({ user: TARGET, confirm: 'cook@example.com' })).status).toBe(200);
+  });
+
+  test("if their billing can't be read, nothing is deleted (they may still be paying)", async () => {
+    const h = deleteHarness({
+      billingRow: async () => {
+        throw new Error('billing_customers 503');
+      },
+      subs: [{ id: 'sub_live', status: 'active' }],
+    });
+    const out = await h.send({ user: TARGET, confirm: 'cook@example.com' });
+    expect(out).toEqual({ status: 502, body: { error: 'Couldn’t check their billing, so the account wasn’t deleted. Try again in a minute.' } });
+    expect(h.log).toEqual([]);
+    expect(h.accounts.has(TARGET)).toBe(true);
+    expect(h.activity).toEqual([]);
+  });
+
+  test('billing never set up (no billing_customers table, before 0009): goes ahead; any other failure stops it', async () => {
+    const supabase = (status: number, body: unknown) =>
+      supabaseAccountsBackend('https://x.supabase.co', 'sb_secret_k', (async () => new Response(JSON.stringify(body), { status })) as unknown as typeof fetch);
+    for (const [status, body] of [
+      [404, { code: 'PGRST205', message: "Could not find the table 'public.billing_customers'" }],
+      [400, { code: '42P01', message: 'relation "public.billing_customers" does not exist' }],
+    ] as const) {
+      const backend = supabase(status, body);
+      expect(await backend.billingRow(TARGET)).toBeNull();
+      const h = deleteHarness({ billingRow: backend.billingRow });
+      expect((await h.send({ user: TARGET, confirm: 'cook@example.com' })).status).toBe(200);
+      expect(h.log).toEqual([`prepare ${TARGET}`, `delete ${TARGET}`]);
+    }
+    for (const [status, body] of [
+      [503, { message: 'upstream timeout' }],
+      [401, { code: 'PGRST301', message: 'JWT expired' }],
+    ] as const) {
+      const backend = supabase(status, body);
+      await expect(backend.billingRow(TARGET)).rejects.toThrow(String(status));
+      const h = deleteHarness({ billingRow: backend.billingRow });
+      expect((await h.send({ user: TARGET, confirm: 'cook@example.com' })).status).toBe(502);
+      expect(h.log).toEqual([]);
+    }
+    // Found: the row comes back as it is.
+    const found = supabase(200, [{ stripe_customer_id: 'cus_1', subscription_status: 'active' }]);
+    expect(await found.billingRow(TARGET)).toEqual({ stripe_customer_id: 'cus_1', subscription_status: 'active' });
   });
 
   test('before 0019 is run: says so, and the sign-in is kept', async () => {

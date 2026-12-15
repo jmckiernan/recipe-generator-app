@@ -9,7 +9,8 @@
 // 3. Stripe: every subscription of theirs that's still running is cancelled now, so
 //    they're never charged again (no refund: that's done in Stripe). With
 //    deleteStripeCustomer, the Stripe customer goes too (their card and email in Stripe;
-//    past payments stay in Stripe's reports). If Stripe can't be reached, nothing is deleted.
+//    past payments stay in Stripe's reports). If their billing row can't be read, or
+//    Stripe can't be reached, nothing is deleted.
 // 4. delete_account_prepare() (0019): out of their household, which goes with its shared
 //    food if they were the last one in it.
 // 5. Supabase Auth deletes the sign-in, and the rows that belong to the account go with
@@ -21,7 +22,7 @@
 import type Stripe from 'stripe';
 import { signedInUser } from './auth.js';
 import { type ActivityWriter, type Page, type Reply, supabaseActivityWriter } from './adminBilling.js';
-import { isAdmin, supabaseReader } from './adminStats.js';
+import { isAdmin, ReadError, supabaseReader } from './adminStats.js';
 import { supabaseHeaders } from './supabaseKey.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -56,7 +57,11 @@ export interface AccountsBackend {
   /** The account as Supabase Auth has it; null when there's no such account. */
   authUser(id: string): Promise<{ id: string; email: string | null } | null>;
   isAdmin(id: string): Promise<boolean>;
-  /** Their row in billing_customers, if they ever started a checkout. */
+  /**
+   * Their row in billing_customers: null if they never started a checkout, or before the
+   * table exists (0009). Throws on any other failure, so nobody is deleted while they
+   * may still be paying.
+   */
   billingRow(id: string): Promise<{ stripe_customer_id: string; subscription_status: string | null } | null>;
   /** delete_account_prepare() from 0019. Throws MissingMigrationError before 0019 is run. */
   prepare(id: string): Promise<PrepareResult>;
@@ -84,11 +89,17 @@ export function supabaseAccountsBackend(url: string, secretKey: string, fetcher:
     },
     isAdmin: (id) => isAdmin(reader, id),
     async billingRow(id) {
-      const rows = await reader.rows<{ stripe_customer_id: string; subscription_status: string | null }>(
-        'billing_customers',
-        `select=stripe_customer_id,subscription_status&user_id=eq.${id}&limit=1`,
-      );
-      return rows[0] ?? null;
+      try {
+        const rows = await reader.rows<{ stripe_customer_id: string; subscription_status: string | null }>(
+          'billing_customers',
+          `select=stripe_customer_id,subscription_status&user_id=eq.${id}&limit=1`,
+        );
+        return rows[0] ?? null;
+      } catch (e) {
+        // Billing was never set up here (before 0009): nobody has a subscription.
+        if (e instanceof ReadError && e.missing) return null;
+        throw e;
+      }
     },
     async prepare(id) {
       const res = await call('/rest/v1/rpc/delete_account_prepare', { method: 'POST', body: JSON.stringify({ p_user: id }) });
@@ -186,7 +197,14 @@ export async function handleDeleteAccount(req: Request, deps: AccountsDeps): Pro
   // Stripe first: if that fails, nothing else has changed.
   let cancelled: string[] = [];
   let customerDeleted = false;
-  const billing = await backend.billingRow(account.id).catch(() => null);
+  let billing: Awaited<ReturnType<AccountsBackend['billingRow']>>;
+  try {
+    billing = await backend.billingRow(account.id);
+  } catch (e) {
+    // Can't tell whether they're still paying: stop before anything changes.
+    console.error('admin delete account: billing row', e);
+    return { status: 502, body: { error: 'Couldn’t check their billing, so the account wasn’t deleted. Try again in a minute.' } };
+  }
   const customerId = billing && STRIPE_CUSTOMER.test(billing.stripe_customer_id) ? billing.stripe_customer_id : null;
   if (customerId) {
     if (!deps.stripe) {
