@@ -85,6 +85,13 @@ and Claude for fresh recipe ideas.
     same food twice.
   - It shows total servings, a cooking order (longest dish first), and a combined shopping
     list.
+  - **🧁 Make-ahead treat** (off unless you turn it on) adds one dessert or sweet bake,
+    picked after the dishes from what they leave. Only treats that last as long as the
+    prep (4 days) qualify: cookies, brownies, banana bread, bars, energy bites, cheesecake,
+    frozen treats. Muffins, cakes and scones, which go sooner, come with "Freeze half on
+    prep day and thaw it midweek". Puddings, cream pies, toppings and treats made to eat at
+    once (sundaes, mug cakes) never qualify. The card says how it keeps, Swap offers
+    another, and its shopping joins the list. Desserts are never one of the dishes.
 - **AI ideas** take a Lighter/Classic/Hearty style too.
 - **Running low soon** (List tab): learns how often you buy each food ("milk about every 6
   days") from this device's history and suggests it a day or two before you usually run out:
@@ -1478,5 +1485,6 @@ you own. Deploy `server/` somewhere public (Fly.io, Render, or similar) first, a
 - Daily nutrition that also counts leftovers and snacks, and uses packaged-food nutrition
   from barcodes.
 - An App Store build: icon, splash screen, onboarding, and a privacy policy.
-- Desserts and baking, Phase 2: desserts in meal prep and the household, and analytics. See
+- Desserts and baking, Phase 2: analytics for the Dessert meal, the treat chips and the sweet
+  card. See
   [docs/desserts-and-baking.md](docs/desserts-and-baking.md).

@@ -864,9 +864,11 @@ export const en = {
         h1: 'Choose 2–5 dishes, how much you\'d buy per dish, and the batch size.',
         h2: 'Picks dishes with different proteins that use up expiring food, without counting the same food twice.',
         h3: 'Shows total servings, a game plan (longest dish first), and a combined shopping list.',
+        h4: '"🧁 Make-ahead treat" adds one dessert or sweet bake that lasts as long as the prep (cookies, brownies, banana bread, bars), from what the dishes leave. Muffins and cakes come with "Freeze half on prep day". Swap offers another.',
       },
       check: {
         c1: 'Pick 3 dishes, "Up to 2". Three different dishes and a game plan appear.',
+        c2: 'Turn on "🧁 Make-ahead treat". A treat card says how long it keeps, and its ingredients join "To buy".',
       },
     },
     'shopping-list': {
@@ -2101,9 +2103,11 @@ export const es: typeof en = {
         h1: 'Elige de 2 a 5 platillos, cuánto comprarías por platillo y el tamaño de la tanda.',
         h2: 'Escoge platillos con proteínas distintas que aprovechen la comida por vencer, sin contar dos veces el mismo alimento.',
         h3: 'Muestra el total de porciones, un plan de trabajo (primero el platillo más largo) y una lista de compras combinada.',
+        h4: '"🧁 Postre para la semana" agrega un postre u horneado dulce que dura lo mismo que la preparación (galletas, brownies, pan de plátano, barras), con lo que dejan los platillos. Los muffins y pasteles vienen con "Congela la mitad el día que cocinas". Cambiar ofrece otro.',
       },
       check: {
         c1: 'Elige 3 platillos, "Hasta 2". Aparecen tres platillos distintos y un plan de trabajo.',
+        c2: 'Activa "🧁 Postre para la semana". Una tarjeta dice cuánto dura el postre y sus ingredientes se suman a "Para comprar".',
       },
     },
     'shopping-list': {

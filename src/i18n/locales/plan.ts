@@ -114,6 +114,10 @@ export const en = {
     then: '{n}. Then {title}',
     longestFirst: 'Longest first, so everything finishes around the same time. Cool before you pack it away.',
     toBuy: 'To buy',
+    treat: '🧁 Make-ahead treat',
+    treatHint: 'Something sweet that keeps all week, from what the dishes leave',
+    noTreat: 'No make-ahead treat fits what you have. Try allowing a purchase.',
+    freezeHalf: 'Freeze half on prep day and thaw it midweek, so the last of it is as good as the first.',
   },
   recipe: {
     styles: { lighter: 'Lighter', classic: 'Classic', hearty: 'Hearty', 'high-protein': 'High protein' },
@@ -722,6 +726,10 @@ export const es: typeof en = {
     then: '{n}. Luego, {title}',
     longestFirst: 'Primero lo que tarda más, para que todo esté listo más o menos al mismo tiempo. Deja enfriar antes de guardar.',
     toBuy: 'Para comprar',
+    treat: '🧁 Postre para la semana',
+    treatHint: 'Algo dulce que dure toda la semana, con lo que dejan los platillos',
+    noTreat: 'Ningún postre para la semana va con lo que tienes. Prueba a permitir una compra.',
+    freezeHalf: 'Congela la mitad el día que cocinas y descongélala a media semana, para que lo último esté tan bueno como lo primero.',
   },
   recipe: {
     styles: { lighter: 'Ligera', classic: 'Clásica', hearty: 'Abundante', 'high-protein': 'Alta en proteína' },
