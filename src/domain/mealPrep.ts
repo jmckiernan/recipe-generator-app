@@ -2,6 +2,10 @@
 // Greedy planner: pick recipes one at a time, "cook" each against a simulated
 // inventory, then pick the next, so the plan never double-counts food.
 //
+// The dishes come from the Meal prep collection (domain/mealPrepCollection): dishes
+// that keep and reheat well, plus any you added, minus any you took out. The ones you
+// added come up a little sooner.
+//
 // "Make-ahead treat" (off unless asked for) adds one dessert or sweet bake to the prep:
 // picked after the dishes, from the food they leave, so it never takes a dish's eggs.
 // Only treats that last as long as the prep do: the dishes keep 4 days in the fridge,
@@ -28,6 +32,13 @@ export interface MealPrepOptions {
   treat?: boolean;
   /** Treats swapped away: don't pick these again. */
   skipTreats?: string[];
+  /**
+   * The dishes to pick from: the Meal prep collection. Without it, any main dish in
+   * `recipes` (sandwiches and other assemblies don't prep well, so they're left out).
+   */
+  pool?: Recipe[];
+  /** Recipes you added to Meal prep yourself: picked a little sooner than the app's picks. */
+  added?: ReadonlySet<string>;
 }
 
 /** The make-ahead treat and how it lasts the week. */
@@ -128,9 +139,9 @@ export function planMealPrep(
   opts: MealPrepOptions,
   today: Date = new Date(),
 ): MealPrepPlan {
-  // Assemblies (sandwiches) don't prep well; meal-prep tagged dishes do. Desserts are
-  // the treat's, not a dish.
-  const pool = recipes.filter((r) => r.kind === 'recipe' && !recipeMatchesTypes(r, ['dessert']));
+  // Desserts are the treat's, not a dish. Without a collection: assemblies (sandwiches)
+  // don't prep well, so they're out. In the collection, whatever you added counts.
+  const pool = (opts.pool ?? recipes.filter((r) => r.kind === 'recipe')).filter((r) => !recipeMatchesTypes(r, ['dessert']));
   let inv = inventory.map((i) => ({ ...i }));
   const picks: Suggestion[] = [];
   const usedProteins = new Set<string>();
@@ -142,6 +153,7 @@ export function planMealPrep(
       .map((s) => {
         let bonus = 0;
         if (s.recipe.tags.includes('meal-prep')) bonus += 8;
+        if (opts.added?.has(s.recipe.id)) bonus += 6;
         const p = recipeProtein(s.recipe);
         if (p && usedProteins.has(p)) bonus -= 10; // variety: not chicken three ways
         if (s.recipe.cuisine && usedCuisines.has(s.recipe.cuisine)) bonus -= 4;

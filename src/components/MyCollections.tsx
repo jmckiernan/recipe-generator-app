@@ -2,6 +2,8 @@
 // make or rename one, "Add recipes" (search every recipe, or pick from Want to cook,
 // your own recipes or another collection), AI ideas that fit one, and "Add to
 // collection" on a recipe's page. Built-in collections never offer any of these.
+// Meal prep (domain/mealPrepCollection) is yours to add to and take from as well, so
+// everything here that puts a recipe in or takes it out works on it too.
 
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
@@ -10,6 +12,8 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { pendingRecipes, useAppData } from '../state';
 import * as repo from '../db/repo';
 import { createUserCollection, deleteUserCollection, setInCollection, updateUserCollection } from '../db/userCollections';
+import { setMealPrepChoice } from '../db/mealPrepCollection';
+import { inMealPrep, mealPrepChange, MEAL_PREP_ICON, MEAL_PREP_ID } from '../domain/mealPrepCollection';
 import {
   cleanCollectionFields,
   collectionIdeasRequest,
@@ -38,19 +42,35 @@ export interface CollectionFields {
   note: string;
 }
 
+/** Whether Meal prep has a recipe: yours added, or the app's picks you haven't taken out. */
+export function useInMealPrep(): (r: Recipe) => boolean {
+  const { mealPrepChoices, planningProfile } = useAppData();
+  const allergies = planningProfile.allergies;
+  return useMemo(() => {
+    const choices = new Map(mealPrepChoices.map((c) => [c.recipeId, c.in]));
+    return (r: Recipe) => inMealPrep(r, choices, allergies);
+  }, [mealPrepChoices, allergies]);
+}
+
 /**
- * The recipe ids in one of your collections, as stored: what's in it even when the screen
- * shows less (the Seasonal filter, a recipe that's gone).
+ * Whether one of your collections has a recipe, as stored: what's in it even when the
+ * screen shows less (the Seasonal filter, a recipe that's gone).
  */
-function useMembers(collectionId: string): Set<string> {
+export function useInCollection(collectionId: string): (r: Recipe) => boolean {
   const { userCollections } = useAppData();
-  return useMemo(() => new Set(userCollections.find((c) => c.id === collectionId)?.recipeIds), [userCollections, collectionId]);
+  const inMealPrepNow = useInMealPrep();
+  return useMemo(() => {
+    if (collectionId === MEAL_PREP_ID) return inMealPrepNow;
+    const ids = new Set(userCollections.find((c) => c.id === collectionId)?.recipeIds);
+    return (r: Recipe) => ids.has(r.id);
+  }, [userCollections, collectionId, inMealPrepNow]);
 }
 
 /** Make, change and fill your collections. Each change is saved, then the app data re-read. */
 export function useCollectionEditing() {
   const db = useSQLiteContext();
-  const { refresh } = useAppData();
+  const { refresh, planningProfile } = useAppData();
+  const allergies = planningProfile.allergies;
   return useMemo(() => {
     // An AI idea isn't saved anywhere yet: save it, so the collection has something to point at.
     const keep = async (r: Recipe) => {
@@ -73,11 +93,12 @@ export function useCollectionEditing() {
       },
       async setIn(collectionId: string, recipe: Recipe, on: boolean): Promise<void> {
         if (on) await keep(recipe);
-        await setInCollection(db, collectionId, recipe.id, on);
+        if (collectionId === MEAL_PREP_ID) await setMealPrepChoice(db, recipe.id, mealPrepChange(recipe, on, allergies));
+        else await setInCollection(db, collectionId, recipe.id, on);
         await refresh();
       },
     };
-  }, [db, refresh]);
+  }, [db, refresh, allergies]);
 }
 
 /** Name, icon and note: to make a collection or change one. */
@@ -177,7 +198,7 @@ export function CollectionForm({
 }
 
 /** One recipe you can put in a collection or take out of it. The whole row toggles. */
-function PickRow({ r, added, unsafe, onToggle }: { r: Recipe; added: boolean; unsafe?: boolean; onToggle: () => void }) {
+export function PickRow({ r, added, unsafe, onToggle }: { r: Recipe; added: boolean; unsafe?: boolean; onToggle: () => void }) {
   const { t } = useT();
   const C = useColors();
   const meta = minutesLabel(r);
@@ -241,7 +262,7 @@ export function AddRecipesPanel({
   );
   const [limit, setLimit] = useState(PICK_PAGE);
   const search = useRecipeSearch(query);
-  const inIt = useMembers(collection.id);
+  const inIt = useInCollection(collection.id);
 
   const browse = useMemo<Recipe[]>(() => {
     if (source === 'want') {
@@ -289,9 +310,9 @@ export function AddRecipesPanel({
             <PickRow
               key={r.id}
               r={r}
-              added={inIt.has(r.id)}
+              added={inIt(r)}
               unsafe={violatesAllergies(r, planningProfile.allergies)}
-              onToggle={() => edit.setIn(collection.id, r, !inIt.has(r.id))}
+              onToggle={() => edit.setIn(collection.id, r, !inIt(r))}
             />
           ))}
           {list.length > limit && (
@@ -316,7 +337,7 @@ export function CollectionIdeas({ collection, onDone }: { collection: Collection
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [ideas, setIdeas] = useState<Recipe[] | null>(null);
-  const inIt = useMembers(collection.id);
+  const inIt = useInCollection(collection.id);
 
   async function getIdeas() {
     setLoading(true);
@@ -372,7 +393,7 @@ export function CollectionIdeas({ collection, onDone }: { collection: Collection
       {ideas && ideas.length > 0 && (
         <View style={{ gap: 10 }}>
           {ideas.map((r) => {
-            const added = inIt.has(r.id);
+            const added = inIt(r);
             return (
               <View key={r.id} style={{ gap: 4, borderTopWidth: 1, borderTopColor: C.border, paddingTop: 10 }}>
                 <Pressable onPress={() => router.push({ pathname: '/recipe/[id]', params: { id: r.id } })} accessibilityRole="link">
@@ -401,7 +422,8 @@ export function CollectionIdeas({ collection, onDone }: { collection: Collection
 export function AddToCollectionChip({ recipe, open, onPress }: { recipe: Recipe; open: boolean; onPress: () => void }) {
   const { t } = useT();
   const { userCollections } = useAppData();
-  const count = collectionsWith(userCollections, recipe.id).size;
+  const inMealPrepNow = useInMealPrep();
+  const count = collectionsWith(userCollections, recipe.id).size + (inMealPrepNow(recipe) ? 1 : 0);
   const label = count ? t('library.myCollections.inCollections', { count }) : t('library.myCollections.addToCollection');
   return <Chip label={label} active={count > 0 || open} onPress={onPress} />;
 }
@@ -419,6 +441,8 @@ export function AddToCollectionPanel({ recipe }: { recipe: Recipe }) {
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string>();
   const inIds = collectionsWith(userCollections, recipe.id);
+  if (useInMealPrep()(recipe)) inIds.add(MEAL_PREP_ID);
+  const mealPrepName = t('library.mealPrepCollection.title');
 
   async function toggle(id: string, title: string) {
     const on = !inIds.has(id);
@@ -441,23 +465,22 @@ export function AddToCollectionPanel({ recipe }: { recipe: Recipe }) {
 
   return (
     <Card style={{ gap: 10 }}>
-      {userCollections.length > 0 ? (
-        <>
-          <Muted>{t('library.myCollections.pickHint')}</Muted>
-          <Row style={{ gap: 6 }}>
-            {userCollections.map((c) => (
-              <Chip
-                key={c.id}
-                label={`${c.icon || DEFAULT_COLLECTION_ICON} ${c.name}${inIds.has(c.id) ? ' ✓' : ''}`}
-                active={inIds.has(c.id)}
-                onPress={() => toggle(c.id, c.name)}
-              />
-            ))}
-          </Row>
-        </>
-      ) : (
-        <Muted>{t('library.myCollections.noneYet')}</Muted>
-      )}
+      <Muted>{t('library.myCollections.pickHint')}</Muted>
+      <Row style={{ gap: 6 }}>
+        <Chip
+          label={`${MEAL_PREP_ICON} ${mealPrepName}${inIds.has(MEAL_PREP_ID) ? ' ✓' : ''}`}
+          active={inIds.has(MEAL_PREP_ID)}
+          onPress={() => toggle(MEAL_PREP_ID, mealPrepName)}
+        />
+        {userCollections.map((c) => (
+          <Chip
+            key={c.id}
+            label={`${c.icon || DEFAULT_COLLECTION_ICON} ${c.name}${inIds.has(c.id) ? ' ✓' : ''}`}
+            active={inIds.has(c.id)}
+            onPress={() => toggle(c.id, c.name)}
+          />
+        ))}
+      </Row>
       <Row>
         <View style={{ flexGrow: 1, flexBasis: 200, minWidth: 0 }}>
           <Input

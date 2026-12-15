@@ -10,6 +10,9 @@
 // Your own collections (domain/userCollections) come first: make one, add any recipe
 // to it, write new ones into it yourself or with the AI, rename or delete it. The
 // built-in ones can't be changed. ?c=<id>&panel=add opens one of yours on "Add recipes".
+// Meal prep (domain/mealPrepCollection, ?c=meal-prep) leads yours: the app fills it with
+// dishes that keep and reheat well, and you add to it and take from it the same way,
+// but it can't be renamed or deleted, and it links to Meal prep, which plans from it.
 
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -164,7 +167,10 @@ function Overview({ collections, mine }: { collections: Collection[]; mine: Coll
   // "Can make now": collections with the most you can make first, and those recipes first in each row.
   const byMost = (list: Collection[]) => (byCanMake ? [...list].sort((a, b) => b.canMakeNow - a.canMakeNow) : list);
   const shown = byMost(collections);
-  const shownMine = byMost(mine);
+  // Meal prep is always first of yours; the ones you made follow.
+  const mealPrep = mine.filter((c) => c.mealPrep);
+  const made = mine.filter((c) => !c.mealPrep);
+  const shownMine = byMost(made);
   const { seasonal } = useLocalSearchParams<{ seasonal?: string }>();
   const open = (c: Collection, panel?: 'add') =>
     router.push({
@@ -207,15 +213,18 @@ function Overview({ collections, mine }: { collections: Collection[]; mine: Coll
           <Text style={st.groupTitle} role="heading" aria-level={2}>
             {t('library.myCollections.yoursTitle')}
           </Text>
-          {mine.length > 0 && !making && (
+          {made.length > 0 && !making && (
             <Pressable onPress={() => setMaking(true)} accessibilityRole="button" hitSlop={8} testID="new-collection">
               <Text style={st.link}>{t('library.myCollections.newCollection')}</Text>
             </Pressable>
           )}
         </View>
+        {mealPrep.map((c) => (
+          <CollectionRow key={c.id} c={c} sort={sort} open={open} />
+        ))}
         {making ? (
           form
-        ) : mine.length === 0 ? (
+        ) : made.length === 0 ? (
           <Card>
             <Text style={st.tileTitle}>{t('library.myCollections.emptyTitle')}</Text>
             <Muted>{t('library.myCollections.emptyBody')}</Muted>
@@ -351,16 +360,18 @@ function MineCollection({
     <>
       <About c={c} />
       <Row style={{ gap: 6 }}>
+        {c.mealPrep && <Chip label={t('library.mealPrepCollection.planIt')} onPress={() => router.push('/meal-prep')} />}
         <Chip label={t('library.myCollections.addRecipes')} active={panel === 'add'} onPress={() => toggle('add')} />
         <Chip
           label={t('library.myCollections.writeRecipe')}
           onPress={() => router.push({ pathname: '/new-recipe', params: { collection: c.id } })}
         />
         <Chip label={t('library.myCollections.aiIdeas')} active={panel === 'ai'} onPress={() => toggle('ai')} />
-        <Chip label={t('common.edit')} active={panel === 'edit'} onPress={() => toggle('edit')} />
-        <Chip label={t('library.myCollections.deleteCollection')} onPress={deleteIt} />
+        {/* Meal prep is the app's: what's in it is yours to change, its name isn't. */}
+        {!c.mealPrep && <Chip label={t('common.edit')} active={panel === 'edit'} onPress={() => toggle('edit')} />}
+        {!c.mealPrep && <Chip label={t('library.myCollections.deleteCollection')} onPress={deleteIt} />}
       </Row>
-      {panel === 'edit' && (
+      {panel === 'edit' && !c.mealPrep && (
         <CollectionForm
           title={t('library.myCollections.editTitle')}
           submitLabel={t('common.save')}

@@ -412,8 +412,9 @@ export async function deleteRecipe(db: SQLiteDatabase, id: string): Promise<void
       id,
     );
     await tx.runAsync('DELETE FROM ratings WHERE recipe_id = ?', id);
-    // It leaves your own collections too (db/userCollections).
+    // It leaves your own collections too (db/userCollections), and Meal prep (db/mealPrepCollection).
     await tx.runAsync('DELETE FROM user_collection_recipes WHERE recipe_id = ?', id);
+    await tx.runAsync('DELETE FROM meal_prep_recipes WHERE recipe_id = ?', id);
   });
 }
 

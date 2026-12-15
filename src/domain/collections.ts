@@ -57,6 +57,11 @@ export interface Collection {
   canMakeNow: number;
   /** One you made (domain/userCollections): you can rename it and change what's in it. Built-in ones can't be changed. */
   mine?: boolean;
+  /**
+   * The Meal prep collection (domain/mealPrepCollection): yours to add to and take from,
+   * like one you made, but it can't be renamed or deleted, and Meal prep plans from it.
+   */
+  mealPrep?: boolean;
 }
 
 export interface CollectionInput {
