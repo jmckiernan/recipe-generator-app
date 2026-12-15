@@ -280,9 +280,11 @@ describe('frozen food', () => {
     expect(read('frozen shrimp, defrosted')).toMatchObject({ name: 'frozen shrimp', location: 'fridge', notes: 'defrosted' });
     expect(read('steaks thawing in the fridge')).toMatchObject({ name: 'steak', location: 'fridge' });
     expect(read('pollo descongelado')).toMatchObject({ name: 'pollo', location: 'fridge' });
+    expect(read('chicken thighs, thawed out')).toMatchObject({ name: 'chicken thigh', location: 'fridge', notes: 'thawed out' });
     // A thaw word alone describes the food before it.
     expect(onlyDetails('thawed')).toBe(true);
     expect(onlyDetails('defrosted')).toBe(true);
+    expect(onlyDetails('thawed out')).toBe(true);
   });
 
   test('frozen food still counts for recipes that call for the food', () => {
