@@ -137,12 +137,17 @@ const KIND_RULES: [RegExp, DateKind | 'expired'][] = [
   [/\b(?:use[ds]?(?:\s+or\s+freeze)?\s+by|use-by|expir(?:es|ing|ation)(?:\s+(?:on|date))?|exp\.?|good\s+(?:until|till|thru|through))\b/i, 'use-by'],
 ];
 
+/**
+ * The year a date written without one means. Expired: the latest one not after tomorrow.
+ * Otherwise the one that puts it between 45 days ago and about ten months ahead, in any
+ * year: "Dec 30" typed on Jan 2 was three days ago, not next December, and "Jan 5" on
+ * Dec 20 is next month.
+ */
 function inferYear(m: number, d: number, today: Date, expired: boolean): number {
   const y = today.getFullYear();
-  const candidate = new Date(y, m - 1, d);
-  const diffDays = (candidate.getTime() - today.getTime()) / 86_400_000;
-  if (expired) return diffDays > 1 ? y - 1 : y;
-  return diffDays < -45 ? y + 1 : y;
+  const daysAway = (year: number) => (new Date(year, m - 1, d).getTime() - today.getTime()) / 86_400_000;
+  if (expired) return daysAway(y) > 1 ? y - 1 : y;
+  return [y - 1, y, y + 1].find((year) => daysAway(year) >= -45 && daysAway(year) < 320) ?? (daysAway(y) < -45 ? y + 1 : y);
 }
 
 function makeDate(y: number | undefined, m: number, d: number | undefined, today: Date, expired: boolean): string | undefined {
