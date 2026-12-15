@@ -30,7 +30,7 @@ import {
 } from '../src/domain/drinks';
 import { alcoholIn } from '../src/domain/bar';
 import { classify, GROUPS, savedGroup, SECTIONS } from '../src/domain/taxonomy';
-import { violatesAllergies } from '../src/domain/taste';
+import { isAllergen, violatesAllergies } from '../src/domain/taste';
 import { EQUIPMENT, gearNeeds } from '../src/domain/equipment';
 import { parseQuery } from '../src/domain/search';
 import { DEFAULT_RESTOCK_PREFS, restockSuggestions, type FoodHistory } from '../src/domain/restock';
@@ -383,6 +383,7 @@ describe('the Bar section of My Food', () => {
     ['rosé', 'wine'],
     ['sangría', 'wine'],
     ['beer', 'beer'],
+    ['cerveza', 'beer'],
     ['Guinness', 'beer'],
     ['hard cider', 'beer'],
     ['sidra', 'beer'],
@@ -394,7 +395,10 @@ describe('the Bar section of My Food', () => {
   test.each([
     ['ginger beer', 'drinks'],
     ['root beer', 'drinks'],
+    ['cerveza de jengibre', 'drinks'],
+    ['cerveza de raíz', 'drinks'],
     ['non-alcoholic beer', 'drinks'],
+    ['cerveza sin alcohol', 'drinks'],
     ['Heineken 0.0', 'drinks'],
     ['ginger ale', 'drinks'],
     ['apple cider', 'drinks'],
@@ -471,6 +475,29 @@ describe('allergens in drinks', () => {
     expect(violatesAllergies(r('ginger beer'), ['gluten'])).toBe(false);
     expect(violatesAllergies(r('root beer'), ['gluten'])).toBe(false);
     expect(violatesAllergies(r('vodka'), ['gluten'])).toBe(false);
+  });
+
+  test('beer in Spanish has gluten too, with or without the alcohol', () => {
+    expect(violatesAllergies(r('cerveza'), ['gluten'])).toBe(true);
+    expect(violatesAllergies(r('cerveza oscura'), ['gluten'])).toBe(true);
+    expect(violatesAllergies(r('cerveza sin alcohol'), ['gluten'])).toBe(true);
+    expect(violatesAllergies(r('rompope'), ['egg'])).toBe(true);
+  });
+
+  // However it's written: the English name doesn't read every phrasing as beer.
+  test.each([
+    'cerveza',
+    'cerveza oscura',
+    'una cerveza oscura',
+    '1 lata de cerveza',
+    '1 taza de cerveza',
+    'cerveza clara',
+    'cerveza negra',
+    'cerveza artesanal',
+    'cerveza mexicana',
+    'cerveza sin alcohol',
+  ])('%s has gluten', (name) => {
+    expect(isAllergen(name, ['gluten'])).toBe(true);
   });
 
   test('nut liqueurs and syrups count as nuts; cream liqueurs as dairy; egg liqueurs as egg', () => {
