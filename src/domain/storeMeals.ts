@@ -46,9 +46,11 @@ export function rankStoreMeals(
 ): { shown: StoreMealView[]; hiddenForAllergies: number } {
   const mine = meals.filter((r) => r.store === store);
   const safe = mine.filter((r) => !violatesAllergies(r, profile.allergies));
+  // A meal of your own can count nothing (only staples and extras): it sorts as having none.
+  const share = (v: StoreMealView) => (v.total ? v.have / v.total : 0);
   const shown = safe
     .map((r) => viewStoreMeal(r, inventory, profile.staples, today))
-    .sort((a, b) => b.have / b.total - a.have / a.total || a.recipe.minutes - b.recipe.minutes);
+    .sort((a, b) => share(b) - share(a) || a.recipe.minutes - b.recipe.minutes);
   return { shown, hiddenForAllergies: mine.length - safe.length };
 }
 

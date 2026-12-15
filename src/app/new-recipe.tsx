@@ -3,6 +3,8 @@
 // cook and/or Liked, and into any of your own collections. With ?id=... it edits one
 // of your recipes; &fill=1 starts the AI right away (from an idea's "Write the full
 // recipe" button). ?collection=<id> comes from one of your collections: it's picked.
+// With ?store=trader-joes it adds a store meal of your own (from the Store meals
+// page): what you buy at the store, as it reads on the shelf, then anything else.
 
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
@@ -12,8 +14,9 @@ import { useAppData } from '../state';
 import { aiConfigured, recipeFromIdea } from '../ai/client';
 import { PaidLock } from '../components/PaidLock';
 import { useFeatureLocked } from '../sync/usePlan';
-import { buildUserRecipe, draftFrom, EMPTY_DRAFT, parseUserIngredients, type RecipeDraft } from '../domain/userRecipe';
-import type { Recipe } from '../domain/types';
+import { buildUserRecipe, draftFrom, EMPTY_DRAFT, parseStoreProducts, parseUserIngredients, withAiRecipe, type RecipeDraft } from '../domain/userRecipe';
+import type { Recipe, StoreId } from '../domain/types';
+import { STORES, exampleProducts, isStoreId, storeInfo } from '../data/storeMeals';
 import * as repo from '../db/repo';
 import { setInCollection } from '../db/userCollections';
 import { collectionsWith, DEFAULT_COLLECTION_ICON } from '../domain/userCollections';
@@ -34,7 +37,7 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
 
 export default function NewRecipe() {
   const { t } = useT();
-  const { id, fill, collection } = useLocalSearchParams<{ id?: string; fill?: string; collection?: string }>();
+  const { id, fill, store, collection } = useLocalSearchParams<{ id?: string; fill?: string; store?: string; collection?: string }>();
   const data = useAppData();
   // Your own drinks are kept apart from food (state.tsx), so look there too.
   const editing = id ? [...data.savedRecipes, ...data.drinks].find((r) => r.id === id && r.source === 'user') : undefined;
@@ -46,10 +49,19 @@ export default function NewRecipe() {
     );
   }
   // Keyed so the form starts fresh from whichever recipe it's given.
-  return <RecipeForm key={editing?.id ?? 'new'} editing={editing} autoFill={!!fill} collection={collection} />;
+  const newStore = !editing && isStoreId(store) ? store : undefined;
+  return (
+    <RecipeForm
+      key={editing?.id ?? `new-${newStore ?? ''}-${collection ?? ''}`}
+      editing={editing}
+      autoFill={!!fill}
+      store={newStore}
+      collection={collection}
+    />
+  );
 }
 
-function RecipeForm({ editing, autoFill, collection }: { editing?: Recipe; autoFill: boolean; collection?: string }) {
+function RecipeForm({ editing, autoFill, store, collection }: { editing?: Recipe; autoFill: boolean; store?: StoreId; collection?: string }) {
   const { t } = useT();
   const C = useColors();
   const db = useSQLiteContext();
@@ -57,7 +69,7 @@ function RecipeForm({ editing, autoFill, collection }: { editing?: Recipe; autoF
   const wide = useWide();
   const mark = editing ? data.markOf(editing.id) : undefined;
 
-  const [draft, setDraft] = useState<RecipeDraft>(() => (editing ? draftFrom(editing) : EMPTY_DRAFT));
+  const [draft, setDraft] = useState<RecipeDraft>(() => (editing ? draftFrom(editing) : { ...EMPTY_DRAFT, store }));
   // Starts from the recipe being edited; the AI's version replaces it when you use one.
   const [base, setBase] = useState<Recipe | undefined>(editing);
   // Started from one of your collections: it goes there, and Want to cook only if you choose.
@@ -82,8 +94,11 @@ function RecipeForm({ editing, autoFill, collection }: { editing?: Recipe; autoF
   const [why, setWhy] = useState<string | undefined>(editing?.why);
   const [saving, setSaving] = useState(false);
 
-  const set = (k: keyof RecipeDraft) => (v: string) => setDraft((d) => ({ ...d, [k]: v }));
+  const set = (k: Exclude<keyof RecipeDraft, 'store'>) => (v: string) => setDraft((d) => ({ ...d, [k]: v }));
   const title = draft.title.trim();
+  // A store meal: what you buy at the store gets its own box.
+  const shop = draft.store ? storeInfo(draft.store) : undefined;
+  const brands = shop?.brands ?? [];
 
   async function writeWithAi() {
     if (!title) return setError(t('library.newRecipe.nameFirstExample'));
@@ -93,14 +108,17 @@ function RecipeForm({ editing, autoFill, collection }: { editing?: Recipe; autoF
       const r = await recipeFromIdea({
         dish: title,
         notes: draft.notes.trim(),
-        ingredients: parseUserIngredients(draft.ingredients).map((i) => i.name),
+        // Products as you typed them ("Trader Joe's Mandarin Orange Chicken") say more than their names.
+        ingredients: [
+          ...(draft.store ? parseStoreProducts(draft.products, brands).map((i) => i.product ?? i.name) : []),
+          ...parseUserIngredients(draft.ingredients).map((i) => i.name),
+        ],
         inventory: data.items,
         profile: data.planningProfile,
         servings: Number(draft.servings) || undefined,
       });
-      // Keep your name and notes; take the AI's ingredients, steps, and time.
-      const filled = draftFrom(r);
-      setDraft((d) => ({ ...filled, title: d.title, notes: d.notes }));
+      // Keep your name, notes and store products; take the AI's other ingredients, steps, and time.
+      setDraft((d) => withAiRecipe(d, r, brands));
       setBase({ ...editing, ...r, id: editing?.id ?? '', title, notes: draft.notes.trim() || undefined });
       setWhy(r.why);
     } catch (e) {
@@ -123,10 +141,11 @@ function RecipeForm({ editing, autoFill, collection }: { editing?: Recipe; autoF
 
   async function save() {
     if (!title) return setError(t('library.newRecipe.nameFirst'));
+    if (shop && !parseStoreProducts(draft.products, brands).length) return setError(t('library.newRecipe.productFirst', { store: shop.name }));
     setSaving(true);
     setError(undefined);
     try {
-      const recipe = buildUserRecipe(draft, base ? { ...base, why } : undefined);
+      const recipe = buildUserRecipe(draft, base ? { ...base, why } : undefined, new Date(), brands);
       await repo.saveRecipe(db, recipe);
       if (bookmarked || liked || mark) await repo.setMark(db, recipe, { bookmarked, liked });
       for (const c of data.userCollections) {
@@ -141,37 +160,78 @@ function RecipeForm({ editing, autoFill, collection }: { editing?: Recipe; autoF
     }
   }
 
-  const heading = editing ? t('library.newRecipe.editTitle') : t('library.newRecipe.addTitle');
+  const heading = editing
+    ? t('library.newRecipe.editTitle')
+    : shop
+      ? t('library.newRecipe.addStoreTitle', { store: shop.name })
+      : t('library.newRecipe.addTitle');
+  const subtitle = shop ? t('library.newRecipe.addStoreSubtitle', { store: shop.name }) : t('library.newRecipe.subtitle');
   return (
     <Page
       title={heading}
-      subtitle={editing ? undefined : t('library.newRecipe.subtitle')}
+      subtitle={editing ? undefined : subtitle}
       maxWidth={760}
     >
-      <Stack.Screen options={{ title: editing ? t('library.newRecipe.editTitle') : t('library.newRecipe.addShort') }} />
-      {!wide && !editing && <Muted>{t('library.newRecipe.subtitle')}</Muted>}
+      <Stack.Screen
+        options={{
+          title: editing ? t('library.newRecipe.editTitle') : shop ? t('library.newRecipe.addStoreShort') : t('library.newRecipe.addShort'),
+        }}
+      />
+      {!wide && !editing && <Muted>{subtitle}</Muted>}
 
       <Card style={{ gap: 14 }}>
         <Field label={t('library.newRecipe.name')}>
-          <Input value={draft.title} onChangeText={set('title')} placeholder={t('library.newRecipe.namePlaceholder')} autoFocus={!editing} />
+          <Input
+            value={draft.title}
+            onChangeText={set('title')}
+            placeholder={shop ? t('library.newRecipe.storeNamePlaceholder') : t('library.newRecipe.namePlaceholder')}
+            autoFocus={!editing}
+          />
         </Field>
-        <Field label={t('library.newRecipe.note')}>
-          <Input value={draft.notes} onChangeText={set('notes')} placeholder={t('library.newRecipe.notePlaceholder')} />
+        <Field label={shop ? t('library.newRecipe.storeNote') : t('library.newRecipe.note')}>
+          <Input
+            value={draft.notes}
+            onChangeText={set('notes')}
+            placeholder={shop ? t('library.newRecipe.storeNotePlaceholder') : t('library.newRecipe.notePlaceholder')}
+          />
         </Field>
-        <Field label={t('library.newRecipe.ingredients')} hint={t('library.newRecipe.ingredientsHint')}>
+        {shop && (
+          <>
+            <Field label={t('library.newRecipe.store')}>
+              <Row>
+                {STORES.map((s) => (
+                  <Chip key={s.id} label={s.name} active={draft.store === s.id} onPress={() => setDraft((d) => ({ ...d, store: s.id }))} />
+                ))}
+              </Row>
+            </Field>
+            <Field label={t('library.newRecipe.fromStore', { store: shop.name })} hint={t('library.newRecipe.fromStoreHint')}>
+              <Input
+                value={draft.products}
+                onChangeText={set('products')}
+                placeholder={exampleProducts(shop.id).join('\n')}
+                multiline
+                style={{ minHeight: 96, textAlignVertical: 'top' }}
+              />
+            </Field>
+          </>
+        )}
+        <Field
+          label={shop ? t('library.newRecipe.plusAnything') : t('library.newRecipe.ingredients')}
+          hint={shop ? t('library.newRecipe.plusAnythingHint') : t('library.newRecipe.ingredientsHint')}
+        >
           <Input
             value={draft.ingredients}
             onChangeText={set('ingredients')}
-            placeholder={t('library.newRecipe.ingredientsPlaceholder')}
+            placeholder={shop ? t('library.newRecipe.plusAnythingPlaceholder') : t('library.newRecipe.ingredientsPlaceholder')}
             multiline
-            style={{ minHeight: 120, textAlignVertical: 'top' }}
+            style={{ minHeight: shop ? 72 : 120, textAlignVertical: 'top' }}
           />
         </Field>
         <Field label={t('library.newRecipe.steps')} hint={t('library.newRecipe.stepsHint')}>
           <Input
             value={draft.steps}
             onChangeText={set('steps')}
-            placeholder={t('library.newRecipe.stepsPlaceholder')}
+            placeholder={shop ? t('library.newRecipe.storeStepsPlaceholder') : t('library.newRecipe.stepsPlaceholder')}
             multiline
             style={{ minHeight: 120, textAlignVertical: 'top' }}
           />

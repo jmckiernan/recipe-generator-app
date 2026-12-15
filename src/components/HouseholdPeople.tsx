@@ -1,13 +1,13 @@
-// "People you cook for" on the Household screen: your own portion and spice
-// preference, and people without an account (usually kids) with their name,
-// allergies, dislikes, portion size and "prefers mild". Works without signing
-// in; in a household, any member can add or change them and everyone sees it.
+// "People without an account" on the Household screen: usually kids, with their
+// name, allergies, dislikes, portion size and "prefers mild". They eat with you
+// and can cook too (the week plan's cook picker lists them). Your own portion and
+// spice preference are on the Taste tab (YourPortion). Works without signing in;
+// in a household, any member can add or change them and everyone sees it.
 
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData } from '../state';
-import { getProfile, saveProfile } from '../db/repo';
 import { removePerson, savePerson } from '../db/people';
 import { parseFoodList, PORTIONS, portionLabel, type Person, type PortionSize } from '../domain/household';
 import { Button, useColors, Card, Chip, H2, Input, Muted, Row } from './ui';
@@ -29,16 +29,10 @@ const toDraft = (p: Person): Draft => ({ ...p, allergies: p.allergies.join(', ')
 export function HouseholdPeople() {
   const C = useColors();
   const db = useSQLiteContext();
-  const { profile, people, household: hh, refresh } = useAppData();
+  const { people, household: hh, refresh } = useAppData();
   const { t } = useT();
   const [draft, setDraft] = useState<Draft | null>(null);
   const tableMissing = hh.sync.missing?.includes('household_people');
-
-  const setMine = async (patch: { portion?: PortionSize; mild?: boolean }) => {
-    const p = await getProfile(db);
-    await saveProfile(db, { ...p, ...patch });
-    await refresh();
-  };
 
   const save = async () => {
     if (!draft || !draft.name.trim()) return;
@@ -66,14 +60,7 @@ export function HouseholdPeople() {
     <Card>
       <H2>{t('account.people.title')}</H2>
       <Muted>{t('account.people.intro')}</Muted>
-
-      <Text style={{ fontSize: 15, fontWeight: '600', color: C.text }}>{t('account.people.you')}</Text>
-      <Row>
-        {PORTIONS.map((p) => (
-          <Chip key={p.value} label={p.label} active={(profile.portion ?? 'adult') === p.value} onPress={() => setMine({ portion: p.value })} />
-        ))}
-        <Chip label={t('account.people.prefersMild')} active={!!profile.mild} onPress={() => setMine({ mild: !profile.mild })} />
-      </Row>
+      <Muted>{t('account.people.canCook')}</Muted>
 
       {people.map((p) =>
         draft?.id === p.id ? (
@@ -139,6 +126,7 @@ function PersonForm({
         placeholder={t('account.people.dislikesPlaceholder')}
         accessibilityLabel={t('account.people.dislikes')}
       />
+      <Muted>{t('account.people.portion')}</Muted>
       <Row>
         {PORTIONS.map((p) => (
           <Chip key={p.value} label={p.label} active={draft.portion === p.value} onPress={() => set({ portion: p.value })} />
@@ -149,7 +137,6 @@ function PersonForm({
         <Button label={draft.id ? t('common.save') : t('common.add')} disabled={!draft.name.trim()} onPress={onSave} />
         <Chip label={t('common.cancel')} onPress={onCancel} />
         {onRemove && <Chip label={t('common.remove')} onPress={onRemove} />}
-
       </Row>
     </View>
   );

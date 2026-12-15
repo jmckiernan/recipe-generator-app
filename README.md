@@ -467,9 +467,11 @@ Likes, ratings, nutrition, and the week plan stay personal.
   people edit the same item, the change that reaches the server last wins.
 - **Cooking for** (on Tonight): **Everyone** avoids every member's allergies, **Just me**
   avoids only yours, or pick specific people. The "Avoiding: …" line shows what's in effect.
-- **People you cook for** (Household): add kids and others without an account, with
+- **People without an account** (Household): add kids and others without an account, with
   allergies, dislikes, portion size (adult 1, teen 1.25, child 0.6, small child 0.4) and
-  "prefers mild". They appear in Cooking for. Allergies are always avoided; dislikes and spice
+  "prefers mild". They appear in Cooking for, and can be picked as a meal's cook on Plan
+  (your phone gets their reminder). Your own portion and "prefers mild" are on Taste →
+  Your portion. Allergies are always avoided; dislikes and spice
   only rank recipes lower, with a note ("Sam doesn't like mushrooms"). Portions set a recipe's
   default batch size and the leftovers estimate. Sharing them (and members' dislikes) needs
   `supabase/migrations/0010_household_people.sql`; until then they stay on each device.
@@ -537,7 +539,7 @@ Give each meal on the week plan a cook, and the cook gets a reminder the day bef
 
 - **Assign a cook** (Plan): every planned meal (dinner, and breakfast and lunch when the plan
   has them) has a **Cook: Anyone** chip. Tap it to pick **Anyone** (the default), **Me**,
-  another household member, or one of the people you cook for. The chosen cook shows as a
+  another household member, or someone without an account. The chosen cook shows as a
   small initial on the plan. Leftovers lunches have nothing to cook, so they have no cook.
 - **Rotate cooks this week** (Plan, side card): shares the meals nobody has yet between
   whoever takes turns: fewest of that meal first (so one person doesn't get every breakfast),
@@ -587,6 +589,13 @@ thighs.
   When you bring the items home, they go into My Food with the store as the brand.
 - **Add-ons:** some meals suggest an extra, like frozen shrimp for a high-protein pesto
   pasta, with its own "+ List" button.
+- **Your own store meals:** "+ Add your own" on a store's page saves a meal you put
+  together there ("Mandarin Orange Chicken + Vegetable Fried Rice" from Trader Joe's). List
+  the products as they read on the shelf, then anything else. It's one of your recipes (edit
+  it, share it with your household), and it shows first on that store's page, with the same
+  "+ List" button that adds what's missing under the store. The store's name in front of a
+  product ("Trader Joe's ...", "Kirkland Signature ...") is left out when matching it with
+  My Food, the way My Food names it once you've bought it.
 - **Allergies:** packaged products list allergens their names don't show (pesto has pine
   nuts and cheese, satay has peanuts, potstickers have wheat). The filter leans toward
   hiding too much, and every store meal reminds you to check the label.

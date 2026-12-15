@@ -35,7 +35,7 @@ export const STORES: StoreInfo[] = [
     name: 'Costco',
     blurb: 'Big packs that cover several dinners, starting with the rotisserie chicken',
     defaultServings: 4,
-    brands: ['costco', 'kirkland'],
+    brands: ['costco', 'kirkland signature', 'kirkland'],
   },
   {
     id: 'aldi',
@@ -1132,6 +1132,12 @@ export function storeMealsFor(stores: StoreId[]): Recipe[] {
 /** The products a meal needs from its store. */
 export function storeProducts(recipe: Recipe): RecipeIngredient[] {
   return recipe.ingredients.filter((i) => i.product);
+}
+
+/** Two products from one of the store's meals, as an example of what to type for a meal of your own. */
+export function exampleProducts(store: StoreId): string[] {
+  const meal = STORE_MEALS.find((r) => r.store === store && storeProducts(r).length >= 2);
+  return meal ? storeProducts(meal).slice(0, 2).map((i) => i.product!) : [];
 }
 
 const plain = (s: string) => s.toLowerCase().replace(/[’‘`]/g, "'").replace(/\s+/g, ' ');

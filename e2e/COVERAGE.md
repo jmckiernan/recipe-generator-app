@@ -148,6 +148,7 @@ All plan tests run with the clock fixed at Wed 2027-03-10 15:00 UTC.
 | Drinks never show as food (Tonight, search, collections, plan) | library | ✓ |
 | A dairy allergy hides drinks with milk or cream | library | ✓ |
 | Store meals: "I shop here" → "✓", "+ List (n)" adds under that store, kept, list shows the store | library | ✓ |
+| Store meals: add your own Trader Joe's meal (needs a product), recipe shows each product's store, edit keeps the boxes, it shows under "Your Trader Joe's meals" after a reload, "+ List (3)" adds under the store | library | ✓ |
 | Store meals for every store, Collections, Meal prep, Simple meals with each allergy | allergies (sweep) | ✓ |
 | Opened by address: no allergen even for a moment | allergies | ✓ (was E2E-052) |
 | Your own collections: make one, add from search, ✕ out and Undo, rename and change icon, kept after a reload, delete (asked first; the recipe stays) | collections | ✓ (mobile, desktop, es) |
