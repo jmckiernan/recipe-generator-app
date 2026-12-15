@@ -4,6 +4,7 @@ import { Stack, type ErrorBoundaryProps } from 'expo-router';
 import { SQLiteProvider } from 'expo-sqlite';
 import { DB_NAME, migrate } from '../db/schema';
 import { repairRefiledItems } from '../db/repo';
+import { gateConnection } from '../db/transaction';
 import { AppDataProvider, useAppData } from '../state';
 import { Button, useColors } from '../components/ui';
 import { Sidebar } from '../components/Sidebar';
@@ -121,6 +122,8 @@ function Database({ children }: { children: React.ReactNode }) {
     }, 0);
   }, []);
   const opened = useCallback(async (db: Parameters<typeof migrate>[0]) => {
+    // Before anything uses it: saves wait while a transaction is open (src/db/transaction.ts).
+    gateConnection(db);
     await migrate(db);
     // Tidying old data must never keep the app from opening.
     await repairRefiledItems(db).catch((e) => console.warn('Could not refile old food', e));

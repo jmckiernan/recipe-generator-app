@@ -145,8 +145,8 @@ export async function migrate(db: SQLiteDatabase): Promise<void> {
   const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
   let version = row?.user_version ?? 0;
   while (version < MIGRATIONS.length) {
-    await inTransaction(db, async () => {
-      await db.execAsync(MIGRATIONS[version]);
+    await inTransaction(db, async (tx) => {
+      await tx.execAsync(MIGRATIONS[version]);
     });
     version += 1;
     await db.execAsync(`PRAGMA user_version = ${version}`);
@@ -154,7 +154,7 @@ export async function migrate(db: SQLiteDatabase): Promise<void> {
   await ensureSchema(db);
 }
 
-type SchemaDb = Pick<SQLiteDatabase, 'execAsync' | 'getAllAsync' | 'getFirstAsync' | 'withTransactionAsync'>;
+type SchemaDb = Pick<SQLiteDatabase, 'execAsync' | 'runAsync' | 'getAllAsync' | 'getFirstAsync'>;
 
 /**
  * Make sure the tables and columns the app needs exist, whatever user_version
@@ -164,16 +164,16 @@ type SchemaDb = Pick<SQLiteDatabase, 'execAsync' | 'getAllAsync' | 'getFirstAsyn
  * safe to repeat, and runs after the numbered migrations above.
  */
 export async function ensureSchema(db: SchemaDb): Promise<void> {
-  const columns = async (table: string) =>
-    (await db.getAllAsync<{ name: string }>(`PRAGMA table_info(${table})`)).map((c) => c.name);
-  const addColumn = async (table: string, column: string, def: string) => {
-    if (!(await columns(table)).includes(column)) await db.execAsync(`ALTER TABLE ${table} ADD COLUMN ${column} ${def}`);
-  };
-  await inTransaction(db, async () => {
+  await inTransaction(db, async (tx) => {
+    const columns = async (table: string) =>
+      (await tx.getAllAsync<{ name: string }>(`PRAGMA table_info(${table})`)).map((c) => c.name);
+    const addColumn = async (table: string, column: string, def: string) => {
+      if (!(await columns(table)).includes(column)) await tx.execAsync(`ALTER TABLE ${table} ADD COLUMN ${column} ${def}`);
+    };
     // v7: store meals.
     await addColumn('shopping', 'store', 'TEXT');
     // v8: bookmarks and likes.
-    await db.execAsync(`
+    await tx.execAsync(`
       CREATE TABLE IF NOT EXISTS recipe_marks (
         recipe_id TEXT PRIMARY KEY NOT NULL,
         bookmarked INTEGER NOT NULL DEFAULT 0,
@@ -190,7 +190,7 @@ export async function ensureSchema(db: SchemaDb): Promise<void> {
     // People without an account (kids) you cook for: name, allergies, dislikes,
     // portion. Shared with the household like other synced rows. Here rather than
     // a numbered step so parallel branches don't fight over the next number.
-    await db.execAsync(`
+    await tx.execAsync(`
       CREATE TABLE IF NOT EXISTS household_people (
         id TEXT PRIMARY KEY NOT NULL,
         name TEXT NOT NULL,
@@ -206,10 +206,10 @@ export async function ensureSchema(db: SchemaDb): Promise<void> {
     `);
     // A test build of the first "Cook later" version kept bookmarks in a table
     // of their own: move them into recipe_marks.
-    const old = await db.getFirstAsync<{ name: string }>("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'bookmarks'");
+    const old = await tx.getFirstAsync<{ name: string }>("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'bookmarks'");
     if (old) {
       const live = (await columns('bookmarks')).includes('deleted') ? 'deleted = 0' : '1';
-      await db.execAsync(`
+      await tx.execAsync(`
         INSERT INTO recipe_marks (recipe_id, bookmarked, liked, tags, ingredients, marked_at)
           SELECT recipe_id, 1, 0, '[]', '[]', added_at FROM bookmarks WHERE ${live}
           ON CONFLICT(recipe_id) DO UPDATE SET bookmarked = 1;

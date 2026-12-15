@@ -111,22 +111,36 @@ export function parseBankRecipe(row: BankRow): Recipe | undefined {
   };
 }
 
+/**
+ * Rows saved per transaction. Anything else the app saves meanwhile waits for the
+ * open one (src/db/transaction.ts), so it's kept short.
+ */
+const SAVE_BATCH = 100;
+
 /** Store server rows. Returns how many local rows changed. */
 export async function applyBankRows(db: Db, rows: BankRow[]): Promise<number> {
   let changed = 0;
-  await inTransaction(db, async () => {
+  for (let start = 0; start < rows.length; start += SAVE_BATCH) {
+    changed += await saveBatch(db, rows.slice(start, start + SAVE_BATCH));
+  }
+  return changed;
+}
+
+async function saveBatch(db: Db, rows: BankRow[]): Promise<number> {
+  let changed = 0;
+  await inTransaction(db, async (tx) => {
     for (const row of rows) {
       const recipe = row.status === 'published' ? parseBankRecipe(row) : undefined;
       if (!recipe) {
         // Retired, or a row we can't use: make sure we don't keep an old copy.
-        const r = await db.runAsync('DELETE FROM bank_recipes WHERE id = ?', row.id);
+        const r = await tx.runAsync('DELETE FROM bank_recipes WHERE id = ?', row.id);
         changed += r.changes;
         continue;
       }
       // Rows re-read because of the overlap are unchanged: leave them, and don't count them.
       // A row that's the same on the server but reads differently now (a field this
       // version keeps, see BANK_FIELDS) is a change.
-      const r = await db.runAsync(
+      const r = await tx.runAsync(
         `INSERT INTO bank_recipes (id, json, variant_of, variant, updated_at) VALUES (?, ?, ?, ?, ?)
          ON CONFLICT(id) DO UPDATE SET json = excluded.json, variant_of = excluded.variant_of,
            variant = excluded.variant, updated_at = excluded.updated_at
