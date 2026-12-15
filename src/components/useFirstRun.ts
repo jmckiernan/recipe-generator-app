@@ -5,7 +5,7 @@
 
 import { useEffect } from 'react';
 import { router, useIsFocused } from 'expo-router';
-import { useSQLiteContext } from 'expo-sqlite';
+import { useSQLiteContext } from '../db/context';
 import { useAppData } from '../state';
 import { firstRunSignals, setFirstRunState } from '../db/firstRun';
 import { shouldOfferFirstRun } from '../domain/firstRun';

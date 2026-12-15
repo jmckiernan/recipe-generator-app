@@ -3,7 +3,7 @@
 // sites AI search can't use (src/domain/sites.ts), as soon as you add one.
 import { useState } from 'react';
 import { Text } from 'react-native';
-import { useSQLiteContext } from 'expo-sqlite';
+import { useSQLiteContext } from '../db/context';
 import { useAppData } from '../state';
 import { aiBlocked, normalizeSite, SUGGESTED_SITES } from '../domain/sites';
 import { getProfile, saveProfile } from '../db/repo';

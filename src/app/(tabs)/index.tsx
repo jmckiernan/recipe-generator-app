@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, AppState, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useSQLiteContext } from 'expo-sqlite';
+import { useSQLiteContext } from '../../db/context';
 import { useAppData, pendingRecipes } from '../../state';
 import { withVersions } from '../../domain/bankVersions';
 import { bankCoverage } from '../../domain/bankFirst';

@@ -4,7 +4,7 @@
 // collections you made yourself (src/domain/userCollections.ts).
 
 import { useEffect, useMemo, useState } from 'react';
-import { useSQLiteContext } from 'expo-sqlite';
+import { useSQLiteContext } from '../db/context';
 import { useAppData } from '../state';
 import { listBankUpdatedAt } from '../sync/bank';
 import { buildCollections, type Collection } from '../domain/collections';

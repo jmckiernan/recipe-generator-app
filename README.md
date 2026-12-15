@@ -498,14 +498,15 @@ Likes, ratings, nutrition, and the week plan stay personal.
   `supabase/migrations/0010_household_people.sql`; until then they stay on each device.
 - **Portion sizes**, in servings (one serving is an average-size woman's or man's): adults by
   size, since a 6'5", 250 lb adult eats far more than a 110 lb one — smaller adult 0.75
-  (under 1,700 calories a day), adult 1 (1,700 to 2,600: most women and men), larger adult
-  1.25 (2,600 to 3,000), very large adult 1.5 (3,000 or more) — and kids by age: teen 1.25,
+  (under 1,700 calories a day), adult 1 (1,700 to 2,650: most women and men), larger adult
+  1.25 (2,650 to 3,000), very large adult 1.5 (3,000 or more) — and kids by age: teen 1.25,
   child 0.6, small child 0.4 (`src/domain/household.ts`). **Not sure? Work it out** under the
   sizes suggests one from height, weight, age, sex (optional), how active and the goal
   (maintain, lose or gain): Mifflin-St Jeor resting calories × activity (1.2 / 1.375 / 1.55 /
   1.725), 500 a day less to lose or more to gain, never under 1,200, then the size for those
   calories (`src/domain/portionEstimate.ts`). With light exercise, a 5'4" 170 lb woman (about
-  2,000) and a 5'10" 180 lb man (about 2,400) are Adult; a 6'5" 250 lb man (about 3,000) is Very
+  2,000), a 5'10" 180 lb man (about 2,400) and a 6'0" 200 lb man (about 2,600) are Adult; a
+  6'5" 250 lb man (about 3,000) is Very
   large. Feet, inches and pounds or centimeters and kilograms, by
   your units; on Your portion the goal starts from Your goal. Nothing typed there is saved.
   Sharing the adult sizes needs
@@ -1361,7 +1362,9 @@ the front, at most every 6 hours, signed in or not (`src/sync/bank.ts`).
 - To fill the bank, see `scripts/recipe-bank/README.md`.
 - Collections (`/collections`) group bank, built-in and saved recipes into curated sets
   (Weeknight in 20, High-protein, Desserts, Baking day, No-cook, No-bake desserts, Microwave meals, each cuisine
-  with 12+ dishes, …), each showing how many you can make now. No-cook, No-bake and
+  with 12+ dishes, …), each showing how many you can make now. Each cuisine with 12 or more dishes has a
+  row of its own (Peruvian, Haitian, Persian…); smaller ones share their region's row (Latin American,
+  Caribbean, Nordic…), and other names for a cuisine count with it (Tex-Mex with Mexican). No-cook, No-bake and
   Microwave come from the bank recipe's tags (`no-cook`, `no-bake`, `microwave`), then the
   title ("No-Cook …", "No-Bake …", "Microwave …", "Mug …"), never the steps, so a recipe
   that says "microwave to reheat" isn't a microwave meal. They're also chips under "Kind of

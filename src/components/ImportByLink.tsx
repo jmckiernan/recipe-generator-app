@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Image, Linking, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { useSQLiteContext } from 'expo-sqlite';
+import { useSQLiteContext } from '../db/context';
 import { useAppData } from '../state';
 import { recipeFromHtml } from '../domain/recipeImport';
 import { dishFromTitle, parseSocialUrl, PLATFORM_NAME, recipeSourceLabel, type SocialLink, type VideoMeta } from '../domain/social';

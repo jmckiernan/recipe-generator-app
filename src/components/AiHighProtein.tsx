@@ -6,7 +6,7 @@
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { useSQLiteContext } from 'expo-sqlite';
+import { useSQLiteContext } from '../db/context';
 import { useAppData } from '../state';
 import type { Recipe } from '../domain/types';
 import { proteinBar } from '../domain/recipeTypes';

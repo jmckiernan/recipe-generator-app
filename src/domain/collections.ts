@@ -333,92 +333,245 @@ export const GEAR_COLLECTIONS: { gear: string; key: GearCollectionKey; icon: str
 
 type GearCollectionKey = keyof typeof import('../i18n/locales/library').en.collections.gear;
 
-/** Cuisines that read better together ("tex-mex" with "mexican"). Others use their own name. */
-const CUISINE_FAMILY: Record<string, string> = {
+/** Names for the same cuisine, always counted together ("tex-mex" with "mexican"). */
+const CUISINE_ALIAS: Record<string, string> = {
   'italian-american': 'italian',
   'tex-mex': 'mexican',
   southwestern: 'mexican',
   'chinese-american': 'chinese',
   'thai-inspired': 'thai',
   'vietnamese-american': 'vietnamese',
-  greek: 'mediterranean',
-  'middle eastern': 'mediterranean',
-  lebanese: 'mediterranean',
-  turkish: 'mediterranean',
-  moroccan: 'mediterranean',
-  egyptian: 'mediterranean',
   cajun: 'southern',
-  cuban: 'caribbean',
-  jamaican: 'caribbean',
-  'puerto rican': 'caribbean',
-  dominican: 'caribbean',
-  trinidadian: 'caribbean',
-  irish: 'british',
-  scottish: 'british',
-  welsh: 'british',
-  english: 'british',
-  peruvian: 'latin american',
-  argentinian: 'latin american',
-  brazilian: 'latin american',
-  colombian: 'latin american',
-  chilean: 'latin american',
-  venezuelan: 'latin american',
-  salvadoran: 'latin american',
-  german: 'central & eastern european',
-  austrian: 'central & eastern european',
-  polish: 'central & eastern european',
-  hungarian: 'central & eastern european',
-  czech: 'central & eastern european',
-  ukrainian: 'central & eastern european',
-  russian: 'central & eastern european',
-  'eastern european': 'central & eastern european',
-  indonesian: 'southeast asian',
-  malaysian: 'southeast asian',
-  filipino: 'southeast asian',
-  singaporean: 'southeast asian',
-  'west african': 'african',
-  nigerian: 'african',
-  ghanaian: 'african',
-  senegalese: 'african',
-  ethiopian: 'african',
-  kenyan: 'african',
-  tanzanian: 'african',
-  'south african': 'african',
+  // Other spellings of the same cuisine, from imported and AI recipes.
+  iranian: 'persian',
+  argentine: 'argentinian',
+  nepalese: 'nepali',
+  lao: 'laotian',
+  myanmar: 'burmese',
+  kiwi: 'new zealand',
 };
 
-const CUISINE_TITLE: Record<string, { title: () => string; icon: string }> = {
-  american: { title: () => t('library.collections.cuisines.american'), icon: '🍔' },
-  italian: { title: () => t('library.collections.cuisines.italian'), icon: '🍝' },
-  mexican: { title: () => t('library.collections.cuisines.mexican'), icon: '🌮' },
-  chinese: { title: () => t('library.collections.cuisines.chinese'), icon: '🥡' },
-  japanese: { title: () => t('library.collections.cuisines.japanese'), icon: '🍣' },
-  indian: { title: () => t('library.collections.cuisines.indian'), icon: '🍛' },
-  french: { title: () => t('library.collections.cuisines.french'), icon: '🥖' },
-  mediterranean: { title: () => t('library.collections.cuisines.mediterranean'), icon: '🫒' },
-  thai: { title: () => t('library.collections.cuisines.thai'), icon: '🌶️' },
-  korean: { title: () => t('library.collections.cuisines.korean'), icon: '🍚' },
-  southern: { title: () => t('library.collections.cuisines.southern'), icon: '🍗' },
-  vietnamese: { title: () => t('library.collections.cuisines.vietnamese'), icon: '🍜' },
-  spanish: { title: () => t('library.collections.cuisines.spanish'), icon: '🥘' },
-  caribbean: { title: () => t('library.collections.cuisines.caribbean'), icon: '🌴' },
-  british: { title: () => t('library.collections.cuisines.british'), icon: '🫖' },
-  'latin american': { title: () => t('library.collections.cuisines.latinAmerican'), icon: '🫓' },
-  'central & eastern european': { title: () => t('library.collections.cuisines.centralEasternEuropean'), icon: '🥟' },
-  'southeast asian': { title: () => t('library.collections.cuisines.southeastAsian'), icon: '🥥' },
-  african: { title: () => t('library.collections.cuisines.african'), icon: '🍲' },
+/**
+ * The region a cuisine belongs to. A cuisine with enough dishes gets a row of its own
+ * ("Peruvian"); one with too few goes into its region's row instead ("Latin American"),
+ * with any dishes labeled with the region itself, so small cuisines still show up.
+ */
+const CUISINE_REGION: Record<string, string> = {
+  ...Object.fromEntries(
+    [
+      'peruvian', 'ecuadorian', 'colombian', 'venezuelan', 'argentinian', 'brazilian', 'chilean', 'bolivian', 'uruguayan',
+      'paraguayan', 'guatemalan', 'salvadoran', 'honduran', 'nicaraguan', 'costa rican', 'panamanian', 'belizean',
+    ].map((c) => [c, 'latin american']),
+  ),
+  ...Object.fromEntries(
+    ['cuban', 'jamaican', 'puerto rican', 'dominican', 'haitian', 'trinidadian', 'guyanese', 'bahamian', 'barbadian'].map((c) => [c, 'caribbean']),
+  ),
+  ...Object.fromEntries(['irish', 'scottish', 'welsh', 'english'].map((c) => [c, 'british'])),
+  ...Object.fromEntries(['swedish', 'norwegian', 'danish', 'finnish', 'icelandic', 'scandinavian'].map((c) => [c, 'nordic'])),
+  ...Object.fromEntries(['belgian', 'dutch', 'portuguese', 'swiss'].map((c) => [c, 'western european'])),
+  ...Object.fromEntries(
+    [
+      'german', 'austrian', 'polish', 'hungarian', 'czech', 'slovak', 'ukrainian', 'russian', 'eastern european', 'romanian',
+      'croatian', 'serbian', 'bosnian', 'bulgarian', 'slovenian', 'lithuanian', 'latvian', 'estonian', 'georgian',
+    ].map((c) => [c, 'central & eastern european']),
+  ),
+  ...Object.fromEntries(['greek', 'cypriot', 'maltese'].map((c) => [c, 'mediterranean'])),
+  ...Object.fromEntries(
+    [
+      'lebanese', 'syrian', 'palestinian', 'israeli', 'jordanian', 'iraqi', 'yemeni', 'persian', 'turkish', 'armenian',
+      'kurdish', 'saudi', 'emirati',
+    ].map((c) => [c, 'middle eastern']),
+  ),
+  ...Object.fromEntries(['moroccan', 'tunisian', 'algerian', 'egyptian', 'libyan'].map((c) => [c, 'north african'])),
+  ...Object.fromEntries(
+    [
+      'west african', 'nigerian', 'ghanaian', 'senegalese', 'ivorian', 'cameroonian', 'ethiopian', 'eritrean', 'somali',
+      'kenyan', 'tanzanian', 'ugandan', 'mozambican', 'south african', 'congolese', 'liberian', 'sierra leonean',
+    ].map((c) => [c, 'african']),
+  ),
+  ...Object.fromEntries(
+    ['indonesian', 'malaysian', 'filipino', 'singaporean', 'burmese', 'cambodian', 'laotian'].map((c) => [c, 'southeast asian']),
+  ),
+  ...Object.fromEntries(['pakistani', 'bangladeshi', 'nepali', 'sri lankan', 'afghan', 'bhutanese'].map((c) => [c, 'south asian'])),
+  ...Object.fromEntries(['uzbek', 'kazakh', 'kyrgyz', 'tajik', 'turkmen', 'mongolian'].map((c) => [c, 'central asian'])),
+  ...Object.fromEntries(['taiwanese', 'hong kong'].map((c) => [c, 'east asian'])),
+  ...Object.fromEntries(['hawaiian', 'australian', 'new zealand', 'fijian', 'samoan', 'tongan', 'polynesian'].map((c) => [c, 'pacific'])),
 };
 
-/** The cuisine family a recipe belongs to, or undefined. */
+type CuisineKey = keyof typeof import('../i18n/locales/library').en.collections.cuisines;
+
+/** Title (by its key in library.collections.cuisines) and icon of each cuisine and region. */
+const CUISINE_TITLE: Record<string, { key: CuisineKey; icon: string }> = {
+  american: { key: 'american', icon: '🍔' },
+  italian: { key: 'italian', icon: '🍝' },
+  mexican: { key: 'mexican', icon: '🌮' },
+  chinese: { key: 'chinese', icon: '🥡' },
+  japanese: { key: 'japanese', icon: '🍣' },
+  indian: { key: 'indian', icon: '🍛' },
+  french: { key: 'french', icon: '🥖' },
+  mediterranean: { key: 'mediterranean', icon: '🫒' },
+  thai: { key: 'thai', icon: '🌶️' },
+  korean: { key: 'korean', icon: '🍚' },
+  southern: { key: 'southern', icon: '🍗' },
+  vietnamese: { key: 'vietnamese', icon: '🍜' },
+  spanish: { key: 'spanish', icon: '🥘' },
+  british: { key: 'british', icon: '🫖' },
+  greek: { key: 'greek', icon: '🇬🇷' },
+  'middle eastern': { key: 'middleEastern', icon: '🧆' },
+  // Latin America
+  peruvian: { key: 'peruvian', icon: '🇵🇪' },
+  ecuadorian: { key: 'ecuadorian', icon: '🇪🇨' },
+  colombian: { key: 'colombian', icon: '🇨🇴' },
+  venezuelan: { key: 'venezuelan', icon: '🇻🇪' },
+  argentinian: { key: 'argentinian', icon: '🇦🇷' },
+  brazilian: { key: 'brazilian', icon: '🇧🇷' },
+  chilean: { key: 'chilean', icon: '🇨🇱' },
+  bolivian: { key: 'bolivian', icon: '🇧🇴' },
+  guatemalan: { key: 'guatemalan', icon: '🇬🇹' },
+  salvadoran: { key: 'salvadoran', icon: '🇸🇻' },
+  honduran: { key: 'honduran', icon: '🇭🇳' },
+  nicaraguan: { key: 'nicaraguan', icon: '🇳🇮' },
+  'costa rican': { key: 'costaRican', icon: '🇨🇷' },
+  panamanian: { key: 'panamanian', icon: '🇵🇦' },
+  // The Caribbean
+  cuban: { key: 'cuban', icon: '🇨🇺' },
+  'puerto rican': { key: 'puertoRican', icon: '🇵🇷' },
+  dominican: { key: 'dominican', icon: '🇩🇴' },
+  haitian: { key: 'haitian', icon: '🇭🇹' },
+  jamaican: { key: 'jamaican', icon: '🇯🇲' },
+  trinidadian: { key: 'trinidadian', icon: '🇹🇹' },
+  guyanese: { key: 'guyanese', icon: '🇬🇾' },
+  // Europe
+  irish: { key: 'irish', icon: '🇮🇪' },
+  scottish: { key: 'scottish', icon: '🏴󠁧󠁢󠁳󠁣󠁴󠁿' },
+  portuguese: { key: 'portuguese', icon: '🇵🇹' },
+  belgian: { key: 'belgian', icon: '🇧🇪' },
+  dutch: { key: 'dutch', icon: '🇳🇱' },
+  german: { key: 'german', icon: '🇩🇪' },
+  austrian: { key: 'austrian', icon: '🇦🇹' },
+  swiss: { key: 'swiss', icon: '🇨🇭' },
+  swedish: { key: 'swedish', icon: '🇸🇪' },
+  norwegian: { key: 'norwegian', icon: '🇳🇴' },
+  danish: { key: 'danish', icon: '🇩🇰' },
+  finnish: { key: 'finnish', icon: '🇫🇮' },
+  polish: { key: 'polish', icon: '🇵🇱' },
+  hungarian: { key: 'hungarian', icon: '🇭🇺' },
+  czech: { key: 'czech', icon: '🇨🇿' },
+  ukrainian: { key: 'ukrainian', icon: '🇺🇦' },
+  russian: { key: 'russian', icon: '🇷🇺' },
+  romanian: { key: 'romanian', icon: '🇷🇴' },
+  croatian: { key: 'croatian', icon: '🇭🇷' },
+  georgian: { key: 'georgian', icon: '🇬🇪' },
+  armenian: { key: 'armenian', icon: '🇦🇲' },
+  jewish: { key: 'jewish', icon: '🥯' },
+  // The Middle East and North Africa
+  persian: { key: 'persian', icon: '🇮🇷' },
+  lebanese: { key: 'lebanese', icon: '🇱🇧' },
+  turkish: { key: 'turkish', icon: '🇹🇷' },
+  syrian: { key: 'syrian', icon: '🇸🇾' },
+  palestinian: { key: 'palestinian', icon: '🇵🇸' },
+  israeli: { key: 'israeli', icon: '🇮🇱' },
+  iraqi: { key: 'iraqi', icon: '🇮🇶' },
+  yemeni: { key: 'yemeni', icon: '🇾🇪' },
+  moroccan: { key: 'moroccan', icon: '🇲🇦' },
+  egyptian: { key: 'egyptian', icon: '🇪🇬' },
+  tunisian: { key: 'tunisian', icon: '🇹🇳' },
+  algerian: { key: 'algerian', icon: '🇩🇿' },
+  // Africa
+  ethiopian: { key: 'ethiopian', icon: '🇪🇹' },
+  nigerian: { key: 'nigerian', icon: '🇳🇬' },
+  ghanaian: { key: 'ghanaian', icon: '🇬🇭' },
+  senegalese: { key: 'senegalese', icon: '🇸🇳' },
+  ivorian: { key: 'ivorian', icon: '🇨🇮' },
+  cameroonian: { key: 'cameroonian', icon: '🇨🇲' },
+  kenyan: { key: 'kenyan', icon: '🇰🇪' },
+  tanzanian: { key: 'tanzanian', icon: '🇹🇿' },
+  ugandan: { key: 'ugandan', icon: '🇺🇬' },
+  somali: { key: 'somali', icon: '🇸🇴' },
+  mozambican: { key: 'mozambican', icon: '🇲🇿' },
+  'south african': { key: 'southAfrican', icon: '🇿🇦' },
+  // Asia
+  afghan: { key: 'afghan', icon: '🇦🇫' },
+  pakistani: { key: 'pakistani', icon: '🇵🇰' },
+  bangladeshi: { key: 'bangladeshi', icon: '🇧🇩' },
+  nepali: { key: 'nepali', icon: '🇳🇵' },
+  'sri lankan': { key: 'sriLankan', icon: '🇱🇰' },
+  uzbek: { key: 'uzbek', icon: '🇺🇿' },
+  mongolian: { key: 'mongolian', icon: '🇲🇳' },
+  filipino: { key: 'filipino', icon: '🇵🇭' },
+  indonesian: { key: 'indonesian', icon: '🇮🇩' },
+  malaysian: { key: 'malaysian', icon: '🇲🇾' },
+  singaporean: { key: 'singaporean', icon: '🇸🇬' },
+  burmese: { key: 'burmese', icon: '🇲🇲' },
+  cambodian: { key: 'cambodian', icon: '🇰🇭' },
+  laotian: { key: 'laotian', icon: '🇱🇦' },
+  taiwanese: { key: 'taiwanese', icon: '🇹🇼' },
+  'hong kong': { key: 'hongKong', icon: '🇭🇰' },
+  // The Pacific and North America
+  hawaiian: { key: 'hawaiian', icon: '🌺' },
+  australian: { key: 'australian', icon: '🇦🇺' },
+  'new zealand': { key: 'newZealand', icon: '🇳🇿' },
+  canadian: { key: 'canadian', icon: '🇨🇦' },
+  // Regions, for cuisines with too few dishes of their own
+  'latin american': { key: 'latinAmerican', icon: '🫓' },
+  caribbean: { key: 'caribbean', icon: '🌴' },
+  nordic: { key: 'nordic', icon: '🐟' },
+  'western european': { key: 'westernEuropean', icon: '🧇' },
+  'central & eastern european': { key: 'centralEasternEuropean', icon: '🥟' },
+  'north african': { key: 'northAfrican', icon: '🫖' },
+  african: { key: 'african', icon: '🍲' },
+  'southeast asian': { key: 'southeastAsian', icon: '🥥' },
+  'south asian': { key: 'southAsian', icon: '🫓' },
+  'central asian': { key: 'centralAsian', icon: '🥟' },
+  'east asian': { key: 'eastAsian', icon: '🥢' },
+  pacific: { key: 'pacific', icon: '🏝️' },
+};
+
+/** The cuisine a recipe counts under ("tex-mex" counts as "mexican"), or undefined. */
 export function cuisineFamily(r: Recipe): string | undefined {
   const c = r.cuisine?.toLowerCase().trim();
   if (!c) return undefined;
-  return own(CUISINE_FAMILY, c) ?? c;
+  return own(CUISINE_ALIAS, c) ?? c;
 }
 
-function cuisineTitle(family: string): { title: string; icon: string } {
-  const known = own(CUISINE_TITLE, family);
-  if (known) return { title: known.title(), icon: known.icon };
-  return { title: family.replace(/(^|[\s-])\w/g, (m) => m.toUpperCase()), icon: '🌍' };
+/** The region whose row a cuisine with too few dishes joins, or undefined. Exported for tests. */
+export function cuisineRegion(cuisine: string): string | undefined {
+  return own(CUISINE_REGION, cuisine);
+}
+
+function cuisineTitle(cuisine: string): { title: string; icon: string } {
+  const known = own(CUISINE_TITLE, cuisine);
+  if (known) return { title: t(`library.collections.cuisines.${known.key}`), icon: known.icon };
+  return { title: cuisine.replace(/(^|[\s-])\w/g, (m) => m.toUpperCase()), icon: '🌍' };
+}
+
+/**
+ * One list per cuisine row: each cuisine with at least MIN_CUISINE dishes, then each region
+ * with enough dishes from its smaller cuisines (plus any labeled with the region itself).
+ */
+export function cuisineRows<T extends { recipe: Recipe }>(entries: T[]): [string, T[]][] {
+  const byCuisine = new Map<string, T[]>();
+  for (const e of entries) {
+    const c = cuisineFamily(e.recipe);
+    if (!c) continue;
+    const list = byCuisine.get(c);
+    if (list) list.push(e);
+    else byCuisine.set(c, [e]);
+  }
+  const rows = new Map<string, T[]>();
+  const leftovers = new Map<string, T[]>();
+  for (const [c, list] of byCuisine) {
+    if (list.length >= MIN_CUISINE) rows.set(c, list);
+    else {
+      const to = cuisineRegion(c) ?? c;
+      leftovers.set(to, [...(leftovers.get(to) ?? []), ...list]);
+    }
+  }
+  for (const [region, list] of leftovers) {
+    const merged = [...(rows.get(region) ?? []), ...list];
+    if (merged.length >= MIN_CUISINE) rows.set(region, merged);
+  }
+  return [...rows];
 }
 
 /** Bank recipes changed within NEW_DAYS of today, unless that's most of the bank. */
@@ -521,18 +674,12 @@ export function buildCollections(input: CollectionInput): Collection[] {
       );
     });
 
-  const byCuisine = new Map<string, CollectionEntry[]>();
-  for (const e of entries) {
-    const fam = cuisineFamily(e.recipe);
-    if (!fam) continue;
-    byCuisine.set(fam, [...(byCuisine.get(fam) ?? []), e]);
-  }
-  [...byCuisine]
-    .filter(([, list]) => list.length >= MIN_CUISINE)
-    .sort((a, b) => b[1].length - a[1].length)
-    .forEach(([fam, list]) => {
-      const { title: name, icon } = cuisineTitle(fam);
-      out.push(make(`cuisine-${fam.replace(/[^a-z0-9]+/g, '-')}`, name, t('library.collections.dishes', { count: list.length }), icon, list));
+  // Biggest first; same size, by name.
+  cuisineRows(entries)
+    .map(([cuisine, list]) => ({ cuisine, list, ...cuisineTitle(cuisine) }))
+    .sort((a, b) => b.list.length - a.list.length || a.title.localeCompare(b.title))
+    .forEach(({ cuisine, list, title: name, icon }) => {
+      out.push(make(`cuisine-${cuisine.replace(/[^a-z0-9]+/g, '-')}`, name, t('library.collections.dishes', { count: list.length }), icon, list));
     });
 
   return out;

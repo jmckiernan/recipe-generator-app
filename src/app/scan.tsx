@@ -7,7 +7,7 @@ import { ActivityIndicator, Platform, Pressable, Text, View } from 'react-native
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useSQLiteContext } from 'expo-sqlite';
+import { useSQLiteContext } from '../db/context';
 import { useAppData } from '../state';
 import { lookupBarcode, productPlace, type Product } from '../domain/barcode';
 import { categorize, estimateExpiry, toISODate } from '../domain/shelfLife';

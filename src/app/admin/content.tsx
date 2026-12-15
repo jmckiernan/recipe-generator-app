@@ -9,7 +9,7 @@
 
 import { useState } from 'react';
 import { Text, View } from 'react-native';
-import { useSQLiteContext } from 'expo-sqlite';
+import { useSQLiteContext } from '../../db/context';
 import { useAppData } from '../../state';
 import { getSupabase } from '../../sync/supabase';
 import { type AppSettings, parseAppSettings, saveContentSetting, supabaseSettingsRemote } from '../../sync/appSettings';

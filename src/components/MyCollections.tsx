@@ -8,7 +8,7 @@
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { useSQLiteContext } from 'expo-sqlite';
+import { useSQLiteContext } from '../db/context';
 import { pendingRecipes, useAppData } from '../state';
 import * as repo from '../db/repo';
 import { createUserCollection, deleteUserCollection, setInCollection, updateUserCollection } from '../db/userCollections';

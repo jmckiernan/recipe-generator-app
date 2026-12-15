@@ -4,9 +4,10 @@
 //
 // Daily calories: Mifflin-St Jeor resting energy, times an activity factor, then
 // 500 less to lose (about 1 lb / 0.5 kg a week) or 500 more to gain, never under
-// 1,200. The size: smaller adult under 1,700, adult 1,700 to 2,600 (a wide middle,
+// 1,200. The size: smaller adult under 1,700, adult 1,700 to 2,650 (a wide middle,
 // so most women and men are "Adult": a 5'4" 170 lb woman is about 2,000, a 5'10"
-// 180 lb man about 2,400), larger adult 2,600 to 3,000, very large adult 3,000 or more.
+// 180 lb man about 2,400, a 6'0" 200 lb man 2,600), larger adult 2,650 to 3,000, very large
+// adult 3,000 or more.
 
 import type { PortionSize } from './household';
 
@@ -51,7 +52,7 @@ export function dailyCalories(b: Body): number {
 }
 
 /** Where each adult size starts, in calories a day. Below the first is a smaller adult. */
-export const ADULT_SIZE_FROM = { adult: 1700, large_adult: 2600, xl_adult: 3000 } as const;
+export const ADULT_SIZE_FROM = { adult: 1700, large_adult: 2650, xl_adult: 3000 } as const;
 
 /** The adult size for these daily calories (ADULT_SIZE_FROM). */
 export function adultSizeForCalories(kcal: number): PortionSize {
