@@ -297,15 +297,33 @@ const RULES: [RegExp, GroupId][] = [
   [/\b(basil|cilantro|parsley|mint|dill|chive|chives|scallion|green onion|thyme|rosemary)\b/, 'herbs'],
   [/\b(lettuce|spinach|arugula|kale|romaine|chard|greens|cabbage|spring mix|salad mix|bok choy)\b/, 'leafy'],
   [/\b(onion|onions|shallot|shallots|garlic|potato|potatoes|sweet potato|carrot|carrots|ginger|beet|beets|squash|celery root|turnip|radish|leek)\b/, 'alliums'],
-  [/\b(pepper|peppers|tomato|tomatoes|zucchini|cucumber|broccoli|cauliflower|mushroom|corn|green bean|green beans|asparagus|eggplant|peas|edamame|brussels|celery|okra|artichoke|mixed vegetables|vegetables|veggies)\b/, 'veg'],
+  // "pea" as well as "peas": quick add saves names in the singular ("frozen peas" → "frozen pea"). Pea protein isn't a vegetable.
+  [/\b(pepper|peppers|tomato|tomatoes|zucchini|cucumber|broccoli|cauliflower|mushroom|corn|green bean|green beans|asparagus|eggplant|peas?(?! protein)|edamame|brussels|celery|okra|artichoke|mixed vegetables|vegetables|veggies)\b/, 'veg'],
 ];
+
+const FROZEN = /^frozen\b/;
+/** Spanish puts it after the food: "espinacas congeladas". */
+const CONGELADO = /(?<!previamente )\bcongelad[oa]s?\b/;
+
+/**
+ * Food bought frozen, by its name: "frozen peas", "organic frozen blueberries" (descriptors
+ * aside, the name starts with "frozen"), "espinacas congeladas". Not "previously frozen
+ * salmon" ("previamente congelado"), which is sold thawed and kept in the fridge.
+ */
+function isFrozenFood(name: string): boolean {
+  const n = name.toLowerCase().trim();
+  return FROZEN.test(n) || FROZEN.test(coreName(n)) || CONGELADO.test(n);
+}
 
 /** Pick a sub-group for a food name. */
 export const classify = memoString(classifyNow);
 
 function classifyNow(name: string): GroupId {
   // Spanish names are sorted by the English food they mean ("queso crema" is cream cheese, not a dip).
-  return classifyEnglish(englishFood(name) ?? name);
+  const g = classifyEnglish(englishFood(name) ?? name);
+  // Frozen greens are blanched and keep in the freezer like other frozen vegetables. Leafy
+  // greens means fresh ones, which have no freezer time, so frozen spinach would get 5 days.
+  return g === 'leafy' && isFrozenFood(name) ? 'veg' : g;
 }
 
 function classifyEnglish(name: string): GroupId {
@@ -367,6 +385,19 @@ export function savedGroup(saved: string | null | undefined, name: string): Grou
 
 export function groupOf(id: string | undefined, name: string): Group {
   return (id && GROUPS[id as GroupId]) || GROUPS[classify(name)];
+}
+
+/**
+ * Where a food usually lives: its group's home, but the freezer for food bought frozen
+ * ("frozen peas", "frozen shrimp", "espinacas congeladas"), whatever its group. The group
+ * still says what the food is, so frozen peas stay Vegetables and count for recipes that
+ * call for peas (a group in the Frozen section wouldn't: inventory.itemMatches compares
+ * sections). Group 'other' has no home of its own: `other` is the caller's guess for it.
+ * A place the person gave (the add box, a list heading, "in the fridge") comes first.
+ */
+export function usualPlace(name: string, group: GroupId, other: Location = GROUPS.other.home): Location {
+  if (isFrozenFood(name)) return 'freezer';
+  return group === 'other' ? other : GROUPS[group].home;
 }
 
 /**
