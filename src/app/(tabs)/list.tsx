@@ -5,7 +5,7 @@
 // Kitchen gear saved for later is its own section (components/GearWishlist), kept on
 // this device: it's never in the store groups, the grocery share text or the household list.
 
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData } from '../../state';
@@ -65,11 +65,22 @@ export default function ShoppingList() {
       .map((grp) => (storeSections ? `${sectionTitle(grp.store)}:\n` : '') + grp.items.map((i) => `☐ ${i.name}`).join('\n'))
       .join('\n\n');
 
+  // One add at a time, and the box empties at once: a double tap must not add twice.
+  const adding = useRef(false);
   async function addTyped() {
     const names = parseQuickAdd(text).map((e) => ({ name: e.name }));
-    if (!names.length) return;
-    await repo.addToShopping(db, names);
+    if (adding.current || !names.length) return;
+    const typed = text;
+    adding.current = true;
     setText('');
+    try {
+      await repo.addToShopping(db, names);
+    } catch (e) {
+      setText(typed);
+      throw e;
+    } finally {
+      adding.current = false;
+    }
     await refresh();
   }
 

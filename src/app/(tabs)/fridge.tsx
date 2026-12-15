@@ -1,7 +1,7 @@
 // "My Food": quick add + inventory grouped by food section (or by place),
 // with anything expiring soon pinned to the top.
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Pressable, Share, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
@@ -109,10 +109,22 @@ export default function Fridge() {
     if (action !== 'soon' && action !== 'opened') stopSelecting();
   }
 
+  // One add at a time, and the box empties at once: a double tap must not save the food twice.
+  const adding = useRef(false);
   async function add() {
-    const added = await addFoodText(db, text, loc === 'auto' ? undefined : loc);
-    if (!added.length) return;
+    const typed = text;
+    if (adding.current || !typed.trim()) return;
+    adding.current = true;
     setText('');
+    let added: unknown[] = [];
+    try {
+      added = await addFoodText(db, typed, loc === 'auto' ? undefined : loc);
+    } finally {
+      adding.current = false;
+      // Nothing read (or saving failed): give the text back to fix.
+      if (!added.length) setText(typed);
+    }
+    if (!added.length) return;
     await refresh();
     // Ask for notification permission the first time food is added, when it makes sense.
     ensurePermission().catch(() => {});
