@@ -29,7 +29,15 @@ test('sharing: labels and the summary follow the language', () => {
 
 test('household: portions, the table summary and "cooking for"', () => {
   setLanguage('es');
-  expect(PORTIONS.map((p) => p.label)).toEqual(['Adulto', 'Adolescente', 'Niño', 'Niño pequeño']);
+  expect(PORTIONS.map((p) => p.label)).toEqual([
+    'Adulto pequeño',
+    'Adulto',
+    'Adulto grande',
+    'Adulto muy grande',
+    'Adolescente',
+    'Niño',
+    'Niño pequeño',
+  ]);
   expect(portionLabel('small')).toBe('Niño pequeño');
   expect(portionSummary(['adult', 'child', 'adult', 'small', 'small'])).toBe('2 adultos, 1 niño, 2 niños pequeños');
   expect(cookingForLabel('me', members)).toBe('Solo yo');

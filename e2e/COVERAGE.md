@@ -195,11 +195,12 @@ All plan tests run with the clock fixed at Wed 2027-03-10 15:00 UTC.
 | Create during the first launch's recipe bank save | household | ✓ (was E2E-037) |
 | Leave asks first (the last one out deletes everything shared) | household | ✓ (was E2E-035) |
 | Share invite without the Web Share API | household | ✓ (was E2E-036) |
+| Portion sizes: a very large adult (you) and a smaller adult without an account need 2.3 servings on a recipe; the other member sees both sizes | household › portion sizes | ✓ |
 | Owner and member: cook assignments sync | plan | ✓ |
 | Offline in a household: nothing lost, the next change uploads it | offline | ✓ (mobile, desktop) |
 | Offline in a household: uploads when the connection comes back | offline | ✓ (was E2E-054) |
 | Two tabs: the second asks before taking over; each can take the data back | data-safety | ✓ |
-| Sharing toggles, people's portions, "your turn" rotation, joining a second household, sessions expiring mid-use | – | ~ Token refresh runs in the plan tests (a fixed clock ahead of the session makes supabase-js refresh at once); the rest isn't driven. |
+| Sharing toggles, kids' portions, "your turn" rotation, joining a second household, sessions expiring mid-use | – | ~ Token refresh runs in the plan tests (a fixed clock ahead of the session makes supabase-js refresh at once); the rest isn't driven. |
 
 ## 11. Plans, billing, invites (`billing`, `ai`)
 

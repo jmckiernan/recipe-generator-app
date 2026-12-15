@@ -468,13 +468,19 @@ Likes, ratings, nutrition, and the week plan stay personal.
 - **Cooking for** (on Tonight): **Everyone** avoids every member's allergies, **Just me**
   avoids only yours, or pick specific people. The "Avoiding: …" line shows what's in effect.
 - **People without an account** (Household): add kids and others without an account, with
-  allergies, dislikes, portion size (adult 1, teen 1.25, child 0.6, small child 0.4) and
-  "prefers mild". They appear in Cooking for, and can be picked as a meal's cook on Plan
-  (your phone gets their reminder). Your own portion and "prefers mild" are on Taste →
-  Your portion. Allergies are always avoided; dislikes and spice
+  allergies, dislikes, portion size and "prefers mild". They appear in Cooking for, and can
+  be picked as a meal's cook on Plan (your phone gets their reminder). Your own portion and
+  "prefers mild" are on Taste → Your portion. Allergies are always avoided; dislikes and spice
   only rank recipes lower, with a note ("Sam doesn't like mushrooms"). Portions set a recipe's
   default batch size and the leftovers estimate. Sharing them (and members' dislikes) needs
   `supabase/migrations/0010_household_people.sql`; until then they stay on each device.
+- **Portion sizes**, in servings (one serving is an average adult's, about 2,000 calories a
+  day): adults by size, since a 6'5", 250 lb adult eats far more than a 110 lb one —
+  smaller adult 0.75 (≈1,500), adult 1, larger adult 1.25 (≈2,500), very large adult 1.5
+  (≈3,000+) — and kids by age: teen 1.25, child 0.6, small child 0.4
+  (`src/domain/household.ts`). Sharing the adult sizes needs
+  `supabase/migrations/0021_adult_portions.sql`; until it runs they reach the household as
+  "Adult".
 - Each household's data is private, enforced by Supabase row-level security
   (`supabase/migrations/0001_household.sql`).
 
