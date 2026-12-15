@@ -15,6 +15,7 @@ import { isStaple } from '../../domain/matcher';
 import { makeVariant, parseVariantId } from '../../domain/variants';
 import { defaultStyle } from '../../domain/nutrition';
 import { cookChecklist, cookSteps } from '../../domain/cookMode';
+import { panNotes, weighsIn } from '../../domain/pans';
 import { formatClock, parseStepTimes } from '../../domain/cookTimes';
 import { decodeSwaps } from '../../domain/swaps';
 import { servingsFactor, unitSystemFor } from '../../domain/units';
@@ -71,11 +72,15 @@ export default function CookScreen() {
       recipe ? decodeSwaps(params.swaps, recipe, { allergies: data.planningProfile.allergies, dislikes: data.profile.dislikes }) : {},
     [recipe, params.swaps, data.planningProfile.allergies, data.profile.dislikes],
   );
-  const steps = useMemo(() => (recipe ? cookSteps(recipe, batches, units) : []), [recipe, batches, units]);
+  // Bake by weight: grams in bakes, if you turned it on (domain/pans weighsIn).
+  const weigh = !!recipe && weighsIn(recipe, data.profile.bakeByWeight);
+  const steps = useMemo(() => (recipe ? cookSteps(recipe, batches, units, weigh) : []), [recipe, batches, units, weigh]);
   const checklist = useMemo(() => {
     if (!recipe || !base) return [];
-    return cookChecklist(recipe, batches, chosen, (name) => amountFor(base.id, name, recipe.servings ?? 2), units);
-  }, [recipe, base, batches, chosen, units]);
+    return cookChecklist(recipe, batches, chosen, (name) => amountFor(base.id, name, recipe.servings ?? 2), units, weigh);
+  }, [recipe, base, batches, chosen, units, weigh]);
+  // Which pan and how long for a bake at another size (domain/pans), under the amounts.
+  const panLines = recipe && base ? panNotes(recipe, batches, units, (i) => i.amount ?? amountFor(base.id, i.name, recipe.servings ?? 2)) : [];
 
   // 0 = ingredient checklist, 1..n = steps.
   const [page, setPage] = useState(0);
@@ -242,6 +247,11 @@ export default function CookScreen() {
                     : tr('plan.cook.amountsServings', { count: Math.round(batches * (recipe.servings ?? 2)) })}
                 </Text>
               )}
+              {panLines.map((line) => (
+                <Text key={line} style={{ color: C.muted, fontSize: 16 }}>
+                  {line}
+                </Text>
+              ))}
               {checklist.length === 0 && <Text style={{ color: C.muted, fontSize: 18 }}>{tr('plan.recipe.noIngredients')}</Text>}
               {checklist.map((it) => {
                 const on = ticked.has(it.key);

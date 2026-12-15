@@ -5,7 +5,7 @@
 import { ingredientMatches, normalizeName } from '../../src/domain/normalize';
 import type { Recipe, RecipeIngredient } from '../../src/domain/types';
 import { DEFAULT_STAPLES } from '../../src/data/recipes';
-import { FISH, HIGH_PROTEIN_GRAMS, MEAT } from '../../src/domain/recipeTypes';
+import { FISH, HIGH_PROTEIN_GRAMS, MEAT, isBaking, isDessert } from '../../src/domain/recipeTypes';
 import { waitAhead, waitPhrase } from '../../src/domain/waitTime';
 import { freeFood, simpleIngredients } from '../../src/domain/simpleMeals';
 import { hiddenAllergens } from '../../src/domain/packagedAllergens';
@@ -30,6 +30,8 @@ export interface SetResult {
 
 /** The quick version's ceiling. */
 export const QUICK_MAX_MINUTES = 20;
+/** Desserts and bakes can serve up to this many (four dozen cookies). */
+export const MAX_BATCH_SERVINGS = 48;
 /** The high-protein version must beat the main recipe by this much per serving. */
 const HP_MIN_RATIO = 1.25;
 const HP_MIN_GRAMS = 8;
@@ -48,7 +50,6 @@ const STAPLES = new Set([...DEFAULT_STAPLES, 'water', 'black pepper', 'kosher sa
 
 /** Most servings a recipe may have: a batch of candy or cookies counts pieces, so it can serve more. */
 const MAX_SERVINGS = 16;
-const MAX_BATCH_SERVINGS = 48;
 
 /** Fewest calories per serving: a pickle or a light side can be very low. */
 const MIN_KCAL = 30;
@@ -60,7 +61,9 @@ export function checkRecipe(r: GeneratedRecipe, maxServings = MAX_SERVINGS, minK
   if (!r.title.trim()) p.push('no title');
   if (!(r.minutes > 0 && r.minutes <= 600)) p.push(`minutes ${r.minutes} is not realistic`);
   if (!(r.activeMinutes >= 0 && r.activeMinutes <= r.minutes)) p.push(`hands-on minutes ${r.activeMinutes} is more than total ${r.minutes}`);
-  if (!(r.servings >= 1 && r.servings <= maxServings)) p.push(`servings ${r.servings} is not realistic`);
+  // A batch of cookies or muffins serves what it makes (24 cookies = 24 servings).
+  const most = r.tags.some((t) => t === 'dessert' || t === 'baking') ? Math.max(maxServings, MAX_BATCH_SERVINGS) : maxServings;
+  if (!(r.servings >= 1 && r.servings <= most)) p.push(`servings ${r.servings} is not realistic`);
   if (r.ingredients.length < 2) p.push('fewer than 2 ingredients');
   if (r.steps.length < 1 || r.steps.some((s) => !s.trim())) p.push('missing or empty steps');
   const names = r.ingredients.map((i) => normalizeName(i.name));
@@ -132,6 +135,9 @@ const NOT_MICROWAVE = /\b(oven|bake[sd]?|baking|skillet|stove\w*|saucepan|pot ov
 const NOT_COOKING =
   /\b(baking (sheet|powder|soda|pan|dish|tray|paper)s?|(fire-)?roasted (peanut|almond|cashew|pistachio|hazelnut|nut|red pepper|pepper|seaweed|sunflower)\w*|toasted (sesame|coconut|nut|almond|seaweed)\w*|hard-boiled|oven mitts?|less heat|nothing is (baked|cooked|heated)|no (heat|heating|baking|cooking|kettle|oven|stove)( is)?( needed| required)?|(do not|don't|never|instead of|without) (heat|bak|microwav|toast|cook)\w*( it)?)\b/g;
 const CHILL = /\b(chill\w*|refrigerat\w*|fridge|freez\w*|set(s)? (up|firm)|firm up)\b/;
+// Into the oven (or a toaster oven, or a bread machine): what "baking" promises.
+const OVEN = /\b(oven|bake[sd]?|baking|bread machine)\b/;
+const ovenBaked = (steps: string[]) => OVEN.test(steps.join(' ').toLowerCase().replace(NOT_COOKING, ' '));
 
 /**
  * "no-cook", "no-bake" and "microwave", only when the steps bear them out.
@@ -151,9 +157,13 @@ export function methodTags(r: GeneratedRecipe): string[] {
 }
 
 /** Tags the app relies on, worked out from the recipe itself (so they're never wrong). */
-export function deriveTags(r: GeneratedRecipe, meal: Brief['meal'] | undefined): string[] {
+export function deriveTags(r: GeneratedRecipe, meal: Brief['meal'] | undefined, simple = false): string[] {
   const tags = new Set<string>(r.tags);
-  if (meal) tags.add(meal);
+  // The plan's meal is a tag too, except "dessert": that meal is desserts and baking,
+  // and a focaccia or dinner rolls planned there aren't desserts. The recipe's own
+  // "dessert" tag decides (the prompt asks for it on anything sweet). A simple dish
+  // planned as a dessert was picked by hand as one, so it keeps the tag.
+  if (meal && (meal !== 'dessert' || simple)) tags.add(meal);
   const real = r.ingredients.filter((i) => !i.optional);
   const names = real.map((i) => normalizeName(i.name));
   // What packaged ingredients hide counts too: kimchi's fish sauce, puff pastry's butter.
@@ -175,6 +185,25 @@ export function deriveTags(r: GeneratedRecipe, meal: Brief['meal'] | undefined):
   else tags.delete('quick');
   for (const t of methodTags(r)) tags.add(t);
   for (const t of ['no-cook', 'no-bake', 'microwave']) if (!methodTags(r).includes(t)) tags.delete(t);
+  // "baking" only when something goes in the oven: a no-bake dessert never is.
+  if (tags.has('no-bake') || !ovenBaked(r.steps)) tags.delete('baking');
+  return [...tags].sort();
+}
+
+/**
+ * Sweets say so in their tags. Whatever the app counts as a dessert (domain/recipeTypes,
+ * mostly by its title) is tagged 'dessert', but never 'side': "Light & healthy" picks up
+ * 'side', and a no-bake cheesecake isn't that. 'baking' is added for a bake by its title
+ * (muffins, cookies, a crisp) that goes in the oven, not for any mention of one: "spoon the
+ * curd into a baked tart shell" doesn't make lemon curd a bake. Older bank rows were tagged
+ * 'side'; `retag --desserts` brings them in line.
+ */
+export function sweetTags(r: Recipe): string[] {
+  if (!isDessert(r)) return r.tags;
+  const tags = new Set(r.tags);
+  tags.add('dessert');
+  tags.delete('side');
+  if (!tags.has('no-bake') && isBaking(r) && ovenBaked(r.steps)) tags.add('baking');
   return [...tags].sort();
 }
 
@@ -242,14 +271,14 @@ export function highProteinTitle(dish: string): string {
 }
 
 function toRecipe(id: string, r: GeneratedRecipe, meal: Brief['meal'] | undefined, spec?: SimpleSpec, title = r.title.trim()): Recipe {
-  return {
+  const recipe: Recipe = {
     id,
     title,
     minutes: r.minutes,
     activeMinutes: r.activeMinutes,
     kind: r.kind,
     cuisine: r.cuisine.trim().toLowerCase() || undefined,
-    tags: deriveTags(r, meal),
+    tags: deriveTags(r, meal, !!spec),
     servings: r.servings,
     mainProtein: matchMainProtein(r),
     ingredients: r.ingredients.map((i): RecipeIngredient => {
@@ -269,6 +298,7 @@ function toRecipe(id: string, r: GeneratedRecipe, meal: Brief['meal'] | undefine
     nutrition: r.nutrition,
     source: 'bank',
   };
+  return { ...recipe, tags: sweetTags(recipe) };
 }
 
 const sameFood = (a: string, b: string) => a === b || ingredientMatches(a, b) || ingredientMatches(b, a);

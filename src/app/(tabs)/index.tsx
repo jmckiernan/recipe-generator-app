@@ -25,8 +25,9 @@ import { MoneySavedCard } from '../../components/MoneySavedCard';
 import { PlanReminderCard } from '../../components/PlanReminderCard';
 import { TonightCook } from '../../components/TonightCook';
 import { LeftoverRemixCard } from '../../components/LeftoverRemix';
+import { SweetRescueCard } from '../../components/SweetRescue';
 import { RecipeTypePicker } from '../../components/RecipeTypePicker';
-import { mealAt, type MealId } from '../../domain/recipeTypes';
+import { MEALS, mealAt, typesForMeal, type MealId } from '../../domain/recipeTypes';
 import { SeasonalPicks } from '../../components/SeasonalPicks';
 import { useFirstRunRedirect } from '../../components/useFirstRun';
 import { amountAfterUse, describeAmount } from '../../domain/inventory';
@@ -49,6 +50,7 @@ const MEAL_OPTS = (): { label: string; value: MealId | undefined }[] => [
   { label: tr('common.breakfast'), value: 'breakfast' },
   { label: tr('common.lunch'), value: 'lunch' },
   { label: tr('common.dinner'), value: 'dinner' },
+  { label: tr('common.dessert'), value: 'dessert' },
   { label: tr('tonight.filters.any'), value: undefined },
 ];
 const TIME_OPTS = () => [
@@ -81,12 +83,14 @@ export default function Tonight() {
   const cols = useMainColumns(360, 280);
   // planningProfile includes the allergies of whoever you're cooking for.
   const { items, planningProfile: profile, tasteRatings: ratings, allRecipes, bankVersions, appSettings, ready } = data;
-  // Links can ask for ideas, e.g. "Get copycat ideas" on a favorite restaurant.
-  const params = useLocalSearchParams<{ ask?: string; buy?: string }>();
+  // Links can ask for ideas, e.g. "Get copycat ideas" on a favorite restaurant, and pick
+  // the meal (a bakery's ideas open at Dessert).
+  const params = useLocalSearchParams<{ ask?: string; buy?: string; meal?: string }>();
+  const linkedMeal = MEALS.find((m) => m === params.meal);
   // Breakfast, lunch or dinner: starts on the time of day. Breakfast for dinner is one tap.
-  const [filters, setFilters] = useState<Filters>(() => ({ canBuy: Math.min(3, Math.max(0, Number(params.buy) || 0)), meal: mealAt() }));
-  // Until you pick a meal yourself, it follows the clock when you come back to the app.
-  const mealPicked = useRef(false);
+  const [filters, setFilters] = useState<Filters>(() => ({ canBuy: Math.min(3, Math.max(0, Number(params.buy) || 0)), meal: linkedMeal ?? mealAt() }));
+  // Until you pick a meal yourself (or a link picks it), it follows the clock when you come back to the app.
+  const mealPicked = useRef(!!linkedMeal);
   useEffect(() => {
     const sub = AppState.addEventListener('change', (s) => {
       if (s !== 'active' || mealPicked.current) return;
@@ -186,11 +190,15 @@ export default function Tonight() {
     if (!ready || !params.ask || askedFor.current === params.ask || !aiConfigured() || ideasLocked) return;
     askedFor.current = params.ask;
     setAsk(params.ask);
-    const next = params.buy ? { ...filters, canBuy: Math.min(3, Math.max(0, Number(params.buy) || 0)) } : filters;
+    let next = params.buy ? { ...filters, canBuy: Math.min(3, Math.max(0, Number(params.buy) || 0)) } : filters;
+    if (linkedMeal) {
+      mealPicked.current = true;
+      next = { ...next, meal: linkedMeal, types: next.types && typesForMeal(next.types, linkedMeal) };
+    }
     setFilters(next);
     getAiIdeas(params.ask, next);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, params.ask, params.buy]);
+  }, [ready, params.ask, params.buy, params.meal]);
 
   async function getAiIdeas(requestOverride?: string, filtersOverride?: Filters) {
     setAiLoading(true);
@@ -334,7 +342,8 @@ export default function Tonight() {
         value={filters.meal}
         onChange={(meal) => {
           mealPicked.current = true;
-          setFilters({ ...filters, meal });
+          // Cookies don't belong at dinner, or soup at dessert: drop the chips the new meal hides.
+          setFilters({ ...filters, meal, types: filters.types && typesForMeal(filters.types, meal) });
         }}
       />
       <Segmented label={tr('tonight.filters.time')} options={TIME_OPTS()} value={filters.maxMinutes} onChange={(v) => setFilters({ ...filters, maxMinutes: v })} />
@@ -346,7 +355,7 @@ export default function Tonight() {
       />
       <Segmented label={tr('tonight.filters.shopping')} options={BUY_OPTS()} value={filters.canBuy} onChange={(v) => setFilters({ ...filters, canBuy: v })} />
       <View style={{ width: '100%' }}>
-        <RecipeTypePicker value={filters.types ?? []} onChange={(types) => setFilters({ ...filters, types })} hideMeals />
+        <RecipeTypePicker value={filters.types ?? []} onChange={(types) => setFilters({ ...filters, types })} meal={filters.meal} hideMeals />
       </View>
       <View style={{ width: '100%' }}>
         <MadeWithPicker
@@ -638,6 +647,7 @@ export default function Tonight() {
         {leftoversCard}
         <LeftoverRemixCard />
         {expiringCard}
+        <SweetRescueCard meal={filters.meal} />
         {cookLaterCard}
         {emptyKitchen}
         {searchCard}
@@ -678,6 +688,7 @@ export default function Tonight() {
             {leftoversCard}
             <LeftoverRemixCard />
             {expiringCard}
+            <SweetRescueCard meal={filters.meal} />
             {cookLaterCard}
             <SeasonalPicks />
             {aiCard}

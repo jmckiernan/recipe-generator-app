@@ -286,17 +286,19 @@ export const en = {
       name: 'Leftover remix',
       where: 'Tonight → Or turn it into…  ·  Recipe → I made this → Ideas for your leftovers',
       how: {
-        h1: 'Turns a leftover into a new dish: leftover roast chicken → chicken fried rice or quesadillas, leftover chili → chili mac or loaded baked potatoes.',
-        h2: 'Works out what the leftover can stand in for from the recipe it came from (its main protein, rice, pasta, potatoes and beans) plus a short list of dish types (chili, roast chicken, rice dishes, pulled pork, roasted vegetables...). Soups, salads and sandwiches are left alone.',
-        h3: 'Then finds built-in, bank, and saved recipes where the leftover covers one or more ingredients, ranked by how little else you\'d need. 2-3 ideas per leftover, never the same dish again.',
-        h4: 'Allergies of whoever you\'re cooking for are never relaxed: no ideas with an allergen, and none at all if the leftover itself has one. Dishes with a disliked ingredient are skipped.',
-        h5: 'Opening an idea and tapping "I made this" uses up the leftover (about one serving per serving of the new dish) instead of fridge food.',
-        h6: '13 built-in remix recipes (tagged remix) fill gaps the recipe bank doesn\'t cover.',
+        h1: 'Turns a leftover into a new dish: leftover roast chicken → chicken fried rice or quesadillas, leftover chili → chili mac or loaded baked potatoes. Bakes too: leftover cake → trifle or cake truffles, cookies → ice cream sandwiches, bread, banana bread or cinnamon rolls → bread pudding or French toast, plain rice → rice pudding.',
+        h2: 'Works out what the leftover can stand in for from the recipe it came from (its main protein, rice, pasta, potatoes and beans) plus a short list of dish types (chili, roast chicken, rice dishes, pulled pork, roasted vegetables...). Soups, salads and sandwiches are left alone. A bake stays whole: cake stands in for cake, cookies for cookies, and a loaf, rolls, croissants, muffins or donuts for bread (not pita, garlic bread or a gluten-free loaf).',
+        h3: 'A sweet leftover only goes into something sweet (a dessert, French toast, pancakes), and a savory one never goes into a dessert: no rice pudding from chicken fried rice, no strata from banana bread. Plain rice and plain bread go either way.',
+        h4: 'Then finds built-in, bank, and saved recipes where the leftover covers one or more ingredients, ranked by how little else you\'d need. 2-3 ideas per leftover, never the same dish again.',
+        h5: 'Allergies of whoever you\'re cooking for are never relaxed: no ideas with an allergen, and none at all if the leftover itself has one. Dishes with a disliked ingredient are skipped.',
+        h6: 'Opening an idea and tapping "I made this" uses up the leftover (about one serving per serving of the new dish) instead of fridge food.',
+        h7: '16 built-in remix recipes (tagged remix) fill gaps the recipe bank doesn\'t cover, 3 of them sweet: trifle, cake truffles and ice cream sandwiches. Bread pudding, French toast and strata come from the bank.',
       },
       check: {
         c1: 'Make a recipe with chicken (e.g. Chicken stir-fry) and save 2 servings of leftovers. With rice and eggs in My Food, Tonight shows "Or turn it into…" with Chicken fried rice.',
         c2: 'Tap it, then "I made this": the confirm list shows the leftover used up.',
         c3: 'Set an egg allergy (Taste) and check Chicken fried rice is gone from the ideas.',
+        c4: 'Bake Thick chocolate chip cookies (Crumbl-style) and save 4 servings of leftovers. With ice cream in My Food, "Or turn it into…" shows Ice cream sandwiches from leftover cookies, and no savory dishes.',
       },
     },
     'share-kitchen': {
@@ -450,11 +452,13 @@ export const en = {
         h2: 'Home cost comes from a built-in table of rough US grocery prices (src/domain/cost.ts), with a fallback by food group. No live prices, no paid calls. Every figure is labeled ≈ as an estimate.',
         h3: 'Takeout defaults to ≈$15 a serving (60% of that for no-recipe meals like sandwiches). Copycat recipes use their own "about $N cheaper" figure. Change the takeout price on Taste & settings → Your goal.',
         h4: 'Recipe pages show "≈$2.40 a serving · ≈$9.60 for 4"; My recipes shows the per-serving cost. The Food report adds dollars wasted on tossed food.',
+        h5: 'Baking staples are in the table too: flour, sugar, butter, eggs, chocolate chips, cocoa, vanilla, heavy cream, cream cheese, condensed milk and more, priced by the amount ("2¼ cups", "4 (8-oz) packages", "1 cup + 2 tbsp"). Salt and water count as free.',
       },
       check: {
         c1: 'Make a recipe with "I made this". The Money saved card appears on Tonight.',
         c2: 'Change the takeout price on Taste & settings: the figure changes.',
         c3: 'Mark an item Tossed: the Food report shows a "wasted" dollar figure.',
+        c4: 'Open Chocolate chip cookies: about $0.20 a cookie. Open Original cheesecake (Cheesecake Factory-style): about $1.50 a slice.',
       },
     },
     'budget-mode': {
@@ -525,12 +529,16 @@ export const en = {
         h3: 'Oven temperatures in steps convert: "350°F" → "175°C" (nearest 5 °C), "200°C" → "400°F" (nearest 25 °F). Food temperatures ("165°F inside") convert to the degree.',
         h4: 'Servings: the batch stepper still does 2x, 3x...; next to it a servings stepper picks any number (1 to 48), including fewer than the recipe makes. Amounts round to things you can measure: ¼, ⅓, ½ cups, half tablespoons, whole eggs, cloves and slices, 5 or 10 g steps. "To taste", "a handful" and the like stay as written.',
         h5: 'Display only: the saved recipe never changes, and matching recipes against My Food uses the original ingredients. "I made this" takes servings ÷ recipe servings times the usual amount out of My Food.',
+        h6: 'Bakes: at another size, the steps card and cook mode say which pan to use and how the time changes, from the pan in the recipe\'s steps (src/domain/pans.ts). Brownies doubled go from an 8x8 into a 9x13 at about the usual time; a loaf doubled is two loaves; muffins count cups and tins; cookies bake in more rounds; layer cakes stay in layers; pies only multiply. Eggs in a bake keep the half (1½ eggs) with a note on measuring half an egg.',
+        h7: 'Bake by weight: under Units, "Bake by weight (grams)", or the "⚖️ Grams for baking" switch on any bake or dessert. Its ingredients, steps and cook mode then show grams for flour, sugars, butter, cocoa, oats, nuts, chocolate and other foods with a steady weight per cup (from King Arthur\'s weight chart), and every oz or lb. Liquids, eggs and teaspoons stay as they are; savory recipes don\'t change.',
       },
       check: {
         c1: 'Taste & settings → Units → Metric. Open a recipe with cups of flour or sugar: they show in grams, milk in ml. A step with "350°F" says "175°C".',
         c2: 'Switch back to US: the recipe reads exactly as written.',
         c3: 'On a 4-serving recipe tap the Servings + twice (6 servings): 2 eggs become 3, ⅓ cup becomes ½ cup. Tap "Start cooking": the checklist matches.',
         c4: 'Tap Servings − down to 1: amounts shrink and round (¼ tsp, 1 egg), and "to taste" stays.',
+        c5: 'Open Fudgy cocoa brownies and set a 2x batch: above the steps, "Pan: use a 9x13-inch pan instead of an 8x8-inch pan." Open banana bread and halve the servings: two mini loaf pans, start checking at about half the time, and ½ egg with how to measure it.',
+        c6: 'On Fudgy cocoa brownies tap "⚖️ Grams for baking": butter shows 115 g, sugar 200 g, cocoa 28 g, flour 63 g; the eggs, vanilla and teaspoons don\'t change. Tap "Start cooking": the checklist shows the same grams.',
       },
     },
     'dark-mode': {
@@ -687,14 +695,16 @@ export const en = {
       needs: 'Public pages need SUPABASE_URL and SUPABASE_ANON_KEY on Netlify (Functions scope), and published recipes. Phones link to EXPO_PUBLIC_SITE_URL (default https://fridgechef-0791.netlify.app). The live site must be public: while Netlify Visitor access (team login) covers production, anyone outside your Netlify team, and search engines, get a login page instead of the recipe.',
     },
     copycats: {
-      name: 'Restaurant copycats',
-      where: 'Taste & settings → Favorite restaurants',
+      name: 'Restaurant and bakery copycats',
+      where: 'Taste & settings → Favorite restaurants & bakeries',
       how: {
         h1: 'Built-in cheaper homemade versions of dishes from Chipotle, Panera, Chick-fil-A, Taco Bell, Panda Express, and Starbucks.',
-        h2: 'Restaurants in your favorites rank higher and show the savings per serving. For other restaurants, the AI can make home versions of their menu.',
+        h2: "Coffee-shop and bakery treats too: Starbucks lemon and pumpkin loaves, Panera blueberry muffins, Cinnabon rolls, Crumbl cookies, Magnolia Bakery banana pudding, Cheesecake Factory cheesecake, and Auntie Anne's pretzels. All of them are in the Copycats collection.",
+        h3: 'Places in your favorites rank higher and show the savings per serving against their price. For a bakery, "Get copycat ideas" asks the AI for desserts; for other restaurants, the AI makes home versions of their menu.',
       },
       check: {
         c1: 'Add Chipotle to favorites. A Chipotle-style recipe shows on Tonight (if you have its foods) with savings.',
+        c2: 'Add Cinnabon. At Dessert on Tonight, the Cinnabon-style rolls show "saves about $4/serving" (if you have their foods).',
       },
     },
     drinks: {
@@ -1394,17 +1404,19 @@ export const es: typeof en = {
       name: 'Dale otra vida a tus sobras',
       where: 'Esta noche → O conviértelo en…  ·  Receta → Lo cociné → Ideas para tus sobras',
       how: {
-        h1: 'Convierte unas sobras en un platillo nuevo: pollo rostizado que sobró → arroz frito con pollo o quesadillas; chili que sobró → chili mac o papas al horno cargadas.',
-        h2: 'Deduce qué puede reemplazar la sobra a partir de la receta de la que salió (su proteína principal, arroz, pasta, papas y frijoles) más una lista corta de tipos de platillo (chili, pollo rostizado, platillos de arroz, cerdo deshebrado, verduras asadas...). Las sopas, ensaladas y sándwiches se dejan como están.',
-        h3: 'Luego busca recetas incluidas, del banco y guardadas donde la sobra cubre uno o más ingredientes, ordenadas por lo poco que te faltaría. De 2 a 3 ideas por sobra, nunca el mismo platillo otra vez.',
-        h4: 'Las alergias de quienes van a comer nunca se relajan: ninguna idea con un alérgeno, y ninguna en absoluto si la sobra misma tiene uno. Se saltan los platillos con un ingrediente que no te gusta.',
-        h5: 'Si abres una idea y tocas "Lo cociné", se usa la sobra (más o menos una porción por cada porción del platillo nuevo) en vez de comida del refri.',
-        h6: '13 recetas para sobras incluidas en la app (etiqueta remix) cubren lo que el banco de recetas no tiene.',
+        h1: 'Convierte unas sobras en un platillo nuevo: pollo rostizado que sobró → arroz frito con pollo o quesadillas; chili que sobró → chili mac o papas al horno cargadas. También lo horneado: pastel que sobró → trifle o trufas de pastel; galletas → sándwiches de helado; pan, pan de plátano o rollos de canela → budín de pan o pan francés; arroz blanco → arroz con leche.',
+        h2: 'Deduce qué puede reemplazar la sobra a partir de la receta de la que salió (su proteína principal, arroz, pasta, papas y frijoles) más una lista corta de tipos de platillo (chili, pollo rostizado, platillos de arroz, cerdo deshebrado, verduras asadas...). Las sopas, ensaladas y sándwiches se dejan como están. Lo horneado se queda entero: el pastel reemplaza pastel, las galletas, galletas, y un pan, bolillos, cuernitos, muffins o donas reemplazan pan (no pan pita, pan de ajo ni pan sin gluten).',
+        h3: 'Una sobra dulce solo va en algo dulce (un postre, pan francés, hot cakes), y una salada nunca va en un postre: nada de arroz con leche con arroz frito con pollo ni de strata con pan de plátano. El arroz blanco y el pan simple sirven para ambos.',
+        h4: 'Luego busca recetas incluidas, del banco y guardadas donde la sobra cubre uno o más ingredientes, ordenadas por lo poco que te faltaría. De 2 a 3 ideas por sobra, nunca el mismo platillo otra vez.',
+        h5: 'Las alergias de quienes van a comer nunca se relajan: ninguna idea con un alérgeno, y ninguna en absoluto si la sobra misma tiene uno. Se saltan los platillos con un ingrediente que no te gusta.',
+        h6: 'Si abres una idea y tocas "Lo cociné", se usa la sobra (más o menos una porción por cada porción del platillo nuevo) en vez de comida del refri.',
+        h7: '16 recetas para sobras incluidas en la app (etiqueta remix) cubren lo que el banco de recetas no tiene, 3 de ellas dulces: trifle, trufas de pastel y sándwiches de helado. El budín de pan, el pan francés y la strata vienen del banco.',
       },
       check: {
         c1: 'Cocina una receta con pollo (p. ej. Chicken stir-fry) y guarda 2 porciones de sobras. Con arroz y huevos en Mi comida, Esta noche muestra "O conviértelo en…" con Chicken fried rice.',
         c2: 'Tócalo y luego "Lo cociné": la lista para confirmar muestra la sobra como usada.',
         c3: 'Pon una alergia al huevo (Gustos) y revisa que Chicken fried rice ya no esté entre las ideas.',
+        c4: 'Hornea Thick chocolate chip cookies (Crumbl-style) y guarda 4 porciones de sobras. Con helado en Mi comida, "O conviértelo en…" muestra Ice cream sandwiches from leftover cookies, y ningún platillo salado.',
       },
     },
     'share-kitchen': {
@@ -1558,11 +1570,13 @@ export const es: typeof en = {
         h2: 'El costo en casa sale de una tabla incluida de precios aproximados del súper en EE. UU. (src/domain/cost.ts), con un respaldo por grupo de alimentos. Sin precios en vivo ni llamadas de pago. Cada cifra lleva ≈ porque es una estimación.',
         h3: 'La comida para llevar se calcula en ≈$15 por porción (60% de eso para comidas sin receta, como sándwiches). Las recetas que imitan a un restaurante usan su propia cifra de "como $N más barato". Cambia el precio de la comida para llevar en Gustos y ajustes → Tu meta.',
         h4: 'Las páginas de receta muestran "≈$2.40 por porción · ≈$9.60 por 4"; Mis recetas muestra el costo por porción. El Reporte de comida agrega el dinero desperdiciado en comida tirada.',
+        h5: 'Los básicos de repostería también están en la tabla: harina, azúcar, mantequilla, huevos, chispas de chocolate, cacao, vainilla, crema para batir, queso crema, leche condensada y más, con precio según la cantidad ("2¼ tazas", "4 paquetes de 8 oz", "1 taza + 2 cdas"). La sal y el agua cuentan como gratis.',
       },
       check: {
         c1: 'Cocina una receta con "Lo cociné". La tarjeta de dinero ahorrado aparece en Esta noche.',
         c2: 'Cambia el precio de la comida para llevar en Gustos y ajustes: la cifra cambia.',
         c3: 'Marca un artículo como Tirado: el Reporte de comida muestra una cifra en dólares "desperdiciada".',
+        c4: 'Abre Chocolate chip cookies: como $0.20 por galleta. Abre Original cheesecake (Cheesecake Factory-style): como $1.50 por rebanada.',
       },
     },
     'budget-mode': {
@@ -1633,12 +1647,16 @@ export const es: typeof en = {
         h3: 'Las temperaturas del horno en los pasos se convierten: "350°F" → "175°C" (al múltiplo de 5 °C más cercano), "200°C" → "400°F" (al múltiplo de 25 °F más cercano). Las temperaturas de la comida ("165°F por dentro") se convierten al grado.',
         h4: 'Porciones: el selector de tanda sigue haciendo 2x, 3x...; a su lado, un selector de porciones elige cualquier número (de 1 a 48), incluso menos de lo que rinde la receta. Las cantidades se redondean a algo que puedas medir: ¼, ⅓, ½ taza, media cucharada, huevos, dientes y rebanadas enteros, pasos de 5 o 10 g. "Al gusto", "un puñado" y similares se quedan como están.',
         h5: 'Solo cambia lo que se muestra: la receta guardada nunca cambia, y la comparación con Mi comida usa los ingredientes originales. "Lo cociné" descuenta de Mi comida la cantidad habitual multiplicada por porciones ÷ porciones de la receta.',
+        h6: 'Horneados: en otro tamaño, la tarjeta de pasos y el modo cocina dicen qué molde usar y cómo cambia el tiempo, según el molde de los pasos de la receta (src/domain/pans.ts). Los brownies al doble pasan de un molde de 8x8 a uno de 9x13 con más o menos el tiempo de siempre; un pan de molde al doble son dos panes; los muffins cuentan cavidades y moldes; las galletas se hornean en más tandas; los pasteles de capas siguen en capas; los pays solo se multiplican. Los huevos de un horneado conservan la mitad (1½ huevos), con una nota para medir medio huevo.',
+        h7: 'Hornear por peso: en Unidades, "Hornear por peso (gramos)", o el botón "⚖️ Gramos para hornear" en cualquier horneado o postre. Sus ingredientes, pasos y el modo cocina muestran entonces en gramos la harina, los azúcares, la mantequilla, el cacao, la avena, las nueces, el chocolate y otros alimentos con un peso estable por taza (de la tabla de pesos de King Arthur), y cualquier oz o lb. Los líquidos, los huevos y las cucharaditas se quedan como están; las recetas saladas no cambian.',
       },
       check: {
         c1: 'Gustos y ajustes → Unidades → Métricas. Abre una receta con tazas de harina o azúcar: aparecen en gramos, y la leche en ml. Un paso con "350°F" dice "175°C".',
         c2: 'Vuelve a EE. UU.: la receta se lee exactamente como está escrita.',
         c3: 'En una receta de 4 porciones toca dos veces el + de Porciones (6 porciones): 2 huevos pasan a 3, ⅓ de taza pasa a ½ taza. Toca "Empezar a cocinar": la lista coincide.',
         c4: 'Toca el − de Porciones hasta 1: las cantidades se reducen y se redondean (¼ cdita, 1 huevo), y "al gusto" se queda igual.',
+        c5: 'Abre Fudgy cocoa brownies y elige una tanda de 2x: arriba de los pasos, "Molde: usa un molde de 9x13 pulgadas en lugar de un molde de 8x8 pulgadas." Abre el pan de plátano y baja a la mitad de porciones: dos moldes mini, empieza a revisar a la mitad del tiempo, y ½ huevo con cómo medirlo.',
+        c6: 'En Fudgy cocoa brownies toca "⚖️ Gramos para hornear": la mantequilla aparece en 115 g, el azúcar en 200 g, el cacao en 28 g y la harina en 63 g; los huevos, la vainilla y las cucharaditas no cambian. Toca "Empezar a cocinar": la lista muestra los mismos gramos.',
       },
     },
     'dark-mode': {
@@ -1795,14 +1813,16 @@ export const es: typeof en = {
       needs: 'Las páginas públicas necesitan SUPABASE_URL y SUPABASE_ANON_KEY en Netlify (alcance Functions) y recetas publicadas. Los teléfonos enlazan a EXPO_PUBLIC_SITE_URL (por defecto https://fridgechef-0791.netlify.app). El sitio en vivo debe ser público: mientras Netlify Visitor access (team login) proteja producción, quien no esté en tu equipo de Netlify, y los buscadores, ven una página de inicio de sesión en lugar de la receta.',
     },
     copycats: {
-      name: 'Imitaciones de restaurantes',
-      where: 'Gustos y ajustes → Restaurantes favoritos',
+      name: 'Imitaciones de restaurantes y panaderías',
+      where: 'Gustos y ajustes → Restaurantes y panaderías favoritos',
       how: {
         h1: 'Versiones caseras y más baratas, incluidas en la app, de platillos de Chipotle, Panera, Chick-fil-A, Taco Bell, Panda Express y Starbucks.',
-        h2: 'Los restaurantes de tus favoritos suben en la lista y muestran el ahorro por porción. Para otros restaurantes, la IA puede hacer versiones caseras de su menú.',
+        h2: 'También antojos de cafetería y panadería: los panqués de limón y de calabaza de Starbucks, los muffins de mora azul de Panera, los rollos de Cinnabon, las galletas de Crumbl, el pudín de plátano de Magnolia Bakery, el pay de queso de The Cheesecake Factory y los pretzels de Auntie Anne\'s. Todos están en la colección Versiones caseras.',
+        h3: 'Los lugares de tus favoritos suben en la lista y muestran el ahorro por porción frente a su precio. Para una panadería, "Ideas de versiones caseras" le pide postres a la IA; para otros restaurantes, la IA hace versiones caseras de su menú.',
       },
       check: {
         c1: 'Agrega Chipotle a tus favoritos. Una receta estilo Chipotle aparece en Esta noche (si tienes sus ingredientes) con el ahorro.',
+        c2: 'Agrega Cinnabon. En Postre, en Esta noche, los rollos estilo Cinnabon muestran "ahorras unos $4 por porción" (si tienes sus ingredientes).',
       },
     },
     drinks: {

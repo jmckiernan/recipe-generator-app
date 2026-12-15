@@ -9,7 +9,7 @@
 // breakfasts and lunches in meal_plan_daytime_cooks (0015_meal_plan_daytime_cooks.sql).
 
 import type { Member, Person } from './household';
-import type { MealId } from './recipeTypes';
+import type { DayMeal } from './recipeTypes';
 import { addDays } from './shelfLife';
 import { joinList, t, type TKey } from '../i18n';
 
@@ -23,7 +23,7 @@ export interface CookAssignment {
   /** The day, YYYY-MM-DD. */
   date: string;
   /** Breakfast or lunch; missing = dinner. */
-  meal?: MealId;
+  meal?: DayMeal;
   /** null = Anyone (kept as a row so un-assigning reaches the other phones). */
   cook: CookRef | null;
   /** The cook's name when it was set, shown if they've since left the household. */
@@ -41,18 +41,18 @@ export interface CookAssignment {
 export type CookMap = Record<string, CookAssignment>;
 
 /** A meal on a day. A bare date is that day's dinner. */
-export type MealSlot = string | { date: string; meal?: MealId };
+export type MealSlot = string | { date: string; meal?: DayMeal };
 
 /** The map key for a meal: the date for dinner, "date:meal" for breakfast and lunch. */
-export function slotKey(date: string, meal: MealId = 'dinner'): string {
+export function slotKey(date: string, meal: DayMeal = 'dinner'): string {
   return meal === 'dinner' ? date : `${date}:${meal}`;
 }
 
-function slotOf(s: MealSlot): { date: string; meal: MealId } {
+function slotOf(s: MealSlot): { date: string; meal: DayMeal } {
   return typeof s === 'string' ? { date: s, meal: 'dinner' } : { date: s.date, meal: s.meal ?? 'dinner' };
 }
 
-const MEAL_ORDER: Record<MealId, number> = { breakfast: 0, lunch: 1, dinner: 2 };
+const MEAL_ORDER: Record<DayMeal, number> = { breakfast: 0, lunch: 1, dinner: 2 };
 
 // ---------- Who can cook ----------
 
@@ -186,7 +186,7 @@ export function setCook(
 export interface PlanNight {
   date: string;
   /** Breakfast or lunch; missing = dinner. */
-  meal?: MealId;
+  meal?: DayMeal;
   recipeId?: string;
   title?: string;
   /** Night (or meal) off: nothing to cook, no cook. */
@@ -207,9 +207,9 @@ export function rotateCooks(nights: PlanNight[], map: CookMap, candidates: CookO
     .sort((a, b) => a.date.localeCompare(b.date) || MEAL_ORDER[a.meal ?? 'dinner'] - MEAL_ORDER[b.meal ?? 'dinner']);
   const zero = () => new Map(candidates.map((c) => [c.key, 0]));
   const count = zero();
-  const byMeal: Record<MealId, Map<string, number>> = { breakfast: zero(), lunch: zero(), dinner: zero() };
+  const byMeal: Record<DayMeal, Map<string, number>> = { breakfast: zero(), lunch: zero(), dinner: zero() };
   const last = new Map(candidates.map((c) => [c.key, -1]));
-  const counted = (k: string, meal: MealId, i: number) => {
+  const counted = (k: string, meal: DayMeal, i: number) => {
     count.set(k, count.get(k)! + 1);
     byMeal[meal].set(k, byMeal[meal].get(k)! + 1);
     last.set(k, i);
@@ -245,7 +245,7 @@ export function pruneOld(map: CookMap, today: string, keepDays = 14): CookMap {
 
 // ---------- Tonight ----------
 
-const LINES: Record<MealId, { you: TKey; other: TKey }> = {
+const LINES: Record<DayMeal, { you: TKey; other: TKey }> = {
   breakfast: { you: 'plan.cookReminder.youBreakfast', other: 'plan.cookReminder.otherBreakfast' },
   lunch: { you: 'plan.cookReminder.youLunch', other: 'plan.cookReminder.otherLunch' },
   dinner: { you: 'plan.cookReminder.youTonight', other: 'plan.cookReminder.otherTonight' },
@@ -258,7 +258,7 @@ const LINES: Record<MealId, { you: TKey; other: TKey }> = {
 export function mealLine(
   map: CookMap,
   today: string,
-  meal: MealId,
+  meal: DayMeal,
   plannedTitle: string | undefined,
   options: CookOption[],
   myUserId?: string,
@@ -319,14 +319,14 @@ export interface CookReminder {
 export interface ReminderNight {
   date: string;
   /** Breakfast or lunch; missing = dinner. */
-  meal?: MealId;
+  meal?: DayMeal;
   title?: string;
   /** Ingredients still to buy for that meal; undefined = not known on this device. */
   missing?: number;
   off?: boolean;
 }
 
-const FOR_MEAL: Record<MealId, TKey> = {
+const FOR_MEAL: Record<DayMeal, TKey> = {
   breakfast: 'plan.cookReminder.forBreakfast',
   lunch: 'plan.cookReminder.forLunch',
   dinner: 'plan.cookReminder.forDinner',
@@ -339,7 +339,7 @@ const FOR_MEAL: Record<MealId, TKey> = {
  * With `who` (someone without an account) it's "Mia is cooking …". `missing` is the total
  * still to buy; undefined when this device doesn't know it.
  */
-export function mealsReminderText(meals: { meal?: MealId; title: string }[], missing?: number, who?: string): { title: string; body: string } {
+export function mealsReminderText(meals: { meal?: DayMeal; title: string }[], missing?: number, who?: string): { title: string; body: string } {
   const sorted = [...meals].sort((a, b) => MEAL_ORDER[a.meal ?? 'dinner'] - MEAL_ORDER[b.meal ?? 'dinner']);
   const only = sorted.length === 1 && (sorted[0].meal ?? 'dinner') === 'dinner';
   const title = only ? sorted[0].title : joinList(sorted.map((m) => t(FOR_MEAL[m.meal ?? 'dinner'], { title: m.title })));
@@ -385,7 +385,7 @@ export function desiredCookReminders(args: {
 }): CookReminder[] {
   if (!args.settings.on) return [];
   // Keyed by the reminder's id after the prefix: the date for yours, "date-<person id>" for someone else's.
-  const groups = new Map<string, { date: string; who?: string; meals: { meal?: MealId; title: string; missing?: number }[] }>();
+  const groups = new Map<string, { date: string; who?: string; meals: { meal?: DayMeal; title: string; missing?: number }[] }>();
   const seen = new Set<string>();
   for (const n of args.nights) {
     const key = slotKey(n.date, n.meal);
@@ -520,7 +520,7 @@ export function applyRemote(map: CookMap, rows: CookWireRow[]): { map: CookMap; 
 }
 
 /** After an upload: rows that haven't changed since we read them are no longer dirty. */
-export function markClean(map: CookMap, sent: { date: string; meal?: MealId; updatedAt: string }[]): CookMap {
+export function markClean(map: CookMap, sent: { date: string; meal?: DayMeal; updatedAt: string }[]): CookMap {
   const next = { ...map };
   for (const s of sent) {
     const key = slotKey(s.date, s.meal);

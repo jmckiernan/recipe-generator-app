@@ -15,7 +15,7 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { applyRemote, isMissingTable, markClean, toWire, type CookAssignment, type CookMap, type CookWireRow } from '../domain/mealCooks';
-import type { MealId } from '../domain/recipeTypes';
+import type { DayMeal } from '../domain/recipeTypes';
 import { EPOCH } from './engine';
 
 export class CookTableMissing extends Error {}
@@ -97,7 +97,7 @@ export async function syncCooks(
 
   const pending = Object.values(state.map).filter((a) => a.dirty && inLane(a, lane));
   const rows: CookWireRow[] = [];
-  const sent: { date: string; meal?: MealId; updatedAt: string }[] = [];
+  const sent: { date: string; meal?: DayMeal; updatedAt: string }[] = [];
   for (const a of pending) {
     const w = toWire(a, householdId, myUserId);
     if (!w) continue;

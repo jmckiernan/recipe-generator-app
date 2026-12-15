@@ -611,8 +611,13 @@ export interface WeekPlanState {
   gear?: string[];
   /** "Breakfast for dinner": one breakfast night in the week. */
   breakfastNight?: boolean;
+  /** "Weekly treat": one dessert or bake in the week. */
+  treat?: boolean;
+  /** The treat chosen (recipe id) and its day. Locked like the dinners. */
+  treatId?: string;
+  treatOn?: string;
   /** Meals planned each day. Missing = dinner only (plans saved before breakfast and lunch existed). */
-  meals?: import('../domain/recipeTypes').MealId[];
+  meals?: import('../domain/recipeTypes').DayMeal[];
   /** Breakfasts chosen for each date and days without breakfast (dinner's are `fixed` and `skip`). */
   breakfast?: import('../domain/weekPlan').MealSlots;
   /** Lunches chosen for each date and days without lunch. */

@@ -3,17 +3,19 @@
 // fake Claude and a fake Supabase table.
 
 import { addRound, apportion, countPlan, slugify, targetsFor, timeBucket, titleKey } from '../scripts/recipe-bank/coverage';
-import { checkRecipe, deriveTags, methodTags, matchMainProtein, validateSet } from '../scripts/recipe-bank/validate';
+import { checkRecipe, deriveTags, methodTags, matchMainProtein, sweetTags, validateSet } from '../scripts/recipe-bank/validate';
 import { dollars, estimateCost, outcomeFromMessage, type BatchInfo, type ModelClient, type SetOutcome } from '../scripts/recipe-bank/claude';
-import { buildStep, collectStep, dishesToSend, importAiStep, loadStep, planStep, publishStep, readBank, sampleStep, spending, submitStep } from '../scripts/recipe-bank/run';
+import { buildStep, collectStep, dishesToSend, importAiStep, loadStep, planStep, publishStep, readBank, sampleStep, spending, submitList, submitStep } from '../scripts/recipe-bank/run';
 import { memoryStore } from '../scripts/recipe-bank/store';
+import { applyChanges, EditsFileSchema } from '../scripts/recipe-bank/edits';
 import { allPages, apikeyOnly, type BankStatus, type BankTable } from '../scripts/recipe-bank/supabase';
-import type { Brief, GeneratedRecipe, GeneratedSet, PlannedDish } from '../scripts/recipe-bank/schema';
+import { MEALS, PROTEINS, type Brief, type GeneratedRecipe, type GeneratedSet, type PlannedDish } from '../scripts/recipe-bank/schema';
 import { parseBankRecipe } from '../src/sync/bank';
-import { guessMeal, guessProtein, type AiDraft } from '../scripts/recipe-bank/fromAi';
+import type { Recipe } from '../src/domain/types';
+import { dishFromAiDraft, guessMeal, guessProtein, type AiDraft } from '../scripts/recipe-bank/fromAi';
 import { BUILTIN_RECIPES } from '../src/data/recipes';
-import { RECIPE_SYSTEM } from '../scripts/recipe-bank/prompts';
-import { formatReport, retagReport, type BankRow } from '../scripts/recipe-bank/retag';
+import { PLAN_SYSTEM, RECIPE_SYSTEM } from '../scripts/recipe-bank/prompts';
+import { applySweetRetags, formatReport, formatSweetRetags, retagReport, sweetRetags, type BankRow } from '../scripts/recipe-bank/retag';
 
 const recipe = (over: Partial<GeneratedRecipe> = {}): GeneratedRecipe => ({
   title: 'Chicken stir-fry',
@@ -58,7 +60,9 @@ describe('coverage', () => {
   test('apportion always adds up to the total', () => {
     for (const total of [1, 7, 300, 1234]) {
       const t = targetsFor(total);
-      for (const part of [t.meal, t.protein, t.time]) expect(Object.values(part).reduce((a, b) => a + b, 0)).toBe(total);
+      for (const part of [t.meal, t.protein]) expect(Object.values(part).reduce((a, b) => a + b, 0)).toBe(total);
+      // Desserts take as long as they take: the time balance covers everything else.
+      expect(Object.values(t.time).reduce((a, b) => a + b, 0)).toBe(total - t.meal.dessert);
     }
     expect(apportion({ a: 1, b: 1, c: 1 }, 10)).toEqual({ a: 4, b: 3, c: 3 });
   });
@@ -105,6 +109,25 @@ describe('coverage', () => {
     expect(more.added).toBe(2);
     expect(more.skipped).toEqual([{ title: 'Chicken salad', why: 'its category is already full' }]);
     expect(countPlan(more.plan).protein.chicken).toBe(3);
+  });
+
+  test('a cake that bakes for an hour still gets in when the long dinners are full', () => {
+    const targets = targetsFor(200);
+    const savory = PROTEINS.filter((p) => p !== 'sweet');
+    const cap = Math.ceil(targets.time['60+'] * 1.1);
+    const slow = Array.from({ length: cap }, (_, i): PlannedDish => ({
+      title: `Slow dinner number ${i}`, meal: 'dinner', protein: savory[i % savory.length], cuisine: 'American', minutes: 90, idea: '',
+    }));
+    const full = addRound([], slow, targets);
+    expect(full.added).toBe(cap);
+    const r = addRound(full.plan, [
+      { title: 'One more braise', meal: 'dinner', protein: 'legume', cuisine: 'French', minutes: 90, idea: '' },
+      { title: 'Lemon pound cake', meal: 'dessert', protein: 'sweet', cuisine: 'American', minutes: 75, idea: '' },
+    ], targets);
+    expect(r.skipped).toEqual([{ title: 'One more braise', why: 'its category is already full' }]);
+    expect(r.plan.map((b) => b.title)).toContain('Lemon pound cake');
+    // Desserts aren't counted against the time balance.
+    expect(countPlan(r.plan).time['60+']).toBe(cap);
   });
 });
 
@@ -212,8 +235,8 @@ describe('quality checks', () => {
 function fakeClaude(opts: { bad?: Set<string> } = {}) {
   // Every combination of meal, protein and time, so the fake can always find what's needed.
   const menu: PlannedDish[] = [];
-  for (const meal of ['dinner', 'lunch', 'breakfast', 'side'] as const) {
-    for (const protein of ['chicken', 'beef', 'seafood', 'legume', 'egg', 'vegetable', 'pork', 'turkey', 'tofu', 'dairy'] as const) {
+  for (const meal of MEALS) {
+    for (const protein of PROTEINS) {
       for (const minutes of [12, 25, 40, 60]) {
         menu.push({ title: `Dish number ${menu.length}`, meal, protein, cuisine: 'American', minutes, idea: '' });
       }
@@ -235,10 +258,11 @@ function fakeClaude(opts: { bad?: Set<string> } = {}) {
       for (const d of menu) {
         if (fresh.length >= count) break;
         const t = timeBucket(d.minutes);
-        if (existingTitles.includes(d.title) || !left.meal[d.meal] || !left.protein[d.protein] || !left.time[t]) continue;
+        const timed = d.meal !== 'dessert';
+        if (existingTitles.includes(d.title) || !left.meal[d.meal] || !left.protein[d.protein] || (timed && !left.time[t])) continue;
         left.meal[d.meal] -= 1;
         left.protein[d.protein] -= 1;
-        left.time[t] -= 1;
+        if (timed) left.time[t] -= 1;
         fresh.push(d);
       }
       return [...fresh, { ...menu[0] }];
@@ -364,6 +388,24 @@ describe('generator flow', () => {
     expect(fresh.readGenerated()).toHaveLength(before);
   });
 
+  test('a batch recorded without its dishes is downloaded once, not on every pass', async () => {
+    const store = memoryStore();
+    const claude = fakeClaude();
+    await planStep(store, claude, { total: 6, round: 6 });
+    await submitStep(store, claude, dishesToSend(store));
+    await collectStep(store, claude);
+
+    const fresh = memoryStore();
+    fresh.writePlan(store.readPlan()!);
+    fresh.writeBatches(store.readBatches().map((b) => ({ ...b, slugs: [] })));
+    await collectStep(fresh, claude);
+    const once = fresh.readGenerated().length;
+    expect(once).toBe(6);
+    expect(fresh.readBatches()[0].slugs).toHaveLength(6);
+    await collectStep(fresh, claude);
+    expect(fresh.readGenerated()).toHaveLength(once);
+  });
+
   test('plan → sample → batch → collect → retry → load → publish', async () => {
     const store = memoryStore();
     const bad = new Set<string>();
@@ -387,6 +429,12 @@ describe('generator flow', () => {
     expect(claude.calls.now).toBe(2);
     expect(readBank(store)).toHaveLength(6); // 2 dishes × (recipe + quick + high-protein)
 
+    // Naming dishes narrows the batch, but never re-sends one already written.
+    const named = [plan[0].slug, plan[7].slug, plan[8].slug, 'not-in-the-plan'];
+    expect(submitList(dishesToSend(store), named).map((b) => b.slug)).toEqual([plan[7].slug, plan[8].slug]);
+    expect(submitList(dishesToSend(store), named, 1)).toHaveLength(1);
+    expect(submitList(dishesToSend(store), undefined, 3)).toHaveLength(3);
+
     // Batch the rest; one is bad, the last one fails.
     const rest = dishesToSend(store);
     expect(rest).toHaveLength(18);
@@ -405,6 +453,12 @@ describe('generator flow', () => {
     const retry = dishesToSend(store, { retry: true });
     const lastSent = rest[rest.length - 1].slug;
     expect(retry.map((b) => b.slug).sort()).toEqual([lastSent, badSlug].sort());
+
+    // Loading named dishes touches only them and their versions.
+    const some = fakeTable();
+    const loadedOne = await loadStep(store, some, { slugs: [plan[0].slug] });
+    expect(loadedOne).toEqual({ inserted: 3, updated: 0, skipped: 0, replaced: 0 });
+    expect([...some.rows.keys()].sort()).toEqual([plan[0].slug, `${plan[0].slug}-high-protein`, `${plan[0].slug}-quick`].sort());
 
     // Load: main recipes go in before their versions; all drafts.
     const table = fakeTable();
@@ -455,6 +509,74 @@ describe('generator flow', () => {
     expect(guessMeal(['Brunch', 'quick'])).toBe('breakfast');
     expect(guessMeal(['side'])).toBe('side');
     expect(guessMeal([])).toBe('dinner');
+  });
+});
+
+describe('hand corrections (edits.json)', () => {
+  const at = '2026-12-14T20:00:00.000Z';
+  const written = (store: ReturnType<typeof memoryStore>, set: GeneratedSet = goodSet()) => {
+    store.writePlan({ total: 1, briefs: [brief()] });
+    store.appendGenerated([{ slug: 'chicken-stir-fry', ok: true, set, at, via: 'sample' }]);
+  };
+  const main = (store: ReturnType<typeof memoryStore>) => readBankRows(store).find((e) => e.id === 'chicken-stir-fry')!.recipe;
+  const readBankRows = (store: ReturnType<typeof memoryStore>) => readBank(store);
+
+  test('changes steps, ingredients and fields, and can drop a version', () => {
+    const out = applyChanges(goodSet(), [
+      { version: 'recipe', step: 1, text: 'Slice the chicken thigh thin and the bell pepper into strips.' },
+      { version: 'recipe', replace: 'until 165°F', with: 'in two batches until 165°F ($ stays a dollar)' },
+      { version: 'recipe', ingredient: 'soy sauce', amount: '2 tbsp' },
+      { version: 'recipe', add: { name: 'garlic', use: 'some', optional: false, amount: '2 cloves' }, after: 'bell peppers' },
+      { version: 'recipe', ingredient: 'green onion', remove: true },
+      { version: 'recipe', fields: { minutes: 35, activeMinutes: 25 } },
+      { version: 'recipe', insertStep: 3, text: 'Serve over rice.' },
+      { version: 'recipe', insertStep: 4, text: 'Gone again.' },
+      { version: 'recipe', removeStep: 4 },
+      { version: 'quick', drop: true },
+    ]);
+    expect(out.recipe.steps).toEqual([
+      'Slice the chicken thigh thin and the bell pepper into strips.',
+      'Stir-fry the chicken over high heat in two batches until 165°F ($ stays a dollar), add the peppers and soy sauce.',
+      'Serve over rice.',
+    ]);
+    expect(out.recipe.ingredients.map((i) => `${i.amount} ${i.name}`)).toEqual(['1½ lb chicken thigh', '2 bell peppers', '2 cloves garlic', '2 tbsp soy sauce']);
+    expect(out.recipe).toMatchObject({ minutes: 35, activeMinutes: 25 });
+    expect(out.quick).toBeNull();
+    expect(goodSet().quick).not.toBeNull(); // the written set is left alone
+  });
+
+  test("a change that can't apply says which and why", () => {
+    expect(() => applyChanges(goodSet(), [{ version: 'recipe', step: 9, text: 'x' }])).toThrow(/change 1 \(recipe\): step 9 doesn't exist/);
+    expect(() => applyChanges(goodSet(), [{ version: 'recipe', replace: 'the', with: 'a' }])).toThrow(/3 times, not once/);
+    expect(() => applyChanges(goodSet(), [{ version: 'recipe', ingredient: 'tofu', amount: '1 lb' }])).toThrow(/no ingredient named "tofu"/);
+    expect(() => applyChanges({ ...goodSet(), quick: null }, [{ version: 'quick', step: 1, text: 'x' }])).toThrow(/no quick version/);
+    expect(EditsFileSchema.safeParse([{ slug: 'a', base: at, why: 'x', changes: [{ version: 'recipe', step: 1 }] }]).success).toBe(false);
+  });
+
+  test('build applies edits made against the current result, and runs the checks on the result', () => {
+    const store = memoryStore();
+    written(store);
+    store.edits.push({ slug: 'chicken-stir-fry', base: at, why: 'more soy', changes: [{ version: 'recipe', ingredient: 'soy sauce', amount: '¼ cup' }] });
+    expect(buildStep(store)).toMatchObject({ kept: 1, edited: 1 });
+    expect(main(store).ingredients.find((i) => i.name === 'soy sauce')?.amount).toBe('¼ cup');
+    expect(store.files['report.md']).toMatch(/Hand-corrected \(edits.json\): 1/);
+
+    // An edit that breaks a check is caught like anything Claude wrote.
+    store.edits.push({ slug: 'chicken-stir-fry', base: at, why: 'oops', changes: [{ version: 'recipe', fields: { nutrition: { kcal: 100, protein: 35, carbs: 20, fat: 20 } } }] });
+    expect(buildStep(store)).toMatchObject({ kept: 0, rejected: 1 });
+  });
+
+  test("an edit that doesn't apply rejects the dish; one for an older result is left out", () => {
+    const store = memoryStore();
+    written(store);
+    store.edits.push({ slug: 'chicken-stir-fry', base: at, why: 'typo', changes: [{ version: 'recipe', replace: 'not in the steps', with: 'x' }] });
+    expect(buildStep(store)).toMatchObject({ kept: 0, rejected: 1, edited: 0 });
+    expect(store.files['report.md']).toMatch(/a hand edit in edits.json doesn't apply: change 1 \(recipe\)/);
+
+    // Written again since: the old edit no longer applies, and the report says so.
+    store.appendGenerated([{ slug: 'chicken-stir-fry', ok: true, set: goodSet(), at: '2026-12-15T09:00:00.000Z', via: 'sample' }]);
+    expect(buildStep(store)).toMatchObject({ kept: 1, edited: 0 });
+    expect(store.files['report.md']).toMatch(/1 hand edit\(s\) in edits.json left out/);
   });
 });
 
@@ -641,5 +763,165 @@ describe('retag dry run', () => {
     expect(rep.under20Before).toBe(4);
     expect(rep.under20After).toBe(1);
     expect(formatReport(rep)).toMatch(/Dry run: nothing was changed/);
+  });
+});
+
+describe('sweets say so in their tags', () => {
+  const sweet = (title: string, tags: string[], steps: string[]): Recipe => ({
+    id: title,
+    title,
+    minutes: 30,
+    kind: 'recipe',
+    tags,
+    ingredients: [{ name: 'flour', use: 'some' }],
+    steps,
+    source: 'bank',
+  });
+  const OVEN = ['Heat the oven to 350°F.', 'Bake 25 minutes.'];
+
+  test('desserts get dessert (and baking when baked), and lose side', () => {
+    expect(sweetTags(sweet('Banana bread', ['breakfast', 'vegetarian'], OVEN))).toEqual(['baking', 'breakfast', 'dessert', 'vegetarian']);
+    expect(sweetTags(sweet('No-Bake Oreo cheesecake', ['no-bake', 'side'], ['Press the crust.', 'Chill 4 hours.']))).toEqual(['dessert', 'no-bake']);
+    expect(sweetTags(sweet('Ninja Creami mango sorbet', ['quick', 'side'], ['Blend.', 'Freeze 24 hours, then spin.']))).toEqual(['dessert', 'quick']);
+    // Microwaved, not baked.
+    expect(sweetTags(sweet('Mug chocolate lava cake', ['microwave', 'side'], ['Microwave 70 seconds.']))).toEqual(['dessert', 'microwave']);
+  });
+
+  test("a mention of something baked doesn't make a bake", () => {
+    const curd = sweet('Stovetop lemon curd', ['dessert'], ['Whisk over low heat until thick.', 'Spoon it into a baked tart shell.']);
+    expect(sweetTags(curd)).toEqual(['dessert']);
+  });
+
+  test('savory dishes are left alone', () => {
+    const cups = sweet('20-minute green chile relleno muffin cups', ['breakfast', 'quick'], OVEN);
+    expect(sweetTags(cups)).toBe(cups.tags);
+    const sides = sweet('Honey roasted carrots', ['side'], ['Roast in the oven at 425°F.']);
+    expect(sweetTags(sides)).toBe(sides.tags);
+  });
+
+  test('the build tags sweets the model left untagged', () => {
+    const muffins = recipe({
+      title: 'Blueberry muffins',
+      tags: ['breakfast'],
+      mainProtein: '',
+      servings: 12,
+      ingredients: [
+        { name: 'flour', use: 'some', optional: false, amount: '2 cups' },
+        { name: 'blueberries', use: 'all', optional: false, amount: '1½ cups' },
+      ],
+      steps: ['Heat the oven to 375°F.', 'Mix the flour and blueberries, then bake 20 minutes.'],
+      nutrition: { kcal: 200, protein: 4, carbs: 32, fat: 6 },
+    });
+    const r = validateSet(brief({ slug: 'blueberry-muffins', title: 'Blueberry muffins', meal: 'breakfast', protein: 'sweet' }), { recipe: muffins });
+    expect(r.rejected).toEqual([]);
+    expect(r.entries[0].recipe.tags).toEqual(expect.arrayContaining(['baking', 'breakfast', 'dessert']));
+  });
+
+  test('retag --desserts lists only rows that change, and writes them back published', async () => {
+    const row = (id: string, title: string, tags: string[], steps: string[]): BankRow => ({
+      id,
+      variant_of: null,
+      variant: null,
+      tags,
+      minutes: 30,
+      recipe: sweet(title, tags, steps),
+    });
+    const rows = [
+      row('banana-bread', 'Banana bread', ['breakfast'], OVEN),
+      row('oreo', 'No-Bake Oreo cheesecake', ['no-bake', 'side'], ['Chill 4 hours.']),
+      row('done', 'Chocolate chip cookies', ['baking', 'dessert'], OVEN),
+      row('stir-fry', 'Chicken stir-fry', ['dinner'], ['Stir-fry.']),
+    ];
+    const list = sweetRetags(rows);
+    expect(list.map((x) => [x.id, x.after])).toEqual([
+      ['banana-bread', ['baking', 'breakfast', 'dessert']],
+      ['oreo', ['dessert', 'no-bake']],
+    ]);
+    const text = formatSweetRetags(list, true);
+    expect(text).toMatch(/Sweets to retag: 2/);
+    expect(text).toMatch(/\+dessert 2, \+baking 1, -side 1/);
+    expect(text).toMatch(/oreo \| No-Bake Oreo cheesecake \| \+dessert -side/);
+    expect(text).toMatch(/Dry run: nothing was changed/);
+
+    const table = fakeTable();
+    for (const r of rows) table.rows.set(r.id, { status: 'published', variant_of: null, recipe: r.recipe, origin: 'bank' });
+    expect(await applySweetRetags(table, list)).toBe(2);
+    expect((table.rows.get('oreo')!.recipe as Recipe).tags).toEqual(['dessert', 'no-bake']);
+    expect(table.rows.get('oreo')!.status).toBe('published');
+    expect(table.rows.get('done')!.recipe).toBe(rows[2].recipe);
+  });
+});
+
+describe('desserts and baking in the bank', () => {
+  const cookies = (over: Partial<GeneratedRecipe> = {}) =>
+    recipe({
+      title: 'Chewy chocolate chip cookies',
+      tags: ['dessert', 'baking'],
+      servings: 24,
+      mainProtein: '',
+      ingredients: [
+        { name: 'butter', use: 'all', optional: false, amount: '1 cup (2 sticks), softened' },
+        { name: 'flour', use: 'some', optional: false, amount: '2¼ cups' },
+        { name: 'chocolate chip', use: 'all', optional: false, amount: '2 cups' },
+      ],
+      steps: [
+        'Heat the oven to 375°F and line a baking sheet with parchment.',
+        'Cream the butter, then stir in the flour and chocolate chips.',
+        'Bake 9-11 minutes, until golden at the edges. Cool 5 minutes on the sheet.',
+      ],
+      nutrition: { kcal: 160, protein: 2, carbs: 20, fat: 8 },
+      ...over,
+    });
+
+  test('desserts get a real share of the plan, with their own protein family', () => {
+    const t = targetsFor(700);
+    expect(t.meal.dessert).toBe(70);
+    // Every dessert is "sweet": the two caps have to agree.
+    expect(t.protein.sweet).toBe(t.meal.dessert);
+    expect(Object.values(t.meal).reduce((a, b) => a + b, 0)).toBe(700);
+    expect(Object.values(t.protein).reduce((a, b) => a + b, 0)).toBe(700);
+  });
+
+  test('a batch of cookies serves what it makes; a dinner for 24 is still a mistake', () => {
+    expect(checkRecipe(cookies())).toEqual([]);
+    expect(checkRecipe(recipe({ servings: 24 })).join()).toMatch(/servings 24/);
+    expect(checkRecipe(cookies({ servings: 60 })).join()).toMatch(/servings 60/);
+  });
+
+  test('"baking" only when it goes in the oven; a savory bread from the dessert meal is no dessert', () => {
+    expect(deriveTags(cookies(), 'dessert')).toEqual(expect.arrayContaining(['dessert', 'baking']));
+    const focaccia = cookies({
+      title: 'Rosemary garlic focaccia',
+      tags: ['baking', 'side'],
+      steps: ['Let the dough rise 1 hour.', 'Bake at 425°F for 20-25 minutes, until golden.'],
+    });
+    expect(deriveTags(focaccia, 'dessert')).toEqual(expect.arrayContaining(['baking', 'side']));
+    expect(deriveTags(focaccia, 'dessert')).not.toContain('dessert');
+    // Other meals still tag themselves.
+    expect(deriveTags(recipe({ tags: [] }), 'dinner')).toContain('dinner');
+    const bark = cookies({
+      title: 'No-bake frozen yogurt bark',
+      tags: ['dessert', 'baking', 'no-bake'],
+      steps: ['Spread the yogurt on a lined tray and top with berries.', 'Freeze until firm, at least 3 hours.'],
+    });
+    expect(deriveTags(bark, 'dessert')).toEqual(expect.arrayContaining(['dessert', 'no-bake']));
+    expect(deriveTags(bark, 'dessert')).not.toContain('baking');
+  });
+
+  test('desserts people asked the AI for come in as desserts', () => {
+    expect(guessMeal(['dessert'])).toBe('dessert');
+    expect(guessMeal(['baking', 'breakfast'])).toBe('dessert');
+    const d = dishFromAiDraft({
+      id: 'ai-brownies',
+      recipe: { title: 'Fudgy brownies', minutes: 45, tags: ['dessert'], ingredients: [{ name: 'egg' }, { name: 'butter' }] },
+    } as AiDraft);
+    expect(d).toEqual(expect.objectContaining({ meal: 'dessert', protein: 'sweet' }));
+  });
+
+  test('the prompts ask for baking that works', () => {
+    expect(PLAN_SYSTEM).toMatch(/dessert \(desserts and baking\)/);
+    expect(PLAN_SYSTEM).toMatch(/cookies and bars/);
+    expect(RECIPE_SYSTEM).toMatch(/oven temperature, the pan and its size/);
+    expect(RECIPE_SYSTEM).toMatch(/24 cookies = 24 servings/);
   });
 });

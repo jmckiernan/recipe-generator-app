@@ -4,6 +4,8 @@
 import type { Recipe, RecipeIngredient, UseAmount } from '../domain/types';
 import { RECIPE_AMOUNTS } from './amounts';
 import { REMIX_RECIPES } from './remixRecipes';
+import { BAKE_RECIPES } from './bakeRecipes';
+import { BAKERY_COPYCATS } from './bakeryCopycats';
 
 const i = (name: string, use: UseAmount = 'some', optional = false): RecipeIngredient => ({
   name,
@@ -19,6 +21,10 @@ export const DEFAULT_STAPLES = [
   'butter',
   'sugar',
   'flour',
+  // Baking basics: they last for months and nobody adds them to My Food.
+  'baking soda',
+  'baking powder',
+  'vanilla extract',
   'garlic powder',
   'red pepper flake',
   'soy sauce',
@@ -281,7 +287,7 @@ const RECIPES: Recipe[] = [
     source: 'builtin',
   },
 
-  // ---------- Restaurant copycats: cheaper homemade takes (feature #10) ----------
+  // ---------- Restaurant copycats: cheaper homemade takes (feature #10). Bakery ones: bakeryCopycats.ts ----------
   {
     id: 'copycat-burrito-bowl',
     title: 'Burrito bowl (Chipotle-style)',
@@ -359,6 +365,10 @@ const RECIPES: Recipe[] = [
   },
   // Leftover remixes (chili mac, chicken fried rice...).
   ...REMIX_RECIPES,
+  // Desserts and bakes (banana bread, cookies, apple crisp...).
+  ...BAKE_RECIPES,
+  // Coffee-shop and bakery copycats (lemon loaf, cinnamon rolls, cheesecake...).
+  ...BAKERY_COPYCATS,
 ];
 
 /** Built-in recipes with how much of each ingredient they use. */

@@ -3,6 +3,7 @@
 
 import { BUILTIN_RECIPES } from '../../src/data/recipes';
 import { addRound, countPlan, describeCounts, remaining, slugify, targetsFor, timeBucket, titleKey } from './coverage';
+import { applyChanges, editsBySlug } from './edits';
 import { dishFromAiDraft } from './fromAi';
 import { dollars, type ModelClient, type SetOutcome } from './claude';
 import type { Brief, PlannedDish } from './schema';
@@ -170,6 +171,13 @@ export function dishesToSend(store: Store, opts: { retry?: boolean; limit?: numb
   return opts.limit ? out.slice(0, opts.limit) : out;
 }
 
+/** What submit sends: the dishes still to write, only those named (if any), at most limit. */
+export function submitList(toWrite: Brief[], only?: string[], limit?: number): Brief[] {
+  const want = only?.length ? new Set(only) : undefined;
+  const out = want ? toWrite.filter((b) => want.has(b.slug)) : toWrite;
+  return limit ? out.slice(0, limit) : out;
+}
+
 /** Write a few dishes right now (not batched), to check quality before the full run. */
 export async function sampleStep(store: Store, model: ModelClient, briefs: Brief[], log: Log = () => {}): Promise<SetResult[]> {
   const results: SetResult[] = [];
@@ -219,6 +227,9 @@ export async function collectStep(store: Store, model: ModelClient, log: Log = (
     for await (const o of model.batchResults(b.id)) lines.push({ ...o, at: now(), via: 'batch' } as SetOutcome & GeneratedLine);
     store.appendGenerated(lines);
     b.collected = true;
+    // A batch recorded without its dishes would look missing every time and be
+    // downloaded again on every pass; note them now that we know.
+    if (!b.slugs.length) b.slugs = [...new Set(lines.map((l) => l.slug))];
     store.writeBatches(batches);
     collected += lines.length;
     log(`Batch ${b.id}: ${lines.filter((l) => l.ok).length} written, ${lines.filter((l) => !l.ok).length} failed.`);
@@ -235,6 +246,8 @@ export interface BuildSummary {
   rejected: number;
   failed: number;
   notGenerated: number;
+  /** Dishes with hand corrections from edits.json applied. */
+  edited: number;
 }
 
 /** Turn the latest results into bank.jsonl, report.md and review.md. */
@@ -242,12 +255,14 @@ export function buildStep(store: Store): BuildSummary {
   const plan = store.readPlan();
   const briefs = plan?.briefs ?? [];
   const latest = latestBySlug(store.readGenerated());
+  const edits = editsBySlug(store.readEdits());
   const entries: BankEntry[] = [];
   const rejected: { b: Brief; why: string[] }[] = [];
   const failed: { b: Brief; why: string }[] = [];
   const notes: { b: Brief; notes: string[] }[] = [];
   const kept: { b: Brief; r: SetResult }[] = [];
   let notGenerated = 0;
+  let edited = 0;
 
   for (const b of briefs) {
     const l = latest.get(b.slug);
@@ -259,7 +274,21 @@ export function buildStep(store: Store): BuildSummary {
       failed.push({ b, why: l.error });
       continue;
     }
-    const r = validateSet(b, l.set);
+    // Hand corrections apply only to the result they were written against.
+    const mine = edits.get(b.slug) ?? [];
+    const current = mine.filter((e) => e.base === l.at);
+    let set = l.set;
+    try {
+      for (const e of current) set = applyChanges(set, e.changes);
+    } catch (err) {
+      rejected.push({ b, why: [`a hand edit in edits.json doesn't apply: ${(err as Error).message}`] });
+      continue;
+    }
+    if (current.length) edited += 1;
+    const r = validateSet(b, set);
+    if (mine.length > current.length) {
+      r.notes.push(`${mine.length - current.length} hand edit(s) in edits.json left out: they were for an earlier result than the one from ${l.at}`);
+    }
     if (r.rejected.length) rejected.push({ b, why: r.rejected });
     else {
       entries.push(...r.entries);
@@ -278,6 +307,7 @@ export function buildStep(store: Store): BuildSummary {
     rejected: rejected.length,
     failed: failed.length,
     notGenerated,
+    edited,
   };
   const keptBriefs = kept.map((k) => k.b);
   store.writeText(
@@ -290,6 +320,7 @@ export function buildStep(store: Store): BuildSummary {
       `- Rejected by the checks: ${summary.rejected}`,
       `- Failed (no usable reply): ${summary.failed}`,
       `- Not generated yet: ${summary.notGenerated}`,
+      `- Hand-corrected (edits.json): ${summary.edited}`,
       '',
       'Retry rejected and failed dishes with `submit --retry` (or `sample --retry`).',
       '',
@@ -368,9 +399,11 @@ export function readBank(store: Store): BankEntry[] {
 export async function loadStep(
   store: Store,
   table: BankTable,
-  opts: { updatePublished?: boolean; origin?: string } = {},
+  opts: { updatePublished?: boolean; origin?: string; slugs?: string[] } = {},
 ): Promise<{ inserted: number; updated: number; skipped: number; replaced: number }> {
-  const entries = readBank(store);
+  // slugs: only these dishes and their versions, leaving every other row alone.
+  const only = opts.slugs?.length ? new Set(opts.slugs) : undefined;
+  const entries = readBank(store).filter((e) => !only || only.has(e.variant_of ?? e.id));
   const status = await table.statuses(entries.map((e) => e.id));
   const origin = opts.origin ?? 'generated';
   // Main recipes first: versions point at them.

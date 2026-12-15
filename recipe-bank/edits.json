@@ -1,0 +1,1027 @@
+[
+  {
+    "slug": "key-lime-pie",
+    "base": "2026-12-14T23:36:50.968Z",
+    "why": "Two cans of condensed milk make about 3¾ cups of filling: it overflows a standard 9-inch plate and won't set in 15-18 minutes.",
+    "changes": [
+      {
+        "version": "recipe",
+        "replace": "Have a 9-inch pie plate ready (no greasing needed).",
+        "with": "Have a 9½-inch deep-dish pie plate ready (no greasing needed); this filling is too much for a standard 9-inch plate."
+      },
+      {
+        "version": "recipe",
+        "replace": "Bake at 350°F for 15-18 minutes,",
+        "with": "Bake at 350°F for 20-25 minutes,"
+      },
+      {
+        "version": "recipe",
+        "fields": {
+          "minutes": 112
+        }
+      }
+    ]
+  },
+  {
+    "slug": "chinese-lemon-chicken",
+    "base": "2026-12-14T23:42:51.834Z",
+    "why": "Quick: the oil heated through 10 minutes of prep before any frying (it would smoke), and the frying ran past 20 minutes.",
+    "changes": [
+      {
+        "version": "quick",
+        "replace": "Start heating the vegetable oil in a 12-inch skillet over medium-high. Meanwhile zest",
+        "with": "Zest"
+      },
+      {
+        "version": "quick",
+        "replace": "Cut the chicken thigh into thin strips about ½ inch thick.",
+        "with": "Set a 12-inch skillet with the vegetable oil over medium-high heat. While it heats, cut the chicken thigh into thin strips about ½ inch thick."
+      },
+      {
+        "version": "quick",
+        "replace": "fry 2-3 minutes per side",
+        "with": "fry 2 minutes per side"
+      }
+    ]
+  },
+  {
+    "slug": "sweet-soy-glazed-tempeh-tempeh-manis",
+    "base": "2026-12-14T23:42:51.820Z",
+    "why": "Quick: 16 oz of thin tempeh can't lie in one layer in one skillet; crowded, it steams instead of crisping.",
+    "changes": [
+      {
+        "version": "quick",
+        "step": 3,
+        "text": "Heat 1½ tbsp of the vegetable oil in a 12-inch skillet over high until shimmering. Add half the tempeh in a single layer and fry 3-4 minutes, turning once, until golden and crisp; move to a plate. Repeat with the remaining 1½ tbsp oil and tempeh, then return all the tempeh to the pan and sprinkle with the salt."
+      }
+    ]
+  },
+  {
+    "slug": "rotisserie-chicken-burritos-with-rice-and-beans",
+    "base": "2026-12-14T23:42:51.825Z",
+    "why": "About 6 cups of cold filling needs 5-6 minutes in the microwave to reach 165°F, not 2-3.",
+    "changes": [
+      {
+        "version": "recipe",
+        "replace": "Cover and microwave on high 2-3 minutes, stirring halfway,",
+        "with": "Cover and microwave on high 5-6 minutes, stirring every 2 minutes,"
+      },
+      {
+        "version": "recipe",
+        "fields": {
+          "minutes": 18
+        }
+      }
+    ]
+  },
+  {
+    "slug": "lentil-and-mushroom-bourguignon",
+    "base": "2026-12-14T23:42:51.793Z",
+    "why": "Quick: the steps ran one after another and took 23-26 minutes.",
+    "changes": [
+      {
+        "version": "quick",
+        "replace": "thinly slice the carrots into ¼-inch coins, dice the yellow onion, mince the garlic, and drain and rinse the canned lentils.",
+        "with": "drain and rinse the canned lentils."
+      },
+      {
+        "version": "quick",
+        "replace": "cook 5-6 minutes, stirring occasionally, until browned.",
+        "with": "cook 5-6 minutes, stirring occasionally, until browned. While they brown, dice the yellow onion and mince the garlic."
+      },
+      {
+        "version": "quick",
+        "replace": "the onion and carrots, and cook 4 minutes",
+        "with": "the onion and matchstick carrots, and cook 3 minutes"
+      },
+      {
+        "version": "quick",
+        "replace": "simmer 6-8 minutes until the carrots are tender",
+        "with": "simmer 4-5 minutes until the carrots are tender"
+      },
+      {
+        "version": "quick",
+        "ingredient": "carrot",
+        "name": "matchstick carrot",
+        "amount": "1 cup",
+        "use": "some"
+      }
+    ]
+  },
+  {
+    "slug": "turkey-ham-and-provolone-stromboli",
+    "base": "2026-12-14T23:42:51.769Z",
+    "why": "Quick: heating the oven to 425°F plus the bake can't fit in 20 minutes.",
+    "changes": [
+      {
+        "version": "quick",
+        "drop": true
+      }
+    ]
+  },
+  {
+    "slug": "ham-egg-and-cheese-crescent-ring",
+    "base": "2026-12-14T23:42:51.809Z",
+    "why": "Quick: heating the oven to 375°F plus a 13-minute bake can't fit in 20 minutes.",
+    "changes": [
+      {
+        "version": "quick",
+        "drop": true
+      }
+    ]
+  },
+  {
+    "slug": "pastitsio",
+    "base": "2026-12-14T23:42:51.825Z",
+    "why": "Main: salt listed as 2½ tsp but the steps use 2 tsp (and 1 tbsp in the pasta water). Quick: bringing cold broth back to a boil pushed it past 20 minutes.",
+    "changes": [
+      {
+        "version": "recipe",
+        "ingredient": "salt",
+        "amount": "2 tsp, plus 1 tbsp for the pasta water"
+      },
+      {
+        "version": "quick",
+        "replace": "Turn the broiler on high with a rack about 6 inches from the heat.",
+        "with": "Turn the broiler on high with a rack about 6 inches from the heat. Finely chop the onion, mince the garlic, and microwave the beef broth in a large measuring cup 2-3 minutes, until hot."
+      },
+      {
+        "version": "quick",
+        "replace": "Add the crushed tomatoes, beef broth,",
+        "with": "Add the crushed tomatoes, hot beef broth,"
+      },
+      {
+        "version": "quick",
+        "replace": "simmer on medium 8-9 minutes",
+        "with": "simmer on medium 8 minutes"
+      }
+    ]
+  },
+  {
+    "slug": "parmesan-crusted-baked-pork-chops",
+    "base": "2026-12-14T23:42:51.825Z",
+    "why": "Quick: two batches at 3-4 minutes a side ran past 20 minutes; ½-inch chops reach 145°F in about 5.",
+    "changes": [
+      {
+        "version": "quick",
+        "replace": "over medium heat until shimmering. Add half the chops and cook 3-4 minutes per side,",
+        "with": "over medium-high heat until shimmering. Add half the chops and cook 2-3 minutes per side,"
+      }
+    ]
+  },
+  {
+    "slug": "sticky-sesame-tofu-with-green-beans",
+    "base": "2026-12-14T23:42:51.769Z",
+    "why": "Main: the water didn't match the steps. High-protein: time understated. Quick: oil sat heating during prep; garlic and ginger were never prepped.",
+    "changes": [
+      {
+        "version": "recipe",
+        "ingredient": "water",
+        "amount": "1½ cups plus 2 tbsp"
+      },
+      {
+        "version": "highProtein",
+        "fields": {
+          "minutes": 45,
+          "activeMinutes": 35
+        }
+      },
+      {
+        "version": "quick",
+        "step": 1,
+        "text": "Mince the garlic and grate the ginger."
+      },
+      {
+        "version": "quick",
+        "step": 3,
+        "text": "Heat 2 tbsp vegetable oil in a large nonstick skillet over medium-high until shimmering. Add the tofu in one layer and cook 6-7 minutes, turning a few times, until crisp and golden."
+      },
+      {
+        "version": "quick",
+        "step": 4,
+        "text": "At the same time, heat 1 tbsp vegetable oil in a second large skillet over high, add the trimmed green beans and cook 5-6 minutes, tossing occasionally, until blistered and crisp-tender."
+      }
+    ]
+  },
+  {
+    "slug": "arroz-caldo-filipino-chicken-and-rice-porridge",
+    "base": "2026-12-14T23:42:51.823Z",
+    "why": "Main: time understated. Quick: bringing 5 cups of cold liquid to a boil pushed it past 20 minutes.",
+    "changes": [
+      {
+        "version": "recipe",
+        "fields": {
+          "minutes": 55,
+          "activeMinutes": 25
+        }
+      },
+      {
+        "version": "quick",
+        "replace": "Slice the scallions.",
+        "with": "Slice the scallions. Microwave the chicken broth and 1 cup water together in a large covered microwave-safe bowl 4-5 minutes, until steaming."
+      },
+      {
+        "version": "quick",
+        "replace": "Add the chicken broth, 1 cup water, cooked jasmine rice",
+        "with": "Add the hot broth and water, cooked jasmine rice"
+      },
+      {
+        "version": "quick",
+        "replace": "Simmer over medium 8-10 minutes",
+        "with": "Simmer over medium 6-8 minutes"
+      }
+    ]
+  },
+  {
+    "slug": "glazed-lemon-poppy-seed-muffins",
+    "base": "2026-12-14T23:42:51.820Z",
+    "why": "The batter is about 4 cups: ⅓ cup per muffin, not ¼.",
+    "changes": [
+      {
+        "version": "recipe",
+        "replace": "about ¼ cup each",
+        "with": "about ⅓ cup each"
+      }
+    ]
+  },
+  {
+    "slug": "lemon-crinkle-cookies",
+    "base": "2026-12-14T23:42:51.805Z",
+    "why": "The dough makes 24 balls of about 1½ tablespoons, not 1.",
+    "changes": [
+      {
+        "version": "recipe",
+        "replace": "24 balls of about 1 tablespoon each",
+        "with": "24 balls of about 1½ tablespoons each"
+      }
+    ]
+  },
+  {
+    "slug": "crispy-black-bean-tacos-with-cotija",
+    "base": "2026-12-14T23:42:51.771Z",
+    "why": "Quick: 6 tacos don't fit flat in one skillet.",
+    "changes": [
+      {
+        "version": "quick",
+        "replace": "Fry 6 tacos per skillet, 2-3 minutes per side, until crisp and golden and the cheese melts.",
+        "with": "Fry 3 tacos per skillet at a time, 2-3 minutes per side, until crisp and golden and the cheese melts, then fry the remaining 6 the same way (the oil is enough for both rounds)."
+      }
+    ]
+  },
+  {
+    "slug": "halloumi-fajitas",
+    "base": "2026-12-14T23:42:51.815Z",
+    "why": "Quick: a pound of halloumi crowds a medium skillet and steams.",
+    "changes": [
+      {
+        "version": "quick",
+        "replace": "(one large, one medium)",
+        "with": "(two large, 12-inch)"
+      }
+    ]
+  },
+  {
+    "slug": "one-pan-egg-tortilla-wrap",
+    "base": "2026-12-14T23:42:51.831Z",
+    "why": "An 8-inch tortilla won't lie flat in an 8-inch skillet.",
+    "changes": [
+      {
+        "version": "recipe",
+        "replace": "8-inch nonstick skillet",
+        "with": "10-inch nonstick skillet"
+      },
+      {
+        "version": "highProtein",
+        "replace": "8-inch nonstick skillet",
+        "with": "10-inch nonstick skillet"
+      }
+    ]
+  },
+  {
+    "slug": "tater-tot-breakfast-casserole",
+    "base": "2026-12-14T23:42:51.770Z",
+    "why": "Quick: most nonstick pans aren't safe under the broiler.",
+    "changes": [
+      {
+        "version": "quick",
+        "replace": "12-inch oven-safe nonstick skillet",
+        "with": "12-inch cast-iron or other broiler-safe skillet"
+      }
+    ]
+  },
+  {
+    "slug": "steak-au-poivre",
+    "base": "2026-12-14T23:42:51.824Z",
+    "why": "Four strip steaks need two batches in a 12-inch skillet; the time didn't allow for it.",
+    "changes": [
+      {
+        "version": "recipe",
+        "replace": "In the last minute add 1 tbsp butter and spoon it over the steaks.",
+        "with": "In the last minute add 1 tbsp butter (½ tbsp per batch if you cook in two) and spoon it over the steaks."
+      },
+      {
+        "version": "recipe",
+        "fields": {
+          "minutes": 35,
+          "activeMinutes": 25
+        }
+      }
+    ]
+  },
+  {
+    "slug": "cheeseburger-soup",
+    "base": "2026-12-14T23:42:51.784Z",
+    "why": "Main: time understated. Quick: ran 23-25 minutes.",
+    "changes": [
+      {
+        "version": "recipe",
+        "fields": {
+          "minutes": 45,
+          "activeMinutes": 25
+        }
+      },
+      {
+        "version": "quick",
+        "step": 1,
+        "text": "In a large pot over high heat, start browning the ground beef, breaking it up. While it cooks, finely dice the onion and thinly slice the celery, adding them to the pot as you go."
+      },
+      {
+        "version": "quick",
+        "step": 2,
+        "text": "Cook 5-6 minutes in all, until the beef is browned with no pink and reaches 160°F. Meanwhile, microwave the beef broth in a large measuring cup 2-3 minutes, until hot."
+      },
+      {
+        "version": "quick",
+        "replace": "Whisk in the beef broth,",
+        "with": "Whisk in the hot beef broth,"
+      },
+      {
+        "version": "quick",
+        "replace": "Bring to a boil and simmer 7-8 minutes",
+        "with": "Bring to a boil and simmer 5 minutes"
+      }
+    ]
+  },
+  {
+    "slug": "texas-caviar",
+    "base": "2026-12-14T23:42:51.797Z",
+    "why": "High-protein: frozen edamame should be cooked, not just thawed.",
+    "changes": [
+      {
+        "version": "highProtein",
+        "replace": "Put the frozen shelled edamame in a colander and run cold water over it for 1-2 minutes until thawed.",
+        "with": "Microwave the frozen shelled edamame with 1 tbsp water, covered, 3 minutes (or boil it 3 minutes), then tip into a colander and run cold water over it until cool."
+      }
+    ]
+  },
+  {
+    "slug": "homemade-bagels",
+    "base": "2026-12-14T23:38:16.865Z",
+    "why": "The dough weighs about 32 oz: 8 pieces are about 4 oz each.",
+    "changes": [
+      {
+        "version": "recipe",
+        "replace": "(about 3½ oz each)",
+        "with": "(about 4 oz each)"
+      }
+    ]
+  },
+  {
+    "slug": "savory-ham-and-cheese-crepes",
+    "base": "2026-12-14T23:42:51.830Z",
+    "why": "Batter rest, 8 crepes and 4 batches of filled crepes take longer than stated.",
+    "changes": [
+      {
+        "version": "recipe",
+        "fields": {
+          "minutes": 45,
+          "activeMinutes": 35
+        }
+      },
+      {
+        "version": "highProtein",
+        "fields": {
+          "minutes": 50,
+          "activeMinutes": 40
+        }
+      }
+    ]
+  },
+  {
+    "slug": "egg-bhurji-indian-spiced-scrambled-eggs",
+    "base": "2026-12-14T23:42:51.827Z",
+    "why": "US chili powder is a cumin-oregano blend; this means Indian (Kashmiri) chili powder. ⅓ tsp isn't a standard spoon.",
+    "changes": [
+      {
+        "version": "recipe",
+        "ingredient": "chili powder",
+        "name": "kashmiri chili powder",
+        "amount": "½ tsp (or paprika plus a pinch of cayenne)"
+      },
+      {
+        "version": "recipe",
+        "replace": "turmeric, chili powder and",
+        "with": "turmeric, Kashmiri chili powder and"
+      },
+      {
+        "version": "highProtein",
+        "ingredient": "chili powder",
+        "name": "kashmiri chili powder",
+        "amount": "¾ tsp (or paprika plus a pinch of cayenne)"
+      },
+      {
+        "version": "highProtein",
+        "replace": "turmeric, chili powder and",
+        "with": "turmeric, Kashmiri chili powder and"
+      },
+      {
+        "version": "highProtein",
+        "ingredient": "ground turmeric",
+        "amount": "¼ tsp"
+      }
+    ]
+  },
+  {
+    "slug": "chicken-tikka-naan-wraps",
+    "base": "2026-12-14T23:42:51.827Z",
+    "why": "US chili powder is a cumin-oregano blend; this means Indian (Kashmiri) chili powder. Quick: the oil sat on high heat during prep.",
+    "changes": [
+      {
+        "version": "recipe",
+        "ingredient": "chili powder",
+        "name": "kashmiri chili powder",
+        "amount": "1 tsp (or paprika plus a pinch of cayenne)"
+      },
+      {
+        "version": "recipe",
+        "replace": "cumin, chili powder,",
+        "with": "cumin, Kashmiri chili powder,"
+      },
+      {
+        "version": "quick",
+        "ingredient": "chili powder",
+        "name": "kashmiri chili powder"
+      },
+      {
+        "version": "quick",
+        "replace": "cumin, chili powder,",
+        "with": "cumin, Kashmiri chili powder,"
+      },
+      {
+        "version": "quick",
+        "step": 1,
+        "text": "Put a large cast-iron or heavy skillet over medium-high heat to preheat, dry."
+      },
+      {
+        "version": "quick",
+        "replace": "Spread the chicken in the hot skillet in a single layer and cook over high heat",
+        "with": "Add the oil to the hot skillet and turn the heat to high, then spread the chicken in a single layer and cook"
+      }
+    ]
+  },
+  {
+    "slug": "tofu-breakfast-burritos-with-black-beans-and-salsa",
+    "base": "2026-12-14T23:42:51.786Z",
+    "why": "High-protein: about 1½ cups of filling per burrito overfills a 10-inch tortilla.",
+    "changes": [
+      {
+        "version": "highProtein",
+        "ingredient": "flour tortilla",
+        "amount": "4 burrito-size (12-inch)"
+      },
+      {
+        "version": "highProtein",
+        "replace": "; any filling that won't fit goes on the side",
+        "with": ""
+      },
+      {
+        "version": "highProtein",
+        "fields": {
+          "nutrition": {
+            "kcal": 680,
+            "protein": 33,
+            "carbs": 74,
+            "fat": 28
+          }
+        }
+      }
+    ]
+  },
+  {
+    "slug": "shrimp-and-sweet-corn-chowder",
+    "base": "2026-12-14T23:42:51.811Z",
+    "why": "Quick: bringing 4 cups of cold liquid back to a simmer pushed it past 20 minutes.",
+    "changes": [
+      {
+        "version": "quick",
+        "replace": "Add the butter and onion and cook over medium-high heat, 3 minutes.",
+        "with": "Add the butter and onion and cook over medium-high heat, 3 minutes; meanwhile microwave the chicken broth and milk together in a large microwave-safe measuring cup 3-4 minutes, until hot."
+      },
+      {
+        "version": "quick",
+        "replace": "Whisk in the chicken broth until smooth, then the milk.",
+        "with": "Whisk in the hot broth and milk until smooth."
+      },
+      {
+        "version": "quick",
+        "replace": "Bring to a gentle simmer and cook 5 minutes",
+        "with": "Bring to a gentle simmer and cook 3 minutes"
+      }
+    ]
+  },
+  {
+    "slug": "turkey-taco-stuffed-shells",
+    "base": "2026-12-14T23:42:51.796Z",
+    "why": "Quick: ran about 23 minutes.",
+    "changes": [
+      {
+        "version": "quick",
+        "replace": "salsa, 2 cups water and salt",
+        "with": "salsa, 2 cups hot water (from a kettle or the microwave) and salt"
+      },
+      {
+        "version": "quick",
+        "replace": "let stand 2 minutes",
+        "with": "let stand 1 minute"
+      }
+    ]
+  },
+  {
+    "slug": "one-bowl-chocolate-layer-cake-with-chocolate-buttercream",
+    "base": "2026-12-14T23:42:51.793Z",
+    "why": "Quick: titled 10-minute but takes 15.",
+    "changes": [
+      {
+        "version": "quick",
+        "fields": {
+          "title": "15-minute chocolate mug cakes with chocolate buttercream"
+        }
+      }
+    ]
+  },
+  {
+    "slug": "crispy-chickpea-and-broccoli-rice-bowls-with-peanut-sauce",
+    "base": "2026-12-14T23:42:51.802Z",
+    "why": "Two cans of chickpeas and 1½ lb broccoli crowd one sheet pan and steam instead of crisping.",
+    "changes": [
+      {
+        "version": "recipe",
+        "replace": "with a rack in the upper-middle position.",
+        "with": "with racks in the upper-middle and lower-middle positions."
+      },
+      {
+        "version": "recipe",
+        "step": 4,
+        "text": "In a large bowl, toss the chickpeas and broccoli with the olive oil, garlic powder, 1 tsp salt and black pepper, then divide between two large (18x13-inch) rimmed sheet pans and spread in a single layer."
+      },
+      {
+        "version": "recipe",
+        "replace": "Roast 20-25 minutes, stirring halfway,",
+        "with": "Roast 20-25 minutes, stirring and swapping the pans between racks halfway,"
+      }
+    ]
+  },
+  {
+    "slug": "egg-and-cheese-breakfast-taquitos",
+    "base": "2026-12-14T23:42:51.823Z",
+    "why": "High-protein: ⅓ cup of egg overfills a 6-inch corn tortilla, which cracks instead of rolling.",
+    "changes": [
+      {
+        "version": "highProtein",
+        "ingredient": "corn tortilla",
+        "amount": "16 (6-inch)"
+      },
+      {
+        "version": "highProtein",
+        "ingredient": "vegetable oil",
+        "amount": "2½ tbsp"
+      },
+      {
+        "version": "highProtein",
+        "replace": "microwave 45-60 seconds",
+        "with": "microwave 60-90 seconds"
+      },
+      {
+        "version": "highProtein",
+        "replace": "a scant ⅓ cup egg and a heaping tbsp cheddar",
+        "with": "about 3½ tbsp egg and 1 tbsp cheddar"
+      },
+      {
+        "version": "highProtein",
+        "fields": {
+          "nutrition": {
+            "kcal": 671,
+            "protein": 40,
+            "carbs": 49,
+            "fat": 35
+          }
+        }
+      }
+    ]
+  },
+  {
+    "slug": "baked-cottage-cheese-flatbread-wraps",
+    "base": "2026-12-14T23:42:51.821Z",
+    "why": "High-protein: ⅓ tsp isn't a standard spoon.",
+    "changes": [
+      {
+        "version": "highProtein",
+        "ingredient": "salt",
+        "amount": "¼ tsp plus a pinch"
+      }
+    ]
+  },
+  {
+    "slug": "skillet-peri-peri-chicken-thighs",
+    "base": "2026-12-14T23:42:51.767Z",
+    "why": "Quick: a dry cast-iron pan on high through all the prep scorches the sugar-and-paprika rub.",
+    "changes": [
+      {
+        "version": "quick",
+        "replace": "over high heat to preheat while you prep.",
+        "with": "over medium-high heat to preheat while you prep."
+      },
+      {
+        "version": "quick",
+        "replace": "Transfer to a platter and repeat with the rest of the chicken.",
+        "with": "Transfer to a platter and repeat with the rest of the chicken, turning the heat down to medium if the pan smokes heavily."
+      }
+    ]
+  },
+  {
+    "slug": "creamy-sausage-and-spinach-pasta",
+    "base": "2026-12-14T23:42:51.789Z",
+    "why": "The pasta water isn't reserved until the pasta is drained, later. Most kettles hold less than 3 quarts.",
+    "changes": [
+      {
+        "version": "recipe",
+        "replace": "½ cup of the reserved pasta water",
+        "with": "½ cup of starchy water ladled straight from the pasta pot"
+      },
+      {
+        "version": "quick",
+        "replace": "and ½ cup pasta water and simmer",
+        "with": "and ½ cup starchy water ladled from the pasta pot and simmer"
+      },
+      {
+        "version": "quick",
+        "replace": "Boil 3 quarts water in an electric kettle (or a covered pot on high)",
+        "with": "Boil 3 quarts water in an electric kettle (in two batches if yours is small) or a covered pot on high"
+      }
+    ]
+  },
+  {
+    "slug": "chicken-bacon-ranch-pasta",
+    "base": "2026-12-14T23:42:51.821Z",
+    "why": "Quick: boiling a big pot and 10-11 minutes of penne ran past 20 minutes.",
+    "changes": [
+      {
+        "version": "quick",
+        "ingredient": "penne",
+        "name": "rotini"
+      },
+      {
+        "version": "quick",
+        "replace": "Fill a large pot with water and the salt, cover, and bring to a boil over high heat (about 7 minutes).",
+        "with": "Boil 3 quarts water in an electric kettle (or a covered pot on high, about 7 minutes) and pour it into a large pot over high heat with the salt."
+      },
+      {
+        "version": "quick",
+        "replace": "Cook the penne in the boiling water 10-11 minutes",
+        "with": "Cook the rotini in the boiling water 8-9 minutes"
+      },
+      {
+        "version": "quick",
+        "replace": "Add the penne and",
+        "with": "Add the rotini and"
+      }
+    ]
+  },
+  {
+    "slug": "beef-tips-and-gravy-over-rice",
+    "base": "2026-12-14T23:42:51.769Z",
+    "why": "Simmering seared sirloin 12-15 minutes toughens it; reduce the gravy first, then warm the beef through.",
+    "changes": [
+      {
+        "version": "recipe",
+        "step": 6,
+        "text": "Simmer the gravy uncovered over medium-low 4-5 minutes, stirring occasionally, until it coats a spoon. Return the beef and any juices to the skillet and simmer 2-3 minutes, just until heated through (longer makes sirloin tough). Taste and add salt and pepper if needed."
+      }
+    ]
+  },
+  {
+    "slug": "shrimp-louie-salad",
+    "base": "2026-12-14T23:42:51.817Z",
+    "why": "Salt doesn't keep avocado from browning; lemon juice does.",
+    "changes": [
+      {
+        "version": "recipe",
+        "replace": "sprinkle with the remaining salt so it stays bright.",
+        "with": "squeeze a little juice from the lemon over it so it stays bright, and sprinkle with the remaining salt."
+      }
+    ]
+  },
+  {
+    "slug": "spam-musubi",
+    "base": "2026-12-14T23:42:51.811Z",
+    "why": "Quick: long-grain microwave rice won't hold together in the mold.",
+    "changes": [
+      {
+        "version": "quick",
+        "ingredient": "microwavable white rice pouch",
+        "name": "microwavable short-grain rice",
+        "amount": "2 (8.8 oz) pouches or bowls, sushi or Calrose style (long-grain won't hold together)"
+      }
+    ]
+  },
+  {
+    "slug": "curried-lentils-with-sweet-potato-and-spinach",
+    "base": "2026-12-14T23:42:51.826Z",
+    "why": "Quick: the onion, garlic and ginger were never prepped, and the steps ran past 20 minutes.",
+    "changes": [
+      {
+        "version": "quick",
+        "replace": "Drain and rinse the canned lentils, stir them in and simmer",
+        "with": "Stir in the canned lentils (drain and rinse them while the sweet potato simmers) and simmer"
+      },
+      {
+        "version": "quick",
+        "replace": "simmer 9-10 minutes, until the sweet potato is tender",
+        "with": "simmer 8-9 minutes, until the sweet potato is tender"
+      },
+      {
+        "version": "quick",
+        "insertStep": 1,
+        "text": "Dice the yellow onion, mince the garlic and grate the ginger."
+      }
+    ]
+  },
+  {
+    "slug": "crispy-white-beans-with-garlicky-greens-and-parmesan",
+    "base": "2026-12-14T23:42:51.755Z",
+    "why": "High-protein: two bean batches, the greens and 4 fried eggs take about 27 minutes.",
+    "changes": [
+      {
+        "version": "highProtein",
+        "fields": {
+          "minutes": 30,
+          "activeMinutes": 28
+        }
+      }
+    ]
+  },
+  {
+    "slug": "takeout-style-black-pepper-chicken",
+    "base": "2026-12-14T23:42:51.825Z",
+    "why": "High-protein: \"1 tbsp more oil\" for two batches was ambiguous and left none for the vegetables.",
+    "changes": [
+      {
+        "version": "highProtein",
+        "replace": "repeat with 1 tbsp more oil and the rest of the chicken in 2 more batches.",
+        "with": "repeat with the rest of the chicken in 2 more batches, adding ½ tbsp oil for each."
+      }
+    ]
+  },
+  {
+    "slug": "classic-pumpkin-pie",
+    "base": "2026-12-14T23:42:51.791Z",
+    "why": "About 4 cups of filling needs a deep-dish plate; a custard pie shouldn't sit out 4 hours.",
+    "changes": [
+      {
+        "version": "recipe",
+        "replace": "into a 12-inch circle. Ease it into an ungreased 9-inch pie plate (not deep-dish),",
+        "with": "into a 13-inch circle. Ease it into an ungreased 9-inch deep-dish pie plate (this filling overflows a standard one),"
+      },
+      {
+        "version": "recipe",
+        "replace": "Refrigerate if not serving within 4 hours.",
+        "with": "Then refrigerate (custard pies shouldn't sit out longer than 2 hours); take it out 20-30 minutes before serving if you like it less cold."
+      }
+    ]
+  },
+  {
+    "slug": "pork-wonton-soup",
+    "base": "2026-12-14T23:42:51.790Z",
+    "why": "The filling is about 2½ cups (3½ in high-protein): the stated amount per wrapper left about a cup over.",
+    "changes": [
+      {
+        "version": "recipe",
+        "replace": "add a scant 2 tsp filling in the center",
+        "with": "add a heaping 2 tsp (about 1 tbsp) filling in the center"
+      },
+      {
+        "version": "recipe",
+        "replace": "Extra uncooked wontons can be frozen on a tray, then bagged, and cooked from frozen in 6-7 minutes.",
+        "with": "If you make extra wontons, freeze them uncooked on a tray, then bag them; cook from frozen in 6-7 minutes."
+      },
+      {
+        "version": "highProtein",
+        "replace": "add about 2 tsp filling,",
+        "with": "add about 1 tbsp filling,"
+      }
+    ]
+  },
+  {
+    "slug": "cheese-blintzes",
+    "base": "2026-12-14T23:36:28.942Z",
+    "why": "High-protein: the butter was all spoken for, leaving none to brush the crepe pan.",
+    "changes": [
+      {
+        "version": "highProtein",
+        "ingredient": "butter",
+        "amount": "4 tbsp, divided"
+      },
+      {
+        "version": "highProtein",
+        "replace": "Melt the remaining 2 tbsp butter",
+        "with": "Melt 2 tbsp butter"
+      }
+    ]
+  },
+  {
+    "slug": "classic-tiramisu",
+    "base": "2026-12-14T23:42:51.770Z",
+    "why": "Made with whipped cream and no eggs, so not the classic; still a good tiramisu.",
+    "changes": [
+      {
+        "version": "recipe",
+        "fields": {
+          "title": "Easy eggless tiramisu"
+        }
+      }
+    ]
+  },
+  {
+    "slug": "black-bean-sopes-with-queso-fresco",
+    "base": "2026-12-14T23:42:51.824Z",
+    "why": "Quick: crisp-fried masa cracks instead of pinching. High-protein: ½ cup of beans won't stay on a 3½-inch sope.",
+    "changes": [
+      {
+        "version": "quick",
+        "step": 3,
+        "text": "Heat a large skillet over medium-high. Cook 4 rounds in the dry skillet 1-1½ minutes per side, until just set. Move to a board and, holding with a clean towel, pinch a ½-inch rim around each edge while hot. Add 1½ tbsp vegetable oil to the skillet and fry the 4 sopes rim side up 1-2 minutes, until crisp and golden underneath. Repeat with the remaining 4 rounds and 1½ tbsp oil."
+      },
+      {
+        "version": "highProtein",
+        "replace": "Pile the beans generously into each sope,",
+        "with": "Spread about ⅓ cup beans into each sope (serve any extra alongside),"
+      }
+    ]
+  },
+  {
+    "slug": "bell-pepper-egg-in-a-hole-with-cheddar",
+    "base": "2026-12-14T23:42:51.831Z",
+    "why": "High-protein: ⅜ tsp isn't a standard spoon; the batch option didn't say how to split the eggs.",
+    "changes": [
+      {
+        "version": "highProtein",
+        "ingredient": "salt",
+        "amount": "a heaping ¼ tsp"
+      },
+      {
+        "version": "highProtein",
+        "replace": "(if all 6 don't fit, cook in 2 batches using half the oil each time)",
+        "with": "(if all 6 don't fit, work in 2 batches with half the oil each time, taking each batch through step 5 with half the eggs, water and cheese)"
+      }
+    ]
+  },
+  {
+    "slug": "tofu-sisig",
+    "base": "2026-12-14T23:42:51.785Z",
+    "why": "Two blocks of cubed tofu don't fit one 12-inch skillet in a single layer; crowded, they steam.",
+    "changes": [
+      {
+        "version": "recipe",
+        "step": 5,
+        "text": "Heat 1½ tbsp of the vegetable oil in a 12-inch skillet (cast iron if you have it) over medium-high until shimmering. Fry half the tofu in a single layer 7-8 minutes, turning every couple of minutes, until golden and crisp on all sides. Transfer to a plate and repeat with the remaining 1½ tbsp oil and tofu."
+      },
+      {
+        "version": "recipe",
+        "fields": {
+          "minutes": 37,
+          "activeMinutes": 25
+        }
+      },
+      {
+        "version": "quick",
+        "step": 2,
+        "text": "Divide the vegetable oil between two 12-inch skillets over high heat and heat until shimmering. Add half the tofu to each in a single layer and fry 6-7 minutes, turning often, until golden and crisp. Tip all the tofu into one skillet."
+      },
+      {
+        "version": "quick",
+        "replace": "add the butter, cooked onion, garlic",
+        "with": "add the butter, diced onion, garlic"
+      }
+    ]
+  },
+  {
+    "slug": "korean-marinated-egg-rice-bowl-mayak-eggs",
+    "base": "2026-12-14T23:42:51.818Z",
+    "why": "Quick: an 8-minute stovetop boil pushed it past 20 minutes; the kettle is needed.",
+    "changes": [
+      {
+        "version": "quick",
+        "replace": "Bring a medium saucepan of water to a boil over high heat, about 8 minutes (use an electric kettle to speed it up).",
+        "with": "Boil about 2 quarts water in an electric kettle (about 4 minutes) and pour it into a medium saucepan over high heat, so it's at a full boil right away."
+      }
+    ]
+  },
+  {
+    "slug": "garlic-butter-steak-bites-with-potatoes",
+    "base": "2026-12-14T23:42:51.826Z",
+    "why": "Quick: everything ran in sequence and took 22-24 minutes.",
+    "changes": [
+      {
+        "version": "quick",
+        "replace": "Mince the garlic.",
+        "with": "Mince the garlic. Set a 12-inch skillet over medium-high heat to preheat."
+      },
+      {
+        "version": "quick",
+        "replace": "Heat 1 tbsp olive oil in a 12-inch skillet over medium-high. Drain",
+        "with": "Add 1 tbsp olive oil to the hot skillet. Drain"
+      },
+      {
+        "version": "quick",
+        "replace": "sear the steak in 2 batches, 1½-2 minutes per side",
+        "with": "sear all the steak in a single layer, with space between the pieces, 1½-2 minutes per side"
+      }
+    ]
+  },
+  {
+    "slug": "cumin-beef-stir-fry",
+    "base": "2026-12-14T23:37:55.920Z",
+    "why": "Quick: a 10-minute partial freeze would break the 20 minutes.",
+    "changes": [
+      {
+        "version": "quick",
+        "replace": " (partially freezing it for 10 minutes beforehand makes this faster if it's soft)",
+        "with": " (or buy pre-sliced stir-fry beef)"
+      }
+    ]
+  },
+  {
+    "slug": "chickpea-puttanesca",
+    "base": "2026-12-14T23:42:51.757Z",
+    "why": "The title promises garlicky toast, but no garlic went on the toast.",
+    "changes": [
+      {
+        "version": "recipe",
+        "ingredient": "garlic",
+        "amount": "5 cloves"
+      },
+      {
+        "version": "recipe",
+        "replace": "thinly slice the garlic,",
+        "with": "thinly slice 4 garlic cloves and halve the fifth,"
+      },
+      {
+        "version": "recipe",
+        "replace": "Add the garlic and red pepper flakes",
+        "with": "Add the sliced garlic and red pepper flakes"
+      },
+      {
+        "version": "recipe",
+        "replace": "until golden and crisp.",
+        "with": "until golden and crisp. Rub the hot toast with the cut side of the halved garlic clove."
+      }
+    ]
+  },
+  {
+    "slug": "chorizo-con-huevo",
+    "base": "2026-12-14T23:42:51.825Z",
+    "why": "Warming 8 tortillas one skillet at a time \"while the eggs cook\" takes longer than the 2-4 minute scramble.",
+    "changes": [
+      {
+        "version": "recipe",
+        "replace": "If there's more than about 1 tbsp of fat in the pan, spoon off the extra.",
+        "with": "If there's more than about 1 tbsp of fat in the pan, spoon off the extra. Meanwhile, warm the corn tortillas in a second, dry skillet over medium-high, 30-45 seconds per side, until soft and lightly spotted, and wrap them in a clean towel."
+      },
+      {
+        "version": "recipe",
+        "removeStep": 5
+      },
+      {
+        "version": "highProtein",
+        "replace": "Spoon off all but about 1 tbsp of fat.",
+        "with": "Spoon off all but about 1 tbsp of fat. Meanwhile, warm the corn tortillas in a second, dry skillet over medium-high, 30-45 seconds per side, until soft and lightly spotted, and wrap them in a clean towel."
+      },
+      {
+        "version": "highProtein",
+        "removeStep": 5
+      }
+    ]
+  },
+  {
+    "slug": "honey-garlic-shrimp",
+    "base": "2026-12-14T23:42:51.806Z",
+    "why": "High-protein: ⅓ tsp isn't a standard spoon.",
+    "changes": [
+      {
+        "version": "highProtein",
+        "ingredient": "red pepper flakes",
+        "amount": "a heaping ¼ tsp"
+      }
+    ]
+  }
+]

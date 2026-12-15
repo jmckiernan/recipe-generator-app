@@ -113,7 +113,8 @@ export function suggest(
     const reasons: string[] = [];
     if (copycatFav && recipe.copycat) {
       reasons.push(
-        tr('tonight.reasons.copycat', { restaurant: recipe.copycat.restaurant, savings: recipe.copycat.savingsPerServing }),
+        // "your Cheesecake Factory order", not "your The Cheesecake Factory order".
+        tr('tonight.reasons.copycat', { restaurant: recipe.copycat.restaurant.replace(/^the\s+/i, ''), savings: recipe.copycat.savingsPerServing }),
       );
     }
     if (usesExpiring.length) reasons.push(tr('tonight.reasons.usesUp', { items: listify(usesExpiring), count: usesExpiring.length }));

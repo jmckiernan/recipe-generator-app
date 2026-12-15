@@ -6,6 +6,8 @@
 //   displayAmount('1½ cups', 'flour', 1, 'metric')   → '190 g'
 //   displayAmount('2 cups', 'milk', 1, 'metric')     → '475 ml'
 //   displayAmount('2', 'egg', 1.25, 'us')            → '3'        (whole eggs)
+//   displayAmount('3', 'egg', 0.5, 'us', { halfEggs: true }) → '1½' (bakes: beat one, use half)
+//   displayAmount('1½ cups', 'flour', 1, 'us', { weigh: true }) → '190 g' (bake by weight)
 //   convertTemperatures('Bake at 350°F', 'metric')   → 'Bake at 175°C'
 //
 // Volume ↔ volume and weight ↔ weight always convert. Volume ↔ weight only for
@@ -135,12 +137,61 @@ const DENSITY: { food: string; g: number; raw?: boolean; gramsOnly?: boolean }[]
   { food: 'cream cheese', g: 232, gramsOnly: true },
   { food: 'cottage cheese', g: 225, gramsOnly: true },
   { food: 'ricotta', g: 246, gramsOnly: true },
+  // Baking, from King Arthur's ingredient weight chart (grams in one cup).
+  { food: 'cake flour', g: 120 },
+  { food: 'pastry flour', g: 106 },
+  { food: 'almond flour', g: 96 },
+  { food: 'almond meal', g: 84 },
+  { food: 'coconut flour', g: 128 },
+  { food: 'oat flour', g: 92 },
+  { food: 'rice flour', g: 142 },
+  { food: 'chickpea flour', g: 85 },
+  { food: 'gluten-free flour', g: 156 },
+  { food: 'cornmeal', g: 138 },
+  { food: 'masa harina', g: 93 },
+  { food: 'semolina', g: 163 },
+  { food: 'semolina flour', g: 163 },
+  { food: 'baking mix', g: 120 },
+  { food: 'turbinado sugar', g: 180 },
+  { food: 'demerara sugar', g: 220 },
+  { food: 'coconut sugar', g: 154 },
+  { food: 'steel-cut oat', g: 140, raw: true },
+  { food: 'steel cut oat', g: 140, raw: true },
+  { food: 'mini chocolate chip', g: 177 },
+  { food: 'chocolate chunk', g: 170 },
+  { food: 'butterscotch chip', g: 170 },
+  { food: 'peanut butter chip', g: 170 },
+  { food: 'toffee bit', g: 156 },
+  { food: 'shredded coconut', g: 85 },
+  { food: 'coconut flake', g: 60 },
+  { food: 'graham cracker crumb', g: 100 },
+  { food: 'cookie crumb', g: 85 },
+  { food: 'mini marshmallow', g: 43 },
+  { food: 'shortening', g: 184 },
+  { food: 'walnut', g: 113 },
+  { food: 'pecan', g: 113 },
+  { food: 'sliced almond', g: 86 },
+  { food: 'slivered almond', g: 114 },
+  { food: 'almond', g: 142 },
+  { food: 'hazelnut', g: 142 },
+  { food: 'cashew', g: 113 },
+  { food: 'peanut', g: 142 },
+  { food: 'pistachio', g: 120 },
+  { food: 'pine nut', g: 142 },
+  { food: 'macadamia nut', g: 149 },
+  { food: 'raisin', g: 149 },
+  { food: 'dried cranberry', g: 114 },
+  { food: 'flaxseed meal', g: 100 },
+  { food: 'ground flaxseed', g: 100 },
+  { food: 'chia seed', g: 148 },
+  { food: 'sesame seed', g: 142 },
 ].sort((a, b) => b.food.length - a.food.length);
 
 /** Grams per cup for a food, if it's in the table. "rice vinegar" isn't rice; "brown rice" is. */
 export function densityFor(food: string | undefined, context = '', toCups = false): number | undefined {
   if (!food) return undefined;
-  const name = food.toLowerCase().trim().replace(/s$/, '');
+  // The last word singular: "oats" → oat, "dried cranberries" → dried cranberry.
+  const name = food.toLowerCase().trim().replace(/\S+$/, (w) => singular(w));
   const hit = DENSITY.find((d) => name === d.food || name.endsWith(` ${d.food}`));
   if (!hit || (toCups && hit.gramsOnly)) return undefined;
   if (hit.raw && /\bcooked\b/i.test(`${food} ${context}`) && !/\buncooked\b|\bdry\b|\braw\b/i.test(`${food} ${context}`)) return undefined;
@@ -319,11 +370,35 @@ interface RewriteOpts {
   food?: string;
   /** Scale and round plain counts ("2 eggs"). Off for step text, which scaleStepText already did. */
   counts: boolean;
+  /** Eggs to the nearest half, for bakes: "1½" (beat one and use half), not 2. */
+  halfEggs?: boolean;
+  /** Bake by weight: grams for weighable foods and every weight (see `weighGrams`). */
+  weigh?: boolean;
+}
+
+/** Grams for a kitchen scale: to the gram under 100, then 5 g, then 10 g. Never kilograms. */
+function roundGrams(v: number): number {
+  if (v < 100) return Math.max(1, Math.round(v));
+  if (v < 1000) return nearest(v, 5);
+  return nearest(v, 10);
+}
+
+/**
+ * Baking by weight: any weight in grams ("8 oz" → 227 g), and volumes of foods with a steady
+ * weight per cup ("1½ cups flour" → 188 g). Spoons only from a tablespoon up: "1 tsp sugar"
+ * stays a teaspoon. Liquids and anything else keep their usual units.
+ */
+function weighGrams(values: number[], unit: UnitDef, density: number | undefined): number[] | undefined {
+  const base = values.map((v) => v * unit.base);
+  if (unit.kind === 'usWt' || unit.kind === 'metricWt') return base;
+  if (!density) return undefined;
+  if (unit.kind === 'spoon' && Math.max(...base) < DEFS.tbsp.base * 0.95) return undefined;
+  return base.map((ml) => (ml / ML_PER_CUP) * density);
 }
 
 /** The single text pass behind displayAmount and step conversion. */
 function rewrite(text: string, opts: RewriteOpts): string {
-  const { factor, system, food, counts } = opts;
+  const { factor, system, food, counts, halfEggs, weigh } = opts;
   // A weight is already given ("2 cups shredded (8 oz)"): don't also turn the cups into grams.
   const hasWeight = /\d\s*(?:oz|ounces?|lbs?|pounds?|g|grams?|kg)\b/i.test(text.replace(/fl\.?\s?oz|fluid\s+ounces?/gi, ''));
   return text.replace(QTY_RE, (m, pre: string, a: string, dash: string | undefined, b: string | undefined, hy: string | undefined, sp: string, word: string | undefined, offset: number, whole: string) => {
@@ -346,6 +421,11 @@ function rewrite(text: string, opts: RewriteOpts): string {
     if (unit && word) {
       const scaled = values.map((v) => v * factor);
       const blocked = hasWeight && unit.kind !== 'metricWt' && unit.kind !== 'usWt';
+      if (weigh) {
+        const dens = blocked ? undefined : food ? densityFor(food, after) : densityAtStart(after, false);
+        const grams = weighGrams(scaled, unit, dens);
+        if (grams) return `${pre}${fmtRange(grams.map(roundGrams), dash, String)}${sp || ' '}g`;
+      }
       const toCups = unit.kind === 'metricWt';
       const density = blocked ? undefined : food ? densityFor(food, after, toCups) : densityAtStart(after, toCups);
       const conv = convertMeasure(scaled, unit, { system, density });
@@ -364,7 +444,8 @@ function rewrite(text: string, opts: RewriteOpts): string {
     const nextWord = word && ADJ.has(word.toLowerCase()) ? after.match(/^\s*([A-Za-z]+)/)?.[1] : word;
     const counted = nextWord && isCountWord(nextWord) ? nextWord : food?.split(' ').pop();
     const isWhole = isWholeWord(counted);
-    const rounded = values.map((v) => roundCount(v * factor, isWhole));
+    const half = halfEggs && !!counted && singular(counted.toLowerCase()) === 'egg';
+    const rounded = values.map((v) => (half ? Math.max(0.5, nearest(v * factor, 0.5)) : roundCount(v * factor, isWhole)));
     return `${pre}${fmtRange(rounded, dash, formatQty)}${sp}${word ?? ''}`;
   });
 }
@@ -393,14 +474,21 @@ function scaleArticleCount(text: string, factor: number): string {
   });
 }
 
+export interface DisplayOpts {
+  /** Bakes: eggs to the nearest half ("1½"), not whole eggs. */
+  halfEggs?: boolean;
+  /** Bake by weight (your setting, in a bake): grams for flour, sugar, butter, nuts... and every weight. */
+  weigh?: boolean;
+}
+
 /**
  * The amount to show: scaled by `factor` (servings wanted ÷ recipe servings),
  * in your unit system, rounded to amounts you can measure.
  * "to taste", "a handful" and other amounts without a number come back as is.
  */
-export function displayAmount(amount: string, food: string, factor: number, system: UnitSystem): string {
+export function displayAmount(amount: string, food: string, factor: number, system: UnitSystem, opts: DisplayOpts = {}): string {
   if (!amount || !/\d|[½⅓⅔¼¾⅛⅜⅝⅞]/.test(amount)) return localizeAmount(amount);
-  const out = scaleArticleCount(rewrite(amount, { factor, system, food, counts: true }), factor);
+  const out = scaleArticleCount(rewrite(amount, { factor, system, food, counts: true, ...opts }), factor);
   return localizeAmount(out === amount ? amount : fixPlurals(out));
 }
 
@@ -521,10 +609,10 @@ function stepRound(foods: string[]) {
  * A recipe step as shown: food amounts scaled by `factor`, measures and oven
  * temperatures in your unit system. Times, pan sizes and "cut into 4" stay.
  */
-export function displayStep(text: string, factor: number, foods: string[], system: UnitSystem): string {
+export function displayStep(text: string, factor: number, foods: string[], system: UnitSystem, opts: Pick<DisplayOpts, 'weigh'> = {}): string {
   if (!text) return text;
   const scaled = factor === 1 ? text : scaleStepText(text, factor, foods, stepRound(foods));
-  const converted = rewrite(convertTemperatures(scaled, system), { factor: 1, system, counts: false });
+  const converted = rewrite(convertTemperatures(scaled, system), { factor: 1, system, counts: false, weigh: opts.weigh });
   return converted === scaled ? scaled : fixPlurals(converted);
 }
 
