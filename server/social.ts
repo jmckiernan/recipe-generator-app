@@ -10,7 +10,7 @@ import { z } from 'zod';
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import type Anthropic from '@anthropic-ai/sdk';
 import type { AiTally } from './aiCost.js';
-import { aiModelFor, fallbackParams } from './aiModels.js';
+import { type AiModelChoice, aiModelFor, fallbackParams } from './aiModels.js';
 import { type ApiContext, processCache, type Quota, requireQuota } from './limits.js';
 
 export class SocialError extends Error {
@@ -402,11 +402,11 @@ Never invent ingredients, amounts, or steps that are not in the text. If an amou
 Ignore sponsor messages, links, hashtags, gear lists, and "follow me" lines.
 If the text has no recipe, set found to false and leave the lists empty.`;
 
-export async function readRecipeText(client: Anthropic, raw: unknown, tally?: AiTally) {
+export async function readRecipeText(client: Anthropic, raw: unknown, tally?: AiTally, pick: AiModelChoice = aiModelFor('reading')) {
   const p = ReadRecipeSchema.safeParse(raw);
   if (!p.success) throw new SocialError(400, 'There is not enough text to read a recipe from.');
   const r = p.data;
-  const { model, effort } = aiModelFor('reading');
+  const { model, effort } = pick;
   const call = client.beta.messages.parse({
     model,
     max_tokens: 8000,

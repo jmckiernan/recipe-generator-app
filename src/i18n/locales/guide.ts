@@ -79,7 +79,7 @@ export const en = {
         h1: 'Tonight suggests recipes from the recipe bank, built-in recipes, and saved recipes first.',
         h2: 'A good match uses at least two of your foods, or something about to expire. When fewer suggestions than this number are good matches, Tonight shows a "✨ Get fresh ideas" card.',
         h3: 'Higher numbers mean more AI calls. 0 never offers. The default is 3; the allowed range is 0 to 20.',
-        h4: 'Saved in Supabase (app_settings). Every phone keeps a copy and checks for changes when the app starts or comes back to the front, at most every 30 minutes.',
+        h4: 'Saved in Supabase (app_settings). Every phone keeps a copy. Apps that are open pick up a change within seconds; others check when they start or come back to the front.',
       },
       check: {
         c1: 'Set it to 20 and save. On Tonight (with some food in My Food), the "Get fresh ideas" card shows up.',
@@ -90,17 +90,32 @@ export const en = {
     },
     'paid-features': {
       name: 'Free and paid features',
-      where: 'Admin → Free & paid',
+      where: 'Admin → Features',
       how: {
         h1: 'Each costly feature is Free or Paid: AI high-protein versions, AI recipe ideas, AI-written recipes, receipt scanning, food photos, the AI item reader, recipe site search, recipes from videos, and YouTube search. Until you save, only the AI high-protein version is paid.',
         h2: 'On the free plan, a paid feature shows a lock with "See plans", and the server answers "This is part of the paid plan" without using an AI request. The Individual and Family plans (including a Family plan someone in your household pays for), a free trial, paid time you gave someone and a free week from an invite count as paid.',
-        h3: 'Saved in Supabase (app_settings, paid_features). The server reads it within a minute; phones within about 30 minutes. Your plan lists the paid-only features under "Go paid".',
+        h3: 'Saved in Supabase (app_settings, paid_features). The server reads it within a minute; apps that are open within seconds. Your plan lists the paid-only features under "Go paid".',
       },
       check: {
         c1: 'Make Receipt scanning paid and save. Signed in on the free plan, Scan a receipt shows the lock (or, before the phone catches up, the server\'s message).',
         c2: 'Make it free again and save.',
       },
       needs: '{signIn} Migrations 0004_usage_limits.sql and 0005_app_settings.sql, SUPABASE_SECRET_KEY in Netlify, and an admin account (see the README, "Free and paid features").',
+    },
+    'admin-switches': {
+      name: 'Switch a feature off, or to testers only',
+      where: 'Admin → Features',
+      how: {
+        h1: 'Each costly feature (the AI features, recipe site search, recipes from videos and YouTube search) is On, Testers only or Off. Until you save, everything is on.',
+        h2: 'Off: nobody can use it, on any plan, admins included. The app shows a lock saying it\'s turned off for now, and the server refuses it without using an AI request.',
+        h3: 'Testers only: just the accounts marked as testers (Admin → People → an account → Access) and admins, whatever their plan. Everyone else sees that it\'s still being tested. The Features page lists the testers.',
+        h4: 'The server reads it within a minute. Apps that are open show the change within seconds; others when they next open.',
+      },
+      check: {
+        c1: 'Switch Receipt scanning off and save. Within seconds, Scan a receipt shows "turned off for now". Switch it back on.',
+        c2: 'Set Food photos to Testers only. On a test account that isn\'t a tester, it shows "still being tested"; mark the account as a tester and it works. Set it back to On.',
+      },
+      needs: '{signIn} Migrations 0005_app_settings.sql and 0018_admin_accounts.sql, SUPABASE_SECRET_KEY in Netlify, and an admin account.',
     },
     'who-is-admin': {
       name: 'Who sees the Admin screen',
@@ -147,6 +162,32 @@ export const en = {
         c2: 'End the paid time: it goes back to free. Both show in the Activity log.',
       },
       needs: 'Migration 0016_admin_controls.sql and an admin account.',
+    },
+    'admin-access': {
+      name: 'Testers, and blocking AI for one account',
+      where: 'Admin → People → an account → Access',
+      how: {
+        h1: 'Tester: the account can use features you set to Testers only, whatever its plan. Admins count as testers without being marked.',
+        h2: 'Blocked from AI: the account can\'t use AI features or YouTube search (it sees "not available on this account"); everything else keeps working. For abuse, or a bill that\'s running away. Admin accounts can\'t be blocked.',
+        h3: 'A note only admins see says why. The server uses a change within about 30 seconds and their app within a few minutes. Each change is in the Activity log.',
+      },
+      check: {
+        c1: 'Block a test account from AI and save. A minute later, asking Tonight for fresh ideas on that account says AI is turned off for it. Unblock it.',
+      },
+      needs: '{signIn} Migration 0018_admin_accounts.sql, SUPABASE_SECRET_KEY in Netlify, and an admin account.',
+    },
+    'admin-delete': {
+      name: 'Delete an account',
+      where: 'Admin → People → an account → Delete account',
+      how: {
+        h1: 'For when someone asks you to delete their account. The card lists what will happen; type their email to confirm.',
+        h2: 'The server cancels any Stripe subscription still running (no refund) and, if you choose, deletes them in Stripe too. Then they leave their household (it\'s deleted if no one else is in it; nights they were cooking go back to "anyone"), and their sign-in and everything saved for the account are deleted.',
+        h3: 'If Stripe fails, nothing is deleted. What their AI requests cost stays in Stats, and the Activity log keeps a line without their email. Food and recipes saved on their own phone stay there. Admin accounts and your own can\'t be deleted here.',
+      },
+      check: {
+        c1: 'Make a test account, sign in with it once, then delete it here: it\'s gone from People, and the Activity log says an account was deleted.',
+      },
+      needs: 'Migration 0018_admin_accounts.sql, SUPABASE_SECRET_KEY in Netlify (and STRIPE_SECRET_KEY to cancel a subscription), and an admin account.',
     },
     'admin-revenue': {
       name: 'Revenue: monthly revenue, trials, churn, failed payments',
@@ -222,11 +263,25 @@ export const en = {
       },
       needs: 'Migrations 0013_ai_calls.sql and 0016_admin_controls.sql, SUPABASE_SECRET_KEY in Netlify, and an admin account.',
     },
+    'admin-models': {
+      name: 'AI model for each feature',
+      where: 'Admin → AI → AI model for each feature',
+      how: {
+        h1: 'For each AI feature, pick Server default, Haiku, Sonnet or Opus, and an effort (low, medium or high). Server default follows the Netlify settings (AI_MODEL_RECIPES, AI_MODEL_READING), shown on the card.',
+        h2: 'Bigger models write better recipes but cost more: Sonnet about 20 times Haiku, Opus about 40 times. Higher effort uses more tokens. The card lists the prices.',
+        h3: 'The server uses the choice within a minute. Every request is still priced as it happens, so the daily spending cap holds, and Stats lists the models used.',
+      },
+      check: {
+        c1: 'Set AI recipe ideas to Sonnet and save. A minute later, ask Tonight for fresh ideas: the AI cost card on the Admin overview lists claude-sonnet-5-5.',
+        c2: 'Set it back to Server default.',
+      },
+      needs: 'Migrations 0005_app_settings.sql and 0016_admin_controls.sql, SUPABASE_SECRET_KEY in Netlify, and an admin account.',
+    },
     'admin-activity': {
       name: 'Activity log',
       where: 'Admin → Activity log',
       how: {
-        h1: 'Every admin change, newest first: settings (including what\'s sold and Content), daily limits, paid time given or ended, limit resets, promotion codes and recipe bank changes, with who did it and when.',
+        h1: 'Every admin change, newest first: settings (including what\'s sold, Content, feature switches and AI models), daily limits, paid time given or ended, limit resets, testers, AI blocks, deleted accounts, promotion codes and recipe bank changes, with who did it and when.',
         h2: 'The database writes it itself, so changes made in the Supabase SQL Editor show up too (without a name).',
       },
       check: {
@@ -257,7 +312,7 @@ export const en = {
         h1: 'An announcement banner at the top of Tonight, Plan, My Food and List, in English and Spanish, as news or a warning, with an optional link (a web page or a screen in the app) and an end date. People can close it unless you say otherwise; it comes back when you change the words.',
         h2: 'A note on the Upgrade card (Plan screen), for a sale or a promotion code.',
         h3: 'Shop links: turn the gear links, protein powder links and Walmart grocery links on or off, and set the Amazon and Walmart affiliate ids (blank uses the build\'s).',
-        h4: 'Phones pick up changes within about 30 minutes; the phone you saved from, right away.',
+        h4: 'Apps that are open pick up changes within seconds; others when they next open.',
       },
       check: {
         c1: 'Write an announcement and show it: it appears on Tonight. Close it, then change the words: it comes back.',
@@ -1368,7 +1423,7 @@ export const es: typeof en = {
         h1: 'Esta noche sugiere primero recetas del banco de recetas, recetas incluidas en la app y recetas guardadas.',
         h2: 'Una buena coincidencia usa al menos dos de tus alimentos, o algo que está por vencer. Cuando hay menos buenas coincidencias que este número, Esta noche muestra una tarjeta "✨ Ideas nuevas".',
         h3: 'Un número más alto significa más llamadas a la IA. Con 0 nunca se ofrece. El valor predeterminado es 3; se permite de 0 a 20.',
-        h4: 'Se guarda en Supabase (app_settings). Cada teléfono guarda una copia y revisa si cambió cuando la app arranca o vuelve al frente, como máximo cada 30 minutos.',
+        h4: 'Se guarda en Supabase (app_settings). Cada teléfono guarda una copia. Las apps abiertas reciben un cambio en segundos; las demás revisan cuando arrancan o vuelven al frente.',
       },
       check: {
         c1: 'Ponlo en 20 y guarda. En Esta noche (con algo de comida en Mi comida) aparece la tarjeta de ideas nuevas.',
@@ -1379,17 +1434,32 @@ export const es: typeof en = {
     },
     'paid-features': {
       name: 'Funciones gratis y de pago',
-      where: 'Admin → Free & paid',
+      where: 'Admin → Features',
       how: {
         h1: 'Cada función costosa es gratis o de pago: versiones altas en proteína con IA, ideas de recetas con IA, recetas escritas con IA, escaneo de tickets, fotos de comida, el lector de artículos con IA, la búsqueda en sitios de recetas, recetas de videos y la búsqueda en YouTube. Hasta que guardes, solo la versión alta en proteína con IA es de pago.',
         h2: 'En el plan gratis, una función de pago muestra un candado con "Ver planes", y el servidor responde "Esto es parte del plan de pago" sin usar una solicitud de IA. Los planes Individual y Familiar (también un plan Familiar que paga alguien de tu hogar), una prueba gratis, el tiempo de pago que regalaste y una semana gratis por invitación cuentan como de pago.',
-        h3: 'Se guarda en Supabase (app_settings, paid_features). El servidor lo lee en menos de un minuto; los teléfonos, en unos 30 minutos. Tu plan muestra las funciones solo de pago en "Pásate al plan de pago".',
+        h3: 'Se guarda en Supabase (app_settings, paid_features). El servidor lo lee en menos de un minuto; las apps abiertas, en segundos. Tu plan muestra las funciones solo de pago en "Pásate al plan de pago".',
       },
       check: {
         c1: 'Pon Receipt scanning como Paid y guarda. Con sesión iniciada en el plan gratis, Escanear un ticket muestra el candado (o, antes de que el teléfono se actualice, el mensaje del servidor).',
         c2: 'Vuelve a ponerla gratis y guarda.',
       },
       needs: '{signIn} Las migraciones 0004_usage_limits.sql y 0005_app_settings.sql, SUPABASE_SECRET_KEY en Netlify y una cuenta de administración (ver el README, "Free and paid features").',
+    },
+    'admin-switches': {
+      name: 'Apagar una función, o dejarla solo para testers',
+      where: 'Admin → Features',
+      how: {
+        h1: 'Cada función costosa (las funciones de IA, la búsqueda en sitios de recetas, recetas de videos y la búsqueda en YouTube) está en On, Testers only u Off. Hasta que guardes, todo está activo.',
+        h2: 'Off: nadie puede usarla, en ningún plan, ni los administradores. La app muestra un candado que dice que está fuera de servicio por ahora, y el servidor la rechaza sin usar una solicitud de IA.',
+        h3: 'Testers only: solo las cuentas marcadas como testers (Admin → People → una cuenta → Access) y los administradores, sea cual sea su plan. Los demás ven que todavía está en pruebas. La página Features muestra la lista de testers.',
+        h4: 'El servidor lo lee en menos de un minuto. Las apps abiertas muestran el cambio en segundos; las demás, la próxima vez que se abren.',
+      },
+      check: {
+        c1: 'Pon Receipt scanning en Off y guarda. En segundos, Escanear un ticket dice "fuera de servicio por ahora". Vuelve a ponerlo en On.',
+        c2: 'Pon Food photos en Testers only. Con una cuenta de prueba que no es tester, dice "todavía en pruebas"; marca la cuenta como tester y funciona. Vuelve a ponerlo en On.',
+      },
+      needs: '{signIn} Las migraciones 0005_app_settings.sql y 0018_admin_accounts.sql, SUPABASE_SECRET_KEY en Netlify y una cuenta de administrador.',
     },
     'who-is-admin': {
       name: 'Quién ve la pantalla Admin',
@@ -1436,6 +1506,32 @@ export const es: typeof en = {
         c2: 'Termina el tiempo de pago: vuelve a gratis. Las dos cosas aparecen en el registro de actividad.',
       },
       needs: 'La migración 0016_admin_controls.sql y una cuenta de administrador.',
+    },
+    'admin-access': {
+      name: 'Testers, y bloquear la IA a una cuenta',
+      where: 'Admin → People → una cuenta → Access',
+      how: {
+        h1: 'Tester: la cuenta puede usar las funciones que pusiste en Testers only, sea cual sea su plan. Los administradores cuentan como testers sin marcarlos.',
+        h2: 'Bloqueada para la IA: la cuenta no puede usar las funciones de IA ni la búsqueda en YouTube (ve "sin acceso en esta cuenta"); todo lo demás sigue funcionando. Para un abuso o un gasto que se dispara. Las cuentas de administrador no se pueden bloquear.',
+        h3: 'Una nota que solo ven los administradores explica por qué. El servidor usa un cambio en unos 30 segundos y su app en unos minutos. Cada cambio queda en el registro de actividad.',
+      },
+      check: {
+        c1: 'Bloquea la IA a una cuenta de prueba y guarda. Un minuto después, pedir ideas nuevas en Esta noche con esa cuenta dice que la IA está desactivada para ella. Desbloquéala.',
+      },
+      needs: '{signIn} La migración 0018_admin_accounts.sql, SUPABASE_SECRET_KEY en Netlify y una cuenta de administrador.',
+    },
+    'admin-delete': {
+      name: 'Eliminar una cuenta',
+      where: 'Admin → People → una cuenta → Delete account',
+      how: {
+        h1: 'Para cuando alguien te pide eliminar su cuenta. La tarjeta dice lo que va a pasar; escribe su correo para confirmar.',
+        h2: 'El servidor cancela cualquier suscripción de Stripe que siga activa (sin reembolso) y, si lo eliges, también lo elimina en Stripe. Luego sale de su hogar (se elimina si nadie más está en él; las noches en que cocinaba vuelven a "cualquiera"), y se eliminan su inicio de sesión y todo lo guardado para la cuenta.',
+        h3: 'Si Stripe falla, no se elimina nada. Lo que costaron sus solicitudes de IA sigue en Stats, y el registro de actividad guarda una línea sin su correo. La comida y las recetas guardadas en su propio teléfono se quedan ahí. Las cuentas de administrador y la tuya no se pueden eliminar aquí.',
+      },
+      check: {
+        c1: 'Crea una cuenta de prueba, inicia sesión con ella una vez y luego elimínala aquí: ya no aparece en People, y el registro de actividad dice que se eliminó una cuenta.',
+      },
+      needs: 'La migración 0018_admin_accounts.sql, SUPABASE_SECRET_KEY en Netlify (y STRIPE_SECRET_KEY para cancelar una suscripción) y una cuenta de administrador.',
     },
     'admin-revenue': {
       name: 'Ingresos: ingreso mensual, pruebas, bajas, pagos fallidos',
@@ -1511,11 +1607,25 @@ export const es: typeof en = {
       },
       needs: 'Las migraciones 0013_ai_calls.sql y 0016_admin_controls.sql, SUPABASE_SECRET_KEY en Netlify y una cuenta de administrador.',
     },
+    'admin-models': {
+      name: 'El modelo de IA de cada función',
+      where: 'Admin → AI → AI model for each feature',
+      how: {
+        h1: 'Para cada función de IA, elige Server default, Haiku, Sonnet u Opus, y un esfuerzo (bajo, medio o alto). Server default sigue los ajustes de Netlify (AI_MODEL_RECIPES, AI_MODEL_READING), que se muestran en la tarjeta.',
+        h2: 'Los modelos más grandes escriben mejores recetas pero cuestan más: Sonnet unas 20 veces Haiku, Opus unas 40 veces. Más esfuerzo usa más tokens. La tarjeta muestra los precios.',
+        h3: 'El servidor usa la elección en menos de un minuto. Cada solicitud se sigue cobrando según lo que cuesta, así que el tope de gasto diario se mantiene, y Stats muestra los modelos usados.',
+      },
+      check: {
+        c1: 'Pon AI recipe ideas en Sonnet y guarda. Un minuto después, pide ideas nuevas en Esta noche: la tarjeta de costo de la IA en el resumen de Admin muestra claude-sonnet-5-5.',
+        c2: 'Vuelve a ponerlo en Server default.',
+      },
+      needs: 'Las migraciones 0005_app_settings.sql y 0016_admin_controls.sql, SUPABASE_SECRET_KEY en Netlify y una cuenta de administrador.',
+    },
     'admin-activity': {
       name: 'Registro de actividad',
       where: 'Admin → Activity log',
       how: {
-        h1: 'Cada cambio de administración, del más nuevo al más viejo: ajustes (incluido lo que se vende y el contenido), límites diarios, tiempo de pago regalado o terminado, reinicios de límites, códigos promocionales y cambios en el banco de recetas, con quién lo hizo y cuándo.',
+        h1: 'Cada cambio de administración, del más nuevo al más viejo: ajustes (incluido lo que se vende, el contenido, qué funciones están activas y los modelos de IA), límites diarios, tiempo de pago regalado o terminado, reinicios de límites, testers, bloqueos de IA, cuentas eliminadas, códigos promocionales y cambios en el banco de recetas, con quién lo hizo y cuándo.',
         h2: 'La base de datos lo escribe por su cuenta, así que también aparecen los cambios hechos en el SQL Editor de Supabase (sin nombre).',
       },
       check: {
@@ -1546,7 +1656,7 @@ export const es: typeof en = {
         h1: 'Un anuncio arriba de Esta noche, Plan, Mi comida y Lista, en inglés y español, como noticia o aviso, con un enlace opcional (una página web o una pantalla de la app) y una fecha de fin. La gente puede cerrarlo salvo que digas lo contrario; vuelve cuando cambias el texto.',
         h2: 'Una nota en la tarjeta para pasarte al plan de pago (pantalla del plan), para una oferta o un código promocional.',
         h3: 'Enlaces de tiendas: activa o desactiva los enlaces de utensilios, de proteína en polvo y de compras en Walmart, y pon los ids de afiliado de Amazon y Walmart (en blanco usa los de la compilación).',
-        h4: 'Los teléfonos reciben los cambios en unos 30 minutos; el teléfono desde el que guardaste, al instante.',
+        h4: 'Las apps abiertas reciben los cambios en segundos; las demás, la próxima vez que se abren.',
       },
       check: {
         c1: 'Escribe un anuncio y muéstralo: aparece en Esta noche. Ciérralo y cambia el texto: vuelve a aparecer.',

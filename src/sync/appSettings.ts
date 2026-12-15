@@ -1,12 +1,21 @@
 // App-wide settings an admin changes from the app (src/app/admin/), stored in
 // Supabase `app_settings` (supabase/migrations/0005_app_settings.sql). Every
-// phone keeps a copy so the app works offline, and refreshes it at start and
-// when it comes back to the front, at most every 30 minutes. Only admins can
-// change them: the database enforces that, not the app.
+// phone keeps a copy so the app works offline, and refreshes it at start, when it
+// comes back to the front and every few minutes while open (at most every 5
+// minutes), and at once when Supabase Realtime says a setting changed (migration
+// 0018; src/sync/appSettingsLive.ts). Only admins can change them: the database
+// enforces that, not the app.
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { ENOUGH_GOOD_MATCHES } from '../domain/bankFirst';
-import { DEFAULT_FEATURE_ACCESS, type FeatureAccess, parseFeatureAccess } from '../domain/features';
+import {
+  DEFAULT_FEATURE_ACCESS,
+  DEFAULT_FEATURE_SWITCHES,
+  type FeatureAccess,
+  type FeatureSwitches,
+  parseFeatureAccess,
+  parseFeatureSwitches,
+} from '../domain/features';
 import {
   type Announcement,
   CONTENT_KEYS,
@@ -27,6 +36,8 @@ export interface AppSettings {
   aiOfferMinGoodMatches: number;
   /** Which features need the paid plan (src/domain/features.ts). The server reads the same row. */
   featureAccess: FeatureAccess;
+  /** Which features are on, testers only, or off (src/domain/features.ts). The server reads the same row. */
+  featureSwitches: FeatureSwitches;
   /** Admin → Content (src/domain/content.ts): the banner, the Upgrade card's note, the shop links. */
   announcement: Announcement;
   upgradeNote: UpgradeNote;
@@ -36,6 +47,7 @@ export interface AppSettings {
 export const DEFAULT_APP_SETTINGS: AppSettings = {
   aiOfferMinGoodMatches: ENOUGH_GOOD_MATCHES,
   featureAccess: DEFAULT_FEATURE_ACCESS,
+  featureSwitches: DEFAULT_FEATURE_SWITCHES,
   announcement: DEFAULT_ANNOUNCEMENT,
   upgradeNote: DEFAULT_UPGRADE_NOTE,
   shopLinks: DEFAULT_SHOP_LINKS,
@@ -46,7 +58,12 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
  * list is read defensively instead (unknown or missing features keep their default),
  * here and on the server (server/features.ts, FEATURE_SETTING_KEY).
  */
-export const SETTING_KEYS = { aiOfferMinGoodMatches: 'ai_offer_min_good_matches', featureAccess: 'paid_features', ...CONTENT_KEYS } as const;
+export const SETTING_KEYS = {
+  aiOfferMinGoodMatches: 'ai_offer_min_good_matches',
+  featureAccess: 'paid_features',
+  featureSwitches: 'feature_switches',
+  ...CONTENT_KEYS,
+} as const;
 export const AI_OFFER_RANGE = { min: 0, max: 20 };
 
 export interface SettingRow {
@@ -56,7 +73,7 @@ export interface SettingRow {
 
 const LOCAL_KEY = 'app_settings';
 const CHECKED_KEY = 'app_settings_checked_at';
-const CHECK_EVERY_MS = 30 * 60 * 1000;
+export const CHECK_EVERY_MS = 5 * 60 * 1000;
 
 const wholeIn = (v: unknown, r: { min: number; max: number }): v is number =>
   typeof v === 'number' && Number.isInteger(v) && v >= r.min && v <= r.max;
@@ -67,6 +84,7 @@ export function parseAppSettings(rows: SettingRow[]): AppSettings {
   const ai = rows.find((r) => r.key === SETTING_KEYS.aiOfferMinGoodMatches)?.value;
   if (wholeIn(ai, AI_OFFER_RANGE)) out.aiOfferMinGoodMatches = ai;
   out.featureAccess = parseFeatureAccess(rows.find((r) => r.key === SETTING_KEYS.featureAccess)?.value);
+  out.featureSwitches = parseFeatureSwitches(rows.find((r) => r.key === SETTING_KEYS.featureSwitches)?.value);
   out.announcement = parseAnnouncement(rows.find((r) => r.key === SETTING_KEYS.announcement)?.value);
   out.upgradeNote = parseUpgradeNote(rows.find((r) => r.key === SETTING_KEYS.upgradeNote)?.value);
   out.shopLinks = parseShopLinks(rows.find((r) => r.key === SETTING_KEYS.shopLinks)?.value);
@@ -81,6 +99,7 @@ export async function loadAppSettings(db: Db): Promise<AppSettings> {
     return parseAppSettings([
       { key: SETTING_KEYS.aiOfferMinGoodMatches, value: saved.aiOfferMinGoodMatches },
       { key: SETTING_KEYS.featureAccess, value: saved.featureAccess },
+      { key: SETTING_KEYS.featureSwitches, value: saved.featureSwitches },
       { key: SETTING_KEYS.announcement, value: saved.announcement },
       { key: SETTING_KEYS.upgradeNote, value: saved.upgradeNote },
       { key: SETTING_KEYS.shopLinks, value: saved.shopLinks },
@@ -131,6 +150,13 @@ export async function saveFeatureAccess(db: Db, remote: SettingsRemote, access: 
   const clean = parseFeatureAccess(access);
   await remote.save(SETTING_KEYS.featureAccess, clean);
   await saveLocalAppSettings(db, { ...(await loadAppSettings(db)), featureAccess: clean });
+}
+
+/** Save which features are on, testers only or off, for everyone; then keep it locally too. */
+export async function saveFeatureSwitches(db: Db, remote: SettingsRemote, switches: FeatureSwitches): Promise<void> {
+  const clean = parseFeatureSwitches(switches);
+  await remote.save(SETTING_KEYS.featureSwitches, clean);
+  await saveLocalAppSettings(db, { ...(await loadAppSettings(db)), featureSwitches: clean });
 }
 
 /**

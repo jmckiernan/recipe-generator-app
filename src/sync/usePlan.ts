@@ -2,13 +2,14 @@
 // made paid (src/domain/features.ts) before someone taps them. Reads my_plan() from
 // Supabase, like the Plan screen; before migration 0014, your own rows (user_plans,
 // plan_grants for paid time the admin gave, and referral_rewards for a free week from an
-// invite). Only for showing: the server checks the plan again on every request.
+// invite). Also your account's switches from Admin → People (my_account_flags(), 0018):
+// a tester, or blocked from AI. Only for showing: the server checks again on every request.
 
 import { useEffect, useState } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useAppData } from '../state';
 import { currentPlan, type PlanName, type UserPlanRow } from '../domain/plan';
-import { featureLocked, type FeatureId } from '../domain/features';
+import { type AccountFlags, type FeatureBlock, featureBlock, type FeatureId } from '../domain/features';
 import { isMyPlan } from './billing';
 import { getSupabase } from './supabase';
 
@@ -89,8 +90,68 @@ export function usePlan(): PlanName | undefined {
   return known?.userId === userId ? known.plan : undefined;
 }
 
-/** Should this feature show a lock for you? (The admin made it paid, and you're on the free plan.) */
-export function useFeatureLocked(id: FeatureId): boolean {
+// ---------- Your account's switches ----------
+
+let flagsKnown: { userId: string; flags: AccountFlags | undefined; at: number } | undefined;
+let flagsLoading: string | undefined;
+
+/** my_account_flags() (0018); undefined when it can't be read (before 0018: no tester, no block). */
+export async function loadAccountFlags(sb: SupabaseClient): Promise<AccountFlags | undefined> {
+  const { data, error } = await sb.rpc('my_account_flags');
+  if (error || !data || typeof data !== 'object') return undefined;
+  const f = data as { tester?: unknown; ai_blocked?: unknown };
+  return { tester: f.tester === true, aiBlocked: f.ai_blocked === true };
+}
+
+function refreshFlags(sb: SupabaseClient, userId: string): void {
+  if (flagsLoading === userId) return;
+  flagsLoading = userId;
+  loadAccountFlags(sb)
+    .catch(() => undefined)
+    .then((flags) => {
+      const changed = flagsKnown?.userId !== userId || JSON.stringify(flagsKnown.flags) !== JSON.stringify(flags);
+      flagsKnown = { userId, flags, at: Date.now() };
+      if (changed) listeners.forEach((l) => l());
+    })
+    .finally(() => {
+      if (flagsLoading === userId) flagsLoading = undefined;
+    });
+}
+
+/** Your switches from Admin → People; undefined while loading, signed out, or when they can't be read. */
+export function useAccountFlags(): AccountFlags | undefined {
+  const { household } = useAppData();
+  const userId = household.session?.user.id;
+  const [, rerender] = useState(0);
+
+  useEffect(() => {
+    const l = () => rerender((n) => n + 1);
+    listeners.add(l);
+    return () => {
+      listeners.delete(l);
+    };
+  }, []);
+
+  useEffect(() => {
+    const sb = getSupabase();
+    if (!sb || !userId) return;
+    if (flagsKnown?.userId === userId && Date.now() - flagsKnown.at < KEEP_MS) return;
+    refreshFlags(sb, userId);
+  }, [userId]);
+
+  return userId && flagsKnown?.userId === userId ? flagsKnown.flags : undefined;
+}
+
+/**
+ * Why this feature is shut for you, if it is: switched off, blocked on your account,
+ * testers only, or paid while you're on the free plan (src/domain/features.ts).
+ */
+export function useFeatureBlock(id: FeatureId): FeatureBlock | undefined {
   const { appSettings } = useAppData();
-  return featureLocked(appSettings.featureAccess, id, usePlan());
+  return featureBlock(appSettings.featureAccess, appSettings.featureSwitches, id, usePlan(), useAccountFlags());
+}
+
+/** Should this feature show a lock for you? (Any reason in useFeatureBlock.) */
+export function useFeatureLocked(id: FeatureId): boolean {
+  return useFeatureBlock(id) !== undefined;
 }

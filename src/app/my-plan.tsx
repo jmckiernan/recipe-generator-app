@@ -143,8 +143,10 @@ function PlanDetails({ data, bonusUntil }: { data: PlanData; bonusUntil: string 
   const { t } = useT();
   const C = useColors();
   const { appSettings } = useAppData();
-  // What paid adds besides more room: the features the admin made paid-only.
-  const paidOnly = paidFeatures(appSettings.featureAccess).map((id) => t('account.features.perkOnly', { feature: featureName(id) }));
+  // What paid adds besides more room: the features the admin made paid-only (and hasn't switched off or kept for testers).
+  const paidOnly = paidFeatures(appSettings.featureAccess)
+    .filter((id) => appSettings.featureSwitches[id] === 'on')
+    .map((id) => t('account.features.perkOnly', { feature: featureName(id) }));
   const now = new Date();
   const summary = summarizePlan({ ...data, now, bonusUntil });
   const paid = isPaidPlan(summary.plan);

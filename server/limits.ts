@@ -58,7 +58,21 @@ export interface ApiContext {
   aiUsedToday?: () => Promise<number | undefined>;
   /** Dollars of AI everyone used today, measured; undefined if it can't be read (the cap then counts requests). */
   aiSpentToday?: () => Promise<number | undefined>;
+  /** The caller's switches from Admin → People (migration 0018); undefined if they can't be read. */
+  accountFlags?: () => Promise<AccountFlags | undefined>;
 }
+
+/** One account's switches (account_flags_of(), 0018): a tester (admins are), or blocked from AI. */
+export interface AccountFlags {
+  tester: boolean;
+  aiBlocked: boolean;
+}
+
+/** How long the server keeps someone's switches: a block or a new tester takes effect within this. */
+export const ACCOUNT_FLAGS_TTL_MS = 30_000;
+const flagsCache = new Map<string, { until: number; value: AccountFlags | undefined }>();
+/** Tests only. */
+export const clearAccountFlagsCache = () => flagsCache.clear();
 
 // ---------- In memory (per function instance; short-lived but free) ----------
 
@@ -99,6 +113,8 @@ export interface SupabaseServer {
   aiUsedToday(): Promise<number | undefined>;
   /** Dollars of AI everyone used today, measured (ai_spend_today(), 0016, over 0013_ai_calls); undefined if it can't be read. */
   aiSpentToday(): Promise<number | undefined>;
+  /** One account's switches (account_flags_of(), 0018), kept for 30 seconds; undefined if they can't be read. */
+  accountFlags(userId: string): Promise<AccountFlags | undefined>;
 }
 
 /** How long the server keeps the admin's free / paid choice (and the other settings) before reading them again. */
@@ -196,8 +212,31 @@ export function supabaseServer(url: string, key: string, fetcher: typeof fetch =
     }
   }
 
+  let flagsMissingLogged = false;
+  async function accountFlags(userId: string): Promise<AccountFlags | undefined> {
+    const now = Date.now();
+    const hit = flagsCache.get(userId);
+    if (hit && hit.until > now) return hit.value;
+    let value: AccountFlags | undefined;
+    try {
+      const res = await call('rpc/account_flags_of', { method: 'POST', body: JSON.stringify({ p_user: userId }) });
+      if (!res.ok) throw new Error(`account_flags_of ${res.status}: ${(await res.text()).slice(0, 200)}`);
+      const f = (await res.json()) as { tester?: unknown; ai_blocked?: unknown } | null;
+      value = { tester: f?.tester === true, aiBlocked: f?.ai_blocked === true };
+    } catch (e) {
+      // Not there yet (0018 not run): nobody is blocked or a tester. Say so once.
+      if (!flagsMissingLogged) console.warn('account switches read failed (has 0018_admin_accounts.sql been run?)', e instanceof Error ? e.message : e);
+      flagsMissingLogged = true;
+      value = undefined;
+    }
+    if (flagsCache.size > 5_000) flagsCache.clear();
+    flagsCache.set(userId, { until: now + ACCOUNT_FLAGS_TTL_MS, value });
+    return value;
+  }
+
   return {
     cache,
+    accountFlags,
     featureAccess: async () => (await settings()).featureAccess,
     settings,
     aiUsedToday,

@@ -56,7 +56,11 @@ export interface AdminStats {
   households: Metric<{ households: number; members: number }>;
   recipeBank: Metric<{ total: number; published: number; draft: number }>;
   /** Settings the server reads from Netlify (none of them secret). Missing on an older server. */
-  serverConfig?: { stripeTrialDays: number };
+  serverConfig?: {
+    stripeTrialDays: number;
+    /** The AI models used when Admin → AI picks none (AI_MODEL_* on Netlify, or the defaults). */
+    aiModels?: Record<'recipes' | 'reading', { model: string; effort: string }>;
+  };
 }
 
 export async function loadAdminStats(): Promise<AdminStats> {

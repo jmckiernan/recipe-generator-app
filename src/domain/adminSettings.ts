@@ -6,13 +6,16 @@
 // Only the server acts on these: the app never decides who gets a trial, an invite
 // reward or an AI request. Anything missing or out of range keeps its default.
 
-/** The app_settings key of each setting (paid features and the AI offer are in appSettings.ts). */
+import type { FeatureId } from './features';
+
+/** The app_settings key of each setting (paid features, feature switches and the AI offer are in appSettings.ts). */
 export const ADMIN_SETTING_KEYS = {
   trialDays: 'trial_days',
   referral: 'referral_rules',
   aiPause: 'ai_pause',
   aiDailyBudgetUsd: 'ai_daily_budget_usd',
   billing: 'billing_options',
+  aiModels: 'ai_models',
 } as const;
 
 export interface Range {
@@ -161,6 +164,78 @@ export function offeredPlans(
   return { monthly, yearly, preferred: yearly && (s.preferred === 'yearly' || !monthly) ? 'yearly' : 'monthly' };
 }
 
+// ---------- The AI model for each feature (Admin → AI) ----------
+
+/** Which group of the server's defaults (AI_MODEL_RECIPES / AI_MODEL_READING) each AI feature follows. */
+export type AiTask = 'recipes' | 'reading';
+export type AiFeatureId = Exclude<FeatureId, 'youtube_search'>;
+export const AI_FEATURE_TASK: Record<AiFeatureId, AiTask> = {
+  ai_ideas: 'recipes',
+  ai_recipe: 'recipes',
+  ai_high_protein: 'recipes',
+  site_search: 'recipes',
+  receipt_scan: 'reading',
+  food_photo: 'reading',
+  item_reader: 'reading',
+  video_recipe: 'reading',
+};
+export const AI_FEATURE_IDS = Object.keys(AI_FEATURE_TASK) as AiFeatureId[];
+
+export type Effort = 'low' | 'medium' | 'high';
+export const AI_EFFORTS: readonly Effort[] = ['low', 'medium', 'high'];
+
+/** The models the admin can pick, with list prices in US dollars per million tokens (in / out). */
+export const AI_MODEL_CHOICES = ['claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5'] as const;
+export type AiModelChoice = (typeof AI_MODEL_CHOICES)[number];
+export const AI_MODEL_INFO: Record<AiModelChoice, { name: string; input: number; output: number }> = {
+  'claude-haiku-5-5': { name: 'Haiku 5.5', input: 0.1, output: 0.5 },
+  'claude-sonnet-5-5': { name: 'Sonnet 5.5', input: 2, output: 10 },
+  'claude-opus-5-5': { name: 'Opus 5.5', input: 4, output: 20 },
+};
+
+export interface ModelPick {
+  model?: AiModelChoice;
+  effort?: Effort;
+}
+/** Only the features with a choice; the rest follow the server's defaults. */
+export type AiModelSettings = Partial<Record<AiFeatureId, ModelPick>>;
+
+export function parseAiModels(v: unknown): AiModelSettings {
+  const out: AiModelSettings = {};
+  const o = obj(v);
+  if (!o) return out;
+  for (const id of AI_FEATURE_IDS) {
+    const c = obj(o[id]);
+    if (!c) continue;
+    const pick: ModelPick = {};
+    if (typeof c.model === 'string' && (AI_MODEL_CHOICES as readonly string[]).includes(c.model)) pick.model = c.model as AiModelChoice;
+    if (typeof c.effort === 'string' && (AI_EFFORTS as readonly string[]).includes(c.effort)) pick.effort = c.effort as Effort;
+    if (pick.model || pick.effort) out[id] = pick;
+  }
+  return out;
+}
+
+/** The usual effort for a model: medium for recipes on Haiku, otherwise low (server/aiModels.ts). */
+export const defaultEffort = (task: AiTask, model: string): Effort => (task === 'recipes' && model.startsWith('claude-haiku') ? 'medium' : 'low');
+
+/** The model and effort the server would use, as the server works it out (server/aiModels.ts). */
+export function effectiveModel(
+  task: AiTask,
+  pick: ModelPick | undefined,
+  serverDefault: { model: string; effort: string } | undefined,
+): { model: string; effort: string } | undefined {
+  if (!pick?.model && !pick?.effort) return serverDefault;
+  const model = pick.model ?? serverDefault?.model;
+  if (!model) return undefined;
+  // A picked model without an effort: the usual one for that model (the server ignores AI_EFFORT_* then).
+  const byModel = defaultEffort(task, model);
+  const effort = pick.effort ?? (pick.model ? byModel : (serverDefault?.effort ?? byModel));
+  return { model, effort };
+}
+
+/** "Haiku 5.5" for a model the admin can pick, else the id as it is. */
+export const modelName = (id: string) => (AI_MODEL_INFO as Record<string, { name: string } | undefined>)[id]?.name ?? id;
+
 // ---------- All of them ----------
 
 export interface AdminSettings {
@@ -169,6 +244,7 @@ export interface AdminSettings {
   aiPause: AiPause;
   aiDailyBudgetUsd: number;
   billing: BillingSettings;
+  aiModels: AiModelSettings;
 }
 
 export function parseAdminSettings(rows: { key?: unknown; value?: unknown }[]): AdminSettings {
@@ -179,6 +255,7 @@ export function parseAdminSettings(rows: { key?: unknown; value?: unknown }[]): 
     aiPause: parseAiPause(get(ADMIN_SETTING_KEYS.aiPause)),
     aiDailyBudgetUsd: parseAiBudget(get(ADMIN_SETTING_KEYS.aiDailyBudgetUsd)),
     billing: parseBillingSettings(get(ADMIN_SETTING_KEYS.billing)),
+    aiModels: parseAiModels(get(ADMIN_SETTING_KEYS.aiModels)),
   };
 }
 

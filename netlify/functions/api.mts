@@ -26,8 +26,12 @@
 //                      SUPABASE_SERVICE_ROLE_KEY is read too, as an older name for it.
 //                      Also records what each AI request cost in public.ai_calls
 //                      (needs 0013_ai_calls.sql; Admin → Stats shows the totals).
+//                      With 0018_admin_accounts.sql it also reads the switches the admin
+//                      sets on one account (tester, blocked from AI) and on each feature
+//                      (on, testers only, off).
 //   AI_MODEL_RECIPES, AI_MODEL_READING, AI_MODEL  optional: which Claude model the AI
-//                      features use (default claude-haiku-5-5; see server/aiModels.ts)
+//                      features use (default claude-haiku-5-5; see server/aiModels.ts).
+//                      A model picked for a feature under Admin → AI wins over these.
 
 import type { Config, Context } from '@netlify/functions';
 import { BODY_LIMIT, handleApi, ROUTES, type Route } from '../../server/core.js';
@@ -67,6 +71,7 @@ function apiContext(userId: string): ApiContext {
     settings: sb.settings,
     aiUsedToday: sb.aiUsedToday,
     aiSpentToday: sb.aiSpentToday,
+    accountFlags: () => sb.accountFlags(userId),
     ledger: supabaseAiLedger(url, key, userId),
   };
 }
