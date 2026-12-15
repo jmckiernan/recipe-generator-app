@@ -45,6 +45,11 @@ export const en = {
     wantFreshIdeas: 'Want a few fresh ideas made for your food?',
     thinking: 'Thinking…',
     getFreshIdeas: 'Get fresh ideas',
+    allHadAllergens: {
+      one: "The idea the AI sent had something you're allergic to, so it's hidden. Try again.",
+      other: "All {count} ideas the AI sent had something you're allergic to, so they're hidden. Try again.",
+    },
+    noIdeas: "The AI didn't send any ideas this time. Try again.",
     showAll: 'Show all {count}',
     nothingWithWhatYouHave: 'Nothing you can make with only what you have right now.',
     noneNeedExactly: { one: 'None of your recipes need exactly {count} more thing.', other: 'None of your recipes need exactly {count} more things.' },
@@ -498,6 +503,11 @@ export const es: typeof en = {
     wantFreshIdeas: '¿Quieres unas ideas nuevas pensadas para tu comida?',
     thinking: 'Pensando…',
     getFreshIdeas: 'Pedir ideas nuevas',
+    allHadAllergens: {
+      one: 'La idea que envió la IA tenía algo que te da alergia, así que no se muestra. Intenta de nuevo.',
+      other: 'Las {count} ideas que envió la IA tenían algo que te da alergia, así que no se muestran. Intenta de nuevo.',
+    },
+    noIdeas: 'Esta vez la IA no envió ninguna idea. Intenta de nuevo.',
     showAll: 'Ver las {count}',
     nothingWithWhatYouHave: 'Ahora mismo no hay nada que puedas hacer solo con lo que tienes.',
     noneNeedExactly: {
