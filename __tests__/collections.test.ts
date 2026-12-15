@@ -1,8 +1,10 @@
 import {
   buildCollections,
   cuisineFamily,
+  cuisineRegion,
   entryStatus,
   MIN_COLLECTION,
+  MIN_CUISINE,
   newBankIds,
   RULES,
   sortEntries,
@@ -114,12 +116,15 @@ test('collections with too few recipes are skipped', () => {
   expect(ids(cs)).not.toContain('comfort');
 });
 
-test('cuisines are grouped into families and need enough dishes', () => {
+test('another name for a cuisine counts as that cuisine, and a cuisine needs enough dishes', () => {
   expect(cuisineFamily(recipe('a', { cuisine: 'Tex-Mex' }))).toBe('mexican');
   expect(cuisineFamily(recipe('a', { cuisine: 'korean' }))).toBe('korean');
-  expect(cuisineFamily(recipe('a', { cuisine: 'Jamaican' }))).toBe('caribbean');
-  expect(cuisineFamily(recipe('a', { cuisine: 'ethiopian' }))).toBe('african');
-  expect(cuisineFamily(recipe('a', { cuisine: 'polish' }))).toBe('central & eastern european');
+  expect(cuisineFamily(recipe('a', { cuisine: 'Jamaican' }))).toBe('jamaican');
+  expect(cuisineFamily(recipe('a', { cuisine: 'Iranian' }))).toBe('persian');
+  expect(cuisineRegion('jamaican')).toBe('caribbean');
+  expect(cuisineRegion('ethiopian')).toBe('african');
+  expect(cuisineRegion('polish')).toBe('central & eastern european');
+  expect(cuisineRegion('korean')).toBeUndefined();
   const cs = buildCollections({
     ...base,
     recipes: [...many(8, 'm', { cuisine: 'mexican' }), ...many(4, 't', { cuisine: 'tex-mex' }), ...many(11, 'k', { cuisine: 'korean' })],
@@ -128,6 +133,54 @@ test('cuisines are grouped into families and need enough dishes', () => {
   expect(mex?.entries).toHaveLength(12);
   expect(mex?.title).toBe('Mexican & Tex-Mex');
   expect(ids(cs)).not.toContain('cuisine-korean');
+});
+
+test('every cuisine with enough dishes gets its own row; smaller ones share their region', () => {
+  const cs = buildCollections({
+    ...base,
+    recipes: [
+      ...many(MIN_CUISINE, 'pe', { cuisine: 'peruvian' }),
+      ...many(MIN_CUISINE, 'ht', { cuisine: 'haitian' }),
+      // Too few for rows of their own, enough together: "Latin American".
+      ...many(5, 'ec', { cuisine: 'ecuadorian' }),
+      ...many(4, 'gt', { cuisine: 'guatemalan' }),
+      ...many(3, 'la', { cuisine: 'latin american' }),
+      // Too few, and nothing else in the region.
+      ...many(3, 'jm', { cuisine: 'jamaican' }),
+    ],
+  });
+  const cuisines = cs.filter((c) => c.id.startsWith('cuisine-'));
+  expect(cuisines.map((c) => c.id).sort()).toEqual(['cuisine-haitian', 'cuisine-latin-american', 'cuisine-peruvian']);
+  expect(cs.find((c) => c.id === 'cuisine-peruvian')).toMatchObject({ title: 'Peruvian', icon: '🇵🇪' });
+  const latin = cs.find((c) => c.id === 'cuisine-latin-american')!;
+  expect(latin.title).toBe('Latin American');
+  expect(latin.entries).toHaveLength(12);
+  // Peruvian dishes are in their own row, not the region's too.
+  expect(latin.entries.some((e) => e.recipe.cuisine === 'peruvian')).toBe(false);
+  expect(cuisines.flatMap((c) => c.entries).some((e) => e.recipe.cuisine === 'jamaican')).toBe(false);
+});
+
+test('a small cuisine joins its region when the region has a row of its own', () => {
+  const cs = buildCollections({
+    ...base,
+    recipes: [...many(MIN_CUISINE, 'me', { cuisine: 'middle eastern' }), ...many(4, 'lb', { cuisine: 'lebanese' })],
+  });
+  const me = cs.find((c) => c.id === 'cuisine-middle-eastern')!;
+  expect(me.title).toBe('Middle Eastern');
+  expect(me.entries).toHaveLength(MIN_CUISINE + 4);
+  expect(ids(cs)).not.toContain('cuisine-lebanese');
+});
+
+test('cuisine rows go biggest first, then by name', () => {
+  const cs = buildCollections({
+    ...base,
+    recipes: [
+      ...many(MIN_CUISINE, 'ht', { cuisine: 'haitian' }),
+      ...many(MIN_CUISINE + 1, 'pe', { cuisine: 'peruvian' }),
+      ...many(MIN_CUISINE, 'gt', { cuisine: 'guatemalan' }),
+    ],
+  });
+  expect(cs.filter((c) => c.id.startsWith('cuisine-')).map((c) => c.title)).toEqual(['Peruvian', 'Guatemalan', 'Haitian']);
 });
 
 test('allergens are left out of every collection', () => {
@@ -188,7 +241,11 @@ test('new this week uses the bank timestamps, and skips a fresh full download', 
 });
 
 test('cuisine ids are url-safe', () => {
-  const cs = buildCollections({ ...base, recipes: many(12, 'p', { cuisine: 'polish' }) });
+  const cs = buildCollections({
+    ...base,
+    recipes: [...many(MIN_CUISINE, 'cr', { cuisine: 'Costa Rican' }), ...many(6, 'p', { cuisine: 'polish' }), ...many(6, 'h', { cuisine: 'hungarian' })],
+  });
+  expect(ids(cs)).toContain('cuisine-costa-rican');
   expect(ids(cs)).toContain('cuisine-central-eastern-european');
   expect(cs.find((c) => c.id === 'cuisine-central-eastern-european')?.title).toBe('Central & Eastern European');
 });
