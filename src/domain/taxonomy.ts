@@ -301,18 +301,22 @@ const RULES: [RegExp, GroupId][] = [
   [/\b(pepper|peppers|tomato|tomatoes|zucchini|cucumber|broccoli|cauliflower|mushroom|corn|green bean|green beans|asparagus|eggplant|peas?(?! protein)|edamame|brussels|celery|okra|artichoke|mixed vegetables|vegetables|veggies)\b/, 'veg'],
 ];
 
-const FROZEN = /^frozen\b/;
+/** "frozen" anywhere in the name: after a brand ("birds eye frozen peas") or the food ("chicken thighs (frozen)"). */
+const FROZEN = /(?<!\b(?:previously|never|not)[\s-])\bfrozen\b/;
 /** Spanish puts it after the food: "espinacas congeladas". */
-const CONGELADO = /(?<!previamente )\bcongelad[oa]s?\b/;
+const CONGELADO = /(?<!\b(?:previamente|nunca|no)\s)\bcongelad[oa]s?\b/;
+/** Frozen once, thawed now: it's kept in the fridge. */
+const THAWED = /\b(?:thawed|defrosted|descongelad[oa]s?)\b/;
 
 /**
- * Food bought frozen, by its name: "frozen peas", "organic frozen blueberries" (descriptors
- * aside, the name starts with "frozen"), "espinacas congeladas". Not "previously frozen
- * salmon" ("previamente congelado"), which is sold thawed and kept in the fridge.
+ * Food bought frozen, by its name: "frozen peas", "Birds Eye frozen peas", "chicken thighs
+ * (frozen)", "espinacas congeladas". Not food sold thawed, which is kept in the fridge:
+ * "previously frozen salmon" ("previamente congelado"), "never frozen chicken", "thawed
+ * frozen shrimp".
  */
 function isFrozenFood(name: string): boolean {
-  const n = name.toLowerCase().trim();
-  return FROZEN.test(n) || FROZEN.test(coreName(n)) || CONGELADO.test(n);
+  const n = name.toLowerCase();
+  return (FROZEN.test(n) || CONGELADO.test(n)) && !THAWED.test(n);
 }
 
 /** Pick a sub-group for a food name. */

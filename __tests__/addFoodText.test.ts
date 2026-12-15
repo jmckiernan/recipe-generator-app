@@ -155,8 +155,8 @@ describe('reading each food on its own', () => {
 });
 
 describe('frozen food', () => {
-  // A food whose name starts with "frozen" goes in the freezer with its freezer time,
-  // unless a place is picked in the add box.
+  // A food described as frozen ("frozen peas", "Birds Eye frozen peas", "chicken thighs
+  // (frozen)") goes in the freezer with its freezer time, unless a place is picked in the add box.
   test.each([
     ['frozen peas', 'frozen pea', 'veg', '2027-08-09'],
     ['frozen corn', 'frozen corn', 'veg', '2027-08-09'],
@@ -231,6 +231,9 @@ describe('adding to My Food', () => {
     ['frozen spinach', 'frozen spinach', 'veg', 240],
     // Spanish, read by quick add: "congelados" comes after the food.
     ['chícharos congelados', 'chícharo congelado', 'veg', 240],
+    // "frozen" after a brand or after the food.
+    ['Birds Eye frozen peas', 'birds eye frozen pea', 'veg', 240],
+    ['chicken thighs (frozen)', 'chicken thighs frozen', 'poultry', 270],
   ])('%s is saved in the freezer, for its freezer time', async (text, name, group, days) => {
     const { item } = await add(text);
     expect(item(name)).toMatchObject({ location: 'freezer', group, expiryEstimated: true, dateKind: 'estimated' });
@@ -259,5 +262,11 @@ describe('adding to My Food', () => {
   test('food sold thawed ("previously frozen") goes in the fridge', async () => {
     const { item } = await add('previously frozen salmon');
     expect(item('previously frozen salmon')).toMatchObject({ location: 'fridge', group: 'seafood' });
+  });
+
+  test('food never frozen, or thawed since, goes in the fridge', async () => {
+    const { item } = await add('fresh never frozen chicken; thawed frozen shrimp');
+    expect(item('fresh never frozen chicken')?.location).toBe('fridge');
+    expect(item('thawed frozen shrimp')?.location).toBe('fridge');
   });
 });
