@@ -859,12 +859,21 @@ Walmart's program.
 To add an event, add it to `AnalyticsEvents` in `src/domain/analytics.ts` and call
 `track()` from `src/lib/analytics`.
 
+PostHog is separate from Admin → Stats' own counts (the Desserts and baking card's
+`feature_use` table). Those stay in Supabase and keep working with or without PostHog.
+
 **Privacy.**
 - Signed-in people are known by their account id only, never their email. Signing out
   starts a new anonymous visitor. Anonymous visitors don't get a person profile.
 - Email addresses are removed from every event and from session replay text. What's typed
-  into fields is never recorded. The household invite code is hidden in replays (any text
-  whose `testID` starts with `replay-private`).
+  into fields is never recorded.
+- In web session replays, all text is hidden on Taste & settings, Household and the setup
+  screens (allergies, likes, household names, the invite code): pages with
+  `<Page replayPrivate>`, or any element whose `testID` starts with `replay-private`.
+- Other screens' text is recorded as shown, including food lists, shopping lists, recipes
+  and household first names where they appear (e.g. "Cooking for"). The app's masking
+  settings override PostHog's project "Privacy and masking" setting, so to hide more, mark
+  it here rather than in PostHog.
 - Nothing is sent from admin pages, or while an admin account is signed in (from the moment
   the app knows; the first page view of a visit can still count).
 - Session replay on phones is off: it needs a development build and PostHog's native plugin.

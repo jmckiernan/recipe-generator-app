@@ -38,7 +38,7 @@ export default function HouseholdScreen() {
   const { t } = useT();
 
   return (
-    <Page title={t('account.household.title')} maxWidth={820}>
+    <Page title={t('account.household.title')} maxWidth={820} replayPrivate>
       <Muted>{t('account.household.intro')}</Muted>
       {!hh.configured ? <NotConfigured /> : !hh.session ? <SignIn /> : !hh.household ? <CreateOrJoin /> : <InHousehold />}
       <HouseholdPeople />
