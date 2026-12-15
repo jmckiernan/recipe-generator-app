@@ -1,15 +1,17 @@
 // Household state + background sync for the app.
 // Sync runs: shortly after any local change, when another member changes
-// something (Supabase Realtime), and whenever the app comes to the foreground.
+// something (Supabase Realtime), whenever the app comes to the foreground, and
+// when the connection is back after a failed sync.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AppState } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import type { Session } from '@supabase/supabase-js';
 import type { SQLiteDatabase } from 'expo-sqlite';
 import { getSupabase, supabaseConfigured } from './supabase';
 import * as api from './householdApi';
 import { syncOnce, type Table } from './engine';
 import { prepareForHousehold, sqliteLocalStore } from './localStore';
+import { saveMembers } from '../db/householdMembers';
 import type { Member } from '../domain/household';
 import type { Profile } from '../domain/types';
 import { syncTables, tableFor, type ShareKey } from '../domain/sharing';
@@ -24,7 +26,11 @@ export interface HouseholdSync {
   email: string | undefined;
   myUserId: string | undefined;
   household: api.Household | null;
+  /** Known whether this device is in a household: the server said so, or there are no accounts here. */
+  householdKnown: boolean;
   members: Member[];
+  /** members is the household's list as read since the app started (until then, see db/householdMembers). */
+  membersReady: boolean;
   sync: { state: SyncState; lastSyncedAt?: Date; error?: string; missing?: Table[] };
   scheduleSync: () => void;
   syncNow: () => Promise<void>;
@@ -42,6 +48,17 @@ export interface HouseholdSync {
   signOut: () => Promise<void>;
 }
 
+/** After a failed sync or household lookup: try again after 5 s, 15 s, then every minute. */
+const RETRY_WAITS = [5_000, 15_000, 60_000];
+const retryWait = (attempt: number) => RETRY_WAITS[Math.min(attempt, RETRY_WAITS.length - 1)];
+
+/** Calls back when the browser says the connection is back. Phones try again on a timer and when the app comes to the front. */
+function onBackOnline(f: () => void): () => void {
+  if (Platform.OS !== 'web' || typeof window === 'undefined' || typeof window.addEventListener !== 'function') return () => {};
+  window.addEventListener('online', f);
+  return () => window.removeEventListener('online', f);
+}
+
 export function useHouseholdSync(
   db: SQLiteDatabase,
   profile: Profile | null,
@@ -51,11 +68,16 @@ export function useHouseholdSync(
   const sb = getSupabase();
   const [session, setSession] = useState<Session | null>(null);
   const [household, setHousehold] = useState<api.Household | null>(null);
+  const [householdKnown, setHouseholdKnown] = useState(!sb);
   const [members, setMembers] = useState<Member[]>([]);
+  // The household the members list belongs to, once read.
+  const [membersFor, setMembersFor] = useState<string | null>(null);
   const [sync, setSync] = useState<HouseholdSync['sync']>({ state: 'off' });
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const running = useRef(false);
   const again = useRef(false);
+  const retry = useRef<{ timer: ReturnType<typeof setTimeout> | null; attempt: number }>({ timer: null, attempt: 0 });
+  const syncRef = useRef<() => Promise<void>>(async () => {});
   const householdRef = useRef<api.Household | null>(null);
   householdRef.current = household;
   // What you share; read at sync time so a change applies to the next sync.
@@ -73,6 +95,8 @@ export function useHouseholdSync(
       return;
     }
     running.current = true;
+    if (retry.current.timer) clearTimeout(retry.current.timer);
+    retry.current.timer = null;
     let missing: Table[] = [];
     setSync((s) => ({ ...s, state: 'syncing' }));
     try {
@@ -83,13 +107,25 @@ export function useHouseholdSync(
         if (r.changed > 0) await reload();
       } while (again.current);
       setSync({ state: 'ok', lastSyncedAt: new Date(), missing });
+      retry.current.attempt = 0;
     } catch (e) {
-      // Changes stay on the phone and upload on the next try.
+      // Changes stay on the phone and upload on the next try, which doesn't wait for another change.
       setSync((s) => ({ ...s, state: 'error', error: e instanceof Error ? e.message : String(e) }));
+      retry.current.timer = setTimeout(() => {
+        retry.current.timer = null;
+        void syncRef.current();
+      }, retryWait(retry.current.attempt++));
     } finally {
       running.current = false;
     }
   }, [sb, local, reload]);
+  syncRef.current = syncNow;
+  useEffect(
+    () => () => {
+      if (retry.current.timer) clearTimeout(retry.current.timer);
+    },
+    [],
+  );
 
   const scheduleSync = useCallback(() => {
     if (!householdRef.current) return;
@@ -103,43 +139,88 @@ export function useHouseholdSync(
     const h = householdRef.current;
     if (!sb || !h) return;
     const fresh = await api.listMembers(sb, h.id);
+    if (householdRef.current?.id !== h.id) return; // left meanwhile
     // Same members as before: keep the old list, so suggestions aren't worked out again.
     setMembers((prev) => (sameData(prev, fresh) ? prev : fresh));
-  }, [sb]);
+    setMembersFor(h.id);
+    // Kept on the phone: their allergies count at the next start before this list arrives, or offline.
+    await saveMembers(db, { householdId: h.id, members: fresh });
+  }, [sb, db]);
 
   // Auth session
   useEffect(() => {
     if (!sb) return;
     sb.auth.getSession().then(({ data }) => setSession(data.session));
-    const { data } = sb.auth.onAuthStateChange((_event, s) => setSession(s));
+    const { data } = sb.auth.onAuthStateChange((event, s) => {
+      setSession(s);
+      // Signed out, here or because the sign-in ended: in no household on this device now.
+      // (No session at start can also mean no connection to renew it: that changes nothing.)
+      if (event === 'SIGNED_OUT') {
+        setHouseholdKnown(true);
+        saveMembers(db, null).catch(() => {});
+      }
+    });
     return () => data.subscription.unsubscribe();
-  }, [sb]);
+  }, [sb, db]);
 
-  // Which household am I in?
+  // Which household am I in? Asked again after a failure (no connection at start), waiting
+  // longer each time, and as soon as the browser is back online.
   useEffect(() => {
     if (!sb || !userId) {
       setHousehold(null);
       setMembers([]);
+      setMembersFor(null);
       setSync({ state: 'off' });
       return;
     }
+    setHouseholdKnown(false);
     let cancelled = false;
-    api
-      .myHousehold(sb, userId)
-      .then((h) => {
-        if (!cancelled) setHousehold(h);
-      })
-      .catch((e) => setSync({ state: 'error', error: String(e) }));
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    let attempt = 0;
+    const ask = () => {
+      timer = null;
+      api.myHousehold(sb, userId).then(
+        (h) => {
+          if (cancelled) return;
+          setHousehold(h);
+          setHouseholdKnown(true);
+          if (h) return;
+          setMembers([]);
+          setMembersFor(null);
+          saveMembers(db, null).catch(() => {});
+        },
+        (e) => {
+          if (cancelled) return;
+          setSync({ state: 'error', error: String(e) });
+          timer = setTimeout(ask, retryWait(attempt++));
+        },
+      );
+    };
+    ask();
+    const stopOnline = onBackOnline(() => {
+      if (!timer) return; // asked already, or asking now
+      clearTimeout(timer);
+      attempt = 0;
+      ask();
+    });
     return () => {
       cancelled = true;
+      if (timer) clearTimeout(timer);
+      stopOnline();
     };
-  }, [sb, userId]);
+  }, [sb, db, userId]);
 
   // In a household: load members, sync, listen for changes.
   useEffect(() => {
     if (!sb || !household) return;
     refreshMembers().catch(() => {});
     syncNow();
+    // Back after a dropped connection: catch up both ways on what changed meanwhile.
+    const catchUp = () => {
+      syncNow();
+      refreshMembers().catch(() => {});
+    };
+    let joined = false;
     const filter = `household_id=eq.${household.id}`;
     const channel = sb
       .channel(`household-${household.id}`)
@@ -151,7 +232,11 @@ export function useHouseholdSync(
       .on('postgres_changes', { event: '*', schema: 'public', table: 'household_members', filter }, () => {
         refreshMembers().catch(() => {});
       })
-      .subscribe();
+      .subscribe((status) => {
+        if (status !== 'SUBSCRIBED') return;
+        if (joined) catchUp(); // joined again after the connection dropped
+        joined = true;
+      });
     // People without an account (kids), on a channel of their own: until the household
     // database has the table (0010), this one fails without taking the others down.
     const peopleChannel = sb
@@ -159,15 +244,14 @@ export function useHouseholdSync(
       .on('postgres_changes', { event: '*', schema: 'public', table: 'household_people', filter }, () => scheduleSync())
       .subscribe();
     const appState = AppState.addEventListener('change', (st) => {
-      if (st === 'active') {
-        syncNow();
-        refreshMembers().catch(() => {});
-      }
+      if (st === 'active') catchUp();
     });
+    const stopOnline = onBackOnline(catchUp);
     return () => {
       sb.removeChannel(channel);
       sb.removeChannel(peopleChannel);
       appState.remove();
+      stopOnline();
     };
   }, [sb, household, syncNow, scheduleSync, refreshMembers]);
 
@@ -224,7 +308,9 @@ export function useHouseholdSync(
       email: session?.user.email,
       myUserId: userId,
       household,
+      householdKnown,
       members,
+      membersReady: household !== null && membersFor === household.id,
       sync,
       scheduleSync,
       syncNow,
@@ -243,14 +329,18 @@ export function useHouseholdSync(
         householdRef.current = null;
         setHousehold(null);
         setMembers([]);
+        setMembersFor(null);
         setSync({ state: 'off' });
+        await saveMembers(db, null);
         await prepareForHousehold(db); // keep a local copy; reset sync positions
       },
       signOut: async () => {
         await need().auth.signOut();
         householdRef.current = null;
         setHousehold(null);
+        setHouseholdKnown(true);
+        await saveMembers(db, null);
       },
     };
-  }, [sb, db, session, userId, household, members, sync, scheduleSync, syncNow, startHousehold]);
+  }, [sb, db, session, userId, household, householdKnown, members, membersFor, sync, scheduleSync, syncNow, startHousehold]);
 }
