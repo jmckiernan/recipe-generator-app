@@ -430,7 +430,7 @@ export default function PlanScreen() {
             />
           )}
           {times && <Muted>{times}</Muted>}
-          <RecipeTypePicker label={startDaytime ? t('plan.week.kindsMeals') : t('plan.week.kinds')} value={types} onChange={setTypes} hideMeals />
+          <RecipeTypePicker label={startDaytime ? t('plan.week.kindsMeals') : t('plan.week.kinds')} value={types} onChange={setTypes} meal="dinner" hideMeals />
           {startDaytime && startDinner && <Muted>{t('plan.week.kindsMealsHint')}</Muted>}
           {startDinner && <BreakfastNightChip value={breakfastNight} onChange={setBreakfastNight} />}
           <TreatChip value={treat} onChange={setTreat} />
@@ -617,7 +617,7 @@ export default function PlanScreen() {
         <MealChips value={meals} onChange={toggleMeal} />
         {meals.includes('lunch') && dinnerOn && <LeftoverLunchChip value={!!state.leftoverLunch} onChange={toggleLeftovers} />}
         {times && <Muted>{times}</Muted>}
-        <RecipeTypePicker label={daytime ? t('plan.week.kindsMeals') : t('plan.week.kinds')} value={state.types ?? []} onChange={changeTypes} hideMeals />
+        <RecipeTypePicker label={daytime ? t('plan.week.kindsMeals') : t('plan.week.kinds')} value={state.types ?? []} onChange={changeTypes} meal="dinner" hideMeals />
         {daytime && dinnerOn && <Muted>{t('plan.week.kindsMealsHint')}</Muted>}
         {dinnerOn && <BreakfastNightChip value={!!state.breakfastNight} onChange={changeBreakfastNight} />}
         <TreatChip value={!!state.treat} onChange={changeTreat} />
