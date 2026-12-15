@@ -102,6 +102,40 @@ describe('reading a line', () => {
     // How much is left still reads.
     expect(line('half and half, half left')).toMatchObject({ name: 'half and half', qtyLevel: 'half', group: 'milk_cream' });
   });
+
+  // A half gallon is the size of the carton or jug, not half of one left.
+  test.each(['milk half gallon', 'half gallon of milk', 'Half-gallon milk', 'half a gallon of milk', '1/2 gallon milk', 'milk ½ gal'])(
+    '%s: a half gallon of milk',
+    (text) => {
+      const i = line(text);
+      expect(i).toMatchObject({ name: 'milk', size: 'half gallon', qtyLevel: 'full', count: 1, group: 'milk_cream', issues: [] });
+      expect(i.opened).toBeUndefined();
+      // "1/2" isn't January 2.
+      expect(i.printedDate).toBeUndefined();
+    },
+  );
+
+  test('half gallons with their other details', () => {
+    expect(line('Half gallon half and half')).toMatchObject({ name: 'half and half', size: 'half gallon', qtyLevel: 'full', group: 'milk_cream' });
+    expect(line('2 half gallons of milk')).toMatchObject({ name: 'milk', size: 'half gallon', count: 2, qtyLevel: 'full' });
+    expect(line('milk half gallon opened best by 12/20/26')).toMatchObject({ name: 'milk', size: 'half gallon', qtyLevel: 'full', opened: true });
+    expect(line('leche medio galón')).toMatchObject({ name: 'leche', size: 'half gallon', qtyLevel: 'full' });
+    // How much is left still reads.
+    expect(line('milk, half gallon, half left')).toMatchObject({ name: 'milk', size: 'half gallon', qtyLevel: 'half', opened: true });
+    const left = line('milk, half a gallon left');
+    expect(left).toMatchObject({ name: 'milk', qtyLevel: 'half', opened: true });
+    expect(left.size).toBeUndefined();
+  });
+
+  test('foods with "and" in their names have one name', () => {
+    expect(line('Kraft Mac & Cheese 7.25 oz', 'pantry')).toMatchObject({ name: 'mac and cheese', size: '7.25 oz' });
+    expect(line('mac-and-cheese opened', 'pantry')).toMatchObject({ name: 'mac and cheese', opened: true });
+    expect(line('salt & vinegar chips best by 1/5/27', 'pantry')).toMatchObject({
+      name: 'salt and vinegar chip',
+      group: 'chips',
+      printedDate: '2027-01-05',
+    });
+  });
 });
 
 describe('a whole note', () => {
@@ -155,6 +189,16 @@ describe('food groups', () => {
     ['flour tortilla chips', 'chips'],
     ['flour', 'baking'],
     ['almond flour', 'baking'],
+    // Chips named for their flavor are chips, not vinegar or sour cream; singular is how quick add names them.
+    ['salt and vinegar chips', 'chips'],
+    ['salt and vinegar chip', 'chips'],
+    ['salt & vinegar chips', 'chips'],
+    ['salt and pepper kettle chips', 'chips'],
+    ['sour cream and onion chip', 'chips'],
+    ['cheddar and sour cream chips', 'chips'],
+    ['sour cream and onion dip', 'dips'],
+    ['salt and vinegar seasoning', 'blends'],
+    ['apple cider vinegar', 'oils'],
   ])('%s → %s', (name, group) => {
     expect(classify(name)).toBe(group);
   });

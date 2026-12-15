@@ -159,6 +159,26 @@ describe('reading each food on its own', () => {
     ]);
   });
 
+  test('foods with "and" in their names are one food each', () => {
+    expect(read('mac and cheese, milk').map((f) => f.name)).toEqual(['mac and cheese', 'milk']);
+    expect(read('Mac & Cheese, salt & vinegar chips').map((f) => f.name)).toEqual(['mac and cheese', 'salt and vinegar chip']);
+    expect(read('media crema, café')).toEqual([
+      { name: 'media crema', count: 1, qtyLevel: 'full', location: undefined },
+      { name: 'café', count: 1, qtyLevel: 'full', location: undefined },
+    ]);
+  });
+
+  test('a half gallon is the size of the food it follows, not half of a food', () => {
+    expect(read('milk, half gallon')).toEqual([expect.objectContaining({ name: 'milk', size: 'half gallon', qtyLevel: 'full' })]);
+    // Without details it's quick add's: milk, full, and "and" still splits.
+    expect(read('half gallon of milk and eggs')).toEqual([
+      { name: 'milk', count: 1, qtyLevel: 'full', location: undefined },
+      { name: 'egg', count: 1, qtyLevel: 'full', location: undefined },
+    ]);
+    // "1/2" is not a date (January 2).
+    expect(read('1/2 gallon of milk, eggs')[0]).toMatchObject({ name: 'milk', size: 'half gallon', qtyLevel: 'full', expiryEstimated: true });
+  });
+
   test('the chosen place applies to every food', () => {
     expect(read(PLACEHOLDER, 'freezer').map((f) => f.location)).toEqual(['freezer', 'freezer', 'freezer']);
   });
@@ -254,6 +274,14 @@ describe('adding to My Food', () => {
     expect(names).toEqual(['half and half', 'coffee']);
     expect(count).toBe(2);
     expect(item('half and half')).toMatchObject({ group: 'milk_cream', location: 'fridge', count: 1, qtyLevel: 'full' });
+  });
+
+  test('"mac and cheese, salt and vinegar chips, milk, half gallon" adds 3 foods, the chips under Chips', async () => {
+    const { names, item, count } = await add('mac and cheese, salt and vinegar chips, milk, half gallon');
+    expect(names).toEqual(['mac and cheese', 'salt and vinegar chip', 'milk']);
+    expect(count).toBe(3);
+    expect(item('salt and vinegar chip')).toMatchObject({ group: 'chips', location: 'pantry', count: 1, qtyLevel: 'full' });
+    expect(item('milk')).toMatchObject({ group: 'milk_cream', size: 'half gallon', count: 1, qtyLevel: 'full' });
   });
 
   test('use soon is saved on chicken only', async () => {
