@@ -4,11 +4,14 @@
 
 import type { QtyLevel } from './types';
 import { holdHalfAndHalf, normalizeName } from './normalize';
+import { AMOUNT, amountValue, capName, leadingMeasure, MEASURE, plainTyped } from './typedAmount';
 
 export interface ParsedEntry {
   name: string;
   count: number;
   qtyLevel: QtyLevel;
+  /** A measured amount ("1.5 kg", "1/2 cup"): the food's size, not a count. */
+  size?: string;
 }
 
 const NUMBER_WORDS: Record<string, number> = {
@@ -46,13 +49,17 @@ const NUMBER_WORDS: Record<string, number> = {
 
 const CONTAINERS =
   /^(bags?|boxes?|cartons?|cans?|jars?|bottles?|packs?|packages?|bunch(es)?|heads?|loaf|loaves|lbs?|pounds?|oz|ounces?|gallons?|containers?|tubs?|blocks?|sticks?|cloves?|pieces?|slices?)\s+(of\s+)?/;
+/** A measure with no amount before it, as in "half a cup of milk". */
+const BARE_MEASURE = new RegExp(`^(?:${MEASURE})\\.?\\s+(?:(?:of|de)\\s+)?`, 'i');
+/** A count before the food: "2 onions", "3x eggs", "1.5 blocks", "1 1/2 avocados". */
+const LEAD_AMOUNT = new RegExp(`^(${AMOUNT})\\s*x?\\s+`);
 // Spanish packages and units: "bolsa de espinacas", "1 kilo de arroz", "2 latas de frijoles".
 const CONTAINERS_ES =
   /^(bolsas?|cajas?|cart[oó]n(es)?|latas?|frascos?|botellas?|paquetes?|manojos?|cabezas?|kilos?|kg|gramos?|gr|g|litros?|l|libras?|onzas?|galones?|gal[oó]n|envases?|botes?|barras?|dientes?|piezas?|pzas?|rebanadas?|tazas?)\s+(de\s+)?/;
 
 export function parseQuickAdd(text: string): ParsedEntry[] {
   // Half and half is one food, though it has "and" in it and starts with "half".
-  return holdHalfAndHalf(text)
+  return holdHalfAndHalf(plainTyped(text))
     .split(/,|\n|;|\band\b|\by\b|\+/i)
     .map((s) => s.trim())
     .filter(Boolean)
@@ -61,12 +68,20 @@ export function parseQuickAdd(text: string): ParsedEntry[] {
 }
 
 function parseOne(raw: string): ParsedEntry | null {
-  let s = raw.toLowerCase().trim();
+  // Bullets and signs: "- milk", "• bread", "-3 eggs".
+  let s = raw.toLowerCase().trim().replace(/^[-–—+•*·]+\s*/, '');
   let count = 1;
   let qtyLevel: QtyLevel = 'full';
 
   // Spanish articles: "el helado", "las fresas".
   s = s.replace(/^(el|la|los|las)\s+/, '');
+
+  // A measured amount is the food's size: "1.5 kg rice", "1/2 cup milk", "a pint of ice cream".
+  const measure = leadingMeasure(s);
+  if (measure) {
+    const name = capName(normalizeName(measure.rest));
+    return name ? { name, count: 1, qtyLevel, size: measure.size } : null;
+  }
   // "half a", "half an", "half of a", "1/2"; "medio", "media", "la mitad de" (but "media docena" is 6)
   const half = s.match(/^(half(\s+of)?(\s+an?)?|1\/2(\s+an?)?|medio|media(?!\s+docena)|(la\s+)?mitad\s+de(\s+una?)?)\s+/);
   if (half) {
@@ -90,7 +105,7 @@ function parseOne(raw: string): ParsedEntry | null {
     count = n === 'half' || n === 'media' ? 6 : n && /\d/.test(n) ? parseInt(n, 10) * 12 : n && NUMBER_WORDS[n] ? NUMBER_WORDS[n] * 12 : 12;
     s = s.slice(dozen[0].length);
   } else {
-    const num = s.match(/^(\d+)\s*x?\s+/);
+    const num = s.match(LEAD_AMOUNT);
     const word = s.match(/^([a-z]+)\s+/);
     // "un par de aguacates"
     const pair = s.match(/^un\s+par\s+de\s+/);
@@ -98,7 +113,13 @@ function parseOne(raw: string): ParsedEntry | null {
       count = 2;
       s = s.slice(pair[0].length);
     } else if (num) {
-      count = parseInt(num[1], 10);
+      // 1.5 blocks → 2, the last one half used (as the note reader counts them).
+      const n = amountValue(num[1]);
+      if (n > 0) {
+        const part = n - Math.floor(n);
+        count = Math.ceil(n);
+        if (part) qtyLevel = part >= 0.75 ? 'full' : part >= 0.35 ? 'half' : 'little';
+      }
       s = s.slice(num[0].length);
     } else if (word && NUMBER_WORDS[word[1]] !== undefined) {
       count = NUMBER_WORDS[word[1]];
@@ -113,9 +134,11 @@ function parseOne(raw: string): ParsedEntry | null {
     // "2 bags of spinach" means two units of spinach; keep count.
   } else if (CONTAINERS_ES.test(s)) {
     s = s.replace(CONTAINERS_ES, '');
+  } else if (BARE_MEASURE.test(s)) {
+    s = s.replace(BARE_MEASURE, '');
   }
 
-  const name = normalizeName(s);
+  const name = capName(normalizeName(s));
   if (!name) return null;
   return { name, count: Math.max(1, count), qtyLevel };
 }

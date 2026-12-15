@@ -7,6 +7,7 @@ import type { Location, QtyLevel } from './types';
 import type { GroupId } from './taxonomy';
 import { parseQuickAdd } from './quickAdd';
 import { onlyDetails, parseNote, parseNoteLine, writtenDates, type DateKind, type NoteItem } from './noteParser';
+import { plainTyped } from './typedAmount';
 
 /** One food to add, as My Food stores it (repo.addItem). */
 export interface FoodEntry {
@@ -25,8 +26,9 @@ export interface FoodEntry {
   useSoon?: boolean;
 }
 
-/** Words that mean a food has details worth reading properly (dates, opened, sizes). */
-const DETAIL = /\b(best|use|sell|expir\w*|exp|packed|opened|unopened|sealed|frozen|left|oz|lbs?|ml|use soon|\d{1,2}\/\d{1,2})\b/i;
+/** Words that mean a food has details worth reading properly (dates, opened, sizes), English and Spanish. */
+const DETAIL =
+  /\b(best|use|sell|expir\w*|exp|packed|opened|unopened|sealed|frozen|left|oz|lbs?|ml|use soon|\d{1,2}\/\d{1,2}|venc\w*|caduc\w*|consumir|envasad[oa]|abiert[oa]s?|sin abrir)\b/i;
 
 /**
  * What separates foods on one line. Not "and": in "mac and cheese best by Jan 4" it is part
@@ -85,8 +87,31 @@ export function splitFoods(line: string): string[] {
   return foodParts(line).map((p) => p.text);
 }
 
+/**
+ * The same food twice in one go ("milk, milk"): one food with both counts, as a pasted list
+ * reads it. Only when nothing else about them differs.
+ */
+function sameFood(a: FoodEntry, b: FoodEntry): boolean {
+  return (
+    a.name === b.name &&
+    a.location === b.location &&
+    a.qtyLevel === 'full' &&
+    b.qtyLevel === 'full' &&
+    (a.size ?? '') === (b.size ?? '') &&
+    (a.brand ?? '') === (b.brand ?? '') &&
+    (a.opened ?? null) === (b.opened ?? null) &&
+    (a.expiresAt ?? '') === (b.expiresAt ?? '') &&
+    (a.dateKind ?? '') === (b.dateKind ?? '') &&
+    !a.notes &&
+    !b.notes &&
+    !a.useSoon &&
+    !b.useSoon
+  );
+}
+
 /** The foods in typed text; `location` overrides each food's usual place. */
-export function readFoodText(text: string, opts: { location?: Location; today?: Date } = {}): FoodEntry[] {
+export function readFoodText(typed: string, opts: { location?: Location; today?: Date } = {}): FoodEntry[] {
+  const text = plainTyped(typed);
   const where = opts.location;
   const fromNote = (n: NoteItem): FoodEntry => ({
     name: n.name,
@@ -114,5 +139,11 @@ export function readFoodText(text: string, opts: { location?: Location; today?: 
       for (const e of parseQuickAdd(part.text)) foods.push({ ...e, location: where });
     }
   }
-  return foods;
+  const merged: FoodEntry[] = [];
+  for (const f of foods) {
+    const twin = merged.find((m) => sameFood(m, f));
+    if (twin) twin.count += f.count;
+    else merged.push(f);
+  }
+  return merged;
 }
