@@ -1,5 +1,5 @@
 {
-  "total": 600,
+  "total": 870,
   "briefs": [
     {
       "title": "Chicken tikka masala",
@@ -5058,6 +5058,2778 @@
       "minutes": 30,
       "idea": "Collard greens braised with garlic, ginger, onion and spiced butter.",
       "slug": "ethiopian-gomen-garlicky-collard-greens"
+    },
+    {
+      "title": "No-bake chocolate peanut butter oat cookies",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 25,
+      "idea": "Butter, sugar, milk and cocoa boiled for one minute, then stirred with peanut butter and oats and dropped onto parchment to set, with no oven needed.",
+      "slug": "no-bake-chocolate-peanut-butter-oat-cookies"
+    },
+    {
+      "title": "Snickerdoodles",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 30,
+      "idea": "Soft, tangy sugar cookies rolled in cinnamon sugar, made with pantry butter, flour, eggs and cream of tartar or baking powder.",
+      "slug": "snickerdoodles"
+    },
+    {
+      "title": "Stovetop chocolate pudding",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "Milk, cocoa, sugar and cornstarch whisked until thick and glossy, finished with vanilla and a few chocolate chips; chill until cold before serving.",
+      "slug": "stovetop-chocolate-pudding"
+    },
+    {
+      "title": "Banana nice cream",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 10,
+      "idea": "Frozen overripe banana chunks blended with a splash of milk into soft-serve, with optional cocoa or peanut butter swirled in.",
+      "slug": "banana-nice-cream"
+    },
+    {
+      "title": "Strawberry yogurt popsicles",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 10,
+      "idea": "Soft strawberries blended with yogurt and honey and poured into molds or paper cups; freeze for about 4 hours before serving.",
+      "slug": "strawberry-yogurt-popsicles"
+    },
+    {
+      "title": "Cinnamon sautéed apples with vanilla yogurt",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "Uses up soft apples by cooking the slices in butter, brown sugar and cinnamon until syrupy, then spooning them warm over cold yogurt.",
+      "slug": "cinnamon-sauteed-apples-with-vanilla-yogurt"
+    },
+    {
+      "title": "Chocolate-dipped strawberries",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 20,
+      "idea": "Fresh berries dipped in microwave-melted chocolate chips with a little butter, then chilled on parchment until the shell snaps.",
+      "slug": "chocolate-dipped-strawberries"
+    },
+    {
+      "title": "Vanilla panna cotta with berries",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "italian",
+      "minutes": 20,
+      "idea": "Cream, milk, sugar and unflavored gelatin set into silky cups and topped with macerated berries; chill at least 4 hours or overnight.",
+      "slug": "vanilla-panna-cotta-with-berries"
+    },
+    {
+      "title": "Classic Rice Krispie treats",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 20,
+      "idea": "Butter browned slightly, then melted with marshmallows and a pinch of salt and pressed with crisp rice cereal into an 8x8 pan.",
+      "slug": "classic-rice-krispie-treats"
+    },
+    {
+      "title": "Ful medames (Egyptian fava bean breakfast)",
+      "meal": "breakfast",
+      "protein": "legume",
+      "cuisine": "egyptian",
+      "minutes": 20,
+      "idea": "Canned fava beans mashed warm with garlic, cumin, lemon and olive oil, topped with tomato and parsley and scooped up with pita.",
+      "slug": "ful-medames-egyptian-fava-bean-breakfast"
+    },
+    {
+      "title": "Labneh toast with cucumber and za'atar",
+      "meal": "breakfast",
+      "protein": "dairy",
+      "cuisine": "middle eastern",
+      "minutes": 10,
+      "idea": "Thick strained yogurt or labneh spread on toasted bread and topped with sliced cucumber, olive oil, za'atar and a pinch of flaky salt.",
+      "slug": "labneh-toast-with-cucumber-and-za-atar"
+    },
+    {
+      "title": "Greek village salad (horiatiki)",
+      "meal": "lunch",
+      "protein": "dairy",
+      "cuisine": "greek",
+      "minutes": 15,
+      "idea": "Chunky tomatoes, cucumber, green pepper, red onion and olives with a whole slab of feta on top, dressed with olive oil and oregano.",
+      "slug": "greek-village-salad-horiatiki"
+    },
+    {
+      "title": "Turkey club lettuce wraps",
+      "meal": "lunch",
+      "protein": "turkey",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "Deli turkey, crisp bacon, tomato and avocado rolled in sturdy romaine or iceberg leaves with a smear of mayo-mustard sauce.",
+      "slug": "turkey-club-lettuce-wraps"
+    },
+    {
+      "title": "Pork souvlaki pitas",
+      "meal": "dinner",
+      "protein": "pork",
+      "cuisine": "greek",
+      "minutes": 30,
+      "idea": "Pork loin cubes marinated in lemon, garlic and oregano, broiled or seared, then tucked into warm pitas with tzatziki, tomato and onion.",
+      "slug": "pork-souvlaki-pitas"
+    },
+    {
+      "title": "Peanut butter cookies",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 30,
+      "idea": "Chewy, fork-crossed cookies from creamy peanut butter, brown sugar, butter, one egg and a pinch of flaky salt, baked on a sheet pan.",
+      "slug": "peanut-butter-cookies"
+    },
+    {
+      "title": "No-bake cheesecake cups",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 20,
+      "idea": "Graham cracker crumbs topped with whipped cream cheese, sugar, vanilla and lemon, finished with fresh berries, no oven needed.",
+      "slug": "no-bake-cheesecake-cups"
+    },
+    {
+      "title": "Bananas foster",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "Ripe bananas sautéed in butter, brown sugar and cinnamon until saucy and caramelized, spooned over vanilla ice cream; rum is optional.",
+      "slug": "bananas-foster"
+    },
+    {
+      "title": "Chocolate peanut butter energy bites",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "No-bake bites of oats, peanut butter, honey and mini chocolate chips rolled into balls, a handy snack-sized treat.",
+      "slug": "chocolate-peanut-butter-energy-bites"
+    },
+    {
+      "title": "Banana pudding",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 30,
+      "idea": "Southern layers of stovetop vanilla custard from milk and eggs, sliced ripe bananas and vanilla wafers, then chilled until the cookies soften.",
+      "slug": "banana-pudding"
+    },
+    {
+      "title": "Cinnamon sugar tortilla crisps",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "mexican",
+      "minutes": 15,
+      "idea": "Flour tortilla wedges brushed with melted butter, tossed in cinnamon sugar and baked until crisp, like churros without the fryer.",
+      "slug": "cinnamon-sugar-tortilla-crisps"
+    },
+    {
+      "title": "Microwave peanut butter fudge",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 10,
+      "idea": "Melt peanut butter, butter and powdered sugar together in the microwave, press into an 8x8 pan and let it set firm.",
+      "slug": "microwave-peanut-butter-fudge"
+    },
+    {
+      "title": "No-churn vanilla ice cream",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "Whipped heavy cream folded into sweetened condensed milk and vanilla, then frozen in a loaf pan, no ice cream maker required.",
+      "slug": "no-churn-vanilla-ice-cream"
+    },
+    {
+      "title": "Skillet s'mores dip",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "Melted chocolate chips under a layer of marshmallows broiled until toasty, scooped up with graham crackers.",
+      "slug": "skillet-s-mores-dip"
+    },
+    {
+      "title": "Cottage cheese toast with honey and peaches",
+      "meal": "breakfast",
+      "protein": "dairy",
+      "cuisine": "american",
+      "minutes": 10,
+      "idea": "Toasted bread piled with creamy cottage cheese, sliced peaches, a drizzle of honey and a pinch of cinnamon for a high-protein breakfast.",
+      "slug": "cottage-cheese-toast-with-honey-and-peaches"
+    },
+    {
+      "title": "Turkey bacon, egg and avocado breakfast wrap",
+      "meal": "breakfast",
+      "protein": "turkey",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "Crisp turkey bacon, soft scrambled eggs, sliced avocado and spinach rolled in a warm tortilla that you can eat on the go.",
+      "slug": "turkey-bacon-egg-and-avocado-breakfast-wrap"
+    },
+    {
+      "title": "White bean and avocado smash toast",
+      "meal": "lunch",
+      "protein": "legume",
+      "cuisine": "american",
+      "minutes": 10,
+      "idea": "Canned cannellini beans mashed with ripe avocado, lemon, garlic and chili flakes, spread thick on crusty toast.",
+      "slug": "white-bean-and-avocado-smash-toast"
+    },
+    {
+      "title": "Chilli paneer rice bowl",
+      "meal": "lunch",
+      "protein": "dairy",
+      "cuisine": "indian",
+      "minutes": 25,
+      "idea": "Indo-Chinese crispy pan-seared paneer tossed with bell peppers and onions in a soy, ketchup and chili-garlic sauce, served over rice.",
+      "slug": "chilli-paneer-rice-bowl"
+    },
+    {
+      "title": "Gochujang glazed tofu with rice",
+      "meal": "dinner",
+      "protein": "tofu",
+      "cuisine": "korean",
+      "minutes": 30,
+      "idea": "Crispy pan-fried tofu cubes coated in a sticky gochujang, honey, soy and garlic glaze, topped with scallions and sesame seeds.",
+      "slug": "gochujang-glazed-tofu-with-rice"
+    },
+    {
+      "title": "Ground turkey coconut curry with spinach",
+      "meal": "dinner",
+      "protein": "turkey",
+      "cuisine": "indian",
+      "minutes": 30,
+      "idea": "Ground turkey simmered with onion, garlic, ginger, curry powder, canned tomatoes and coconut milk, with a handful of spinach wilted in at the end.",
+      "slug": "ground-turkey-coconut-curry-with-spinach"
+    },
+    {
+      "title": "Lemon posset",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "british",
+      "minutes": 15,
+      "idea": "Just heavy cream, sugar and fresh lemon juice simmered briefly and poured into cups; it sets silky as it chills (chill 3 hours as a wait), and it is good with a few berries on top.",
+      "slug": "lemon-posset"
+    },
+    {
+      "title": "Chewy oatmeal raisin cookies",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 30,
+      "idea": "Brown sugar, melted butter, old-fashioned oats and a pinch of cinnamon give a soft, chewy center with crisp edges, baked on a sheet pan in about 12 minutes.",
+      "slug": "chewy-oatmeal-raisin-cookies"
+    },
+    {
+      "title": "Mixed berry fool",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "british",
+      "minutes": 15,
+      "idea": "Lightly mashed sugared berries swirled into whipped cream and Greek yogurt, a quick way to use soft strawberries, raspberries or blueberries.",
+      "slug": "mixed-berry-fool"
+    },
+    {
+      "title": "Muddy buddies (puppy chow)",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "Rice Chex tossed in melted chocolate chips, peanut butter and butter, then shaken in powdered sugar, all no-bake and done in one bowl.",
+      "slug": "muddy-buddies-puppy-chow"
+    },
+    {
+      "title": "Chocolate bark with nuts and dried fruit",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "Melted chocolate chips spread thin on a parchment-lined sheet pan and topped with whatever nuts, dried fruit or pretzels are in the pantry, then set in the fridge (about 30 minutes, as a wait).",
+      "slug": "chocolate-bark-with-nuts-and-dried-fruit"
+    },
+    {
+      "title": "Broiled peaches with honey yogurt",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "Halved ripe peaches brushed with butter and brown sugar and broiled until caramelized, served with honey-sweetened Greek yogurt and a sprinkle of granola.",
+      "slug": "broiled-peaches-with-honey-yogurt"
+    },
+    {
+      "title": "Puff pastry apple turnovers",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 30,
+      "idea": "Store-bought puff pastry wrapped around quick cinnamon-butter sautéed apples and baked golden, an easy bakery-style hand pie that uses up apples going soft.",
+      "slug": "puff-pastry-apple-turnovers"
+    },
+    {
+      "title": "Stovetop lemon curd",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "british",
+      "minutes": 15,
+      "idea": "Eggs, sugar, butter and lemon juice whisked over low heat until thick and glossy, to spoon over yogurt, toast or scones or into a quick tart.",
+      "slug": "stovetop-lemon-curd"
+    },
+    {
+      "title": "Strawberry icebox cake",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 20,
+      "idea": "Graham crackers layered with vanilla whipped cream and sliced strawberries in an 8x8 pan; it softens into cake after a 4-hour chill (as a wait), with no baking.",
+      "slug": "strawberry-icebox-cake"
+    },
+    {
+      "title": "Hot fudge sundaes",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 10,
+      "idea": "A five-minute homemade hot fudge of cocoa, sugar, butter and cream poured over vanilla ice cream with whipped cream and a cherry.",
+      "slug": "hot-fudge-sundaes"
+    },
+    {
+      "title": "Frozen chocolate-dipped banana pops",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "Halved ripe bananas on sticks dipped in melted chocolate and rolled in chopped peanuts or sprinkles, then frozen until firm (about 1 hour, as a wait).",
+      "slug": "frozen-chocolate-dipped-banana-pops"
+    },
+    {
+      "title": "Poached pears in spiced syrup",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "french",
+      "minutes": 30,
+      "idea": "Peeled pears simmered in water, sugar, cinnamon, vanilla and lemon peel until tender, with the syrup reduced to spoon over them alongside yogurt or ice cream.",
+      "slug": "poached-pears-in-spiced-syrup"
+    },
+    {
+      "title": "Coconut macaroons",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 30,
+      "idea": "Sweetened shredded coconut bound with egg whites, sugar and vanilla, scooped onto a sheet pan and baked until toasty, with an optional chocolate drizzle.",
+      "slug": "coconut-macaroons"
+    },
+    {
+      "title": "Easy chocolate mousse",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "french",
+      "minutes": 20,
+      "idea": "Melted chocolate chips folded into softly whipped cream with a little sugar and vanilla, with no raw eggs; serve right away or chill until firmer.",
+      "slug": "easy-chocolate-mousse"
+    },
+    {
+      "title": "Soft sugar cookies with sprinkles",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 30,
+      "idea": "Butter, sugar, an egg and a touch of sour cream or yogurt make thick, soft drop cookies rolled in sprinkles, with no rolling pin or chilling needed.",
+      "slug": "soft-sugar-cookies-with-sprinkles"
+    },
+    {
+      "title": "Ricotta toast with honey, berries and lemon zest",
+      "meal": "breakfast",
+      "protein": "dairy",
+      "cuisine": "italian",
+      "minutes": 10,
+      "idea": "Thick toasted bread spread with creamy whole-milk ricotta and topped with fresh berries, a drizzle of honey and grated lemon zest.",
+      "slug": "ricotta-toast-with-honey-berries-and-lemon-zest"
+    },
+    {
+      "title": "Turkey sausage and egg muffin sandwiches",
+      "meal": "breakfast",
+      "protein": "turkey",
+      "cuisine": "american",
+      "minutes": 20,
+      "idea": "Seasoned ground turkey patties and a fried egg with melted cheddar on toasted English muffins; make a batch and freeze them for grab-and-go mornings.",
+      "slug": "turkey-sausage-and-egg-muffin-sandwiches"
+    },
+    {
+      "title": "Sesame ginger chicken lettuce wraps",
+      "meal": "lunch",
+      "protein": "chicken",
+      "cuisine": "chinese",
+      "minutes": 20,
+      "idea": "Diced chicken stir-fried with garlic, ginger, soy, hoisin and water chestnuts or carrots, spooned into butter lettuce cups with scallions and sesame seeds.",
+      "slug": "sesame-ginger-chicken-lettuce-wraps"
+    },
+    {
+      "title": "Ground turkey teriyaki rice bowls",
+      "meal": "dinner",
+      "protein": "turkey",
+      "cuisine": "japanese",
+      "minutes": 25,
+      "idea": "Browned ground turkey simmered in a quick soy, honey, garlic and ginger teriyaki sauce with broccoli, served over rice with sesame seeds.",
+      "slug": "ground-turkey-teriyaki-rice-bowls"
+    },
+    {
+      "title": "Affogato",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "italian",
+      "minutes": 5,
+      "idea": "A scoop of vanilla ice cream drowned in hot espresso or strong coffee, an instant coffee-shop dessert from two things most people already have.",
+      "slug": "affogato"
+    },
+    {
+      "title": "Classic chocolate milkshake",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 5,
+      "idea": "Thick diner-style shake made from vanilla ice cream, cold milk and cocoa or chocolate syrup, with a splash of vanilla and whipped cream on top.",
+      "slug": "classic-chocolate-milkshake"
+    },
+    {
+      "title": "Homemade salted caramel sauce",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "Sugar cooked to amber, then whisked with butter, heavy cream and flaky salt for a pourable sauce that uses up leftover cream and keeps for weeks.",
+      "slug": "homemade-salted-caramel-sauce"
+    },
+    {
+      "title": "Puff pastry cinnamon twists",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 25,
+      "idea": "Store-bought puff pastry brushed with melted butter, showered with cinnamon sugar, then cut into twisted strips and baked until flaky and crackly.",
+      "slug": "puff-pastry-cinnamon-twists"
+    },
+    {
+      "title": "Flaky buttermilk biscuits",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 25,
+      "idea": "Cold grated butter and buttermilk give tall, layered biscuits, and folding the dough a few times creates the pull-apart flakes.",
+      "slug": "flaky-buttermilk-biscuits"
+    },
+    {
+      "title": "Bakery-style double chocolate muffins",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 30,
+      "idea": "Cocoa, sour cream or yogurt and plenty of chocolate chips in a 12-cup tin, baked hot at first for tall coffee-shop domes.",
+      "slug": "bakery-style-double-chocolate-muffins"
+    },
+    {
+      "title": "Bacon cheddar breakfast biscuits",
+      "meal": "breakfast",
+      "protein": "pork",
+      "cuisine": "american",
+      "minutes": 30,
+      "idea": "Drop biscuits loaded with crisp bacon, sharp cheddar and scallions, for a grab-and-go breakfast that reheats well.",
+      "slug": "bacon-cheddar-breakfast-biscuits"
+    },
+    {
+      "title": "Chicken parmesan sliders",
+      "meal": "lunch",
+      "protein": "chicken",
+      "cuisine": "italian-american",
+      "minutes": 25,
+      "idea": "Shredded or chopped cooked chicken with marinara and mozzarella baked inside slider rolls brushed with garlic butter.",
+      "slug": "chicken-parmesan-sliders"
+    },
+    {
+      "title": "Pork tenderloin medallions with mustard cream sauce",
+      "meal": "dinner",
+      "protein": "pork",
+      "cuisine": "french",
+      "minutes": 25,
+      "idea": "Quick-seared pork medallions finished in a pan sauce of Dijon, garlic and a splash of cream, ready in under half an hour.",
+      "slug": "pork-tenderloin-medallions-with-mustard-cream-sauce"
+    },
+    {
+      "title": "Soft molasses ginger cookies",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 30,
+      "idea": "Chewy cookies spiced with ginger, cinnamon and cloves, sweetened with molasses and rolled in sugar for a crackly top.",
+      "slug": "soft-molasses-ginger-cookies"
+    },
+    {
+      "title": "Jam thumbprint cookies",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 30,
+      "idea": "Tender butter cookies pressed with a thumb and filled with whatever jam is in the fridge, a great way to use the last spoonfuls of a jar.",
+      "slug": "jam-thumbprint-cookies"
+    },
+    {
+      "title": "Apple cinnamon crumb muffins",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 30,
+      "idea": "Bakery-style muffins with diced soft apples and cinnamon in the batter and a thick brown sugar crumb topping, baked in a 12-cup tin.",
+      "slug": "apple-cinnamon-crumb-muffins"
+    },
+    {
+      "title": "Cinnamon sugar donut muffins",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 30,
+      "idea": "Nutmeg-scented buttermilk muffins brushed with melted butter and rolled in cinnamon sugar so they taste like cake donuts without frying.",
+      "slug": "cinnamon-sugar-donut-muffins"
+    },
+    {
+      "title": "Mango lassi popsicles",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "indian",
+      "minutes": 10,
+      "idea": "Blend ripe or frozen mango with plain yogurt, honey and a pinch of cardamom, pour into molds and freeze until firm (about 6 hours).",
+      "slug": "mango-lassi-popsicles"
+    },
+    {
+      "title": "Banana oatmeal breakfast cookies",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 25,
+      "idea": "Overripe bananas, oats, peanut butter and a few chocolate chips make soft, lightly sweet cookies with no flour or added butter.",
+      "slug": "banana-oatmeal-breakfast-cookies"
+    },
+    {
+      "title": "Lemon ricotta pancakes",
+      "meal": "breakfast",
+      "protein": "dairy",
+      "cuisine": "italian",
+      "minutes": 25,
+      "idea": "Ricotta folded into the batter with lemon zest makes extra-fluffy, rich pancakes that use up a half tub of ricotta.",
+      "slug": "lemon-ricotta-pancakes"
+    },
+    {
+      "title": "Molten chocolate lava cakes",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 25,
+      "idea": "Butter, chocolate chips, eggs, sugar and a little flour bake briefly in a greased muffin tin so the centers stay gooey, served warm with berries or ice cream.",
+      "slug": "molten-chocolate-lava-cakes"
+    },
+    {
+      "title": "Mozzarella in carrozza",
+      "meal": "lunch",
+      "protein": "dairy",
+      "cuisine": "italian",
+      "minutes": 20,
+      "idea": "Mozzarella sandwiched in white bread is dipped in egg and pan-fried in a skillet until golden outside and stretchy inside, served with marinara for dipping.",
+      "slug": "mozzarella-in-carrozza"
+    },
+    {
+      "title": "Pasta e ceci",
+      "meal": "dinner",
+      "protein": "legume",
+      "cuisine": "italian",
+      "minutes": 30,
+      "idea": "Canned chickpeas, garlic, rosemary and tomato paste simmer with small pasta into a thick, brothy one-pot stew finished with parmesan and olive oil.",
+      "slug": "pasta-e-ceci"
+    },
+    {
+      "title": "Chicken sweet corn soup",
+      "meal": "lunch",
+      "protein": "chicken",
+      "cuisine": "chinese",
+      "minutes": 25,
+      "idea": "Canned creamed corn, chicken broth and shredded chicken are thickened with cornstarch and swirled with egg ribbons, ginger and scallions.",
+      "slug": "chicken-sweet-corn-soup"
+    },
+    {
+      "title": "Paneer butter masala",
+      "meal": "dinner",
+      "protein": "dairy",
+      "cuisine": "indian",
+      "minutes": 30,
+      "idea": "Cubes of paneer simmer in a silky tomato, butter and cream sauce with garam masala and a touch of honey, served with rice or naan.",
+      "slug": "paneer-butter-masala"
+    },
+    {
+      "title": "Turkey smash tacos",
+      "meal": "dinner",
+      "protein": "turkey",
+      "cuisine": "mexican",
+      "minutes": 25,
+      "idea": "Seasoned ground turkey is smashed thin onto tortillas and seared meat-side down until crispy, then topped with melted cheese, shredded lettuce and salsa.",
+      "slug": "turkey-smash-tacos"
+    },
+    {
+      "title": "Cajun shrimp Alfredo pasta",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "american",
+      "minutes": 25,
+      "idea": "Cajun-spiced seared shrimp are tossed with fettuccine in a garlicky parmesan cream sauce brightened with sautéed bell pepper and scallions.",
+      "slug": "cajun-shrimp-alfredo-pasta"
+    },
+    {
+      "title": "Tofu and peppers in black bean garlic sauce",
+      "meal": "dinner",
+      "protein": "tofu",
+      "cuisine": "chinese",
+      "minutes": 25,
+      "idea": "Pan-crisped firm tofu and bell peppers are stir-fried in jarred black bean garlic sauce with ginger and a splash of soy for a fast, savory rice topper.",
+      "slug": "tofu-and-peppers-in-black-bean-garlic-sauce"
+    },
+    {
+      "title": "Turkish red lentil soup (mercimek çorbası)",
+      "meal": "lunch",
+      "protein": "legume",
+      "cuisine": "turkish",
+      "minutes": 30,
+      "idea": "Red lentils, onion, carrot and tomato paste simmer until soft and get blended smooth, then are finished with a paprika-mint butter drizzle and a squeeze of lemon.",
+      "slug": "turkish-red-lentil-soup-mercimek-corbas"
+    },
+    {
+      "title": "Nutella banana crepes",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "french",
+      "minutes": 25,
+      "idea": "Thin blender-batter crepes made from milk, eggs and flour, filled with warm Nutella and sliced ripe bananas, then dusted with powdered sugar.",
+      "slug": "nutella-banana-crepes"
+    },
+    {
+      "title": "Chocolate fondue with fresh fruit",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "swiss",
+      "minutes": 15,
+      "idea": "Chocolate chips melted into warm heavy cream with a splash of vanilla make a silky dip for strawberries, bananas, apples and whatever fruit is going soft.",
+      "slug": "chocolate-fondue-with-fresh-fruit"
+    },
+    {
+      "title": "Monkey bread muffins",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 30,
+      "idea": "Canned biscuit dough cut into pieces, rolled in cinnamon sugar and baked in a 12-cup muffin tin with brown sugar butter for pull-apart sticky bites without the long rise.",
+      "slug": "monkey-bread-muffins"
+    },
+    {
+      "title": "Spinach and feta gozleme",
+      "meal": "lunch",
+      "protein": "dairy",
+      "cuisine": "turkish",
+      "minutes": 30,
+      "idea": "Large flour tortillas filled with crumbled feta, mozzarella, wilted spinach and scallions, folded and crisped in a skillet with butter for a fast take on the Turkish stuffed flatbread.",
+      "slug": "spinach-and-feta-gozleme"
+    },
+    {
+      "title": "Mixed berry cream cheese puff pastry tarts",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 30,
+      "idea": "Store-bought puff pastry squares are scored, spread with sweetened cream cheese and lemon zest, topped with soft berries and baked on a sheet pan until puffed and golden, a fast way to use up fruit that is going soft.",
+      "slug": "mixed-berry-cream-cheese-puff-pastry-tarts"
+    },
+    {
+      "title": "Pineapple chicken stir-fry",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "chinese",
+      "minutes": 25,
+      "idea": "Bite-size chicken thighs seared with bell pepper, onion and canned pineapple chunks, then glazed in a quick soy, ketchup and rice vinegar sweet-sour sauce over rice.",
+      "slug": "pineapple-chicken-stir-fry"
+    },
+    {
+      "title": "Cheeseburger quesadillas",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "american",
+      "minutes": 20,
+      "idea": "Ground beef browned with onion, mustard and ketchup, layered with cheddar and pickles in crisp flour tortillas and dunked in a mayo-ketchup burger sauce.",
+      "slug": "cheeseburger-quesadillas"
+    },
+    {
+      "title": "Brown sugar glazed ham steaks with pineapple",
+      "meal": "dinner",
+      "protein": "pork",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "Thick ham steaks seared in butter and lacquered with brown sugar, Dijon and pineapple juice, with caramelized pineapple rings for a fast sweet-savory dinner.",
+      "slug": "brown-sugar-glazed-ham-steaks-with-pineapple"
+    },
+    {
+      "title": "Bang bang shrimp rice bowls",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "american",
+      "minutes": 20,
+      "idea": "Cornstarch-dusted shrimp pan-seared until crisp and tossed in a creamy mayo, sweet chili and sriracha sauce over rice with shredded cabbage and cucumber.",
+      "slug": "bang-bang-shrimp-rice-bowls"
+    },
+    {
+      "title": "Tofu tikka masala",
+      "meal": "dinner",
+      "protein": "tofu",
+      "cuisine": "indian",
+      "minutes": 30,
+      "idea": "Pressed tofu cubes browned with garam masala, then simmered in a gingery tomato sauce finished with cream or coconut milk, served with rice or naan.",
+      "slug": "tofu-tikka-masala"
+    },
+    {
+      "title": "Japanese egg salad sandwich (tamago sando)",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "japanese",
+      "minutes": 15,
+      "idea": "Finely chopped hard-boiled eggs mashed with mayo, a pinch of sugar and a splash of milk, piled thick on soft crustless white bread.",
+      "slug": "japanese-egg-salad-sandwich-tamago-sando"
+    },
+    {
+      "title": "Turkey sausage and egg breakfast pitas",
+      "meal": "breakfast",
+      "protein": "turkey",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "Crumbled turkey sausage scrambled with eggs, spinach and feta, stuffed into warm pita pockets with a spoonful of salsa.",
+      "slug": "turkey-sausage-and-egg-breakfast-pitas"
+    },
+    {
+      "title": "Gallo pinto with fried eggs",
+      "meal": "breakfast",
+      "protein": "legume",
+      "cuisine": "costa rican",
+      "minutes": 20,
+      "idea": "Leftover rice and black beans fried with onion, bell pepper and Worcestershire, topped with sunny-side-up eggs and sliced avocado.",
+      "slug": "gallo-pinto-with-fried-eggs"
+    },
+    {
+      "title": "Chewy brown butter blondies",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 50,
+      "idea": "Brown butter and brown sugar bars baked in an 8x8 pan with chocolate chips for a deep caramel flavor and a crackly top.",
+      "slug": "chewy-brown-butter-blondies"
+    },
+    {
+      "title": "Classic lemon bars",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 170,
+      "idea": "A buttery shortbread crust under a tangy fresh-lemon and egg filling, baked in a 9x13, cooled and dusted with powdered sugar.",
+      "slug": "classic-lemon-bars"
+    },
+    {
+      "title": "Zucchini bread",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 100,
+      "idea": "A moist cinnamon-spiced 9x5 loaf that uses up an oversized zucchini, made with oil, brown sugar and optional walnuts.",
+      "slug": "zucchini-bread"
+    },
+    {
+      "title": "Texas chocolate sheet cake",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 60,
+      "idea": "A thin, tender cocoa-buttermilk cake baked on a sheet pan and covered while warm with a pourable fudgy cocoa frosting and pecans.",
+      "slug": "texas-chocolate-sheet-cake"
+    },
+    {
+      "title": "Classic New York cheesecake",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 180,
+      "idea": "A dense, creamy cream cheese and sour cream filling over a graham cracker crust, baked low in a 9-inch springform without a water bath, then chilled overnight before slicing.",
+      "slug": "classic-new-york-cheesecake"
+    },
+    {
+      "title": "Mixed berry cobbler",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 60,
+      "idea": "Fresh or frozen berries tossed with sugar and lemon in an 8x8, topped with sugared buttermilk biscuit dough and baked bubbling.",
+      "slug": "mixed-berry-cobbler"
+    },
+    {
+      "title": "Homemade apple pie",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 240,
+      "idea": "An all-butter double crust filled with sliced apples, cinnamon and a little lemon, baked in a 9-inch pie plate until golden and cooled so the filling sets.",
+      "slug": "homemade-apple-pie"
+    },
+    {
+      "title": "Rosemary garlic focaccia",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "italian",
+      "minutes": 150,
+      "idea": "An easy no-knead olive oil dough risen in a 9x13, dimpled and topped with rosemary, garlic and flaky salt for a crisp-bottomed, airy bread.",
+      "slug": "rosemary-garlic-focaccia"
+    },
+    {
+      "title": "Homemade cinnamon rolls with cream cheese frosting",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 180,
+      "idea": "Soft enriched yeast dough rolled with brown sugar, cinnamon and butter, baked in a 9x13 and slathered with tangy cream cheese icing.",
+      "slug": "homemade-cinnamon-rolls-with-cream-cheese-frosting"
+    },
+    {
+      "title": "Cinnamon bread pudding with vanilla sauce",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 70,
+      "idea": "Stale bread soaked in a milk, egg and cinnamon custard, baked until puffed and served warm with a quick buttery vanilla sauce.",
+      "slug": "cinnamon-bread-pudding-with-vanilla-sauce"
+    },
+    {
+      "title": "Vanilla cupcakes with chocolate frosting",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 75,
+      "idea": "Fluffy buttery vanilla cupcakes from a 12-cup muffin tin, topped with a whipped cocoa buttercream.",
+      "slug": "vanilla-cupcakes-with-chocolate-frosting"
+    },
+    {
+      "title": "Cinnamon streusel coffee cake",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 60,
+      "idea": "A tender sour cream cake in an 8x8 pan with a cinnamon-sugar swirl and a thick buttery crumb topping, like a coffee-shop slice.",
+      "slug": "cinnamon-streusel-coffee-cake"
+    },
+    {
+      "title": "Garlic butter chicken bites with green beans",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "american",
+      "minutes": 25,
+      "idea": "Bite-size chicken breast pieces seared hard in one skillet, then tossed with crisp-tender green beans in garlic, butter, lemon and a pinch of red pepper flakes.",
+      "slug": "garlic-butter-chicken-bites-with-green-beans"
+    },
+    {
+      "title": "Chicken milanesa tortas",
+      "meal": "lunch",
+      "protein": "chicken",
+      "cuisine": "mexican",
+      "minutes": 30,
+      "idea": "Thin breaded chicken cutlets pan-fried until crisp and piled on toasted rolls with refried beans, avocado, lettuce, tomato and pickled jalapeños.",
+      "slug": "chicken-milanesa-tortas"
+    },
+    {
+      "title": "Big Mac-style burger salad",
+      "meal": "lunch",
+      "protein": "beef",
+      "cuisine": "american",
+      "minutes": 20,
+      "idea": "Browned seasoned ground beef over chopped romaine with cheddar, pickles, onion and tomato, dressed with a quick special sauce of mayo, ketchup, mustard and relish.",
+      "slug": "big-mac-style-burger-salad"
+    },
+    {
+      "title": "Thai garlic pepper pork (moo kratiem)",
+      "meal": "dinner",
+      "protein": "pork",
+      "cuisine": "thai",
+      "minutes": 20,
+      "idea": "Thin-sliced pork stir-fried with lots of garlic, black pepper, soy, fish sauce and a little sugar, served over rice with cucumber slices.",
+      "slug": "thai-garlic-pepper-pork-moo-kratiem"
+    },
+    {
+      "title": "Thai fish cakes with cucumber relish",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "thai",
+      "minutes": 30,
+      "idea": "White fish pulsed with red curry paste, egg, fish sauce and green beans, shaped into patties and pan-fried, with a sweet-sour cucumber and shallot relish.",
+      "slug": "thai-fish-cakes-with-cucumber-relish"
+    },
+    {
+      "title": "Denver omelet",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "Classic diner omelet filled with diced ham, sautéed bell pepper and onion, and melted cheddar, served with toast.",
+      "slug": "denver-omelet"
+    },
+    {
+      "title": "Rustic berry galette",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "french",
+      "minutes": 80,
+      "idea": "Free-form buttery homemade crust folded around fresh or frozen berries tossed with sugar, lemon and cornstarch, baked on a sheet pan until bubbling and golden.",
+      "slug": "rustic-berry-galette"
+    },
+    {
+      "title": "Soft dinner rolls",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 150,
+      "idea": "Pillowy pull-apart yeast rolls made with milk, butter, egg and a little sugar, baked together in a 9x13 pan and brushed with melted butter.",
+      "slug": "soft-dinner-rolls"
+    },
+    {
+      "title": "Carrot cake with cream cheese frosting",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 150,
+      "idea": "Moist spiced 9x13 sheet cake packed with grated carrots, cinnamon and brown sugar, cooled and topped with tangy cream cheese frosting.",
+      "slug": "carrot-cake-with-cream-cheese-frosting"
+    },
+    {
+      "title": "Chicken scampi pasta",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "italian-american",
+      "minutes": 25,
+      "idea": "Thin-sliced chicken breast is seared, then tossed with linguine in a garlicky butter, white wine and lemon pan sauce with red pepper flakes, parsley and parmesan.",
+      "slug": "chicken-scampi-pasta"
+    },
+    {
+      "title": "Chicken bacon ranch pasta",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "american",
+      "minutes": 30,
+      "idea": "Seared chicken and crisp bacon tossed with penne in a creamy ranch-seasoned sauce made from milk, cream cheese and shredded cheddar.",
+      "slug": "chicken-bacon-ranch-pasta"
+    },
+    {
+      "title": "Salsa verde chicken and rice bake",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "mexican",
+      "minutes": 55,
+      "idea": "Chicken thighs bake right on raw rice in a 9x13 with jarred salsa verde and broth, then get topped with melted Monterey Jack and cilantro.",
+      "slug": "salsa-verde-chicken-and-rice-bake"
+    },
+    {
+      "title": "Honey garlic chicken thighs",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "american",
+      "minutes": 25,
+      "idea": "Boneless thighs seared until golden, then glazed in a sticky pan sauce of honey, soy sauce, lots of garlic and a splash of vinegar.",
+      "slug": "honey-garlic-chicken-thighs"
+    },
+    {
+      "title": "Open-faced chicken avocado melts",
+      "meal": "lunch",
+      "protein": "chicken",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "Leftover or rotisserie chicken piled on toasted bread with sliced avocado, tomato and pepper jack, broiled until bubbly.",
+      "slug": "open-faced-chicken-avocado-melts"
+    },
+    {
+      "title": "Baked beef and bean chimichangas",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "tex-mex",
+      "minutes": 35,
+      "idea": "Seasoned ground beef and refried beans rolled in flour tortillas, brushed with butter and oven-crisped instead of fried, served with salsa and sour cream.",
+      "slug": "baked-beef-and-bean-chimichangas"
+    },
+    {
+      "title": "Ground beef ramen noodle stir-fry",
+      "meal": "lunch",
+      "protein": "beef",
+      "cuisine": "asian-american",
+      "minutes": 20,
+      "idea": "Instant ramen noodles (seasoning packet tossed) stir-fried with browned ground beef, shredded cabbage, carrots and a quick soy-brown sugar-garlic sauce.",
+      "slug": "ground-beef-ramen-noodle-stir-fry"
+    },
+    {
+      "title": "Creamy sausage and spinach pasta",
+      "meal": "dinner",
+      "protein": "pork",
+      "cuisine": "italian-american",
+      "minutes": 25,
+      "idea": "Browned Italian sausage, garlic and wilted spinach simmered in a light cream and parmesan sauce that clings to short pasta.",
+      "slug": "creamy-sausage-and-spinach-pasta"
+    },
+    {
+      "title": "Ground turkey and broccoli ginger stir-fry",
+      "meal": "dinner",
+      "protein": "turkey",
+      "cuisine": "chinese-american",
+      "minutes": 20,
+      "idea": "Crumbled ground turkey and broccoli florets in a savory ginger-garlic soy sauce thickened with cornstarch, spooned over rice.",
+      "slug": "ground-turkey-and-broccoli-ginger-stir-fry"
+    },
+    {
+      "title": "Lemon garlic shrimp orzo",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "mediterranean",
+      "minutes": 25,
+      "idea": "Orzo simmered in broth with garlic and lemon zest, finished with quick-cooked shrimp, butter, parsley and a squeeze of lemon.",
+      "slug": "lemon-garlic-shrimp-orzo"
+    },
+    {
+      "title": "Smoked salmon cream cheese pasta",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "american",
+      "minutes": 20,
+      "idea": "Hot pasta tossed with melted cream cheese, pasta water, lemon, peas and ribbons of smoked salmon, finished with dill or chives.",
+      "slug": "smoked-salmon-cream-cheese-pasta"
+    },
+    {
+      "title": "Shrimp and sweet corn chowder",
+      "meal": "lunch",
+      "protein": "seafood",
+      "cuisine": "american",
+      "minutes": 30,
+      "idea": "Bacon, potatoes and frozen or fresh corn simmered in a milky broth, with shrimp added at the end so they stay tender.",
+      "slug": "shrimp-and-sweet-corn-chowder"
+    },
+    {
+      "title": "Huevos a la mexicana",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "mexican",
+      "minutes": 15,
+      "idea": "Soft scrambled eggs cooked with sautéed tomato, onion and jalapeño, served with warm tortillas and a spoon of salsa.",
+      "slug": "huevos-a-la-mexicana"
+    },
+    {
+      "title": "Korean street toast",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "korean",
+      "minutes": 15,
+      "idea": "A fluffy egg omelet packed with shredded cabbage and carrot, tucked into buttery toasted bread with ham, cheese, a sprinkle of sugar and ketchup.",
+      "slug": "korean-street-toast"
+    },
+    {
+      "title": "Spicy miso tofu ramen",
+      "meal": "lunch",
+      "protein": "tofu",
+      "cuisine": "japanese",
+      "minutes": 15,
+      "idea": "Instant ramen noodles in a quick broth of miso, chili garlic sauce and sesame oil, topped with cubed tofu, spinach and scallions.",
+      "slug": "spicy-miso-tofu-ramen"
+    },
+    {
+      "title": "Turkish white bean stew (kuru fasulye)",
+      "meal": "dinner",
+      "protein": "legume",
+      "cuisine": "turkish",
+      "minutes": 30,
+      "idea": "Canned white beans simmered with onion, tomato paste, paprika and olive oil until silky, served with rice or crusty bread.",
+      "slug": "turkish-white-bean-stew-kuru-fasulye"
+    },
+    {
+      "title": "Texas caviar",
+      "meal": "lunch",
+      "protein": "legume",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "Black-eyed peas, black beans, corn, bell pepper and red onion in a tangy lime-vinegar dressing, eaten with tortilla chips or over greens.",
+      "slug": "texas-caviar"
+    },
+    {
+      "title": "Homemade refried beans",
+      "meal": "side",
+      "protein": "legume",
+      "cuisine": "mexican",
+      "minutes": 20,
+      "idea": "Canned pinto beans mashed in a skillet with sautéed onion, garlic, cumin and a little butter or lard until creamy and far better than the can.",
+      "slug": "homemade-refried-beans"
+    },
+    {
+      "title": "Halloumi fajitas",
+      "meal": "dinner",
+      "protein": "dairy",
+      "cuisine": "tex-mex",
+      "minutes": 25,
+      "idea": "Golden pan-seared halloumi strips with charred peppers and onions in fajita spices, wrapped in warm tortillas with lime and sour cream.",
+      "slug": "halloumi-fajitas"
+    },
+    {
+      "title": "Honey oat sandwich bread",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 210,
+      "idea": "A soft, lightly sweet yeast loaf made with rolled oats, milk, honey and butter, baked in a 9x5 pan for sandwiches and toast.",
+      "slug": "honey-oat-sandwich-bread"
+    },
+    {
+      "title": "Classic butter pound cake",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 150,
+      "idea": "A tender, fine-crumbed 9x5 loaf from butter, sugar, eggs, flour and vanilla, great plain or with berries and whipped cream.",
+      "slug": "classic-butter-pound-cake"
+    },
+    {
+      "title": "Chicken Florentine pasta",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "italian-american",
+      "minutes": 30,
+      "idea": "Seared chicken strips and penne in a garlicky parmesan cream sauce with a big handful of wilted spinach and a squeeze of lemon.",
+      "slug": "chicken-florentine-pasta"
+    },
+    {
+      "title": "Skillet apple cider chicken thighs",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "american",
+      "minutes": 30,
+      "idea": "Crispy-skinned thighs simmered in apple cider, Dijon and thyme until the pan sauce turns glossy, finished with a knob of butter and sliced apples.",
+      "slug": "skillet-apple-cider-chicken-thighs"
+    },
+    {
+      "title": "Brazilian chicken stroganoff (strogonoff de frango)",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "brazilian",
+      "minutes": 30,
+      "idea": "Bite-size chicken in a creamy tomato, mustard and mushroom sauce, served the Brazilian way over white rice with crunchy potato sticks.",
+      "slug": "brazilian-chicken-stroganoff-strogonoff-de-frango"
+    },
+    {
+      "title": "Korean chicken mayo rice bowl",
+      "meal": "lunch",
+      "protein": "chicken",
+      "cuisine": "korean",
+      "minutes": 15,
+      "idea": "Shredded leftover or rotisserie chicken over warm rice with a soft scrambled egg, sweet soy glaze, mayo drizzle and torn seaweed.",
+      "slug": "korean-chicken-mayo-rice-bowl"
+    },
+    {
+      "title": "Oven-braised beef barbacoa",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "mexican",
+      "minutes": 210,
+      "idea": "Chuck roast braised low and slow with chipotles in adobo, garlic, cumin, lime and bay until it shreds, for tacos or rice bowls all week.",
+      "slug": "oven-braised-beef-barbacoa"
+    },
+    {
+      "title": "Lebanese hashweh (spiced beef and rice)",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "lebanese",
+      "minutes": 30,
+      "idea": "Ground beef browned with cinnamon and allspice and cooked into fluffy rice, topped with toasted almonds or pine nuts and served with plain yogurt.",
+      "slug": "lebanese-hashweh-spiced-beef-and-rice"
+    },
+    {
+      "title": "Pork wonton soup",
+      "meal": "dinner",
+      "protein": "pork",
+      "cuisine": "chinese",
+      "minutes": 45,
+      "idea": "Store-bought wonton wrappers filled with gingery ground pork and scallion, simmered in a soy-sesame chicken broth with baby bok choy or spinach.",
+      "slug": "pork-wonton-soup"
+    },
+    {
+      "title": "Italian sub sandwich",
+      "meal": "lunch",
+      "protein": "pork",
+      "cuisine": "italian-american",
+      "minutes": 10,
+      "idea": "Salami, ham and pepperoni stacked with provolone on a hoagie roll, topped with shredded lettuce, tomato, onion and a red wine vinegar and oregano dressing.",
+      "slug": "italian-sub-sandwich"
+    },
+    {
+      "title": "Turkey taco stuffed shells",
+      "meal": "dinner",
+      "protein": "turkey",
+      "cuisine": "tex-mex",
+      "minutes": 45,
+      "idea": "Jumbo pasta shells stuffed with taco-seasoned ground turkey and black beans, baked under salsa and melted cheddar, then topped with sour cream and scallions.",
+      "slug": "turkey-taco-stuffed-shells"
+    },
+    {
+      "title": "Shrimp creole",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "cajun",
+      "minutes": 30,
+      "idea": "Shrimp simmered in a spicy tomato sauce built on onion, celery and bell pepper with garlic, Cajun seasoning and hot sauce, served over rice.",
+      "slug": "shrimp-creole"
+    },
+    {
+      "title": "Shrimp Louie salad",
+      "meal": "lunch",
+      "protein": "seafood",
+      "cuisine": "american",
+      "minutes": 20,
+      "idea": "Chilled cooked shrimp over crisp iceberg with hard-boiled eggs, tomato, avocado and cucumber, dressed in a tangy ketchup-mayo Louie dressing.",
+      "slug": "shrimp-louie-salad"
+    },
+    {
+      "title": "Classic shrimp cocktail",
+      "meal": "side",
+      "protein": "seafood",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "Shrimp gently poached in lemony water and chilled in an ice bath, served with a quick cocktail sauce of ketchup, horseradish, lemon and hot sauce.",
+      "slug": "classic-shrimp-cocktail"
+    },
+    {
+      "title": "Kuku sabzi (Persian herb frittata)",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "persian",
+      "minutes": 30,
+      "idea": "Eggs packed with a mountain of chopped parsley, cilantro, dill and scallions plus a pinch of turmeric, cooked thick and served with yogurt and warm flatbread.",
+      "slug": "kuku-sabzi-persian-herb-frittata"
+    },
+    {
+      "title": "Kimchi and cheese omelet",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "korean",
+      "minutes": 10,
+      "idea": "A fluffy omelet folded around chopped sautéed kimchi and melty mozzarella, finished with scallions and a drizzle of sesame oil.",
+      "slug": "kimchi-and-cheese-omelet"
+    },
+    {
+      "title": "Vietnamese tofu in tomato sauce (dau sot ca chua)",
+      "meal": "dinner",
+      "protein": "tofu",
+      "cuisine": "vietnamese",
+      "minutes": 25,
+      "idea": "Golden pan-fried tofu cubes simmered in a savory-sweet sauce of fresh tomatoes, garlic, fish or soy sauce and scallions, spooned over rice.",
+      "slug": "vietnamese-tofu-in-tomato-sauce-dau-sot-ca-chua"
+    },
+    {
+      "title": "Pinto bean enfrijoladas with fried eggs",
+      "meal": "breakfast",
+      "protein": "legume",
+      "cuisine": "mexican",
+      "minutes": 25,
+      "idea": "Warm corn tortillas dipped in a smooth chipotle-spiked pinto bean sauce, folded and topped with crumbled cotija, crema, onion and a fried egg.",
+      "slug": "pinto-bean-enfrijoladas-with-fried-eggs"
+    },
+    {
+      "title": "Moong dal khichdi",
+      "meal": "dinner",
+      "protein": "legume",
+      "cuisine": "indian",
+      "minutes": 30,
+      "idea": "Comforting one-pot rice and split yellow lentils cooked soft with turmeric and ginger, finished with a cumin-garlic butter tadka and plain yogurt.",
+      "slug": "moong-dal-khichdi"
+    },
+    {
+      "title": "Burrata with peaches, tomatoes and basil",
+      "meal": "lunch",
+      "protein": "dairy",
+      "cuisine": "italian",
+      "minutes": 10,
+      "idea": "A creamy ball of burrata torn over ripe peach and tomato wedges with basil, olive oil, flaky salt and a little balsamic, with crusty bread for mopping.",
+      "slug": "burrata-with-peaches-tomatoes-and-basil"
+    },
+    {
+      "title": "Classic pumpkin pie",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 240,
+      "idea": "Canned pumpkin, evaporated milk, eggs, brown sugar and warm spices baked in a flaky butter crust in a 9-inch pie plate, cooled until sliceable and served with whipped cream.",
+      "slug": "classic-pumpkin-pie"
+    },
+    {
+      "title": "Raspberry crumb bars",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 120,
+      "idea": "A buttery oat-and-flour crumb pressed into an 8x8 pan, layered with fresh or frozen raspberries tossed in sugar and lemon, then topped with more crumb and baked until bubbly.",
+      "slug": "raspberry-crumb-bars"
+    },
+    {
+      "title": "Panang chicken curry",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "thai",
+      "minutes": 25,
+      "idea": "Jarred panang curry paste simmered with coconut milk, a spoon of peanut butter and a little fish sauce makes a rich, nutty sauce for sliced chicken and bell peppers over rice.",
+      "slug": "panang-chicken-curry"
+    },
+    {
+      "title": "Garlic ginger chicken with bok choy",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "chinese",
+      "minutes": 25,
+      "idea": "Sliced chicken thighs seared hot, then tossed with baby bok choy in a glossy garlic, ginger, soy and oyster sauce glaze for a fast, light stir-fry.",
+      "slug": "garlic-ginger-chicken-with-bok-choy"
+    },
+    {
+      "title": "Za'atar roasted chicken thighs with cauliflower",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "middle eastern",
+      "minutes": 40,
+      "idea": "Bone-in thighs and cauliflower florets rubbed with za'atar, lemon and olive oil roast on one sheet pan until crisp, finished with a drizzle of garlicky yogurt.",
+      "slug": "za-atar-roasted-chicken-thighs-with-cauliflower"
+    },
+    {
+      "title": "Chicken tortellini soup with spinach",
+      "meal": "lunch",
+      "protein": "chicken",
+      "cuisine": "italian",
+      "minutes": 25,
+      "idea": "Store-bought cheese tortellini and shredded rotisserie chicken simmer in garlicky broth with carrots, then baby spinach and parmesan go in at the end.",
+      "slug": "chicken-tortellini-soup-with-spinach"
+    },
+    {
+      "title": "Pastitsio",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "greek",
+      "minutes": 90,
+      "idea": "Penne layered with cinnamon-spiced ground beef tomato sauce and a thick nutmeg béchamel, baked in a 9x13 until golden and set.",
+      "slug": "pastitsio"
+    },
+    {
+      "title": "Tacos de papa con carne (beef and potato tacos)",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "mexican",
+      "minutes": 30,
+      "idea": "Ground beef cooked with diced potatoes, onion, cumin and tomato until the potatoes crisp, stretching a pound of beef into hearty tacos with salsa and cotija.",
+      "slug": "tacos-de-papa-con-carne-beef-and-potato-tacos"
+    },
+    {
+      "title": "Cuban mojo pork chops",
+      "meal": "dinner",
+      "protein": "pork",
+      "cuisine": "cuban",
+      "minutes": 25,
+      "idea": "Thin boneless chops get a quick soak in orange, lime, garlic, cumin and oregano, then sear and the marinade reduces into a bright pan sauce with sliced onions.",
+      "slug": "cuban-mojo-pork-chops"
+    },
+    {
+      "title": "Hot turkey sandwich with gravy",
+      "meal": "lunch",
+      "protein": "turkey",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "Thick-sliced deli or leftover turkey warmed in a quick butter-and-broth pan gravy and spooned over toasted bread, diner-style.",
+      "slug": "hot-turkey-sandwich-with-gravy"
+    },
+    {
+      "title": "Shrimp masala",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "indian",
+      "minutes": 25,
+      "idea": "Shrimp simmered briefly in an onion-tomato gravy built with ginger, garlic, garam masala and a splash of cream, served with rice or naan.",
+      "slug": "shrimp-masala"
+    },
+    {
+      "title": "Sheet-pan lemon garlic tilapia with green beans",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "american",
+      "minutes": 25,
+      "idea": "Green beans get a head start in a hot oven, then tilapia fillets brushed with lemon garlic butter join the pan and roast in under ten minutes.",
+      "slug": "sheet-pan-lemon-garlic-tilapia-with-green-beans"
+    },
+    {
+      "title": "Salmon BLT sandwich",
+      "meal": "lunch",
+      "protein": "seafood",
+      "cuisine": "american",
+      "minutes": 20,
+      "idea": "A seared salmon fillet stacked with crisp bacon, lettuce and tomato on toasted bread with a lemony mayo.",
+      "slug": "salmon-blt-sandwich"
+    },
+    {
+      "title": "Egg bhurji (Indian spiced scrambled eggs)",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "indian",
+      "minutes": 15,
+      "idea": "Soft-scrambled eggs cooked with onion, tomato, green chile, turmeric and cilantro, scooped up with buttered toast or warm tortillas.",
+      "slug": "egg-bhurji-indian-spiced-scrambled-eggs"
+    },
+    {
+      "title": "Spinach and feta egg white wraps",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "Egg whites cooked with spinach and folded into a tortilla with crumbled feta and sun-dried tomato, then toasted in a skillet like the coffee-shop version.",
+      "slug": "spinach-and-feta-egg-white-wraps"
+    },
+    {
+      "title": "Sticky sesame tofu with green beans",
+      "meal": "dinner",
+      "protein": "tofu",
+      "cuisine": "chinese",
+      "minutes": 30,
+      "idea": "Cornstarch-dusted tofu pan-fried until crisp, then tossed with blistered green beans in a sweet soy, honey and toasted sesame glaze.",
+      "slug": "sticky-sesame-tofu-with-green-beans"
+    },
+    {
+      "title": "Curried lentils with sweet potato and spinach",
+      "meal": "dinner",
+      "protein": "legume",
+      "cuisine": "indian",
+      "minutes": 30,
+      "idea": "Brown lentils and diced sweet potato simmer in a coconut-tomato curry with curry powder and ginger, finished with wilted spinach and lime.",
+      "slug": "curried-lentils-with-sweet-potato-and-spinach"
+    },
+    {
+      "title": "Crispy chickpea and feta pita pizzas",
+      "meal": "lunch",
+      "protein": "legume",
+      "cuisine": "mediterranean",
+      "minutes": 15,
+      "idea": "Pitas spread with hummus or marinara, topped with smashed chickpeas, red onion, cherry tomatoes and feta, then broiled until crisp-edged.",
+      "slug": "crispy-chickpea-and-feta-pita-pizzas"
+    },
+    {
+      "title": "Cheese blintzes",
+      "meal": "breakfast",
+      "protein": "dairy",
+      "cuisine": "jewish",
+      "minutes": 30,
+      "idea": "Thin crepes wrapped around a sweetened ricotta and cream cheese filling with lemon zest, browned in butter and served with berries or jam.",
+      "slug": "cheese-blintzes"
+    },
+    {
+      "title": "Cucumber raita",
+      "meal": "side",
+      "protein": "dairy",
+      "cuisine": "indian",
+      "minutes": 10,
+      "idea": "Plain yogurt stirred with grated cucumber, toasted cumin, mint and a pinch of salt, a cooling side for curries, rice and grilled meats.",
+      "slug": "cucumber-raita"
+    },
+    {
+      "title": "One-bowl chocolate layer cake with chocolate buttercream",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 150,
+      "idea": "A moist cocoa and buttermilk cake baked in two 9-inch rounds, with hot coffee or water for depth, frosted with an easy butter-and-cocoa buttercream.",
+      "slug": "one-bowl-chocolate-layer-cake-with-chocolate-buttercream"
+    },
+    {
+      "title": "Glazed lemon poppy seed muffins",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 40,
+      "idea": "Bakery-style muffins made tender with yogurt and lots of lemon zest, studded with poppy seeds and finished with a tangy lemon glaze in a 12-cup tin.",
+      "slug": "glazed-lemon-poppy-seed-muffins"
+    },
+    {
+      "title": "Pollo guisado (braised chicken with potatoes)",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "puerto rican",
+      "minutes": 45,
+      "idea": "Bone-in chicken thighs simmered with sofrito, tomato sauce, olives, potatoes and carrots until tender in a savory, saucy stew to spoon over rice.",
+      "slug": "pollo-guisado-braised-chicken-with-potatoes"
+    },
+    {
+      "title": "Chinese lemon chicken",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "chinese-american",
+      "minutes": 30,
+      "idea": "Cornstarch-crusted chicken pieces pan-fried until crisp, then tossed in a glossy sweet-tart sauce of fresh lemon juice, zest, honey and soy.",
+      "slug": "chinese-lemon-chicken"
+    },
+    {
+      "title": "Chicken and broccoli pasta with garlic and parmesan",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "italian-american",
+      "minutes": 25,
+      "idea": "Seared chicken and broccoli tossed with short pasta, plenty of garlic, chili flakes, starchy pasta water and parmesan for a light, cream-free sauce.",
+      "slug": "chicken-and-broccoli-pasta-with-garlic-and-parmesan"
+    },
+    {
+      "title": "Chicken club sandwich",
+      "meal": "lunch",
+      "protein": "chicken",
+      "cuisine": "american",
+      "minutes": 20,
+      "idea": "Pan-seared chicken breast stacked on toasted bread with crisp bacon, avocado, lettuce, tomato and mayo.",
+      "slug": "chicken-club-sandwich"
+    },
+    {
+      "title": "Beef udon (niku udon)",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "japanese",
+      "minutes": 25,
+      "idea": "Thinly sliced beef and onions simmered sweet-savory in soy, sugar and mirin, served over thick udon in a hot dashi-style broth with scallions.",
+      "slug": "beef-udon-niku-udon"
+    },
+    {
+      "title": "Chili cheese dogs",
+      "meal": "lunch",
+      "protein": "beef",
+      "cuisine": "american",
+      "minutes": 20,
+      "idea": "All-beef hot dogs in toasted buns smothered with a quick ground beef chili, shredded cheddar and chopped onion.",
+      "slug": "chili-cheese-dogs"
+    },
+    {
+      "title": "Oven-roasted char siu pork",
+      "meal": "dinner",
+      "protein": "pork",
+      "cuisine": "chinese",
+      "minutes": 60,
+      "idea": "Pork tenderloin brushed with a hoisin, honey, soy and five-spice glaze and roasted until sticky and caramelized, sliced over rice with greens.",
+      "slug": "oven-roasted-char-siu-pork"
+    },
+    {
+      "title": "Turkey, ham and provolone stromboli",
+      "meal": "dinner",
+      "protein": "turkey",
+      "cuisine": "italian-american",
+      "minutes": 40,
+      "idea": "Store-bought pizza dough rolled around deli turkey, ham, provolone and pepperoncini, brushed with garlic butter and baked golden for slicing with marinara.",
+      "slug": "turkey-ham-and-provolone-stromboli"
+    },
+    {
+      "title": "Honey walnut shrimp",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "chinese-american",
+      "minutes": 30,
+      "idea": "Lightly crisped pan-fried shrimp tossed in a creamy honey-mayo sauce with candied walnuts, served over rice with steamed broccoli.",
+      "slug": "honey-walnut-shrimp"
+    },
+    {
+      "title": "Pan-seared salmon with chili crisp",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "chinese",
+      "minutes": 15,
+      "idea": "Crispy-skinned salmon fillets spooned with jarred chili crisp, soy and a squeeze of lime, served with rice and sliced cucumbers.",
+      "slug": "pan-seared-salmon-with-chili-crisp"
+    },
+    {
+      "title": "Tuna tostadas with chipotle mayo",
+      "meal": "lunch",
+      "protein": "seafood",
+      "cuisine": "mexican",
+      "minutes": 15,
+      "idea": "Canned tuna tossed with lime, red onion and cilantro piled on crunchy tostada shells with chipotle mayo and avocado slices.",
+      "slug": "tuna-tostadas-with-chipotle-mayo"
+    },
+    {
+      "title": "Matzo brei",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "jewish",
+      "minutes": 15,
+      "idea": "Softened matzo crackers scrambled with eggs in butter until golden in spots, eaten savory with salt and pepper or sweet with cinnamon sugar.",
+      "slug": "matzo-brei"
+    },
+    {
+      "title": "Huevos rotos (Spanish broken eggs over potatoes)",
+      "meal": "dinner",
+      "protein": "egg",
+      "cuisine": "spanish",
+      "minutes": 30,
+      "idea": "Pan-fried potato slices and crisped chorizo topped with runny fried eggs that get broken up at the table so the yolks coat everything.",
+      "slug": "huevos-rotos-spanish-broken-eggs-over-potatoes"
+    },
+    {
+      "title": "Tofu sisig",
+      "meal": "dinner",
+      "protein": "tofu",
+      "cuisine": "filipino",
+      "minutes": 25,
+      "idea": "Crispy pan-fried tofu cubes tossed with onions, chilies, soy, lime juice and a creamy mayo dressing, served sizzling over rice.",
+      "slug": "tofu-sisig"
+    },
+    {
+      "title": "Chickpea fatteh",
+      "meal": "breakfast",
+      "protein": "legume",
+      "cuisine": "lebanese",
+      "minutes": 25,
+      "idea": "Warm cumin-spiced chickpeas over crisp toasted pita, topped with garlicky yogurt, a drizzle of sizzling butter and pine nuts or almonds.",
+      "slug": "chickpea-fatteh"
+    },
+    {
+      "title": "Chana chaat (Indian chickpea salad)",
+      "meal": "lunch",
+      "protein": "legume",
+      "cuisine": "indian",
+      "minutes": 10,
+      "idea": "Canned chickpeas tossed with diced onion, tomato, cucumber, cilantro, lemon and chaat masala or cumin for a tangy, crunchy no-cook bowl.",
+      "slug": "chana-chaat-indian-chickpea-salad"
+    },
+    {
+      "title": "Black bean and corn quesadillas",
+      "meal": "lunch",
+      "protein": "legume",
+      "cuisine": "tex-mex",
+      "minutes": 15,
+      "idea": "Mashed seasoned black beans, corn, green onions and pepper jack crisped in flour tortillas and served with salsa and sour cream.",
+      "slug": "black-bean-and-corn-quesadillas"
+    },
+    {
+      "title": "White pizza with ricotta and spinach",
+      "meal": "dinner",
+      "protein": "dairy",
+      "cuisine": "italian-american",
+      "minutes": 30,
+      "idea": "Sheet-pan pizza dough brushed with garlic olive oil and topped with mozzarella, dollops of ricotta, wilted spinach and parmesan.",
+      "slug": "white-pizza-with-ricotta-and-spinach"
+    },
+    {
+      "title": "Key lime pie",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 105,
+      "idea": "A buttery graham cracker crust in a 9-inch pie plate filled with sweetened condensed milk, egg yolks and fresh lime juice and zest, baked briefly and cooled, then chilled 3 hours before topping with whipped cream.",
+      "slug": "key-lime-pie"
+    },
+    {
+      "title": "Classic caramel flan",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "mexican",
+      "minutes": 130,
+      "idea": "Silky custard of eggs, sweetened condensed milk, evaporated milk and vanilla baked in a water bath over amber caramel in a 9-inch round pan, cooled, then chilled overnight before flipping out.",
+      "slug": "classic-caramel-flan"
+    },
+    {
+      "title": "Chicken drunken noodles (pad kee mao)",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "thai",
+      "minutes": 30,
+      "idea": "Wide rice noodles stir-fried hot with sliced chicken, bell pepper, garlic, chiles and lots of basil in a soy, oyster and fish sauce glaze.",
+      "slug": "chicken-drunken-noodles-pad-kee-mao"
+    },
+    {
+      "title": "Chicken saag (chicken in spiced spinach sauce)",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "indian",
+      "minutes": 30,
+      "idea": "Bite-size chicken thighs simmered in a garlicky, gingery puree of frozen or fresh spinach with onion, garam masala and a splash of cream.",
+      "slug": "chicken-saag-chicken-in-spiced-spinach-sauce"
+    },
+    {
+      "title": "Skillet peri-peri chicken thighs",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "portuguese",
+      "minutes": 30,
+      "idea": "Boneless thighs rubbed with a quick blender sauce of roasted red pepper, garlic, lemon, smoked paprika and chili flakes, seared until charred and served with extra sauce.",
+      "slug": "skillet-peri-peri-chicken-thighs"
+    },
+    {
+      "title": "Buffalo chicken salad with blue cheese",
+      "meal": "lunch",
+      "protein": "chicken",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "Rotisserie chicken tossed in buffalo sauce over romaine with celery, carrots, crumbled blue cheese and a cool ranch or blue cheese dressing.",
+      "slug": "buffalo-chicken-salad-with-blue-cheese"
+    },
+    {
+      "title": "Beef tips and gravy over rice",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "american",
+      "minutes": 40,
+      "idea": "Seared sirloin cubes simmered with onions and mushrooms in a rich brown gravy made from broth, Worcestershire and a little flour, spooned over rice or mashed potatoes.",
+      "slug": "beef-tips-and-gravy-over-rice"
+    },
+    {
+      "title": "Tater tot hotdish",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "american",
+      "minutes": 55,
+      "idea": "Minnesota-style 9x13 bake of browned ground beef, onions and frozen green beans in a creamy mushroom sauce, topped with cheddar and a layer of crispy tater tots.",
+      "slug": "tater-tot-hotdish"
+    },
+    {
+      "title": "Parmesan-crusted baked pork chops",
+      "meal": "dinner",
+      "protein": "pork",
+      "cuisine": "american",
+      "minutes": 25,
+      "idea": "Boneless chops dipped in mayo or egg and pressed into panko, parmesan and garlic powder, then baked on a rack until golden and still juicy.",
+      "slug": "parmesan-crusted-baked-pork-chops"
+    },
+    {
+      "title": "Savory ham and cheese crepes",
+      "meal": "breakfast",
+      "protein": "pork",
+      "cuisine": "french",
+      "minutes": 30,
+      "idea": "Thin pantry-batter crepes folded around sliced ham and melted Swiss or Gruyère, with an optional fried egg in the center for a brunch-worthy plate.",
+      "slug": "savory-ham-and-cheese-crepes"
+    },
+    {
+      "title": "Ground turkey dirty rice",
+      "meal": "dinner",
+      "protein": "turkey",
+      "cuisine": "cajun",
+      "minutes": 30,
+      "idea": "Long-grain rice cooked with browned ground turkey, the holy trinity of onion, celery and bell pepper, garlic and Cajun seasoning for a hearty one-pot meal.",
+      "slug": "ground-turkey-dirty-rice"
+    },
+    {
+      "title": "Shrimp in lobster sauce",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "chinese",
+      "minutes": 20,
+      "idea": "Chinese-American takeout classic of shrimp and peas in a silky garlic-ginger sauce thickened with cornstarch and swirled with beaten egg, served over rice.",
+      "slug": "shrimp-in-lobster-sauce"
+    },
+    {
+      "title": "Spicy salmon hand rolls",
+      "meal": "lunch",
+      "protein": "seafood",
+      "cuisine": "japanese",
+      "minutes": 15,
+      "idea": "Leftover or canned salmon mixed with sriracha mayo, rolled in nori cones with warm seasoned rice, cucumber and avocado for an easy sushi lunch.",
+      "slug": "spicy-salmon-hand-rolls"
+    },
+    {
+      "title": "Korean marinated egg rice bowl (mayak eggs)",
+      "meal": "lunch",
+      "protein": "egg",
+      "cuisine": "korean",
+      "minutes": 20,
+      "idea": "Jammy soft-boiled eggs soaked for a few hours in soy, garlic, scallion, chile and sesame, then halved over hot rice with a spoonful of the marinade.",
+      "slug": "korean-marinated-egg-rice-bowl-mayak-eggs"
+    },
+    {
+      "title": "Poached eggs on garlicky greens and toast",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "Spinach or kale wilted with garlic and lemon, piled on crusty toast and topped with runny poached eggs, parmesan and black pepper.",
+      "slug": "poached-eggs-on-garlicky-greens-and-toast"
+    },
+    {
+      "title": "Japanese tofu steaks with garlic soy glaze",
+      "meal": "dinner",
+      "protein": "tofu",
+      "cuisine": "japanese",
+      "minutes": 25,
+      "idea": "Thick slabs of pressed firm tofu dusted in cornstarch, pan-seared crisp and glazed with soy, mirin, butter and garlic, served with rice and scallions.",
+      "slug": "japanese-tofu-steaks-with-garlic-soy-glaze"
+    },
+    {
+      "title": "Black-eyed pea and collard green soup",
+      "meal": "dinner",
+      "protein": "legume",
+      "cuisine": "southern",
+      "minutes": 30,
+      "idea": "Canned black-eyed peas simmered with onion, garlic, smoked paprika, diced tomatoes and ribbons of collard greens, finished with a dash of hot sauce and vinegar.",
+      "slug": "black-eyed-pea-and-collard-green-soup"
+    },
+    {
+      "title": "Crispy black bean tacos with cotija",
+      "meal": "dinner",
+      "protein": "legume",
+      "cuisine": "mexican",
+      "minutes": 25,
+      "idea": "Corn tortillas stuffed with smashed seasoned black beans and cheese, pan-fried until crunchy and topped with shredded lettuce, salsa and crumbled cotija.",
+      "slug": "crispy-black-bean-tacos-with-cotija"
+    },
+    {
+      "title": "Lemony hummus pasta with chickpeas and spinach",
+      "meal": "lunch",
+      "protein": "legume",
+      "cuisine": "mediterranean",
+      "minutes": 20,
+      "idea": "Store-bought hummus thinned with pasta water and lemon into a creamy sauce, tossed with short pasta, crispy pan-fried chickpeas and wilted spinach.",
+      "slug": "lemony-hummus-pasta-with-chickpeas-and-spinach"
+    },
+    {
+      "title": "Broiled apple cheddar toast",
+      "meal": "breakfast",
+      "protein": "dairy",
+      "cuisine": "american",
+      "minutes": 10,
+      "idea": "Thick toast layered with thin apple slices and sharp cheddar, broiled until bubbly and finished with a drizzle of honey and cracked pepper.",
+      "slug": "broiled-apple-cheddar-toast"
+    },
+    {
+      "title": "Tres leches cake",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "mexican",
+      "minutes": 75,
+      "idea": "Light 9x13 sponge soaked with evaporated milk, sweetened condensed milk and cream, then chilled for a few hours and topped with whipped cream and cinnamon.",
+      "slug": "tres-leches-cake"
+    },
+    {
+      "title": "Banana snack cake with cream cheese frosting",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 75,
+      "idea": "Moist one-bowl 9x13 cake that uses up three overripe bananas, spread with tangy cream cheese frosting once cooled.",
+      "slug": "banana-snack-cake-with-cream-cheese-frosting"
+    },
+    {
+      "title": "Chicken chow mein",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "chinese",
+      "minutes": 30,
+      "idea": "Thin egg noodles pan-fried until a little crisp, then tossed with sliced chicken, cabbage, carrots and bean sprouts in a soy-oyster sauce.",
+      "slug": "chicken-chow-mein"
+    },
+    {
+      "title": "Greek chicken burgers with feta",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "greek",
+      "minutes": 25,
+      "idea": "Ground chicken patties mixed with feta, spinach, garlic and oregano, seared in a skillet and topped with a quick cucumber-yogurt sauce on toasted buns.",
+      "slug": "greek-chicken-burgers-with-feta"
+    },
+    {
+      "title": "Chicken jalfrezi",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "indian",
+      "minutes": 30,
+      "idea": "A fast, dry-style curry of chicken stir-fried with bell peppers, onions and tomatoes in cumin, turmeric and garam masala, served with rice or naan.",
+      "slug": "chicken-jalfrezi"
+    },
+    {
+      "title": "Chicken tostadas with avocado crema",
+      "meal": "lunch",
+      "protein": "chicken",
+      "cuisine": "mexican",
+      "minutes": 15,
+      "idea": "Crisp tostada shells piled with shredded rotisserie chicken tossed in salsa, lettuce and cotija, finished with a blended avocado, sour cream and lime crema.",
+      "slug": "chicken-tostadas-with-avocado-crema"
+    },
+    {
+      "title": "Bistec encebollado (steak and onions)",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "puerto rican",
+      "minutes": 30,
+      "idea": "Thin-sliced steak marinated in vinegar, garlic and oregano, then simmered with a pile of soft onions into a savory sauce for spooning over white rice.",
+      "slug": "bistec-encebollado-steak-and-onions"
+    },
+    {
+      "title": "Cheeseburger soup",
+      "meal": "lunch",
+      "protein": "beef",
+      "cuisine": "american",
+      "minutes": 30,
+      "idea": "Browned ground beef, diced potatoes, carrots and celery in a creamy broth melted with sharp cheddar, tasting just like a cheeseburger in a bowl.",
+      "slug": "cheeseburger-soup"
+    },
+    {
+      "title": "Tocilog (Filipino sweet pork with garlic rice and egg)",
+      "meal": "breakfast",
+      "protein": "pork",
+      "cuisine": "filipino",
+      "minutes": 30,
+      "idea": "Thin pork slices quick-cured with brown sugar, garlic and soy, then caramelized in a skillet and served with garlic fried leftover rice and a fried egg.",
+      "slug": "tocilog-filipino-sweet-pork-with-garlic-rice-and-egg"
+    },
+    {
+      "title": "BLT pasta salad",
+      "meal": "lunch",
+      "protein": "pork",
+      "cuisine": "american",
+      "minutes": 25,
+      "idea": "Short pasta tossed with crisp bacon, cherry tomatoes and chopped romaine in a tangy mayo-buttermilk dressing with plenty of black pepper.",
+      "slug": "blt-pasta-salad"
+    },
+    {
+      "title": "Turkey pot pie with biscuit topping",
+      "meal": "dinner",
+      "protein": "turkey",
+      "cuisine": "american",
+      "minutes": 40,
+      "idea": "Leftover or rotisserie turkey and frozen peas and carrots in a creamy thyme gravy, baked in a skillet under golden drop biscuits.",
+      "slug": "turkey-pot-pie-with-biscuit-topping"
+    },
+    {
+      "title": "Salmon with creamy dill sauce and roasted potatoes",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "american",
+      "minutes": 30,
+      "idea": "Oven-roasted salmon fillets and crispy baby potatoes served with a quick sour cream, lemon, Dijon and fresh dill sauce.",
+      "slug": "salmon-with-creamy-dill-sauce-and-roasted-potatoes"
+    },
+    {
+      "title": "Shrimp burgers with remoulade",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "american",
+      "minutes": 25,
+      "idea": "Chopped shrimp bound with breadcrumbs, egg, scallions and Old Bay, seared into patties and served on buns with a tangy mayo-mustard-pickle remoulade.",
+      "slug": "shrimp-burgers-with-remoulade"
+    },
+    {
+      "title": "Tuna kimbap",
+      "meal": "lunch",
+      "protein": "seafood",
+      "cuisine": "korean",
+      "minutes": 30,
+      "idea": "Seaweed rolls filled with sesame-seasoned rice, canned tuna mixed with mayo, cucumber, carrot and thin egg strips, sliced into easy grab-and-go rounds.",
+      "slug": "tuna-kimbap"
+    },
+    {
+      "title": "Sheet-pan breakfast nachos with fried eggs",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "tex-mex",
+      "minutes": 20,
+      "idea": "Tortilla chips broiled with cheddar and black beans, topped with runny fried eggs, salsa, avocado and a squeeze of lime.",
+      "slug": "sheet-pan-breakfast-nachos-with-fried-eggs"
+    },
+    {
+      "title": "Sweet soy glazed tempeh (tempeh manis)",
+      "meal": "dinner",
+      "protein": "tofu",
+      "cuisine": "indonesian",
+      "minutes": 25,
+      "idea": "Thin tempeh strips pan-fried until crisp, then tossed with garlic, chili and a sticky soy sauce and brown sugar glaze, served over rice with sliced cucumber.",
+      "slug": "sweet-soy-glazed-tempeh-tempeh-manis"
+    },
+    {
+      "title": "Crispy white beans with garlicky greens and parmesan",
+      "meal": "dinner",
+      "protein": "legume",
+      "cuisine": "italian",
+      "minutes": 15,
+      "idea": "Canned cannellini beans fried in olive oil until crackly, then tossed with garlic, chili flakes and wilted kale or spinach, finished with lemon and lots of parmesan, served with crusty bread.",
+      "slug": "crispy-white-beans-with-garlicky-greens-and-parmesan"
+    },
+    {
+      "title": "Chickpea puttanesca",
+      "meal": "dinner",
+      "protein": "legume",
+      "cuisine": "italian",
+      "minutes": 20,
+      "idea": "Chickpeas simmered in a punchy tomato sauce with garlic, olives, capers and chili flakes, spooned over pasta or toast.",
+      "slug": "chickpea-puttanesca"
+    },
+    {
+      "title": "Turkish-style breakfast plate with feta and olives",
+      "meal": "breakfast",
+      "protein": "dairy",
+      "cuisine": "turkish",
+      "minutes": 15,
+      "idea": "A spread of creamy feta, sliced tomatoes and cucumbers, olives, a soft-boiled egg, honey and warm bread drizzled with olive oil.",
+      "slug": "turkish-style-breakfast-plate-with-feta-and-olives"
+    },
+    {
+      "title": "Homemade soft pretzels",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "german",
+      "minutes": 100,
+      "idea": "A simple yeast dough made from flour, butter and a little sugar, shaped into twists, dipped in a baking soda bath for that chewy brown crust and sprinkled with coarse salt or cinnamon sugar.",
+      "slug": "homemade-soft-pretzels"
+    },
+    {
+      "title": "Banana cream pie",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 300,
+      "idea": "A buttery graham cracker crust layered with ripe banana slices and a stovetop vanilla pudding made from milk and eggs, topped with whipped cream; the total includes about 4 hours of chilling to set.",
+      "slug": "banana-cream-pie"
+    },
+    {
+      "title": "Pineapple upside-down cake",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 70,
+      "idea": "Canned pineapple rings and cherries set in brown sugar butter in a 9-inch round pan, topped with a tender vanilla butter cake and flipped out warm so the caramel glazes the top.",
+      "slug": "pineapple-upside-down-cake"
+    },
+    {
+      "title": "Takeout-style black pepper chicken",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "chinese",
+      "minutes": 25,
+      "idea": "Bite-size chicken thighs seared hot with onion, celery and bell pepper, tossed in a glossy soy-oyster sauce with lots of coarse black pepper.",
+      "slug": "takeout-style-black-pepper-chicken"
+    },
+    {
+      "title": "Chicken vindaloo",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "indian",
+      "minutes": 40,
+      "idea": "A tangy, fiery curry of chicken thighs and potatoes simmered with vinegar, garlic, ginger, cumin, paprika and cayenne, all pantry spices, with no long marinade needed.",
+      "slug": "chicken-vindaloo"
+    },
+    {
+      "title": "Bourbon chicken",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "american",
+      "minutes": 25,
+      "idea": "The food-court favorite made at home: seared chicken thigh pieces in a sticky brown sugar, soy, apple juice and bourbon glaze, served over rice.",
+      "slug": "bourbon-chicken"
+    },
+    {
+      "title": "Chicken mulligatawny soup",
+      "meal": "lunch",
+      "protein": "chicken",
+      "cuisine": "indian",
+      "minutes": 30,
+      "idea": "A curry-spiced chicken and rice soup with carrots, apple and a splash of coconut milk, made with leftover or rotisserie chicken.",
+      "slug": "chicken-mulligatawny-soup"
+    },
+    {
+      "title": "Loco moco",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "hawaiian",
+      "minutes": 30,
+      "idea": "Juicy beef patties over white rice, smothered in quick onion-mushroom brown gravy and topped with a runny fried egg.",
+      "slug": "loco-moco"
+    },
+    {
+      "title": "Steak au poivre",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "french",
+      "minutes": 25,
+      "idea": "Pepper-crusted strip steaks pan-seared, then a fast pan sauce of shallot, brandy or broth, Dijon and heavy cream.",
+      "slug": "steak-au-poivre"
+    },
+    {
+      "title": "Spam musubi",
+      "meal": "lunch",
+      "protein": "pork",
+      "cuisine": "hawaiian",
+      "minutes": 25,
+      "idea": "Slices of Spam caramelized in a soy-sugar glaze, pressed onto seasoned rice and wrapped in nori, made with an empty Spam can as the mold.",
+      "slug": "spam-musubi"
+    },
+    {
+      "title": "Ham, egg and cheese crescent ring",
+      "meal": "breakfast",
+      "protein": "pork",
+      "cuisine": "american",
+      "minutes": 30,
+      "idea": "Refrigerated crescent dough arranged in a ring and filled with soft scrambled eggs, diced ham and cheddar, then baked golden for a shareable breakfast.",
+      "slug": "ham-egg-and-cheese-crescent-ring"
+    },
+    {
+      "title": "Roasted turkey tenderloin with herb butter",
+      "meal": "dinner",
+      "protein": "turkey",
+      "cuisine": "american",
+      "minutes": 45,
+      "idea": "Turkey tenderloins rubbed with garlic-herb butter, seared and roasted, then sliced with a quick pan gravy, giving you Thanksgiving flavor on a weeknight.",
+      "slug": "roasted-turkey-tenderloin-with-herb-butter"
+    },
+    {
+      "title": "Skillet shrimp fajitas",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "mexican",
+      "minutes": 25,
+      "idea": "Chili-lime shrimp and charred strips of peppers and onions cooked in one hot skillet, served in warm tortillas with sour cream and salsa.",
+      "slug": "skillet-shrimp-fajitas"
+    },
+    {
+      "title": "Sheet-pan teriyaki salmon with broccoli",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "japanese",
+      "minutes": 25,
+      "idea": "Salmon fillets brushed with a homemade soy, honey, ginger and garlic teriyaki glaze, roasted on one pan alongside broccoli florets.",
+      "slug": "sheet-pan-teriyaki-salmon-with-broccoli"
+    },
+    {
+      "title": "Tater tot breakfast casserole",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "american",
+      "minutes": 55,
+      "idea": "A 9x13 bake of frozen tater tots, whisked eggs and milk, cheddar, and whatever cooked sausage or veggies you have, crisp on top and custardy below.",
+      "slug": "tater-tot-breakfast-casserole"
+    },
+    {
+      "title": "Thai yellow curry with tofu and potatoes",
+      "meal": "dinner",
+      "protein": "tofu",
+      "cuisine": "thai",
+      "minutes": 30,
+      "idea": "Golden pan-fried tofu, potatoes, onion and carrots simmered in a mild coconut milk curry made with jarred yellow curry paste and a squeeze of lime.",
+      "slug": "thai-yellow-curry-with-tofu-and-potatoes"
+    },
+    {
+      "title": "Lentil and mushroom bourguignon",
+      "meal": "dinner",
+      "protein": "legume",
+      "cuisine": "french",
+      "minutes": 55,
+      "idea": "Brown lentils and meaty cremini mushrooms braised with carrots, onion, tomato paste, thyme and red wine into a rich stew to spoon over mashed potatoes or egg noodles.",
+      "slug": "lentil-and-mushroom-bourguignon"
+    },
+    {
+      "title": "Lebanese lentil soup with lemon (shorbat adas)",
+      "meal": "lunch",
+      "protein": "legume",
+      "cuisine": "lebanese",
+      "minutes": 30,
+      "idea": "Red lentils simmered with onion, carrot and cumin, blended silky smooth and finished with plenty of fresh lemon juice and crispy pita.",
+      "slug": "lebanese-lentil-soup-with-lemon-shorbat-adas"
+    },
+    {
+      "title": "Garlicky white bean dip with rosemary",
+      "meal": "side",
+      "protein": "legume",
+      "cuisine": "italian",
+      "minutes": 10,
+      "idea": "Canned cannellini beans blended with olive oil, lemon, garlic and fresh rosemary into a creamy dip for crackers, pita chips or raw veggies.",
+      "slug": "garlicky-white-bean-dip-with-rosemary"
+    },
+    {
+      "title": "French bread pizza",
+      "meal": "lunch",
+      "protein": "dairy",
+      "cuisine": "american",
+      "minutes": 20,
+      "idea": "A split loaf of French bread topped with jarred marinara, lots of shredded mozzarella and any toppings on hand, then baked until bubbly and crisp-edged.",
+      "slug": "french-bread-pizza"
+    },
+    {
+      "title": "Mango yogurt chia pudding",
+      "meal": "breakfast",
+      "protein": "dairy",
+      "cuisine": "american",
+      "minutes": 10,
+      "idea": "Greek yogurt, milk and chia seeds stirred with honey and layered with chopped mango, then set in the fridge for a protein-packed grab-and-go breakfast.",
+      "slug": "mango-yogurt-chia-pudding"
+    },
+    {
+      "title": "Blueberry hand pies",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 90,
+      "idea": "Flaky butter pie dough folded around a lemony blueberry filling, crimped, baked on a sheet pan and drizzled with a simple powdered sugar glaze.",
+      "slug": "blueberry-hand-pies"
+    },
+    {
+      "title": "Gingerbread snack cake",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 75,
+      "idea": "A moist, one-bowl 8x8 cake spiced with molasses, ginger, cinnamon and cloves, served plain, dusted with powdered sugar, or with whipped cream.",
+      "slug": "gingerbread-snack-cake"
+    },
+    {
+      "title": "Sheet-pan balsamic chicken with Brussels sprouts",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "american",
+      "minutes": 40,
+      "idea": "Chicken thighs and halved Brussels sprouts roast on one pan with red onion, then get a quick balsamic-honey glaze that turns sticky and caramelized in the oven's last minutes.",
+      "slug": "sheet-pan-balsamic-chicken-with-brussels-sprouts"
+    },
+    {
+      "title": "Chicken tikka naan wraps",
+      "meal": "lunch",
+      "protein": "chicken",
+      "cuisine": "indian",
+      "minutes": 25,
+      "idea": "Strips of chicken coated in yogurt, garam masala and garlic are seared until charred, then rolled in warm naan with sliced onion, cucumber and a quick mint-yogurt sauce.",
+      "slug": "chicken-tikka-naan-wraps"
+    },
+    {
+      "title": "Skillet shrimp and pesto gnocchi",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "italian",
+      "minutes": 20,
+      "idea": "Store-bought gnocchi gets pan-crisped in butter, then tossed with quickly seared shrimp, jarred pesto, cherry tomatoes and a squeeze of lemon.",
+      "slug": "skillet-shrimp-and-pesto-gnocchi"
+    },
+    {
+      "title": "Lemon crinkle cookies",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 60,
+      "idea": "Soft, chewy cookies packed with lemon zest and juice are rolled in powdered sugar before baking, so they crack into a snowy crinkle top, using only pantry staples and a couple of lemons.",
+      "slug": "lemon-crinkle-cookies"
+    },
+    {
+      "title": "Okinawan taco rice",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "japanese",
+      "minutes": 25,
+      "idea": "Taco-seasoned ground beef goes over hot rice, topped with shredded lettuce, cheddar, diced tomato and salsa, for a fast bowl that uses up taco-night ingredients.",
+      "slug": "okinawan-taco-rice"
+    },
+    {
+      "title": "Pizza bagels",
+      "meal": "lunch",
+      "protein": "dairy",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "Split bagels are spread with marinara and piled with lots of mozzarella and pepperoni or veggies, then broiled until bubbly for a kid-friendly lunch in minutes.",
+      "slug": "pizza-bagels"
+    },
+    {
+      "title": "Bell pepper egg-in-a-hole with cheddar",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "Thick bell pepper rings are seared in a skillet, then an egg is cracked into each one and finished with cheddar and scallions under a lid for a colorful low-carb breakfast.",
+      "slug": "bell-pepper-egg-in-a-hole-with-cheddar"
+    },
+    {
+      "title": "Tofu and cabbage stir-fry with chili garlic sauce",
+      "meal": "dinner",
+      "protein": "tofu",
+      "cuisine": "chinese",
+      "minutes": 20,
+      "idea": "Pan-browned firm tofu and hand-torn green cabbage are stir-fried over high heat with garlic, soy sauce, a splash of vinegar and chili garlic sauce, turning a cheap head of cabbage into dinner.",
+      "slug": "tofu-and-cabbage-stir-fry-with-chili-garlic-sauce"
+    },
+    {
+      "title": "Lentil meatballs in marinara",
+      "meal": "dinner",
+      "protein": "legume",
+      "cuisine": "italian",
+      "minutes": 45,
+      "idea": "Cooked lentils, breadcrumbs, parmesan, egg and Italian herbs form tender meatballs that bake until browned, then simmer in marinara to serve over pasta or in subs.",
+      "slug": "lentil-meatballs-in-marinara"
+    },
+    {
+      "title": "Pasta all'amatriciana",
+      "meal": "dinner",
+      "protein": "pork",
+      "cuisine": "italian",
+      "minutes": 30,
+      "idea": "Bacon or pancetta is crisped with sliced onion and red pepper flakes, then simmered with canned tomatoes and tossed with bucatini or spaghetti and plenty of pecorino or parmesan.",
+      "slug": "pasta-all-amatriciana"
+    },
+    {
+      "title": "Sweet and sour chicken",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "chinese-american",
+      "minutes": 30,
+      "idea": "Cornstarch-coated chicken pieces are pan-seared until crisp, then tossed with bell peppers, onion and pineapple in a quick ketchup, vinegar and brown sugar sauce over rice.",
+      "slug": "sweet-and-sour-chicken"
+    },
+    {
+      "title": "Cumin beef stir-fry",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "chinese",
+      "minutes": 25,
+      "idea": "Thinly sliced flank steak is seared hard with lots of ground cumin, chili flakes, garlic, onion and cilantro for a smoky, Xinjiang-style stir-fry built from pantry spices.",
+      "slug": "cumin-beef-stir-fry"
+    },
+    {
+      "title": "Stuffed pepper soup with ground turkey",
+      "meal": "dinner",
+      "protein": "turkey",
+      "cuisine": "american",
+      "minutes": 30,
+      "idea": "All the flavor of stuffed peppers in one pot: browned ground turkey, diced bell peppers, crushed tomatoes, broth and rice simmered together and finished with shredded cheddar.",
+      "slug": "stuffed-pepper-soup-with-ground-turkey"
+    },
+    {
+      "title": "Salmon piccata",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "italian-american",
+      "minutes": 20,
+      "idea": "Pan-seared salmon fillets get a bright pan sauce of butter, lemon juice, garlic, capers and a splash of broth, great over pasta or with a green vegetable.",
+      "slug": "salmon-piccata"
+    },
+    {
+      "title": "Home-style tofu with mushrooms and bok choy",
+      "meal": "dinner",
+      "protein": "tofu",
+      "cuisine": "chinese",
+      "minutes": 25,
+      "idea": "Pan-browned firm tofu slices are braised briefly with mushrooms, bok choy, garlic and a savory soy, oyster sauce and chili bean or chili garlic sauce, served over rice.",
+      "slug": "home-style-tofu-with-mushrooms-and-bok-choy"
+    },
+    {
+      "title": "Spicy peanut noodles with edamame",
+      "meal": "lunch",
+      "protein": "legume",
+      "cuisine": "asian-american",
+      "minutes": 20,
+      "idea": "Spaghetti or ramen noodles tossed in a peanut butter, soy, lime and sriracha dressing with shelled edamame, shredded carrots, cabbage and scallions, good warm or cold.",
+      "slug": "spicy-peanut-noodles-with-edamame"
+    },
+    {
+      "title": "Ploughman's lunch plate",
+      "meal": "lunch",
+      "protein": "dairy",
+      "cuisine": "british",
+      "minutes": 10,
+      "idea": "A no-cook board of sharp cheddar, crusty bread and butter, apple slices, pickles or chutney and a hard-boiled egg, a great way to use up odds and ends in the fridge.",
+      "slug": "ploughman-s-lunch-plate"
+    },
+    {
+      "title": "Chorizo con huevo",
+      "meal": "breakfast",
+      "protein": "pork",
+      "cuisine": "mexican",
+      "minutes": 15,
+      "idea": "Mexican pork chorizo is crumbled and crisped in a skillet, then scrambled with eggs and onion and piled into warm tortillas with salsa and a little cotija.",
+      "slug": "chorizo-con-huevo"
+    },
+    {
+      "title": "Sheet-pan egg squares with peppers and cheddar",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "american",
+      "minutes": 25,
+      "idea": "A dozen eggs whisked with milk, diced bell peppers, scallions and cheddar bake on a sheet pan into squares that feed a crowd or reheat all week for breakfast sandwiches.",
+      "slug": "sheet-pan-egg-squares-with-peppers-and-cheddar"
+    },
+    {
+      "title": "Homemade bagels",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 150,
+      "idea": "A simple dough of bread or all-purpose flour, yeast, honey and salt is shaped, briefly boiled in baking soda water for a chewy crust and baked on a sheet pan, topped with sesame seeds or everything seasoning.",
+      "slug": "homemade-bagels"
+    },
+    {
+      "title": "Three-cup chicken (Taiwanese san bei ji)",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "taiwanese",
+      "minutes": 30,
+      "idea": "Bone-in or boneless thighs braise in equal parts soy sauce, sesame oil and rice wine with lots of garlic and ginger until sticky, then get a big handful of basil folded in at the end.",
+      "slug": "three-cup-chicken-taiwanese-san-bei-ji"
+    },
+    {
+      "title": "Spanish garlic chicken (pollo al ajillo)",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "spanish",
+      "minutes": 30,
+      "idea": "Bite-size chicken thighs are browned in olive oil with a whole head of sliced garlic, smoked paprika and a splash of white wine for a garlicky pan sauce to mop up with crusty bread.",
+      "slug": "spanish-garlic-chicken-pollo-al-ajillo"
+    },
+    {
+      "title": "Juicy Lucy cheese-stuffed burgers",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "american",
+      "minutes": 25,
+      "idea": "Two thin ground beef patties are sealed around a slice of American cheese and cooked in a skillet, so the cheese melts into a molten center, served on toasted buns with pickles and onions.",
+      "slug": "juicy-lucy-cheese-stuffed-burgers"
+    },
+    {
+      "title": "Sesame-crusted seared tuna steaks",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "japanese",
+      "minutes": 15,
+      "idea": "Frozen-and-thawed tuna steaks are pressed into sesame seeds and seared hot for a minute per side so they stay rosy inside, then sliced and drizzled with a soy-ginger-lime sauce over rice.",
+      "slug": "sesame-crusted-seared-tuna-steaks"
+    },
+    {
+      "title": "Indian chickpea pulao",
+      "meal": "dinner",
+      "protein": "legume",
+      "cuisine": "indian",
+      "minutes": 30,
+      "idea": "Basmati rice simmers in one pot with canned chickpeas, onions, cumin seeds, bay leaf, garam masala and peas into a fragrant pilaf, served with a spoonful of plain yogurt.",
+      "slug": "indian-chickpea-pulao"
+    },
+    {
+      "title": "Classic chef's salad",
+      "meal": "lunch",
+      "protein": "turkey",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "Crisp iceberg and romaine are topped with rows of sliced deli turkey and ham, hard-boiled eggs, cheddar and Swiss, tomatoes and cucumber, with ranch or Thousand Island on the side.",
+      "slug": "classic-chef-s-salad"
+    },
+    {
+      "title": "Moroccan chickpea couscous salad",
+      "meal": "lunch",
+      "protein": "legume",
+      "cuisine": "moroccan",
+      "minutes": 15,
+      "idea": "Five-minute couscous is tossed with canned chickpeas, chopped dried apricots, cucumber, parsley and a cumin-cinnamon lemon dressing, and it holds up well as a packed lunch.",
+      "slug": "moroccan-chickpea-couscous-salad"
+    },
+    {
+      "title": "One-pan egg tortilla wrap",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "american",
+      "minutes": 10,
+      "idea": "Beaten eggs set in a skillet with a flour tortilla pressed right on top, then the whole thing is flipped, filled with cheese, spinach or ham, and folded into a crisp handheld breakfast.",
+      "slug": "one-pan-egg-tortilla-wrap"
+    },
+    {
+      "title": "Pan-fried halloumi with honey and chili flakes",
+      "meal": "side",
+      "protein": "dairy",
+      "cuisine": "greek",
+      "minutes": 10,
+      "idea": "Thick slices of halloumi are seared golden in a dry skillet, then finished with a drizzle of honey, red pepper flakes and a squeeze of lemon for a salty-sweet snack or side.",
+      "slug": "pan-fried-halloumi-with-honey-and-chili-flakes"
+    },
+    {
+      "title": "Irish soda bread with raisins",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "irish",
+      "minutes": 75,
+      "idea": "A no-yeast loaf of flour, baking soda, buttermilk, a little sugar and butter, with raisins, is shaped into a round, scored with a cross and baked in a skillet or on a sheet pan until crusty, then cooled enough to slice and serve with butter.",
+      "slug": "irish-soda-bread-with-raisins"
+    },
+    {
+      "title": "Egg-in-a-hole toast",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "american",
+      "minutes": 10,
+      "idea": "A buttery skillet-toasted slice of bread with an egg fried in the center, finished with salt, pepper and a sprinkle of cheddar for an easy diner-style breakfast.",
+      "slug": "egg-in-a-hole-toast"
+    },
+    {
+      "title": "Tofu breakfast burritos with black beans and salsa",
+      "meal": "breakfast",
+      "protein": "tofu",
+      "cuisine": "mexican",
+      "minutes": 20,
+      "idea": "Crumbled firm tofu is seared with cumin, chili powder and a pinch of turmeric, then rolled in warm tortillas with black beans, salsa and avocado for a filling plant-based breakfast.",
+      "slug": "tofu-breakfast-burritos-with-black-beans-and-salsa"
+    },
+    {
+      "title": "Moo goo gai pan",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "chinese",
+      "minutes": 25,
+      "idea": "Thinly sliced chicken stir-fried with mushrooms and snow peas in a light garlic-ginger sauce of broth, soy and cornstarch, with a clean takeout flavor.",
+      "slug": "moo-goo-gai-pan"
+    },
+    {
+      "title": "Rotisserie chicken burritos with rice and beans",
+      "meal": "lunch",
+      "protein": "chicken",
+      "cuisine": "mexican",
+      "minutes": 15,
+      "idea": "Shredded rotisserie chicken, leftover rice, canned pinto beans, salsa and cheese are rolled in big tortillas and crisped in a skillet for a fast, hearty lunch.",
+      "slug": "rotisserie-chicken-burritos-with-rice-and-beans"
+    },
+    {
+      "title": "Cajun blackened salmon with corn and black bean salsa",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "american",
+      "minutes": 25,
+      "idea": "Salmon fillets are coated in a homemade paprika-garlic-cayenne rub and seared hard in a hot skillet, then topped with a lime-dressed salsa of corn, black beans, tomato and cilantro.",
+      "slug": "cajun-blackened-salmon-with-corn-and-black-bean-salsa"
+    },
+    {
+      "title": "Ground beef gyros with tzatziki",
+      "meal": "lunch",
+      "protein": "beef",
+      "cuisine": "greek",
+      "minutes": 25,
+      "idea": "Ground beef seasoned with oregano, garlic and cumin is pan-seared into crispy crumbles and piled into warm pitas with cucumber-yogurt tzatziki, tomato and red onion.",
+      "slug": "ground-beef-gyros-with-tzatziki"
+    },
+    {
+      "title": "Ham and butter baguette sandwich (jambon-beurre)",
+      "meal": "lunch",
+      "protein": "pork",
+      "cuisine": "french",
+      "minutes": 5,
+      "idea": "The Paris café classic: a crusty baguette spread generously with good salted butter and layered with thin-sliced ham, with optional cornichons and Dijon.",
+      "slug": "ham-and-butter-baguette-sandwich-jambon-beurre"
+    },
+    {
+      "title": "Greek turkey meatballs with lemon orzo",
+      "meal": "dinner",
+      "protein": "turkey",
+      "cuisine": "greek",
+      "minutes": 30,
+      "idea": "Ground turkey meatballs with feta, garlic and dried oregano are browned, then served over orzo simmered in broth with lemon zest, spinach and dill.",
+      "slug": "greek-turkey-meatballs-with-lemon-orzo"
+    },
+    {
+      "title": "Crispy chickpea and broccoli rice bowls with peanut sauce",
+      "meal": "dinner",
+      "protein": "legume",
+      "cuisine": "asian fusion",
+      "minutes": 30,
+      "idea": "Canned chickpeas and broccoli roast on one sheet pan until crisp-edged, then go over rice with a quick peanut butter, soy, lime and sriracha sauce.",
+      "slug": "crispy-chickpea-and-broccoli-rice-bowls-with-peanut-sauce"
+    },
+    {
+      "title": "Banana chocolate chip muffins",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 35,
+      "idea": "Overripe bananas, melted butter, brown sugar and a handful of chocolate chips make tall, tender bakery-style muffins in a standard 12-cup muffin tin.",
+      "slug": "banana-chocolate-chip-muffins"
+    },
+    {
+      "title": "Chicken à la king over toast or rice",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "american",
+      "minutes": 30,
+      "idea": "A retro creamy comfort dish of diced chicken, mushrooms, bell pepper and peas in a buttery milk sauce, made easy with leftover or rotisserie chicken.",
+      "slug": "chicken-a-la-king-over-toast-or-rice"
+    },
+    {
+      "title": "Chipotle chicken avocado wraps",
+      "meal": "lunch",
+      "protein": "chicken",
+      "cuisine": "tex-mex",
+      "minutes": 10,
+      "idea": "Sliced cooked chicken, avocado, lettuce, tomato and shredded cheese in a flour tortilla with a smoky mayo made from chipotle in adobo and lime.",
+      "slug": "chipotle-chicken-avocado-wraps"
+    },
+    {
+      "title": "Salt and pepper shrimp",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "chinese",
+      "minutes": 20,
+      "idea": "Cornstarch-dusted shrimp pan-fried until crisp, then tossed with garlic, jalapeño, scallions and plenty of black pepper and salt, served over rice.",
+      "slug": "salt-and-pepper-shrimp"
+    },
+    {
+      "title": "Creamy cottage cheese pasta",
+      "meal": "dinner",
+      "protein": "dairy",
+      "cuisine": "american",
+      "minutes": 20,
+      "idea": "Cottage cheese blended with parmesan, garlic and a splash of pasta water makes a high-protein, Alfredo-like sauce; toss it with pasta and spinach or peas.",
+      "slug": "creamy-cottage-cheese-pasta"
+    },
+    {
+      "title": "Egg and cheese breakfast taquitos",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "mexican",
+      "minutes": 25,
+      "idea": "Soft scrambled eggs and cheddar rolled tightly in corn tortillas, brushed with oil and baked until crunchy, then dipped in salsa or sour cream.",
+      "slug": "egg-and-cheese-breakfast-taquitos"
+    },
+    {
+      "title": "Sheet-pan black bean nachos",
+      "meal": "lunch",
+      "protein": "legume",
+      "cuisine": "tex-mex",
+      "minutes": 15,
+      "idea": "Tortilla chips layered with seasoned canned black beans, corn and plenty of melted cheddar, then topped with salsa, jalapeños and a dollop of sour cream.",
+      "slug": "sheet-pan-black-bean-nachos"
+    },
+    {
+      "title": "Prosciutto, mozzarella and arugula panini",
+      "meal": "lunch",
+      "protein": "pork",
+      "cuisine": "italian",
+      "minutes": 12,
+      "idea": "Salty prosciutto and melty fresh mozzarella pressed in ciabatta in a skillet, with peppery arugula and a smear of pesto or balsamic glaze.",
+      "slug": "prosciutto-mozzarella-and-arugula-panini"
+    },
+    {
+      "title": "Garlic butter steak bites with potatoes",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "american",
+      "minutes": 30,
+      "idea": "Cubed sirloin seared hard in a hot skillet and finished in garlic-herb butter, served with crispy pan-roasted baby potatoes cooked in the same pan.",
+      "slug": "garlic-butter-steak-bites-with-potatoes"
+    },
+    {
+      "title": "Classic tiramisu",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "italian",
+      "minutes": 30,
+      "idea": "Store-bought ladyfingers dipped in strong coffee and layered in an 8x8 pan with a mascarpone and whipped cream filling, dusted with cocoa; chill at least 6 hours before serving.",
+      "slug": "classic-tiramisu"
+    },
+    {
+      "title": "Seven-layer magic cookie bars",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 100,
+      "idea": "A buttery graham cracker crust in a 9x13 pan topped with chocolate chips, butterscotch chips, coconut and pecans, all bound with sweetened condensed milk and baked until golden and gooey.",
+      "slug": "seven-layer-magic-cookie-bars"
+    },
+    {
+      "title": "Hunan chicken stir-fry",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "chinese",
+      "minutes": 25,
+      "idea": "Thin-sliced chicken thighs stir-fried hot with bell peppers, onion and garlic in a spicy, savory soy, chili-garlic and black vinegar sauce for a punchier alternative to takeout.",
+      "slug": "hunan-chicken-stir-fry"
+    },
+    {
+      "title": "Arroz caldo (Filipino chicken and rice porridge)",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "filipino",
+      "minutes": 40,
+      "idea": "Chicken thighs and rice simmer with plenty of ginger, garlic and fish sauce into a cozy porridge, finished with crispy fried garlic, scallions, a squeeze of lemon and a soft-boiled egg.",
+      "slug": "arroz-caldo-filipino-chicken-and-rice-porridge"
+    },
+    {
+      "title": "Turkey cutlets with cranberry-Dijon pan sauce",
+      "meal": "dinner",
+      "protein": "turkey",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "Thin turkey breast cutlets sear in minutes, then the pan is deglazed with broth, dried cranberries or cranberry sauce, Dijon and butter for a sweet-tangy weeknight taste of Thanksgiving.",
+      "slug": "turkey-cutlets-with-cranberry-dijon-pan-sauce"
+    },
+    {
+      "title": "Honey garlic shrimp",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "Shrimp seared in butter and glazed with honey, soy sauce, lots of garlic and a pinch of red pepper flakes, served over leftover or quick-cooked rice.",
+      "slug": "honey-garlic-shrimp"
+    },
+    {
+      "title": "Black bean sopes with queso fresco",
+      "meal": "dinner",
+      "protein": "legume",
+      "cuisine": "mexican",
+      "minutes": 30,
+      "idea": "Thick masa harina rounds pan-crisped with pinched edges, topped with mashed seasoned black beans, shredded lettuce, salsa, crema and crumbled queso fresco.",
+      "slug": "black-bean-sopes-with-queso-fresco"
+    },
+    {
+      "title": "Spiced chickpeas on toast with yogurt",
+      "meal": "lunch",
+      "protein": "legume",
+      "cuisine": "middle eastern",
+      "minutes": 15,
+      "idea": "Canned chickpeas warmed in olive oil with garlic, cumin, paprika and tomato paste, piled on toasted bread over a swoosh of garlicky yogurt with lemon and herbs.",
+      "slug": "spiced-chickpeas-on-toast-with-yogurt"
+    },
+    {
+      "title": "Baked cottage cheese flatbread wraps",
+      "meal": "lunch",
+      "protein": "dairy",
+      "cuisine": "american",
+      "minutes": 30,
+      "idea": "Blended cottage cheese and egg bake into a thin, sturdy high-protein flatbread that's rolled up with deli-style fillings like spinach, tomato, cucumber and a smear of hummus or pesto.",
+      "slug": "baked-cottage-cheese-flatbread-wraps"
+    },
+    {
+      "title": "Tofu breakfast sandwich",
+      "meal": "breakfast",
+      "protein": "tofu",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "Firm tofu slabs seasoned with turmeric, garlic powder and soy sauce and seared crisp, stacked on a toasted English muffin with cheese, tomato and sriracha mayo.",
+      "slug": "tofu-breakfast-sandwich"
+    },
+    {
+      "title": "Salmon kedgeree",
+      "meal": "breakfast",
+      "protein": "seafood",
+      "cuisine": "british",
+      "minutes": 30,
+      "idea": "Curry-spiced buttery rice folded with flaked salmon, peas and soft-boiled eggs, finished with lemon and parsley for a hearty British-Indian brunch.",
+      "slug": "salmon-kedgeree"
+    },
+    {
+      "title": "Hummingbird cake",
+      "meal": "dessert",
+      "protein": "sweet",
+      "cuisine": "american",
+      "minutes": 120,
+      "idea": "A Southern 9x13 spice cake made moist with ripe mashed bananas, crushed pineapple and toasted pecans, topped with tangy cream cheese frosting once cooled.",
+      "slug": "hummingbird-cake"
     }
   ]
 }

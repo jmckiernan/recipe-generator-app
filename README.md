@@ -36,7 +36,8 @@ and Claude for fresh recipe ideas.
 - **Nightly reminder** at a time you choose, listing food within your X-day window.
 - **Weekly plan reminder** (off by default; Taste & settings): "Plan next week: 5 dinners ready
   from what you have; 4 things to buy" on the day and time you choose. A notification on phones
-  (tap it to open the week plan), a dismissible card on Tonight on the web.
+  (tap it to open the week plan), a dismissible card on Tonight on the web. When you plan
+  breakfast or lunch too, it counts meals ("12 meals ready from what you have").
 - **AI ideas (optional):** "Get fresh ideas" sends your food list and taste profile to Claude
   through the server in `server/`. It suggests creative combinations and cheaper versions of
   your favorite restaurants' dishes, then checks the results against your allergies again.
@@ -55,15 +56,21 @@ and Claude for fresh recipe ideas.
   - Hearty doubles the protein and adds toppings.
   - It never adds an allergen. It never sends you shopping for a swap: if you have the
     original ingredient, it keeps it and suggests a smaller portion.
-- **Restaurant copycats:** cheaper homemade takes on dishes from Chipotle, Panera,
-  Chick-fil-A, Taco Bell, Panda Express, and Starbucks. When a restaurant is in your
-  favorites, they rank higher and show the savings per serving.
+- **Restaurant and bakery copycats:** cheaper homemade takes on dishes from Chipotle,
+  Panera, Chick-fil-A, Taco Bell, Panda Express, and Starbucks, and on treats from
+  Starbucks, Panera, Cinnabon, Crumbl, Magnolia Bakery, The Cheesecake Factory, and
+  Auntie Anne's. When a restaurant or bakery is in your favorites, they rank higher and
+  show the savings per serving. The "Copycats" collection gathers them all.
 - **Leftovers:** after "I made this," say how many servings are left. Tonight shows
   "Eat your leftovers first" with a 4-day expiry and an "Ate one" button. Leftovers never
   count as raw ingredients.
 - **Leftover remix:** Tonight's "Or turn it into…" offers 2-3 new dishes per leftover
   (roast chicken → chicken fried rice, chili → chili mac), from recipes the leftover covers
-  an ingredient of, fewest extras first. Allergies are respected; "I made this" uses it up.
+  an ingredient of, fewest extras first. Bakes count too: leftover cake → trifle or cake
+  truffles, cookies → ice cream sandwiches, bread, banana bread or cinnamon rolls → bread
+  pudding or French toast, plain rice → rice pudding. Sweet leftovers only go into sweet
+  dishes and savory ones never into desserts. Allergies are respected; "I made this" uses
+  it up.
 - **Meal prep planner** ("Cooking for the week?" on Tonight):
   - Choose 2–5 dishes, how much you're willing to buy, and whether to make double batches.
   - It picks dishes with different proteins that use up expiring food, without counting the
@@ -193,8 +200,10 @@ and Claude for fresh recipe ideas.
   saved recipes) that use produce in season this month. Recipes you can mostly make from My Food
   come first (the existing matcher decides what you have), then the most seasonal. It also leans
   toward seasonal comfort food: soups and stews in winter (Nov–Feb), grilling and salads in
-  summer (Jun–Aug), and holiday baking from Nov 20 through December. Allergies of whoever
-  you're cooking for are a hard filter, as everywhere else.
+  summer (Jun–Aug), fall baking (apples, pears, pumpkin) from September to Nov 19, and holiday
+  baking from Nov 20 through December. Baking themes use the same dessert and bake tests as the
+  rest of the app, so "Chicken pot pie" is soup-and-stew weather, not holiday baking. Allergies
+  of whoever you're cooking for are a hard filter, as everywhere else.
 - **Collections → 🍃 Seasonal** chip filters every collection to seasonal recipes
   (`/collections?seasonal=1`; "See all" on the home card opens it).
 - **Recipe page:** a small 🍃 next to in-season ingredients.
@@ -202,6 +211,51 @@ and Claude for fresh recipe ideas.
   scoring live in `src/domain/seasonal.ts`, matched with the usual ingredient normalization
   (`src/domain/normalize.ts`). No AI calls, no network, nothing stored, no migration.
   Tests inject the date (`__tests__/seasonal.test.ts`).
+
+## Desserts and baking (new)
+
+Desserts and baked goods are a meal like breakfast, lunch and dinner, not a side.
+The plan, and what's still to do, is in [docs/desserts-and-baking.md](docs/desserts-and-baking.md).
+
+- **Tonight:** the meal switch has **Dessert** (Breakfast / Lunch / Dinner / Dessert / Any).
+  "Kind of recipe" follows the meal: Dessert adds **Cookies & bars**, **Cakes & cupcakes**,
+  **Pies, tarts & crisps**, **Breads & muffins** and **No-bake** and hides soup, salad, pasta,
+  bowls, handhelds and seafood; Dinner hides the baking chips. Switching meals drops chips the
+  new meal hides. AI ideas get the meal too, with baking rules (exact amounts, oven
+  temperature, pan size, a doneness cue, cooling as its own step).
+- **🧁 Sweet ways to use it up** (Tonight): desserts and bakes that use what's about to expire,
+  like banana bread for soft bananas or a crisp for the last apples. Same ranking as Tonight
+  (allergies, taste, budget); hidden while the meal is Dessert, since the list already shows them.
+- **Week plan → 🧁 Weekly treat:** one dessert or bake on the week's first Saturday or Sunday
+  (the last day if there's no weekend), or sooner when a dessert can save food that won't last
+  that long (Tuesday's banana bread for bananas going soft Tuesday). It's picked after the
+  dinners, from what they leave, so it never takes a dinner's ingredients; what it needs joins
+  the shopping list, and what it saves comes off "Won't get used in time". It keeps its day once
+  chosen; swap it like a dinner. The dinner-kind chips hide the baking chips.
+- **Collections:** Desserts, Baking day, and Cookies & bars / Cakes & cupcakes / Pies, tarts &
+  crisps / Breads & muffins once each has 8 recipes. Searching "dessert", "cookies", "pastel" or
+  "baking" finds them. "Under 500 calories" is for meals, so desserts and bakes are left out.
+- **Built-in recipes** (`src/data/bakeRecipes.ts`): banana bread, chocolate chip cookies, cocoa
+  brownies, apple crisp, blueberry muffins, lemon yogurt loaf cake, strawberry shortcake, a
+  chocolate mug cake and frozen yogurt bark, chosen to use up what goes soft first.
+- **Staples:** baking soda, baking powder and vanilla extract are default staples (next to flour
+  and sugar). Profile → Staples has **🧁 Add baking basics** (brown sugar, baking soda, baking
+  powder, vanilla, cinnamon), and first-run setup offers them too.
+- **Recipe page:** desserts and bakes don't get Lighter / Hearty versions (those swapped butter
+  for olive oil and added spinach or a fried egg to brownies); the switch becomes a plain
+  "Per serving" heading.
+- **Money saved** compares a dessert or bake with a bakery treat (35% of your takeout price), not
+  a takeout dinner, so a batch of 36 cookies no longer claims 36 dinners' worth of savings.
+- **How a recipe counts as a dessert or bake** (`src/domain/recipeTypes.ts`): its tags first
+  (`dessert`, `baking`, `lunch`/`dinner`), then its title, read for the dish's form, not its
+  flavor: "Cookies and cream ice cream" is ice cream, "Key lime pie bars" are bars, "Banana bread
+  pudding" is a pudding. Savory look-alikes stay dinners: crab cakes, pot pie, shepherd's pie,
+  egg muffins, English muffins, Yorkshire pudding, biscuits and gravy. Savory bakes (focaccia,
+  cornbread, dinner rolls) are **Breads & muffins** but never desserts. Tested in
+  `__tests__/desserts.test.ts`.
+- **Recipe bank:** desserts are a meal of their own in the generator, with a "sweet" protein
+  family, baking rules in the prompts, and batch servings up to 48. See "Desserts and baking"
+  in `scripts/recipe-bank/README.md` for adding them to the existing bank.
 
 ## First-run setup
 
@@ -319,7 +373,8 @@ Likes, ratings, nutrition, and the week plan stay personal.
    each later file in `supabase/migrations/`, by number (`0002_…`, `0003_…`, `0004_usage_limits.sql`,
    `0005_app_settings.sql`, `0006_shopping_store.sql`, `0007_recipe_bank.sql`,
    `0008_bookmarks.sql` for the shared Want to cook list, … `0010_household_people.sql`,
-   `0011_meal_plan_cooks.sql` for shared cooks). Each is safe to run again.
+   `0011_meal_plan_cooks.sql` for shared cooks, … `0015_meal_plan_daytime_cooks.sql` for
+   breakfast and lunch cooks). Each is safe to run again.
    Until a file is run, the app keeps that kind of data on the phone and shares it once
    the table exists.
 2. Go to **Authentication → Emails → Templates**. In both **Magic Link** and
@@ -338,37 +393,68 @@ Likes, ratings, nutrition, and the week plan stay personal.
 Supabase's built-in email sender only allows a few emails per hour. That's fine for
 testing; set up your own email provider (Authentication → SMTP) before launch.
 
+## Breakfast, lunch and dinner on the week plan (new)
+
+The week plan plans dinners by default. Turn on breakfast and lunch to plan those too.
+
+- **Meals: Breakfast · Lunch · Dinner** (Plan, start card and side card). Dinner only is the
+  default. Any mix works, even breakfast alone; the last meal on can't be turned off. Turning a
+  meal on mid-week plans it from today; turning it off drops it (and its cooks) from today on.
+- **Each day, breakfast first.** The planner fills breakfast, then lunch, then dinner, all from
+  one running count of your food, so the same eggs aren't planned twice. "To buy this week"
+  covers every meal.
+- **Quick by design.** Breakfasts take up to 25 minutes and lunches up to 30
+  (`MEAL_MINUTES` in `src/domain/weekPlan.ts`). The weeknight time limit is for dinner.
+- **Kinds.** High protein, vegetarian and light apply to every meal. The other kinds, "Made
+  with" and "Breakfast for dinner" are for dinner only. Changing kinds re-plans the dinners
+  ahead, and breakfasts and lunches only when a kind for every meal changed.
+- **Leftovers for lunch** (when lunch and dinner are both on): a dinner that keeps is cooked
+  as a double batch, and the next day's lunch is its leftovers, with nothing to cook or buy.
+  Salads, sandwiches, tacos and breakfasts don't keep, so the lunch after them is cooked. The
+  dinner says "Cook a double batch" and its recipe opens at twice the usual batches. Each
+  lunch can still be swapped for a cooked one or skipped; a cooked lunch can go back to
+  **Leftovers instead**.
+- **Each meal** can be swapped, skipped and given a cook. With dinner only, the plan looks
+  and works as it always has.
+
 ## Who's cooking tonight (new)
 
-Give each dinner on the week plan a cook, and the cook gets a reminder the day before.
+Give each meal on the week plan a cook, and the cook gets a reminder the day before.
 
-- **Assign a cook** (Plan): every planned dinner has a **Cook: Anyone** chip. Tap it to pick
-  **Anyone** (the default), **Me**, another household member, or one of the people you cook
-  for. The chosen cook shows as a small initial on the plan.
-- **Rotate cooks this week** (Plan, side card): shares the dinners nobody has yet between
-  whoever takes turns, fewest dinners first, so nobody cooks two nights running if it can be
-  helped. Dinners that already have a cook stay put. Tap the names above the button to choose
-  who takes turns, for example to put a child in or leave someone out for a week. The choice
-  is saved on the device (`Profile.cookRotation`). Until you change it, everyone but young
-  children (Child and Small child portions) takes turns.
+- **Assign a cook** (Plan): every planned meal (dinner, and breakfast and lunch when the plan
+  has them) has a **Cook: Anyone** chip. Tap it to pick **Anyone** (the default), **Me**,
+  another household member, or one of the people you cook for. The chosen cook shows as a
+  small initial on the plan. Leftovers lunches have nothing to cook, so they have no cook.
+- **Rotate cooks this week** (Plan, side card): shares the meals nobody has yet between
+  whoever takes turns: fewest of that meal first (so one person doesn't get every breakfast),
+  then fewest meals in all, so nobody cooks two in a row if it can be helped. Meals that
+  already have a cook stay put. Tap the names above the button to choose who takes turns, for
+  example to put a child in or leave someone out for a week. The choice is saved on the device
+  (`Profile.cookRotation`). Until you change it, everyone but young children (Child and Small
+  child portions) takes turns.
 - **Tonight** shows "Tonight: Sam is cooking Chicken tikka" or "You're cooking … tonight"
-  when tonight's planned dinner has a cook.
+  when tonight's planned dinner has a cook, and "Breakfast: …" / "You're cooking … for lunch"
+  lines for the meals still ahead today (breakfast until 11, lunch until 3).
 - **Reminder the day before** (phones): "You're cooking Chicken tikka tomorrow. Ingredients
-  missing: 2", at 6 pm by default. Change the time or turn it off in Taste & settings → **Your
-  turn to cook**, next to the weekly plan reminder. A phone reminds the person signed in on it
-  ("Me" when nobody is signed in). People without an account (usually kids) have no phone to
-  remind them, so their nights remind you instead: "Mia is cooking Chicken tikka tomorrow." This
-  is on by default and goes to every phone in the household that has **Also remind me when
-  someone without an account is cooking** turned on, in the same settings card. Cook reminders
-  use their own ids (`cook-reminder-…`) and changing a cook only touches those. Nothing is
-  pushed to other people's phones; each phone schedules its own.
+  missing: 2", at 6 pm by default. One a day, naming every meal you cook ("You're cooking
+  Pancakes for breakfast and Chili for dinner tomorrow."). Change the time or turn it off in
+  Taste & settings → **Your turn to cook**, next to the weekly plan reminder. A phone reminds
+  the person signed in on it ("Me" when nobody is signed in). People without an account
+  (usually kids) have no phone to remind them, so their meals remind you instead: "Mia is
+  cooking Chicken tikka tomorrow.", one a day for each of them. This is on by default and goes
+  to every phone in the household that has **Also remind me when someone without an account is
+  cooking** turned on, in the same settings card. Cook reminders use their own ids
+  (`cook-reminder-…`) and changing a cook only touches those. Nothing is pushed to other
+  people's phones; each phone schedules its own.
 - **Works on one device without Supabase**: assignments are saved on the device.
-- **In a household** the cooks are shared live once the household database has the table:
-  run **`supabase/migrations/0011_meal_plan_cooks.sql` after `0010_household_people.sql` in
-  the Supabase SQL Editor** (paste the whole file, Run; safe to run again). Until then the app
-  notices the table is missing, quietly stops trying for that session, and keeps the cooks on
-  each device; they upload once the table exists. Each person's week plan stays their own;
-  what's shared is who cooks each night (and the dinner's name).
+- **In a household** the cooks are shared live once the household database has the tables:
+  run **`supabase/migrations/0011_meal_plan_cooks.sql` after `0010_household_people.sql`**, and
+  **`0015_meal_plan_daytime_cooks.sql`** for breakfast and lunch cooks, in the Supabase SQL
+  Editor (paste the whole file, Run; safe to run again). Dinners stay in `meal_plan_cooks`,
+  unchanged, so older versions of the app keep working; breakfasts and lunches have their own
+  table, `meal_plan_daytime_cooks`. Until a table exists the app notices, quietly stops trying
+  for that session, and keeps those cooks on each device; they upload once it exists. Each
+  person's week plan stays their own; what's shared is who cooks each meal (and its name).
 
 ## Store meals (new)
 
@@ -404,6 +490,97 @@ sections on the other phones.
 **Open Food Facts:** barcode lookups use their free product API, one barcode at a time, with
 no account. Their full data download (openfoodfacts.org/data) needs no login either, but the
 app doesn't use it. Only their search API asks for a free account now.
+
+## Simple meals (new)
+
+Dishes made from only **2, 3 or 4 ingredients**, on their own screen (`/simple-meals`): from
+the sidebar, a card on Tonight and on Collections, and "More simple meals ›" on any recipe
+that qualifies.
+
+- **What counts:** every ingredient but salt, black pepper, plain cooking oil and water.
+  Butter, sugar, flour, soy sauce and spices count, so "3 ingredients" means three things
+  to buy or have. An optional garnish doesn't count. Recipes say "2 ingredients + salt,
+  pepper and oil" (`src/domain/simpleMeals.ts`). Tonight's own "2 or 3 ingredients" filter
+  still leaves your staples out of the count.
+- **Filters:** Any, 2, 3 or 4 ingredients, and the kind of dish (Breakfast, Lunch & dinner,
+  Snacks & sides, Sweets). Both stay in the link (`/simple-meals?count=3&kind=sweet`).
+- **Sections:** You can make now (from My Food, with your staples counted as had), Worth
+  picking up (the one food that finishes the most meals you're one thing away from), One
+  thing away, and More simple meals. "+ List" adds what a dish is missing. Allergies and
+  who's eating apply as on Tonight.
+- **Brands are a tip:** a recipe names the kind of product ("garlic and herb cheese
+  spread") and suggests a brand ("e.g. Boursin"). Packaged foods list the allergens their
+  names don't show (Oreos have wheat, soy and milk). A brand typed into My Food counts as
+  its food: Boursin, Nutella, Marmite, Spam, Velveeta, Old Bay, Biscoff and more
+  (`src/domain/foodAliases.ts`).
+- **The dishes:** 350 bank recipes written for this screen (137 with 2 ingredients, 163
+  with 3, 50 with 4; breakfasts, dinners, sides, snacks and sweets), with high-protein
+  versions for 56 of them that keep the same ingredients. Any other bank, built-in or saved
+  recipe that fits the count shows up too. They're bank recipes, so Tonight and the week
+  plan suggest them as well. To add more, see "Simple meals" in
+  `scripts/recipe-bank/README.md`.
+
+**Matching changed with it, everywhere in the app:**
+
+- A staple covers its own food and its everyday kinds ("butter" covers "unsalted butter,
+  softened"), never a food named after it: not peanut butter, butter beans, flour
+  tortillas, almond flour, brown sugar, Dijon mustard, smoked paprika or cider vinegar. Those
+  now go on shopping lists (`staplesCover` in `src/domain/normalize.ts`).
+- A food named after another food isn't that food: lemon curd isn't lemons, potato chips
+  aren't potatoes, egg noodles aren't eggs, and Boursin isn't garlic. A cut, part, form or
+  kind still is: chicken thighs are chicken, garlic paste is garlic, and parmesan cheese is
+  parmesan (`ingredientMatches`). Milk isn't condensed milk, honey isn't hot honey, and
+  chicken thighs aren't a whole chicken.
+- Dislikes still look for the food anywhere in a name, so someone who dislikes pork still
+  sees "doesn't like pork" on a dish with pork sausage (`ingredientMentions`).
+
+Tests: `__tests__/simpleMeals.test.ts`, and the matching in `__tests__/domain.test.ts`.
+
+## Drinks (new)
+
+Off by default. Taste & settings → **Drinks** turns it on; the choice is kept on this device
+only (in the local profile, never synced).
+
+- **Phone app: zero-proof only.** The choices are Off and **Zero-proof drinks**: 34 built-in
+  drinks (`src/data/drinks.ts`), from a lime & agave cooler to agua de jamaica and a
+  mangonada. A drink only counts as zero-proof when it says so and nothing in it is, or stands
+  in for, alcohol (`hiddenAlcohol` in `src/domain/drinks.ts`): no spirits, wine or beer, no
+  bitters (about 45% alcohol), no "non-alcoholic" beer or wine (up to 0.5% in the US), and no
+  cocktail name in the title ("Virgin mojito"). That goes for every drink, whether it's built
+  in, imported, from the AI or saved by someone in your household.
+- **Web: all drinks, after an age question.** The web adds **All drinks**: 53 classic
+  cocktails (`src/data/cocktails.web.ts`, from a margarita to mulled wine). Choosing it asks
+  "Are you 21 or older?" in the US, and elsewhere whether you're of legal drinking age where you
+  live. Metro puts `.web.ts` files in the web build only; the phone build gets
+  `src/data/cocktails.ts`, which has no cocktails and `ALCOHOL_ALLOWED = false`, so a saved
+  "All drinks" means zero-proof there.
+- **Kept apart from food.** Drinks never show up in Tonight's suggestions, the week plan,
+  search, collections or My recipes (`splitDrinks`, used in `src/state.tsx`). The **Drinks** screen
+  (a Tonight shortcut and a sidebar link, once it's on) lists what you can make now, what's one
+  thing away, single things to buy that each open up several drinks (never alcohol), and every
+  drink. It knows brands ("Cointreau" is orange liqueur), mixers that are the same thing (club
+  soda, seltzer) and what you can make (simple syrup from sugar, lime juice from limes).
+- **A drink's page** shows bar measures (ounces in quarters, or ml at 30 ml to the ounce), the
+  glass, the method and the garnish, what you have, and a button to add what's missing to your
+  list. On the web with All drinks, a cocktail links to its zero-proof version and back, and says
+  about how strong a serving is: US standard drinks (14 g of alcohol) and % alcohol once mixed,
+  as estimates. No "I made this", ratings or totals: the app keeps no record of drinks.
+- **A Bar section in My Food:** spirits, liqueurs, vermouth & aperitifs, wine, beer & cider and
+  bitters (`src/domain/taxonomy.ts`), with brands (Tito's, Bacardi, Cointreau, Corona...) filed
+  as what they are. Cooking wines (mirin, Shaoxing) stay condiments, ginger beer and root beer
+  stay drinks, and beer nuts, wine gums and rum raisin ice cream stay out of the Bar. Bottles
+  saved under Drinks before the Bar existed move there by themselves. Restock never suggests
+  anything in the Bar.
+- **Allergies:** beer counts as gluten (ginger beer doesn't), nut liqueurs and orgeat as nuts,
+  cream liqueurs as dairy, and egg liqueurs (advocaat, rompope) as egg.
+- **Bar gear** (shaker, jigger, muddler, mixing glass, bar spoon, Hawthorne strainer) is listed
+  in My kitchen gear only while Drinks is on. The built-in drinks need none of it: a jar with a
+  lid works as a shaker.
+
+**App Store age rating.** The phone app has zero-proof drinks only, but many are versions of
+cocktails and My Food can list spirits, so in App Store Connect's age rating questions answer
+**Infrequent** for alcohol, tobacco or drug use or references. That gives the app a 13+ rating.
+Answer Google Play's content rating questions the same way.
 
 ## Send the list to a delivery service (new)
 
@@ -889,6 +1066,7 @@ src/app/             Screens (Expo Router): Tonight, My Food, Taste, recipe deta
 src/domain/          Pure logic, unit-tested: matching, expiry estimates, parsing, taste, partial amounts
 src/data/recipes.ts  Built-in recipe library (works offline)
 src/data/storeMeals.ts  Store meals: Trader Joe's, Costco, Aldi, Target, Walmart, Sprouts
+src/data/drinks.ts   Zero-proof drinks; cocktails are in cocktails.web.ts (web build only)
 src/db/              SQLite schema, migrations, and data access
 src/ai/client.ts     Calls the AI server
 src/notifications.ts Nightly "use it up" and weekly "plan next week" reminders
@@ -925,7 +1103,7 @@ the front, at most every 6 hours, signed in or not (`src/sync/bank.ts`).
   saved to the bank as drafts for review (`server/bank.ts`).
 - To fill the bank, see `scripts/recipe-bank/README.md`.
 - Collections (`/collections`) group bank, built-in and saved recipes into curated sets
-  (Weeknight in 20, High-protein, No-cook, No-bake desserts, Microwave meals, each cuisine
+  (Weeknight in 20, High-protein, Desserts, Baking day, No-cook, No-bake desserts, Microwave meals, each cuisine
   with 12+ dishes, …), each showing how many you can make now. No-cook, No-bake and
   Microwave come from the bank recipe's tags (`no-cook`, `no-bake`, `microwave`), then the
   title ("No-Cook …", "No-Bake …", "Microwave …", "Mug …"), never the steps, so a recipe
@@ -1040,6 +1218,7 @@ cd supabase/tests && createdb fc_bank_test && psql -v ON_ERROR_STOP=1 -d fc_bank
 cd supabase/tests && createdb fc_settings_test && psql -v ON_ERROR_STOP=1 -d fc_settings_test -f auth_stub.sql -f ../migrations/0005_app_settings.sql -f app_settings_test.sql
 cd supabase/tests && createdb fc_referral_test && psql -v ON_ERROR_STOP=1 -d fc_referral_test -f auth_stub.sql -f ../migrations/0004_usage_limits.sql -f ../migrations/0012_referrals.sql -f referral_test.sql
 cd supabase/tests && createdb fc_family_test && psql -v ON_ERROR_STOP=1 -d fc_family_test -f auth_stub.sql -f ../migrations/0001_household.sql -f ../migrations/0004_usage_limits.sql -f ../migrations/0012_referrals.sql -f ../migrations/0014_family_plan.sql -f family_test.sql
+cd supabase/tests && createdb fc_cooks_test && psql -v ON_ERROR_STOP=1 -d fc_cooks_test -f auth_stub.sql -f ../migrations/0001_household.sql -f ../migrations/0011_meal_plan_cooks.sql -f ../migrations/0015_meal_plan_daytime_cooks.sql -f meal_plan_cooks_test.sql
 ```
 
 ## Shipping to the App Store
@@ -1047,7 +1226,7 @@ cd supabase/tests && createdb fc_family_test && psql -v ON_ERROR_STOP=1 -d fc_fa
 When you're ready: `npx eas-cli@latest build -p ios`, then `npx eas-cli@latest submit -p ios`.
 This needs an Apple Developer account ($99/yr), and the bundle ID in `app.json` must be one
 you own. Deploy `server/` somewhere public (Fly.io, Render, or similar) first, and point
-`EXPO_PUBLIC_AI_URL` at it.
+`EXPO_PUBLIC_AI_URL` at it. For the age rating questions, see Drinks above.
 
 ## Roadmap
 
@@ -1056,3 +1235,6 @@ you own. Deploy `server/` somewhere public (Fly.io, Render, or similar) first, a
 - Daily nutrition that also counts leftovers and snacks, and uses packaged-food nutrition
   from barcodes.
 - An App Store build: icon, splash screen, onboarding, and a privacy policy.
+- Desserts and baking, Phase 2: shelf life for baked goods, desserts in meal prep and the
+  household, and analytics. See
+  [docs/desserts-and-baking.md](docs/desserts-and-baking.md).

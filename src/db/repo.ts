@@ -20,7 +20,7 @@ import { isStoreId, storeName } from '../data/storeMeals';
 import { coreName, ingredientMatches } from '../domain/normalize';
 import type { Macros } from '../domain/nutrition';
 import { UUID_SQL } from './schema';
-import { classify, GROUPS, REFILED_FROM, savedGroup, type GroupId } from '../domain/taxonomy';
+import { classify, GROUPS, REFILED_FROM, savedGroup, usualPlace, type GroupId } from '../domain/taxonomy';
 import { computeExpiry, openedExpiry, type DateKind } from '../domain/noteParser';
 
 /** Local change time. Shared rows changed locally are flagged dirty until uploaded. */
@@ -96,7 +96,7 @@ export async function addItem(db: SQLiteDatabase, n: NewItem): Promise<void> {
   const group = n.group ?? classify(n.name);
   const g = GROUPS[group];
   const category = n.category ?? (group !== 'other' ? g.category : categorize(n.name));
-  const location = n.location ?? (group !== 'other' ? g.home : defaultLocation(category));
+  const location = n.location ?? usualPlace(n.name, group, defaultLocation(category));
   const purchasedAt = n.purchasedAt ?? toISODate(new Date());
   let expiresAt = n.expiresAt;
   let estimated = n.expiryEstimated ?? !n.expiresAt;
@@ -611,6 +611,19 @@ export interface WeekPlanState {
   gear?: string[];
   /** "Breakfast for dinner": one breakfast night in the week. */
   breakfastNight?: boolean;
+  /** "Weekly treat": one dessert or bake in the week. */
+  treat?: boolean;
+  /** The treat chosen (recipe id) and its day. Locked like the dinners. */
+  treatId?: string;
+  treatOn?: string;
+  /** Meals planned each day. Missing = dinner only (plans saved before breakfast and lunch existed). */
+  meals?: import('../domain/recipeTypes').DayMeal[];
+  /** Breakfasts chosen for each date and days without breakfast (dinner's are `fixed` and `skip`). */
+  breakfast?: import('../domain/weekPlan').MealSlots;
+  /** Lunches chosen for each date and days without lunch. */
+  lunch?: import('../domain/weekPlan').MealSlots;
+  /** "Leftovers for lunch": lunch is the night before's dinner, cooked as a double batch. */
+  leftoverLunch?: boolean;
 }
 
 export async function getWeekPlan(db: SQLiteDatabase): Promise<WeekPlanState | null> {

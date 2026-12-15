@@ -33,7 +33,8 @@ export default function NewRecipe() {
   const { t } = useT();
   const { id, fill } = useLocalSearchParams<{ id?: string; fill?: string }>();
   const data = useAppData();
-  const editing = id ? data.savedRecipes.find((r) => r.id === id && r.source === 'user') : undefined;
+  // Your own drinks are kept apart from food (state.tsx), so look there too.
+  const editing = id ? [...data.savedRecipes, ...data.drinks].find((r) => r.id === id && r.source === 'user') : undefined;
   if (id && !editing) {
     return (
       <Page title={t('library.newRecipe.editTitle')}>

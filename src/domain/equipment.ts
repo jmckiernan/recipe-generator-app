@@ -36,6 +36,8 @@ export interface Equipment {
   query: string;
   /** Most kitchens have one: ticked to start with in "My kitchen gear". */
   common?: boolean;
+  /** For making drinks: listed in "My kitchen gear" only when drinks are on. */
+  bar?: boolean;
   /** Hand-picked Amazon product (10-character ASIN): a well-rated, mid-priced pick per tool (December 2026). Null falls back to a search. */
   amazonAsin?: string | null;
   /** Hand-picked Walmart product (the number in walmart.com/ip/.../<id>). Filled in by the owner; empty for now. */
@@ -568,6 +570,69 @@ export const EQUIPMENT: Equipment[] = [
     query: 'kitchen torch',
     // Kollea Culinary Torch
     amazonAsin: 'B08B86SJNW',
+    walmartItemId: null,
+  },
+
+  // Drinks. A jar with a tight lid stands in for a shaker, a measuring spoon for a jigger,
+  // a wooden spoon for a muddler: the drink steps say so.
+  {
+    id: 'bar-shaker',
+    label: 'Shaker',
+    patterns: [/\b(cocktail|drink|drinks|boston|cobbler|bar) shaker\b/, /\bshaker tins?\b/, /\bin a shaker\b/],
+    query: 'drink shaker',
+    bar: true,
+    // OXO Steel Cocktail Shaker with Strainer, 24 oz
+    amazonAsin: 'B07JW89TC3',
+    walmartItemId: null,
+  },
+  {
+    id: 'jigger',
+    label: 'Jigger',
+    patterns: [/\bjigger\b/],
+    query: 'jigger measuring cup',
+    bar: true,
+    // OXO Steel Angled Measuring Jigger
+    amazonAsin: 'B00B6LUAPW',
+    walmartItemId: null,
+  },
+  {
+    id: 'muddler',
+    label: 'Muddler',
+    patterns: [/\bmuddler\b/],
+    query: 'muddler',
+    bar: true,
+    // OXO Steel Muddler
+    amazonAsin: 'B003AIKP0O',
+    walmartItemId: null,
+  },
+  {
+    id: 'mixing-glass',
+    label: 'Mixing glass',
+    patterns: [/\bmixing glass\b/],
+    query: 'mixing glass',
+    bar: true,
+    // Hiware 24 oz Crystal Mixing Glass
+    amazonAsin: 'B07MKMGLZR',
+    walmartItemId: null,
+  },
+  {
+    id: 'bar-spoon',
+    label: 'Bar spoon',
+    patterns: [/\bbar ?spoon\b/],
+    query: 'bar spoon',
+    bar: true,
+    // Barfly Teardrop Bar Spoon, 30 cm
+    amazonAsin: 'B074HNXRXH',
+    walmartItemId: null,
+  },
+  {
+    id: 'hawthorne-strainer',
+    label: 'Hawthorne strainer',
+    patterns: [/\b(hawthorne|cocktail|julep|bar) strainer\b/],
+    query: 'hawthorne strainer',
+    bar: true,
+    // OXO Steel Cocktail Strainer
+    amazonAsin: 'B0000DAQ93',
     walmartItemId: null,
   },
 ];

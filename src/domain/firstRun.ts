@@ -35,7 +35,13 @@ export const STAPLE_CHOICES = [
   'vegetable oil',
   'butter',
   'sugar',
+  'brown sugar',
   'flour',
+  'baking soda',
+  'baking powder',
+  'vanilla extract',
+  'ground cinnamon',
+  'cocoa powder',
   'garlic powder',
   'red pepper flake',
   'soy sauce',
@@ -56,6 +62,12 @@ export const STAPLE_CHOICES = [
   'paprika',
   'oregano',
 ];
+
+/**
+ * Pantry baking basics. Taste & settings offers them in one tap ("Add baking basics"),
+ * so cookies and muffins count as ready to make, not as five things to buy.
+ */
+export const BAKING_STAPLES = ['brown sugar', 'baking soda', 'baking powder', 'vanilla extract', 'ground cinnamon'];
 
 /** Step 2: the common allergy groups the matcher expands (domain/taste ALLERGEN_GROUPS). */
 export const ALLERGY_CHOICES = ['dairy', 'gluten', 'nuts', 'peanuts', 'shellfish', 'fish', 'eggs', 'soy', 'sesame'];

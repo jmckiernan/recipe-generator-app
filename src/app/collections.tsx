@@ -22,9 +22,10 @@ import { useRecipeSearch, useSafeRecipes, type RecipeSearch as RecipeSearchResul
 import { minutesLabel } from '../domain/userRecipe';
 import { Button, Card, Chip, Muted, Row } from '../components/ui';
 import { seasonalCollections } from '../domain/seasonal';
-import { Grid, Page, Segmented, SectionTitle, useMainColumns, useWide, type PressState } from '../components/layout';
+import { Grid, LinkCard, Page, Segmented, SectionTitle, useMainColumns, useWide, type PressState } from '../components/layout';
 import { CookingFor } from '../components/CookingFor';
 import { useCollections } from '../components/useCollections';
+import { useSimpleMeals } from '../components/useSimpleMeals';
 import { t as tr } from '../i18n';
 import { useT } from '../i18n/LanguageProvider';
 import { makeStyles } from '../components/useTheme';
@@ -149,6 +150,19 @@ function FullList({ c, initialSort }: { c: Collection; initialSort: CollectionSo
         </Pressable>
       )}
     </>
+  );
+}
+
+/** Simple meals have their own screen: 2, 3 or 4 ingredients, and what you can make now. */
+function SimpleMealsLink() {
+  const { t } = useT();
+  const now = useSimpleMeals().canMake.length;
+  return (
+    <LinkCard
+      href="/simple-meals"
+      title={`🥄 ${t('library.simpleMealsScreen.title')}`}
+      body={now ? t('library.simpleMealsScreen.linkBodyNow', { count: now }) : t('library.simpleMealsScreen.linkBody')}
+    />
   );
 }
 
@@ -335,6 +349,7 @@ export default function Collections() {
       ) : (
         <>
           <CookingFor />
+          <SimpleMealsLink />
           {seasonalChip}
           {collections.length === 0 ? (
             <Card>

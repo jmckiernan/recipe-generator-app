@@ -1,4 +1,5 @@
-import { planWeek } from '../src/domain/weekPlan';
+import { planWeek, treatDate } from '../src/domain/weekPlan';
+import { isDessert } from '../src/domain/recipeTypes';
 import { addDays, categorize, estimateExpiry } from '../src/domain/shelfLife';
 import { BUILTIN_RECIPES, DEFAULT_STAPLES } from '../src/data/recipes';
 import type { InventoryItem, Profile } from '../src/domain/types';
@@ -94,5 +95,79 @@ describe('week planner', () => {
       const r = BUILTIN_RECIPES.find((x) => x.id === d.recipeId);
       expect(r?.ingredients.some((i) => /cheese|cheddar|milk|cream|butter|yogurt/.test(i.name)) ?? false).toBe(false);
     }
+  });
+});
+
+describe('weekly treat', () => {
+
+
+  const fridge = () => [
+    item('chicken', 1, { count: 2 }),
+    item('ground beef', 3),
+    item('rice', 300),
+    item('onion', 20, { count: 3 }),
+    item('potato', 20, { count: 4 }),
+    item('egg', 20, { count: 12 }),
+    item('butter', 30),
+    item('milk', 7),
+    item('banana', 3, { count: 3 }),
+  ];
+  const byId = (id?: string) => BUILTIN_RECIPES.find((r) => r.id === id);
+
+  it('is off unless asked for, and no dessert is ever a dinner', () => {
+    const plan = planWeek(BUILTIN_RECIPES, fridge(), profile, [], { days: 7, canBuy: 1 }, START);
+    expect(plan.treat).toBeUndefined();
+    for (const d of plan.days) if (d.recipeId) expect(isDessert(byId(d.recipeId)!)).toBe(false);
+  });
+
+  it('plans one dessert on the first weekend day, from what the dinners leave', () => {
+    const plan = planWeek(BUILTIN_RECIPES, fridge(), profile, [], { days: 7, canBuy: 1, treat: true }, START);
+    // 10 December 2026 is a Thursday: the treat is on Saturday.
+    expect(plan.treat?.date).toBe('2026-12-12');
+    expect(isDessert(byId(plan.treat?.recipeId)!)).toBe(true);
+    // Its shopping joins the week's list.
+    for (const m of plan.treat!.missing) expect(plan.shopping).toContain(m);
+    // The dinners are the same with or without it.
+    const without = planWeek(BUILTIN_RECIPES, fridge(), profile, [], { days: 7, canBuy: 1 }, START);
+    expect(plan.days.map((d) => d.recipeId)).toEqual(without.days.map((d) => d.recipeId));
+  });
+
+  it('soft bananas go into the treat instead of the bin', () => {
+    // A bunch of bananas going soft by Saturday.
+    const food = [...fridge().filter((i) => i.name !== 'banana'), item('banana', 2)];
+    const plan = planWeek(BUILTIN_RECIPES, food, profile, [], { days: 7, canBuy: 1, treat: true }, START);
+    expect(plan.treat?.usesExpiring).toContain('banana');
+    expect(byId(plan.treat?.recipeId)?.ingredients.some((i) => i.name === 'banana')).toBe(true);
+    expect(plan.stillWasted.map((w) => w.name)).not.toContain('banana');
+  });
+
+  it('comes sooner when a dessert saves food that would not last to the weekend', () => {
+    // Bananas going soft Friday: a Saturday treat would be too late for them.
+    const food = [...fridge().filter((i) => i.name !== 'banana'), item('banana', 1)];
+    const plan = planWeek(BUILTIN_RECIPES, food, profile, [], { days: 7, canBuy: 1, treat: true }, START);
+    expect(plan.treat?.date! < '2026-12-12').toBe(true);
+    expect(plan.treat?.usesExpiring).toContain('banana');
+    expect(plan.stillWasted.map((w) => w.name)).not.toContain('banana');
+    // Nothing to save: it stays on the weekend.
+    const calm = planWeek(BUILTIN_RECIPES, [...fridge().filter((i) => i.name !== 'banana'), item('banana', 9)], profile, [], { days: 7, canBuy: 1, treat: true }, START);
+    expect(calm.treat?.date).toBe('2026-12-12');
+  });
+
+  it('keeps a chosen treat on its day, and swapping skips it', () => {
+    const onFriday = planWeek(
+      BUILTIN_RECIPES, fridge(), profile, [], { days: 7, canBuy: 1, treat: true, treatId: 'bake-banana-bread', treatOn: '2026-12-11' }, START,
+    );
+    expect(onFriday.treat).toEqual(expect.objectContaining({ recipeId: 'bake-banana-bread', date: '2026-12-11' }));
+    const kept = planWeek(BUILTIN_RECIPES, fridge(), profile, [], { days: 7, canBuy: 1, treat: true, treatId: 'bake-cocoa-brownies' }, START);
+    expect(kept.treat?.recipeId).toBe('bake-cocoa-brownies');
+    const swapped = planWeek(BUILTIN_RECIPES, fridge(), profile, [], { days: 7, canBuy: 1, treat: true, avoid: [kept.treat!.recipeId!] }, START);
+    expect(swapped.treat?.recipeId).toBeDefined();
+    expect(swapped.treat?.recipeId).not.toBe('bake-cocoa-brownies');
+  });
+
+  it('falls on the last day when the plan has no weekend', () => {
+    expect(treatDate(['2026-12-14', '2026-12-15', '2026-12-16'])).toBe('2026-12-16');
+    expect(treatDate(['2026-12-12', '2026-12-13'])).toBe('2026-12-12');
+    expect(treatDate(['2026-12-13', '2026-12-14'])).toBe('2026-12-13');
   });
 });

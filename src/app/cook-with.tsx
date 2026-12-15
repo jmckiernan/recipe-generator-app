@@ -23,6 +23,7 @@ const MEALS: { label: TKey; value: Meal }[] = [
   { label: 'common.breakfast', value: 'breakfast' },
   { label: 'common.lunch', value: 'lunch' },
   { label: 'common.dinner', value: 'dinner' },
+  { label: 'common.dessert', value: 'dessert' },
 ];
 
 const uses = (r: Recipe, food: InventoryItem) => r.ingredients.some((ing) => itemMatches(food, ing.name));

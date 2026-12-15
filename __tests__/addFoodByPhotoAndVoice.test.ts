@@ -209,6 +209,15 @@ describe('voice add', () => {
     expect(rows.map((r) => r.location)).toEqual(['freezer', 'pantry']);
   });
 
+  it('puts frozen food in the freezer unless a place was said', () => {
+    const rows = entryRows(voiceEntries('frozen peas, milk and frozen corn in the fridge'));
+    expect(rows.map((r) => [r.name, r.location])).toEqual([
+      ['frozen pea', 'freezer'],
+      ['milk', 'fridge'],
+      ['frozen corn', 'fridge'],
+    ]);
+  });
+
   it('gives review rows the usual place and amount words', () => {
     const rows = entryRows(voiceEntries('half a carton of milk and some rice'));
     expect(rows[0]).toMatchObject({ name: 'milk', amount: 'half', location: homeFor('milk'), keep: true });

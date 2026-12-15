@@ -4,6 +4,8 @@
 // into one item nor moves to another food.
 
 import { readFoodText, splitFoods } from '../src/domain/foodText';
+import { parseQuickAdd } from '../src/domain/quickAdd';
+import { daysUntil } from '../src/domain/shelfLife';
 import { addFoodText } from '../src/lib/addFoodText';
 import { migrate } from '../src/db/schema';
 import * as repo from '../src/db/repo';
@@ -166,11 +168,36 @@ describe('reading each food on its own', () => {
   });
 });
 
+describe('frozen food', () => {
+  // A food whose name starts with "frozen" goes in the freezer with its freezer time,
+  // unless a place is picked in the add box.
+  test.each([
+    ['frozen peas', 'frozen pea', 'veg', '2027-08-09'],
+    ['frozen corn', 'frozen corn', 'veg', '2027-08-09'],
+    ['frozen berries', 'frozen berry', 'berries', '2027-08-09'],
+    ['frozen pizza', 'frozen pizza', 'frozen_meals', '2027-06-10'],
+    ['frozen spinach', 'frozen spinach', 'veg', '2027-08-09'],
+  ])('%s is read into the freezer', (text, name, group, expiresAt) => {
+    expect(read(text)).toEqual([expect.objectContaining({ name, group, location: 'freezer', expiresAt, expiryEstimated: true })]);
+  });
+
+  test('only the frozen food goes in the freezer', () => {
+    const [milk, peas] = read('milk, frozen peas');
+    expect(milk).toEqual({ name: 'milk', count: 1, qtyLevel: 'full', location: undefined });
+    expect(peas).toMatchObject({ name: 'frozen pea', location: 'freezer' });
+  });
+
+  test("a place picked in the add box still wins, with that place's time", () => {
+    expect(read('frozen peas', 'fridge')).toEqual([expect.objectContaining({ name: 'frozen pea', location: 'fridge', expiresAt: '2026-12-19' })]);
+    expect(read('milk, frozen peas', 'pantry').map((f) => f.location)).toEqual(['pantry', 'pantry']);
+  });
+});
+
 describe('adding to My Food', () => {
-  async function add(text: string) {
+  async function add(text: string, where?: 'fridge' | 'freezer' | 'pantry') {
     const db = nodeDb();
     await migrate(db);
-    const names = await addFoodText(db, text);
+    const names = await addFoodText(db, text, where);
     const items = await repo.listItems(db);
     return { names, item: (name: string) => items.find((i) => i.name === name), count: items.length };
   }
@@ -215,5 +242,43 @@ describe('adding to My Food', () => {
     const { names, item } = await add('cream cheese best by January 4, 2027');
     expect(names).toEqual(['cream cheese']);
     expect(item('cream cheese')).toMatchObject({ expiresAt: '2027-01-04', expiryEstimated: false, dateKind: 'best-by' });
+  });
+
+  test.each([
+    ['frozen peas', 'frozen pea', 'veg', 240],
+    ['frozen corn', 'frozen corn', 'veg', 240],
+    ['frozen berries', 'frozen berry', 'berries', 240],
+    ['frozen pizza', 'frozen pizza', 'frozen_meals', 180],
+    ['frozen spinach', 'frozen spinach', 'veg', 240],
+    // Spanish, read by quick add: "congelados" comes after the food.
+    ['chícharos congelados', 'chícharo congelado', 'veg', 240],
+  ])('%s is saved in the freezer, for its freezer time', async (text, name, group, days) => {
+    const { item } = await add(text);
+    expect(item(name)).toMatchObject({ location: 'freezer', group, expiryEstimated: true, dateKind: 'estimated' });
+    expect(daysUntil(item(name)!.expiresAt)).toBe(days);
+  });
+
+  test('the singular name quick add reads ("frozen pea") is saved in the freezer too', async () => {
+    const db = nodeDb();
+    await migrate(db);
+    for (const e of parseQuickAdd('frozen peas and frozen corn')) await repo.addItem(db, e);
+    const items = await repo.listItems(db);
+    for (const name of ['frozen pea', 'frozen corn']) {
+      const food = items.find((i) => i.name === name);
+      expect(food).toMatchObject({ location: 'freezer', group: 'veg' });
+      expect(daysUntil(food!.expiresAt)).toBe(240);
+    }
+  });
+
+  test('a place picked in the add box still wins', async () => {
+    const { item } = await add('frozen peas, milk', 'fridge');
+    expect(item('frozen pea')?.location).toBe('fridge');
+    expect(daysUntil(item('frozen pea')!.expiresAt)).toBe(7);
+    expect(item('milk')?.location).toBe('fridge');
+  });
+
+  test('food sold thawed ("previously frozen") goes in the fridge', async () => {
+    const { item } = await add('previously frozen salmon');
+    expect(item('previously frozen salmon')).toMatchObject({ location: 'fridge', group: 'seafood' });
   });
 });

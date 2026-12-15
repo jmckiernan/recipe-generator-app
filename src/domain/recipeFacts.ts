@@ -13,7 +13,7 @@ import type { Recipe } from './types';
 import { readyMinutes, waitAhead, type WaitAhead } from './waitTime';
 import { violatesAllergies, recipeHasFood, isSpicy } from './taste';
 import { matchesTypesWith, RECIPE_TYPES, type RecipeTypeId } from './recipeTypes';
-import { ingredientMatches } from './normalize';
+import { ingredientMatches, staplesCover } from './normalize';
 import { recipeMacros, type Macros } from './nutrition';
 
 interface Facts {
@@ -89,7 +89,7 @@ export function isStapleCached(name: string, staples: string[], key = listKey(st
   }
   let v = m.get(name);
   if (v === undefined) {
-    v = staples.some((s) => ingredientMatches(s, name) || ingredientMatches(name, s));
+    v = staplesCover(staples, name);
     m.set(name, v);
   }
   return v;
