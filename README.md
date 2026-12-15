@@ -1321,6 +1321,17 @@ the front, at most every 6 hours, signed in or not (`src/sync/bank.ts`).
   that says "microwave to reheat" isn't a microwave meal. They're also chips under "Kind of
   recipe" on Tonight and Week plan (`src/domain/recipeTypes.ts`). Sets are rules over recipe fields (`src/domain/collections.ts`), never id lists,
   and skip recipes with an allergen for whoever you're cooking for.
+- **Your own collections** come first on Collections ("Sunday dinners", "Grandma's recipes"):
+  a name, an icon and an optional note. Fill one from "Add recipes" (search every recipe, or
+  pick from Want to cook, your own recipes or any other collection), from "Add to collection"
+  on any recipe's page, with "Write a recipe" (yourself or with the AI; it goes straight into
+  the collection), or with "Ideas with AI" (new dishes that fit its name, note and what's in
+  it; adding one saves it to My recipes). Take a recipe out with its ✕ (with Undo), rename,
+  or delete the collection; the recipes themselves stay. The ready-made sets can't be
+  changed. You chose what's in yours, so a recipe with an allergen for whoever you're
+  cooking for isn't hidden there: it goes last and says so. Kept on this device in
+  `user_collections` and `user_collection_recipes` (`src/db/userCollections.ts`,
+  `src/domain/userCollections.ts`); not shared with the household yet.
 
 ## Admin
 

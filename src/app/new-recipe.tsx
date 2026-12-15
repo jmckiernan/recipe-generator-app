@@ -1,7 +1,8 @@
 // Add your own recipe or just an idea ("avocado toast with pickled onions" from a
 // café), optionally have the AI write the full recipe, then save it to Want to
-// cook and/or Liked. With ?id=... it edits one of your recipes; &fill=1 starts
-// the AI right away (from an idea's "Write the full recipe" button).
+// cook and/or Liked, and into any of your own collections. With ?id=... it edits one
+// of your recipes; &fill=1 starts the AI right away (from an idea's "Write the full
+// recipe" button). ?collection=<id> comes from one of your collections: it's picked.
 
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
@@ -14,6 +15,8 @@ import { useFeatureLocked } from '../sync/usePlan';
 import { buildUserRecipe, draftFrom, EMPTY_DRAFT, parseUserIngredients, type RecipeDraft } from '../domain/userRecipe';
 import type { Recipe } from '../domain/types';
 import * as repo from '../db/repo';
+import { setInCollection } from '../db/userCollections';
+import { collectionsWith, DEFAULT_COLLECTION_ICON } from '../domain/userCollections';
 import { Button, useColors, Card, Chip, H2, Input, Muted, Row } from '../components/ui';
 import { Page, useWide } from '../components/layout';
 import { useT } from '../i18n/LanguageProvider';
@@ -31,7 +34,7 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
 
 export default function NewRecipe() {
   const { t } = useT();
-  const { id, fill } = useLocalSearchParams<{ id?: string; fill?: string }>();
+  const { id, fill, collection } = useLocalSearchParams<{ id?: string; fill?: string; collection?: string }>();
   const data = useAppData();
   // Your own drinks are kept apart from food (state.tsx), so look there too.
   const editing = id ? [...data.savedRecipes, ...data.drinks].find((r) => r.id === id && r.source === 'user') : undefined;
@@ -43,10 +46,10 @@ export default function NewRecipe() {
     );
   }
   // Keyed so the form starts fresh from whichever recipe it's given.
-  return <RecipeForm key={editing?.id ?? 'new'} editing={editing} autoFill={!!fill} />;
+  return <RecipeForm key={editing?.id ?? 'new'} editing={editing} autoFill={!!fill} collection={collection} />;
 }
 
-function RecipeForm({ editing, autoFill }: { editing?: Recipe; autoFill: boolean }) {
+function RecipeForm({ editing, autoFill, collection }: { editing?: Recipe; autoFill: boolean; collection?: string }) {
   const { t } = useT();
   const C = useColors();
   const db = useSQLiteContext();
@@ -57,8 +60,23 @@ function RecipeForm({ editing, autoFill }: { editing?: Recipe; autoFill: boolean
   const [draft, setDraft] = useState<RecipeDraft>(() => (editing ? draftFrom(editing) : EMPTY_DRAFT));
   // Starts from the recipe being edited; the AI's version replaces it when you use one.
   const [base, setBase] = useState<Recipe | undefined>(editing);
-  const [bookmarked, setBookmarked] = useState(mark ? mark.bookmarked : true);
+  // Started from one of your collections: it goes there, and Want to cook only if you choose.
+  const [bookmarked, setBookmarked] = useState(mark ? mark.bookmarked : !collection);
   const [liked, setLiked] = useState(mark ? mark.liked : true);
+  // Your collections it goes in: the ones it's in already, and the one you came from.
+  const [inCollections, setInCollections] = useState<Set<string>>(() => {
+    const now = editing ? collectionsWith(data.userCollections, editing.id) : new Set<string>();
+    // Only your collections get a chip and are saved to, so an unknown id does nothing.
+    if (collection) now.add(collection);
+    return now;
+  });
+  const toggleCollection = (cid: string) =>
+    setInCollections((cur) => {
+      const next = new Set(cur);
+      if (next.has(cid)) next.delete(cid);
+      else next.add(cid);
+      return next;
+    });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const [why, setWhy] = useState<string | undefined>(editing?.why);
@@ -111,6 +129,10 @@ function RecipeForm({ editing, autoFill }: { editing?: Recipe; autoFill: boolean
       const recipe = buildUserRecipe(draft, base ? { ...base, why } : undefined);
       await repo.saveRecipe(db, recipe);
       if (bookmarked || liked || mark) await repo.setMark(db, recipe, { bookmarked, liked });
+      for (const c of data.userCollections) {
+        const want = inCollections.has(c.id);
+        if (want !== c.recipeIds.includes(recipe.id)) await setInCollection(db, c.id, recipe.id, want);
+      }
       await data.refresh();
       router.replace({ pathname: '/recipe/[id]', params: { id: recipe.id } });
     } catch (e) {
@@ -202,6 +224,21 @@ function RecipeForm({ editing, autoFill }: { editing?: Recipe; autoFill: boolean
             ? t('library.newRecipe.likedHelp')
             : t('library.newRecipe.notLikedHelp')}
         </Muted>
+        {data.userCollections.length > 0 && (
+          <View style={{ gap: 6, marginTop: 6 }}>
+            <Text style={{ fontSize: 14, fontWeight: '600', color: C.text }}>{t('library.myCollections.alsoIn')}</Text>
+            <Row>
+              {data.userCollections.map((c) => (
+                <Chip
+                  key={c.id}
+                  label={`${c.icon || DEFAULT_COLLECTION_ICON} ${c.name}${inCollections.has(c.id) ? ' ✓' : ''}`}
+                  active={inCollections.has(c.id)}
+                  onPress={() => toggleCollection(c.id)}
+                />
+              ))}
+            </Row>
+          </View>
+        )}
       </Card>
 
       {error && <Text style={{ color: C.danger }}>{error}</Text>}

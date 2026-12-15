@@ -135,7 +135,7 @@ All plan tests run with the clock fixed at Wed 2027-03-10 15:00 UTC.
 | Who's cooking: a person you cook for can be picked ("Cook: Mia"), kept after a reload, and the other household member sees it within 20 s | plan › who's cooking | ✓ |
 | The plan never shows an allergen | allergies (sweep) | ✓ |
 
-## 7. Library: Simple meals, Drinks, Store meals, Collections, Meal prep (`library`, `allergies`)
+## 7. Library: Simple meals, Drinks, Store meals, Collections, Meal prep (`library`, `allergies`, `collections`)
 
 | Workflow | Spec | Status |
 |---|---|---|
@@ -150,6 +150,11 @@ All plan tests run with the clock fixed at Wed 2027-03-10 15:00 UTC.
 | Store meals: "I shop here" → "✓", "+ List (n)" adds under that store, kept, list shows the store | library | ✓ |
 | Store meals for every store, Collections, Meal prep, Simple meals with each allergy | allergies (sweep) | ✓ |
 | Opened by address: no allergen even for a moment | allergies | ✓ (was E2E-052) |
+| Your own collections: make one, add from search, ✕ out and Undo, rename and change icon, kept after a reload, delete (asked first; the recipe stays) | collections | ✓ (mobile, desktop, es) |
+| Your own collections: add from a built-in one; the built-in one offers no add, edit, delete or ✕ | collections | ✓ |
+| "Add to collection" on a recipe: make one there ("In 1 collection"), take it out again | collections | ✓ (mobile, desktop) |
+| "Write a recipe" from a collection: it's picked on the form, Want to cook isn't, and the saved recipe is in it | collections | ✓ |
+| "Ideas with AI" on a collection: the prompt names it and what you asked; an added idea is saved to My recipes and stays after a reload | collections | ✓ |
 
 ## 8. Shopping list
 

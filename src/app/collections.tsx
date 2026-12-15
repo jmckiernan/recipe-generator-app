@@ -6,6 +6,10 @@
 // and gear ("vitamix", "creami", "no cook", "chicken"); "Made with" and the no-cook /
 // no-bake / microwave chips narrow it further. All local (domain/search), works offline.
 // ?q=, ?gear=air-fryer,ninja-creami and ?type=no-cook open with those set.
+//
+// Your own collections (domain/userCollections) come first: make one, add any recipe
+// to it, write new ones into it yourself or with the AI, rename or delete it. The
+// built-in ones can't be changed. ?c=<id>&panel=add opens one of yours on "Add recipes".
 
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -30,6 +34,9 @@ import { useSimpleMeals } from '../components/useSimpleMeals';
 import { t as tr } from '../i18n';
 import { useT } from '../i18n/LanguageProvider';
 import { makeStyles } from '../components/useTheme';
+import { AddRecipesPanel, CollectionForm, CollectionIdeas, useCollectionEditing } from '../components/MyCollections';
+import { confirm } from '../components/confirm';
+import type { Recipe } from '../domain/types';
 
 /** Recipes shown in each row on the overview. */
 const ROW = 12;
@@ -42,25 +49,40 @@ function canMakeLabel(c: Collection): string {
   return c.canMakeNow ? tr('library.collectionsScreen.canMakeNow', { count: c.canMakeNow }) : tr('library.collectionsScreen.noneNow');
 }
 
-function RecipeTile({ e, bookmarked, width }: { e: CollectionEntry; bookmarked?: boolean; width?: number }) {
+function RecipeTile({
+  e,
+  bookmarked,
+  width,
+  onRemove,
+}: {
+  e: CollectionEntry;
+  bookmarked?: boolean;
+  width?: number;
+  /** In one of your collections: a ✕ that takes it out. */
+  onRemove?: () => void;
+}) {
   const { t } = useT();
   const st = useCollectionStyles();
   const r = e.recipe;
   const status = entryStatus(e);
   const origin = r.source === 'user' ? t('library.collectionsScreen.yourRecipe') : r.source === 'ai' ? t('library.collectionsScreen.savedIdea') : '';
   const meta = [minutesLabel(r), origin].filter(Boolean).join(' · ');
-  return (
+  const tile = (
     <Pressable
       accessibilityRole="link"
       onPress={() => router.push({ pathname: '/recipe/[id]', params: { id: r.id } })}
-      style={({ hovered }: PressState) => [st.tile, width ? { width } : null, hovered && st.tileHover]}
+      style={({ hovered }: PressState) => [st.tile, width ? { width } : null, onRemove ? st.tileRemovable : null, hovered && st.tileHover]}
     >
       <Text style={st.tileTitle} numberOfLines={2}>
         {bookmarked ? '🔖 ' : ''}
         {r.title}
       </Text>
       {meta ? <Text style={st.meta}>{meta}</Text> : null}
-      {status ? (
+      {e.unsafe ? (
+        <Text style={st.unsafe} numberOfLines={2}>
+          {t('library.myCollections.unsafe')}
+        </Text>
+      ) : status ? (
         <Text style={[st.status, e.canMake && st.ready]} numberOfLines={1}>
           {e.canMake ? '✓ ' : ''}
           {status}
@@ -68,22 +90,106 @@ function RecipeTile({ e, bookmarked, width }: { e: CollectionEntry; bookmarked?:
       ) : null}
     </Pressable>
   );
+  if (!onRemove) return tile;
+  // A sibling of the link, not inside it: a button inside a link is one control too many.
+  return (
+    <View style={width ? { width } : { flex: 1 }}>
+      {tile}
+      <Pressable
+        onPress={onRemove}
+        accessibilityRole="button"
+        accessibilityLabel={t('library.myCollections.removeLabel', { title: r.title })}
+        hitSlop={6}
+        style={({ hovered }: PressState) => [st.remove, hovered && st.removeHover]}
+      >
+        <Text style={st.removeText}>✕</Text>
+      </Pressable>
+    </View>
+  );
 }
 
-function Overview({ collections }: { collections: Collection[] }) {
+/** One collection on the overview: its name, what it is, and a scrolling row of its recipes. */
+function CollectionRow({ c, sort, open }: { c: Collection; sort: CollectionSort; open: (c: Collection, panel?: 'add') => void }) {
   const { t } = useT();
   const st = useCollectionStyles();
   const { markOf } = useAppData();
+  const empty = c.entries.length === 0;
+  return (
+    <View style={{ gap: 8 }}>
+      <SectionTitle
+        right={
+          empty ? undefined : (
+            <Pressable onPress={() => open(c)} accessibilityRole="link" accessibilityLabel={t('library.collectionsScreen.seeAllLabel', { title: c.title })} hitSlop={8}>
+              <Text style={st.link}>{t('library.collectionsScreen.seeAll', { count: c.entries.length })}</Text>
+            </Pressable>
+          )
+        }
+      >
+        {c.icon} {c.title}
+      </SectionTitle>
+      {(c.blurb || !empty) && (
+        <Muted>
+          {c.blurb ? `${c.blurb}${c.entries.length ? ' · ' : ''}` : ''}
+          {c.entries.length ? <Text style={c.canMakeNow ? st.ready : undefined}>{canMakeLabel(c)}</Text> : null}
+        </Muted>
+      )}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingBottom: 4 }}>
+        {sortEntries(c.entries, sort)
+          .slice(0, ROW)
+          .map((e) => (
+            <RecipeTile key={e.recipe.id} e={e} width={200} bookmarked={markOf(e.recipe.id)?.bookmarked} />
+          ))}
+        {empty && c.mine ? (
+          <Pressable onPress={() => open(c, 'add')} accessibilityRole="button" style={[st.tile, st.more, { width: 200 }]}>
+            <Text style={st.meta}>{t('library.myCollections.nothingYet')}</Text>
+            <Text style={st.link}>{t('library.myCollections.addRecipes')}</Text>
+          </Pressable>
+        ) : (
+          <Pressable onPress={() => open(c)} accessibilityRole="link" style={[st.tile, st.more]}>
+            <Text style={st.link}>{t('library.collectionsScreen.seeAll', { count: c.entries.length })}</Text>
+          </Pressable>
+        )}
+      </ScrollView>
+    </View>
+  );
+}
+
+function Overview({ collections, mine }: { collections: Collection[]; mine: Collection[] }) {
+  const { t } = useT();
+  const st = useCollectionStyles();
+  const edit = useCollectionEditing();
   const [sort, setSort] = useState<CollectionSort>('default');
+  const [making, setMaking] = useState(false);
   const byCanMake = sort === 'can-make';
   // "Can make now": collections with the most you can make first, and those recipes first in each row.
-  const shown = byCanMake ? [...collections].sort((a, b) => b.canMakeNow - a.canMakeNow) : collections;
+  const byMost = (list: Collection[]) => (byCanMake ? [...list].sort((a, b) => b.canMakeNow - a.canMakeNow) : list);
+  const shown = byMost(collections);
+  const shownMine = byMost(mine);
   const { seasonal } = useLocalSearchParams<{ seasonal?: string }>();
-  const open = (c: Collection) =>
+  const open = (c: Collection, panel?: 'add') =>
     router.push({
       pathname: '/collections',
-      params: { c: c.id, ...(byCanMake ? { sort: 'can-make' } : {}), ...(seasonal === '1' ? { seasonal: '1' } : {}) },
+      params: {
+        c: c.id,
+        ...(byCanMake ? { sort: 'can-make' } : {}),
+        ...(seasonal === '1' ? { seasonal: '1' } : {}),
+        ...(panel ? { panel } : {}),
+      },
     });
+  // A new collection opens straight onto "Add recipes".
+  const create = async (fields: { name: string; icon: string; note: string }) => {
+    const id = await edit.create(fields);
+    setMaking(false);
+    router.push({ pathname: '/collections', params: { c: id, panel: 'add' } });
+  };
+  const form = (
+    <CollectionForm
+      title={t('library.myCollections.newTitle')}
+      submitLabel={t('library.myCollections.create')}
+      onSubmit={create}
+      onCancel={() => setMaking(false)}
+    />
+  );
 
   return (
     <>
@@ -96,37 +202,79 @@ function Overview({ collections }: { collections: Collection[] }) {
         value={sort}
         onChange={setSort}
       />
-      {shown.map((c) => (
-        <View key={c.id} style={{ gap: 8 }}>
-          <SectionTitle
-            right={
-              <Pressable onPress={() => open(c)} accessibilityRole="link" accessibilityLabel={t('library.collectionsScreen.seeAllLabel', { title: c.title })} hitSlop={8}>
-                <Text style={st.link}>{t('library.collectionsScreen.seeAll', { count: c.entries.length })}</Text>
-              </Pressable>
-            }
-          >
-            {c.icon} {c.title}
-          </SectionTitle>
-          <Muted>
-            {c.blurb} · <Text style={c.canMakeNow ? st.ready : undefined}>{canMakeLabel(c)}</Text>
-          </Muted>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingBottom: 4 }}>
-            {sortEntries(c.entries, sort)
-              .slice(0, ROW)
-              .map((e) => (
-                <RecipeTile key={e.recipe.id} e={e} width={200} bookmarked={markOf(e.recipe.id)?.bookmarked} />
-              ))}
-            <Pressable onPress={() => open(c)} accessibilityRole="link" style={[st.tile, st.more]}>
-              <Text style={st.link}>{t('library.collectionsScreen.seeAll', { count: c.entries.length })}</Text>
+      <View style={st.group}>
+        <View style={st.groupHead}>
+          <Text style={st.groupTitle} accessibilityRole="header">
+            {t('library.myCollections.yoursTitle')}
+          </Text>
+          {mine.length > 0 && !making && (
+            <Pressable onPress={() => setMaking(true)} accessibilityRole="button" hitSlop={8} testID="new-collection">
+              <Text style={st.link}>{t('library.myCollections.newCollection')}</Text>
             </Pressable>
-          </ScrollView>
+          )}
         </View>
-      ))}
+        {making ? (
+          form
+        ) : mine.length === 0 ? (
+          <Card>
+            <Text style={st.tileTitle}>{t('library.myCollections.emptyTitle')}</Text>
+            <Muted>{t('library.myCollections.emptyBody')}</Muted>
+            <Row>
+              <Button label={t('library.myCollections.newCollection')} onPress={() => setMaking(true)} />
+            </Row>
+          </Card>
+        ) : null}
+        {shownMine.map((c) => (
+          <CollectionRow key={c.id} c={c} sort={sort} open={open} />
+        ))}
+      </View>
+      {shown.length > 0 && (
+        <View style={st.group}>
+          <View style={{ gap: 2 }}>
+            <Text style={st.groupTitle} accessibilityRole="header">
+              {t('library.myCollections.readyMadeTitle')}
+            </Text>
+            <Muted>{t('library.myCollections.readyMadeNote')}</Muted>
+          </View>
+          {shown.map((c) => (
+            <CollectionRow key={c.id} c={c} sort={sort} open={open} />
+          ))}
+        </View>
+      )}
     </>
   );
 }
 
-function FullList({ c, initialSort }: { c: Collection; initialSort: CollectionSort }) {
+/** "Your collection · note · 4 recipes · 2 you can make now". */
+function About({ c }: { c: Collection }) {
+  const { t } = useT();
+  const st = useCollectionStyles();
+  const about = [c.mine ? t('library.myCollections.yourCollection') : '', c.blurb, t('common.recipes', { count: c.entries.length })].filter(Boolean).join(' · ');
+  return (
+    <Muted>
+      {about}
+      {c.entries.length > 0 && (
+        <>
+          {' · '}
+          <Text style={c.canMakeNow ? st.ready : undefined}>{canMakeLabel(c)}</Text>
+        </>
+      )}
+    </Muted>
+  );
+}
+
+function FullList({
+  c,
+  initialSort,
+  onRemove,
+  about = true,
+}: {
+  c: Collection;
+  initialSort: CollectionSort;
+  onRemove?: (r: Recipe) => void;
+  /** Say what it is above the list (your own collections say it above their buttons). */
+  about?: boolean;
+}) {
   const { t } = useT();
   const st = useCollectionStyles();
   const { markOf } = useAppData();
@@ -136,19 +284,110 @@ function FullList({ c, initialSort }: { c: Collection; initialSort: CollectionSo
   const sorted = sortEntries(c.entries, sort);
   return (
     <>
-      <Muted>
-        {c.blurb} · {t('common.recipes', { count: c.entries.length })} · <Text style={c.canMakeNow ? st.ready : undefined}>{canMakeLabel(c)}</Text>
-      </Muted>
-      <Segmented label={t('library.collectionsScreen.sort')} options={sortOptions()} value={sort} onChange={setSort} />
+      {about && <About c={c} />}
+      {c.entries.length > 1 && <Segmented label={t('library.collectionsScreen.sort')} options={sortOptions()} value={sort} onChange={setSort} />}
       <Grid columns={cols} gap={12}>
         {sorted.slice(0, limit).map((e) => (
-          <RecipeTile key={e.recipe.id} e={e} bookmarked={markOf(e.recipe.id)?.bookmarked} />
+          <RecipeTile
+            key={e.recipe.id}
+            e={e}
+            bookmarked={markOf(e.recipe.id)?.bookmarked}
+            onRemove={onRemove ? () => onRemove(e.recipe) : undefined}
+          />
         ))}
       </Grid>
       {sorted.length > limit && (
         <Pressable onPress={() => setLimit(limit + PAGE_SIZE)} accessibilityRole="button" style={st.showMore}>
           <Text style={st.link}>{t('library.collectionsScreen.showMore', { count: sorted.length - limit })}</Text>
         </Pressable>
+      )}
+    </>
+  );
+}
+
+type Panel = 'add' | 'ai' | 'edit';
+const isPanel = (p: string | undefined): p is Panel => p === 'add' || p === 'ai' || p === 'edit';
+
+/**
+ * One of your own collections in full: its recipes (each with a ✕ to take it out), and
+ * Add recipes, Write a recipe, Ideas with AI, Edit and Delete.
+ */
+function MineCollection({
+  c,
+  others,
+  initialSort,
+  initialPanel,
+}: {
+  c: Collection;
+  /** The other collections, built-in and yours, to add recipes from. */
+  others: Collection[];
+  initialSort: CollectionSort;
+  initialPanel?: Panel;
+}) {
+  const { t } = useT();
+  const st = useCollectionStyles();
+  const edit = useCollectionEditing();
+  const [panel, setPanel] = useState<Panel | undefined>(initialPanel);
+  const [removed, setRemoved] = useState<Recipe>();
+  const toggle = (p: Panel) => setPanel(panel === p ? undefined : p);
+
+  async function remove(r: Recipe) {
+    await edit.setIn(c.id, r, false);
+    setRemoved(r);
+  }
+  async function undo() {
+    if (!removed) return;
+    await edit.setIn(c.id, removed, true);
+    setRemoved(undefined);
+  }
+  async function deleteIt() {
+    if (!(await confirm(t('library.myCollections.deleteTitle', { name: c.title }), t('library.myCollections.deleteBody'), t('common.delete')))) return;
+    // Leave first, so this page never shows the collection as gone.
+    router.navigate('/collections');
+    await edit.remove(c.id);
+  }
+
+  return (
+    <>
+      <About c={c} />
+      <Row style={{ gap: 6 }}>
+        <Chip label={t('library.myCollections.addRecipes')} active={panel === 'add'} onPress={() => toggle('add')} />
+        <Chip
+          label={t('library.myCollections.writeRecipe')}
+          onPress={() => router.push({ pathname: '/new-recipe', params: { collection: c.id } })}
+        />
+        <Chip label={t('library.myCollections.aiIdeas')} active={panel === 'ai'} onPress={() => toggle('ai')} />
+        <Chip label={t('common.edit')} active={panel === 'edit'} onPress={() => toggle('edit')} />
+        <Chip label={t('library.myCollections.deleteCollection')} onPress={deleteIt} />
+      </Row>
+      {panel === 'edit' && (
+        <CollectionForm
+          title={t('library.myCollections.editTitle')}
+          submitLabel={t('common.save')}
+          initial={{ name: c.title, icon: c.icon, note: c.blurb }}
+          onSubmit={async (fields) => {
+            await edit.update(c.id, fields);
+            setPanel(undefined);
+          }}
+          onCancel={() => setPanel(undefined)}
+        />
+      )}
+      {panel === 'add' && <AddRecipesPanel collection={c} others={others} onDone={() => setPanel(undefined)} />}
+      {panel === 'ai' && <CollectionIdeas collection={c} onDone={() => setPanel(undefined)} />}
+      {removed && (
+        <Row>
+          <Muted>{t('library.myCollections.removed', { title: removed.title })}</Muted>
+          <Pressable onPress={undo} accessibilityRole="button" hitSlop={8}>
+            <Text style={st.link}>{t('common.undo')}</Text>
+          </Pressable>
+        </Row>
+      )}
+      {c.entries.length === 0 ? (
+        <Card>
+          <Muted>{t('library.myCollections.empty')}</Muted>
+        </Card>
+      ) : (
+        <FullList key={c.id} c={c} initialSort={initialSort} onRemove={remove} about={false} />
       )}
     </>
   );
@@ -263,9 +502,9 @@ export default function Collections() {
 function CollectionsScreen() {
   const { t } = useT();
   const st = useCollectionStyles();
-  const params = useLocalSearchParams<{ c?: string; sort?: string; seasonal?: string; q?: string; gear?: string; type?: string }>();
+  const params = useLocalSearchParams<{ c?: string; sort?: string; seasonal?: string; q?: string; gear?: string; type?: string; panel?: string }>();
   const wide = useWide();
-  const { ready, collections: everything } = useCollections();
+  const { ready, collections: everything, mine: allMine } = useCollections();
   const { planningProfile } = useAppData();
   // Seasonal filter: only recipes with produce in season now, or seasonal comfort food.
   const seasonal = params.seasonal === '1';
@@ -273,6 +512,15 @@ function CollectionsScreen() {
     () => (seasonal ? seasonalCollections(everything, new Date(), planningProfile.staples) : everything),
     [seasonal, everything, planningProfile.staples],
   );
+  // Yours are filtered the same way but never hidden: you'd lose the way to fill one.
+  const mine = useMemo(
+    () =>
+      seasonal
+        ? allMine.map((c) => seasonalCollections([c], new Date(), planningProfile.staples)[0] ?? { ...c, entries: [], canMakeNow: 0 })
+        : allMine,
+    [seasonal, allMine, planningProfile.staples],
+  );
+  const all = useMemo(() => [...mine, ...collections], [mine, collections]);
   // Search and filters. Kept in the address so Back from a recipe keeps them.
   const [query, setQuery] = useState(params.q ?? '');
   const [gear, setGear] = useState<string[]>(() => cleanGear(listParam(params.gear)) ?? []);
@@ -299,7 +547,7 @@ function CollectionsScreen() {
       <Chip label={t('library.collectionsScreen.seasonal')} active={seasonal} onPress={() => router.setParams({ seasonal: seasonal ? undefined : '1' })} />
     </Row>
   );
-  const current = params.c ? collections.find((c) => c.id === params.c) : undefined;
+  const current = params.c ? all.find((c) => c.id === params.c) : undefined;
   const back = (
     <Pressable
       onPress={() => router.navigate(seasonal ? { pathname: '/collections', params: { seasonal: '1' } } : '/collections')}
@@ -315,7 +563,15 @@ function CollectionsScreen() {
         {back}
         {!wide && current && <Text style={st.heading}>{`${current.icon} ${current.title}`}</Text>}
         {seasonalChip}
-        {current ? (
+        {current?.mine ? (
+          <MineCollection
+            key={current.id}
+            c={current}
+            others={all.filter((c) => c.id !== current.id && c.entries.length > 0)}
+            initialSort={isSort(params.sort) ? params.sort : 'default'}
+            initialPanel={isPanel(params.panel) ? params.panel : undefined}
+          />
+        ) : current ? (
           <FullList key={current.id} c={current} initialSort={isSort(params.sort) ? params.sort : 'default'} />
         ) : (
           <Card>
@@ -350,7 +606,7 @@ function CollectionsScreen() {
         <SearchResults
           // A new search starts from the first page.
           key={`${searched}|${gear.join(',')}|${types.join(',')}`}
-          collections={collections}
+          collections={all}
           search={search}
           gear={gear}
           types={types}
@@ -361,7 +617,7 @@ function CollectionsScreen() {
           <CookingFor />
           <SimpleMealsLink />
           {seasonalChip}
-          {collections.length === 0 ? (
+          {collections.length === 0 && (
             <Card>
               <Muted>
                 {!ready
@@ -371,9 +627,8 @@ function CollectionsScreen() {
                     : t('library.collectionsScreen.noBank')}
               </Muted>
             </Card>
-          ) : (
-            <Overview collections={collections} />
           )}
+          {ready && <Overview collections={collections} mine={mine} />}
         </>
       )}
     </Page>
@@ -400,4 +655,22 @@ const useCollectionStyles = makeStyles((C) => ({
   heading: { fontSize: 22, fontWeight: '700', color: C.text },
   showMore: { alignSelf: 'center', paddingVertical: 10 },
   filterLabel: { fontSize: 12, fontWeight: '600', color: C.muted, textTransform: 'uppercase', letterSpacing: 0.5 },
+  unsafe: { fontSize: 13, color: C.danger },
+  tileRemovable: { paddingRight: 40 },
+  remove: {
+    position: 'absolute',
+    top: 8,
+    right: 8,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: C.bg,
+  },
+  removeHover: { backgroundColor: C.dangerSoft },
+  removeText: { color: C.muted, fontSize: 13, fontWeight: '700' },
+  group: { gap: 18 },
+  groupHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 },
+  groupTitle: { fontSize: 22, fontWeight: '800', color: C.text },
 }));

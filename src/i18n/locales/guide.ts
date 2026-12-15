@@ -851,11 +851,13 @@ export const en = {
         h4: '"Uses what\'s expiring" shows up when at least 3 recipes use food from My Food that expires soon. "New this week" lists bank recipes added or changed in the last 7 days, but is skipped when that\'s most of the bank (right after a first download).',
         h5: 'Each set says how many you can make now from My Food. Order by "Can make now" to put those first; "See all" opens the full list with more sorts.',
         h6: 'Recipes with an allergen for whoever you\'re cooking for are left out of every set, as on Tonight.',
+        h7: 'Your collections come first: "New collection" makes one with a name, an icon and a note. Add any recipe to it with "Add recipes" (search, Want to cook, your recipes, or any other collection) or "Add to collection" on a recipe; "Write a recipe" adds one you write (or the AI writes); "Ideas with AI" suggests new dishes that fit it. Rename or delete yours any time; the ready-made sets can\'t be changed. One with an allergen stays in yours, last, and says so. Yours are kept on this device.',
       },
       check: {
         c1: 'Open Collections: Weeknight in 20, High-protein, Italian, and others show, each with "N you can make now".',
         c2: 'Add spaghetti and parmesan to My Food: the count goes up on sets with pasta, and "Can make now" puts those first.',
         c3: 'Add a peanut allergy in Taste: peanut recipes disappear from every set.',
+        c4: 'Tap "New collection", name it, add two recipes from Weeknight in 20, then open a recipe and tap "Add to collection": it shows "In 1 collection". Delete the collection: the recipes are still there.',
       },
     },
     'add-recipe': {
@@ -2195,11 +2197,13 @@ export const es: typeof en = {
         h4: '"Usa lo que está por vencer" aparece cuando al menos 3 recetas usan comida de Mi comida que vence pronto. "Nuevo esta semana" muestra recetas del banco agregadas o cambiadas en los últimos 7 días, pero se omite cuando son casi todo el banco (justo después de la primera descarga).',
         h5: 'Cada colección dice cuántas puedes preparar ya con Mi comida. Ordena por "Puedes preparar ya" para ponerlas primero; "Ver todo" abre la lista completa con más formas de ordenar.',
         h6: 'Las recetas con un alérgeno para quienes van a comer quedan fuera de todas las colecciones, igual que en Esta noche.',
+        h7: 'Tus colecciones van primero: "Nueva colección" crea una con nombre, ícono y nota. Agrégale cualquier receta con "Agregar recetas" (búsqueda, Quiero cocinarla, tus recetas o cualquier otra colección) o con "Agregar a una colección" en una receta; "Escribir una receta" agrega una que escribes tú (o la IA); "Ideas con IA" sugiere platillos nuevos que encajan con ella. Cámbiale el nombre o elimínala cuando quieras; las colecciones listas no se pueden cambiar. Una receta con un alérgeno se queda en las tuyas, al final, y lo dice. Las tuyas se guardan en este dispositivo.',
       },
       check: {
         c1: 'Abre Colecciones: aparecen Entre semana en 20, Alta en proteína, Italiana y otras, cada una con "N que puedes preparar ya".',
         c2: 'Agrega espagueti y parmesano a Mi comida: el número sube en las colecciones con pasta, y "Puedes preparar ya" las pone primero.',
         c3: 'Agrega una alergia al cacahuate en Gustos: las recetas con cacahuate desaparecen de todas las colecciones.',
+        c4: 'Toca "Nueva colección", ponle nombre, agrega dos recetas de Entre semana en 20, luego abre una receta y toca "Agregar a una colección": dice "En 1 colección". Elimina la colección: las recetas siguen ahí.',
       },
     },
     'add-recipe': {
