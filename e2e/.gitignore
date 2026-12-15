@@ -1,0 +1,3 @@
+# Playwright output (screenshots, traces, the HTML report).
+.results/
+.report/
