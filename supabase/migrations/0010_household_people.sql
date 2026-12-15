@@ -8,6 +8,10 @@
 --
 -- Until this runs, the app keeps people on each phone and uploads them afterwards,
 -- and members' dislikes/portions simply aren't shared yet.
+--
+-- The adult sizes (small_adult, large_adult, xl_adult) came later: 0021_adult_portions.sql
+-- adds them to a database that ran an earlier copy of this file. They're here too so
+-- running this again doesn't take them away.
 
 -- ---------------------------------------------------------------------------
 -- 1. Members: dislikes, portion, prefers mild
@@ -22,7 +26,7 @@ do $$
 begin
   if not exists (select 1 from pg_constraint where conname = 'household_members_portion_check') then
     alter table public.household_members
-      add constraint household_members_portion_check check (portion in ('adult', 'teen', 'child', 'small'));
+      add constraint household_members_portion_check check (portion in ('small_adult', 'adult', 'large_adult', 'xl_adult', 'teen', 'child', 'small'));
   end if;
 end $$;
 
@@ -32,7 +36,7 @@ language plpgsql security definer set search_path = public as $$
 begin
   update household_members
      set dislikes = coalesce(p_dislikes, '{}'),
-         portion  = case when p_portion in ('adult', 'teen', 'child', 'small') then p_portion else 'adult' end,
+         portion  = case when p_portion in ('small_adult', 'adult', 'large_adult', 'xl_adult', 'teen', 'child', 'small') then p_portion else 'adult' end,
          mild     = coalesce(p_mild, false)
    where user_id = auth.uid();
 end $$;
@@ -51,7 +55,7 @@ create table if not exists public.household_people (
   name         text not null check (char_length(name) between 1 and 40),
   allergies    text[] not null default '{}',
   dislikes     text[] not null default '{}',
-  portion      text not null default 'child' check (portion in ('adult', 'teen', 'child', 'small')),
+  portion      text not null default 'child' check (portion in ('small_adult', 'adult', 'large_adult', 'xl_adult', 'teen', 'child', 'small')),
   mild         boolean not null default false,
   deleted      boolean not null default false,
   updated_at   timestamptz not null default now(),

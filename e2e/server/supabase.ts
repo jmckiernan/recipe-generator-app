@@ -17,6 +17,9 @@ import { clearSettingsCache } from '../../server/settings';
 
 export type Row = Record<string, unknown>;
 
+/** The portion check in 0010 and 0021_adult_portions. */
+const PORTION_SIZES = ['small_adult', 'adult', 'large_adult', 'xl_adult', 'teen', 'child', 'small'];
+
 export const ANON_KEY = 'e2e-anon-key';
 export const SECRET_KEY = 'sb_secret_e2e_fake_service_key';
 const JWT_SECRET = 'e2e-jwt-secret-not-real';
@@ -91,7 +94,7 @@ export const TABLES: Record<string, TableDef> = {
     check: (r) =>
       len(r.display_name) > 40
         ? 'household_members_display_name_check'
-        : r.portion !== undefined && !['adult', 'teen', 'child', 'small'].includes(String(r.portion))
+        : r.portion !== undefined && !PORTION_SIZES.includes(String(r.portion))
           ? 'household_members_portion_check'
           : undefined,
   },
@@ -106,7 +109,7 @@ export const TABLES: Record<string, TableDef> = {
     check: (r) =>
       len(r.name) < 1 || len(r.name) > 40
         ? 'household_people_name_check'
-        : !['adult', 'teen', 'child', 'small'].includes(String(r.portion ?? 'child'))
+        : !PORTION_SIZES.includes(String(r.portion ?? 'child'))
           ? 'household_people_portion_check'
           : undefined,
   }),
@@ -1400,7 +1403,7 @@ function rpc(ctx: Ctx, fn: string, args: Row): { status: number; body?: unknown 
       if (m) {
         const before = { ...m };
         m.dislikes = Array.isArray(args.p_dislikes) ? args.p_dislikes : [];
-        m.portion = ['adult', 'teen', 'child', 'small'].includes(String(args.p_portion)) ? args.p_portion : 'adult';
+        m.portion = PORTION_SIZES.includes(String(args.p_portion)) ? args.p_portion : 'adult';
         m.mild = !!args.p_mild;
         emit('household_members', 'UPDATE', { ...m }, before);
       }
