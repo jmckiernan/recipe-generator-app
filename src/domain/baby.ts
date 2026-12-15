@@ -259,6 +259,8 @@ const SPECS: Spec[] = [
       String.raw`(?:jamaican )?jerk (?:seasoning|marinade|paste|sauce|spice|rub|chicken|pork|shrimp|tofu)|peri peri|piri piri|horseradish|curry paste|sichuan|szechuan|tabasco|cholula|valentina|tajin|pepper jack|hot paprika`,
       String.raw`aleppo|arbol|calabrian|fresno|shishitos?|padrons?|cherry peppers?|salsa verde|spicy|doubanjiang|doubanjang|laksa paste|tom yum|rendang|vindaloo|madras`,
       String.raw`hot (?:italian|sausages?|salsa|giardiniera|honey|peppers?|mustard|sauce|curry)`,
+      // Hot blends and pastes with no chili word in their names. Not bare "suya": it's Spanish for "theirs".
+      String.raw`berbere|mitmita|suya (?:spice|pepper|seasoning|rub|beef|chicken|skewers?|kebabs?)|yaji|shichimi|ichimi|togarashi|nduja|redhot`,
     ].join('|'),
     safe: String.raw`buffalo mozzarella|buffalo milk|sweet peppers?`,
     unless: String.raw`mild`,
