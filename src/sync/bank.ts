@@ -43,6 +43,14 @@ export const BANK_CHECK_EVERY_MS = 6 * 60 * 60_000;
 
 const CURSOR_KEY = 'bank_cursor';
 const CHECKED_KEY = 'bank_checked_at';
+const FIELDS_KEY = 'bank_fields';
+/**
+ * Bump when the app starts keeping a recipe field it used to drop (BankRecipe strips
+ * fields it doesn't know). The next check then downloads the whole bank once, so rows
+ * already on the phone get the field too. 2: the baby-friendly review (recipe.baby), and
+ * the ingredients' `contains` and `brand`, added before this number existed.
+ */
+export const BANK_FIELDS = 2;
 
 const Ingredient = z.object({
   name: z.string().trim().min(1),
@@ -76,6 +84,16 @@ const BankRecipe = z.object({
   copycat: z
     .object({ restaurant: z.string(), dish: z.string(), savingsPerServing: z.number() })
     .optional(),
+  // The one-time baby-friendly review (scripts/recipe-bank/baby.ts). A bad one is
+  // dropped, not the recipe: the app's own rules still decide without it.
+  baby: z
+    .object({
+      ok: z.boolean(),
+      tips: z.array(z.string().trim().min(1)).optional(),
+      tipsEs: z.array(z.string().trim().min(1)).optional(),
+    })
+    .optional()
+    .catch(undefined),
 });
 
 /** Check a server row's recipe and put it in the app's shape. Undefined if it's unusable. */
@@ -105,11 +123,13 @@ export async function applyBankRows(db: Db, rows: BankRow[]): Promise<number> {
         continue;
       }
       // Rows re-read because of the overlap are unchanged: leave them, and don't count them.
+      // A row that's the same on the server but reads differently now (a field this
+      // version keeps, see BANK_FIELDS) is a change.
       const r = await db.runAsync(
         `INSERT INTO bank_recipes (id, json, variant_of, variant, updated_at) VALUES (?, ?, ?, ?, ?)
          ON CONFLICT(id) DO UPDATE SET json = excluded.json, variant_of = excluded.variant_of,
            variant = excluded.variant, updated_at = excluded.updated_at
-         WHERE bank_recipes.updated_at <> excluded.updated_at`,
+         WHERE bank_recipes.updated_at <> excluded.updated_at OR bank_recipes.json <> excluded.json`,
         row.id,
         JSON.stringify(recipe),
         recipe.variantOf ?? null,
@@ -181,6 +201,12 @@ function backOff(cursor: string): string {
  * If the server doesn't have the bank table yet, does nothing.
  */
 export async function pullBank(db: Db, remote: BankRemote, now = new Date()): Promise<number> {
+  // New fields to keep: start over from the beginning, once. Saved first, so a dropped
+  // connection resumes from the cursor instead of starting over again.
+  if (Number((await getSetting(db, FIELDS_KEY)) ?? 0) < BANK_FIELDS) {
+    await setSetting(db, CURSOR_KEY, EPOCH);
+    await setSetting(db, FIELDS_KEY, String(BANK_FIELDS));
+  }
   let cursor = (await getSetting(db, CURSOR_KEY)) ?? EPOCH;
   let since = backOff(cursor);
   let changed = 0;

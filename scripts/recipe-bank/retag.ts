@@ -26,6 +26,8 @@ export interface BankRow {
   tags: string[] | null;
   minutes: number | null;
   recipe: Recipe;
+  /** When the row last changed (read by readPublished). */
+  updated_at?: string;
 }
 
 export interface RetagLine {
@@ -157,7 +159,7 @@ export async function readPublished(fetcher: typeof fetch = fetch): Promise<Bank
   if (!url || !key) throw new Error('Set SUPABASE_URL and SUPABASE_SECRET_KEY (Supabase → Project Settings → API Keys).');
   const out: BankRow[] = [];
   for (let offset = 0; ; offset += PAGE) {
-    const q = `select=id,variant_of,variant,tags,minutes,recipe&status=eq.published&order=id&offset=${offset}&limit=${PAGE}`;
+    const q = `select=id,variant_of,variant,tags,minutes,recipe,updated_at&status=eq.published&order=id&offset=${offset}&limit=${PAGE}`;
     const res = await fetcher(`${url.replace(/\/$/, '')}/rest/v1/recipe_bank?${q}`, {
       headers: { apikey: key, Authorization: `Bearer ${key}` },
     });

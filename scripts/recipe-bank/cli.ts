@@ -16,18 +16,41 @@
 //   publish   [--ids a,b]                        publish drafts so phones download them
 //   retag     --dry-run [--json out.json]        list published rows that are wrongly 'quick' (reads only)
 //   retag     --desserts [--dry-run]             tag published sweets 'dessert' (and 'baking'), not 'side'
+//   baby                                         the one-time Baby-friendly review (baby.ts): what it
+//                                                would review and cost. Then, one at a time:
+//             --sample 10 --yes                  review a few now, to read them and measure the cost
+//             --submit [--limit N] [--retry] [--budget 15] --yes
+//                                                the rest as a batch (half price)
+//             --collect [--wait]                 fetch finished batches, rebuild baby-review.md
+//             --load [--yes]                     write the reviews into the published recipes
 //
-// Shared options: --dir recipe-bank  --model claude-opus-5-5  --effort high
+// Shared options: --dir recipe-bank  --model (default: DEFAULT_MODEL in claude.ts)  --effort high (baby: medium)
 // Paid commands only print what they would do unless you add --yes.
 //
 // Credentials: Claude via `ant auth login` or ANTHROPIC_API_KEY. Supabase via
-// SUPABASE_URL and SUPABASE_SECRET_KEY (import-ai, load and publish only).
+// SUPABASE_URL and SUPABASE_SECRET_KEY (import-ai, load, publish, retag and baby only).
 
-import { anthropicClient, BUDGET_MARGIN, DEFAULT_MODEL, estimateCost, estimateUsd, type Effort } from './claude';
+import { anthropicClient, BUDGET_MARGIN, budgetCheck, DEFAULT_MODEL, estimateCost, estimateUsd, type Effort } from './claude';
 import { coverageReport, buildStep, DEFAULT_PLAN_ROUND, collectStep, dishesToSend, importAiStep, loadStep, planStep, publishStep, sampleStep, spending, submitList, submitStep } from './run';
 import { fileStore } from './store';
-import { supabaseBankTable } from './supabase';
+import { supabaseBabyTable, supabaseBankTable } from './supabase';
 import { applySweetRetags, formatReport, formatSweetRetags, readPublished, retagReport, sweetRetags } from './retag';
+import {
+  anthropicBabyClient,
+  babyCollectStep,
+  babyEstimateUsd,
+  babyFileStore,
+  babyLoadPlan,
+  babyLoadStep,
+  babyQueue,
+  babyReviewText,
+  babySampleStep,
+  babySpending,
+  babySubmitStep,
+  spread,
+  type LiveRow,
+} from './baby';
+import { babyCheck } from '../../src/domain/baby';
 import { writeFileSync } from 'node:fs';
 
 function parseArgs(argv: string[]): { cmd: string; flags: Record<string, string | true> } {
@@ -124,12 +147,11 @@ async function main() {
         const est = estimateUsd(briefs.length, { batch: true, model, perDish: s.perDish });
         if (!s.perDish) return log('Run a sample with this model first, so the budget check uses real token counts.');
         if (est === undefined) return log(`No known price for ${model}, so the budget can't be checked.`);
-        const worst = s.usd + est * BUDGET_MARGIN;
-        if (worst > budget) {
-          const fits = Math.floor((budget - s.usd) / ((est * BUDGET_MARGIN) / briefs.length));
+        const check = budgetCheck(s.usd, est, briefs.length, budget);
+        if (!check.ok) {
           return log(
             `Over budget: $${s.usd.toFixed(2)} spent + about $${est.toFixed(2)} for ${briefs.length} dishes (allowing ${Math.round((BUDGET_MARGIN - 1) * 100)}% extra) is more than $${budget}. ` +
-              `About ${Math.max(0, fits)} dishes fit: add --limit ${Math.max(0, fits)}.`,
+              `About ${check.fits} dishes fit: add --limit ${check.fits}.`,
           );
         }
         log(`Budget check: $${s.usd.toFixed(2)} spent + about $${est.toFixed(2)} for this batch, within $${budget}.`);
@@ -203,11 +225,147 @@ async function main() {
       log(formatReport(rep));
       return;
     }
+    case 'baby':
+      return babyCommand(flags, { dir, model, yes, log });
     default:
       log(
-        'Commands: plan, coverage, cost, import-ai, sample, submit, collect, build, load, publish, retag. See scripts/recipe-bank/README.md.',
+        'Commands: plan, coverage, cost, import-ai, sample, submit, collect, build, load, publish, retag, baby. See scripts/recipe-bank/README.md.',
       );
   }
+}
+
+/** The one-time Baby-friendly review of the published bank (baby.ts). */
+async function babyCommand(
+  flags: Record<string, string | true>,
+  ctx: { dir: string; model?: string; yes: boolean; log: (m: string) => void },
+): Promise<void> {
+  const { dir, yes, log } = ctx;
+  const modes = ['sample', 'submit', 'collect', 'load'].filter((m) => flags[m] !== undefined);
+  if (modes.length > 1) return log('Use one of --sample, --submit, --collect or --load at a time.');
+  const store = babyFileStore(dir);
+  const model = ctx.model ?? DEFAULT_MODEL;
+  const effort = (typeof flags.effort === 'string' ? flags.effort : 'medium') as Effort;
+  const client = () => anthropicBabyClient({ model, effort });
+  const perReview = () => babySpending(store, model).perReview;
+  const cost = (n: number, batch: boolean) => {
+    const usd = babyEstimateUsd(n, { batch, model, perReview: perReview() });
+    return usd === undefined ? `cost unknown for ${model}` : `about $${usd.toFixed(2)}, ${perReview() ? 'from your samples' : 'a high guess until you run a sample'}`;
+  };
+  const spent = () => {
+    const s = babySpending(store);
+    if (!s.calls) return 'Nothing spent on baby reviews yet.';
+    const per = s.perReview ? ` Average per review: ${s.perReview.input.toLocaleString()} input + ${s.perReview.output.toLocaleString()} output tokens.` : '';
+    const unpriced = s.unpriced ? ` (${s.unpriced} calls on a model without a known price left out)` : '';
+    return `Spent so far on baby reviews: about $${s.usd.toFixed(2)}${unpriced}, ${s.calls} calls.${per}`;
+  };
+  const writeReview = () => store.writeReview(babyReviewText(store));
+
+  if (flags.collect !== undefined) {
+    for (;;) {
+      const { waiting } = await babyCollectStep(store, client(), log);
+      if (!waiting || flags.wait !== true) break;
+      log('Checking again in 2 minutes…');
+      await sleep(120_000);
+    }
+    writeReview();
+    log(`${spent()}\nRead ${dir}/baby-review.md, then write the reviews into the bank with \`baby --load\`.`);
+    return;
+  }
+
+  // Everything else starts from what's published now. Reading changes nothing.
+  const rows = (await readPublished()) as LiveRow[];
+
+  if (flags.load !== undefined) {
+    const plan = babyLoadPlan(rows, store);
+    const no = plan.write.filter((w) => w.recipe.baby?.ok === false).length;
+    const changed = plan.changed.length
+      ? ` ${plan.changed.length} recipes changed since their review and are left out: \`baby --submit\` reviews them again.`
+      : '';
+    if (!plan.write.length) return log(`Nothing to write: ${plan.same} reviews are already in the bank.${changed}`);
+    if (!yes) {
+      log(
+        `Would write ${plan.write.length} reviews into published recipes (${no} take the Baby-friendly label off). ` +
+          `${plan.same} are already there.${changed} Phones get them on their next check. Add --yes to go ahead.`,
+      );
+      return;
+    }
+    const r = await babyLoadStep(plan, supabaseBabyTable(), log);
+    log(
+      `Wrote ${r.written} reviews (${no} take the label off).` +
+        `${r.skipped.length ? ` ${r.skipped.length} recipes changed while loading and were left alone: run \`baby --load\` again.` : ''}` +
+        `${changed} Phones get them on their next check (within 6 hours).`,
+    );
+    return;
+  }
+
+  const ids = list(flags.ids);
+  const queue = babyQueue(rows, store, { retry: flags.retry === true, ids });
+
+  if (flags.sample !== undefined) {
+    const items = ids ? queue : spread(queue, num(flags.sample, 5));
+    if (!items.length) return log('Nothing to review: every published recipe the rules pass is reviewed or waiting in a batch.');
+    if (!yes) {
+      log(`Would review ${items.length} recipes now (${cost(items.length, false)}):\n${items.map((i) => `  ${i.id}`).join('\n')}\nAdd --yes to go ahead.`);
+      return;
+    }
+    await babySampleStep(store, client(), items, log);
+    writeReview();
+    log(`\nRead them in ${dir}/baby-review.md.\n${spent()}`);
+    const left = babyQueue(rows, store).length;
+    if (left) log(`The other ${left} as a batch: ${cost(left, true)}.`);
+    return;
+  }
+
+  if (flags.submit !== undefined) {
+    const items = flags.limit ? queue.slice(0, num(flags.limit, 0)) : queue;
+    if (!items.length) return log('Nothing to send: every published recipe the rules pass is reviewed or waiting in a batch.');
+    if (typeof flags.budget === 'string') {
+      // A batch can't be stopped halfway, so check before sending, with headroom.
+      const budget = num(flags.budget, 0);
+      const s = babySpending(store, model);
+      if (!s.perReview) return log('Run a sample with this model first (`baby --sample 10 --yes`), so the budget check uses real token counts.');
+      const est = babyEstimateUsd(items.length, { batch: true, model, perReview: s.perReview });
+      if (est === undefined) return log(`No known price for ${model}, so the budget can't be checked.`);
+      const check = budgetCheck(s.usd, est, items.length, budget);
+      if (!check.ok) {
+        return log(
+          `Over budget: $${s.usd.toFixed(2)} spent + about $${est.toFixed(2)} for ${items.length} reviews (allowing ${Math.round((BUDGET_MARGIN - 1) * 100)}% extra) is more than $${budget}. ` +
+            `About ${check.fits} reviews fit: add --limit ${check.fits}.`,
+        );
+      }
+      log(`Budget check: $${s.usd.toFixed(2)} spent + about $${est.toFixed(2)} for this batch, within $${budget}.`);
+    }
+    if (!yes) {
+      log(`Would send ${items.length} recipes for review as a batch (${cost(items.length, true)}). Add --yes to go ahead.`);
+      return;
+    }
+    const id = await babySubmitStep(store, client(), items);
+    log(`Sent batch ${id} with ${items.length} recipes. Most batches finish within an hour. Run \`baby --collect\` (or \`baby --collect --wait\`).`);
+    log(
+      `Commit ${dir}/baby-batches.json now${dir === 'recipe-bank' ? '' : ' (git add -f: other folders are git-ignored)'}: ` +
+        'with it, a wiped machine can download the results again with `baby --collect`.',
+    );
+    return;
+  }
+
+  // No step named: say what there is to do.
+  const passing = rows.filter((r) => babyCheck(r.recipe).rulesOk).length;
+  const inBank = rows.filter((r) => r.recipe.baby).length;
+  const toLoad = babyLoadPlan(rows, store).write.length;
+  const pending = store.readBatches().filter((b) => !b.collected).reduce((n, b) => n + b.items.length, 0);
+  log(
+    [
+      `Published recipes: ${rows.length}. The rules pass ${passing}: a review can take the label off those or add tips, nothing else.`,
+      `Reviews: ${inBank} in the bank, ${toLoad} here waiting for \`baby --load\`, ${pending} waiting in a batch.`,
+      queue.length
+        ? `To review: ${queue.length}. As a batch with ${model} at ${effort} effort: ${cost(queue.length, true)}.`
+        : 'Nothing left to review.',
+      queue.length && !perReview() ? 'Start with a sample, to read some reviews and measure the cost: `npm run bank -- baby --sample 10 --yes`.' : '',
+      spent(),
+    ]
+      .filter(Boolean)
+      .join('\n'),
+  );
 }
 
 main().catch((e: unknown) => {

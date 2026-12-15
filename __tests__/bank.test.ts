@@ -140,6 +140,25 @@ describe('recipe bank download', () => {
     expect(await pullBank(db, bank.remote)).toBe(1);
   });
 
+  test('a phone that dropped a new field downloads the whole bank once, and keeps it', async () => {
+    const db = await phone();
+    const bank = fakeBank();
+    bank.put('soup', 'published', recipe('soup', { baby: { ok: true, tips: ['Mash the beans.'] } }));
+    bank.put('ribs', 'published', recipe('ribs'));
+    await pullBank(db, bank.remote);
+    // An older app version stored the row without the review, and is up to date with the server.
+    const stored = await db.getFirstAsync<{ json: string }>('SELECT json FROM bank_recipes WHERE id = ?', 'soup');
+    const { baby: _dropped, ...old } = JSON.parse(stored!.json) as Recipe;
+    await db.runAsync('UPDATE bank_recipes SET json = ? WHERE id = ?', JSON.stringify(old), 'soup');
+    await db.runAsync("UPDATE settings SET value = '1' WHERE key = 'bank_fields'");
+    const calls = bank.calls;
+    expect(await pullBank(db, bank.remote)).toBe(1);
+    expect(bank.calls).toBeGreaterThan(calls);
+    expect((await listBankRecipes(db)).recipes.find((r) => r.id === 'soup')?.baby).toEqual({ ok: true, tips: ['Mash the beans.'] });
+    // Only once: next time it's back to "since last time", and nothing changed.
+    expect(await pullBank(db, bank.remote)).toBe(0);
+  });
+
   test('a bad row is skipped, and removes any old good copy', async () => {
     const db = await phone();
     const bank = fakeBank();
@@ -219,6 +238,16 @@ describe('parseBankRecipe', () => {
     );
     expect(r).toMatchObject({ kind: 'recipe', tags: [], source: 'bank', nutrition: { protein: 35 } });
     expect(r?.ingredients[0].name).toBe('egg');
+  });
+
+  test("keeps the baby-friendly review, and drops a bad one without losing the recipe", () => {
+    const base = { id: 'x', title: 'X', minutes: 15, ingredients: [{ name: 'eggs', use: 'all' }], steps: ['Go.'] };
+    const good = parseBankRecipe(row({ ...base, baby: { ok: true, tips: ['Mash it.'], tipsEs: ['Hazlo puré.'] } }));
+    expect(good?.baby).toEqual({ ok: true, tips: ['Mash it.'], tipsEs: ['Hazlo puré.'] });
+    expect(parseBankRecipe(row({ ...base, baby: { ok: false } }))?.baby).toEqual({ ok: false });
+    const bad = parseBankRecipe(row({ ...base, baby: { tips: 'mash it' } }));
+    expect(bad).toMatchObject({ id: 'x', title: 'X' });
+    expect(bad?.baby).toBeUndefined();
   });
 
   test.each([

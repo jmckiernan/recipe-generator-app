@@ -190,6 +190,28 @@ export function proteinGoal(r: Pick<RecipeRequest, 'meal' | 'types' | 'proteinFi
   return `\nProtein: every recipe must give at least ${grams} g of protein a serving (check it in "nutrition"). Get there with the main protein's portion and lean extras that suit the dish (Greek yogurt, cottage cheese, eggs or egg whites, beans, lentils, tofu, edamame), not protein powder unless the dish is a shake, oats or baking (and then plant protein powder for anyone who avoids dairy, since most protein powder is whey). Mention the grams in "why".`;
 }
 
+/**
+ * Baby-friendly, in words: the app's rules (src/domain/baby.ts). The app checks every
+ * recipe against them, so a dish that breaks one is dropped, not shown.
+ */
+export function babyGoal(r: Pick<RecipeRequest, 'types'>): string {
+  if (!/\bbaby-friendly\b/.test(r.types ?? '')) return '';
+  return [
+    '\nBaby-friendly: the whole family eats it, a baby 6 months or older who already eats solids included. So:',
+    'no honey, not even cooked;',
+    'nothing hot (no chili, chili powder, jalapeño, hot sauce, red pepper flakes, curry paste), though mild spices and herbs are fine;',
+    'no whole nuts or seeds, popcorn, hot dogs or chips, and no hard raw vegetables;',
+    'nothing that must stay raw or runny (sushi, raw-egg sauces, rare meat), and no fish high in mercury;',
+    'no alcohol, coffee or tea;',
+    'no desserts, at most 1 tsp of added sugar or syrup a serving, and no sweet sauces (barbecue, teriyaki, ketchup, hoisin);',
+    'no bacon, ham, sausage, deli meat or other salty processed food, and at most 1 tsp of soy sauce, fish sauce, miso, olives or capers a serving;',
+    'no salads of raw leaves.',
+    'Common allergens (egg, dairy, wheat, peanut butter, fish) are fine. Simple dishes are best.',
+    'Give every ingredient an amount, and mark extras such as chili flakes or nuts on top as optional.',
+    'In "why", say what to change for the baby\'s portion (e.g. "set it aside before you add salt").',
+  ].join(' ');
+}
+
 function userPrompt(r: RecipeRequest): string {
   if (r.idea) return ideaPrompt(r, r.idea);
   const inv = r.inventory
@@ -228,6 +250,7 @@ function userPrompt(r: RecipeRequest): string {
     r.meal ? `\nMeal: ${r.meal}. Every recipe must suit ${r.meal}.` : '',
     r.types ? `\nKind of recipe: every recipe must be ${r.types}.` : '',
     proteinGoal(r),
+    babyGoal(r),
     r.servings ? `\nServings: cook for ${r.servings} ${r.servings === 1 ? 'person' : 'people'}; set servings to ${r.servings}. Recipes that would need more of a must-use item than they have are fine if the amounts are realistic; mention it in "why".` : '',
     r.request ? `\nExtra request from the user: ${r.request}` : '',
   ].join('\n');
