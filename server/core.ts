@@ -18,6 +18,9 @@ import { dailyRequestCap } from './aiEstimate.js';
 import { outputFormat } from './structuredOutput.js';
 import { BlockedAddressError, getPage, type PageFetchOptions, pageUrl, readUpTo } from './pageFetch.js';
 
+/** An answer that came back but can't be used (cut off, or not in the shape asked for). */
+const UNREADABLE_ANSWER = "Could not read the AI's answer. Try again.";
+
 let client: Anthropic | undefined;
 function anthropic(): Anthropic {
   if (!process.env.ANTHROPIC_API_KEY) {
@@ -282,7 +285,7 @@ async function generate(r: RecipeRequest, tally?: AiTally) {
     throw new HttpError(422, 'The model declined this request. Try rephrasing your extra request.');
   }
   if (!response.parsed_output) {
-    throw new HttpError(502, `Could not parse model output (stop_reason: ${response.stop_reason})`);
+    throw new HttpError(502, UNREADABLE_ANSWER);
   }
   return response.parsed_output;
 }
@@ -374,7 +377,7 @@ async function rewriteHighProtein(r: HighProteinRequest, tally?: AiTally) {
   );
   if (response.stop_reason === 'refusal') throw new HttpError(422, 'The AI could not rewrite this recipe.');
   if (!response.parsed_output) {
-    throw new HttpError(502, `Could not parse model output (stop_reason: ${response.stop_reason})`);
+    throw new HttpError(502, UNREADABLE_ANSWER);
   }
   return response.parsed_output;
 }
@@ -424,7 +427,7 @@ async function readReceipt(r: z.infer<typeof ReceiptRequestSchema>, tally?: AiTa
     }),
   );
   if (response.stop_reason === 'refusal') throw new HttpError(422, 'Could not read this image.');
-  if (!response.parsed_output) throw new HttpError(502, 'Could not read the receipt. Try a clearer, flatter photo.');
+  if (!response.parsed_output) throw new HttpError(502, 'Could not read the receipt. Try again with a clearer, flatter photo.');
   return response.parsed_output;
 }
 
@@ -480,7 +483,7 @@ async function readFoodPhoto(r: z.infer<typeof FoodPhotoRequestSchema>, tally?: 
   if (response.stop_reason === 'refusal') throw new HttpError(422, 'Could not read this image.');
   // Parse strictly: anything that doesn't fit the shape is an error, never half-read.
   const parsed = FoodPhotoSchema.safeParse(response.parsed_output);
-  if (!parsed.success) throw new HttpError(502, 'Could not make out the food in this photo. Try a closer, brighter photo.');
+  if (!parsed.success) throw new HttpError(502, 'Could not make out the food in this photo. Try again with a closer, brighter photo.');
   return parsed.data;
 }
 
