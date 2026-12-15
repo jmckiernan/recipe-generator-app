@@ -2,7 +2,7 @@
 // become per-ingredient and per-tag scores. No ML model needed for v1.
 
 import type { Profile, Rating, Recipe, RecipeMark } from './types';
-import { coreName, ingredientMatches, ingredientMentions, matchName } from './normalize';
+import { coreName, ingredientMatches, ingredientMentions, matchName, normalizeName, own } from './normalize';
 import { memoString } from './memo';
 import { hiddenAllergens } from './packagedAllergens';
 import type { TablePrefs } from './household';
@@ -232,7 +232,7 @@ function allergenCheck(allergies: string[]): (name: string) => boolean {
     const terms = allergies.map((a) => a.toLowerCase().trim()).filter(Boolean);
     // An allergy group ("dairy"; in Spanish "lácteos") stands for its words; anything else for itself.
     const lists = terms.map((a) => {
-      const group = ALLERGEN_GROUPS[a] ? a : SPANISH_ALLERGEN_GROUPS[fold(a)];
+      const group = own(ALLERGEN_GROUPS, a) ? a : own(SPANISH_ALLERGEN_GROUPS, fold(a));
       return {
         words: group ? ALLERGEN_GROUPS[group].map((w) => allergenWord(w, true)) : [allergenWord(a, false)],
         free: group ? FREE_FROM[group] : undefined,
@@ -268,24 +268,51 @@ interface AllergenWord {
    * an allergy group the same food made without it (MADE_WITHOUT).
    */
   safe: RegExp | undefined;
+  /** For a food you type in the plural, its singular as a whole word (singularOf). */
+  singular?: RegExp;
 }
 
 const allergenWord = (word: string, inGroup: boolean): AllergenWord => {
-  const look = (m: Record<string, RegExp | undefined>) => m[word] ?? m[coreName(word)];
+  const look = (m: Record<string, RegExp | undefined>) => own(m, word) ?? own(m, coreName(word));
   const patterns = [look(NOT_ALLERGEN), inGroup ? look(MADE_WITHOUT) : undefined].filter((p): p is RegExp => p !== undefined);
-  return { word, folded: fold(word), safe: patterns.length ? safe(...patterns) : undefined };
+  return {
+    word,
+    folded: fold(word),
+    safe: patterns.length ? safe(...patterns) : undefined,
+    singular: inGroup ? undefined : singularOf(word),
+  };
 };
+
+/**
+ * A food typed in the plural, in the singular as a whole word: "almonds" are in "almond
+ * milk" and "clams" in "clam juice". A whole word only, as "oat" is in "goat cheese" and
+ * "pea" in "peanut"; the name as typed still counts anywhere. Undefined unless it's a plural.
+ */
+function singularOf(typed: string): RegExp | undefined {
+  const plural = fold(typed);
+  // A plural of letters only: "red 40" isn't read as "red".
+  if (!/^[a-z][a-z -]*s$/.test(plural)) return undefined;
+  // The singular as the app reads it ("cherries" → cherry, "almendras" → almendra), and the
+  // plural less its -s or -es where its rules take too much or too little: "brioches" is
+  // brioche, not brioch, and "mangoes" mango, not mangoe.
+  const forms = new Set([fold(normalizeName(typed)), plural.slice(0, -1), plural.replace(/([a-z]{3,}o)es$/, '$1')]);
+  forms.delete(plural);
+  // Whole words, the last of three letters or more: "des" isn't read as "de".
+  const words = [...forms].filter((f) => /^(?:[a-z]+[ -])*[a-z]{3,}$/.test(f)).map((f) => f.replace(/[ -]/g, '[\\s-]+'));
+  return words.length ? new RegExp(`\\b(?:${words.join('|')})(?:e?s)?\\b`) : undefined;
+}
 
 /**
  * The food name holds this allergen word ("buttermilk" holds milk), other than in a food
  * that never holds the allergen (NOT_ALLERGEN). Those are taken out and the rest of the
- * name still counts: "coconut milk and butter" holds butter.
+ * name still counts: "coconut milk and butter" holds butter. A food typed in the plural
+ * also counts in the singular: "almond milk" holds almonds.
  */
-function hasAllergenWord(name: string, folded: string, { word, folded: w, safe }: AllergenWord): boolean {
+function hasAllergenWord(name: string, folded: string, { word, folded: w, safe, singular }: AllergenWord): boolean {
   const rest = safe ? folded.replace(safe, ' ') : folded;
-  if (rest === folded) return folded.includes(w) || sameFood(name, word);
+  if (rest === folded) return folded.includes(w) || singular?.test(folded) || sameFood(name, word);
   const left = rest.replace(/\s+/g, ' ').trim();
-  return left !== '' && (left.includes(w) || sameFood(left, word));
+  return left !== '' && (left.includes(w) || singular?.test(left) || sameFood(left, word));
 }
 
 /**

@@ -322,6 +322,14 @@ const PARTS = new Set([
 ]);
 
 /**
+ * A table's own entry for a name, or undefined. Never one that every object has: a food
+ * typed as "constructor" or "__proto__" is a name the table doesn't list, like any other.
+ */
+export function own<T>(table: Readonly<Record<string, T>>, name: string): T | undefined {
+  return Object.prototype.hasOwnProperty.call(table, name) ? table[name] : undefined;
+}
+
+/**
  * Foods often named with their kind, where the kind word alone names many other foods:
  * "cayenne pepper" is cayenne and "romaine lettuce" romaine, but "banana peppers" aren't
  * bananas and "butter lettuce" isn't butter. Either name is the same food, so each covers
@@ -349,7 +357,7 @@ const NAMED_WITH: Record<string, readonly string[]> = {
 const ONE_WAY_KINDS = new Set(['bun', 'roll', 'bean']);
 
 /** The kind words a food is named with both ways: "cayenne" → pepper, "brioche" → bread and loaf. */
-const twoWayKinds = (food: string): readonly string[] => (NAMED_WITH[food] ?? []).filter((k) => !ONE_WAY_KINDS.has(k));
+const twoWayKinds = (food: string): readonly string[] => (own(NAMED_WITH, food) ?? []).filter((k) => !ONE_WAY_KINDS.has(k));
 
 /** A name without the kind word it's named with ("cayenne pepper" → "cayenne", "pita bread" → "pita"), or "". */
 function withoutKind(name: string): string {
@@ -401,7 +409,7 @@ const PART_OF: Record<string, string> = { 'egg yolk': 'egg' };
 function wholeOf(name: string): string {
   const words = name.split(' ');
   if (words.length < 2 || compoundOf(name)) return '';
-  return GIVES[words[words.length - 2]]?.includes(words[words.length - 1]) ? words.slice(0, -1).join(' ') : '';
+  return own(GIVES, words[words.length - 2])?.includes(words[words.length - 1]) ? words.slice(0, -1).join(' ') : '';
 }
 
 /**
@@ -471,7 +479,7 @@ function isFood(a: string, b: string): boolean {
   // "lemon curd" isn't lemons, "corn tortillas" aren't corn, "chicken gyoza" isn't chicken.
   if (bw.length === 1) {
     const at = aw.lastIndexOf(bw[0]);
-    const kinds = NAMED_WITH[bw[0]] ?? [];
+    const kinds = own(NAMED_WITH, bw[0]) ?? [];
     if (at >= 0 && aw.slice(at + 1).every((w) => PARTS.has(w) || kinds.includes(w))) return true;
   }
   // "green bell pepper" vs "bell pepper"; "aged cheddar cheese" vs "cheddar cheese".

@@ -190,6 +190,69 @@ describe('names as people type them', () => {
   });
 });
 
+describe('a food typed in the plural', () => {
+  test('counts where the singular does, in names of foods of their own', () => {
+    // "almonds" isn't in "almond milk", and almond milk is a food of its own, not almonds.
+    const compounds: [string, string[]][] = [
+      ['almonds', ['almond milk', 'almond butter', 'almond flour', 'almond extract']],
+      ['cashews', ['cashew milk', 'cashew butter', 'cashew cream']],
+      ['walnuts', ['walnut oil', 'black walnut extract']],
+      ['pecans', ['pecan pie', 'butter pecan ice cream']],
+      ['hazelnuts', ['hazelnut milk', 'hazelnut butter', 'hazelnut flour']],
+      ['pistachios', ['pistachio gelato', 'pistachio butter', 'pistachio cream']],
+      ['oysters', ['oyster sauce', 'smoked oysters']],
+      ['clams', ['clam juice', 'clam chowder', 'clam sauce']],
+    ];
+    for (const [plural, foods] of compounds) {
+      expect(missed(plural, foods)).toEqual([]);
+      expect(missed(plural.slice(0, -1), foods)).toEqual([]);
+    }
+  });
+
+  test('in names of several words, in plurals in -es, and in Spanish', () => {
+    expect(isAllergen('pine nut pesto', ['pine nuts'])).toBe(true);
+    expect(isAllergen('sesame seed bun', ['sesame seeds'])).toBe(true);
+    // The app's own singulars are "mangoe", "brioch" and "quich".
+    expect(isAllergen('mango salsa', ['mangoes'])).toBe(true);
+    expect(isAllergen('brioche buns', ['brioches'])).toBe(true);
+    expect(isAllergen('quiche lorraine', ['quiches'])).toBe(true);
+    expect(isAllergen('leche de almendra', ['almendras'])).toBe(true);
+    expect(isAllergen('caldo de camarón', ['camarones'])).toBe(true);
+  });
+
+  test('as a whole word only', () => {
+    // A singular found anywhere would put oats in goat cheese and peas in peanuts.
+    expect(flagged('oats', ['oat milk', 'oat flour', 'goat cheese'])).toEqual(['oat milk', 'oat flour']);
+    expect(flagged('peas', ['pea protein powder', 'split pea soup', 'peanuts', 'peanut butter', 'pears'])).toEqual([
+      'pea protein powder', 'split pea soup',
+    ]);
+    // Only a plural word, and a singular of three letters or more: "red 40" isn't read as "red",
+    // nor "des" as "de".
+    expect(isAllergen('red onion', ['red 40'])).toBe(false);
+    expect(isAllergen('dulce de leche', ['des'])).toBe(false);
+  });
+
+  test('is still not in food that only looks like it', () => {
+    expect(flagged('oysters', ['oyster sauce', 'oyster mushrooms', 'oyster crackers'])).toEqual(['oyster sauce']);
+    expect(flagged('crabs', ['crab cakes', 'crab apples'])).toEqual(['crab cakes']);
+    expect(flagged('scallops', ['seared scallops', 'scalloped potatoes'])).toEqual(['seared scallops']);
+    expect(flagged('lobsters', ['lobster bisque', 'lobster mushrooms'])).toEqual(['lobster bisque']);
+    expect(isAllergen('coconut milk', ['milk'])).toBe(false);
+    expect(isAllergen('eggplant', ['eggs'])).toBe(false);
+  });
+});
+
+test('an allergy named like something every object has is a food like any other', () => {
+  // A plain lookup of "constructor" or "__proto__" finds Object's own, and the check threw.
+  expect(isAllergen('peanut butter', ['constructor'])).toBe(false);
+  expect(isAllergen('peanut butter', ['__proto__'])).toBe(false);
+  for (const typed of ['constructor', '__proto__', 'Constructor', 'constructors', 'constructor cheese', '__proto__ milk']) {
+    expect(isAllergen('peanut butter', [typed])).toBe(false);
+    expect(isAllergen(typed, [typed])).toBe(true);
+    expect(isAllergen('cheddar', [typed, 'dairy'])).toBe(true);
+  }
+});
+
 test('what packaged food contains counts too', () => {
   const burger: Recipe = {
     id: 'veggie-burger',
