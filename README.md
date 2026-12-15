@@ -360,7 +360,8 @@ Likes, ratings, nutrition, and the week plan stay personal.
 
 - **Sign in** with a 6-digit code emailed to you (Taste → Household). No password needed.
 - **Create** a household, or **join** one with a 6-character invite code like `K7Q-2MX`.
-  Food already on your phone is added to the household.
+  Food already on your phone is added to the household. After 10 wrong codes in an hour,
+  joining waits until the hour is up (`0017_household_join_guard.sql`).
 - **Works offline:** changes are saved on the phone and sync when you're back online. If two
   people edit the same item, the change that reaches the server last wins.
 - **Cooking for** (on Tonight): **Everyone** avoids every member's allergies, **Just me**
@@ -382,7 +383,9 @@ Likes, ratings, nutrition, and the week plan stay personal.
    `0005_app_settings.sql`, `0006_shopping_store.sql`, `0007_recipe_bank.sql`,
    `0008_bookmarks.sql` for the shared Want to cook list, … `0010_household_people.sql`,
    `0011_meal_plan_cooks.sql` for shared cooks, … `0015_meal_plan_daytime_cooks.sql` for
-   breakfast and lunch cooks). Each is safe to run again.
+   breakfast and lunch cooks, `0017_household_join_guard.sql` for invite codes). Each is safe
+   to run again. Run `0017_household_join_guard.sql` only once the app version that comes
+   with it is live: it answers a wrong invite code in a way older versions don't expect.
    Until a file is run, the app keeps that kind of data on the phone and shares it once
    the table exists.
 2. Go to **Authentication → Emails → Templates**. In both **Magic Link** and
@@ -1384,6 +1387,7 @@ cd supabase/tests && createdb fc_settings_test && psql -v ON_ERROR_STOP=1 -d fc_
 cd supabase/tests && createdb fc_referral_test && psql -v ON_ERROR_STOP=1 -d fc_referral_test -f auth_stub.sql -f ../migrations/0004_usage_limits.sql -f ../migrations/0012_referrals.sql -f referral_test.sql
 cd supabase/tests && createdb fc_family_test && psql -v ON_ERROR_STOP=1 -d fc_family_test -f auth_stub.sql -f ../migrations/0001_household.sql -f ../migrations/0004_usage_limits.sql -f ../migrations/0012_referrals.sql -f ../migrations/0014_family_plan.sql -f family_test.sql
 cd supabase/tests && createdb fc_cooks_test && psql -v ON_ERROR_STOP=1 -d fc_cooks_test -f auth_stub.sql -f ../migrations/0001_household.sql -f ../migrations/0011_meal_plan_cooks.sql -f ../migrations/0015_meal_plan_daytime_cooks.sql -f meal_plan_cooks_test.sql
+cd supabase/tests && createdb fc_join_test && psql -v ON_ERROR_STOP=1 -d fc_join_test -f auth_stub.sql -f ../migrations/0001_household.sql -f ../migrations/0017_household_join_guard.sql -f household_join_test.sql
 ```
 
 And the Admin controls (every migration, then the test):
