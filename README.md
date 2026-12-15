@@ -1049,7 +1049,8 @@ Claude Console.
 Then copy `.env.example` to `.env.local` and set `EXPO_PUBLIC_AI_URL` to the server's
 address (your computer's LAN IP while developing). Restart `npm start`. The API key stays on
 the server and is never bundled into the app. Set `APP_TOKEN` on the server and
-`EXPO_PUBLIC_AI_TOKEN` in the app to stop strangers from using your server.
+`EXPO_PUBLIC_AI_TOKEN` in the app to stop strangers from using your server; without it the
+server warns when it starts, and web pages can use it only from this computer (localhost).
 
 ### Which AI model, and what AI costs
 

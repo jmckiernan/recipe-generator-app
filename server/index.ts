@@ -14,6 +14,7 @@
 import http from 'node:http';
 import { consoleLedger } from './aiCost.js';
 import { BODY_LIMIT, handleApi, HttpError, ROUTES, type Route } from './core.js';
+import { originAllowed } from './localAccess.js';
 
 const PORT = Number(process.env.PORT ?? 8787);
 /** Optional shared secret so random people on your network can't spend your API credits. */
@@ -47,6 +48,9 @@ const server = http.createServer(async (req, res) => {
   if (APP_TOKEN && req.headers.authorization !== `Bearer ${APP_TOKEN}`) {
     return send(res, 401, { error: 'Unauthorized' });
   }
+  if (!originAllowed(req.headers.origin, APP_TOKEN)) {
+    return send(res, 403, { error: 'Set APP_TOKEN on the server to use it from a web page that is not on this computer.' });
+  }
   let body: unknown;
   try {
     body = await readJson(req, BODY_LIMIT[route]);
@@ -59,4 +63,12 @@ const server = http.createServer(async (req, res) => {
   send(res, out.status, out.body);
 });
 
-server.listen(PORT, () => console.log(`FridgeChef AI server on :${PORT}`));
+server.listen(PORT, () => {
+  console.log(`FridgeChef AI server on :${PORT}`);
+  if (!APP_TOKEN) {
+    console.warn(
+      'APP_TOKEN is not set: anyone on your network can use this server and your Claude key. ' +
+        'Set APP_TOKEN here and EXPO_PUBLIC_AI_TOKEN in the app. Web pages can only use it from this computer.',
+    );
+  }
+});
