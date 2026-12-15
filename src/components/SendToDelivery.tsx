@@ -107,7 +107,7 @@ export function SendToDelivery({ items, shareText, skipped }: { items: DeliveryI
       )}
 
       <Row>
-        {items.length > 0 && shop.walmartGrocery && <Button label={t('food.delivery.copyList')} kind="secondary" onPress={() => copy(t('food.delivery.copied'))} />}
+        {items.length > 0 && <Button label={t('food.delivery.copyList')} kind="secondary" onPress={() => copy(t('food.delivery.copied'))} />}
         <Button label={t('food.delivery.share')} kind="secondary" onPress={() => Share.share({ message: shareText })} />
       </Row>
       {note && <Text style={{ color: C.primary, fontWeight: '600' }}>{note}</Text>}
