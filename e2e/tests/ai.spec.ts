@@ -23,7 +23,7 @@ const askButton = (app: App) => app.page.getByRole('button', { name: app.t('toni
 
 const ideaLinks = (page: Page) => page.getByRole('link', { name: /E2E |Sartén E2E/ });
 
-/** An AI message on Tonight. It can show twice (E2E-040), so take the first. */
+/** An AI message on Tonight (the E2E-040 test checks it shows only once). */
 const said = (page: Page, text: string | RegExp) => page.getByText(text).first();
 
 /** Raw programming text that must never reach the screen. */
@@ -88,14 +88,14 @@ test.describe('AI ideas', () => {
   // [what the fake Claude API does, what the person should be told, open finding]
   const FAILURES: [string, AiReply, RegExp, string?][] = [
     ['429 rate limit', { status: 429, type: 'rate_limit_error', message: 'Too many requests' }, /busy|try again/i],
-    ['500 from the AI', { status: 500, type: 'api_error', message: 'Internal error' }, /try again/i, 'E2E-041'],
-    ['529 overloaded', { status: 529, type: 'overloaded_error', message: 'Overloaded' }, /busy|try again/i, 'E2E-041'],
+    ['500 from the AI', { status: 500, type: 'api_error', message: 'Internal error' }, /try again/i],
+    ['529 overloaded', { status: 529, type: 'overloaded_error', message: 'Overloaded' }, /busy|try again/i],
     ['a timeout', { timeout: true }, /took too long/i],
-    ['a dropped connection', { networkError: true }, /reach|connection|try again/i, 'E2E-039'],
-    ['text that isn\'t JSON', { text: 'Sure! Here are some recipes: 1. Soup' }, /try again/i, 'E2E-041'],
-    ['empty text', { text: '' }, /try again/i, 'E2E-041'],
-    ['whitespace only', { text: '   \n  ' }, /try again/i, 'E2E-041'],
-    ['JSON of the wrong shape', { json: { recipes: 'none' } }, /try again/i, 'E2E-041'],
+    ['a dropped connection', { networkError: true }, /reach|connection|try again/i],
+    ['text that isn\'t JSON', { text: 'Sure! Here are some recipes: 1. Soup' }, /try again/i],
+    ['empty text', { text: '' }, /try again/i],
+    ['whitespace only', { text: '   \n  ' }, /try again/i],
+    ['JSON of the wrong shape', { json: { recipes: 'none' } }, /try again/i],
     ['a refusal', { refusal: true }, /declined this request\. Try rephrasing/],
   ];
   for (const [what, reply, told, finding] of FAILURES) {
@@ -131,9 +131,9 @@ test.describe('AI ideas', () => {
     ['an empty 200', { status: 200, body: '' }, /something unexpected/],
     ['a whitespace-only 200', { status: 200, body: '  \n   ' }, /something unexpected/],
     ['malformed JSON', { status: 200, body: '{"recipes": [' }, /something unexpected/],
-    ['a 200 with "null"', { status: 200, body: 'null' }, /something unexpected|try again/, 'E2E-038'],
-    ['a 200 with a number', { status: 200, body: '42' }, /something unexpected|try again/, 'E2E-038'],
-    ['a 200 with recipes that aren\'t a list', { status: 200, body: '{"recipes":"soup"}' }, /something unexpected|try again/, 'E2E-038'],
+    ['a 200 with "null"', { status: 200, body: 'null' }, /something unexpected|try again/],
+    ['a 200 with a number', { status: 200, body: '42' }, /something unexpected|try again/],
+    ['a 200 with recipes that aren\'t a list', { status: 200, body: '{"recipes":"soup"}' }, /something unexpected|try again/],
   ];
   for (const [what, answer, told, finding] of ANSWERS) {
     test(`the server answering with ${what} shows a message, not a crash`, async ({ app, page, control, allow }) => {
@@ -162,8 +162,7 @@ test.describe('AI ideas', () => {
   });
 
   test('an AI error shows once, next to the button that was pressed', async ({ app, page, t, allow }) => {
-    // E2E-040: with few matches Tonight has two "Get fresh ideas" buttons, and the error shows under both.
-    bug('E2E-040');
+    // Was E2E-040: with few matches Tonight has two "Get fresh ideas" buttons, and the error shows under both.
     allow(/requestfailed: POST .*\/api\/recipes net::ERR_FAILED|Failed to load resource: net::ERR_FAILED/);
     await onTonightWithFood(app);
     await page.route('**/api/recipes', (r) => r.abort('failed'));
@@ -331,8 +330,7 @@ test.describe('allergies and AI', () => {
   }
 
   test('when every idea the AI sends has an allergen, Tonight says so instead of doing nothing', async ({ app, page, control }) => {
-    // E2E-042: the ideas are dropped silently (generateRecipes' `blocked` count is never shown).
-    bug('E2E-042');
+    // Was E2E-042: the ideas are dropped silently (generateRecipes' `blocked` count is never shown).
     await app.injectSession(EMAIL);
     await app.start('/profile');
     await app.addTaste('allergies', 'peanuts');

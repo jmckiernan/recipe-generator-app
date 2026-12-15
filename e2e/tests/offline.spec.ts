@@ -5,9 +5,10 @@
 // context.setOffline() cuts the browser off from the local fakes too, so requests the app
 // makes meanwhile (the recipe bank check, sync, realtime) fail: those are allowed here.
 
-import { bug, expect, test } from '../support/fixtures';
+import { expect, test } from '../support/fixtures';
 import { escape, type App } from '../support/app';
-import { titlesShown } from '../support/recipes';
+import { SUPABASE } from '../support/control';
+import { forbiddenShown, titlesShown } from '../support/recipes';
 
 const OFFLINE = /net::ERR_INTERNET_DISCONNECTED|WebSocket connection to 'ws:\/\/localhost:8101\/realtime/;
 
@@ -92,9 +93,8 @@ test.describe('offline', () => {
   }
 
   test('in a household, food added offline reaches the other phone once the connection is back @desktop', async ({ app, newDevice, allow }) => {
-    // E2E-054: nothing retries the upload when the connection comes back; it waits for the
+    // Was E2E-054: nothing retries the upload when the connection comes back; it waits for the
     // next change on this phone (or the app coming back to the front).
-    bug('E2E-054');
     allow(OFFLINE);
     const other = await addedOffline(app, newDevice, '3 leeks');
     await expect(other.page.getByRole('button', { name: /^leek · 3/ })).toBeVisible({ timeout: 15_000 });
@@ -108,5 +108,44 @@ test.describe('offline', () => {
     await expect(other.page.getByRole('button', { name: /^leek · 3/ })).toBeVisible({ timeout: 20_000 });
     await expect(other.page.getByRole('button', { name: /^kale · / })).toBeVisible();
     if (app.wide) await expect(status(app, 'nav.sidebar.synced')).toBeVisible();
+  });
+
+  test('in a household, another member\'s allergy still counts when the app starts without reaching the server', async ({ app, newDevice, allow, control }) => {
+    // The members' list is kept on the phone. Before, a start with no connection left the
+    // other members' allergies out until the list could be read again.
+    test.slow();
+    allow(OFFLINE);
+    const { page } = app;
+    const tonightShows = async (where: string) => {
+      await app.nav('tonight');
+      await expect.poll(async () => (await titlesShown(page)).length, { message: `${where}: Tonight suggests dinners`, timeout: 15_000 }).toBeGreaterThan(0);
+    };
+    await app.injectSession('owner@example.com');
+    await app.start();
+    await app.addFood('milk, cheese, butter, 6 eggs, bread, pasta, chicken, rice, 2 onions, garlic, spinach, 3 tomatoes, tortillas, yogurt, potatoes');
+    await tonightShows('alone');
+    await expect.poll(() => forbiddenShown(page, ['dairy']), 'with nobody allergic, dairy dishes are suggested').not.toEqual([]);
+
+    await app.createHousehold('Maple St');
+    const code = await app.inviteCode();
+    const other = await newDevice();
+    await other.injectSession('member@example.com');
+    await other.start();
+    await other.joinHousehold(code);
+    await other.addTaste('allergies', 'dairy');
+    await expect
+      .poll(async () => (await control.rows('household_members')).some((m) => Array.isArray(m.allergies) && m.allergies.includes('dairy')), { message: 'the allergy reaches the household' })
+      .toBe(true);
+
+    // Started again with the server reachable: the members' list, allergies included, is read.
+    await app.reload();
+    await tonightShows('online');
+    await expect.poll(() => forbiddenShown(page, ['dairy']), 'online').toEqual([]);
+
+    // Started again with the server out of reach (the page itself still loads).
+    await page.route(`${SUPABASE}/**`, (route) => route.abort('internetdisconnected'));
+    await app.reload();
+    await tonightShows('no connection');
+    await expect.poll(() => forbiddenShown(page, ['dairy']), { message: 'no connection', timeout: 5_000 }).toEqual([]);
   });
 });

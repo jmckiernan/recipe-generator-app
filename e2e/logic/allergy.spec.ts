@@ -46,35 +46,35 @@ const TYPED: Row[] = [
   { allergy: 'coconut', blocks: ['coconut milk'] },
   { allergy: 'MILK ', blocks: ['ghee', 'whey'] },
   { allergy: 'cherries', blocks: ['cherry'], allows: ['cherry tomatoes'] },
-  // E2E-043: plurals, the way allergies are usually written, miss foods named in the singular.
-  { allergy: 'almonds', blocks: ['almond milk', 'almond flour', 'almond butter', 'almond extract'], finding: 'E2E-043' },
-  { allergy: 'cashews', blocks: ['cashew butter', 'cashew milk', 'cashew cream'], finding: 'E2E-043' },
-  { allergy: 'pecans', blocks: ['pecan pie', 'pecan halves'], finding: 'E2E-043' },
-  { allergy: 'clams', blocks: ['clam juice', 'clam chowder'], finding: 'E2E-043' },
-  { allergy: 'strawberries', blocks: ['strawberry jam', 'strawberry yogurt'], finding: 'E2E-043' },
-  { allergy: 'peaches', blocks: ['peach jam'], finding: 'E2E-043' },
-  { allergy: 'chickpeas', blocks: ['chickpea flour'], finding: 'E2E-043' },
-  { allergy: 'lentils', blocks: ['lentil soup'], finding: 'E2E-043' },
-  { allergy: 'oranges', blocks: ['orange juice', 'orange zest'], finding: 'E2E-043' },
-  { allergy: 'tomatoes', blocks: ['tomato sauce', 'tomato paste'], finding: 'E2E-043' },
-  { allergy: 'onions', blocks: ['onion powder', 'green onion'], finding: 'E2E-043' },
-  // E2E-044: the names on labels and in everyday speech aren't read as their group.
-  { allergy: 'milk', blocks: ['cheese', 'butter', 'cream', 'yogurt', 'parmesan', 'sour cream'], allows: ['coconut milk', 'butternut squash'], finding: 'E2E-044' },
-  { allergy: 'lactose', blocks: ['milk', 'cheese', 'ice cream'], finding: 'E2E-044' },
-  { allergy: 'shrimp', blocks: ['prawns', 'prawn', 'scampi'], finding: 'E2E-044' },
-  { allergy: 'prawns', blocks: ['shrimp'], finding: 'E2E-044' },
-  { allergy: 'seafood', blocks: ['shrimp', 'crab', 'salmon'], finding: 'E2E-044' },
-  { allergy: 'shell fish', blocks: ['shrimp'], finding: 'E2E-044' },
-  { allergy: 'crustaceans', blocks: ['shrimp', 'crab', 'lobster'], finding: 'E2E-044' },
-  { allergy: 'molluscs', blocks: ['clams', 'oysters', 'squid'], finding: 'E2E-044' },
-  { allergy: 'tree nut', blocks: ['almonds', 'walnuts', 'pesto'], finding: 'E2E-044' },
-  { allergy: 'tree-nuts', blocks: ['almonds'], finding: 'E2E-044' },
-  { allergy: 'nut', blocks: ['almonds', 'cashews'], allows: ['nutmeg'], finding: 'E2E-044' },
-  { allergy: 'sesame seeds', blocks: ['hummus', 'tahini', 'sesame oil'], finding: 'E2E-044' },
-  { allergy: 'soybeans', blocks: ['tofu', 'soy sauce'], finding: 'E2E-044' },
-  { allergy: 'celiac', blocks: ['bread', 'pasta'], finding: 'E2E-044' },
-  { allergy: 'wheat flour', blocks: ['bread', 'pasta'], finding: 'E2E-044' },
-  { allergy: 'egg whites', blocks: ['egg'], finding: 'E2E-044' },
+  // Was E2E-043: plurals, the way allergies are usually written, miss foods named in the singular.
+  { allergy: 'almonds', blocks: ['almond milk', 'almond flour', 'almond butter', 'almond extract'] },
+  { allergy: 'cashews', blocks: ['cashew butter', 'cashew milk', 'cashew cream'] },
+  { allergy: 'pecans', blocks: ['pecan pie', 'pecan halves'] },
+  { allergy: 'clams', blocks: ['clam juice', 'clam chowder'] },
+  { allergy: 'strawberries', blocks: ['strawberry jam', 'strawberry yogurt'] },
+  { allergy: 'peaches', blocks: ['peach jam'] },
+  { allergy: 'chickpeas', blocks: ['chickpea flour'] },
+  { allergy: 'lentils', blocks: ['lentil soup'] },
+  { allergy: 'oranges', blocks: ['orange juice', 'orange zest'] },
+  { allergy: 'tomatoes', blocks: ['tomato sauce', 'tomato paste'] },
+  { allergy: 'onions', blocks: ['onion powder', 'green onion'] },
+  // Was E2E-044: the names on labels and in everyday speech aren't read as their group.
+  { allergy: 'milk', blocks: ['cheese', 'butter', 'cream', 'yogurt', 'parmesan', 'sour cream'], allows: ['coconut milk', 'butternut squash'] },
+  { allergy: 'lactose', blocks: ['milk', 'cheese', 'ice cream'] },
+  { allergy: 'shrimp', blocks: ['prawns', 'prawn', 'scampi'] },
+  { allergy: 'prawns', blocks: ['shrimp'] },
+  { allergy: 'seafood', blocks: ['shrimp', 'crab', 'salmon'] },
+  { allergy: 'shell fish', blocks: ['shrimp'] },
+  { allergy: 'crustaceans', blocks: ['shrimp', 'crab', 'lobster'] },
+  { allergy: 'molluscs', blocks: ['clams', 'oysters', 'squid'] },
+  { allergy: 'tree nut', blocks: ['almonds', 'walnuts', 'pesto'] },
+  { allergy: 'tree-nuts', blocks: ['almonds'] },
+  { allergy: 'nut', blocks: ['almonds', 'cashews'], allows: ['nutmeg'] },
+  { allergy: 'sesame seeds', blocks: ['hummus', 'tahini', 'sesame oil'] },
+  { allergy: 'soybeans', blocks: ['tofu', 'soy sauce'] },
+  { allergy: 'celiac', blocks: ['bread', 'pasta'] },
+  { allergy: 'wheat flour', blocks: ['bread', 'pasta'] },
+  { allergy: 'egg whites', blocks: ['egg'] },
 ];
 
 /** Spanish names (the app is in Spanish too, and so are the foods people type). */
@@ -82,7 +82,7 @@ const SPANISH: Row[] = [
   { allergy: 'lácteos', blocks: ['queso', 'leche', 'mantequilla', 'crema'] },
   { allergy: 'mariscos', blocks: ['camarones'] },
   { allergy: 'cacahuates', blocks: ['cacahuates'] },
-  { allergy: 'gluten', blocks: ['trigo'], finding: 'E2E-044' },
+  { allergy: 'gluten', blocks: ['trigo'] },
 ];
 
 function check(rows: Row[], title: string) {
@@ -139,7 +139,7 @@ test.describe('recipes', () => {
 });
 
 test.describe('typed allergies match whole foods', () => {
-  // E2E-048: a typed allergy is matched as a bare substring, so it hides foods that only
+  // Was E2E-048: a typed allergy is matched as a bare substring, so it hides foods that only
   // contain its letters. ("pea" is a real allergy; peaches and pears aren't peas.)
   const ROWS: [string, string[]][] = [
     ['pea', ['peach', 'pear', 'peanut butter cookies']],
@@ -152,7 +152,6 @@ test.describe('typed allergies match whole foods', () => {
   ];
   for (const [allergy, foods] of ROWS) {
     test(`"${allergy}" doesn't hide ${foods.join(', ')}`, () => {
-      bug('E2E-048');
       for (const food of foods) expect.soft(isAllergen(food, [allergy]), `${food} with allergy "${allergy}"`).toBe(false);
     });
   }

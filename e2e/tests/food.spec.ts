@@ -24,8 +24,8 @@ test.describe('quick add', () => {
   // [typed, the rows that should appear ("name · amount")]
   const CASES: [string, string[], string?][] = [
     ['2 onions, milk, half a bag of spinach, a dozen eggs', ['onion · 2', 'milk · 1', 'spinach · ½', 'egg · 12']],
-    // E2E-032: the quick-add box is a one-line input on the web, so a pasted list loses its line breaks.
-    ['milk\neggs\nbread', ['milk · 1', 'egg · ', 'bread · '], 'E2E-032'],
+    // Was E2E-032: the quick-add box is a one-line input on the web, so a pasted list loses its line breaks.
+    ['milk\neggs\nbread', ['milk · 1', 'egg · ', 'bread · ']],
     ['milk and eggs', ['milk · 1', 'egg · ']],
     ['MILK', ['milk · 1']],
     ['  Mozzarella  ', ['mozzarella · ']],
@@ -36,22 +36,21 @@ test.describe('quick add', () => {
     ['ghee', ['ghee · ']],
     ['eggplant', ['eggplant · ']],
     // Units and numbers belong in the amount, not the name.
-    ['1.5 kg rice', ['rice · '], 'E2E-030'],
-    ['½ cup milk', ['milk · '], 'E2E-030'],
-    ['1/2 lb butter', ['butter · '], 'E2E-030'],
-    ['1 1/2 cups flour', ['flour · '], 'E2E-030'],
-    ['1,5 kg rice', ['rice · '], 'E2E-030'],
-    ['-3 eggs', ['egg · '], 'E2E-030'],
-    ['½ dozen eggs', ['egg · 6'], 'E2E-030'],
-    ['a dozen and a half eggs', ['egg · 18'], 'E2E-030'],
-    ['chicken use by tomorrow', ['chicken · '], 'E2E-030'],
+    ['1.5 kg rice', ['rice · ']],
+    ['½ cup milk', ['milk · ']],
+    ['1/2 lb butter', ['butter · ']],
+    ['1 1/2 cups flour', ['flour · ']],
+    ['1,5 kg rice', ['rice · ']],
+    ['-3 eggs', ['egg · ']],
+    ['½ dozen eggs', ['egg · 6']],
+    ['a dozen and a half eggs', ['egg · 18']],
+    ['chicken use by tomorrow', ['chicken · ']],
     // Markup is text: no tags in names, nothing rendered as HTML.
-    ['<b>milk</b>', ['milk · '], 'E2E-030'],
+    ['<b>milk</b>', ['milk · ']],
   ];
 
   for (const [typed, rows, finding] of CASES) {
     test(`"${typed.replace(/\n/g, '\\n').slice(0, 40)}" adds ${rows.length} row(s)`, async ({ app, page }) => {
-      // E2E-030: quick add leaves units, signs, date words and markup in food names.
       if (finding) bug(finding);
       await app.addFood(typed);
       for (const r of rows) await expect(page.getByRole('button', { name: new RegExp(`^${r.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`) }).first()).toBeVisible();
@@ -71,8 +70,7 @@ test.describe('quick add', () => {
   });
 
   test('a very long name is kept to a sane length and the screen still works', async ({ app }) => {
-    // E2E-033: no length limit: a 900-character "food" is stored and shown whole.
-    bug('E2E-033');
+    // Was E2E-033: no length limit: a 900-character "food" is stored and shown whole.
     await app.addFood(`${'very long cheese name '.repeat(40)}`);
     const row = app.foodRows().first();
     await expect(row).toBeVisible();
@@ -81,15 +79,13 @@ test.describe('quick add', () => {
   });
 
   test('the same food twice in one go becomes one row with both amounts', async ({ app, page }) => {
-    // E2E-031: "milk, milk" makes two separate milk rows.
-    bug('E2E-031');
+    // Was E2E-031: "milk, milk" makes two separate milk rows.
     await app.addFood('milk, milk');
     await expect(page.getByRole('button', { name: rowNamed('milk') })).toHaveCount(1);
   });
 
   test('double-clicking Add adds the food once', async ({ app, page, t }) => {
-    // E2E-034: a double tap on Add saves the food twice.
-    bug('E2E-034');
+    // Was E2E-034: a double tap on Add saves the food twice.
     const box = page.getByPlaceholder(t('food.fridge.addPlaceholder'));
     await box.fill('carrots');
     await app.button(t('common.add')).first().dblclick();
@@ -106,8 +102,7 @@ test.describe('quick add', () => {
   });
 
   test('pasting a whole list adds every line and survives a reload @es', async ({ app }) => {
-    // E2E-032: line breaks are lost in the one-line box, so this is one food named "milk 2 onions …".
-    bug('E2E-032');
+    // Was E2E-032: line breaks are lost in the one-line box, so this is one food named "milk 2 onions …".
     await app.addFood('milk\n2 onions\nspinach\n\n  \nbutter');
     await expect(app.foodRows()).toHaveCount(4);
     await app.reload();
@@ -179,8 +174,7 @@ test.describe('dates', () => {
   });
 
   test('a "use by" date that passed just before New Year shows as expired', async ({ app, page }) => {
-    // E2E-047: Dec 30 typed on Jan 2 is read as next Dec 30 ("12 mo").
-    bug('E2E-047');
+    // Was E2E-047: Dec 30 typed on Jan 2 is read as next Dec 30 ("12 mo").
     await app.start('/fridge');
     await app.addFood('milk use by Dec 30, bread best by 12/31');
     await expect(page.getByRole('button', { name: rowNamed('milk') })).toContainText('expired', { timeout: 3_000 });

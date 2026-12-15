@@ -114,7 +114,7 @@ const COCKTAIL_TITLES = COCKTAILS.map((d) => d.title);
 
 /**
  * Choose a Drinks setting on Taste & settings. Unless `changes` is false, wait until it took:
- * Tonight then shows its Drinks shortcut (chips don't say they're chosen, E2E-051).
+ * Tonight then shows its Drinks shortcut.
  */
 async function drinksSetting(app: App, label: string, changes = true) {
   await app.nav('taste');

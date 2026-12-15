@@ -63,13 +63,13 @@ const RAW = /undefined|\bnull\b|\[object Object\]|TypeError|Cannot read properti
 // [what the fake Claude API does, what the person should be told, open finding]
 const FAILURES: [string, AiReply, RegExp, string?][] = [
   ['429 rate limit', { status: 429, type: 'rate_limit_error', message: 'Too many requests' }, /busy|try again/i],
-  ['500 from the AI', { status: 500, type: 'api_error', message: 'Internal error' }, /try again/i, 'E2E-041'],
-  ['529 overloaded', { status: 529, type: 'overloaded_error', message: 'Overloaded' }, /busy|try again/i, 'E2E-041'],
+  ['500 from the AI', { status: 500, type: 'api_error', message: 'Internal error' }, /try again/i],
+  ['529 overloaded', { status: 529, type: 'overloaded_error', message: 'Overloaded' }, /busy|try again/i],
   ['a timeout', { timeout: true }, /took too long/i],
-  ['a dropped connection', { networkError: true }, /reach|connection|try again/i, 'E2E-039'],
-  ["text that isn't JSON", { text: 'Sure! Here you go: 1. Soup' }, /try again/i, 'E2E-041'],
-  ['empty text', { text: '' }, /try again/i, 'E2E-041'],
-  ['JSON of the wrong shape', { json: { nothing: 'here' } }, /try again/i, 'E2E-041'],
+  ['a dropped connection', { networkError: true }, /reach|connection|try again/i],
+  ["text that isn't JSON", { text: 'Sure! Here you go: 1. Soup' }, /try again/i],
+  ['empty text', { text: '' }, /try again/i],
+  ['JSON of the wrong shape', { json: { nothing: 'here' } }, /try again/i],
 ];
 
 async function ask(request: APIRequestContext, ns: string, token: string, route: Route) {

@@ -5,7 +5,7 @@
 import type { Locator, Page } from '@playwright/test';
 import { translate, type TKey, type TParams } from '../../src/i18n/core';
 import { recipeHasFood } from '../../src/domain/taste';
-import { bug, expect, test } from '../support/fixtures';
+import { expect, test } from '../support/fixtures';
 import type { App } from '../support/app';
 import { KNOWN_RECIPES, titlesShown } from '../support/recipes';
 
@@ -13,9 +13,8 @@ const es = (key: TKey, params?: TParams) => translate('es', key, params);
 
 /**
  * Press the chip `label` in the Taste & settings card that has the text `card`, and wait until
- * it's saved: the chip turns "on" only after the save, and chips don't say they're on (E2E-051),
- * so wait for its colour to change, or, when the change rewrites the card (the language), for
- * `done` to show.
+ * it's saved: the chip turns "on" (aria-pressed) only after the save, or, when the change
+ * rewrites the card (the language), `done` shows.
  */
 async function setting(app: App, card: string, label: string, done?: Locator) {
   await app.nav('taste');
@@ -27,11 +26,10 @@ async function setting(app: App, card: string, label: string, done?: Locator) {
     .last();
   const chip = box.getByRole('button', { name: label, exact: true });
   await chip.scrollIntoViewIfNeeded();
-  const colour = () => chip.evaluate((e) => getComputedStyle(e).backgroundColor);
-  const before = await colour();
+  const was = await chip.getAttribute('aria-pressed');
   await chip.click();
   if (done) await expect(done, `${label} is saved`).toBeVisible();
-  else await expect.poll(colour, `${label} is saved`).not.toBe(before);
+  else await expect(chip, `${label} is saved`).toHaveAttribute('aria-pressed', was === 'true' ? 'false' : 'true');
 }
 
 /** How light the screen's background is in the middle of the page: 0 black … 1 white. */
@@ -195,7 +193,9 @@ test.describe('settings', () => {
     await expect(page.getByText('½ cup grated parmesan')).toBeVisible();
     for (let i = 0; i < 3; i++) await fewer.click();
     await expect(page.getByText('1 serving', { exact: true })).toBeVisible();
-    await fewer.click();
+    // At 1 the button is off, and pressing it anyway changes nothing.
+    await expect(fewer).toBeDisabled();
+    await fewer.click({ force: true });
     await expect(page.getByText('1 serving', { exact: true })).toBeVisible();
     for (const [q, want] of [
       ['servings=100', '48 servings'],
@@ -211,7 +211,6 @@ test.describe('settings', () => {
   });
 
   test('the servings buttons say when they can\'t go further', async ({ app, page, t }) => {
-    bug('E2E-051');
     await app.start('/recipe/roasted-broccoli-parm?servings=1');
     await expect(page.getByText('1 serving', { exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: t('plan.batch.fewer'), exact: true })).toBeDisabled({ timeout: 2_000 });

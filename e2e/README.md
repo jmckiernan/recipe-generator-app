@@ -94,7 +94,7 @@ All run in the America/New_York time zone.
 
 - Find elements the way a person does: `getByRole`, `getByText`, `getByLabel`, `getByPlaceholder`. Take the words from `t('key')`, so a test works in both languages. Don't add `testID`s to the app for a test.
 - No fixed sleeps. Wait for what the person would see (`expect(…).toBeVisible()`, `expect.poll`).
-- react-native-web 0.21 drops `accessibilityState`. Chips don't say whether they're on (E2E-051): check a setting by its effect, or by the chip's colour (see `setting()` in `settings.spec.ts`).
+- react-native-web drops `accessibilityState`; only `aria-*` props reach the page. Chips say whether they're on with `aria-pressed`, the sidebar marks the open screen with `aria-current="page"`, checkboxes use `aria-checked` and expanders `aria-expanded` (`src/components/a11yState.ts`). `setting()` in `settings.spec.ts` waits for `aria-pressed`.
 - Inactive tab screens stay mounted, so their text counts in `getByText` and in `document.body.innerText`. Scope locators to the card or screen you mean.
 - **Before a reload or `page.goto`:**
   - wait for the app to confirm a save ("Added 1 to your shopping list"); a reload can cut off a write still in flight;

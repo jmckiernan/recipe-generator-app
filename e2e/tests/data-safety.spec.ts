@@ -2,7 +2,7 @@
 // download running at the same time, and the app open in two tabs (only one tab can hold
 // the on-device database on the web; the other pauses and can take it back).
 
-import { bug, expect, test } from '../support/fixtures';
+import { expect, test } from '../support/fixtures';
 
 test.describe('saving', () => {
   test('food added just before a reload is still there @es', async ({ app }) => {
@@ -13,11 +13,10 @@ test.describe('saving', () => {
   });
 
   test('food added while the first launch is still saving the recipe bank survives a reload', async ({ app, page, control, t }) => {
-    // E2E-045: the food's INSERTs run inside the recipe bank's open transaction (one
+    // Was E2E-045: the food's INSERTs run inside the recipe bank's open transaction (one
     // connection on the web; withTransactionAsync isn't exclusive) and are rolled back with
     // it when the page goes away before COMMIT. A big bank makes that window wide; with the
     // normal one it's ~25% of quick reloads after the first launch.
-    bug('E2E-045');
     const [row] = (await control.rows('recipe_bank')).filter((r) => r.status === 'published');
     const recipe = row.recipe as Record<string, unknown>;
     const steps = ['Cook it slowly. '.repeat(625)];

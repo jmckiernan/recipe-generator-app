@@ -34,7 +34,7 @@ export class App {
 
   /**
    * The app has drawn a screen. Phones: the header's title (an h1). Wide screens have
-   * no header, and screen titles there aren't headings (E2E-021): wait for the sidebar.
+   * no header: wait for the sidebar.
    */
   async ready() {
     const h1 = this.page.getByRole('heading', { level: 1 }).first();
@@ -63,8 +63,8 @@ export class App {
     setupDone.add(this.page.context());
     await this.ready();
     if (path !== '/') await this.open(path);
-    // E2E-045: food saved while the first launch is still storing the recipe bank can be
-    // lost on the next reload. Let that finish; data-safety.spec.ts tests the bug itself.
+    // Let the first launch finish storing the recipe bank, so tests start from a settled app.
+    // data-safety.spec.ts covers saving food meanwhile (E2E-045).
     await this.page.waitForLoadState('networkidle');
   }
 
@@ -108,7 +108,7 @@ export class App {
     const target = this.wide
       ? this.page.getByRole('link', { name: new RegExp(`^(?:\\W+\\s)?${escape(this.t(side[area]))}(?: \\d+)?$`) })
       : this.page.getByRole('tab', { name: new RegExp(`${escape(this.t(tab[area]))}$`) });
-    // A screen opened by URL on a phone has no tab bar (E2E-005): go by URL then.
+    // A stack screen (opened by URL or a link) has no tab bar on phones: go by URL then.
     if (await target.isVisible()) await target.click();
     else await this.page.goto(path[area]);
     // Going back to a tab can step back through the browser history (React Navigation calls
@@ -176,23 +176,13 @@ export class App {
   }
 
   /**
-   * Press Create / Join and wait until the household shows. E2E-037: if the recipe bank is
-   * still being saved, the app's own transaction collides with it ("cannot start a
-   * transaction within a transaction"); pressing again then works. household.spec.ts has
-   * the test for that bug; other tests just need a household.
+   * Press Create / Join and wait until the household shows. household.spec.ts tests doing it
+   * while the first launch is still saving the recipe bank (E2E-037); here it has finished.
    */
   private async householdAction(button: Locator) {
     const done = this.page.getByText(this.t('account.household.inviteCode'), { exact: true });
-    const collided = this.page.getByText(/Error code 1: cannot (start a transaction|commit)/);
-    // Let the first launch's recipe-bank download and save finish first (see E2E-037).
     await this.page.waitForLoadState('networkidle');
     await button.click();
-    await expect(done.or(collided).first()).toBeVisible();
-    if (await collided.isVisible()) {
-      // The household may exist on the server already; a reload shows it if so.
-      await this.reload();
-      if (!(await done.isVisible())) await button.click();
-    }
     await expect(done).toBeVisible();
   }
 
@@ -238,8 +228,8 @@ export class App {
   }
 
   /**
-   * Press a setting chip on Taste & settings ("Metric (g, ml, °C)"). Chips don't expose
-   * whether they're chosen on the web (E2E-051), so check the setting's effect instead.
+   * Press a setting chip on Taste & settings ("Metric (g, ml, °C)"). Callers check the
+   * setting's effect.
    */
   async tasteChip(label: string) {
     await this.nav('taste');

@@ -3,7 +3,7 @@
 // The fake Supabase runs the admin RPCs of migration 0016 and refuses non-admins.
 
 import type { Page } from '@playwright/test';
-import { bug, expect, test } from '../support/fixtures';
+import { expect, test } from '../support/fixtures';
 import type { App } from '../support/app';
 import type { Control } from '../support/control';
 
@@ -181,14 +181,13 @@ test.describe('the admin', () => {
   });
 
   test('Free & paid and "When to offer AI ideas" start from what is saved when opened directly', async ({ app, page, control }) => {
-    // E2E-050: both forms copy the setting into their state on the first render, before the
+    // Was E2E-050: both forms copy the setting into their state on the first render, before the
     // app has read the saved settings, so they show the defaults and Save would put them back.
-    bug('E2E-050');
     await control.setting('paid_features', { ai_high_protein: 'paid', ai_ideas: 'paid' });
     await control.setting('ai_offer_min_good_matches', 7);
     await asAdmin(app, control, '/admin/features');
-    // Chips don't expose which one is chosen on the web (E2E-051), so: nothing changed yet,
-    // so Save must be off, and the form isn't at the defaults, so "Back to the defaults" shows.
+    // Nothing changed yet, so Save is off; the form isn't at the defaults, so "Back to the
+    // defaults" shows.
     await expect.soft(page.getByRole('button', { name: 'Save for everyone' })).toBeDisabled({ timeout: 3_000 });
     await expect.soft(page.getByRole('button', { name: 'Back to the defaults' })).toBeVisible({ timeout: 3_000 });
     await app.open('/admin/ai');

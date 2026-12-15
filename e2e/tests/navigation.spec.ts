@@ -1,6 +1,6 @@
 import type { TKey } from '../../src/i18n/core';
 import { named } from '../support/app';
-import { bug, expect, test } from '../support/fixtures';
+import { expect, test } from '../support/fixtures';
 
 // Every route, opened by URL in a fresh tab after first-run setup was skipped:
 // [path, the phone header's title, the title wide screens show in the page if different].
@@ -70,9 +70,8 @@ test.describe('routes by URL', () => {
 
   for (const id of ['no-such-recipe', '%F0%9F%8D%95%20%3Cb%3Ehi%3C%2Fb%3E', 'x'.repeat(300), 'ai-%22quoted%22', '..%2F..%2Fadmin', '%D9%85%D8%B1%D8%AD%D8%A8%D8%A7']) {
     test(`/recipe/${id.slice(0, 30)} waits, then says not found with a way to Tonight`, async ({ app, page, t }) => {
-      // E2E-023: leaving a screen whose URL holds an emoji (any character outside the BMP)
+      // Was E2E-023: leaving a screen whose URL holds an emoji (any character outside the BMP)
       // crashes into "Something went wrong: URI malformed" (expo-router's getPathFromState).
-      bug('E2E-023', id.startsWith('%F0'));
       await app.start();
       await page.goto(`/recipe/${id}`);
       await expect(page.getByText(t('plan.notFound.loading'))).toBeVisible();
@@ -83,8 +82,7 @@ test.describe('routes by URL', () => {
   }
 
   test('an unknown route shows a not-found screen in the app, with a way to Tonight @es', async ({ app, page, t }) => {
-    // E2E-006: Expo Router's developer "Unmatched Route" page ships to users (English only, with a /_sitemap link).
-    bug('E2E-006');
+    // Was E2E-006: Expo Router's developer "Unmatched Route" page ships to users (English only, with a /_sitemap link).
     await app.start();
     await page.goto('/no-such-page');
     await expect(page.getByRole('heading', { name: 'Unmatched Route' })).toBeHidden();
@@ -154,8 +152,7 @@ test.describe('getting around', () => {
   });
 
   test('the header back button names the screen it goes back to', async ({ app, page, t }) => {
-    // E2E-022: the (tabs) group has no title, so the back button is announced as "(tabs), back".
-    bug('E2E-022');
+    // Was E2E-022: the (tabs) group has no title, so the back button is announced as "(tabs), back".
     await app.start();
     await app.nav('taste');
     await page.getByRole('link', { name: /^Household ›/ }).click();
@@ -167,22 +164,22 @@ test.describe('getting around', () => {
   });
 
   test('a stack screen opened from a link in a new tab has a way back to the app', async ({ app, page, t, context }) => {
-    // E2E-005: no back button and no tab bar on a screen opened by URL (phone layout), e.g.
+    // Was E2E-005: no back button and no tab bar on a screen opened by URL (phone layout), e.g.
     // Stripe's return to /my-plan, a shared /recipe/<id> link, an /i/<code> invite.
-    bug('E2E-005');
     await app.start();
+    // Only one tab at a time holds the kitchen (TabGuard): close this one, as a person
+    // following the link would have, so the new tab opens the screen itself.
+    await page.close();
     const fresh = await context.newPage();
     await fresh.goto('/my-plan');
     await expect(fresh.getByRole('heading', { name: t('nav.stack.yourPlan') })).toBeVisible();
     const way = fresh.getByRole('link', { name: /back/i }).or(fresh.getByRole('tab', { name: /Tonight/ }));
     await expect(way.first()).toBeVisible();
-    void page;
   });
 
   test('wide screens give each screen a heading and a tab title @desktop', async ({ app, page, t, wide }) => {
-    // E2E-021: on wide screens the screen's title is plain text and every tab says "FridgeChef".
+    // Was E2E-021: on wide screens the screen's title is plain text and every tab says "FridgeChef".
     test.skip(!wide, 'the sidebar layout');
-    bug('E2E-021');
     await app.start();
     for (const [path, key] of [
       ['/plan', 'nav.sidebar.weekPlan'],
@@ -197,28 +194,39 @@ test.describe('getting around', () => {
   });
 
   test('tab buttons are named once, without emoji', async ({ app, page, t, wide }) => {
-    // E2E-024: the tab's emoji icon is read out with its label ("🍳 🍳 Tonight").
+    // Was E2E-024: the tab's emoji icon is read out with its label ("🍳 🍳 Tonight").
     test.skip(wide, 'the tab bar is the phone layout');
-    bug('E2E-024');
     await app.start();
     for (const key of ['nav.tabs.tonight', 'nav.tabs.plan', 'nav.tabs.myFood', 'nav.tabs.list', 'nav.tabs.taste'] as TKey[]) {
       await expect.soft(page.getByRole('tab', { name: t(key), exact: true })).toBeVisible({ timeout: 2_000 });
     }
   });
 
-  test('chips, tabs and the sidebar say which one is chosen @desktop', async ({ app, page, t, wide }) => {
-    // E2E-051: accessibilityState isn't turned into aria-* attributes by react-native-web
-    // 0.21 (only "disabled" is), so on the web no chip, tab, checkbox or expander says
-    // whether it's chosen, checked or open.
-    bug('E2E-051');
+  test('chips, tabs, the sidebar and checkboxes say which one is chosen @desktop', async ({ app, page, t, wide }) => {
+    // Was E2E-051: react-native-web drops accessibilityState, so on the web no chip, sidebar
+    // link, checkbox or expander said whether it was chosen, checked or open.
     await app.start();
-    const current = wide ? page.getByRole('link', { name: named(t('nav.sidebar.tonight')) }) : page.getByRole('tab', { name: new RegExp(`${t('nav.tabs.tonight')}$`) });
+    const link = (key: TKey) => page.getByRole('link', { name: named(t(key)) });
+    const current = wide ? link('nav.sidebar.tonight') : page.getByRole('tab', { name: new RegExp(`${t('nav.tabs.tonight')}$`) });
     await expect.soft(current).toHaveAttribute(wide ? 'aria-current' : 'aria-selected', /^(true|page)$/, { timeout: 2_000 });
+    if (wide) await expect.soft(link('nav.sidebar.weekPlan')).not.toHaveAttribute('aria-current', /.*/);
+
+    // A chip is a toggle button: pressed when it's the one chosen.
     await app.nav('taste');
-    const units = app.button(t('account.profile.unitsMetric'));
-    await units.scrollIntoViewIfNeeded();
-    await units.click();
-    await expect.soft(units).toHaveAttribute('aria-selected', 'true', { timeout: 2_000 });
+    const metric = app.button(t('account.profile.unitsMetric'));
+    const us = app.button(t('account.profile.unitsUs'));
+    await metric.scrollIntoViewIfNeeded();
+    await metric.click();
+    await expect.soft(metric).toHaveAttribute('aria-pressed', 'true', { timeout: 2_000 });
+    await expect.soft(us).toHaveAttribute('aria-pressed', 'false');
+
+    // Picking food on My Food: each row is a checkbox that says whether it's picked.
+    await app.addFood('milk, rice');
+    await page.getByRole('button', { name: t('food.fridge.select'), exact: true }).click();
+    const milk = page.getByRole('checkbox', { name: /^milk · / });
+    await expect.soft(milk).not.toBeChecked();
+    await milk.click();
+    await expect.soft(milk).toBeChecked();
   });
 
   test('the layout switches between tab bar and sidebar when the window is resized', async ({ app, page, t }) => {

@@ -107,9 +107,8 @@ test.describe('allergies hide food everywhere', () => {
   });
 
   test('a screen opened by its address never shows an allergen, even for a moment', async ({ app, page }) => {
-    // E2E-052: Store meals, Simple meals and Collections draw the whole library with the
+    // Was E2E-052: Store meals, Simple meals and Collections draw the whole library with the
     // default (allergy-free) settings until the saved ones load a few frames later.
-    bug('E2E-052');
     test.slow();
     await app.start();
     await app.addTaste('allergies', 'dairy');
@@ -140,8 +139,7 @@ test.describe('allergies hide food everywhere', () => {
   });
 
   test('saved recipes with an allergen say so wherever they show', async ({ app, page, t }) => {
-    // E2E-053: only Want to cook flags it; Liked, Favorites and the recipe page don't.
-    bug('E2E-053');
+    // Was E2E-053: only Want to cook flags it; Liked, Favorites and the recipe page don't.
     await app.start('/recipe/grilled-cheese');
     await app.button(t('plan.recipe.bookmark')).click();
     await app.button(t('plan.recipe.like')).click();
@@ -178,8 +176,7 @@ test.describe('allergies hide food everywhere', () => {
   });
 
   test('removing a person you cook for asks first on the web too (their allergies stop being avoided)', async ({ app, page, t, watch }) => {
-    // E2E-035: on the web the person is removed on one tap (HouseholdPeople.tsx skips the confirm).
-    bug('E2E-035');
+    // Was E2E-035: on the web the person is removed on one tap (HouseholdPeople.tsx skips the confirm).
     await app.injectSession('parent@e2e.test');
     await app.start();
     await app.createHousehold('Home');
@@ -197,8 +194,7 @@ test.describe('allergies hide food everywhere', () => {
 
 test.describe('typed allergies', () => {
   test('"milk" keeps grilled cheese out of Tonight and search', async ({ app, page, t }) => {
-    // E2E-044: "milk" (how labels name the allergen) is read as the word "milk", not dairy.
-    bug('E2E-044');
+    // Was E2E-044: "milk" (how labels name the allergen) is read as the word "milk", not dairy.
     await app.start();
     await app.addFood('bread, cheese, butter, chicken, rice');
     const search = async () => {
@@ -228,16 +224,16 @@ test.describe('typed allergies', () => {
     copycat: null,
   });
 
-  const AI: [string, string, string][] = [
-    // E2E-043: the plural "almonds" doesn't match "almond milk".
-    ['almonds', 'almond milk', 'E2E-043'],
-    ['cashews', 'cashew butter', 'E2E-043'],
-    // E2E-044: shrimp and prawns are the same animal.
-    ['shrimp', 'prawns', 'E2E-044'],
+  const AI: [string, string, string?][] = [
+    // Was E2E-043: the plural "almonds" doesn't match "almond milk".
+    ['almonds', 'almond milk'],
+    ['cashews', 'cashew butter'],
+    // Was E2E-044: shrimp and prawns are the same animal.
+    ['shrimp', 'prawns'],
   ];
   for (const [allergy, food, finding] of AI) {
     test(`"${allergy}": an AI idea with ${food} is hidden`, async ({ app, page, control, t }) => {
-      bug(finding);
+      if (finding) bug(finding);
       await app.injectSession('cook@example.com');
       await app.start('/profile');
       await app.addTaste('allergies', allergy);

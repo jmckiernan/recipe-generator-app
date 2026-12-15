@@ -3,7 +3,7 @@
 // Cancel send their webhook events through the real billing code (e2e/server/stripe.ts).
 
 import { escape } from '../support/app';
-import { bug, expect, test } from '../support/fixtures';
+import { expect, test } from '../support/fixtures';
 
 /** What netlify/functions/billing.mts answers when Stripe fails. */
 const SERVER_ERROR = 'Something went wrong with payments. Try again in a minute.';
@@ -71,8 +71,7 @@ test.describe('my plan', () => {
     await control.stripeDown(false);
     await upgrade.click();
     await expect(page.getByRole('heading', { name: 'Fake Stripe Checkout' })).toBeVisible();
-    // E2E-055: the billing server's messages are English only, and the app shows them as they are.
-    bug('E2E-055', lang === 'es');
+    // Was E2E-055: the billing server's messages are English only, and the app shows them as they are.
     expect(inEnglish, 'the error is in the app\'s language').toBe(lang === 'en');
   });
 });

@@ -35,31 +35,31 @@ test.describe('quick add', () => {
     ['', []],
     ['   ', []],
     [',,, ;', []],
-    // E2E-030: amounts with units, fractions, decimals, signs; date words; markup.
-    ['1.5 kg rice', ['rice · 1'], 'E2E-030'],
-    ['½ cup milk', ['milk · 1'], 'E2E-030'],
-    ['1/2 lb butter', ['butter · 1'], 'E2E-030'],
-    ['1 1/2 cups flour', ['flour · 1'], 'E2E-030'],
-    ['1,5 kg rice', ['rice · 1'], 'E2E-030'],
-    ['-3 eggs', ['egg · 1'], 'E2E-030'],
-    ['<b>milk</b>', ['milk · 1'], 'E2E-030'],
-    ['chicken use by tomorrow', ['chicken · 1'], 'E2E-030'],
-    // E2E-031: the same food twice in one go.
-    ['milk, milk', ['milk · 2'], 'E2E-031'],
-    // E2E-046: everyday ways of saying how many.
-    ['a couple of apples', ['apple · 2'], 'E2E-046'],
-    ['a couple apples', ['apple · 2'], 'E2E-046'],
-    ['a few carrots', ['carrot · 3'], 'E2E-046'],
-    ['a half dozen eggs', ['egg · 6'], 'E2E-046'],
-    ['twelve eggs', ['egg · 12'], 'E2E-046'],
-    ['doce huevos', ['huevo · 12'], 'E2E-046'],
-    ['eggs x2', ['egg · 2'], 'E2E-046'],
-    ['eggs (2)', ['egg · 2'], 'E2E-046'],
-    ['2-3 eggs', ['egg · 2'], 'E2E-046'],
-    ['2 to 3 eggs', ['egg · 2'], 'E2E-046'],
-    ['a', [], 'E2E-046'],
-    ['the', [], 'E2E-046'],
-    ['12', [], 'E2E-046'],
+    // Was E2E-030: amounts with units, fractions, decimals, signs; date words; markup.
+    ['1.5 kg rice', ['rice · 1']],
+    ['½ cup milk', ['milk · 1']],
+    ['1/2 lb butter', ['butter · 1']],
+    ['1 1/2 cups flour', ['flour · 1']],
+    ['1,5 kg rice', ['rice · 1']],
+    ['-3 eggs', ['egg · 3']], // a dash before a number is a list bullet
+    ['<b>milk</b>', ['milk · 1']],
+    ['chicken use by tomorrow', ['chicken · 1']],
+    // Was E2E-031: the same food twice in one go.
+    ['milk, milk', ['milk · 2']],
+    // Was E2E-046: everyday ways of saying how many.
+    ['a couple of apples', ['apple · 2']],
+    ['a couple apples', ['apple · 2']],
+    ['a few carrots', ['carrot · 3']],
+    ['a half dozen eggs', ['egg · 6']],
+    ['twelve eggs', ['egg · 12']],
+    ['doce huevos', ['huevo · 12']],
+    ['eggs x2', ['egg · 2']],
+    ['eggs (2)', ['egg · 2']],
+    ['2-3 eggs', ['egg · 2']],
+    ['2 to 3 eggs', ['egg · 2']],
+    ['a', []],
+    ['the', []],
+    ['12', []],
   ];
   for (const [typed, want, finding] of CASES) {
     test(`${JSON.stringify(typed)} → ${want.length ? want.join(', ') : 'nothing'}`, () => {
@@ -69,7 +69,6 @@ test.describe('quick add', () => {
   }
 
   test('a very long name is kept to a sane length', () => {
-    bug('E2E-033');
     for (const e of readFoodText('cheese '.repeat(120), { today: TODAY })) expect(e.name.length).toBeLessThanOrEqual(120);
   });
 
@@ -119,8 +118,7 @@ test.describe('dates on food', () => {
   });
 
   test('a date that passed a few days ago across New Year is last year\'s, not next year\'s', () => {
-    // E2E-047: on Jan 2, "best by Dec 30" means three days ago, not in a year.
-    bug('E2E-047');
+    // Was E2E-047: on Jan 2, "best by Dec 30" means three days ago, not in a year.
     expect.soft(dateOf('milk best by Dec 30', '2027-01-02')).toBe('2026-12-30');
     expect.soft(dateOf('milk best by 12/30', '2027-01-02')).toBe('2026-12-30');
     expect.soft(dateOf('yogurt use by Dec 28', '2027-01-10')).toBe('2026-12-28');
@@ -195,7 +193,6 @@ test.describe('amounts and units', () => {
   });
 
   test('halving "2 (15-oz) cans" makes "1 (15-oz) can"', () => {
-    bug('E2E-049');
     expect(displayAmount('2 (15-oz) cans', 'beans', 0.5, 'us')).toBe('1 (15-oz) can');
   });
 
@@ -222,8 +219,7 @@ test.describe('amounts and units', () => {
   });
 
   test('a temperature below zero converts with its sign', () => {
-    // E2E-049: "-18°C" becomes "-64°F" (18°C is 64°F; -18°C is about 0°F).
-    bug('E2E-049');
+    // Was E2E-049: "-18°C" becomes "-64°F" (18°C is 64°F; -18°C is about 0°F).
     expect(convertTemperatures('Freeze at -18°C', 'us')).toBe('Freeze at 0°F');
   });
 });

@@ -1,7 +1,7 @@
 // Signing in with the email code, households (create, join, leave, share), and two
 // devices seeing each other's changes live.
 
-import { bug, expect, test } from '../support/fixtures';
+import { expect, test } from '../support/fixtures';
 
 const EMAIL = 'cook@example.com';
 
@@ -141,10 +141,9 @@ test.describe('households', () => {
   });
 
   test('creating a household right after the first launch works while the recipe bank is still saving', async ({ app, page, t, control }) => {
-    // E2E-037: the first launch saves the whole recipe bank in one SQLite transaction; Create
+    // Was E2E-037: the first launch saves the whole recipe bank in one SQLite transaction; Create
     // household starts its own transaction meanwhile and fails with "Error code 1: cannot
     // start a transaction within a transaction".
-    bug('E2E-037');
     const [row] = (await control.rows('recipe_bank')).filter((r) => r.status === 'published');
     const recipe = row.recipe as Record<string, unknown>;
     await control.insert(
@@ -168,9 +167,8 @@ test.describe('households', () => {
   });
 
   test('leaving asks first on the web too (the last one out deletes everything shared)', async ({ app, page, t, watch }) => {
-    // E2E-035: on the web, Leave household acts on one tap: no confirm, and as the last
+    // Was E2E-035: on the web, Leave household acts on one tap: no confirm, and as the last
     // member the household and everything shared in it is deleted.
-    bug('E2E-035');
     watch.dialogAnswer = 'dismiss';
     await app.injectSession(EMAIL);
     await app.start();
@@ -181,9 +179,8 @@ test.describe('households', () => {
   });
 
   test('Share invite does something on a browser without the Web Share API', async ({ app, page, t }) => {
-    // E2E-036: RN-web's Share.share rejects when navigator.share is missing (most desktop
+    // Was E2E-036: RN-web's Share.share rejects when navigator.share is missing (most desktop
     // browsers): nothing happens and the rejection is unhandled.
-    bug('E2E-036');
     await app.injectSession(EMAIL);
     await app.start();
     await app.createHousehold('Maple St');

@@ -19,11 +19,8 @@ import { Control, WEB } from './control';
 export { expect };
 export type T = (key: TKey, params?: TParams) => string;
 
-/** Messages the app produces today that are known findings (see FINDINGS.md). Keep this short. */
-export const KNOWN_NOISE: { re: RegExp; finding: string }[] = [
-  // expo-notifications registers listeners on web, where they do nothing, and warns on every load.
-  { re: /^console\.warning: \[expo-notifications\] (Listening to push token changes|Notifications handling) is not yet fully supported on web/, finding: 'E2E-020' },
-];
+/** Messages the app produces that are known, open findings, each naming its finding. Keep this short (empty now). */
+export const KNOWN_NOISE: { re: RegExp; finding: string }[] = [];
 
 const LIVE_SUPABASE = 'zmniyjspojmgrxslxxsp';
 
@@ -132,7 +129,7 @@ async function prepareContext(context: BrowserContext, ns: string, watch: Watch)
 }
 
 /**
- * Mark the running test as showing an open finding (see FINDINGS.md): Playwright then
+ * Mark the running test as showing an open finding (its comment says what's wrong): Playwright then
  * expects it to fail, and reports "unexpectedly passed" once the bug is fixed.
  * E2E_SHOW_BUGS=1 runs these tests as plain tests, to see the failure itself.
  */
