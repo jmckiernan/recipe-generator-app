@@ -78,7 +78,9 @@ export function Page({
       {wide && title ? (
         <View style={l.header}>
           <View style={{ flexShrink: 1, gap: 4 }}>
-            <Text style={l.title}>{title}</Text>
+            <Text role="heading" aria-level={1} style={l.title}>
+              {title}
+            </Text>
             {subtitle ? <Text style={l.subtitle}>{subtitle}</Text> : null}
           </View>
           {actions ? <View style={{ flexDirection: 'row', gap: 8 }}>{actions}</View> : null}

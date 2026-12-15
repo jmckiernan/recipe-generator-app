@@ -5,9 +5,14 @@ import { useWide } from '../../components/layout';
 import { FridgeIcon } from '../../components/FridgeIcon';
 import { useT } from '../../i18n/LanguageProvider';
 
+// The icon is decoration: the tab's label already names it, so screen readers skip the emoji.
 const icon = (glyph: string) =>
   function TabIcon({ color }: { color: ColorValue }) {
-    return <Text style={{ fontSize: 20, color }}>{glyph}</Text>;
+    return (
+      <Text aria-hidden style={{ fontSize: 20, color }}>
+        {glyph}
+      </Text>
+    );
   };
 
 export default function TabsLayout() {
@@ -30,8 +35,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="plan" options={{ title: t('nav.tabs.plan'), tabBarIcon: icon('📅') }} />
       <Tabs.Screen name="fridge" options={{ title: t('nav.tabs.myFood'), tabBarIcon: () => <FridgeIcon size={22} /> }} />
       <Tabs.Screen name="list" options={{ title: t('nav.tabs.list'), tabBarIcon: icon('🛒') }} />
-      <Tabs.Screen name="profile" options={{ title: t('nav.tabs.taste'),
- tabBarIcon: icon('⭐') }} />
+      <Tabs.Screen name="profile" options={{ title: t('nav.tabs.taste'), tabBarIcon: icon('⭐') }} />
     </Tabs>
   );
 }

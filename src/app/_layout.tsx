@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, Text, View } from 'react-native';
-import { Stack, type ErrorBoundaryProps } from 'expo-router';
+import { Stack, useNavigationContainerRef, usePathname, type ErrorBoundaryProps } from 'expo-router';
 import { SQLiteProvider } from 'expo-sqlite';
 import { DB_NAME, migrate } from '../db/schema';
 import { repairRefiledItems } from '../db/repo';
@@ -91,6 +91,29 @@ function AppStack() {
       <Stack.Screen name="i/[code]" options={{ title: t('nav.stack.invite') }} />
     </Stack>
   );
+}
+
+/** On the web, the browser tab names the screen you're on ("Household · FridgeChef"). */
+function DocumentTitle() {
+  const nav = useNavigationContainerRef();
+  const pathname = usePathname();
+  const { lang } = useT();
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof document === 'undefined') return;
+    const update = () => {
+      const title = (nav.getCurrentOptions() as { title?: unknown } | undefined)?.title;
+      document.title = typeof title === 'string' && title ? `${title} · FridgeChef` : 'FridgeChef';
+    };
+    update();
+    const unsubscribe = nav.addListener('state', update);
+    // The first screen's options can be ready only just after this runs.
+    const later = setTimeout(update, 0);
+    return () => {
+      unsubscribe();
+      clearTimeout(later);
+    };
+  }, [nav, pathname, lang]);
+  return null;
 }
 
 const RELOADS_KEY = 'fridgechef-db-reloads';
@@ -256,6 +279,7 @@ export default function RootLayout() {
                   <ReminderSync />
                   <CookSync />
                   <InviteRedeemer />
+                  <DocumentTitle />
                   <Shell>
                     <AppStack />
                   </Shell>
