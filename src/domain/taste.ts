@@ -237,7 +237,7 @@ function allergenCheck(allergies: string[]): (name: string) => boolean {
       const n = name.toLowerCase();
       // The English, brand-resolved name too: "ajonjolí" is sesame, and Nutella has hazelnuts.
       const en = matchName(name);
-      return terms.includes(n) || all.some((a) => n.includes(a) || en.includes(a) || ingredientMentions(n, a));
+      return terms.includes(n) || all.some((a) => hasAllergenWord(n, en, a));
     });
     if (allergenChecks.size >= 50) allergenChecks.clear();
     allergenChecks.set(key, check);
@@ -246,6 +246,56 @@ function allergenCheck(allergies: string[]): (name: string) => boolean {
 }
 
 const allergenChecks = new Map<string, (name: string) => boolean>();
+
+/**
+ * True when a food name has this allergen word in it, as written (n) or in English (en).
+ * Substrings, so "cheddar cheese" has cheese and "buttermilk" butter, but a look-alike
+ * that only shares the word doesn't count: "peanut butter" isn't butter (LOOKALIKES).
+ */
+function hasAllergenWord(n: string, en: string, a: string): boolean {
+  const n2 = withoutLookalike(n, a);
+  const en2 = withoutLookalike(en, a);
+  if (n2.includes(a) || en2.includes(a)) return true;
+  // Whole words through the English meaning ("camarones" are shrimp, "crema" is cream), but
+  // not the word in a look-alike: "butter lettuce" mentions butter, "cream of tartar" cream.
+  const en3 = withoutLookalike(en2, matchName(a));
+  return en3 === en ? ingredientMentions(n, a) : en3 !== '' && ingredientMentions(en3, a);
+}
+
+/**
+ * Look-alikes: foods with an allergen word in their name that don't have the allergen,
+ * by that word. Peanut butter has no butter, eggplant no egg, oyster mushrooms no oysters.
+ * One counts only as the whole name or the end of it, singular or plural: "creamy peanut
+ * butter" and "canned coconut milk" are look-alikes, but "peanut butter cups" (milk
+ * chocolate) and "coconut milk powder" (often milk protein) are other foods. The rest of
+ * the name still counts: "almond milk" is still almonds. Only the name: what a product is
+ * made of is up to packagedAllergens (cookie butter is made of cookies, which have milk).
+ * Safety: only foods that never have the allergen. When unsure, leave a food out.
+ */
+const LOOKALIKES: Record<string, readonly string[]> = {
+  butter: [
+    'peanut butter', 'almond butter', 'cashew butter', 'apple butter', 'cocoa butter', 'cacao butter', 'cookie butter',
+    'butter bean', 'butter lettuce', 'butterhead lettuce', 'butternut', 'butternut squash',
+  ],
+  // "Creamy" peanut butter is smooth, not made with cream.
+  cream: ['cream of tartar', 'creamy peanut butter', 'creamy almond butter', 'creamy cashew butter'],
+  // Peanut butter, in Spanish ("crema" is a dairy word too).
+  crema: ['crema de cacahuate', 'crema de maní', 'crema de mani'],
+  milk: ['coconut milk', 'almond milk', 'oat milk'],
+  egg: ['eggplant'],
+  oyster: ['oyster mushroom', 'oyster cracker'],
+};
+
+/** Each word's look-alikes as one pattern: the whole name or its last words, singular or plural. */
+const LOOKALIKE_AT_END = new Map(
+  Object.entries(LOOKALIKES).map(([word, foods]) => [word, new RegExp(`(?:^|[^a-z])(?:${foods.join('|')})(?:e?s)?$`)]),
+);
+
+/** The name without a look-alike for this word at its end: "creamy peanut butter" → "creamy", for butter. */
+function withoutLookalike(name: string, word: string): string {
+  const m = LOOKALIKE_AT_END.get(word)?.exec(name);
+  return m ? name.slice(0, m.index) : name;
+}
 
 const GLUTEN = ['bread', 'pasta', 'flour', 'tortilla', 'bun', 'bagel', 'pita', 'naan', 'noodle', 'couscous', 'soy sauce', 'gnocchi', 'english muffin', 'crouton', 'wheat', 'pizza dough', 'penne', 'spaghetti'];
 
@@ -281,7 +331,8 @@ const SPANISH_ALLERGEN_GROUPS: Record<string, string> = {
   sesamo: 'sesame',
 };
 
-// Matched as substrings, so a word here must not hide inside other foods ("eel" is in "peel", "jack" in "jackfruit").
+// Matched as substrings, so a word here must not hide inside other foods ("eel" is in "peel", "jack" in
+// "jackfruit"), except look-alikes listed in LOOKALIKES ("peanut butter", "eggplant").
 const DAIRY = [
   'milk', 'cheese', 'butter', 'cream', 'yogurt', 'cheddar', 'mozzarella', 'parmesan', 'feta', 'gruyere', 'gouda', 'provolone', 'brie',
   'sour cream', 'ricotta', 'mascarpone', 'pecorino', 'paneer', 'halloumi', 'burrata', 'ghee', 'kefir', 'labneh', 'skyr', 'queso', 'cotija',

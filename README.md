@@ -27,6 +27,8 @@ and Claude for fresh recipe ideas.
   buttermilk? Use milk + lemon"), never one with an allergen or something you dislike.
 - **Star ratings, likes, dislikes:** these shape the ranking. **Allergies** are a hard filter,
   and groups like dairy, gluten, and nuts are expanded to the foods that contain them.
+  Foods that are only named after an allergen don't count: peanut butter and coconut milk
+  aren't dairy, eggplant isn't egg, and oyster mushrooms aren't shellfish.
 - **Staples** (salt, oil, ...) are assumed on hand and don't count toward ingredient limits.
 - **Nightly reminder** at a time you choose, listing food within your X-day window.
 - **Weekly plan reminder** (off by default; Taste & settings): "Plan next week: 5 dinners ready

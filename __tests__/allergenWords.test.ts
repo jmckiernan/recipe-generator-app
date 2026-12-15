@@ -34,3 +34,95 @@ describe('dairy foods without a dairy word in their name', () => {
     expect(isAllergen('mixed nuts', ['tree nuts'])).toBe(true);
   });
 });
+
+/** [name, allergy, flagged?] for each case, so a failure names the case. */
+function flags(cases: [string, string][]): [string, string, boolean][] {
+  return cases.map(([n, g]) => [n, g, isAllergen(n, [g])]);
+}
+const all = (cases: [string, string][], flagged: boolean) => cases.map(([n, g]): [string, string, boolean] => [n, g, flagged]);
+
+describe('look-alikes: foods named after an allergen they do not have', () => {
+  test('the reported false positives are not flagged', () => {
+    const cases: [string, string][] = [
+      ['peanut butter', 'dairy'], ['apple butter', 'dairy'], ['butter beans', 'dairy'], ['butter lettuce', 'dairy'],
+      ['butternut squash', 'dairy'], ['cocoa butter', 'dairy'], ['coconut milk', 'dairy'], ['almond milk', 'dairy'],
+      ['oat milk', 'dairy'], ['cream of tartar', 'dairy'], ['eggplant', 'egg'], ['oyster mushrooms', 'shellfish'],
+      // Through the English name: coconut milk, eggplant, and Biscoff's cookie butter.
+      ['leche de coco', 'dairy'], ['berenjena', 'egg'], ['Biscoff', 'dairy'],
+    ];
+    expect(flags(cases)).toEqual(all(cases, false));
+  });
+
+  test('nor the same foods under other names, or with the Spanish allergy names', () => {
+    const cases: [string, string][] = [
+      ['creamy peanut butter', 'dairy'], ['natural peanut butter', 'dairy'], ['powdered peanut butter', 'dairy'],
+      ['almond butter', 'dairy'], ['cashew butter', 'dairy'], ['cacao butter', 'dairy'], ['butterhead lettuce', 'dairy'],
+      ['canned butter beans', 'dairy'], ['canned light coconut milk', 'dairy'], ['Chinese eggplant', 'eggs'],
+      ['king oyster mushrooms', 'shellfish'], ['oyster crackers', 'shellfish'],
+      ['crema de cacahuate', 'dairy'], ['mantequilla de maní', 'dairy'], ['leche de almendra', 'dairy'], ['leche de avena', 'dairy'],
+      ['peanut butter', 'lácteos'], ['cream of tartar', 'lácteos'], ['leche de coco', 'lácteos'], ['Biscoff', 'lácteos'],
+      ['eggplant', 'huevo'], ['berenjena', 'huevos'], ['oyster mushrooms', 'mariscos'],
+    ];
+    expect(flags(cases)).toEqual(all(cases, false));
+  });
+
+  test('recipes made only with look-alikes pass', () => {
+    expect(violatesAllergies(recipe('peanut butter', 'sugar', 'egg', 'salt'), ['dairy'])).toBe(false);
+    expect(violatesAllergies(recipe('eggplant', 'red bell pepper', 'yellow onion', 'olive oil', 'salt'), ['eggs'])).toBe(false);
+    expect(violatesAllergies(recipe('ground pork', 'butter lettuce', 'hoisin sauce', 'soy sauce', 'rice vinegar'), ['dairy'])).toBe(false);
+    expect(violatesAllergies(recipe('chicken thigh', 'canned coconut milk', 'green curry paste', 'fish sauce', 'jasmine rice'), ['dairy'])).toBe(false);
+    // Oyster crackers have no oysters, but the chowder still has fish and milk.
+    const chowder = recipe('cod', 'yukon gold potato', 'whole milk', 'butter', 'oyster crackers');
+    expect([violatesAllergies(chowder, ['shellfish']), violatesAllergies(chowder, ['fish']), violatesAllergies(chowder, ['dairy'])]).toEqual([false, true, true]);
+  });
+});
+
+describe('foods that keep their flag', () => {
+  test('the allergens that look-alikes resemble', () => {
+    const cases: [string, string][] = [
+      ['butter', 'dairy'], ['ghee', 'dairy'], ['buttermilk', 'dairy'], ['unsalted butter', 'dairy'], ['mantequilla', 'dairy'],
+      ['crema', 'lácteos'], ['oyster sauce', 'shellfish'], ['smoked oysters', 'shellfish'], ['fish sauce', 'fish'],
+      ['Worcestershire sauce', 'fish'], ['egg noodles', 'egg'], ['mayonnaise', 'egg'], ['huevo', 'huevo'],
+      ['ajonjolí', 'sesame'], ['sésamo', 'sesame'], ['semillas de sésamo', 'sesame'], ['mantequilla de maní', 'peanuts'],
+      ['salsa de soja', 'soy'],
+    ];
+    expect(flags(cases)).toEqual(all(cases, true));
+  });
+
+  test('a look-alike still has its own allergens', () => {
+    const cases: [string, string][] = [
+      ['almond milk', 'tree nuts'], ['leche de almendra', 'nueces de árbol'], ['peanut butter', 'peanuts'],
+      ['creamy peanut butter', 'nuts'], ['crema de cacahuate', 'peanuts'], ['mantequilla de maní', 'cacahuates'],
+      ['Biscoff', 'gluten'], ['Biscoff', 'soy'],
+    ];
+    expect(flags(cases)).toEqual(all(cases, true));
+  });
+
+  test('a look-alike counts only as the whole name or its end; the rest of the name still counts', () => {
+    const cases: [string, string][] = [
+      // Other foods: peanut butter cups are milk chocolate, and coconut milk powder often has milk protein.
+      ['peanut butter cups', 'dairy'], ['coconut milk powder', 'dairy'],
+      ['butter-roasted butternut squash', 'dairy'], ['brown butter', 'dairy'], ['buttercream', 'dairy'],
+      ['cream of mushroom soup', 'dairy'], ['oyster mushroom and oyster stew', 'shellfish'],
+      // Cookie butter is made of cookies, which often have milk (packagedAllergens); Biscoff's don't.
+      ['cookie butter', 'dairy'],
+    ];
+    expect(flags(cases)).toEqual(all(cases, true));
+  });
+
+  test('allergies typed as one food', () => {
+    const notFlagged: [string, string][] = [
+      ['coconut milk', 'milk'], ['peanut butter', 'butter'], ['cream of tartar', 'cream'], ['cream of tartar', 'crema'],
+      ['eggplant', 'egg'], ['oyster mushrooms', 'oyster'], ['oyster mushrooms', 'oysters'],
+    ];
+    const flagged: [string, string][] = [
+      ['buttermilk', 'milk'], ['brown butter', 'butter'], ['ice cream', 'cream'], ['crema', 'crema'], ['egg noodles', 'egg'],
+      ['oyster sauce', 'oyster'], ['oyster sauce', 'oysters'],
+      // The rest of a look-alike's name is a food too.
+      ['coconut milk', 'coconut'], ['almond milk', 'almond'], ['oat milk', 'oat'], ['apple butter', 'apple'],
+      ['butternut squash', 'squash'], ['butter lettuce', 'lettuce'], ['oyster mushrooms', 'mushroom'], ['cocoa butter', 'cocoa'],
+    ];
+    expect(flags(notFlagged)).toEqual(all(notFlagged, false));
+    expect(flags(flagged)).toEqual(all(flagged, true));
+  });
+});
