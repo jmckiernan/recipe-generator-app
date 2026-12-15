@@ -162,7 +162,7 @@ and Claude for fresh recipe ideas.
     priced by how much was left. Food tossed before this was saved has no details.
   - What you toss by kind of food, Tossed most, Cooking (meals this month and last, made
     most, average calories and protein), tips, and the full history.
-  - Sharing the details with the household needs `supabase/migrations/0021_food_report_details.sql`;
+  - Sharing the details with the household needs `supabase/migrations/0022_food_report_details.sql`;
     until it runs, the history is shared without them.
 - **Share** your shopping list, or what's in your kitchen, through the phone's share menu
   (text, email, and so on).
@@ -515,7 +515,7 @@ Likes, ratings, nutrition, and the week plan stay personal.
    `0008_bookmarks.sql` for the shared Want to cook list, … `0010_household_people.sql`,
    `0011_meal_plan_cooks.sql` for shared cooks, … `0015_meal_plan_daytime_cooks.sql` for
    breakfast and lunch cooks, `0020_household_join_guard.sql` for invite codes and the
-   activity log, `0021_food_report_details.sql` for the Food report's details). Each is safe
+   activity log, … `0022_food_report_details.sql` for the Food report's details). Each is safe
    to run again, except that running `0014_family_plan.sql` again puts the plan limits back
    to its numbers. Run `0020_household_join_guard.sql` only once the app version that comes
    with it is live: it answers a wrong invite code in a way older versions don't expect.

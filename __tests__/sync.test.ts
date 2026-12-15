@@ -252,6 +252,28 @@ describe('food report details', () => {
     expect((await repo.wasteLog(a.db))[0].reason).toBe('went-bad');
   });
 
+  it('never sends a value the household database would refuse', async () => {
+    const server = fakeServer();
+    const a = await phone();
+    await repo.addItem(a.db, { name: 'milk', expiresAt: '2026-11-20' });
+    const uid = await repo.removeItem(a.db, (await repo.listItems(a.db))[0], 'tossed');
+    // Junk that reached this phone some other way (an item synced from an old or odd phone).
+    await a.db.runAsync(
+      "UPDATE waste_log SET location = 'garage', qty_level = 'lots', count = -2, expires_at = 'soon', reason = ? WHERE uid = ?",
+      'x'.repeat(40),
+      uid,
+    );
+    await syncOnce(a.local, server, HH);
+    expect([...server.tables.waste_log.values()][0]).toMatchObject({
+      name: 'milk',
+      location: null,
+      qty_level: null,
+      count: null,
+      expires_at: null,
+      reason: null,
+    });
+  });
+
   it('a reason only goes on tossed food', async () => {
     const a = await phone();
     await repo.addItem(a.db, { name: 'milk' });

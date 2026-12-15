@@ -41,12 +41,13 @@ function toWire(table: Table, r: Row, householdId: string): WireRow {
       name: r.name,
       outcome: r.outcome,
       logged_at: r.logged_at,
-      location: r.location ?? null,
+      // Only values the household database accepts (0022 limits them): anything else goes up empty.
+      location: oneOf(r.location, ['fridge', 'freezer', 'pantry']),
       opened: r.opened === null || r.opened === undefined ? null : r.opened === 1,
-      expires_at: r.expires_at || null,
-      count: r.count ?? null,
-      qty_level: r.qty_level ?? null,
-      reason: r.reason ?? null,
+      expires_at: typeof r.expires_at === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.expires_at) ? r.expires_at : null,
+      count: typeof r.count === 'number' && Number.isInteger(r.count) && r.count >= 0 ? r.count : null,
+      qty_level: oneOf(r.qty_level, ['full', 'half', 'little']),
+      reason: typeof r.reason === 'string' && r.reason.length <= 20 ? r.reason : null,
       deleted: r.deleted === 1,
     };
   }
@@ -90,6 +91,8 @@ function toWire(table: Table, r: Row, householdId: string): WireRow {
     deleted: r.deleted === 1,
   };
 }
+
+const oneOf = (v: unknown, allowed: string[]): string | null => (typeof v === 'string' && allowed.includes(v) ? v : null);
 
 function jsonList(v: unknown): string[] {
   try {
@@ -191,7 +194,7 @@ export function sqliteLocalStore(db: Db): LocalStore {
               );
             }
           } else if (table === 'waste_log') {
-            // A household database without the Food report details (0021 not run) sends none.
+            // A household database without the Food report details (0022_food_report_details not run) sends none.
             const text = (v: unknown) => (typeof v === 'string' && v ? v : null);
             const vals = [
               w.name,

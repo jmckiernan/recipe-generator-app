@@ -1310,7 +1310,7 @@ export const en = {
         c2: 'Toss an item past its date and answer "Forgot about it". Why food gets tossed shows 1 sat past its date and "Forgot about it 1"; History shows the answer.',
         c3: 'Mark an item Use soon on My food: it shows under Use these soon with its value, and Find recipes that use them opens Cook with these.',
       },
-      needs: 'To share the details (where it was, its date, how much was left, the reason) with the household: migration 0021_food_report_details.sql. Until then the history is shared without them.',
+      needs: 'To share the details (where it was, its date, how much was left, the reason) with the household: migration 0022_food_report_details.sql. Until then the history is shared without them.',
     },
     'first-run': {
       name: 'First-run setup',
@@ -2664,7 +2664,7 @@ export const es: typeof en = {
         c2: 'Tira un artículo pasado de su fecha y responde "Se me olvidó". Por qué se tira la comida muestra 1 se pasó de su fecha y "Se me olvidó 1"; el Historial muestra la respuesta.',
         c3: 'Marca un artículo como Úsalo pronto en Mi comida: aparece en Úsalos pronto con su valor, y Buscar recetas que los usen abre Cocinar con estos.',
       },
-      needs: 'Para compartir los detalles (dónde estaba, su fecha, cuánto quedaba, la razón) con el hogar: la migración 0021_food_report_details.sql. Hasta entonces el historial se comparte sin ellos.',
+      needs: 'Para compartir los detalles (dónde estaba, su fecha, cuánto quedaba, la razón) con el hogar: la migración 0022_food_report_details.sql. Hasta entonces el historial se comparte sin ellos.',
     },
     'first-run': {
       name: 'Configuración inicial',
