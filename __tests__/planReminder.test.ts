@@ -141,6 +141,40 @@ describe('summary', () => {
   });
 });
 
+describe('summary with breakfast and lunch', () => {
+  const meals = ['breakfast', 'lunch', 'dinner'] as const;
+  const cooked = (p: ReturnType<typeof planWeek>) => [...p.days, ...(p.breakfasts ?? []), ...(p.lunches ?? [])].filter((d) => d.recipeId);
+
+  it('counts every meal to cook, as the Week plan screen plans them', () => {
+    const inv = fridge();
+    const saved = { start: '2026-12-12', days: 7, canBuy: 1, maxMinutes: 45, skip: [], fixed: {}, meals: [...meals] };
+    const s = planSummary(BUILTIN_RECIPES, inv, profile, [], SUNDAY, { saved });
+    const plan = planWeek(BUILTIN_RECIPES, inv, profile, [], { days: 7, canBuy: 1, maxMinutes: 45, skip: [], fixed: {}, meals: [...meals] }, SUNDAY);
+    expect(s.meals).toBe(true);
+    expect(s.plannedDinners).toBe(cooked(plan).length);
+    expect(s.readyDinners).toBe(cooked(plan).filter((d) => d.missing.length === 0).length);
+    expect(s.plannedDinners).toBeGreaterThan(14);
+    expect(s.toBuy).toBe(plan.shopping.length);
+  });
+
+  it('leftovers lunches are not meals to cook', () => {
+    const inv = fridge();
+    const saved = { start: '2026-12-12', days: 7, canBuy: 1, maxMinutes: 45, skip: [], fixed: {}, meals: [...meals], leftoverLunch: true };
+    const s = planSummary(BUILTIN_RECIPES, inv, profile, [], SUNDAY, { saved });
+    const plan = planWeek(BUILTIN_RECIPES, inv, profile, [], { days: 7, canBuy: 1, maxMinutes: 45, meals: [...meals], leftoverLunch: true }, SUNDAY);
+    expect(plan.lunches!.some((l) => l.leftoversOf)).toBe(true);
+    expect(s.plannedDinners).toBe(cooked(plan).length);
+  });
+
+  it('the meals you plan carry over to next week; dinner-only stays dinners', () => {
+    const inv = fridge();
+    const old = { start: '2026-11-01', days: 7, canBuy: 1, maxMinutes: 45, skip: [], fixed: {}, meals: ['breakfast' as const, 'dinner' as const] };
+    expect(planSummary(BUILTIN_RECIPES, inv, profile, [], SUNDAY, { saved: old }).meals).toBe(true);
+    expect(planSummary(BUILTIN_RECIPES, inv, profile, [], SUNDAY, { saved: { ...old, meals: ['dinner' as const] } })).not.toHaveProperty('meals');
+    expect(planSummary(BUILTIN_RECIPES, inv, profile, [], SUNDAY)).not.toHaveProperty('meals');
+  });
+});
+
 describe('text', () => {
   const s = (p: Partial<PlanSummary>): PlanSummary => ({ start: '2026-12-13', readyDinners: 0, plannedDinners: 0, toBuy: 0, goingOff: [], ...p });
 
@@ -160,5 +194,12 @@ describe('text', () => {
       '2 dinners ready from what you have; use spinach, salmon and 1 more before they go off',
     );
     expect(summaryLine(s({}))).toBe('add some food to plan dinners');
+  });
+
+  it('says meals when the plan has breakfast or lunch', () => {
+    expect(summaryLine(s({ meals: true, readyDinners: 12, plannedDinners: 18, toBuy: 3 }))).toBe('12 meals ready from what you have; 3 things to buy');
+    expect(summaryLine(s({ meals: true, plannedDinners: 1 }))).toBe('1 meal with a little shopping');
+    expect(summaryLine(s({ meals: true }))).toBe('add some food to plan meals');
+    expect(reminderText(s({ meals: true, readyDinners: 1, plannedDinners: 1 })).body).toBe('1 meal ready from what you have. Tap to plan your meals.');
   });
 });

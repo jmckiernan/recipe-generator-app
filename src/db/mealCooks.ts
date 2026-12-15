@@ -1,4 +1,4 @@
-// Who's cooking each planned dinner, kept on this device (settings table, as JSON)
+// Who's cooking each planned meal, kept on this device (settings table, as JSON)
 // so the feature works without Supabase. In a household, src/sync/cookSync.ts
 // uploads changes and pulls everyone else's.
 
@@ -11,8 +11,10 @@ const KEY = 'meal_cooks';
 
 export interface CookState {
   map: CookMap;
-  /** Newest server updated_at pulled so far. */
+  /** Newest server updated_at pulled so far: dinners (meal_plan_cooks). */
   cursor: string;
+  /** The same for breakfasts and lunches (meal_plan_daytime_cooks). */
+  daytimeCursor?: string;
   /** The household the cursor belongs to; a different one starts the sync over. */
   householdId?: string;
 }
@@ -25,6 +27,7 @@ export async function loadCooks(db: Db): Promise<CookState> {
     return {
       map: v.map && typeof v.map === 'object' ? v.map : {},
       cursor: typeof v.cursor === 'string' ? v.cursor : EPOCH,
+      daytimeCursor: typeof v.daytimeCursor === 'string' ? v.daytimeCursor : EPOCH,
       householdId: typeof v.householdId === 'string' ? v.householdId : undefined,
     };
   } catch {

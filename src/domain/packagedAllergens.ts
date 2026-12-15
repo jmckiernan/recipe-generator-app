@@ -29,7 +29,8 @@ const RULES: [RegExp, string[]][] = [
   [/\b(udon|ramen|soba|lo mein|chow mein|egg noodles?|instant noodles?|yakisoba)\b/, [WHEAT, 'egg', 'soy']],
   [/\b(gnocchi|spaetzle)\b/, [WHEAT, 'egg']],
   [/\b(tortellini|ravioli|agnolotti|cappelletti|fresh pasta)\b/, [WHEAT, 'egg', 'milk']],
-  [/\b(meatballs?|nuggets?|chicken tenders?|fish sticks?|breaded|katsu|tempura|battered|corn dogs?)\b/, [WHEAT, 'egg', 'milk']],
+  // Not plain "chicken tenders": recipes use the name for the raw cut and list their own breading.
+  [/\b(meatballs?|nuggets?|chicken fingers?|popcorn chicken|fish sticks?|breaded|katsu|tempura|battered|corn dogs?)\b/, [WHEAT, 'egg', 'milk']],
   [/\b(fried onions?|crispy onions?|french fried onions?|crispy shallots?|fried shallots?)\b/, [WHEAT]],
   [/\bcream of (mushroom|chicken|celery|potato)\b/, ['milk', WHEAT]],
   [/\b(onion soup mix|soup mix|gravy mix|gravy)\b/, [WHEAT, 'soy', 'milk']],
@@ -99,6 +100,10 @@ function cleanEnglish(name: string): string {
     .trim();
 }
 
+// Names that say the food is made without milk or egg.
+const NO_MILK = /\b(?:vegan|dairy-free|dairy free|plant-based|plant based|(?:pea|soy|rice|hemp|pumpkin seed|plant) protein)\b/;
+const NO_EGG = /\b(?:vegan|egg-free|egg free|eggless)\b/;
+
 /**
  * Allergens this food usually has that its name doesn't show, in the allergy
  * filter's words. Empty for whole foods. Cached: the bank repeats the same names.
@@ -108,5 +113,9 @@ export const hiddenAllergens = memoString((name: string): string[] => {
   if (!n) return [];
   const out = new Set<string>();
   for (const [re, words] of RULES) if (re.test(n)) for (const w of words) out.add(w);
+  // A name that says the food is made without it hides none: "vegan pesto", "chocolate
+  // plant-based protein powder". What the name itself says still counts (taste.ts).
+  if (NO_MILK.test(n)) out.delete('milk');
+  if (NO_EGG.test(n)) out.delete('egg');
   return [...out];
 });

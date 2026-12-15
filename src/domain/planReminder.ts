@@ -5,7 +5,8 @@
 // on Tonight that day. Everything here is pure so it can be tested.
 
 import type { InventoryItem, Profile, Rating, Recipe } from './types';
-import { planWeek, type WeekPlanOptions } from './weekPlan';
+import { planMeals, planWeek, type MealSlots, type WeekPlanOptions } from './weekPlan';
+import type { MealId } from './recipeTypes';
 import { addDays, toISODate } from './shelfLife';
 import type { BankVersions } from './bankVersions';
 import { t, type TKey } from '../i18n';
@@ -36,15 +37,22 @@ export interface SavedPlan {
   skip: string[];
   fixed: Record<string, string>;
   types?: WeekPlanOptions['types'];
+  /** Meals planned each day (missing: dinner only). */
+  meals?: MealId[];
+  breakfast?: MealSlots;
+  lunch?: MealSlots;
+  leftoverLunch?: boolean;
 }
 
 export interface PlanSummary {
   /** First night of the week summarised (YYYY-MM-DD). */
   start: string;
-  /** Nights with a dinner you can cook without buying anything. */
+  /** Nights with a dinner you can cook without buying anything (with `meals`: meals to cook, any meal). */
   readyDinners: number;
-  /** Nights with a dinner at all (some need a purchase). */
+  /** Nights with a dinner at all, some needing a purchase (with `meals`: meals to cook). */
   plannedDinners: number;
+  /** The plan has breakfast or lunch too: the counts are meals, and the text says so. */
+  meals?: boolean;
   /** Things to buy for the whole week, deduplicated. */
   toBuy: number;
   /** Food that will go off before the plan uses it. */
@@ -58,7 +66,9 @@ const PLANNER_DEFAULTS = { canBuy: 1, maxMinutes: 45 };
  * What a 7-night plan starting on `start` looks like with the food you have.
  * If you already have a plan covering that date, its choices (locked dinners,
  * nights off, buying limit, kinds of dinner) are kept so the numbers match the
- * Week plan screen. Pass the planning profile so allergies are respected.
+ * Week plan screen. Which meals you plan (and leftovers for lunch) carry over to
+ * the next week, as the Week plan screen does. Pass the planning profile so
+ * allergies are respected.
  */
 export function planSummary(
   recipes: Recipe[],
@@ -83,26 +93,40 @@ export function planSummary(
       types: covers ? saved!.types : undefined,
       skip: covers ? saved!.skip : [],
       fixed: covers ? saved!.fixed : {},
+      meals: saved?.meals,
+      breakfast: covers ? saved!.breakfast : undefined,
+      lunch: covers ? saved!.lunch : undefined,
+      leftoverLunch: saved?.leftoverLunch,
       versions: opts.versions,
     },
     start,
   );
-  const dinners = plan.days.filter((d) => d.recipeId);
+  const meals = planMeals({ meals: saved?.meals });
+  const daytime = meals.some((m) => m !== 'dinner');
+  // Meals to cook: leftovers lunches don't count.
+  const cooked = [...plan.days, ...(plan.breakfasts ?? []), ...(plan.lunches ?? [])].filter((d) => d.recipeId);
   return {
     start: startDate,
-    readyDinners: dinners.filter((d) => d.missing.length === 0).length,
-    plannedDinners: dinners.length,
+    readyDinners: cooked.filter((d) => d.missing.length === 0).length,
+    plannedDinners: cooked.length,
+    ...(daytime ? { meals: true } : {}),
     toBuy: plan.shopping.length,
     goingOff: plan.stillWasted.map((w) => w.name),
   };
 }
 
+const COUNT_KEYS = {
+  dinners: { ready: 'plan.reminder.ready', withShopping: 'plan.reminder.withShopping', addFood: 'plan.reminder.addFood', body: 'plan.reminder.body' },
+  meals: { ready: 'plan.reminder.readyMeals', withShopping: 'plan.reminder.withShoppingMeals', addFood: 'plan.reminder.addFoodMeals', body: 'plan.reminder.bodyMeals' },
+} as const satisfies Record<string, Record<string, TKey>>;
+
 /** One line, e.g. "5 dinners ready from what you have; 4 things to buy". */
 export function summaryLine(s: PlanSummary): string {
+  const k = COUNT_KEYS[s.meals ? 'meals' : 'dinners'];
   const parts: string[] = [];
-  if (s.readyDinners > 0) parts.push(t('plan.reminder.ready', { count: s.readyDinners }));
-  else if (s.plannedDinners > 0) parts.push(t('plan.reminder.withShopping', { count: s.plannedDinners }));
-  else parts.push(t('plan.reminder.addFood'));
+  if (s.readyDinners > 0) parts.push(t(k.ready, { count: s.readyDinners }));
+  else if (s.plannedDinners > 0) parts.push(t(k.withShopping, { count: s.plannedDinners }));
+  else parts.push(t(k.addFood));
   if (s.toBuy > 0) parts.push(t('plan.reminder.toBuy', { count: s.toBuy }));
   if (s.goingOff.length > 0) {
     const names = s.goingOff.slice(0, 2).join(', ');
@@ -113,7 +137,7 @@ export function summaryLine(s: PlanSummary): string {
 }
 
 export function reminderText(s: PlanSummary): { title: string; body: string } {
-  return { title: t('plan.reminder.title'), body: t('plan.reminder.body', { summary: capitalize(summaryLine(s)) }) };
+  return { title: t('plan.reminder.title'), body: t(COUNT_KEYS[s.meals ? 'meals' : 'dinners'].body, { summary: capitalize(summaryLine(s)) }) };
 }
 
 /** For reminders further ahead, whose numbers can't be known yet. Read when used, in the app language. */

@@ -175,5 +175,9 @@ describe('allergies typed in Spanish', () => {
     expect(isAllergen('salsa de soja', ['soy'])).toBe(true);
     expect(isAllergen('Nutella', ['nuts'])).toBe(true);
     expect(isAllergen('arroz', ['sesame'])).toBe(false);
+    // Look-alikes pass in Spanish as in English.
+    expect(isAllergen('leche de coco', ['dairy'])).toBe(false);
+    expect(isAllergen('berenjena', ['eggs'])).toBe(false);
+    expect(isAllergen('mantequilla de maní', ['dairy'])).toBe(false);
   });
 });

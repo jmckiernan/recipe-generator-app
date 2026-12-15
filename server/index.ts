@@ -8,8 +8,11 @@
 // Endpoints (all POST, JSON): /recipes, /high-protein, /receipt, /find-recipes, /fetch-recipe, /parse-items,
 // /youtube-search, /youtube-channels, /youtube-video, /instagram-post, /read-recipe-text
 // YOUTUBE_API_KEY turns on the YouTube routes.
+// AI_MODEL_RECIPES / AI_MODEL_READING pick the Claude model (default claude-haiku-5-5;
+// see aiModels.ts). Each AI request prints a line with its tokens and cost.
 
 import http from 'node:http';
+import { consoleLedger } from './aiCost.js';
 import { BODY_LIMIT, handleApi, HttpError, ROUTES, type Route } from './core.js';
 
 const PORT = Number(process.env.PORT ?? 8787);
@@ -51,7 +54,8 @@ const server = http.createServer(async (req, res) => {
     if (err instanceof HttpError) return send(res, err.status, { error: err.message });
     return send(res, 400, { error: 'Invalid JSON' });
   }
-  const out = await handleApi(route, body);
+  // Prints what each AI request cost (model, tokens, dollars).
+  const out = await handleApi(route, body, { ledger: consoleLedger() });
   send(res, out.status, out.body);
 });
 
