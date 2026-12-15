@@ -49,11 +49,14 @@ export interface AdminStats {
   daily: Metric<DayStats[]>;
   ai30: Metric<{ requests: number; estCostUsd: number }>;
   /** Missing on a server older than this app, null before 0013_ai_calls.sql runs. */
-  aiSpend30?: Metric<AiSpend>;
-  plans: Metric<{ paid: number; free: number; viaInvite?: number; family?: number }>;
+  /** todayUsd is missing from an older server. */
+  aiSpend30?: Metric<AiSpend & { todayUsd?: number }>;
+  plans: Metric<{ paid: number; free: number; viaInvite?: number; viaGift?: number; family?: number }>;
   subscriptions: Metric<{ customers: number; active: number }>;
   households: Metric<{ households: number; members: number }>;
   recipeBank: Metric<{ total: number; published: number; draft: number }>;
+  /** Settings the server reads from Netlify (none of them secret). Missing on an older server. */
+  serverConfig?: { stripeTrialDays: number };
 }
 
 export async function loadAdminStats(): Promise<AdminStats> {

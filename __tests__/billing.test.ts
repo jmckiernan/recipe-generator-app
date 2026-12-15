@@ -301,7 +301,8 @@ describe('billing options', () => {
       body: {
         monthly: { available: true, price: { amount: 399, currency: 'usd', interval: 'month', intervalCount: 1 } },
         yearly: { available: true, price: { amount: 3990, currency: 'usd', interval: 'year', intervalCount: 1 } },
-        family: { monthly: { available: false, price: null }, yearly: { available: false, price: null } },
+        preferred: 'monthly',
+        family: { monthly: { available: false, price: null }, yearly: { available: false, price: null }, preferred: 'monthly' },
         trialDays: 7,
       },
     });
@@ -526,6 +527,7 @@ describe('family plan', () => {
     expect(out.body.family).toEqual({
       monthly: { available: true, price: { amount: 699, currency: 'usd', interval: 'month', intervalCount: 1 } },
       yearly: { available: true, price: { amount: 6990, currency: 'usd', interval: 'year', intervalCount: 1 } },
+      preferred: 'monthly',
     });
   });
 

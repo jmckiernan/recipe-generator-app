@@ -53,7 +53,9 @@ export const ALLOW = new Set<string>([
 ]);
 
 /** Files that stay in English on purpose (owner-only screens). */
-export const SKIP_FILES = new Set<string>(['src/app/admin.tsx', 'src/components/AdminStats.tsx']);
+export const SKIP_FILES = new Set<string>(['src/components/AdminStats.tsx']);
+/** Folders that stay in English on purpose: the Admin pages and their parts. */
+export const SKIP_DIRS = new Set<string>(['src/app/admin', 'src/components/admin']);
 
 // JSX props that show text to the user.
 const TEXT_PROPS = new Set([
@@ -223,8 +225,9 @@ export function appFiles(root: string): string[] {
   const walk = (dir: string) => {
     for (const e of fs.readdirSync(path.join(root, dir), { withFileTypes: true })) {
       const rel = path.posix.join(dir, e.name);
-      if (e.isDirectory()) walk(rel);
-      else if (/\.tsx?$/.test(e.name) && !SKIP_FILES.has(rel)) out.push(rel);
+      if (e.isDirectory()) {
+        if (!SKIP_DIRS.has(rel)) walk(rel);
+      } else if (/\.tsx?$/.test(e.name) && !SKIP_FILES.has(rel)) out.push(rel);
     }
   };
   walk('src/app');

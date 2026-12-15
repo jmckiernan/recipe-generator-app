@@ -28,6 +28,10 @@ export interface PlanData {
   limits: PlanLimitRow[];
   usage: UsageRow[];
   billing: BillingRow | null;
+  /** A free week from an invite runs until then (referral_rewards); null if none or before 0012. */
+  bonusUntil?: string | null;
+  /** Paid time the admin gave runs until then (plan_grants); null if none or before 0016. */
+  giftUntil?: string | null;
   /** Null before migration 0014 (or if it can't be read): the rows above decide. */
   myPlan: MyPlan | null;
 }
@@ -35,8 +39,11 @@ export interface PlanData {
 export const isMyPlan = (x: unknown): x is MyPlan =>
   Boolean(x) && typeof (x as MyPlan).plan === 'string' && Array.isArray((x as MyPlan).usage);
 
+const until = (r: { data: unknown; error: unknown }, column: string): string | null =>
+  r.error ? null : (((r.data as Record<string, string | null> | null) ?? {})[column] ?? null);
+
 export async function loadPlanData(sb: SupabaseClient, userId: string, now = new Date()): Promise<PlanData> {
-  const [plan, limits, usage, billing, mine] = await Promise.all([
+  const [plan, limits, usage, billing, mine, reward, grant] = await Promise.all([
     sb.from('user_plans').select('plan, paid_until').eq('user_id', userId).maybeSingle(),
     // select('*'): plan_limits.period only exists after 0014.
     sb.from('plan_limits').select('*'),
@@ -45,6 +52,10 @@ export async function loadPlanData(sb: SupabaseClient, userId: string, now = new
     sb.from('billing_customers').select('subscription_status, cancel_at_period_end, current_period_end').eq('user_id', userId).maybeSingle(),
     // Missing until migration 0014 runs.
     sb.rpc('my_plan'),
+    // Missing until migrations 0012 and 0016 run: no free week, no gift. (my_plan() says
+    // which one makes someone paid; these give the end dates.)
+    sb.from('referral_rewards').select('bonus_until').eq('user_id', userId).maybeSingle(),
+    sb.from('plan_grants').select('paid_until').eq('user_id', userId).maybeSingle(),
   ]);
   if (plan.error) throw new Error(plan.error.message);
   return {
@@ -53,6 +64,8 @@ export async function loadPlanData(sb: SupabaseClient, userId: string, now = new
     usage: (usage.data as UsageRow[] | null) ?? [],
     billing: billing.error ? null : ((billing.data as BillingRow | null) ?? null),
     myPlan: !mine.error && isMyPlan(mine.data) ? mine.data : null,
+    bonusUntil: until(reward, 'bonus_until'),
+    giftUntil: until(grant, 'paid_until'),
   };
 }
 

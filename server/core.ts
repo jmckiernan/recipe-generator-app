@@ -14,6 +14,8 @@ import { type ApiContext, QuotaError, type QuotaKind, quotaMessage } from './lim
 import { langOf, localizeBody, writeInSpanish, type Lang } from './language.js';
 import { instagramPost, readRecipeText, SocialError, youtubeChannels, youtubeSearch, youtubeVideo } from './social.js';
 import { DEFAULT_FEATURE_ACCESS, featureFor, PAID_ONLY_MESSAGE } from './features.js';
+import { AI_BUDGET_MESSAGE, pauseMessage } from './settings.js';
+import { dailyRequestCap } from './aiEstimate.js';
 
 let client: Anthropic | undefined;
 function anthropic(): Anthropic {
@@ -826,7 +828,35 @@ async function paidOnly(route: Route, body: unknown, ctx: ApiContext): Promise<{
   return { status: 402, body: { error: PAID_ONLY_MESSAGE, paidOnly: true, feature } };
 }
 
+/**
+ * AI is stopped for everyone (Admin → AI): the admin paused it, or today's
+ * spending cap is used up. Only where the server reads the admin's settings (the
+ * hosted app with the secret key). If the day's total can't be read, AI stays on.
+ */
+async function aiStopped(ctx: ApiContext, lang: Lang): Promise<{ status: number; body: unknown } | undefined> {
+  if (!ctx.settings) return undefined;
+  const s = await ctx.settings();
+  if (s.aiPause.paused) return { status: 503, body: { error: pauseMessage(s.aiPause, lang), aiPaused: true } };
+  const budget = s.aiDailyBudgetUsd;
+  if (!(budget > 0)) return undefined;
+  const capped = { status: 503, body: { error: AI_BUDGET_MESSAGE, aiBudget: true } };
+  // Today's measured spend (ai_calls) when it can be read; otherwise today's AI requests
+  // at the estimated cost of one (server/aiEstimate.ts).
+  const spent = ctx.aiSpentToday ? await ctx.aiSpentToday() : undefined;
+  if (spent !== undefined) return spent >= budget ? capped : undefined;
+  if (ctx.aiUsedToday) {
+    const used = await ctx.aiUsedToday();
+    if (used !== undefined && used >= dailyRequestCap(budget)) return capped;
+  }
+  return undefined;
+}
+
 async function handleInLanguage(route: Route, body: unknown, ctx: ApiContext, lang: Lang): Promise<{ status: number; body: unknown }> {
+  // AI paused, or today's AI budget used up: refused before anything is counted.
+  if (AI_ROUTES[route] !== undefined) {
+    const stopped = await aiStopped(ctx, lang);
+    if (stopped) return stopped;
+  }
   // A paid feature on the free plan: refused before anything is counted.
   const refused = await paidOnly(route, body, ctx);
   if (refused) return refused;

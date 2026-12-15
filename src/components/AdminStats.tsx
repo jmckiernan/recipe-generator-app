@@ -87,7 +87,8 @@ function StatsBody({ stats }: { stats: AdminStats }) {
       sub:
         (stats.subscriptions.value ? `${stats.subscriptions.value.active} active subscriptions` : stats.subscriptions.note) +
         (stats.plans.value?.family ? ` · ${stats.plans.value.family} on Family` : '') +
-        (stats.plans.value?.viaInvite ? ` · ${stats.plans.value.viaInvite} on a free week from an invite` : ''),
+        (stats.plans.value?.viaInvite ? ` · ${stats.plans.value.viaInvite} on a free week from an invite` : '') +
+        (stats.plans.value?.viaGift ? ` · ${stats.plans.value.viaGift} on time you gave` : ''),
     },
     {
       label: 'Households',
@@ -166,7 +167,8 @@ function SpendByFeature({ spend }: { spend: AiSpend }) {
 
 const avg = (ns: number[]) => (ns.length ? Math.round((ns.reduce((a, b) => a + b, 0) / ns.length) * 10) / 10 : 0);
 
-function Tile({ label, value, sub }: { label: string; value?: string; sub?: string }) {
+/** A small number with its label (also used by Admin → Revenue). */
+export function Tile({ label, value, sub }: { label: string; value?: string; sub?: string }) {
   const C = useColors();
   return (
     <View

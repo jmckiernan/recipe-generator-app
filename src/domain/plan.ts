@@ -86,6 +86,10 @@ export interface PlanSummary {
   bonusUntil: Date | null;
   /** Paid only because of that free week (user_plans alone says free). */
   onBonus: boolean;
+  /** Paid time the admin gave is running until then (plan_grants, 0016); null if not. */
+  giftUntil: Date | null;
+  /** Paid because of that gift (no subscription or Family plan of their own or their household's). */
+  onGift: boolean;
 }
 
 /**
@@ -144,16 +148,27 @@ export function effectivePlan(row: UserPlanRow | null | undefined, now: Date): P
 /** Individual or Family: both are paid plans. */
 export const isPaidPlan = (plan: PlanName) => plan !== 'free';
 
+/** The date, if it's in the future. */
+const running = (iso: string | null | undefined, now: Date): Date | null => {
+  const ms = iso ? Date.parse(iso) : NaN;
+  return Number.isFinite(ms) && ms > now.getTime() ? new Date(ms) : null;
+};
+
 /**
- * Your plan right now from your own rows: user_plans says Individual or Family, or a free
- * week from an invite is running (referral_rewards.bonus_until). Only a fallback for when
- * my_plan() (migration 0014) can't be called: it can't see a household's Family plan.
+ * Your plan right now from your own rows: user_plans says Individual or Family, paid time
+ * the admin gave is running (plan_grants.paid_until), or a free week from an invite is
+ * (referral_rewards.bonus_until). Only a fallback for when my_plan() (migration 0014)
+ * can't be called: it can't see a household's Family plan.
  */
-export function currentPlan(row: UserPlanRow | null | undefined, bonusUntil: string | null | undefined, now: Date): PlanName {
+export function currentPlan(
+  row: UserPlanRow | null | undefined,
+  bonusUntil: string | null | undefined,
+  now: Date,
+  giftUntil?: string | null,
+): PlanName {
   const own = effectivePlan(row, now);
   if (own !== 'free') return own;
-  const bonusMs = bonusUntil ? Date.parse(bonusUntil) : NaN;
-  return Number.isFinite(bonusMs) && bonusMs > now.getTime() ? 'paid' : 'free';
+  return running(giftUntil, now) || running(bonusUntil, now) ? 'paid' : 'free';
 }
 
 /** Today in UTC (usage resets at midnight UTC), as YYYY-MM-DD. */
@@ -169,15 +184,19 @@ export function summarizePlan(args: {
   now: Date;
   /** referral_rewards.bonus_until; missing before migration 0012 (= no free week). */
   bonusUntil?: string | null;
+  /** plan_grants.paid_until (paid time the admin gave); missing before migration 0016. */
+  giftUntil?: string | null;
   /** my_plan(); null before migration 0014, when the rows above decide. */
   myPlan?: MyPlan | null;
 }): PlanSummary {
   const my = args.myPlan ?? null;
-  // Without my_plan(): paid = user_plans says paid OR a free week from an invite is running (same rule as use_quota in 0012).
+  // Without my_plan(): paid = user_plans says paid, OR paid time the admin gave, OR a free
+  // week from an invite is running (the order plan_status() in 0014 uses).
   const planned = effectivePlan(args.plan, args.now);
-  const bonusMs = args.bonusUntil ? Date.parse(args.bonusUntil) : NaN;
-  const bonusUntil = Number.isFinite(bonusMs) && bonusMs > args.now.getTime() ? new Date(bonusMs) : null;
-  const plan: PlanName = my ? my.plan : planned !== 'free' ? planned : bonusUntil ? 'paid' : 'free';
+  const bonusUntil = running(args.bonusUntil, args.now);
+  const giftUntil = running(args.giftUntil, args.now);
+  const plan: PlanName = my ? my.plan : planned !== 'free' ? planned : giftUntil || bonusUntil ? 'paid' : 'free';
+  const onGift = my ? my.source === 'gift' : planned === 'free' && Boolean(giftUntil);
   const onBonus = my ? my.source === 'invite' : planned === 'free' && Boolean(bonusUntil);
   const coveredByHousehold = my?.source === 'household';
   const limits = args.limits.length ? args.limits : DEFAULT_LIMITS;
@@ -223,7 +242,20 @@ export function summarizePlan(args: {
   else if (own && end && b?.cancel_at_period_end) billingNote = t('account.plan.note.cancelled', { date: shortDate(end) });
   else if (own && end && (b?.subscription_status === 'active' || b?.subscription_status === 'trialing')) billingNote = t('account.plan.note.renews', { date: shortDate(end) });
 
-  return { plan, coveredByHousehold, family, paidUntil, usage, canManage: Boolean(b), billingNote, trialing, bonusUntil, onBonus };
+  return {
+    plan,
+    coveredByHousehold,
+    family,
+    paidUntil,
+    usage,
+    canManage: Boolean(b),
+    billingNote,
+    trialing,
+    bonusUntil,
+    onBonus,
+    giftUntil,
+    onGift,
+  };
 }
 
 /**
@@ -280,6 +312,8 @@ export interface PriceInfo {
 export interface PlanPrices {
   monthly: { available: boolean; price: PriceInfo | null };
   yearly: { available: boolean; price: PriceInfo | null };
+  /** Which period to pick first (Admin → Billing); missing from older servers = monthly. */
+  preferred?: BillingPeriod;
 }
 
 /** What POST /api/billing/options returns. monthly/yearly are the Individual plan's. */
@@ -293,6 +327,18 @@ export interface BillingOptions extends PlanPrices {
 /** The prices for one plan. */
 export function pricesFor(opts: BillingOptions | undefined, tier: Tier): PlanPrices | undefined {
   return tier === 'family' ? opts?.family : opts;
+}
+
+/**
+ * The period the Upgrade card shows for one plan: the one tapped, else the server's
+ * pick, and only one that's on offer. Until the server answers, monthly.
+ */
+export function chosenPeriod(prices: PlanPrices | undefined, tapped: BillingPeriod | null): BillingPeriod {
+  const monthly = prices?.monthly.available !== false;
+  const yearly = Boolean(prices?.yearly.available);
+  const want = tapped ?? prices?.preferred ?? 'monthly';
+  if (want === 'yearly' && yearly) return 'yearly';
+  return monthly || !yearly ? 'monthly' : 'yearly';
 }
 
 const ZERO_DECIMAL = new Set(['bif', 'clp', 'djf', 'gnf', 'jpy', 'kmf', 'krw', 'mga', 'pyg', 'rwf', 'ugx', 'vnd', 'vuv', 'xaf', 'xof', 'xpf']);

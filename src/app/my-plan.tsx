@@ -16,7 +16,8 @@ import {
   type BillingOptions,
   type BillingPeriod,
   checkoutReturnMessage,
-  effectivePlan,
+  chosenPeriod,
+  currentPlan,
   FAMILY_MAX_PEOPLE,
   type FamilyInfo,
   formatPrice,
@@ -33,7 +34,7 @@ import {
 } from '../domain/plan';
 import { Button, useColors, Card, Chip, H2, Muted, Row } from '../components/ui';
 import { Page } from '../components/layout';
-import { bonusLine, type InviteInfo } from '../domain/referral';
+import { bonusLine, longDate, type InviteInfo } from '../domain/referral';
 import { latestRedeemOutcome, loadInvite, onRedeemOutcome } from '../sync/referral';
 import { InviteFriendCard } from '../components/InviteFriendCard';
 import { featureName, paidFeatures } from '../domain/features';
@@ -81,7 +82,7 @@ export default function PlanScreen() {
     loadPlanData(sb, userId)
       .then((d) => {
         // Just upgraded (or joined a Family plan): unlock paid features everywhere now, not in a few minutes.
-        const plan = d.myPlan?.plan ?? effectivePlan(d.plan, new Date());
+        const plan = d.myPlan?.plan ?? currentPlan(d.plan, d.bonusUntil, new Date(), d.giftUntil);
         if (isPaidPlan(plan)) notePlan(userId, plan);
         if (!live) return;
         setData(d);
@@ -130,7 +131,7 @@ export default function PlanScreen() {
       ) : !data ? (
         <Card>{loadError ? <Text style={{ color: C.danger }}>{t('account.plan.loadError', { error: loadError })}</Text> : <ActivityIndicator color={C.primary} />}</Card>
       ) : (
-        <PlanDetails data={data} bonusUntil={invite?.bonusUntil ?? null} />
+        <PlanDetails data={data} bonusUntil={data.bonusUntil ?? invite?.bonusUntil ?? null} />
       )}
       {userId && invite && <InviteFriendCard info={invite} />}
     </Page>
@@ -148,15 +149,25 @@ function PlanDetails({ data, bonusUntil }: { data: PlanData; bonusUntil: string 
   const paid = isPaidPlan(summary.plan);
   const bonus = bonusLine(bonusUntil, now);
   const title = summary.plan === 'family' ? t('account.plan.familyPlan') : paid ? t('account.plan.paidPlan') : t('account.plan.freePlan');
+  const badge = summary.trialing
+    ? t('account.plan.badgeTrial')
+    : summary.onGift
+      ? t('account.plan.badgeGift')
+      : summary.onBonus
+        ? t('account.plan.badgeFreeWeek')
+        : t('account.plan.badgeActive');
+  // Paid only through a gift or an invite, with nothing in Stripe: show what paying adds.
+  const freeTimeOnly = (summary.onBonus || summary.onGift) && !summary.canManage;
   return (
     <>
       <Card>
         <Row style={{ justifyContent: 'space-between' }}>
           <H2>{title}</H2>
-          {paid && <Text style={{ color: C.primary, fontWeight: '700' }}>{summary.trialing ? t('account.plan.badgeTrial') : summary.onBonus ? t('account.plan.badgeFreeWeek') : t('account.plan.badgeActive')}</Text>}
+          {paid && <Text style={{ color: C.primary, fontWeight: '700' }}>{badge}</Text>}
         </Row>
         {summary.family && <FamilyNote family={summary.family} />}
         {summary.billingNote && <Muted>{summary.billingNote}</Muted>}
+        {summary.giftUntil && <Muted>{t('account.plan.giftLine', { date: longDate(summary.giftUntil) })}</Muted>}
         {bonus && <Muted>{bonus}</Muted>}
         <Muted>{t('account.plan.todayUse')}</Muted>
         {summary.usage.map((u) => (
@@ -164,7 +175,7 @@ function PlanDetails({ data, bonusUntil }: { data: PlanData; bonusUntil: string 
         ))}
       </Card>
       {/* Covered by someone else's Family plan: nothing to buy or manage here. */}
-      {summary.coveredByHousehold ? null : paid && !(summary.onBonus && !summary.canManage) ? (
+      {summary.coveredByHousehold ? null : paid && !freeTimeOnly ? (
         <ManageCard canManage={summary.canManage} />
       ) : (
         <UpgradeCard limits={data.limits} paidOnly={paidOnly} />
@@ -240,7 +251,7 @@ function UpgradeCard({ limits, paidOnly }: { limits: PlanLimitRow[]; paidOnly: s
   // (its env vars and your billing history). Until it answers, offer Individual
   // monthly with no trial.
   const [opts, setOpts] = useState<BillingOptions>();
-  const [period, setPeriod] = useState<BillingPeriod>('monthly');
+  const [period, setPeriod] = useState<BillingPeriod | null>(null);
   const [tier, setTier] = useState<Tier>('individual');
   useEffect(() => {
     if (!WEB) return;
@@ -251,14 +262,16 @@ function UpgradeCard({ limits, paidOnly }: { limits: PlanLimitRow[]; paidOnly: s
     };
   }, []);
 
-  const familyOffered = Boolean(opts?.family?.monthly.available);
+  // A plan is on offer when either of its periods is (Admin → Billing can turn Family or a period off).
+  const familyOffered = Boolean(opts?.family?.monthly.available || opts?.family?.yearly.available);
   const chosenTier: Tier = familyOffered ? tier : 'individual';
   const prices = pricesFor(opts, chosenTier);
   const labels = LABELS[chosenTier];
-  const yearly = Boolean(prices?.yearly.available);
-  const chosen: BillingPeriod = yearly ? period : 'monthly';
+  // Both period chips only when both are on offer for this plan.
+  const both = Boolean(prices?.yearly.available) && prices?.monthly.available !== false;
+  const chosen = chosenPeriod(prices, period);
   const trialDays = opts?.trialDays ?? 0;
-  const savings = yearly ? savingsFor(prices, labels.monthly, labels.yearly) : null;
+  const savings = both ? savingsFor(prices, labels.monthly, labels.yearly) : null;
   const priceText =
     chosen === 'yearly'
       ? (prices?.yearly.price ? formatPrice(prices.yearly.price) : labels.yearly)
@@ -274,7 +287,7 @@ function UpgradeCard({ limits, paidOnly }: { limits: PlanLimitRow[]; paidOnly: s
           <Chip label={t('account.plan.tierFamily', { count: FAMILY_MAX_PEOPLE })} active={chosenTier === 'family'} onPress={() => setTier('family')} />
         </Row>
       )}
-      {WEB && yearly && (
+      {WEB && both && (
         <Row style={{ flexWrap: 'wrap' }}>
           <Chip label={t('account.plan.monthly')} active={chosen === 'monthly'} onPress={() => setPeriod('monthly')} />
           <Chip label={savings ? `${t('account.plan.yearly')} · ${savings}` : t('account.plan.yearly')} active={chosen === 'yearly'} onPress={() => setPeriod('yearly')} />

@@ -15,7 +15,7 @@
 //   and nothing is written.
 
 import { randomInt } from 'node:crypto';
-import { supabaseHeaders } from './limits.js';
+import { supabaseHeaders } from './supabaseKey.js';
 
 // ---------- Rules ----------
 
@@ -235,7 +235,10 @@ export interface Reply {
 
 export interface ReferralDeps {
   store: ReferralStore;
+  /** The admin's rules (Admin → Invites, server/settings.ts); REFERRAL_RULES until saved. */
   rules?: ReferralRules;
+  /** The admin turned invites off: the card hides and new invites wait until they're back on. */
+  paused?: boolean;
   now?: () => Date;
   /** For tests. */
   newCode?: () => string;
@@ -250,6 +253,14 @@ export interface Invitee {
 /** For /me: invites aren't switched on yet (no error, the card just stays hidden). */
 export const NOT_YET: Reply = { status: 200, body: { available: false } };
 const UNAVAILABLE: Reply = { status: 503, body: { error: 'Invites aren’t switched on yet.', unavailable: true } };
+/** For /me while the admin has invites turned off: the card hides. */
+export const PAUSED_ME: Reply = { status: 200, body: { available: false, paused: true } };
+/**
+ * Redeeming while invites are off. 503 tells the app to keep the code and try again
+ * later (src/domain/referral.ts, redeemOutcome), so the friend still gets their week
+ * if invites come back on within the account-age window.
+ */
+export const PAUSED_REDEEM: Reply = { status: 503, body: { error: 'Invites are paused right now.', unavailable: true, result: 'paused' } };
 
 async function guard(work: () => Promise<Reply>, what: string): Promise<Reply> {
   try {
@@ -267,6 +278,7 @@ async function guard(work: () => Promise<Reply>, what: string): Promise<Reply> {
  * app can hide the card (and the browser logs no failed request on every visit).
  */
 export async function referralMe(deps: ReferralDeps, user: { id: string }): Promise<Reply> {
+  if (deps.paused) return PAUSED_ME;
   const reply = await guard(async () => {
     const { store } = deps;
     let code = await store.codeFor(user.id);
@@ -284,6 +296,7 @@ export async function referralMe(deps: ReferralDeps, user: { id: string }): Prom
 
 /** Redeem `body.code` for the signed-in invitee. */
 export function redeemReferral(deps: ReferralDeps, user: Invitee, body: unknown): Promise<Reply> {
+  if (deps.paused) return Promise.resolve(PAUSED_REDEEM);
   return guard(async () => {
     const code = normalizeCode(body && typeof body === 'object' ? (body as { code?: unknown }).code : undefined);
     if (!code) return { status: 400, body: { error: 'That invite link doesn’t look right.', result: 'invalid_code' } };

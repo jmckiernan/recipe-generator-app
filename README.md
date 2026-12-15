@@ -810,7 +810,7 @@ To turn this on:
 1. Run `supabase/migrations/0004_usage_limits.sql`, then `0014_family_plan.sql` (it needs
    0001 and 0012 too), in the Supabase SQL Editor. 0014 sets the numbers above; running it
    again puts them back. Run 0014 after any other migration that redefines `use_quota`
-   (0004, 0012, and Admin controls' `0013_admin_controls.sql`), and again if you re-run one
+   (0004, 0012, and Admin controls' `0016_admin_controls.sql`), and again if you re-run one
    of those: theirs don't know about Family. 0014 keeps Admin controls' paid time.
 2. In Supabase, open **Project Settings → API Keys** and create (or copy) a **secret key**
    (`sb_secret_…`). In Netlify, add it as `SUPABASE_SECRET_KEY`, marked secret, Functions
@@ -848,8 +848,8 @@ paid plan lapses back to free. The local server (`npm start`) has no limits.
   `STRIPE_PRICE_ID_YEARLY` is set (a Monthly / Yearly toggle shows the savings, e.g.
   "2 months free", from the two Stripe prices). **Manage subscription** opens Stripe's
   Customer Portal to cancel or update the card.
-- **Free trial** (optional, `STRIPE_TRIAL_DAYS`): first-time subscribers see "Start 7-day
-  free trial". A card is required up front (`payment_method_collection: "always"`); the
+- **Free trial** (optional; Admin → Plans & limits, or `STRIPE_TRIAL_DAYS` until you save
+  one there): first-time subscribers see "Start 7-day free trial". A card is required up front (`payment_method_collection: "always"`); the
   first charge is when the trial ends, and cancelling before then costs nothing. Anyone who
   has had a subscription before (recorded on `billing_customers`) gets no second trial.
   A trial counts as paid; Your plan shows "Trial ends <date>".
@@ -859,8 +859,12 @@ paid plan lapses back to free. The local server (`npm start`) has no limits.
   don't allow selling a digital subscription inside the app through Stripe.
 - A Stripe webhook (`/api/billing/webhook`, `netlify/functions/billing.mts`) sets
   `user_plans.plan` and `paid_until` when someone pays, changes, cancels, or a payment
-  fails (3 days' grace while Stripe retries). It always reads the subscription's current
-  state from Stripe, so a repeated or late event can't set the wrong plan.
+  fails (3 days' grace while Stripe retries, changeable in Admin → Billing). It always
+  reads the subscription's current state from Stripe, so a repeated or late event can't set
+  the wrong plan.
+- **Admin → Billing** chooses which plans are on sale (monthly, yearly or both) and which
+  is picked first, turns on promotion codes at Checkout, sets the grace days, and makes
+  promotion codes. Prices stay as they are in Stripe. **Admin → Revenue** shows the money.
 
 To turn it on (Stripe **test mode** first):
 
@@ -918,12 +922,14 @@ through it, **both people get a free week of the paid plan**.
     code is refused;
   - a referrer earns at most **10 free weeks a year**. Past that, the friend still gets
     their week; the referrer doesn't.
-  Change the numbers in `REFERRAL_RULES` (`server/referral.ts`).
+  Change the numbers, or turn invites off, in **Admin → Invites** (the defaults are
+  `REFERRAL_RULES` in `server/referral.ts`).
 - **Free weeks stack** (each starts when the current one ends) and live in
   `referral_rewards.bonus_until`, **not** `user_plans.paid_until`: the Stripe webhook
   rewrites `user_plans`, which would wipe them. "Paid" everywhere means `user_plans` says
-  paid **or** a free week is running: `use_quota()` (allowances; redefined in 0012 and 0014), Your
-  plan, and the owner dashboard's Paid / free tile (counted once).
+  paid, paid time the admin gave is running, **or** a free week is: `use_quota()`
+  (allowances; redefined in 0012 and 0014), Your plan, and the owner dashboard's Paid / free
+  tile (counted once).
 - **Subscribers:** someone already paying through Stripe still gets the week recorded, but
   it overlaps their subscription. Real Stripe credit (a free week added to a subscription)
   is **not** part of this feature.
@@ -1004,7 +1010,7 @@ Environment variables**:
 | `STRIPE_PRICE_ID_FAMILY` | optional Family monthly price id (`price_…`) | Functions scope; unset = no Family plan. Needs `0014_family_plan.sql` |
 | `STRIPE_PRICE_ID_FAMILY_YEARLY` | optional Family yearly price id (`price_…`) | Functions scope |
 | `EXPO_PUBLIC_FAMILY_PLAN_PRICE`, `…_YEARLY` | optional, e.g. `$6.99/month`, `$69.90/year` | Public; fallback Family price labels |
-| `STRIPE_TRIAL_DAYS` | optional free-trial days, e.g. `7` | Functions scope; unset or `0` = no trial; first-time subscribers only |
+| `STRIPE_TRIAL_DAYS` | optional free-trial days, e.g. `7` | Functions scope; unset or `0` = no trial; first-time subscribers only. A length saved in Admin → Plans & limits wins |
 | `EXPO_PUBLIC_PAID_PLAN_PRICE_YEARLY` | optional, e.g. `$39.90/year` | Public; fallback yearly price label |
 | `INSTACART_API_KEY` | Instacart Developer Platform key (`keys.…`) | **Secret**, Functions scope only. Optional: Instacart list pages (see "Send the list to a delivery service") |
 | `INSTACART_API_URL` | `https://connect.dev.instacart.tools` | Only with a Development key; unset for production |
@@ -1121,12 +1127,163 @@ the front, at most every 6 hours, signed in or not (`src/sync/bank.ts`).
 
 ## Admin
 
-Settings for everyone who uses the app live in Supabase `app_settings`
-(`0005_app_settings.sql`). Admins change them under Taste → Admin; phones pick changes up
-within about 30 minutes.
+Taste → Admin (or Admin in the sidebar) is the owner's control room. It's in English only,
+and split into sections:
 
-- **Free and paid features**: which features need the paid plan (below).
-- **When to offer AI ideas**: how few good matches make Tonight offer AI ideas (default 3).
+| Section | What you can do |
+|---|---|
+| Overview | Stats (below) and a way into every section |
+| People | Find anyone by email or account id; see their plan (Family and who pays included), Stripe status, payments, this period's usage, invites, household and admin history; give paid time, end it, reset their limits |
+| Revenue | Monthly recurring revenue, who pays, trials, churn, money collected by month, failed payments, who's set to cancel |
+| Billing | Which plans are on sale (monthly, yearly, Family) and which is picked first, promotion codes, grace after a failed payment, and a check of the Stripe setup |
+| Plans & limits | AI requests and YouTube searches a day, and recipe-site searches a month, on the free, paid and Family plans; the free-trial length |
+| Free & paid | Which features need the paid plan (below) |
+| Invites | Turn invite-a-friend on or off; free days, how new a friend's account must be, rewards a year |
+| AI | Pause every AI feature; a daily AI spending cap; when Tonight offers AI ideas |
+| Activity log | Every admin change (promotion codes included), who made it and when |
+| Feature guide | Every feature, how it works and how to check it |
+
+Settings for everyone live in Supabase `app_settings` (`0005_app_settings.sql`); the server
+reads them within a minute and phones within about 30 minutes. Prices stay in Stripe.
+
+**Turning on the new sections:** run `supabase/migrations/0016_admin_controls.sql` in the
+**Supabase SQL Editor** (safe to run again; needs 0001–0014, so run `0013_ai_calls.sql` and
+`0014_family_plan.sql` first if you haven't; it stops with a message saying so). It used to
+be `0013_admin_controls.sql`: if you ran that, run 0013_ai_calls, 0014 and then 0016 (it
+replaces everything the old file made, and leaves `use_quota` to 0014). Until then, People,
+the Activity log and saving limits say to run it first; the rest works, but changes aren't
+logged. No new Netlify variables.
+
+### People: helping someone
+
+Search by part of an email (or paste an account id); it opens on the newest 25 accounts.
+An account's page shows when they joined and last signed in, whether they're paid and why
+(subscription, Stripe trial, a Family plan they pay for or someone in their household pays
+for, with a button to open the payer's account, time you gave, invite week), their Stripe
+customer and subscription (with **Open in Stripe** and copy buttons), this period's usage
+against their limits (AI requests and YouTube searches today, recipe-site searches this
+month; on a Family plan, the household's shared count),
+their invite code and who invited them, their household and its members, and what admins
+changed on the account. **Email them** opens your mail app.
+
+- **Give paid time**: 7, 30, 90 days, a year, or any number up to 3,650, with an optional
+  note for the log. It stacks on time you already gave and unlocks the paid plan (features
+  and paid limits) without touching Stripe: someone who also pays is still charged.
+  **End the paid time you gave** stops it now. Gifts live in `plan_grants`, apart from
+  `user_plans`, so the Stripe webhook can't wipe them. Your plan shows "Paid plan ✓ Gift"
+  and "Paid plan on us until <date>".
+- **Reset** one kind or all limits for the current period (today, or this month for
+  site searches). The used count moves to an `<kind>_reset` row, so the limit starts over
+  while Stats and the spending cap still count it. On a Family plan the household shares
+  one allowance (counted on the payer's account), so resetting anyone in it resets that
+  shared count, and the log says so.
+- **End their invite time** ends a running free week from invites.
+- Refunds, cancelling and card changes stay in Stripe's dashboard.
+- Only the admin can read any of this: each lookup and change is a database function that
+  checks `app_admins` first (`admin_find_users`, `admin_user_detail`, `admin_gift_paid`, …
+  in `0016_admin_controls.sql`), and each change writes the activity log in the same step.
+
+### Revenue (Admin → Revenue)
+
+Read from Stripe when you open it (`GET /api/admin/revenue`), kept for 2 minutes;
+**Refresh** reads again. Amounts are in the prices' currency. In test mode a banner says
+so, and the numbers are test money.
+
+- **Monthly recurring revenue**: what active subscriptions bring in a month after
+  discounts, yearly plans counted as a twelfth. Subscriptions whose payment is failing
+  are still counted while Stripe retries. Below it, about what that makes a year.
+- **Paying, On a free trial, Payment trouble, Set to cancel**, and how many are on each
+  plan.
+- **Last 30 days**: new subscriptions, trials started, subscriptions that ended, churn
+  (paying customers 30 days ago who have stopped) and how many trials of the last 90 days
+  turned into a payment.
+- **Collected by month**: paid invoices for the last 6 months, plus refunds in the last 30
+  days.
+- **Payments that failed**: open invoices Stripe couldn't charge, with who (linked to their account
+  page), the amount, how many tries and Stripe's next try, **Open invoice in Stripe** and
+  **Email them**. Why a card failed is on their account page under Payments.
+- **Set to cancel**: who stops at the end of their period, and when.
+- It reads up to 2,000 subscriptions and 2,000 paid invoices; past that it says the
+  numbers are partial. If one part can't be read, the rest still shows with a note.
+
+### Billing (Admin → Billing)
+
+- **Selling the plan** (saved as the `billing_options` row of `app_settings`, used by the
+  server within a minute and by phones within about 30 minutes):
+  - **Plans on sale**: monthly, yearly or both. Yearly also needs
+    `STRIPE_PRICE_ID_YEARLY`. If you turn off the only plan that has a price, monthly
+    stays on, so there's always something to buy. Checkout refuses a plan that's off.
+  - **Family plan**: on sale or not (on by default; it also needs
+    `STRIPE_PRICE_ID_FAMILY`). It follows the same monthly/yearly choice, and Family
+    yearly needs `STRIPE_PRICE_ID_FAMILY_YEARLY`. When it's off, Upgrade offers only
+    Individual and checkout refuses Family; people already on Family keep it.
+  - **Picked first**: which plan Your plan selects when both are on sale.
+  - **Promotion codes at checkout**: adds a promotion code box to Stripe Checkout
+    (`allow_promotion_codes`). Off by default.
+  - **Grace after a failed payment**: 0–30 days that someone stays paid while Stripe
+    retries (default 3; 0 = free as soon as a payment fails).
+- **Promotion codes**: lists the codes in Stripe, with uses, limits and expiry; **Turn
+  off** / **Turn on** and **Open in Stripe**. **New code** makes a Stripe coupon and
+  its code in one step: percent or amount off (in the price's currency), for the first
+  payment only, some months or every payment, an optional most-uses limit and expiry, and first-time
+  customers only. Codes are letters, digits and dashes, 3–40 long. People can only use
+  them when promotion codes at checkout are on.
+- **Stripe setup**: whether the secret key is set and if it's a test or live key, the
+  webhook signing secret, every price (Individual and Family, monthly and yearly: amount,
+  and whether they're active), the webhook
+  at `/api/billing/webhook` (on, and listening to every event the app needs) and the
+  trial length set on Netlify. Keys are never shown, only whether they're set; they stay
+  in Netlify's environment variables. A summary at the top names anything to fix.
+- **Prices** are read only. Change them in Stripe (a new price, then its id in Netlify).
+- **On someone's account page** (People), **Payments** lists their last 20 charges: paid,
+  failed (with why) or pending, refunds, the receipt and a link to Stripe.
+
+Everything here goes through `/api/admin/<action>` (`netlify/functions/admin.mts`, logic
+in `server/adminBilling.ts`): `GET revenue`, `billing`, `payments?user=<id>` and
+`POST promo`. Each request checks your Supabase login and `app_admins`, like Stats. It
+uses the Stripe and Supabase variables already set for payments; without
+`STRIPE_SECRET_KEY` the page says Stripe isn't connected. New promotion codes and turning
+one off or on are written to the activity log. **No new SQL and no new Netlify
+variables.**
+
+To try it in Stripe test mode: turn on promotion codes at checkout, make a code, then
+upgrade on the web with card `4242 4242 4242 4242` and the code. Card
+`4000 0000 0000 0341` saves but fails when charged, so it shows up under Payments that failed
+(at the end of a trial, or after Stripe's next retry).
+
+### Plans & limits
+
+- **Limits**: the `plan_limits` table, free, paid and Family × AI requests and YouTube
+  searches a day and recipe-site searches a month (0 = none on that plan, up to 100,000).
+  Saving changes only the number, never whether it's a day or a month. A Family household
+  shares one allowance. The server uses a new limit on the next request. (Running
+  `0014_family_plan.sql` again puts its default numbers back.)
+- **Free trial**: days before the first payment at Checkout (0 = none, up to 730). Until you
+  save one, `STRIPE_TRIAL_DAYS` in Netlify decides; **Use the Netlify setting** goes back to
+  it. Only new checkouts by people who never subscribed get one.
+
+### Pausing AI and the daily spending cap (Admin → AI)
+
+- **Pause AI** stops every AI request for everyone within a minute (ideas, written recipes,
+  high-protein versions, receipts, food photos, the item reader, site search, video recipes).
+  People see your message, or a standard one; add a Spanish one too, or the standard Spanish
+  message is used. Nothing is sent to the AI and nothing counts against limits. YouTube
+  search and everything else keep working.
+- **Daily spending cap**: whole US dollars a day for the whole app (0 = no cap). Before each
+  AI request the server adds up what AI actually cost today (UTC, all accounts: the
+  `ai_calls` record, via `ai_spend_today()` in 0016) and, once that reaches the cap, answers
+  with a "back at midnight UTC" message. Admin → AI shows today's measured spend. If the
+  record can't be read (before `0013_ai_calls.sql`), it counts today's AI requests at the
+  estimated $0.0016 each instead (`server/aiEstimate.ts`). Either way it isn't your bill, so
+  set a spend limit in the Claude Console too. If neither total can be read, AI stays on.
+
+### Activity log
+
+Every change made in Admin (settings, limits, paid time given or ended, resets) is
+written by the database itself into `admin_activity`, with who did it and when. New
+promotion codes and turning one off or on are written there by the server. Settings
+and limits changed in the SQL Editor are logged too, without a name. Only the admin can read
+it (Admin → Activity log, newest first).
 
 ### Free and paid features
 
@@ -1149,9 +1306,9 @@ AI high-protein version.
   server answers "This is part of the paid plan" (HTTP 402) without using an AI request.
   Your plan lists the paid-only features under "Go paid".
 - **Who counts as paid**: Individual, Family (including a Family plan someone else in your
-  household pays for), a Stripe free trial, and a free week from an invite, the same as the
-  allowances. The app reads this from `my_plan()` (migration 0014), and from your own rows
-  before 0014 has been run.
+  household pays for), a Stripe free trial, paid time you gave (Admin → People) and a free
+  week from an invite, the same as the allowances. The app reads this from `my_plan()`
+  (migration 0014), and from your own rows before 0014 has been run.
 - **Changes take effect** on the server within a minute and in the app within about 30
   minutes. Until a phone catches up, the server's message explains the refusal.
 - It needs what the daily limits need (`0004`, and `SUPABASE_SECRET_KEY` on Netlify). The
@@ -1172,7 +1329,7 @@ select id from auth.users where email = '<your email>'
 on conflict do nothing;
 ```
 
-### Owner dashboard (Admin → Stats)
+### Owner dashboard (Admin → Overview)
 
 The Admin screen opens with Stats: sign-ups (total, last 7 and 30 days), people active
 today, AI requests per day for 30 days with their measured cost (per feature and per person),
@@ -1196,7 +1353,7 @@ households, and recipe bank size, plus a 30-day chart of daily active people and
 - **AI cost:** measured from `ai_calls` (see "What AI costs"): the total, the average per
   request, cost per feature, cost per person and the most one person ran up in 30 days.
   Before `0013_ai_calls.sql` runs, the tiles fall back to an estimate:
-  `EST_AI_COST_PER_REQUEST_USD` in `server/adminStats.ts` = $0.00155, from an assumed 3,000
+  `EST_AI_COST_PER_REQUEST_USD` in `server/aiEstimate.ts` = $0.00155, from an assumed 3,000
   input and 2,500 output tokens per request at Claude Haiku 5.5 list prices.
 - **Caching:** the finished numbers are kept in the function's memory for 3 minutes, so
   refreshing doesn't hit the database each time.
@@ -1227,6 +1384,12 @@ cd supabase/tests && createdb fc_settings_test && psql -v ON_ERROR_STOP=1 -d fc_
 cd supabase/tests && createdb fc_referral_test && psql -v ON_ERROR_STOP=1 -d fc_referral_test -f auth_stub.sql -f ../migrations/0004_usage_limits.sql -f ../migrations/0012_referrals.sql -f referral_test.sql
 cd supabase/tests && createdb fc_family_test && psql -v ON_ERROR_STOP=1 -d fc_family_test -f auth_stub.sql -f ../migrations/0001_household.sql -f ../migrations/0004_usage_limits.sql -f ../migrations/0012_referrals.sql -f ../migrations/0014_family_plan.sql -f family_test.sql
 cd supabase/tests && createdb fc_cooks_test && psql -v ON_ERROR_STOP=1 -d fc_cooks_test -f auth_stub.sql -f ../migrations/0001_household.sql -f ../migrations/0011_meal_plan_cooks.sql -f ../migrations/0015_meal_plan_daytime_cooks.sql -f meal_plan_cooks_test.sql
+```
+
+And the Admin controls (every migration, then the test):
+
+```bash
+cd supabase/tests && createdb fc_admin_test && psql -v ON_ERROR_STOP=1 -d fc_admin_test -f auth_stub.sql $(for f in ../migrations/00*.sql; do printf -- '-f %s ' "$f"; done) -f admin_controls_test.sql
 ```
 
 ## Shipping to the App Store

@@ -168,10 +168,10 @@ describe('GET /api/admin/stats', () => {
   test('measured AI cost from ai_calls: totals, per feature, per model, per person', async () => {
     const { fake, fetcher } = fakeSupabase({
       ai_calls: [
-        { user_id: ADMIN, route: 'recipes', models: 'claude-haiku-5-5', cost_usd: 0.003, web_searches: 0, failed_calls: 0 },
-        { user_id: ADMIN, route: 'recipes', models: 'claude-haiku-5-5', cost_usd: '0.005', web_searches: 0, failed_calls: 0 },
+        { user_id: ADMIN, route: 'recipes', models: 'claude-haiku-5-5', cost_usd: 0.003, web_searches: 0, failed_calls: 0, created_at: daysAgo(2) },
+        { user_id: ADMIN, route: 'recipes', models: 'claude-haiku-5-5', cost_usd: '0.005', web_searches: 0, failed_calls: 0, created_at: '2026-12-13T09:00:00Z' },
         { user_id: PLAIN, route: 'find-recipes', models: 'claude-haiku-5-5', cost_usd: 0.042, web_searches: 4, failed_calls: 1 },
-        { user_id: PLAIN, route: 'receipt', models: 'claude-sonnet-5-5', cost_usd: 0.01, web_searches: 0, failed_calls: 0 },
+        { user_id: PLAIN, route: 'receipt', models: 'claude-sonnet-5-5', cost_usd: 0.01, web_searches: 0, failed_calls: 0, created_at: '2026-12-13T00:00:00Z' },
         { user_id: null, route: 'receipt', models: 'claude-haiku-5-5', cost_usd: 0.001, web_searches: 0, failed_calls: 0 },
       ],
     });
@@ -182,6 +182,8 @@ describe('GET /api/admin/stats', () => {
     expect(spend.avgUsd).toBeCloseTo(0.0122, 9);
     expect(spend.webSearches).toBe(4);
     expect(spend.failedCalls).toBe(1);
+    // Today (UTC) so far, what the spending cap compares: rows from midnight on.
+    expect(s.aiSpend30.value!.todayUsd).toBeCloseTo(0.015, 9);
     // The row without a user (account deleted) counts in the totals but not as a person.
     expect(spend.people).toBe(2);
     expect(spend.perPersonUsd).toBeCloseTo(0.0305, 9);

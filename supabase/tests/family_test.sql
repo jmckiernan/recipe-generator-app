@@ -178,7 +178,7 @@ do $$ begin
 end $$;
 reset role;
 
--- Paid time from the admin (plan_grants, from 0013_admin_controls.sql). Everything above
+-- Paid time from the admin (plan_grants, from 0016_admin_controls.sql). Everything above
 -- ran without that table; here it's the real one if that migration ran, or a stand-in.
 create table if not exists public.plan_grants (user_id uuid primary key, paid_until timestamptz not null);
 grant select, insert, update, delete on public.plan_grants to service_role;

@@ -1,8 +1,8 @@
 // Free or paid (Individual or Family), so the app can show a lock on features the admin
 // made paid (src/domain/features.ts) before someone taps them. Reads my_plan() from
-// Supabase, like the Plan screen; before migration 0014, your own rows (user_plans, and
-// referral_rewards for a free week from an invite). Only for showing: the server checks
-// the plan again on every request.
+// Supabase, like the Plan screen; before migration 0014, your own rows (user_plans,
+// plan_grants for paid time the admin gave, and referral_rewards for a free week from an
+// invite). Only for showing: the server checks the plan again on every request.
 
 import { useEffect, useState } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
@@ -33,14 +33,17 @@ export function notePlan(userId: string, plan: PlanName, at = Date.now()): void 
 export async function loadPlanName(sb: SupabaseClient, userId: string, now = new Date()): Promise<PlanName> {
   const mine = await sb.rpc('my_plan');
   if (!mine.error && isMyPlan(mine.data)) return mine.data.plan;
-  const [plan, reward] = await Promise.all([
+  const [plan, reward, grant] = await Promise.all([
     sb.from('user_plans').select('plan, paid_until').eq('user_id', userId).maybeSingle(),
     // Missing until migration 0012 runs: no free week.
     sb.from('referral_rewards').select('bonus_until').eq('user_id', userId).maybeSingle(),
+    // Missing until migration 0016 runs: no gift.
+    sb.from('plan_grants').select('paid_until').eq('user_id', userId).maybeSingle(),
   ]);
   if (plan.error) throw new Error(plan.error.message);
   const bonusUntil = reward.error ? null : ((reward.data as { bonus_until?: string } | null)?.bonus_until ?? null);
-  return currentPlan(plan.data as UserPlanRow | null, bonusUntil, now);
+  const giftUntil = grant.error ? null : ((grant.data as { paid_until?: string } | null)?.paid_until ?? null);
+  return currentPlan(plan.data as UserPlanRow | null, bonusUntil, now, giftUntil);
 }
 
 function refresh(sb: SupabaseClient, userId: string): void {

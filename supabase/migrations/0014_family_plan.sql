@@ -27,14 +27,14 @@
 -- Which plan someone is on (plan_status below), first match wins:
 --   their own paid or family plan in user_plans (while paid_until is unset or ahead)
 --   → a Family plan bought by someone in their household (if they're among the 6 covered)
---   → paid time the admin gave them (plan_grants, if 0013_admin_controls.sql has run)
+--   → paid time the admin gave them (plan_grants, if 0016_admin_controls.sql has run)
 --   → a free week from an invite (referral_rewards, 0012) counts as paid
 --   → free.
 --
--- 0004, 0012 and 0013_admin_controls.sql hold older versions of use_quota that
--- don't know about Family: run this file after them, and again if you ever run
--- one of them again. (If 0013_admin_controls.sql ran after this, Family payers
--- would be counted as free.)
+-- 0004, 0012 and the first admin-controls file (0013_admin_controls.sql, now
+-- 0016_admin_controls.sql, which no longer touches use_quota) hold older versions
+-- of use_quota that don't know about Family: run this file after them, and again
+-- if you ever run 0004 or 0012 again.
 --
 -- Change a number:  update public.plan_limits set daily_limit = 20 where plan = 'paid' and kind = 'ai';
 -- Make someone family by hand:
@@ -134,7 +134,7 @@ begin
     end if;
   end if;
 
-  -- Paid time the admin gave them (plan_grants, from 0013_admin_controls.sql, if it has run).
+  -- Paid time the admin gave them (plan_grants, from 0016_admin_controls.sql, if it has run).
   -- Looked up by name so this file also runs where that table doesn't exist.
   if to_regclass('public.plan_grants') is not null then
     execute 'select exists (select 1 from public.plan_grants g where g.user_id = $1 and g.paid_until > now())'

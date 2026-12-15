@@ -35,7 +35,7 @@ export function bonusActive(bonusUntil: string | null | undefined, now: Date): b
   return Number.isFinite(t) && t > now.getTime();
 }
 
-const longDate = (d: Date) => d.toLocaleDateString(localeTag(), { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+export const longDate = (d: Date) => d.toLocaleDateString(localeTag(), { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 
 /** "Free week from inviting a friend: until Dec 20, 2026", while it runs. */
 export function bonusLine(bonusUntil: string | null | undefined, now: Date): string | undefined {

@@ -19,39 +19,14 @@
 // records each request's real token counts and price. The estimate below is
 // only for the daily chart and for before that table exists.
 
-import { MODEL_PRICES } from './aiCost.js';
-import { DEFAULT_MODEL } from './aiModels.js';
+import { AI_PRICE_USD_PER_MTOK, AI_TOKENS_PER_REQUEST_ESTIMATE, EST_AI_COST_PER_REQUEST_USD, estimateAiCostUsd } from './aiEstimate.js';
 import { signedInUser } from './auth.js';
-import { type CacheStore, memoryCache, supabaseHeaders } from './limits.js';
+import { type CacheStore, memoryCache } from './limits.js';
+import { supabaseHeaders } from './supabaseKey.js';
 
-// ---------- Estimated AI cost ----------
+// ---------- Estimated AI cost (server/aiEstimate.ts) ----------
 
-/**
- * List price of the model the AI features use by default (server/aiModels.ts),
- * in US dollars per million tokens.
- */
-export const AI_PRICE_USD_PER_MTOK = { input: MODEL_PRICES[DEFAULT_MODEL].input, output: MODEL_PRICES[DEFAULT_MODEL].output } as const;
-
-/**
- * A typical AI request, in tokens: the prompt (profile, foods, instructions, or a
- * photo) and the answer (thinking plus one or more recipes as JSON). A rough
- * middle between a short "ideas" call and a long recipe or photo call.
- */
-export const AI_TOKENS_PER_REQUEST_ESTIMATE = { input: 3_000, output: 2_500 } as const;
-
-/**
- * Estimated cost of one AI request in US dollars, on Claude Haiku 5.5:
- * (3,000 × $0.10 + 2,500 × $0.50) / 1,000,000 = $0.00155.
- * An estimate for spotting trends, not a bill: aiSpend30 has the measured cost.
- */
-export const EST_AI_COST_PER_REQUEST_USD =
-  (AI_TOKENS_PER_REQUEST_ESTIMATE.input * AI_PRICE_USD_PER_MTOK.input + AI_TOKENS_PER_REQUEST_ESTIMATE.output * AI_PRICE_USD_PER_MTOK.output) /
-  1_000_000;
-
-/** Estimated dollars for a number of AI requests, rounded to the cent. */
-export function estimateAiCostUsd(requests: number, perRequest = EST_AI_COST_PER_REQUEST_USD): number {
-  return Math.round(Math.max(0, requests) * perRequest * 100) / 100;
-}
+export { AI_PRICE_USD_PER_MTOK, AI_TOKENS_PER_REQUEST_ESTIMATE, EST_AI_COST_PER_REQUEST_USD, estimateAiCostUsd } from './aiEstimate.js';
 
 // ---------- Shape of the answer ----------
 
@@ -109,13 +84,19 @@ export interface AdminStats {
   daily: Metric<DayStats[]>;
   ai30: Metric<{ requests: number; estCostUsd: number }>;
   /** Measured AI cost over the last `windowDays` days, from ai_calls (missing before 0013_ai_calls.sql). */
-  aiSpend30: Metric<AiSpend>;
-  /** Paid includes people on a free week from an invite (viaInvite of them; missing before 0012_referrals.sql). */
-  /** paid includes Family subscribers (family) and free weeks from invites (viaInvite). */
-  plans: Metric<{ paid: number; free: number; viaInvite?: number; family?: number }>;
+  /** Plus todayUsd: what AI cost so far today (UTC), which the daily spending cap compares. */
+  aiSpend30: Metric<AiSpend & { todayUsd: number }>;
+  /**
+   * paid includes Family subscribers (family of them), people on a free week from an
+   * invite (viaInvite; missing before 0012_referrals.sql) and on paid time from the
+   * admin (viaGift; missing before 0016_admin_controls.sql).
+   */
+  plans: Metric<{ paid: number; free: number; viaInvite?: number; viaGift?: number; family?: number }>;
   subscriptions: Metric<{ customers: number; active: number }>;
   households: Metric<{ households: number; members: number }>;
   recipeBank: Metric<{ total: number; published: number; draft: number }>;
+  /** Server settings the admin can't change in the app, shown next to the ones they can. */
+  serverConfig: { stripeTrialDays: number };
 }
 
 // ---------- Reading Supabase (GET/HEAD only) ----------
@@ -245,7 +226,8 @@ export function dailyFromUsage(rows: UsageRow[], days: string[], perRequest = ES
       if (!active.has(day)) active.set(day, new Set());
       active.get(day)!.add(r.user_id);
     }
-    if (r.kind === 'ai') ai.set(day, (ai.get(day) ?? 0) + (r.used ?? 0));
+    // ai_reset: use moved aside by Admin → "Reset today's limits"; still real requests.
+    if (r.kind === 'ai' || r.kind === 'ai_reset') ai.set(day, (ai.get(day) ?? 0) + (r.used ?? 0));
   }
   return days.map((day) => {
     const aiRequests = ai.get(day) ?? 0;
@@ -268,6 +250,28 @@ export async function inviteOnlyPaid(reader: Reader, nowIso: string, paidFilter:
   return ids.length - alsoPaid;
 }
 
+/**
+ * People on paid time from the admin (plan_grants, 0016_admin_controls.sql) who aren't also paid in
+ * user_plans or on a free week from an invite (those are counted already).
+ * Before that runs the table is missing and this throws a "missing" ReadError.
+ */
+export async function giftOnlyPaid(reader: Reader, nowIso: string, paidFilter: string): Promise<number> {
+  const rows = await reader.rows<{ user_id: string }>('plan_grants', `select=user_id&paid_until=gt.${encodeURIComponent(nowIso)}&limit=5000`);
+  let invited = new Set<string>();
+  try {
+    const inv = await reader.rows<{ user_id: string }>('referral_rewards', `select=user_id&bonus_until=gt.${encodeURIComponent(nowIso)}&limit=5000`);
+    invited = new Set(inv.map((r) => r.user_id));
+  } catch (e) {
+    if (!(e instanceof ReadError && e.missing)) throw e;
+  }
+  const ids = [...new Set(rows.map((r) => r.user_id).filter((id) => /^[0-9a-f-]{36}$/i.test(id) && !invited.has(id)))];
+  let alsoPaid = 0;
+  for (let i = 0; i < ids.length; i += 100) {
+    alsoPaid += await reader.count('user_plans', `${paidFilter}&user_id=in.(${ids.slice(i, i + 100).join(',')})`);
+  }
+  return ids.length - alsoPaid;
+}
+
 export interface AiCallRow {
   user_id: string | null;
   route: string;
@@ -275,9 +279,16 @@ export interface AiCallRow {
   cost_usd: number | string;
   web_searches: number;
   failed_calls: number;
+  created_at?: string;
 }
 
 const money = (n: number) => Math.round(n * 1e6) / 1e6;
+
+/** What AI cost so far today (UTC), the number the spending cap compares (ai_spend_today in 0016). */
+export function aiSpentTodayFromRows(rows: AiCallRow[], now: Date): number {
+  const midnight = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  return money(rows.reduce((n, r) => (r.created_at && Date.parse(r.created_at) >= midnight ? n + Math.max(0, Number(r.cost_usd) || 0) : n), 0));
+}
 
 /** Totals, per feature, per model and per person from ai_calls rows. */
 export function aiSpendFromRows(rows: AiCallRow[]): AiSpend {
@@ -326,7 +337,7 @@ async function aiCallRows(reader: Reader, fromIso: string): Promise<AiCallRow[]>
   for (let page = 0; page < MAX_USAGE_PAGES; page++) {
     const rows = await reader.rows<AiCallRow>(
       'ai_calls',
-      `select=user_id,route,models,cost_usd,web_searches,failed_calls&created_at=gte.${encodeURIComponent(fromIso)}&order=id.asc&limit=${USAGE_PAGE}&offset=${page * USAGE_PAGE}`,
+      `select=user_id,route,models,cost_usd,web_searches,failed_calls,created_at&created_at=gte.${encodeURIComponent(fromIso)}&order=id.asc&limit=${USAGE_PAGE}&offset=${page * USAGE_PAGE}`,
     );
     all.push(...rows);
     if (rows.length < USAGE_PAGE) break;
@@ -347,14 +358,14 @@ async function usageRows(reader: Reader, from: string): Promise<UsageRow[]> {
   return all;
 }
 
-export async function computeStats(reader: Reader, now = new Date()): Promise<AdminStats> {
+export async function computeStats(reader: Reader, now = new Date(), serverConfig: AdminStats['serverConfig'] = { stripeTrialDays: 0 }): Promise<AdminStats> {
   const days = lastDays(now);
   const nowIso = now.toISOString();
 
   const live = `or=(paid_until.is.null,paid_until.gt.${encodeURIComponent(nowIso)})`;
   // Individual ('paid') and Family ('family', 0014_family_plan.sql) both pay.
   const paidFilter = `plan=in.(paid,family)&${live}`;
-  const [signups, daily, paid, subscriptions, households, recipeBank, viaInvite, aiSpend30] = await Promise.all([
+  const [signups, daily, paid, subscriptions, households, recipeBank, viaInvite, viaGift, aiSpend30] = await Promise.all([
     metric('auth users', async () => {
       const { times, truncated } = await reader.signupTimes();
       const since = (d: number) => times.filter((t) => Date.parse(t) >= now.getTime() - d * DAY_MS).length;
@@ -386,13 +397,19 @@ export async function computeStats(reader: Reader, now = new Date()): Promise<Ad
       return { total, published, draft };
     }),
     metric('referral_rewards', () => inviteOnlyPaid(reader, nowIso, paidFilter)),
-    metric('ai_calls', async () => aiSpendFromRows(await aiCallRows(reader, `${days[0]}T00:00:00Z`))),
+    metric('plan_grants', () => giftOnlyPaid(reader, nowIso, paidFilter)),
+    metric('ai_calls', async () => {
+      const rows = await aiCallRows(reader, `${days[0]}T00:00:00Z`);
+      return { ...aiSpendFromRows(rows), todayUsd: aiSpentTodayFromRows(rows, now) };
+    }),
   ]);
 
-  // A free week from an invite counts as paid. Before 0012 there's no such table: just leave it out.
+  // A free week from an invite and paid time from the admin count as paid. Before
+  // 0012 / 0016 those tables are missing: just leave them out.
   const invite = viaInvite.value ?? 0;
-  const paidTotal = paid.value === null ? null : paid.value.all + invite;
-  const plans: Metric<{ paid: number; free: number; viaInvite?: number; family?: number }> =
+  const gift = viaGift.value ?? 0;
+  const paidTotal = paid.value === null ? null : paid.value.all + invite + gift;
+  const plans: Metric<{ paid: number; free: number; viaInvite?: number; viaGift?: number; family?: number }> =
     paidTotal === null
       ? { value: null, note: paid.note }
       : signups.value === null
@@ -402,6 +419,7 @@ export async function computeStats(reader: Reader, now = new Date()): Promise<Ad
               paid: paidTotal,
               free: Math.max(0, signups.value.total - paidTotal),
               ...(viaInvite.value !== null ? { viaInvite: viaInvite.value } : {}),
+              ...(viaGift.value !== null ? { viaGift: viaGift.value } : {}),
               ...(paid.value?.family ? { family: paid.value.family } : {}),
             },
           };
@@ -427,6 +445,7 @@ export async function computeStats(reader: Reader, now = new Date()): Promise<Ad
     subscriptions,
     households,
     recipeBank,
+    serverConfig,
   };
 }
 
@@ -440,6 +459,8 @@ export interface StatsDeps {
   now?: () => Date;
   /** Where the finished answer is kept for a few minutes (the same for every admin). */
   cache?: CacheStore;
+  /** STRIPE_TRIAL_DAYS as the billing function reads it (0 = none). */
+  stripeTrialDays?: number;
 }
 
 export interface StatsReply {
@@ -464,7 +485,7 @@ export async function handleAdminStats(req: Request, deps: StatsDeps): Promise<S
   const cache = deps.cache ?? statsCache;
   const hit = (await cache.get(CACHE_KEY)) as AdminStats | undefined;
   if (hit) return { status: 200, body: hit };
-  const stats = await computeStats(reader, deps.now?.() ?? new Date());
+  const stats = await computeStats(reader, deps.now?.() ?? new Date(), { stripeTrialDays: deps.stripeTrialDays ?? 0 });
   await cache.put(CACHE_KEY, stats, STATS_CACHE_MS);
   return { status: 200, body: stats };
 }

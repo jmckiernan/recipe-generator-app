@@ -299,7 +299,7 @@ describe("the server reads the admin's choice from Supabase", () => {
   const url = () => `https://features-${Math.random().toString(36).slice(2)}.supabase.co`;
 
   test('reads paid_features once a minute', async () => {
-    const { f, reads } = fakeSupabase(() => Response.json([{ value: { ai_ideas: 'paid' } }]));
+    const { f, reads } = fakeSupabase(() => Response.json([{ key: 'paid_features', value: { ai_ideas: 'paid' } }]));
     const sb = supabaseServer(url(), 'sb_secret_abc', f);
     expect(await sb.featureAccess()).toEqual({ ...server.DEFAULT_FEATURE_ACCESS, ai_ideas: 'paid' });
     await sb.featureAccess();
