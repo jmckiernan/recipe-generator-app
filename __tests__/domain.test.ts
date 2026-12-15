@@ -61,6 +61,29 @@ describe('quick add parser', () => {
       { name: 'chicken thigh', count: 1, qtyLevel: 'full' },
     ]);
   });
+  // The shopping list's add box reads with it too.
+  it.each(['half and half', 'half & half', 'half-and-half', 'Half & Half', "half 'n' half"])('keeps %s as one food, half and half', (text) => {
+    expect(parseQuickAdd(text)).toEqual([{ name: 'half and half', count: 1, qtyLevel: 'full' }]);
+  });
+  it('reads half and half among other foods, with counts and amounts', () => {
+    expect(parseQuickAdd('half and half, coffee')).toEqual([
+      { name: 'half and half', count: 1, qtyLevel: 'full' },
+      { name: 'coffee', count: 1, qtyLevel: 'full' },
+    ]);
+    expect(parseQuickAdd('2 cartons of half-and-half and a dozen eggs')).toEqual([
+      { name: 'half and half', count: 2, qtyLevel: 'full' },
+      { name: 'egg', count: 12, qtyLevel: 'full' },
+    ]);
+    // "Half a" is still how much is left.
+    expect(parseQuickAdd('half a carton of half & half')).toEqual([{ name: 'half and half', count: 1, qtyLevel: 'half' }]);
+  });
+  it('still splits other foods on "and"', () => {
+    expect(parseQuickAdd('milk and eggs').map((e) => e.name)).toEqual(['milk', 'egg']);
+    expect(parseQuickAdd('half a bag of spinach and half a carton of milk')).toEqual([
+      { name: 'spinach', count: 1, qtyLevel: 'half' },
+      { name: 'milk', count: 1, qtyLevel: 'half' },
+    ]);
+  });
 });
 
 describe('shelf life', () => {

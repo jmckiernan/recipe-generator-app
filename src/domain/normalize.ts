@@ -53,6 +53,26 @@ function singularizeWord(word: string): string {
   return w;
 }
 
+/**
+ * Half and half, the creamer, however it's written: "half and half", "half & half",
+ * "half-and-half", "half 'n' half", or run together as one word.
+ */
+const HALF_AND_HALF = /\bhalf[\s-]*(?:and|&|['’]?n['’]?)[\s-]*half\b/gi;
+
+/**
+ * Half and half run together into one word, "halfandhalf", for readers that split foods on
+ * "and" or read a leading "half" as how much is left ("half a bag of spinach"): neither looks
+ * inside a word. normalizeName (or nameHalfAndHalf) gives the food its name back.
+ */
+export function holdHalfAndHalf(text: string): string {
+  return text.replace(HALF_AND_HALF, 'halfandhalf');
+}
+
+/** Half and half, however it's written (or held as one word), by its one name: "half and half". */
+export function nameHalfAndHalf(text: string): string {
+  return text.replace(HALF_AND_HALF, 'half and half');
+}
+
 /** Lowercase, singular, Spanish kept as Spanish. Cached: the bank repeats the same names. */
 export const normalizeName = memoString(normalizeNameNow);
 
@@ -60,8 +80,8 @@ function normalizeNameNow(raw: string): string {
   // Spanish food: its Spanish name, singular, as the user would write it ("Limones" → "limón").
   const es = spanishName(raw);
   if (es) return es;
-  const cleaned = raw
-    .toLowerCase()
+  // One food, one name: "Half & Half" and "half-and-half" are "half and half".
+  const cleaned = nameHalfAndHalf(raw.toLowerCase())
     // Accents and apostrophes fold instead of splitting the word: "Gruyère" → "gruyere" and
     // "za'atar" → "zaatar", not "gruy re" and "za atar" (which is also what the app shows).
     .normalize('NFD')
@@ -106,8 +126,6 @@ function coreNameNow(name: string): string {
   // Spanish names match as the English food they mean ("pimientos rojos" → "bell pepper").
   const english = englishFood(name);
   if (english) name = english;
-  // One food, two spellings: "half-and-half" is "half and half".
-  name = name.replace(/\bhalf-and-half\b/gi, 'half and half');
   const words = normalizeName(name)
     .split(' ')
     .filter((w) => !DESCRIPTORS.has(w));

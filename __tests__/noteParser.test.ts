@@ -85,6 +85,22 @@ describe('reading a line', () => {
   test('box counts', () => {
     expect(line('Beignet mix, 1 box, 1 lb 12 oz', 'pantry')).toMatchObject({ name: 'beignet mix', count: 1, size: '1 lb 12 oz' });
   });
+
+  test.each(['half and half opened', 'half & half opened', 'Half-and-Half opened'])('%s: the creamer, not half of something', (text) => {
+    expect(line(text)).toMatchObject({ name: 'half and half', qtyLevel: 'full', opened: true, group: 'milk_cream', location: 'fridge' });
+  });
+
+  test('half and half with its other details', () => {
+    expect(line('Organic half & half 32 oz best by 12/20/26')).toMatchObject({
+      name: 'half and half',
+      size: '32 oz',
+      expiresAt: '2026-12-20',
+      group: 'milk_cream',
+      issues: [],
+    });
+    // How much is left still reads.
+    expect(line('half and half, half left')).toMatchObject({ name: 'half and half', qtyLevel: 'half', group: 'milk_cream' });
+  });
 });
 
 describe('a whole note', () => {
@@ -254,6 +270,9 @@ describe('"cream of" foods', () => {
     ['sour cream', 'milk_cream'],
     ['whipped cream', 'milk_cream'],
     ['half and half', 'milk_cream'],
+    ['half & half', 'milk_cream'],
+    ['half-and-half', 'milk_cream'],
+    ["half 'n' half", 'milk_cream'],
     ['cream cheese', 'cheese'],
     ['ice cream', 'ice_cream'],
     ['coconut milk', 'canned'],

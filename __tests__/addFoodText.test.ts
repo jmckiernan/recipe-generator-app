@@ -142,6 +142,20 @@ describe('reading each food on its own', () => {
     ]);
   });
 
+  test.each(['half and half, coffee', 'half & half, coffee', 'half-and-half, coffee'])('%s is half and half and coffee', (text) => {
+    expect(read(text)).toEqual([
+      { name: 'half and half', count: 1, qtyLevel: 'full', location: undefined },
+      { name: 'coffee', count: 1, qtyLevel: 'full', location: undefined },
+    ]);
+  });
+
+  test('half and half with a detail is the creamer, not half of something', () => {
+    expect(read('half and half opened, coffee')).toEqual([
+      expect.objectContaining({ name: 'half and half', count: 1, qtyLevel: 'full', opened: true, group: 'milk_cream' }),
+      { name: 'coffee', count: 1, qtyLevel: 'full', location: undefined },
+    ]);
+  });
+
   test('the chosen place applies to every food', () => {
     expect(read(PLACEHOLDER, 'freezer').map((f) => f.location)).toEqual(['freezer', 'freezer', 'freezer']);
   });
@@ -208,6 +222,13 @@ describe('adding to My Food', () => {
     const { names, count } = await add(text);
     expect(names).toEqual(expected);
     expect(count).toBe(expected.length);
+  });
+
+  test('"half and half, coffee" adds 2 foods, half and half under Milk & cream', async () => {
+    const { names, item, count } = await add('half and half, coffee');
+    expect(names).toEqual(['half and half', 'coffee']);
+    expect(count).toBe(2);
+    expect(item('half and half')).toMatchObject({ group: 'milk_cream', location: 'fridge', count: 1, qtyLevel: 'full' });
   });
 
   test('use soon is saved on chicken only', async () => {

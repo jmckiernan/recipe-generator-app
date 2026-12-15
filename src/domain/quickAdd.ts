@@ -3,7 +3,7 @@
 // Runs fully offline; the AI parser is only a fallback for messy input.
 
 import type { QtyLevel } from './types';
-import { normalizeName } from './normalize';
+import { holdHalfAndHalf, normalizeName } from './normalize';
 
 export interface ParsedEntry {
   name: string;
@@ -51,7 +51,8 @@ const CONTAINERS_ES =
   /^(bolsas?|cajas?|cart[oó]n(es)?|latas?|frascos?|botellas?|paquetes?|manojos?|cabezas?|kilos?|kg|gramos?|gr|g|litros?|l|libras?|onzas?|galones?|gal[oó]n|envases?|botes?|barras?|dientes?|piezas?|pzas?|rebanadas?|tazas?)\s+(de\s+)?/;
 
 export function parseQuickAdd(text: string): ParsedEntry[] {
-  return text
+  // Half and half is one food, though it has "and" in it and starts with "half".
+  return holdHalfAndHalf(text)
     .split(/,|\n|;|\band\b|\by\b|\+/i)
     .map((s) => s.trim())
     .filter(Boolean)
