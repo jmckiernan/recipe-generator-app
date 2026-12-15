@@ -4,7 +4,9 @@
 //
 // A dish is baby-friendly when nothing in it is unsafe or unsuitable for a baby:
 // - no honey (botulism, under 12 months);
-// - nothing hot: chili, jalapeño, hot sauce, curry paste... Mild spices and herbs are fine;
+// - nothing hot: chili, jalapeño, hot sauce, curry paste... Mild spices and herbs are fine,
+//   and so is a little plain chili powder in an American or Mexican dish, when the
+//   baby's portion is set aside before it goes in (see "A little chili powder");
 // - nothing a baby can choke on that can't be cut or mashed: whole nuts and seeds,
 //   popcorn, hot dogs, candy, chips;
 // - nothing raw that has to stay raw: sushi, ceviche, carpaccio, raw-egg sauces
@@ -78,6 +80,7 @@ export type BabyTipId =
   | 'skip'
   | 'cookEggs'
   | 'cookThrough'
+  | 'setAsideChili'
   | 'setAsideSalt'
   | 'setAsideSauce'
   | 'skipSugar'
@@ -100,6 +103,7 @@ export const BABY_TIPS: BabyTipId[] = [
   'skip',
   'cookEggs',
   'cookThrough',
+  'setAsideChili',
   'setAsideSalt',
   'setAsideSauce',
   'skipSugar',
@@ -145,6 +149,9 @@ export type { BabyReview };
 
 /** At most this much added sugar or salty sauce per serving still counts as "a little". */
 export const SMALL_TSP_PER_SERVING = 1;
+
+/** Less than this much plain chili powder per serving, all of it together, can stay in the dish: exactly this much is too much. */
+export const SMALL_CHILI_TSP_PER_SERVING = 0.5;
 
 // ---------- Reading text ----------
 
@@ -792,8 +799,20 @@ const TSP: [RegExp, number][] = [
   [/^drizzle$/, 3],
 ];
 
-/** Teaspoons in an amount: "2 tbsp" → 6, "¼ cup" → 12, "1-2 tsp" → 2 (the most), "media taza" → 24. Undefined when it doesn't say. */
-export function teaspoons(amount: string | undefined): number | undefined {
+/** Grams in a weight, for foods weighed by how dense they are. */
+const GRAMS: [RegExp, number][] = [
+  [/^(?:grams?|g|gramos?|grs?)$/, 1],
+  [/^(?:kg|kilos?|kilogramos?)$/, 1000],
+  [/^(?:ounces?|oz|onzas?)$/, 28.35],
+  [/^(?:pounds?|lbs?|libras?)$/, 453.6],
+];
+
+/**
+ * Teaspoons in an amount: "2 tbsp" → 6, "¼ cup" → 12, "1-2 tsp" → 2 (the most), "media taza" → 24. Undefined when it doesn't say.
+ * `gramsPerTsp`: how much a teaspoon of this food weighs, to read weights by it ("5 g" of
+ * a spice is 2 teaspoons). Without it a weight reads as sugar or sauce does.
+ */
+export function teaspoons(amount: string | undefined, gramsPerTsp?: number): number | undefined {
   if (!amount) return undefined;
   const text = amount
     .toLowerCase()
@@ -807,7 +826,8 @@ export function teaspoons(amount: string | undefined): number | undefined {
     .replace(/(\d)\s+y\s+(?=\d|[½⅓⅔¼¾⅛⅜⅝⅞])/g, '$1 ');
   const m = AMOUNT.exec(text);
   if (!m) return undefined;
-  const per = TSP.find(([re]) => re.test(m[3]))?.[1];
+  const grams = gramsPerTsp ? GRAMS.find(([re]) => re.test(m[3]))?.[1] : undefined;
+  const per = grams !== undefined ? grams / gramsPerTsp! : TSP.find(([re]) => re.test(m[3]))?.[1];
   if (per === undefined) return undefined;
   // "1 ½" → "1½", the way parseNum reads it.
   const num = (x: string) => parseNum(x.replace(/\s+(?=[½⅓⅔¼¾⅛⅜⅝⅞])/, ''));
@@ -825,12 +845,81 @@ function amountBefore(sentence: string, at: number): number | undefined {
   return m ? teaspoons(m[1]) : undefined;
 }
 
+// ---------- A little chili powder ----------
+// American chili powder is a mild blend: mostly ground ancho chile, with cumin,
+// garlic and oregano. Less than half a teaspoon a serving can stay in a family's tacos
+// or fajitas when the baby's portion is set aside before it goes in. Elsewhere
+// "chili powder" is often straight ground chili and can be hot, so this is only for:
+// - the plain name "chili powder", the American blend. "Chile powder" (pure ground
+//   chile in US usage), "chilli powder" (British and Indian), Spanish "chile en polvo"
+//   and every named kind ("Kashmiri", "red", "hot", "ancho") still count as hot;
+// - American and Mexican cooking, never Indian or other Asian dishes, by their
+//   cuisine, their name or their spices;
+// - a dish with nothing else hot in it, even something optional or on top.
+// Everything else about the dish is read first; then all its chili powder together
+// decides: a tip, or a "no".
+
+/** The American blend, by its whole name. */
+const PLAIN_CHILI_POWDER = /^chili powder$/;
+/** How much a teaspoon of chili powder weighs, a little under the 2.7 g it does, to read weights on the safe side. */
+const CHILI_GRAMS_PER_TSP = 2.5;
+/** Cuisines where plain chili powder is the American blend. */
+const CHILI_BLEND_CUISINE = words(String.raw`american|mexican|tex mex|southwestern|southern`);
+/** Cooking where chili powder tends to be straight ground chili: by cuisine, a dish's name or its spices. */
+const GROUND_CHILI_COOKING = words(
+  [
+    String.raw`indian|pakistani|bangladeshi|sri lankan|nepali|bengali|punjabi|gujarati|goan|kerala|bombay|hyderabadi|chettinad|kashmiri|desi`,
+    String.raw`asian|thai|korean|japanese|chinese|sichuan|szechuan|hunan|vietnamese|malaysian|malay|indonesian|singaporean|filipino|burmese|laotian|cambodian|caribbean|jamaican|trinidadian|african|ethiopian|nigerian|ghanaian`,
+    String.raw`curry|curries|curried|masala|tikka|korma|tandoori|biryani|biriyani|dal|daal|dhal|dahl|chana|chole|aloo|gobi|saag|palak|paneer|rajma|keema|pakoras?|samosas?|bhajis?|bhuna|jalfrezi|rogan josh|makhani|butter chicken|balti|dopiaza|pasanda|karahi|kadai|kadhai|tadka|tarka|sambar|rasam|dosas?|idlis?|upma|poha|khichdi|kitchari|naan|parathas?|chapatis?|rotis?|pav bhaji|chaat`,
+    String.raw`turmeric|curcuma|fenugreek|methi|amchur|amchoor|asafoetida|hing|ghee|ajwain|nigella|kalonji|mustard seeds?|ichimi|shichimi|togarashi|berbere|mitmita|suya`,
+  ].join('|'),
+);
+/** A chili word on its own: "chili", "chiles". */
+const CHILI_WORD = new RegExp(`^(?:${CHILI})$`);
+/** Any chili in a name, and chili powder in particular: a step's "chili" may be either. */
+const ANY_CHILI = words(CHILI);
+const CHILI_POWDER_SRC = String.raw`(?:${CHILI}) (?:powder|en polvo)`;
+const CHILI_POWDER = words(CHILI_POWDER_SRC);
+const CHILI_POWDERS = wordsAll(CHILI_POWDER_SRC);
+/** Right after a chili word in a step: it's chili powder. */
+const POWDER_NEXT = /^ (?:powder|en polvo)\b/;
+
+/**
+ * Is this step's chili word one of the list's? Chili powder is the list's chili
+ * powder; any other chili (flakes, oil, fresh) is news unless the list has a chili
+ * that isn't powder. A list's chili powder doesn't cover "a pinch of chili flakes".
+ */
+function chiliCovered(text: string, at: number, word: string, names: string[]): boolean {
+  const powder = POWDER_NEXT.test(text.slice(at + word.length));
+  return names.some((name) => (powder ? CHILI_POWDER.test(name) : ANY_CHILI.test(name.replace(CHILI_POWDERS, ' '))));
+}
+
+/**
+ * Decide the dish's plain chili powder, now that the rest is read: a tip to set the
+ * baby's portion aside when there's a little of it and nothing else is hot; else a "no".
+ * `blend`: the cuisine says it's the American blend.
+ */
+function chiliPowder(f: Found, servings: number, blend: () => boolean) {
+  if (!f.chili.length) return;
+  let tsp: number | undefined = 0;
+  for (const c of f.chili) tsp = tsp === undefined || c.tsp === undefined ? undefined : tsp + c.tsp;
+  const ok = tsp !== undefined && tsp / servings < SMALL_CHILI_TSP_PER_SERVING && !f.heat && !f.reasons.some((x) => x.id === 'spicy') && blend();
+  for (const c of f.chili) {
+    if (ok) addTip(f, 'setAsideChili', c.food);
+    else addReason(f, 'spicy', c.food);
+  }
+}
+
 // ---------- The check ----------
 
 interface Found {
   reasons: BabyReason[];
   tips: Map<BabyTipId, Set<string>>;
   allergens: Set<BabyAllergen>;
+  /** Something hot that isn't plain chili powder, kept in or left out: plain chili powder can't stay then. */
+  heat: boolean;
+  /** Plain chili powder in the list, and its teaspoons (undefined: not said). Decided last, by chiliPowder. */
+  chili: { food: string; tsp: number | undefined }[];
 }
 
 function addTip(f: Found, id: BabyTipId, food?: string) {
@@ -849,6 +938,7 @@ const HARD: Cat[] = ['honey', 'spicy', 'choking', 'raw', 'mercury', 'alcohol', '
 
 /** One of the "never" foods: a reason when it's in the dish, a tip when it can stay out. */
 function hard(f: Found, cat: Cat, food: string, canSkip: boolean) {
+  if (cat === 'spicy') f.heat = true;
   if (canSkip) addTip(f, cat === 'honey' ? 'noHoney' : 'skip', cat === 'honey' ? undefined : food);
   else addReason(f, cat as BabyReasonId, food);
 }
@@ -961,7 +1051,7 @@ const SENTENCE = /[;!?]|\.(?!\d)/;
  * only the verdict, stopping at the first "no": lists and search check every recipe.
  */
 function runChecks(r: Recipe, full: boolean): Found {
-  const f: Found = { reasons: [], tips: new Map(), allergens: new Set() };
+  const f: Found = { reasons: [], tips: new Map(), allergens: new Set(), heat: false, chili: [] };
   const done = () => !full && f.reasons.length > 0;
   if (r.baby?.ok === false) addReason(f, 'review', 'review');
   // Drinks have their own page and stay out of food lists; this is about family meals.
@@ -1030,7 +1120,13 @@ function runChecks(r: Recipe, full: boolean): Found {
     const said = norm(`${ing.amount ?? ''} ${ing.name}`);
     const canSkip = !!ing.optional || SERVED_ON_TOP.test(said);
 
-    for (const cat of HARD) if (kinds.has(cat)) hard(f, cat, label, canSkip);
+    for (const cat of HARD) {
+      if (!kinds.has(cat)) continue;
+      // A little plain chili powder may stay: decided once the whole dish is read.
+      if (cat === 'spicy' && !canSkip && PLAIN_CHILI_POWDER.test(name)) {
+        f.chili.push({ food: label, tsp: teaspoons(ing.amount, CHILI_GRAMS_PER_TSP) });
+      } else hard(f, cat, label, canSkip);
+    }
     if (kinds.has('sugar')) measured(f, 'sugar', label, teaspoons(ing.amount), servings, canSkip);
     if (kinds.has('saltySauce')) measured(f, 'saltySauce', label, teaspoons(ing.amount), servings, canSkip);
     if (ing.product && kinds.has('jarSauce') && !kinds.has('lowSodium')) {
@@ -1092,6 +1188,11 @@ function runChecks(r: Recipe, full: boolean): Found {
     }
     if (done()) return f;
   }
+  chiliPowder(f, servings, () => {
+    const cuisine = norm(r.cuisine ?? '');
+    if (cuisine && !CHILI_BLEND_CUISINE.test(cuisine)) return false;
+    return ![cuisine, titleText, ...tags, ...allNames].some((x) => GROUND_CHILI_COOKING.test(x));
+  });
   return f;
 }
 
@@ -1107,7 +1208,7 @@ function stepFoods(f: Found, step: string, sentence: string, names: string[], li
     k.all.lastIndex = 0;
     for (let m = k.all.exec(text); m; m = k.all.exec(text)) {
       const word = m[0];
-      if (covered(word, names)) continue;
+      if (cat === 'spicy' && CHILI_WORD.test(word) ? chiliCovered(text, m.index, word, names) : covered(word, names)) continue;
       // A Spanish step's "puré de tomate" or "en lata" is most likely the list's tomato
       // puree or canned tomatoes, whatever the English words; only a tip rides on it.
       if (cat === 'lowSodium' && listed.has(cat) && !k.english.test(word)) continue;

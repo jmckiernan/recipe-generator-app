@@ -387,17 +387,23 @@ const GLUTEN = [
   // Bread rolls by name: "roll" alone would take in sushi, cabbage, summer and pork rolls, and rolled oats.
   'hero roll', 'sandwich roll', 'slider roll', 'burger roll', 'hot dog roll', 'hotdog roll', 'potato roll', 'french roll',
   'crusty roll', 'onion roll', 'parker house roll', 'yeast roll', 'cloverleaf roll', 'torpedo roll', 'bulkie roll',
-  'portuguese roll', 'split-top roll', 'split top roll',
+  'portuguese roll', 'split-top roll', 'split top roll', 'sweet roll', 'hawaiian roll',
   // Mexican bread rolls ("bolillos", "teleras") by the start of the word: the Spanish dictionary reads
   // the whole words as any roll, and as allergy words they would take in sushi rolls too.
   'bolill', 'teler',
   // Matzo is made from wheat, spelt, rye or barley. Oat matzo is the exception (MADE_WITHOUT).
   'matzo', 'matza',
+  // Flatbreads. Roti isn't rotisserie chicken (NOT_ALLERGEN). Injera is made from teff, but often with wheat
+  // or barley flour in it too; gluten-free injera says so.
+  'roti', 'injera',
   'pasta', 'noodle', 'spaghetti', 'penne', 'macaroni', 'fettuccine', 'fettucine', 'linguine', 'linguini', 'rigatoni', 'ziti', 'rotini',
   'fusilli', 'farfalle', 'orecchiette', 'tagliatelle', 'pappardelle', 'bucatini', 'cavatappi', 'campanelle', 'gemelli', 'manicotti',
-  'cannelloni', 'ravioli', 'tortellini', 'tortelloni', 'agnolotti', 'capellini', 'vermicelli', 'orzo', 'pastina', 'ditalini',
-  'lasagna', 'lasagne', 'gnocchi', 'spaetzle', 'pierog', 'perog', 'udon', 'ramen', 'soba', 'somen', 'lo mein', 'chow mein',
+  'cannelloni', 'ravioli', 'tortellini', 'tortelloni', 'agnolotti', 'capellini', 'vermicelli', 'orzo', 'pastina', 'ditalini', 'acini',
+  'lasagna', 'lasagne', 'gnocchi', 'spaetzle', 'pierog', 'perog', 'pelmen', 'udon', 'ramen', 'soba', 'somen', 'lo mein', 'chow mein',
   'wonton', 'dumpling', 'gyoza', 'potsticker', 'egg roll', 'spring roll', 'empanada',
+  // Mac and cheese is macaroni; "mac" alone would take in macadamia and mackerel. The name is
+  // also read as matchName spells it, so "Mac & Cheese" and "mac 'n' cheese" count too.
+  'mac and cheese',
   // Sauces and mixes made with wheat, and beer, brewed from barley or wheat.
   'soy sauce', 'shoyu', 'teriyaki', 'hoisin', 'oyster sauce', 'ponzu', 'gochujang', 'doenjang', 'kecap', 'roux', 'gravy',
   'cream of chicken', 'cream of mushroom', 'cream of celery', 'cream of potato', 'imitation crab', 'surimi', 'beer', 'stout', 'lager',
@@ -490,6 +496,11 @@ const CREAM = [PLANT_MILK, NUT_BUTTER, /\bcream of tartar\b/, /\bcream sodas?$/]
 const SODA_BEER = [/\b(?:ginger|root|birch) ?beers?\b/, /\bcervezas? de (?:jengibre|raiz)\b/];
 // Pasta made from something other than wheat says so: "chickpea pasta", "brown rice ditalini".
 const GF_PASTA = /\b(?:chickpea|lentil|black bean|edamame|soybean|rice|corn|quinoa|zucchini|konjac) (?:pastas?|ditalini)$/;
+// Bread and butter pickles are sweet pickles, with no bread or butter in them. Jars say "chips"
+// or "spears" for the cut: "bread & butter chips", "bread 'n' butter zucchini pickles". Not bread
+// and butter pudding, nor "bread and butter and pickles".
+const BREAD_AND_BUTTER =
+  /\bbread[\s-]*(?:(?:and|&|['’]?n['’]?)[\s-]*)?butter[\s-]+(?:(?:(?!(?:and|or|with)\b)[a-z]+[\s-]+){0,2}pickle[sd]?|chips?|spears?)\b/;
 const GF_FLOUR = /\b(?:almond|coconut|(?:brown |sweet |white |glutinous )?rice|chickpea|garbanzo(?: bean)?|tapioca|cassava|potato|sorghum|teff|millet|corn|buckwheat|quinoa|amaranth|arrowroot|banana|lupin|hazelnut|cashew|pistachio|walnut|pecan|peanut|tiger ?nut|sunflower(?: seed)?|flax(?:seed)?|lentil|chestnut|plantain) ?flours?$/;
 
 /**
@@ -506,7 +517,7 @@ const NOT_ALLERGEN: Record<string, RegExp | undefined> = {
   crema: safe(...CREAM, /\bcrema de (?:cacahuates?|cacahuetes?|mani|coco)$/),
   yogurt: safe(PLANT_MILK),
   yoghurt: safe(PLANT_MILK),
-  butter: safe(NUT_BUTTER, /\bbutternut(?: squash(?:es)?)?$/, /\bbuttercup squash(?:es)?$/, /\bbutter ?beans?$/, /\bbutter(?:head)? lettuce$/, /\bbutterflied\b/),
+  butter: safe(NUT_BUTTER, /\bbutternut(?: squash(?:es)?)?$/, /\bbuttercup squash(?:es)?$/, /\bbutter ?beans?$/, /\bbutter(?:head)? lettuce$/, /\bbutterflied\b/, BREAD_AND_BUTTER),
   cheese: safe(/\bcheesecloth\b/),
   romano: safe(/\bromano beans?\b/),
   ranch: safe(/\brancher[oa]s?\b/),
@@ -518,8 +529,9 @@ const NOT_ALLERGEN: Record<string, RegExp | undefined> = {
   pasta: safe(/\bpasta sauces?$/, /\bpasta de tomate$/),
   spaghetti: safe(/\bspaghetti squash(?:es)?$/),
   bagel: safe(/\bbagel seasoning$/),
-  bread: safe(/\bbreadfruits?\b/, /\bsweetbreads?\b/),
+  bread: safe(/\bbreadfruits?\b/, /\bsweetbreads?\b/, BREAD_AND_BUTTER),
   bun: safe(/\bbunch(?:es|ing)?\b/),
+  roti: safe(/\brotiss?er\w*/),
   // Pepitas are pumpkin seeds.
   pita: safe(/\bpita(?:ha)?yas?\b/, /\b(?:papitas?|pepitas?)\b/),
   cake: safe(/\brice cakes?$/),

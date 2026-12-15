@@ -42,6 +42,12 @@ export interface Equipment {
   amazonAsin?: string | null;
   /** Hand-picked Walmart product (the number in walmart.com/ip/.../<id>). Filled in by the owner; empty for now. */
   walmartItemId?: string | null;
+  /**
+   * An everyday basic (skillet, whisk, colander) from the Kitchen basics kit. Never matched
+   * in recipes, never in My kitchen gear, the gear filter or search: only on the Kitchen
+   * basics page and the gear wishlist. See BASIC_GEAR.
+   */
+  basic?: boolean;
 }
 
 export const EQUIPMENT: Equipment[] = [
@@ -637,10 +643,334 @@ export const EQUIPMENT: Equipment[] = [
   },
 ];
 
-const BY_ID = new Map(EQUIPMENT.map((e) => [e.id, e]));
+// Kitchen basics: the everyday items every kitchen needs, for the Kitchen basics page
+// (a starter kit for a first kitchen, or a gift). Kept out of EQUIPMENT on purpose, so
+// nothing reads recipes for them: a skillet or a whisk shows up in a thousand recipes and
+// a "Need a whisk?" there would only nag. No patterns, `basic: true`. They can go on the
+// gear wishlist; they're never part of "My kitchen gear". The kit also lists a few
+// special tools from EQUIPMENT (sheet pan, Dutch oven): see domain/kitchenBasics.
+export const BASIC_GEAR: Equipment[] = [
+  // Cookware
+  {
+    id: 'nonstick-skillet',
+    label: 'Nonstick skillet (12")',
+    patterns: [],
+    query: 'nonstick frying pan 12 inch',
+    basic: true,
+    // Tramontina Professional 12-Inch Non Stick Large Frying Pan
+    amazonAsin: 'B009HBKQR0',
+    walmartItemId: null,
+  },
+  {
+    id: 'stainless-skillet',
+    label: 'Stainless steel skillet (12")',
+    patterns: [],
+    query: 'stainless steel tri-ply skillet 12 inch',
+    basic: true,
+    // All-Clad D3 Tri-Ply Stainless Steel 12" Fry Pan with Lid, Made in the USA
+    amazonAsin: 'B00FUF5K8W',
+    walmartItemId: null,
+  },
+  {
+    id: 'saucepan',
+    label: 'Saucepan with lid (3 qt)',
+    patterns: [],
+    query: 'stainless steel saucepan 3 quart with lid',
+    basic: true,
+    // Cuisinart Chef's Classic Stainless Steel 3-Quart Saucepan with Cover
+    amazonAsin: 'B00008CM6D',
+    walmartItemId: null,
+  },
+  {
+    id: 'stockpot',
+    label: 'Stockpot (8 qt)',
+    patterns: [],
+    query: 'stainless steel stock pot 8 quart with lid',
+    basic: true,
+    // Cuisinart Chef's Classic 8-Quart Stockpot with Cover (766-24)
+    amazonAsin: 'B00008CM6J',
+    walmartItemId: null,
+  },
+  {
+    id: 'cookware-set',
+    label: 'Cookware set',
+    patterns: [],
+    query: 'nonstick cookware set',
+    basic: true,
+    // T-fal Ultimate Hard Anodized Nonstick Pots and Pans Set, 14-Piece
+    amazonAsin: 'B00TQJWERI',
+    walmartItemId: null,
+  },
+  // Knives
+  {
+    id: 'knife-block-set',
+    label: 'Knife block set',
+    patterns: [],
+    query: 'knife block set',
+    basic: true,
+    // Henckels Statement 15-pc Knife Block Set (paring knife, shears and honing steel included)
+    amazonAsin: 'B00GHX5HGG',
+    walmartItemId: null,
+  },
+  {
+    id: 'chefs-knife',
+    label: 'Chef’s knife (8")',
+    patterns: [],
+    query: "chef's knife 8 inch",
+    basic: true,
+    // Victorinox Fibrox Pro 8-Inch Chef's Knife
+    amazonAsin: 'B008M5U1C2',
+    walmartItemId: null,
+  },
+  {
+    id: 'knife-sharpener',
+    label: 'Knife sharpener',
+    patterns: [],
+    query: 'kitchen knife sharpener',
+    basic: true,
+    // Wüsthof 2-Stage Hand-Held Sharpener
+    amazonAsin: 'B003TWNZ08',
+    walmartItemId: null,
+  },
+  {
+    id: 'kitchen-shears',
+    label: 'Kitchen shears',
+    patterns: [],
+    query: 'kitchen shears',
+    basic: true,
+    // OXO Good Grips Multi-Purpose Kitchen Shears
+    amazonAsin: 'B000KILLXM',
+    walmartItemId: null,
+  },
+  // Prep
+  {
+    id: 'cutting-boards',
+    label: 'Cutting boards',
+    patterns: [],
+    query: 'cutting board set',
+    basic: true,
+    // OXO Good Grips 2-Piece Plastic Cutting Board Set
+    amazonAsin: 'B07WBTRRMT',
+    walmartItemId: null,
+  },
+  {
+    id: 'mixing-bowls',
+    label: 'Mixing bowls',
+    patterns: [],
+    query: 'stainless steel mixing bowls set',
+    basic: true,
+    // Cuisinart 3-Piece Stainless Steel Mixing Bowl Set with Lids (CTG-00-SMB)
+    amazonAsin: 'B004YZEO9K',
+    walmartItemId: null,
+  },
+  {
+    id: 'measuring-cups-spoons',
+    label: 'Measuring cups and spoons',
+    patterns: [],
+    query: 'measuring cups and spoons set',
+    basic: true,
+    // Spring Chef Stainless Steel Measuring Cups and Spoons, Set of 14
+    amazonAsin: 'B0CBW78J4Q',
+    walmartItemId: null,
+  },
+  {
+    id: 'vegetable-peeler',
+    label: 'Vegetable peeler',
+    patterns: [],
+    query: 'vegetable peeler',
+    basic: true,
+    // OXO Good Grips Swivel Peeler
+    amazonAsin: 'B00004OCIP',
+    walmartItemId: null,
+  },
+  {
+    id: 'box-grater',
+    label: 'Box grater',
+    patterns: [],
+    query: 'box grater',
+    basic: true,
+    // KitchenAid Gourmet Box Grater with Container, Onyx Black
+    amazonAsin: 'B005CN5JEM',
+    walmartItemId: null,
+  },
+  {
+    id: 'zester',
+    label: 'Zester (Microplane)',
+    patterns: [],
+    query: 'microplane zester',
+    basic: true,
+    // Microplane Premium Classic Series Zester, Black
+    amazonAsin: 'B00151WA06',
+    walmartItemId: null,
+  },
+  {
+    id: 'can-opener',
+    label: 'Can opener',
+    patterns: [],
+    query: 'manual can opener',
+    basic: true,
+    // OXO Good Grips Manual Can Opener
+    amazonAsin: 'B00004OCJW',
+    walmartItemId: null,
+  },
+  {
+    id: 'garlic-press',
+    label: 'Garlic press',
+    patterns: [],
+    query: 'garlic press',
+    basic: true,
+    // OXO Good Grips Garlic Press
+    amazonAsin: 'B00HEZ888K',
+    walmartItemId: null,
+  },
+  {
+    id: 'salad-spinner',
+    label: 'Salad spinner',
+    patterns: [],
+    query: 'salad spinner',
+    basic: true,
+    // OXO Good Grips 6.22 Qt Salad Spinner
+    amazonAsin: 'B00004OCKR',
+    walmartItemId: null,
+  },
+  // Utensils
+  {
+    id: 'whisk',
+    label: 'Whisk',
+    patterns: [],
+    query: 'balloon whisk',
+    basic: true,
+    // OXO Good Grips 11-Inch Balloon Whisk
+    amazonAsin: 'B00004OCNS',
+    walmartItemId: null,
+  },
+  {
+    id: 'silicone-spatulas',
+    label: 'Silicone spatulas',
+    patterns: [],
+    query: 'silicone spatula set',
+    basic: true,
+    // OXO Good Grips Silicone Spatula Set, 3-Piece
+    amazonAsin: 'B088P4DXBH',
+    walmartItemId: null,
+  },
+  {
+    id: 'fish-spatula',
+    label: 'Turner (fish spatula)',
+    patterns: [],
+    query: 'fish spatula',
+    basic: true,
+    // OXO Good Grips Slotted Fish Spatula, Stainless Steel
+    amazonAsin: 'B000YDO2MK',
+    walmartItemId: null,
+  },
+  {
+    id: 'wooden-spoons',
+    label: 'Wooden spoons',
+    patterns: [],
+    query: 'wooden spoons for cooking',
+    basic: true,
+    // OXO Good Grips 3-Piece Wooden Spoon Set
+    amazonAsin: 'B008H2JLP8',
+    walmartItemId: null,
+  },
+  {
+    id: 'tongs',
+    label: 'Tongs',
+    patterns: [],
+    query: 'locking kitchen tongs 12 inch',
+    basic: true,
+    // OXO Good Grips 12-Inch Stainless Steel Locking Tongs
+    amazonAsin: 'B00004OCK1',
+    walmartItemId: null,
+  },
+  {
+    id: 'ladle',
+    label: 'Ladle',
+    patterns: [],
+    query: 'soup ladle',
+    basic: true,
+    // KitchenAid Classic Nylon Ladle, Black
+    amazonAsin: 'B07ZLDJDJT',
+    walmartItemId: null,
+  },
+  {
+    id: 'potato-masher',
+    label: 'Potato masher',
+    patterns: [],
+    query: 'potato masher',
+    basic: true,
+    // KitchenAid Gourmet Stainless Steel Wire Masher, Black
+    amazonAsin: 'B07TKMY2NW',
+    walmartItemId: null,
+  },
+  // Straining and baking
+  {
+    id: 'colander',
+    label: 'Colander',
+    patterns: [],
+    query: 'stainless steel colander 5 quart',
+    basic: true,
+    // Bellemain Stainless Steel 5-Quart Colander
+    amazonAsin: 'B00O97D0DO',
+    walmartItemId: null,
+  },
+  {
+    id: 'fine-mesh-strainer',
+    label: 'Fine-mesh strainers',
+    patterns: [],
+    query: 'fine mesh strainer set',
+    basic: true,
+    // Cuisinart 3-Piece Mesh Strainer Set (CTG-00-3MS)
+    amazonAsin: 'B007TUQF9O',
+    walmartItemId: null,
+  },
+  {
+    id: 'cooling-rack',
+    label: 'Cooling rack',
+    patterns: [],
+    query: 'cooling rack half sheet',
+    basic: true,
+    // Checkered Chef Cooling Rack, fits a half sheet pan
+    amazonAsin: 'B06X9KLW1P',
+    walmartItemId: null,
+  },
+  {
+    id: 'oven-mitts',
+    label: 'Oven mitts',
+    patterns: [],
+    query: 'oven mitts and pot holders',
+    basic: true,
+    // KitchenAid Ribbed Soft Silicone Oven Mitt 2-Pack Set
+    amazonAsin: 'B08J8GZXKZ',
+    walmartItemId: null,
+  },
+  // Storage
+  {
+    id: 'glass-storage',
+    label: 'Glass food storage containers',
+    patterns: [],
+    query: 'glass food storage containers with lids',
+    basic: true,
+    // Pyrex Simply Store 12-Pack Glass Food Storage Containers
+    amazonAsin: 'B07L51SFVS',
+    walmartItemId: null,
+  },
+];
 
+// Special tools only: what recipes are matched against and what "My kitchen gear" stores.
+const BY_ID = new Map(EQUIPMENT.map((e) => [e.id, e]));
+// Every tool, basics too: for store links, labels and the gear wishlist.
+const ANY_BY_ID = new Map([...EQUIPMENT, ...BASIC_GEAR].map((e) => [e.id, e]));
+
+/** A special tool or a kitchen basic, by id. */
 export function equipmentById(id: string): Equipment | undefined {
-  return BY_ID.get(id);
+  return ANY_BY_ID.get(id);
+}
+
+/** A kitchen basic (BASIC_GEAR): never matched in recipes, never in My kitchen gear. */
+export function isBasicGear(id: string): boolean {
+  return !BY_ID.has(id) && !!ANY_BY_ID.get(id)?.basic;
 }
 
 /** What "My kitchen gear" starts with before you've set it: the tools most kitchens have. */

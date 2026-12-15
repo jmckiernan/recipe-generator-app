@@ -28,6 +28,7 @@ describe('splitting a typed line into foods', () => {
     // Thawed is how a food is, not a food.
     ['ground beef, thawed', ['ground beef, thawed']],
     ['milk, chicken thighs, defrosted, eggs', ['milk', 'chicken thighs, defrosted', 'eggs']],
+    ['ground beef, thawed out', ['ground beef, thawed out']],
   ])('%s', (text, parts) => {
     expect(splitFoods(text)).toEqual(parts);
   });
@@ -284,6 +285,13 @@ describe('adding to My Food', () => {
     expect(item('milk')).toMatchObject({ group: 'milk_cream', size: 'half gallon', count: 1, qtyLevel: 'full' });
   });
 
+  test('"Mac & Cheese, frozen mac and cheese" files the box with the pasta, the frozen one in the freezer', async () => {
+    const { names, item } = await add('Mac & Cheese, frozen mac and cheese');
+    expect(names).toEqual(['mac and cheese', 'frozen mac and cheese']);
+    expect(item('mac and cheese')).toMatchObject({ group: 'grains', location: 'pantry' });
+    expect(item('frozen mac and cheese')).toMatchObject({ group: 'frozen_meals', location: 'freezer' });
+  });
+
   test('use soon is saved on chicken only', async () => {
     const { item } = await add('eggs, chicken use soon, rice');
     expect(item('chicken')?.useSoon).toBe(true);
@@ -373,9 +381,17 @@ describe('adding to My Food', () => {
     ['frozen shrimp, thawed', 'frozen shrimp'],
     ['chicken thighs, defrosted', 'chicken thigh'],
     ['pollo, descongelado', 'pollo'],
+    ['ground beef, thawed out', 'ground beef'],
   ])('%s is one food, in the fridge', async (text, name) => {
     const { names, item } = await add(text);
     expect(names).toEqual([name]);
     expect(item(name)?.location).toBe('fridge');
+  });
+
+  test('"thawed out" is the note, not a food called "out"', async () => {
+    const { names, item, count } = await add('ground beef thawed out, milk');
+    expect(names).toEqual(['ground beef', 'milk']);
+    expect(count).toBe(2);
+    expect(item('ground beef')).toMatchObject({ location: 'fridge', notes: 'thawed out' });
   });
 });

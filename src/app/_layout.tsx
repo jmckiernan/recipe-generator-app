@@ -12,6 +12,7 @@ import { TabGuard } from '../components/TabGuard';
 import { ReminderSync } from '../components/usePlanReminder';
 import { CookSync } from '../components/useMealCooks';
 import { InviteRedeemer } from '../components/InviteRedeemer';
+import { ActiveCounter } from '../components/ActiveCounter';
 import { LanguageProvider, useT } from '../i18n/LanguageProvider';
 import { rescheduleNudges } from '../notifications';
 import { ThemeProvider } from '../components/useTheme';
@@ -63,6 +64,7 @@ function AppStack() {
       <Stack.Screen name="store-meals" options={{ title: t('nav.stack.storeMeals') }} />
       <Stack.Screen name="simple-meals" options={{ title: t('nav.stack.simpleMeals') }} />
       <Stack.Screen name="drinks" options={{ title: t('nav.stack.drinks') }} />
+      <Stack.Screen name="kitchen-basics" options={{ title: t('nav.stack.kitchenBasics') }} />
       <Stack.Screen name="collections" options={{ title: t('nav.stack.collections') }} />
       <Stack.Screen name="my-plan" options={{ title: t('nav.stack.yourPlan') }} />
       <Stack.Screen name="setup" options={{ title: t('nav.stack.getStarted') }} />
@@ -232,6 +234,7 @@ export default function RootLayout() {
                   <ReminderSync />
                   <CookSync />
                   <InviteRedeemer />
+                  <ActiveCounter />
                   <Shell>
                     <AppStack />
                   </Shell>

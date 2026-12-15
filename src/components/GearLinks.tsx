@@ -94,7 +94,7 @@ export function GearLinks({
 }
 
 /** "☆ Save for later" / "★ Saved": the tool goes on the gear wishlist (List tab). */
-function SaveForLater({ saved, name, onPress }: { saved: boolean; name: string; onPress: () => void }) {
+export function SaveForLater({ saved, name, onPress }: { saved: boolean; name: string; onPress: () => void }) {
   const { t } = useT();
   const C = useColors();
   return (
