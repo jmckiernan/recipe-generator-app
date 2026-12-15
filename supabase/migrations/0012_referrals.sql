@@ -159,7 +159,15 @@ grant execute on function public.redeem_referral(uuid, text, integer, integer, i
 
 -- Same as 0004's use_quota, except a free week from an invite counts as paid.
 -- (If you change use_quota again later, keep the referral_rewards check.)
--- 0014_family_plan.sql replaces this version: if you run this file again, run 0014 again after it.
+-- 0014_family_plan.sql replaces this version. Once it has, running this file again
+-- leaves 0014's in place.
+do $guard$
+begin
+  -- 0014's version (Family plans, monthly allowances) is in place: keep it.
+  if to_regprocedure('public.plan_status(uuid)') is not null then
+    return;
+  end if;
+  execute $fn$
 create or replace function public.use_quota(p_user uuid, p_kind text, p_amount integer default 1)
 returns jsonb
 language plpgsql
@@ -207,7 +215,10 @@ begin
   select u.used into v_used from public.usage_daily u where u.user_id = p_user and u.day = v_day and u.kind = p_kind;
   return jsonb_build_object('allowed', p_amount <= 0, 'plan', v_plan, 'kind', p_kind, 'used', coalesce(v_used, 0), 'limit', v_limit);
 end;
-$$;
+$$
+  $fn$;
+end
+$guard$;
 
 revoke execute on function public.use_quota(uuid, text, integer) from public, anon, authenticated;
 grant execute on function public.use_quota(uuid, text, integer) to service_role;

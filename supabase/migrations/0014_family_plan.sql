@@ -33,8 +33,9 @@
 --
 -- 0004, 0012 and the first admin-controls file (0013_admin_controls.sql, now
 -- 0016_admin_controls.sql, which no longer touches use_quota) hold older versions
--- of use_quota that don't know about Family: run this file after them, and again
--- if you ever run 0004 or 0012 again.
+-- of use_quota that don't know about Family: run this file after them. Running 0004
+-- or 0012 again later leaves this version in place; the old 0013_admin_controls.sql
+-- doesn't, so run this file again after it.
 --
 -- Change a number:  update public.plan_limits set daily_limit = 20 where plan = 'paid' and kind = 'ai';
 -- Make someone family by hand:

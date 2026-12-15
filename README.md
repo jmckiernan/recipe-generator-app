@@ -384,7 +384,8 @@ Likes, ratings, nutrition, and the week plan stay personal.
    `0008_bookmarks.sql` for the shared Want to cook list, … `0010_household_people.sql`,
    `0011_meal_plan_cooks.sql` for shared cooks, … `0015_meal_plan_daytime_cooks.sql` for
    breakfast and lunch cooks, `0017_household_join_guard.sql` for invite codes). Each is safe
-   to run again. Run `0017_household_join_guard.sql` only once the app version that comes
+   to run again, except that running `0014_family_plan.sql` again puts the plan limits back
+   to its numbers. Run `0017_household_join_guard.sql` only once the app version that comes
    with it is live: it answers a wrong invite code in a way older versions don't expect.
    Until a file is run, the app keeps that kind of data on the phone and shares it once
    the table exists.
@@ -814,9 +815,9 @@ To turn this on:
 
 1. Run `supabase/migrations/0004_usage_limits.sql`, then `0014_family_plan.sql` (it needs
    0001 and 0012 too), in the Supabase SQL Editor. 0014 sets the numbers above; running it
-   again puts them back. Run 0014 after any other migration that redefines `use_quota`
-   (0004, 0012, and Admin controls' `0016_admin_controls.sql`), and again if you re-run one
-   of those: theirs don't know about Family. 0014 keeps Admin controls' paid time.
+   again puts them back. Run 0014 after 0004 and 0012, which have older versions of
+   `use_quota` that don't know about Family. Running 0004 or 0012 again later leaves
+   0014's version in place. 0014 keeps Admin controls' paid time.
 2. In Supabase, open **Project Settings → API Keys** and create (or copy) a **secret key**
    (`sb_secret_…`). In Netlify, add it as `SUPABASE_SECRET_KEY`, marked secret, Functions
    scope only. This key can read and write everything, so it must never go in the app or in
@@ -1396,6 +1397,13 @@ And the Admin controls (every migration, then the test):
 
 ```bash
 cd supabase/tests && createdb fc_admin_test && psql -v ON_ERROR_STOP=1 -d fc_admin_test -f auth_stub.sql $(for f in ../migrations/00*.sql; do printf -- '-f %s ' "$f"; done) -f admin_controls_test.sql
+```
+
+And running 0004 and 0012 again after everything (they keep the later `use_quota`), then the
+Admin controls test on the result:
+
+```bash
+cd supabase/tests && createdb fc_rerun_test && psql -v ON_ERROR_STOP=1 -d fc_rerun_test -f auth_stub.sql $(for f in ../migrations/00*.sql; do printf -- '-f %s ' "$f"; done) -f rerun_test.sql -f admin_controls_test.sql
 ```
 
 ## Shipping to the App Store
