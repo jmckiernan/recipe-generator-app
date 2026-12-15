@@ -101,6 +101,51 @@ describe('food that only sounds like an allergen', () => {
   });
 });
 
+describe('wheat foods as the recipe bank names them', () => {
+  // Each is the only wheat in some published recipe: tortas and molletes, sliders, sandwiches, matzo brei,
+  // pasta e fagioli, wedding soup, channa with roti, doro wat and misir wot.
+  test('bread rolls, matzo and ditalini', () => {
+    const foods = [
+      'bolillo roll', 'slider roll', 'hero roll', 'sandwich roll', 'hawaiian sweet roll', 'sweet hawaiian roll', "King's Hawaiian rolls",
+      'matzo', 'ditalini',
+    ];
+    expect(missed('gluten', foods)).toEqual([]);
+    expect(missed('wheat', foods)).toEqual([]);
+  });
+
+  test('flatbreads, tiny pasta and dumplings', () => {
+    const foods = ['roti', 'rotis', 'dhalpuri roti', 'chicken roti', 'injera', 'acini di pepe', 'acini de pepe', 'pelmeni'];
+    expect(missed('gluten', foods)).toEqual([]);
+    expect(missed('wheat', foods)).toEqual([]);
+  });
+
+  test('not rotisserie chicken, other rolls, or the same food made without wheat', () => {
+    const foods = ['rotisserie chicken', 'rotisserie chicken breast', 'rollmops', 'chickpea ditalini', 'gluten-free rolls', 'gluten-free injera'];
+    expect(flagged('gluten', foods)).toEqual([]);
+    // Gluten-free food can be made with wheat starch.
+    expect(flagged('wheat', foods)).toEqual(['gluten-free rolls', 'gluten-free injera']);
+    // Rotisserie chicken isn't roti, even typed as an allergy.
+    expect(flagged('roti', ['rotisserie chicken', 'chicken roti'])).toEqual(['chicken roti']);
+  });
+
+  test('recipes made with them', () => {
+    const recipe = (...names: string[]): Recipe => ({
+      id: 'r', title: 'r', minutes: 10, kind: 'recipe', tags: [], steps: [], ingredients: names.map((name) => ({ name, use: 'some' })),
+    });
+    const sliders = recipe('hawaiian sweet roll', 'deli ham', 'swiss cheese', 'butter', 'dijon mustard');
+    const channa = recipe('canned chickpea', 'russet potato', 'yellow onion', 'curry powder', 'scotch bonnet pepper');
+    const soup = recipe('ground beef', 'parmesan', 'chicken broth', 'acini di pepe', 'baby spinach');
+    const wot = recipe('red lentil', 'red onion', 'berbere', 'garlic', 'injera');
+    for (const r of [sliders, soup, wot, recipe(...channa.ingredients.map((i) => i.name), 'roti')]) {
+      expect(violatesAllergies(r, ['gluten'])).toBe(true);
+      expect(violatesAllergies(r, ['wheat'])).toBe(true);
+    }
+    // The roti was the only wheat.
+    expect(violatesAllergies(channa, ['gluten'])).toBe(false);
+    expect(violatesAllergies(recipe('rotisserie chicken', 'cooked white rice', 'black beans', 'salsa'), ['gluten'])).toBe(false);
+  });
+});
+
 describe('food made with a safe look-alike still counts for what else is in it', () => {
   test('the rest of the name is still checked', () => {
     // Peanut butter cups are milk chocolate; butternut squash soup usually has cream;

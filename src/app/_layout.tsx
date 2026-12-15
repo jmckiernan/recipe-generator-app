@@ -12,6 +12,7 @@ import { TabGuard } from '../components/TabGuard';
 import { ReminderSync } from '../components/usePlanReminder';
 import { CookSync } from '../components/useMealCooks';
 import { InviteRedeemer } from '../components/InviteRedeemer';
+import { ActiveCounter } from '../components/ActiveCounter';
 import { LanguageProvider, useT } from '../i18n/LanguageProvider';
 import { rescheduleNudges } from '../notifications';
 import { ThemeProvider } from '../components/useTheme';
@@ -233,6 +234,7 @@ export default function RootLayout() {
                   <ReminderSync />
                   <CookSync />
                   <InviteRedeemer />
+                  <ActiveCounter />
                   <Shell>
                     <AppStack />
                   </Shell>

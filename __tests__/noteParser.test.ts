@@ -199,6 +199,19 @@ describe('food groups', () => {
     ['sour cream and onion dip', 'dips'],
     ['salt and vinegar seasoning', 'blends'],
     ['apple cider vinegar', 'oils'],
+    // However "and" is spelled.
+    ['salt-and-vinegar chips', 'chips'],
+    ["salt 'n' vinegar chips", 'chips'],
+    // Mac and cheese is pasta, as macaroni and cheese is, however it's spelled. Not cheese.
+    ['mac and cheese', 'grains'],
+    ['Mac & Cheese', 'grains'],
+    ['mac-and-cheese', 'grains'],
+    ["mac 'n' cheese", 'grains'],
+    ['mac n cheese', 'grains'],
+    ['kraft mac and cheese', 'grains'],
+    ['white cheddar mac and cheese', 'grains'],
+    ['macaroni and cheese', 'grains'],
+    ['leftover mac and cheese', 'leftovers'],
   ])('%s → %s', (name, group) => {
     expect(classify(name)).toBe(group);
   });
@@ -215,6 +228,11 @@ describe('frozen food', () => {
     ['frozen berries', 'berries'],
     ['frozen berry', 'berries'],
     ['frozen pizza', 'frozen_meals'],
+    // Mac and cheese is a frozen meal when it's frozen.
+    ['frozen mac and cheese', 'frozen_meals'],
+    ['mac and cheese (frozen)', 'frozen_meals'],
+    ['Frozen Mac & Cheese', 'frozen_meals'],
+    ['frozen macaroni and cheese', 'frozen_meals'],
     ['frozen shrimp', 'seafood'],
     ['frozen chicken breasts', 'poultry'],
     // Leafy greens has no freezer time; frozen greens keep like other frozen vegetables.
@@ -244,6 +262,7 @@ describe('frozen food', () => {
     'frozen pizza',
     'frozen spinach',
     'frozen shrimp',
+    'frozen mac and cheese',
     'frozen bread',
     'organic frozen blueberries',
     // "frozen" after a brand or after the food.
@@ -263,6 +282,9 @@ describe('frozen food', () => {
     expect(place('peas')).toBe('fridge');
     expect(place('spinach')).toBe('fridge');
     expect(place('bread')).toBe('pantry');
+    // Boxed mac and cheese, with the pasta.
+    expect(place('mac and cheese')).toBe('pantry');
+    expect(place('Kraft Mac & Cheese')).toBe('pantry');
     expect(place('previously frozen salmon')).toBe('fridge');
     expect(place('previously-frozen shrimp')).toBe('fridge');
     expect(place('fresh never frozen chicken')).toBe('fridge');
@@ -280,9 +302,11 @@ describe('frozen food', () => {
     expect(read('frozen shrimp, defrosted')).toMatchObject({ name: 'frozen shrimp', location: 'fridge', notes: 'defrosted' });
     expect(read('steaks thawing in the fridge')).toMatchObject({ name: 'steak', location: 'fridge' });
     expect(read('pollo descongelado')).toMatchObject({ name: 'pollo', location: 'fridge' });
+    expect(read('chicken thighs, thawed out')).toMatchObject({ name: 'chicken thigh', location: 'fridge', notes: 'thawed out' });
     // A thaw word alone describes the food before it.
     expect(onlyDetails('thawed')).toBe(true);
     expect(onlyDetails('defrosted')).toBe(true);
+    expect(onlyDetails('thawed out')).toBe(true);
   });
 
   test('frozen food still counts for recipes that call for the food', () => {

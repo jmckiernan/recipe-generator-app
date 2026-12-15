@@ -4,6 +4,7 @@
 
 import type { Location } from './types';
 import { parseQuickAdd, quickAddParts, type ParsedEntry } from './quickAdd';
+import { THAWED } from './taxonomy';
 
 /** Phrases that introduce food rather than name it; each becomes a separator. Longer phrases first. */
 const LEAD_INS = [
@@ -47,33 +48,70 @@ export function cleanSpoken(text: string): string {
     .join(', ');
 }
 
-/** A spoken piece that only says how the food before it is kept: "chicken thighs, frozen". */
-const KEPT_ONLY = /^(?:(?:(?:previously|never|not|non)[\s-])?(?:(?:flash|fresh|quick|deep)\s+)?frozen|(?:(?:previamente|nunca|no)\s)?congelad[oa]s?)$/;
+/** How a food is kept, said with it: "frozen", "flash frozen", "previously frozen", "congelados". */
+const KEPT = /\b(?:(?:previously|never|not|non)[\s-])?(?:(?:flash|fresh|quick|deep)\s+)?frozen\b|\b(?:(?:previamente|nunca|no)\s)?congelad[oa]s?\b/g;
+/** Every thaw word in a piece: "thawed", "thawed out", "defrosted", "descongelada". */
+const THAW_WORDS = new RegExp(THAWED.source, 'gi');
 
-/** Spoken text → entries, each with a place when one was said ("ice cream in the freezer"). */
-export function voiceEntries(text: string): (ParsedEntry & { location?: Location })[] {
-  const out: (ParsedEntry & { location?: Location })[] = [];
-  const segs: string[] = [];
-  let lead = '';
+/** One food as said: its words, and where and how it's kept when that was said too. */
+interface Said {
+  text: string;
+  location?: Location;
+  /** The thaw word said with it ("thawed", "descongelado"): frozen once, kept in the fridge now. */
+  thawed?: string;
+}
+
+/** A spoken piece, with its thaw words and the place said at its end ("in the freezer") taken out of its words. */
+function readSaid(piece: string): Said {
+  const thaw = THAWED.exec(piece);
+  // A space first, so a piece that is only a place ("in the freezer") reads as one.
+  let words = ` ${piece.replace(THAW_WORDS, ' ')}`.replace(/\s+/g, ' ');
+  let location: Location | undefined;
+  const place = words.match(PLACE);
+  if (place) {
+    location = PLACE_WORD[place[3]];
+    words = words.slice(0, place.index);
+  }
+  return { text: words.trim(), location, thawed: thaw?.[0].replace(/\s+/g, ' ') };
+}
+
+/** Two pieces said one after the other, as one food. */
+function join(first: Said, then: Said): Said {
+  return { text: `${first.text} ${then.text}`.trim(), location: then.location ?? first.location, thawed: first.thawed ?? then.thawed };
+}
+
+/** A food heard, with a place when one was said, and a note when it was said to be thawed. */
+export type VoiceEntry = ParsedEntry & { location?: Location; notes?: string };
+
+/**
+ * Spoken text → entries, each with a place when one was said ("ice cream in the freezer").
+ * Thawed food ("ground beef, thawed") is kept as quick add keeps it: the thaw word is its
+ * note, not its name, and it goes in the fridge unless a place was said.
+ */
+export function voiceEntries(text: string): VoiceEntry[] {
+  const foods: Said[] = [];
+  let lead: Said | undefined;
   // Split as quick add splits: "mac and cheese and milk" is two foods.
-  for (const seg of quickAddParts(cleanSpoken(text))) {
-    // "Frozen" goes with the food it's said after (or before, when it comes first), not a food of its own.
-    if (KEPT_ONLY.test(seg.replace(PLACE, '').trim())) {
-      if (segs.length) segs[segs.length - 1] += ` ${seg}`;
-      else lead = `${lead} ${seg}`.trim();
+  for (const piece of quickAddParts(cleanSpoken(text))) {
+    const said = readSaid(piece);
+    // A piece that only says how or where the food is kept ("frozen", "thawed", "in the
+    // freezer") goes with the food it's said after (or before, when it comes first), not a
+    // food of its own.
+    if (!said.text.replace(KEPT, ' ').trim()) {
+      if (foods.length) foods[foods.length - 1] = join(foods[foods.length - 1], said);
+      else lead = lead ? join(lead, said) : said;
       continue;
     }
-    segs.push(lead ? `${lead} ${seg}` : seg);
-    lead = '';
+    foods.push(lead ? join(lead, said) : said);
+    lead = undefined;
   }
-  for (let seg of segs) {
-    const place = seg.match(PLACE);
-    let location: Location | undefined;
-    if (place) {
-      location = PLACE_WORD[place[3]];
-      seg = seg.slice(0, place.index).trim();
+  const out: VoiceEntry[] = [];
+  for (const food of foods) {
+    // Thawed food is kept in the fridge, even food bought frozen ("frozen chicken, thawed").
+    const location = food.location ?? (food.thawed ? 'fridge' : undefined);
+    for (const e of parseQuickAdd(food.text)) {
+      out.push({ ...e, ...(location ? { location } : {}), ...(food.thawed ? { notes: food.thawed } : {}) });
     }
-    for (const e of parseQuickAdd(seg)) out.push(location ? { ...e, location } : e);
   }
   return out;
 }

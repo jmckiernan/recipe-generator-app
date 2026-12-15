@@ -3,6 +3,7 @@
 // this only sends the token and reads the answer. Types mirror server/adminStats.ts.
 
 import { getSupabase } from './supabase';
+import type { FeatureCount } from '../domain/dessertStats';
 
 const AI_URL = process.env.EXPO_PUBLIC_AI_URL;
 
@@ -55,6 +56,10 @@ export interface AdminStats {
   subscriptions: Metric<{ customers: number; active: number }>;
   households: Metric<{ households: number; members: number }>;
   recipeBank: Metric<{ total: number; published: number; draft: number }>;
+  /** Counted features over the window (0018_feature_use.sql). Missing on an older server. */
+  featureUse?: Metric<{ features: Record<string, FeatureCount>; since: string | null }>;
+  /** Published recipes, not counting versions, and how many are desserts or bakes. Missing on an older server. */
+  dessertBank?: Metric<{ published: number; desserts: number }>;
   /** Settings the server reads from Netlify (none of them secret). Missing on an older server. */
   serverConfig?: {
     stripeTrialDays: number;

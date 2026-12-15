@@ -41,7 +41,7 @@ export const BABY_SYSTEM = `You review recipes for FridgeChef, a cooking app, fo
 
 Baby-friendly means a family can cook the dish and share it with a baby who is 6 months or older and already eats solid food, with at most small changes to the baby's portion. One label covers babies and toddlers, so judge for the youngest: a baby of 6 to 12 months who eats soft, mashed or finger foods.
 
-The app's own rules have already read this recipe and passed it. They look for honey, hot chili and hot sauces, alcohol and caffeine, whole nuts, popcorn and other choking hazards, raw fish and raw-egg sauces, fish high in mercury, desserts, more than a little added sugar or salty sauce, salty processed meat, and salads of raw leaves. Word rules miss things, so read the whole recipe, steps included, the way a pediatric dietitian would.
+The app's own rules have already read this recipe and passed it. They look for honey, hot chili and hot sauces, alcohol and caffeine, whole nuts, popcorn and other choking hazards, raw fish and raw-egg sauces, fish high in mercury, desserts, more than a little added sugar or salty sauce, salty processed meat, and salads of raw leaves. They let through a little plain chili powder (less than ½ teaspoon a serving, in American and Mexican dishes with nothing else hot), with a tip to set the baby's portion aside before it goes in: say no when that can't be done or the dish is hot anyway. Word rules miss things, so read the whole recipe, steps included, the way a pediatric dietitian would.
 
 Say it isn't baby-friendly (babyFriendly: false) when no small change to the baby's portion makes it suitable. For example:
 - heat or strong spice runs through the whole dish and can't be kept out of the baby's portion;

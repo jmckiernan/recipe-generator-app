@@ -361,7 +361,8 @@ so it covers toddlers too. The rules read the recipe's ingredients, amounts, tit
 
 - honey (botulism risk under 12 months), even cooked;
 - heat: chili, jalapeño, hot sauce, curry paste, hot blends like berbere, suya spice and
-  shichimi togarashi… (mild spices and herbs are fine);
+  shichimi togarashi… (mild spices and herbs are fine, and so is a little plain chili powder;
+  see below);
 - something a baby can choke on that can't be cut or mashed: whole nuts and seeds,
   popcorn, hot dogs, candy, chips;
 - something that stays raw: sushi, ceviche, carpaccio, or raw-egg sauces like
@@ -375,6 +376,27 @@ so it covers toddlers too. The rules read the recipe's ingredients, amounts, tit
 
 Drinks never count (juice before 1 and sweet drinks before 2 aren't for babies); they have
 their own page anyway. When the rules can't tell, they say no.
+
+**A little plain chili powder.** American chili powder is a mild blend, mostly ground ancho
+with cumin, garlic and oregano. Less than ½ teaspoon a serving (all of the dish's chili powder
+together) can stay in a dish, with the tip "Set aside the baby's portion before you add the
+chili powder", when all of these hold:
+
+- the ingredient is plain "chili powder". "Chile powder" (pure ground chile in US usage),
+  "chilli powder" (British and Indian), Spanish "chile en polvo" and named kinds (Kashmiri,
+  red, hot, ancho, chipotle) still count as heat, and so does chili powder a step adds
+  without the ingredient list naming it;
+- the cuisine says American, Mexican, Tex-Mex, Southwestern or Southern ("Mexican-inspired"
+  counts), or isn't given. Never Indian or other Asian dishes, where chili powder is often
+  straight ground chili: not by their cuisine, nor by a name or spice like curry, masala,
+  tikka, dal or turmeric;
+- nothing else in it is hot, not even something optional or on top: no jalapeño, hot sauce
+  or chili flakes, and no "spicy" in the title or tags;
+- the recipe says how much. "To taste" is a no.
+
+In the bank this labels 58 more recipes, 25 dishes and their variants (tacos, fajitas,
+burrito bowls, black bean burgers), mostly with 1 to 2 teaspoons for 4. The bank's one-time review (below) reads them too, and can
+still say no.
 
 **Spanish recipes.** The rules read Spanish too: your own recipes written in Spanish, and
 the AI's when the app runs in Spanish (Spanish titles and steps, English ingredient names).
@@ -1547,6 +1569,21 @@ households, and recipe bank size, plus a 30-day chart of daily active people and
   refreshing doesn't hit the database each time.
 - **Missing tables:** a metric whose table isn't there yet (for example `billing_customers`
   before `0009_billing.sql`) comes back as `null` with a note, and the tile shows "—".
+- **Desserts and baking** (a second card under Stats): whether desserts pull their weight.
+  For the last 30 days it shows active people, how many picked the Dessert meal on Tonight,
+  saw and tapped "Sweet ways to use it up", turned on the weekly treat and the make-ahead
+  treat, and what share of "I made this" meals were desserts and bakes. It compares that
+  with the recipe bank's share (published recipes tagged dessert or baking, not their
+  versions). After 30 meals cooked it says whether the bank has room for more desserts.
+  - **What is counted:** `feature_use` in `supabase/migrations/0018_feature_use.sql`. Each
+    row is one person, one day, one feature name and a count. No recipes, foods or text,
+    nothing for someone who isn't signed in, and the rows go when the account does. The app
+    writes only through `count_feature()`, which accepts the eight names in
+    `src/sync/featureUse.ts` and stops at 500 a day. People can read their own rows; the
+    dashboard reads all of them with the server's secret key.
+  - **Turning it on:** run `0018_feature_use.sql` in the Supabase SQL Editor (safe to run
+    again). Until then the card says the table isn't there, and the app stops trying to
+    count for the session.
 - Load in batches of a few hundred rows per transaction.
 
 ## Checks
@@ -1596,6 +1633,6 @@ you own. Deploy `server/` somewhere public (Fly.io, Render, or similar) first, a
 - Daily nutrition that also counts leftovers and snacks, and uses packaged-food nutrition
   from barcodes.
 - An App Store build: icon, splash screen, onboarding, and a privacy policy.
-- Desserts and baking, Phase 2: analytics for the Dessert meal, the treat chips and the sweet
-  card. See
+- Desserts and baking: an opt-out for the feature counts in Settings, and "Who's cooking" for
+  the weekly treat if the dashboard shows households use it. See
   [docs/desserts-and-baking.md](docs/desserts-and-baking.md).
