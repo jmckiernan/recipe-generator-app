@@ -5,7 +5,7 @@
 // Days of 0 mean "not normally kept there" (we fall back to the fridge number).
 
 import type { Category, Location } from './types';
-import { coreName } from './normalize';
+import { coreName, nameAndFoods } from './normalize';
 import { englishFood } from './spanishFood';
 import { memoString } from './memo';
 import { barGeneric } from './bar';
@@ -272,7 +272,9 @@ const RULES: [RegExp, GroupId][] = [
   [/\b(honey|maple syrup|syrup|agave|molasses|sweetener|stevia|monk fruit|sugar|grenadine|orgeat)\b/, 'sweeteners'],
   [/\b(ketchup|mustard|mayo|mayonnaise|relish|pickle|pickles|pickled|aminos?|soy sauce|tamari|fish sauce|worcestershire|lemon juice|lime juice|capers|calabrian|olives in|fried shallots|glaze|dressing|horseradish|chutney)\b/, 'condiments'],
   [/\b(dumplings?|potstickers?|gyoza|mandu|spring rolls?|egg rolls?|flautas|taquitos?|green onion pancakes?|scallion pancakes?|bao)\b/, 'dumplings'],
-  [/\b(pizza|quiche|mac and cheese|mac & cheese|bowl|burrito|lasagna|pot pie|entree|tv dinner|frozen meal)\b/, 'frozen_meals'],
+  // Mac and cheese is a frozen meal only when it says frozen. Boxed, it's pasta, filed with
+  // the macaroni further down.
+  [/\b(pizza|quiche|bowl|burrito|lasagna|pot pie|entree|tv dinner|frozen meal)\b|^(?=.*\bfrozen\b).*\bmac(?:aroni)? and cheese\b/, 'frozen_meals'],
   // Singular too: quick add saves "tater tots" as "tater tot" and "french fries" as "french
   // fry", which went to Other or, for "onion ring" and "sweet potato fry", to the onions.
   // Other fries aren't a side: stir fry, fish fry (a breading), fry sauce, fry bread.
@@ -281,7 +283,7 @@ const RULES: [RegExp, GroupId][] = [
   // "Flour tortillas" are tortillas, not flour ("almond flour tortillas" too). Their chips are chips, further down.
   [/\bflour (tortilla|wrap)s?\b(?! chips)/, 'tortillas'],
   [/\b(flour(?! (tortilla|wrap)s?\b)|cornstarch|baking soda|baking powder|yeast|brownie mix|cake mix|beignet mix|pancake mix|chocolate chips|cocoa|breadcrumbs|bread crumbs|panko|vanilla bean|sprinkles)\b/, 'baking'],
-  [/\b(rice|pasta|spaghetti|penne|noodles|ramen|quinoa|couscous|barley|lentils|farro|ravioli|tortellini|gnocchi|orzo|macaroni)\b/, 'grains'],
+  [/\b(rice|pasta|spaghetti|penne|noodles|ramen|quinoa|couscous|barley|lentils|farro|ravioli|tortellini|gnocchi|orzo|macaroni|mac and cheese)\b/, 'grains'],
   [/\b(pine nut|walnut|pecan|almond|cashew|pistachio|peanut|hazelnut|macadamia|chia|flax|hemp seed|sunflower seed|pumpkin seed|raisin|dried fruit|dates|prune|dried cranberr)/, 'nuts'],
   [/\b(trail mix|trek mix|granola bar|protein bar|bar|bars)\b/, 'bars'],
   [/\b(popcorn|kernels)\b/, 'popcorn'],
@@ -342,14 +344,16 @@ function classifyNow(name: string): GroupId {
 }
 
 function classifyEnglish(name: string): GroupId {
+  // Foods with "and" in their names read as spelled with "and": "Mac & Cheese" and
+  // "mac 'n' cheese" are filed as "mac and cheese" is, not as cheese.
+  const n = nameAndFoods(name.toLowerCase());
   // "Chicken sausage with carrots, celery and spices" is a sausage: what follows
   // "with" describes the food, so classify on the part before it first.
-  const head = name.toLowerCase().split(/\s+with\s+/)[0];
-  if (head !== name.toLowerCase()) {
+  const head = n.split(/\s+with\s+/)[0];
+  if (head !== n) {
     const g = classifyEnglish(head);
     if (g !== 'other') return g;
   }
-  const n = name.toLowerCase();
   // A brand name alone says which bottle it is: "Tito's" is vodka. "Heineken 0.0" is a soft drink.
   const brand = barGeneric(n);
   if (brand && !NOT_BAR.test(n) && !NA_DRINK.test(n)) return classifyEnglish(brand);

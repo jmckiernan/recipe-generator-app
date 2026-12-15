@@ -284,6 +284,13 @@ describe('adding to My Food', () => {
     expect(item('milk')).toMatchObject({ group: 'milk_cream', size: 'half gallon', count: 1, qtyLevel: 'full' });
   });
 
+  test('"Mac & Cheese, frozen mac and cheese" files the box with the pasta, the frozen one in the freezer', async () => {
+    const { names, item } = await add('Mac & Cheese, frozen mac and cheese');
+    expect(names).toEqual(['mac and cheese', 'frozen mac and cheese']);
+    expect(item('mac and cheese')).toMatchObject({ group: 'grains', location: 'pantry' });
+    expect(item('frozen mac and cheese')).toMatchObject({ group: 'frozen_meals', location: 'freezer' });
+  });
+
   test('use soon is saved on chicken only', async () => {
     const { item } = await add('eggs, chicken use soon, rice');
     expect(item('chicken')?.useSoon).toBe(true);
