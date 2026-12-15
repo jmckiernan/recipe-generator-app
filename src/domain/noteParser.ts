@@ -3,7 +3,7 @@
 // Used for importing lists and for the quick-add box.
 
 import type { Location, QtyLevel } from './types';
-import { holdHalfAndHalf, nameHalfAndHalf, normalizeName } from './normalize';
+import { frozenFirst, holdHalfAndHalf, nameHalfAndHalf, normalizeName } from './normalize';
 import { spanishName } from './spanishFood';
 import { getLanguage, t as tr } from '../i18n';
 import { addDays, toISODate } from './shelfLife';
@@ -599,6 +599,8 @@ export function parseNoteLine(rawLine: string, opts: { location?: Location; toda
   const es = spanishName(name);
   if (es) name = es;
   else {
+    // "chicken thighs (frozen)" is frozen chicken thighs: "frozen" first, so the food is the last word.
+    name = frozenFirst(name);
     const nameWords = name.split(' ');
     nameWords[nameWords.length - 1] = normalizeName(nameWords[nameWords.length - 1]) || nameWords[nameWords.length - 1];
     name = nameWords.join(' ');

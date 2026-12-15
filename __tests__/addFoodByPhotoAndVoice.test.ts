@@ -218,6 +218,18 @@ describe('voice add', () => {
     ]);
   });
 
+  it('keeps "frozen" said after a food with that food, and puts fries and sides in the freezer', () => {
+    const rows = entryRows(voiceEntries('tater tots, onion rings and chicken thighs, frozen'));
+    expect(rows.map((r) => [r.name, r.location])).toEqual([
+      ['tater tot', 'freezer'],
+      ['onion ring', 'freezer'],
+      ['frozen chicken thigh', 'freezer'],
+    ]);
+    expect(entryRows(voiceEntries('salmon, previously frozen')).map((r) => [r.name, r.location])).toEqual([['salmon previously frozen', 'fridge']]);
+    // "Frozen" alone names no food.
+    expect(voiceEntries('frozen')).toEqual([]);
+  });
+
   it('gives review rows the usual place and amount words', () => {
     const rows = entryRows(voiceEntries('half a carton of milk and some rice'));
     expect(rows[0]).toMatchObject({ name: 'milk', amount: 'half', location: homeFor('milk'), keep: true });
