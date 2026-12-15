@@ -146,7 +146,7 @@ describe('how many, as people say it', () => {
   });
 
   test('what names no food adds nothing', () => {
-    for (const text of ['a', 'the', 'an', 'some', 'el', '12', '3', '1.5', 'twelve', 'dozen', 'a few', 'a couple', '0 eggs', 'eggs x0', '2-3', 'frozen', 'best by Jan 4', '12\nthe']) {
+    for (const text of ['a', 'the', 'an', 'some', 'el', '12', '3', '1.5', 'twelve', 'dozen', 'a few', 'a couple', '0 eggs', 'eggs x0', '2-3', 'frozen', 'best by Jan 4', '12\nthe', '🥚', '—', '١٢']) {
       expect(read(text)).toEqual([]);
     }
     expect(parseQuickAdd('a, the, 12, milk').map((e) => e.name)).toEqual(['milk']);

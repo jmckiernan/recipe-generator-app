@@ -3,7 +3,7 @@
 // Used for importing lists and for the quick-add box.
 
 import type { Location, QtyLevel } from './types';
-import { frozenFirst, holdAndFoods, KEPT_ONLY, nameAndFoods, normalizeName } from './normalize';
+import { frozenFirst, holdAndFoods, KEPT_ONLY, nameAndFoods, normalizeName, otherAlphabetName } from './normalize';
 import { HALF_GALLON } from './quickAdd';
 import { spanishName } from './spanishFood';
 import { getLanguage, t as tr } from '../i18n';
@@ -674,6 +674,8 @@ export function parseNoteLine(rawLine: string, opts: { location?: Location; toda
   name = name.replace(/^(and|with|&|from)\s+|\s+(and|with|&|from)$/g, '').trim();
   // How a food is kept, with no food: "frozen" on its own.
   if (KEPT_ONLY.test(name)) name = '';
+  // A food written in another alphabet ("حليب best by Jan 4") keeps its name as written.
+  if (!name) name = otherAlphabetName(t);
   if (!name) {
     issues.push(tr('food.notes.noName'));
     name = raw.toLowerCase();
