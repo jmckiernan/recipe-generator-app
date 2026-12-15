@@ -229,7 +229,9 @@ found 9 serious problems: a key lime pie that overflows a standard plate, oil le
 through ten minutes of prep, and seven "20-minute" versions that take 23-28. It also found
 about 55 smaller ones, such as understated times, crowded pans and a bagel weight that
 didn't match the dough. 53 dishes were corrected in `edits.json` (124 changes). Two quick
-versions that can't be done in 20 minutes with an oven preheat were dropped.
+versions that can't be done in 20 minutes with an oven preheat were dropped. The 200 were
+then loaded and published by name (434 rows), and `load --update-published` sent the
+fixed ingredient names to the 7 dishes already live with broken ones.
 
 To load and publish only new dishes, name them; `publish --ids` takes row ids, which are
 the dish slugs plus their versions (`<slug>-quick`, `<slug>-high-protein`):
