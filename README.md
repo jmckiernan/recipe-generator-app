@@ -484,7 +484,8 @@ Likes, ratings, nutrition, and the week plan stay personal.
    `0005_app_settings.sql`, `0006_shopping_store.sql`, `0007_recipe_bank.sql`,
    `0008_bookmarks.sql` for the shared Want to cook list, … `0010_household_people.sql`,
    `0011_meal_plan_cooks.sql` for shared cooks, … `0015_meal_plan_daytime_cooks.sql` for
-   breakfast and lunch cooks, `0020_household_join_guard.sql` for invite codes). Each is safe
+   breakfast and lunch cooks, `0020_household_join_guard.sql` for invite codes and the
+   activity log). Each is safe
    to run again, except that running `0014_family_plan.sql` again puts the plan limits back
    to its numbers. Run `0020_household_join_guard.sql` only once the app version that comes
    with it is live: it answers a wrong invite code in a way older versions don't expect.

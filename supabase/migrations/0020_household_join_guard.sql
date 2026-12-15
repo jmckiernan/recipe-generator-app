@@ -1,4 +1,5 @@
--- FridgeChef: safer household joining. Needs 0001_household.sql. Safe to run again.
+-- FridgeChef: safer household joining, and an activity log the server can only add to.
+-- Needs 0001_household.sql. Safe to run again.
 -- Paste this whole file into the Supabase dashboard → SQL Editor → Run.
 --
 -- Run it after the app update that ships with it is live: a wrong invite code now gets an
@@ -10,6 +11,9 @@
 -- 2. Someone already in a household gets the same answer whatever code they type.
 -- 3. New invite codes come from a cryptographic random source.
 -- 4. Members can still rename their household, but not change its code or who made it.
+-- 5. Admin → Activity log (0016_admin_controls.sql): the server's secret key can read it
+--    and add entries, but no longer change or remove them. 0016 now says so too; this
+--    applies it to a database that ran 0016 before that.
 
 -- ---------------------------------------------------------------------------
 -- Wrong codes, per account. Only join_household reads or writes this table.
@@ -115,3 +119,17 @@ grant execute on function public.join_household(text, text) to authenticated;
 
 revoke update on public.households from anon, authenticated;
 grant update (name) on public.households to authenticated;
+
+-- ---------------------------------------------------------------------------
+-- The Admin activity log (0016_admin_controls.sql). Supabase gives service_role every
+-- privilege on a new table; take back all but reading and adding entries. Skipped if
+-- 0016 hasn't been run.
+-- ---------------------------------------------------------------------------
+
+do $$
+begin
+  if to_regclass('public.admin_activity') is not null then
+    revoke all on public.admin_activity from anon, authenticated, service_role;
+    grant select, insert on public.admin_activity to service_role;
+  end if;
+end $$;
