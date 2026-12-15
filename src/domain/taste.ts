@@ -336,8 +336,8 @@ const SPANISH_ALLERGEN_GROUPS: Record<string, string> = {
 
 const DAIRY = [
   'milk', 'cream', 'butter', 'cheese', 'yogurt', 'yoghurt', 'ghee', 'whey', 'casein', 'lactose', 'kefir', 'skyr', 'labneh', 'quark',
-  'creme fraiche', 'crema', 'half-and-half', 'half and half', 'custard', 'gelato', 'dulce de leche', 'white chocolate', 'chocolate chip',
-  'nutella', 'hazelnut spread',
+  'creme fraiche', 'crema', 'half-and-half', 'half and half', 'half & half', 'custard', 'gelato', 'dulce de leche', 'white chocolate',
+  'chocolate chip', 'nutella', 'hazelnut spread',
   'cheddar', 'mozzarella', 'parmesan', 'feta', 'gruyere', 'gouda', 'provolone', 'brie', 'ricotta', 'mascarpone', 'paneer', 'burrata',
   'halloumi', 'queso', 'cotija', 'pecorino', 'romano', 'asiago', 'gorgonzola', 'roquefort', 'camembert', 'fontina', 'havarti', 'emment',
   'manchego', 'monterey jack', 'pepper jack', 'colby', 'muenster',
@@ -437,8 +437,10 @@ const safe = (...patterns: RegExp[]) => new RegExp(patterns.map((p) => p.source)
 // A pattern ending in $ is the food itself, with words before it only describing it
 // ("creamy peanut butter", "canned light coconut milk"). Food made with it may hold the
 // allergen: "peanut butter cups" (milk chocolate), "butternut squash soup" (cream).
-const NUT_BUTTER = /(?:\b(?:creamy|crunchy|smooth|chunky) )?\b(?:peanut|almond|cashew|pistachio|hazelnut|walnut|pecan|macadamia|sunflower(?: seed)?|pumpkin seed|seed|nut|soy ?nut|cocoa|cacao|apple|pumpkin) butters?$/;
+// Cookie butter (Biscoff spread) is ground cookies: what those hold is up to packagedAllergens.
+const NUT_BUTTER = /(?:\b(?:creamy|crunchy|smooth|chunky) )?\b(?:peanut|almond|cashew|pistachio|hazelnut|walnut|pecan|macadamia|sunflower(?: seed)?|pumpkin seed|seed|nut|soy ?nut|cocoa|cacao|apple|pumpkin|cookie) butters?$/;
 const PLANT_MILK = /\b(?:coconut|almond|oat|soy|soya|rice|cashew|hemp|pea|flax(?:seed)?|macadamia|hazelnut|pistachio|walnut|nut)(?: milk)? (?:milk|cream|creamer|yogurt|yoghurt)s?$|\bcream of coconut$/;
+const CREAM = [PLANT_MILK, NUT_BUTTER, /\bcream of tartar\b/, /\bcream sodas?$/];
 const GF_FLOUR = /\b(?:almond|coconut|(?:brown |sweet |white |glutinous )?rice|chickpea|garbanzo(?: bean)?|tapioca|cassava|potato|sorghum|teff|millet|corn|buckwheat|quinoa|amaranth|arrowroot|banana|lupin|hazelnut|cashew|pistachio|walnut|pecan|peanut|tiger ?nut|sunflower(?: seed)?|flax(?:seed)?|lentil|chestnut|plantain) ?flours?$/;
 
 /**
@@ -450,7 +452,9 @@ const GF_FLOUR = /\b(?:almond|coconut|(?:brown |sweet |white |glutinous )?rice|c
 const NOT_ALLERGEN: Record<string, RegExp | undefined> = {
   // Dairy
   milk: safe(PLANT_MILK),
-  cream: safe(PLANT_MILK, NUT_BUTTER, /\bcream of tartar\b/, /\bcream sodas?$/),
+  cream: safe(...CREAM),
+  // Cream's, and in Spanish peanut butter and coconut cream. "Crema de leche" is cream.
+  crema: safe(...CREAM, /\bcrema de (?:cacahuates?|cacahuetes?|mani|coco)$/),
   yogurt: safe(PLANT_MILK),
   yoghurt: safe(PLANT_MILK),
   butter: safe(NUT_BUTTER, /\bbutternut(?: squash(?:es)?)?$/, /\bbuttercup squash(?:es)?$/, /\bbutter ?beans?$/, /\bbutter(?:head)? lettuce$/, /\bbutterflied\b/),

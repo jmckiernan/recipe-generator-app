@@ -87,8 +87,8 @@ const RULES: [RegExp, string[]][] = [
   [/\b(imitation crab|surimi|crab sticks?|kamaboko|fish cakes?|fishcakes?|fish balls?)\b/, ['fish', 'shrimp', WHEAT, 'egg']],
   [/\b(caviar|ikura|tobiko|masago|mentaiko|tarama)\b/, ['fish']],
 
-  // Protein powder is usually whey or casein, unless it says it's made from plants.
-  [/^(?!.*\b(vegan|plant|pea)\b).*\bprotein powder\b/, ['milk']],
+  // Protein powder is usually whey or casein. Plant protein says so (NO_MILK below).
+  [/\bprotein powders?\b/, ['milk']],
 
   // Cheeses and dairy foods the dairy word list doesn't name.
   [

@@ -11,7 +11,7 @@ function recipe(...names: string[]): Recipe {
 
 describe('dairy foods without a dairy word in their name', () => {
   test('half-and-half and crème fraîche are dairy', () => {
-    for (const n of ['half-and-half', 'half and half', 'creme fraiche', 'crème fraîche']) {
+    for (const n of ['half-and-half', 'half and half', 'Half & Half', 'creme fraiche', 'crème fraîche']) {
       expect([n, isAllergen(n, ['dairy'])]).toEqual([n, true]);
     }
     expect(isAllergen('half-and-half', ['lácteos'])).toBe(true);
@@ -25,6 +25,9 @@ describe('dairy foods without a dairy word in their name', () => {
     expect(isAllergen('pea protein powder', ['dairy'])).toBe(false);
     expect(isAllergen('vegan vanilla protein powder', ['dairy'])).toBe(false);
     expect(isAllergen('plant-based protein powder', ['dairy'])).toBe(false);
+    // Typed as "milk" too: whey is milk, pea protein isn't.
+    expect(isAllergen('vanilla protein powder', ['milk'])).toBe(true);
+    expect(isAllergen('pea protein powder', ['milk'])).toBe(false);
   });
 
   test('granola, muesli and trail mix can have milk; plain nuts do not', () => {
@@ -47,8 +50,8 @@ describe('look-alikes: foods named after an allergen they do not have', () => {
       ['peanut butter', 'dairy'], ['apple butter', 'dairy'], ['butter beans', 'dairy'], ['butter lettuce', 'dairy'],
       ['butternut squash', 'dairy'], ['cocoa butter', 'dairy'], ['coconut milk', 'dairy'], ['almond milk', 'dairy'],
       ['oat milk', 'dairy'], ['cream of tartar', 'dairy'], ['eggplant', 'egg'], ['oyster mushrooms', 'shellfish'],
-      // Through the English name: coconut milk and eggplant.
-      ['leche de coco', 'dairy'], ['berenjena', 'egg'],
+      // Through the English name: coconut milk, eggplant, and Biscoff's cookie butter.
+      ['leche de coco', 'dairy'], ['berenjena', 'egg'], ['Biscoff', 'dairy'],
     ];
     expect(flags(cases)).toEqual(all(cases, false));
   });
@@ -59,8 +62,9 @@ describe('look-alikes: foods named after an allergen they do not have', () => {
       ['almond butter', 'dairy'], ['cashew butter', 'dairy'], ['cacao butter', 'dairy'], ['butterhead lettuce', 'dairy'],
       ['canned butter beans', 'dairy'], ['canned light coconut milk', 'dairy'], ['Chinese eggplant', 'eggs'],
       ['king oyster mushrooms', 'shellfish'], ['oyster crackers', 'shellfish'],
-      ['mantequilla de maní', 'dairy'], ['leche de almendra', 'dairy'], ['leche de avena', 'dairy'],
-      ['peanut butter', 'lácteos'], ['cream of tartar', 'lácteos'], ['leche de coco', 'lácteos'],
+      ['crema de cacahuate', 'dairy'], ['crema de maní', 'lácteos'], ['crema de coco', 'dairy'], ['mantequilla de maní', 'dairy'],
+      ['leche de almendra', 'dairy'], ['leche de avena', 'dairy'],
+      ['peanut butter', 'lácteos'], ['cream of tartar', 'lácteos'], ['leche de coco', 'lácteos'], ['Biscoff', 'lácteos'],
       ['eggplant', 'huevo'], ['berenjena', 'huevos'], ['oyster mushrooms', 'mariscos'],
     ];
     expect(flags(cases)).toEqual(all(cases, false));
@@ -81,7 +85,7 @@ describe('foods that keep their flag', () => {
   test('the allergens that look-alikes resemble', () => {
     const cases: [string, string][] = [
       ['butter', 'dairy'], ['ghee', 'dairy'], ['buttermilk', 'dairy'], ['unsalted butter', 'dairy'], ['mantequilla', 'dairy'],
-      ['crema', 'lácteos'], ['oyster sauce', 'shellfish'], ['smoked oysters', 'shellfish'], ['fish sauce', 'fish'],
+      ['crema', 'lácteos'], ['crema de leche', 'dairy'], ['oyster sauce', 'shellfish'], ['smoked oysters', 'shellfish'], ['fish sauce', 'fish'],
       ['Worcestershire sauce', 'fish'], ['egg noodles', 'egg'], ['mayonnaise', 'egg'], ['huevo', 'huevo'],
       ['ajonjolí', 'sesame'], ['sésamo', 'sesame'], ['semillas de sésamo', 'sesame'], ['mantequilla de maní', 'peanuts'],
       ['salsa de soja', 'soy'],
