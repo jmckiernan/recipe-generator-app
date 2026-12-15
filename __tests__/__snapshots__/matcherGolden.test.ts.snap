@@ -2520,6 +2520,25 @@ exports[`golden ranking (en) suggest: 30 minutes, buy 2 1`] = `
   },
   {
     "have": [
+      "egg",
+      "egg yolk",
+      "canadian bacon",
+      "lemon juice",
+    ],
+    "id": "eggs-benedict",
+    "missing": [
+      "english muffin",
+    ],
+    "reasons": [
+      "Finishes your leftover bacon",
+      "Just grab english muffin",
+      "Spicy: Mia prefers mild",
+    ],
+    "score": 14,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "tomato",
       "onion",
     ],
@@ -2658,25 +2677,6 @@ exports[`golden ranking (en) suggest: 30 minutes, buy 2 1`] = `
       "Sam doesn't like onion",
     ],
     "score": 7.666666666666667,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "egg",
-      "egg yolk",
-      "canadian bacon",
-    ],
-    "id": "eggs-benedict",
-    "missing": [
-      "english muffin",
-      "lemon juice",
-    ],
-    "reasons": [
-      "Finishes your leftover bacon",
-      "Just grab english muffin and lemon juice",
-      "Spicy: Mia prefers mild",
-    ],
-    "score": 6.5,
     "usesExpiring": [],
   },
   {
@@ -3293,6 +3293,25 @@ exports[`golden ranking (en) suggest: budget mode 1`] = `
   {
     "have": [
       "egg",
+      "egg yolk",
+      "canadian bacon",
+      "lemon juice",
+    ],
+    "id": "eggs-benedict",
+    "missing": [
+      "english muffin",
+    ],
+    "reasons": [
+      "Finishes your leftover bacon",
+      "Just grab english muffin",
+      "Spicy: Mia prefers mild",
+    ],
+    "score": 13.25,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "egg",
       "shredded cheddar",
     ],
     "id": "ham-and-egg-cups",
@@ -3434,25 +3453,6 @@ exports[`golden ranking (en) suggest: budget mode 1`] = `
       "Matches what you like",
     ],
     "score": 7.5616666666666665,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "egg",
-      "egg yolk",
-      "canadian bacon",
-    ],
-    "id": "eggs-benedict",
-    "missing": [
-      "english muffin",
-      "lemon juice",
-    ],
-    "reasons": [
-      "Finishes your leftover bacon",
-      "Just grab english muffin and lemon juice",
-      "Spicy: Mia prefers mild",
-    ],
-    "score": 5.61875,
     "usesExpiring": [],
   },
   {
@@ -4227,6 +4227,25 @@ exports[`golden ranking (en) suggest: high protein, 20 minutes 1`] = `
   },
   {
     "have": [
+      "egg",
+      "egg yolk",
+      "canadian bacon",
+      "lemon juice",
+    ],
+    "id": "eggs-benedict-quick",
+    "missing": [
+      "english muffin",
+    ],
+    "reasons": [
+      "Finishes your leftover bacon",
+      "Just grab english muffin",
+      "Spicy: Mia prefers mild",
+    ],
+    "score": 14.666666666666666,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "lemon",
     ],
     "id": "pan-seared-cod-with-brown-butter-and-capers",
@@ -4305,25 +4324,6 @@ exports[`golden ranking (en) suggest: high protein, 20 minutes 1`] = `
       "Ready in 15 min",
     ],
     "score": 8.5,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "egg",
-      "egg yolk",
-      "canadian bacon",
-    ],
-    "id": "eggs-benedict-quick",
-    "missing": [
-      "english muffin",
-      "lemon juice",
-    ],
-    "reasons": [
-      "Finishes your leftover bacon",
-      "Just grab english muffin and lemon juice",
-      "Spicy: Mia prefers mild",
-    ],
-    "score": 7.166666666666667,
     "usesExpiring": [],
   },
   {
@@ -4739,6 +4739,24 @@ exports[`golden ranking (en) suggest: no allergies or table 1`] = `
       "You have everything",
     ],
     "score": 22.5,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "egg",
+      "egg yolk",
+      "canadian bacon",
+      "lemon juice",
+    ],
+    "id": "eggs-benedict",
+    "missing": [
+      "english muffin",
+    ],
+    "reasons": [
+      "Finishes your leftover bacon",
+      "Just grab english muffin",
+    ],
+    "score": 22,
     "usesExpiring": [],
   },
   {
@@ -5590,6 +5608,25 @@ exports[`golden ranking (en) suggest: three days on 1`] = `
   },
   {
     "have": [
+      "egg",
+      "egg yolk",
+      "canadian bacon",
+      "lemon juice",
+    ],
+    "id": "eggs-benedict",
+    "missing": [
+      "english muffin",
+    ],
+    "reasons": [
+      "Finishes your leftover bacon",
+      "Just grab english muffin",
+      "Spicy: Mia prefers mild",
+    ],
+    "score": 14,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "russet potato",
       "shredded cheddar cheese",
     ],
@@ -6177,6 +6214,25 @@ exports[`golden ranking (en) suggest: tonight 1`] = `
   },
   {
     "have": [
+      "egg",
+      "egg yolk",
+      "canadian bacon",
+      "lemon juice",
+    ],
+    "id": "eggs-benedict",
+    "missing": [
+      "english muffin",
+    ],
+    "reasons": [
+      "Finishes your leftover bacon",
+      "Just grab english muffin",
+      "Spicy: Mia prefers mild",
+    ],
+    "score": 14,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "sausage",
       "potato",
       "onion",
@@ -6418,6 +6474,12 @@ exports[`golden ranking (en) unlock suggestions 1`] = `
     "ingredient": "swiss cheese",
     "unlocks": [
       "Soft French-style cheese omelet",
+    ],
+  },
+  {
+    "ingredient": "english muffin",
+    "unlocks": [
+      "Eggs Benedict with blender hollandaise",
     ],
   },
   {
@@ -9027,6 +9089,25 @@ exports[`golden ranking (es) suggest: 30 minutes, buy 2 1`] = `
   },
   {
     "have": [
+      "egg",
+      "egg yolk",
+      "canadian bacon",
+      "lemon juice",
+    ],
+    "id": "eggs-benedict",
+    "missing": [
+      "english muffin",
+    ],
+    "reasons": [
+      "Acaba con lo que te queda de bacon",
+      "Solo te falta: english muffin",
+      "Picante: Mia lo prefiere suave",
+    ],
+    "score": 14,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "tomato",
       "onion",
     ],
@@ -9165,25 +9246,6 @@ exports[`golden ranking (es) suggest: 30 minutes, buy 2 1`] = `
       "A Sam no le gusta: onion",
     ],
     "score": 7.666666666666667,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "egg",
-      "egg yolk",
-      "canadian bacon",
-    ],
-    "id": "eggs-benedict",
-    "missing": [
-      "english muffin",
-      "lemon juice",
-    ],
-    "reasons": [
-      "Acaba con lo que te queda de bacon",
-      "Solo te falta: english muffin y lemon juice",
-      "Picante: Mia lo prefiere suave",
-    ],
-    "score": 6.5,
     "usesExpiring": [],
   },
   {
@@ -9800,6 +9862,25 @@ exports[`golden ranking (es) suggest: budget mode 1`] = `
   {
     "have": [
       "egg",
+      "egg yolk",
+      "canadian bacon",
+      "lemon juice",
+    ],
+    "id": "eggs-benedict",
+    "missing": [
+      "english muffin",
+    ],
+    "reasons": [
+      "Acaba con lo que te queda de bacon",
+      "Solo te falta: english muffin",
+      "Picante: Mia lo prefiere suave",
+    ],
+    "score": 13.25,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "egg",
       "shredded cheddar",
     ],
     "id": "ham-and-egg-cups",
@@ -9941,25 +10022,6 @@ exports[`golden ranking (es) suggest: budget mode 1`] = `
       "Va con tus gustos",
     ],
     "score": 7.5616666666666665,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "egg",
-      "egg yolk",
-      "canadian bacon",
-    ],
-    "id": "eggs-benedict",
-    "missing": [
-      "english muffin",
-      "lemon juice",
-    ],
-    "reasons": [
-      "Acaba con lo que te queda de bacon",
-      "Solo te falta: english muffin y lemon juice",
-      "Picante: Mia lo prefiere suave",
-    ],
-    "score": 5.61875,
     "usesExpiring": [],
   },
   {
@@ -10734,6 +10796,25 @@ exports[`golden ranking (es) suggest: high protein, 20 minutes 1`] = `
   },
   {
     "have": [
+      "egg",
+      "egg yolk",
+      "canadian bacon",
+      "lemon juice",
+    ],
+    "id": "eggs-benedict-quick",
+    "missing": [
+      "english muffin",
+    ],
+    "reasons": [
+      "Acaba con lo que te queda de bacon",
+      "Solo te falta: english muffin",
+      "Picante: Mia lo prefiere suave",
+    ],
+    "score": 14.666666666666666,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "lemon",
     ],
     "id": "pan-seared-cod-with-brown-butter-and-capers",
@@ -10812,25 +10893,6 @@ exports[`golden ranking (es) suggest: high protein, 20 minutes 1`] = `
       "Listo en 15 min",
     ],
     "score": 8.5,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "egg",
-      "egg yolk",
-      "canadian bacon",
-    ],
-    "id": "eggs-benedict-quick",
-    "missing": [
-      "english muffin",
-      "lemon juice",
-    ],
-    "reasons": [
-      "Acaba con lo que te queda de bacon",
-      "Solo te falta: english muffin y lemon juice",
-      "Picante: Mia lo prefiere suave",
-    ],
-    "score": 7.166666666666667,
     "usesExpiring": [],
   },
   {
@@ -11246,6 +11308,24 @@ exports[`golden ranking (es) suggest: no allergies or table 1`] = `
       "Tienes todo",
     ],
     "score": 22.5,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "egg",
+      "egg yolk",
+      "canadian bacon",
+      "lemon juice",
+    ],
+    "id": "eggs-benedict",
+    "missing": [
+      "english muffin",
+    ],
+    "reasons": [
+      "Acaba con lo que te queda de bacon",
+      "Solo te falta: english muffin",
+    ],
+    "score": 22,
     "usesExpiring": [],
   },
   {
@@ -12097,6 +12177,25 @@ exports[`golden ranking (es) suggest: three days on 1`] = `
   },
   {
     "have": [
+      "egg",
+      "egg yolk",
+      "canadian bacon",
+      "lemon juice",
+    ],
+    "id": "eggs-benedict",
+    "missing": [
+      "english muffin",
+    ],
+    "reasons": [
+      "Acaba con lo que te queda de bacon",
+      "Solo te falta: english muffin",
+      "Picante: Mia lo prefiere suave",
+    ],
+    "score": 14,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "russet potato",
       "shredded cheddar cheese",
     ],
@@ -12684,6 +12783,25 @@ exports[`golden ranking (es) suggest: tonight 1`] = `
   },
   {
     "have": [
+      "egg",
+      "egg yolk",
+      "canadian bacon",
+      "lemon juice",
+    ],
+    "id": "eggs-benedict",
+    "missing": [
+      "english muffin",
+    ],
+    "reasons": [
+      "Acaba con lo que te queda de bacon",
+      "Solo te falta: english muffin",
+      "Picante: Mia lo prefiere suave",
+    ],
+    "score": 14,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "sausage",
       "potato",
       "onion",
@@ -12925,6 +13043,12 @@ exports[`golden ranking (es) unlock suggestions 1`] = `
     "ingredient": "swiss cheese",
     "unlocks": [
       "Soft French-style cheese omelet",
+    ],
+  },
+  {
+    "ingredient": "english muffin",
+    "unlocks": [
+      "Eggs Benedict with blender hollandaise",
     ],
   },
   {

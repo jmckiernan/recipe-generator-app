@@ -252,11 +252,78 @@ const NAMED_WITH: Record<string, readonly string[]> = {
 };
 
 /**
- * True when an inventory item can stand in for a recipe ingredient.
- * Matches on the core name, or when one name's last word is the other's head noun
- * ("cheddar cheese" covers "cheese", "chicken thigh" covers "chicken").
+ * The parts and forms a whole food gives, so the whole covers a recipe that names one
+ * (PARTS is the other way round): garlic gives cloves and heads, a lemon its juice,
+ * zest, wedges and slices, herbs their leaves and sprigs, celery its stalks and
+ * broccoli its florets; parmesan is "parmesan cheese" and penne "penne pasta". Keyed by
+ * the whole food's last word, so "meyer lemon" and "monterey jack" count too. Whatever
+ * covers the whole covers its parts: "grated parmesan" covers "parmesan cheese".
+ * - Meat cuts are left out: "chicken" in My Food doesn't say which cut you have, so it
+ *   doesn't promise thighs (thighs still count as chicken).
+ * - So are products made from a food ("garlic powder", "lemon curd", "potato chips"),
+ *   and parts sold as a product of their own (canned "artichoke hearts").
  */
-export const ingredientMatches = memoPair(ingredientMatchesNow);
+const each = (foods: string, parts: readonly string[]) => Object.fromEntries(foods.split(' ').map((f) => [f, parts]));
+const GIVES: Record<string, readonly string[]> = {
+  garlic: ['clove', 'head', 'bulb'],
+  ...each('lemon lime orange grapefruit tangerine clementine mandarin yuzu', ['juice', 'zest', 'wedge', 'slice']),
+  ...each('basil mint sage thyme rosemary parsley cilantro dill oregano tarragon marjoram chervil perilla shiso', ['leaf', 'sprig']),
+  // Named cheeses, not cheese words that name another food: "goat cheese" isn't goat, "cream cheese" isn't cream.
+  ...each(
+    'parmesan cheddar mozzarella feta brie gouda swiss provolone ricotta cotija halloumi gruyere manchego asiago romano pecorino fontina havarti muenster colby jack gorgonzola roquefort stilton camembert mascarpone burrata paneer emmental emmentaler jarlsberg edam taleggio raclette comte oaxaca neufchatel chevre',
+    ['cheese'],
+  ),
+  ...each('penne rotini ditalini fusilli farfalle rigatoni spaghetti linguine fettuccine macaroni orzo ziti orecchiette cavatappi bucatini pappardelle tagliatelle gemelli campanelle', ['pasta']),
+  celery: ['stalk', 'rib', 'heart'],
+  lemongrass: ['stalk'],
+  broccoli: ['floret', 'crown'],
+  cauliflower: ['floret'],
+  ...each('lettuce romaine', ['leaf', 'heart']),
+  ...each('cabbage spinach kale', ['leaf']),
+  fennel: ['bulb'],
+  corn: ['kernel'],
+};
+
+/**
+ * Eggs give a recipe its yolks ("egg white" is already "egg": "white" is a descriptor).
+ * Only eggs as they are: hard-boiled, fried and liquid eggs count as eggs, not as yolks.
+ */
+const PART_OF: Record<string, string> = { 'egg yolk': 'egg' };
+
+/** The whole food a part comes from, by matching name ("garlic clove" → "garlic", "lemon juice" → "lemon"), or "". */
+function wholeOf(name: string): string {
+  const words = name.split(' ');
+  if (words.length < 2 || compoundOf(name)) return '';
+  return GIVES[words[words.length - 2]]?.includes(words[words.length - 1]) ? words.slice(0, -1).join(' ') : '';
+}
+
+/**
+ * The whole food a recipe's part or form of it comes from: "garlic cloves" → "garlic",
+ * "fresh lemon juice" → "lemon", "parmesan cheese" → "parmesan"; "" for anything else.
+ */
+export const wholeFood = memoString((name: string): string => wholeOf(matchName(name)));
+
+/**
+ * True when something you have covers a recipe ingredient: the same food, a kind, cut,
+ * part or form of it (ingredientIs: "chicken thighs" cover "chicken"), or the whole food
+ * a part comes from ("garlic" covers "garlic cloves", "lemons" cover "lemon juice", eggs
+ * cover "egg yolks").
+ */
+export const ingredientMatches = memoPair((inventoryName: string, recipeName: string): boolean => {
+  const a = matchName(inventoryName);
+  const b = matchName(recipeName);
+  if (isFood(a, b) || PART_OF[b] === a) return true;
+  const whole = wholeOf(b);
+  return whole !== '' && isFood(a, whole);
+});
+
+/**
+ * True when an ingredient is this food, or a kind, cut, part or form of it: "cheddar
+ * cheese" is cheese, "chicken thighs" chicken and "garlic cloves" garlic. One way only:
+ * garlic isn't "garlic cloves", though it covers them (ingredientMatches). For "is this
+ * ingredient one of these foods?", such as which swaps are listed for it.
+ */
+export const ingredientIs = memoPair((ingredientName: string, food: string): boolean => isFood(matchName(ingredientName), matchName(food)));
 
 /**
  * True when an ingredient has this food in it, for dislikes: "lemon curd" has lemon and
@@ -270,13 +337,12 @@ export const ingredientMentions = memoPair((ingredientName: string, food: string
   return !compoundOf(a) && !compoundOf(b) && ` ${a} `.includes(` ${b} `);
 });
 
-/** Recipe foods that are part of a whole food: eggs in the fridge give a recipe its yolks ("egg white" is already "egg"). */
-const PART_OF: Record<string, string> = { 'egg yolk': 'egg' };
-
-function ingredientMatchesNow(inventoryName: string, recipeName: string): boolean {
-  const a = matchName(inventoryName);
-  const b = matchName(recipeName);
-  if (a === b || PART_OF[b] === a) return true;
+/**
+ * ingredientIs on matching names (matchName). Matches on the name, or when one name's
+ * last word is the other's head noun ("cheddar cheese" is cheese, "chicken thigh" chicken).
+ */
+function isFood(a: string, b: string): boolean {
+  if (a === b) return true;
   const ca = compoundOf(a);
   const cb = compoundOf(b);
   if (ca || cb) {
