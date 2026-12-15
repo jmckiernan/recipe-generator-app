@@ -110,9 +110,33 @@ export function cookOptions(members: Member[], people: Person[], myUserId?: stri
   ];
 }
 
-/** Who "Rotate cooks" shares the week between: everyone but young children. */
-export function rotationCandidates(options: CookOption[]): CookOption[] {
-  return options.filter((o) => o.portion !== 'child' && o.portion !== 'small');
+/**
+ * Who takes turns when you tap "Rotate cooks", by cook key ("me", "member:<id>",
+ * "person:<id>"). Only choices that differ from the default are kept; a missing
+ * key means the default. Kept on this device (Profile.cookRotation).
+ */
+export type RotationPicks = Record<string, boolean>;
+
+/** Without a choice: everyone but young children. */
+export function inRotationByDefault(o: CookOption): boolean {
+  return o.portion !== 'child' && o.portion !== 'small';
+}
+
+export function inRotation(o: CookOption, picks?: RotationPicks): boolean {
+  return picks?.[o.key] ?? inRotationByDefault(o);
+}
+
+/** Put someone in or out of the rotation. Dropping a choice that matches the default lets it follow their portion again. */
+export function pickForRotation(picks: RotationPicks | undefined, o: CookOption, on: boolean): RotationPicks {
+  const next = { ...picks };
+  if (on === inRotationByDefault(o)) delete next[o.key];
+  else next[o.key] = on;
+  return next;
+}
+
+/** Who "Rotate cooks" shares the week between: your choices, else everyone but young children. */
+export function rotationCandidates(options: CookOption[], picks?: RotationPicks): CookOption[] {
+  return options.filter((o) => inRotation(o, picks));
 }
 
 /** The option for a cook, or a stand-in for someone no longer in the household. */
@@ -265,10 +289,15 @@ export interface CookReminderSettings {
   on: boolean;
   hour: number;
   minute: number;
+  /**
+   * Also remind about meals cooked by people without an account (usually kids):
+   * they have no phone in the household to remind them, so this one does.
+   */
+  people: boolean;
 }
 
-/** On by default (it only fires for meals assigned to you), at 6 pm the day before. */
-export const DEFAULT_COOK_REMINDER: CookReminderSettings = { on: true, hour: 18, minute: 0 };
+/** On by default (for meals assigned to you, and to people without an account), at 6 pm the day before. */
+export const DEFAULT_COOK_REMINDER: CookReminderSettings = { on: true, hour: 18, minute: 0, people: true };
 
 export function cookReminderOf(profile: { cookReminder?: Partial<CookReminderSettings> }): CookReminderSettings {
   return { ...DEFAULT_COOK_REMINDER, ...profile.cookReminder };
@@ -304,22 +333,24 @@ const FOR_MEAL: Record<MealId, TKey> = {
 };
 
 /**
- * The reminder for the meals you cook tomorrow, breakfast first. Dinner alone reads as
- * it always has ("You're cooking Chicken tikka tomorrow."); otherwise each dish says its
+ * The reminder for the meals one cook makes tomorrow, breakfast first. Dinner alone reads
+ * as it always has ("You're cooking Chicken tikka tomorrow."); otherwise each dish says its
  * meal ("You're cooking Pancakes for breakfast and Chicken tikka for dinner tomorrow.").
- * `missing` is the total still to buy; undefined when this device doesn't know it.
+ * With `who` (someone without an account) it's "Mia is cooking …". `missing` is the total
+ * still to buy; undefined when this device doesn't know it.
  */
-export function mealsReminderText(meals: { meal?: MealId; title: string }[], missing?: number): { title: string; body: string } {
+export function mealsReminderText(meals: { meal?: MealId; title: string }[], missing?: number, who?: string): { title: string; body: string } {
   const sorted = [...meals].sort((a, b) => MEAL_ORDER[a.meal ?? 'dinner'] - MEAL_ORDER[b.meal ?? 'dinner']);
   const only = sorted.length === 1 && (sorted[0].meal ?? 'dinner') === 'dinner';
   const title = only ? sorted[0].title : joinList(sorted.map((m) => t(FOR_MEAL[m.meal ?? 'dinner'], { title: m.title })));
-  return cookReminderText(title, missing);
+  return cookReminderText(title, missing, who);
 }
 
-export function cookReminderText(title: string, missing?: number): { title: string; body: string } {
-  const start = t('plan.cookReminder.notifyStart', { title });
+/** "You're cooking …", or with `who` (someone without an account) "Mia is cooking …". */
+export function cookReminderText(title: string, missing?: number, who?: string): { title: string; body: string } {
+  const start = who ? t('plan.cookReminder.notifyOtherStart', { who, title }) : t('plan.cookReminder.notifyStart', { title });
   return {
-    title: t('plan.cookReminder.notifyTitle'),
+    title: who ? t('plan.cookReminder.notifyOtherTitle', { who }) : t('plan.cookReminder.notifyTitle'),
     body:
       missing === undefined
         ? start
@@ -330,10 +361,19 @@ export function cookReminderText(title: string, missing?: number): { title: stri
 }
 
 /**
- * The reminders this device should have: one the day before each day with a meal
- * assigned to the person signed in here ("me" when nobody is), at the chosen time,
- * if that time hasn't passed. A day with several of your meals gets one reminder
- * that names them all.
+ * Does this device remind about a meal with this cook? Yours (the person signed in
+ * here, "me" when nobody is), and, with `people` on, someone without an account.
+ */
+export function remindsHere(ref: CookRef | null | undefined, myUserId: string | undefined, settings: Pick<CookReminderSettings, 'people'>): boolean {
+  return isMine(ref, myUserId) || (settings.people && ref?.kind === 'person');
+}
+
+/**
+ * The reminders this device should have: the day before each day with a meal it
+ * reminds about (remindsHere), at the chosen time, if that time hasn't passed. One
+ * reminder a day per cook, naming all their meals that day: yours, and one for each
+ * person without an account who cooks. `options` names those people ("Mia is
+ * cooking …"); without them, the name saved with the assignment is used.
  */
 export function desiredCookReminders(args: {
   nights: ReminderNight[];
@@ -341,29 +381,37 @@ export function desiredCookReminders(args: {
   myUserId?: string;
   settings: CookReminderSettings;
   now: Date;
+  options?: CookOption[];
 }): CookReminder[] {
   if (!args.settings.on) return [];
-  const byDate = new Map<string, { meal?: MealId; title: string; missing?: number }[]>();
+  // Keyed by the reminder's id after the prefix: the date for yours, "date-<person id>" for someone else's.
+  const groups = new Map<string, { date: string; who?: string; meals: { meal?: MealId; title: string; missing?: number }[] }>();
   const seen = new Set<string>();
   for (const n of args.nights) {
     const key = slotKey(n.date, n.meal);
     const a = args.map[key];
-    if (n.off || !a || seen.has(key) || !isMine(a.cook, args.myUserId)) continue;
+    if (n.off || !a || seen.has(key) || !remindsHere(a.cook, args.myUserId, args.settings)) continue;
     const title = n.title ?? a.recipeTitle;
     if (!title) continue;
     seen.add(key);
-    const list = byDate.get(n.date) ?? [];
-    list.push({ meal: n.meal, title, missing: n.missing });
-    byDate.set(n.date, list);
+    const person = !isMine(a.cook, args.myUserId) && a.cook?.kind === 'person' ? a.cook : undefined;
+    const id = person ? `${n.date}-${person.id}` : n.date;
+    let g = groups.get(id);
+    if (!g) {
+      g = { date: n.date, who: person ? optionFor(person, args.options ?? [], args.myUserId, a.cookName)?.name : undefined, meals: [] };
+      groups.set(id, g);
+    }
+    g.meals.push({ meal: n.meal, title, missing: n.missing });
   }
   const out: CookReminder[] = [];
-  for (const [date, meals] of [...byDate].sort(([a], [b]) => a.localeCompare(b))) {
-    const at = new Date(`${date}T12:00:00`);
+  // By date, and on each day yours first (a date sorts before "date-…").
+  for (const [id, g] of [...groups].sort(([a], [b]) => a.localeCompare(b))) {
+    const at = new Date(`${g.date}T12:00:00`);
     at.setDate(at.getDate() - 1);
     at.setHours(args.settings.hour, args.settings.minute, 0, 0);
     if (at <= args.now) continue;
-    const missing = meals.every((m) => m.missing !== undefined) ? meals.reduce((n, m) => n + m.missing!, 0) : undefined;
-    out.push({ id: `${COOK_REMINDER_PREFIX}${date}`, at, date, ...mealsReminderText(meals, missing) });
+    const missing = g.meals.every((m) => m.missing !== undefined) ? g.meals.reduce((n, m) => n + m.missing!, 0) : undefined;
+    out.push({ id: `${COOK_REMINDER_PREFIX}${id}`, at, date: g.date, ...mealsReminderText(g.meals, missing, g.who) });
   }
   return out;
 }

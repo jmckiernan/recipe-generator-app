@@ -394,7 +394,7 @@ describe('entitlement', () => {
     expect(s.plan).toBe('paid');
     expect(s.onBonus).toBe(true);
     expect(s.bonusUntil?.toISOString()).toBe(later);
-    expect(s.usage.find((u) => u.kind === 'ai')?.limit).toBe(200);
+    expect(s.usage.find((u) => u.kind === 'ai')?.limit).toBe(15);
   });
 
   test('an expired free week is free', () => {

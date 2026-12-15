@@ -580,7 +580,19 @@ export default function PlanScreen() {
         <Card>
           <H2>{t('plan.week.whosCooking')}</H2>
           <Muted>{daytime ? t('plan.week.whosCookingBodyMeals') : t('plan.week.whosCookingBody')}</Muted>
-          <Button label={t('plan.week.rotateCooks')} kind="secondary" onPress={rotateCooks} />
+          <Muted>{t('plan.week.takesTurns')}</Muted>
+          <Row>
+            {cooks.options.map((o) => {
+              const on = cooks.takesTurns(o);
+              return <Chip key={o.key} label={o.name} active={on} onPress={() => cooks.setTakesTurns(o, !on)} />;
+            })}
+          </Row>
+          <Button
+            label={t('plan.week.rotateCooks')}
+            kind="secondary"
+            onPress={rotateCooks}
+            disabled={!cooks.options.some((o) => cooks.takesTurns(o))}
+          />
         </Card>
       )}
       {note && <Text style={{ color: C.primary }}>{note}</Text>}

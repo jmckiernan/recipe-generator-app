@@ -1,11 +1,18 @@
-// The Plan screen's numbers: which plan you're on, today's use against your
-// limits, and what paid adds. Pure, so it's tested without Supabase.
-// Rows come from user_plans, plan_limits and usage_daily (migration 0004) and
-// billing_customers (0009).
+// The Plan screen's numbers: which plan you're on, this period's use against
+// your allowances, and what Individual and Family add. Pure, so it's tested
+// without Supabase. Rows come from user_plans, plan_limits and usage_daily
+// (migration 0004), billing_customers (0009), and my_plan() (0014), which also
+// covers people whose household pays for Family.
 
 import { localeTag, t, type TKey } from '../i18n';
 
-export type PlanName = 'free' | 'paid';
+/** paid = the Individual plan. family = the Family plan, one allowance shared by the household. */
+export type PlanName = 'free' | 'paid' | 'family';
+export type Tier = 'individual' | 'family';
+export type Period = 'day' | 'month';
+
+/** People one Family plan covers, the payer included (same as plan_status() in 0014). */
+export const FAMILY_MAX_PEOPLE = 6;
 
 export interface UserPlanRow {
   plan: PlanName;
@@ -15,7 +22,10 @@ export interface UserPlanRow {
 export interface PlanLimitRow {
   plan: PlanName;
   kind: string;
+  /** The limit per period (the name is older than monthly limits). */
   daily_limit: number;
+  /** Missing before migration 0014: per day. */
+  period?: Period;
 }
 
 export interface UsageRow {
@@ -29,17 +39,40 @@ export interface BillingRow {
   current_period_end: string | null;
 }
 
+/** What my_plan() returns (0014_family_plan.sql). */
+export interface MyPlan {
+  plan: PlanName;
+  /** own | household (someone in the household pays for Family) | gift (paid time from the admin) | invite (a free week) | none */
+  source: 'own' | 'household' | 'gift' | 'invite' | 'none';
+  usage: { kind: string; period: Period; used: number; limit: number }[];
+  family?: { payer_name: string | null; is_payer: boolean; people: number; max_people: number };
+}
+
 export interface UsageLine {
   kind: string;
   label: string;
   used: number;
   limit: number;
-  /** The paid plan's limit for the same thing. */
+  period: Period;
+  /** The Individual plan's limit for the same thing. */
   paidLimit: number;
+}
+
+export interface FamilyInfo {
+  /** The payer's name in the household, if they gave one. */
+  payerName: string | null;
+  isPayer: boolean;
+  /** People covered now, the payer included. */
+  people: number;
+  maxPeople: number;
 }
 
 export interface PlanSummary {
   plan: PlanName;
+  /** Someone else in the household pays for this person's Family plan. */
+  coveredByHousehold: boolean;
+  /** Set on a Family plan. */
+  family?: FamilyInfo;
   /** When paid lapses, if it does. */
   paidUntil: Date | null;
   usage: UsageLine[];
@@ -55,12 +88,27 @@ export interface PlanSummary {
   onBonus: boolean;
 }
 
-/** The kinds the server meters, in display order. Same numbers as the README table. */
-export const KINDS: { kind: string; readonly label: string }[] = [
+/**
+ * The kinds the server meters, in display order. Same numbers as the README
+ * table. `label` heads a usage bar; `unit` goes inside a sentence.
+ */
+export const KINDS: { kind: string; readonly label: string; readonly unit: string }[] = [
   {
     kind: 'ai',
     get label() {
       return t('account.plan.kinds.ai');
+    },
+    get unit() {
+      return t('account.plan.units.ai');
+    },
+  },
+  {
+    kind: 'site_search',
+    get label() {
+      return t('account.plan.kinds.site');
+    },
+    get unit() {
+      return t('account.plan.units.site');
     },
   },
   {
@@ -68,29 +116,42 @@ export const KINDS: { kind: string; readonly label: string }[] = [
     get label() {
       return t('account.plan.kinds.youtube');
     },
+    get unit() {
+      return t('account.plan.units.youtube');
+    },
   },
 ];
 
-/** Shown before the limits load (or when Supabase isn't set up). */
+/** Shown before the limits load (or when Supabase isn't set up). Same as 0014_family_plan.sql. */
 export const DEFAULT_LIMITS: PlanLimitRow[] = [
-  { plan: 'free', kind: 'youtube_search', daily_limit: 5 },
-  { plan: 'paid', kind: 'youtube_search', daily_limit: 50 },
-  { plan: 'free', kind: 'ai', daily_limit: 20 },
-  { plan: 'paid', kind: 'ai', daily_limit: 200 },
+  { plan: 'free', kind: 'ai', daily_limit: 3, period: 'day' },
+  { plan: 'paid', kind: 'ai', daily_limit: 15, period: 'day' },
+  { plan: 'family', kind: 'ai', daily_limit: 30, period: 'day' },
+  { plan: 'free', kind: 'site_search', daily_limit: 2, period: 'month' },
+  { plan: 'paid', kind: 'site_search', daily_limit: 10, period: 'month' },
+  { plan: 'family', kind: 'site_search', daily_limit: 15, period: 'month' },
+  { plan: 'free', kind: 'youtube_search', daily_limit: 5, period: 'day' },
+  { plan: 'paid', kind: 'youtube_search', daily_limit: 50, period: 'day' },
+  { plan: 'family', kind: 'youtube_search', daily_limit: 100, period: 'day' },
 ];
 
-/** Same rule as use_quota(): paid only while paid_until is unset or in the future. */
+/** Same rule as use_quota(): paid or family only while paid_until is unset or in the future. */
 export function effectivePlan(row: UserPlanRow | null | undefined, now: Date): PlanName {
-  if (row?.plan !== 'paid') return 'free';
-  return !row.paid_until || Date.parse(row.paid_until) > now.getTime() ? 'paid' : 'free';
+  if (row?.plan !== 'paid' && row?.plan !== 'family') return 'free';
+  return !row.paid_until || Date.parse(row.paid_until) > now.getTime() ? row.plan : 'free';
 }
 
+/** Individual or Family: both are paid plans. */
+export const isPaidPlan = (plan: PlanName) => plan !== 'free';
+
 /**
- * Free or paid right now: user_plans says paid, or a free week from an invite is running
- * (referral_rewards.bonus_until). The same rule as use_quota() in migration 0012.
+ * Your plan right now from your own rows: user_plans says Individual or Family, or a free
+ * week from an invite is running (referral_rewards.bonus_until). Only a fallback for when
+ * my_plan() (migration 0014) can't be called: it can't see a household's Family plan.
  */
 export function currentPlan(row: UserPlanRow | null | undefined, bonusUntil: string | null | undefined, now: Date): PlanName {
-  if (effectivePlan(row, now) === 'paid') return 'paid';
+  const own = effectivePlan(row, now);
+  if (own !== 'free') return own;
   const bonusMs = bonusUntil ? Date.parse(bonusUntil) : NaN;
   return Number.isFinite(bonusMs) && bonusMs > now.getTime() ? 'paid' : 'free';
 }
@@ -108,41 +169,86 @@ export function summarizePlan(args: {
   now: Date;
   /** referral_rewards.bonus_until; missing before migration 0012 (= no free week). */
   bonusUntil?: string | null;
+  /** my_plan(); null before migration 0014, when the rows above decide. */
+  myPlan?: MyPlan | null;
 }): PlanSummary {
-  // Paid = user_plans says paid OR a free week from an invite is running (same rule as use_quota in 0012).
+  const my = args.myPlan ?? null;
+  // Without my_plan(): paid = user_plans says paid OR a free week from an invite is running (same rule as use_quota in 0012).
   const planned = effectivePlan(args.plan, args.now);
   const bonusMs = args.bonusUntil ? Date.parse(args.bonusUntil) : NaN;
   const bonusUntil = Number.isFinite(bonusMs) && bonusMs > args.now.getTime() ? new Date(bonusMs) : null;
-  const plan: PlanName = planned === 'paid' || bonusUntil ? 'paid' : 'free';
+  const plan: PlanName = my ? my.plan : planned !== 'free' ? planned : bonusUntil ? 'paid' : 'free';
+  const onBonus = my ? my.source === 'invite' : planned === 'free' && Boolean(bonusUntil);
+  const coveredByHousehold = my?.source === 'household';
   const limits = args.limits.length ? args.limits : DEFAULT_LIMITS;
-  const limitOf = (p: PlanName, kind: string) => limits.find((l) => l.plan === p && l.kind === kind)?.daily_limit ?? 0;
-  const usage = KINDS.map(({ kind, label }) => ({
-    kind,
-    label,
-    used: args.usage.filter((u) => u.kind === kind).reduce((n, u) => n + u.used, 0),
-    limit: limitOf(plan, kind),
-    paidLimit: limitOf('paid', kind),
-  }));
-  const paidUntil = plan === 'paid' && args.plan?.paid_until ? new Date(args.plan.paid_until) : null;
+  const rowOf = (p: PlanName, kind: string) => limits.find((l) => l.plan === p && l.kind === kind);
+  const usage: UsageLine[] = KINDS.flatMap(({ kind, label }) => {
+    const mine = my?.usage.find((u) => u.kind === kind);
+    const row = rowOf(plan, kind);
+    // A kind this plan has no allowance for (e.g. site searches before 0014) isn't shown.
+    if (!mine && !row) return [];
+    return [
+      {
+        kind,
+        label,
+        used: mine ? mine.used : args.usage.filter((u) => u.kind === kind).reduce((n, u) => n + u.used, 0),
+        limit: mine ? mine.limit : (row?.daily_limit ?? 0),
+        period: mine?.period ?? row?.period ?? 'day',
+        paidLimit: rowOf('paid', kind)?.daily_limit ?? 0,
+      },
+    ];
+  });
+  // Only your own subscription has an end date to show.
+  const paidUntil = isPaidPlan(plan) && !coveredByHousehold && args.plan?.paid_until ? new Date(args.plan.paid_until) : null;
+  const f = my?.family;
+  const family: FamilyInfo | undefined =
+    plan === 'family'
+      ? {
+          payerName: f?.payer_name ?? null,
+          isPayer: f ? f.is_payer : !coveredByHousehold,
+          people: f?.people ?? 1,
+          maxPeople: f?.max_people ?? FAMILY_MAX_PEOPLE,
+        }
+      : undefined;
 
   let billingNote: string | undefined;
   const b = args.billing;
   const end = b?.current_period_end ? new Date(b.current_period_end) : null;
-  const trialing = plan === 'paid' && b?.subscription_status === 'trialing';
+  // Billing notes are about your own subscription, not one someone else in the household pays for.
+  const own = isPaidPlan(plan) && !coveredByHousehold;
+  const trialing = own && b?.subscription_status === 'trialing';
   if (trialing && end && b?.cancel_at_period_end) billingNote = t('account.plan.note.trialCancelled', { date: shortDate(end) });
   else if (trialing && end) billingNote = t('account.plan.note.trialEnds', { date: shortDate(end) });
   else if (b?.subscription_status === 'past_due') billingNote = t('account.plan.note.pastDue');
-  else if (plan === 'paid' && end && b?.cancel_at_period_end) billingNote = t('account.plan.note.cancelled', { date: shortDate(end) });
-  else if (plan === 'paid' && end && (b?.subscription_status === 'active' || b?.subscription_status === 'trialing')) billingNote = t('account.plan.note.renews', { date: shortDate(end) });
+  else if (own && end && b?.cancel_at_period_end) billingNote = t('account.plan.note.cancelled', { date: shortDate(end) });
+  else if (own && end && (b?.subscription_status === 'active' || b?.subscription_status === 'trialing')) billingNote = t('account.plan.note.renews', { date: shortDate(end) });
 
-  return { plan, paidUntil, usage, canManage: Boolean(b), billingNote, trialing, bonusUntil, onBonus: planned === 'free' && Boolean(bonusUntil) };
+  return { plan, coveredByHousehold, family, paidUntil, usage, canManage: Boolean(b), billingNote, trialing, bonusUntil, onBonus };
 }
 
-/** What paid adds, from the limits, e.g. "200 AI requests a day (free: 20)". */
-export function paidPerks(limits: PlanLimitRow[]): string[] {
+/**
+ * What a plan adds, from the limits: "15 AI requests a day (free: 3)" for
+ * Individual, "30 AI requests a day, shared (free: 3 each)" for Family.
+ */
+export function paidPerks(limits: PlanLimitRow[], tier: Tier = 'individual'): string[] {
   const rows = limits.length ? limits : DEFAULT_LIMITS;
-  const get = (p: PlanName, kind: string) => rows.find((l) => l.plan === p && l.kind === kind)?.daily_limit ?? 0;
-  return KINDS.map(({ kind, label }) => t('account.plan.perk', { paid: get('paid', kind), label, free: get('free', kind) }));
+  const plan: PlanName = tier === 'family' ? 'family' : 'paid';
+  const get = (p: PlanName, kind: string) => rows.find((l) => l.plan === p && l.kind === kind);
+  return KINDS.flatMap(({ kind, unit }) => {
+    const row = get(plan, kind);
+    if (!row) return [];
+    const free = get('free', kind)?.daily_limit ?? 0;
+    const month = (row.period ?? 'day') === 'month';
+    const key: TKey =
+      tier === 'family'
+        ? month
+          ? 'account.plan.perkSharedMonth'
+          : 'account.plan.perkShared'
+        : month
+          ? 'account.plan.perkMonth'
+          : 'account.plan.perk';
+    return [t(key, { paid: row.daily_limit, label: unit, free })];
+  });
 }
 
 /** The message after coming back from Stripe Checkout (?checkout=success|cancelled). */
@@ -171,12 +277,22 @@ export interface PriceInfo {
   intervalCount: number;
 }
 
-/** What POST /api/billing/options returns. */
-export interface BillingOptions {
+export interface PlanPrices {
   monthly: { available: boolean; price: PriceInfo | null };
   yearly: { available: boolean; price: PriceInfo | null };
+}
+
+/** What POST /api/billing/options returns. monthly/yearly are the Individual plan's. */
+export interface BillingOptions extends PlanPrices {
+  /** The Family plan's prices; missing from older servers (= no Family plan). */
+  family?: PlanPrices;
   /** The free trial this person gets at Checkout; 0 = none (or already had one). */
   trialDays: number;
+}
+
+/** The prices for one plan. */
+export function pricesFor(opts: BillingOptions | undefined, tier: Tier): PlanPrices | undefined {
+  return tier === 'family' ? opts?.family : opts;
 }
 
 const ZERO_DECIMAL = new Set(['bif', 'clp', 'djf', 'gnf', 'jpy', 'kmf', 'krw', 'mga', 'pyg', 'rwf', 'ugx', 'vnd', 'vuv', 'xaf', 'xof', 'xpf']);
@@ -229,8 +345,8 @@ export function yearlySavings(monthlyAmount: number | null, yearlyAmount: number
   return pct >= 1 ? t('account.plan.savePct', { pct }) : null;
 }
 
-/** Savings from Stripe's prices, falling back to the display labels. */
-export function savingsFor(opts: BillingOptions | undefined, monthlyLabel?: string, yearlyLabel?: string): string | null {
+/** Savings from Stripe's prices (for the plan given), falling back to the display labels. */
+export function savingsFor(opts: PlanPrices | undefined, monthlyLabel?: string, yearlyLabel?: string): string | null {
   const m = opts?.monthly.price;
   const y = opts?.yearly.price;
   if (m && y && m.currency.toLowerCase() === y.currency.toLowerCase()) {
@@ -242,8 +358,9 @@ export function savingsFor(opts: BillingOptions | undefined, monthlyLabel?: stri
 }
 
 /** The Upgrade button's words. */
-export function upgradeLabel(trialDays: number, period: BillingPeriod): string {
+export function upgradeLabel(trialDays: number, period: BillingPeriod, tier: Tier = 'individual'): string {
   if (trialDays > 0) return t('account.plan.startTrial', { days: trialDays });
+  if (tier === 'family') return period === 'yearly' ? t('account.plan.getFamilyYearly') : t('account.plan.getFamily');
   return period === 'yearly' ? t('account.plan.upgradeYearly') : t('account.plan.upgrade');
 
 }

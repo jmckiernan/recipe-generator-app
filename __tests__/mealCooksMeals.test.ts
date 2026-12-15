@@ -21,6 +21,7 @@ import {
   type CookMap,
   type CookWireRow,
   type PlanNight,
+  type ReminderNight,
 } from '../src/domain/mealCooks';
 import { cookSyncRunner, cookTable, CookTableMissing, sessionMemo, syncCooks, type CookRemote, type CookStore, type CookStoreState } from '../src/sync/cookSync';
 import type { Member } from '../src/domain/household';
@@ -171,6 +172,28 @@ describe('one reminder a day for every meal you cook', () => {
     expect(mealsReminderText([{ meal: 'lunch', title: 'Soup' }, { meal: 'breakfast', title: 'Oats' }]).body).toBe(
       "You're cooking Oats for breakfast and Soup for lunch tomorrow.",
     );
+  });
+
+  test('someone without an account gets their own reminder that day, naming all their meals', () => {
+    const mia = { kind: 'person' as const, id: 'p-mia' };
+    let k: CookMap = {};
+    k = setCook(k, { date: '2026-12-14', meal: 'breakfast' }, me, {}, NOW);
+    k = setCook(k, { date: '2026-12-14', meal: 'lunch' }, mia, { cookName: 'Mia' }, NOW);
+    k = setCook(k, '2026-12-14', mia, { cookName: 'Mia' }, NOW);
+    const nights: ReminderNight[] = [
+      { date: '2026-12-14', meal: 'breakfast', title: 'Pancakes', missing: 1 },
+      { date: '2026-12-14', meal: 'lunch', title: 'Soup', missing: 0 },
+      { date: '2026-12-14', title: 'Chili', missing: 2 },
+    ];
+    const r = desiredCookReminders({ nights, map: k, myUserId: ME, settings, now: NOW });
+    // Yours first, with the plain id; theirs adds the person.
+    expect(r.map((x) => x.id)).toEqual(['cook-reminder-2026-12-14', 'cook-reminder-2026-12-14-p-mia']);
+    expect(r[0].body).toBe("You're cooking Pancakes for breakfast tomorrow. Ingredients missing: 1");
+    expect(r[1].title).toBe('Mia is cooking tomorrow');
+    expect(r[1].body).toBe('Mia is cooking Soup for lunch and Chili for dinner tomorrow. Ingredients missing: 2');
+    // "Also remind me when someone without an account is cooking" off: only yours.
+    const off = desiredCookReminders({ nights, map: k, myUserId: ME, settings: { ...settings, people: false }, now: NOW });
+    expect(off.map((x) => x.id)).toEqual(['cook-reminder-2026-12-14']);
   });
 });
 
