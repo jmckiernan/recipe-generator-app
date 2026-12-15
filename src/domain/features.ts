@@ -76,6 +76,6 @@ export function featureName(id: FeatureId): string {
  * person is known to be on the free plan. While the plan is still loading (undefined),
  * it stays open and the server decides.
  */
-export function featureLocked(access: FeatureAccess, id: FeatureId, plan: 'free' | 'paid' | undefined): boolean {
+export function featureLocked(access: FeatureAccess, id: FeatureId, plan: 'free' | 'paid' | 'family' | undefined): boolean {
   return access[id] === 'paid' && plan === 'free';
 }

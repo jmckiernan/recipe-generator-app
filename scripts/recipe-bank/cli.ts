@@ -6,9 +6,8 @@
 //   import-ai [--limit N]                        add dishes people asked the app's AI for (free)
 //   sample    [--count 3 | --slugs a,b] [--retry] --yes
 //                                                write a few dishes now, to check quality
-//   submit    [--limit N] [--slugs a,b] [--retry] [--budget 25] --yes
-//                                                send the rest as a batch (half price);
-//                                                --slugs only those (if not yet written);
+//   submit    [--limit N | --slugs a,b] [--retry] [--budget 25] --yes
+//                                                send the rest (or these dishes again) as a batch (half price);
 //                                                --budget refuses if it could go over
 //   collect   [--wait]                           fetch finished batches, rebuild the outputs
 //   build                                        rebuild bank.jsonl / report.md / review.md
@@ -115,10 +114,8 @@ async function main() {
       return;
     }
     case 'submit': {
-      // --slugs narrows the batch to dishes added since the rest were written somewhere else
-      // (a fresh machine doesn't know those are done, and would send the whole plan).
-      const only = list(flags.slugs);
-      const briefs = submitList(dishesToSend(store, { retry: flags.retry === true }), only, flags.limit ? num(flags.limit, 0) : undefined);
+      const slugs = list(flags.slugs);
+      const briefs = dishesToSend(store, { retry: flags.retry === true, slugs, limit: flags.limit ? num(flags.limit, 0) : undefined });
       if (!briefs.length) return log('Nothing to send: every planned dish is written or waiting in a batch.');
       const s = spending(store, model ?? DEFAULT_MODEL);
       if (typeof flags.budget === 'string') {

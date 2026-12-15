@@ -188,6 +188,21 @@ export const GROUPS: Record<GroupId, Group> = {
 };
 
 /**
+ * "Cream of" foods aren't cream: cream of tartar is for baking, cream of wheat is a
+ * hot cereal, and cream of coconut and the condensed soups come in cans. Nor is
+ * "cream of chicken soup" chicken, so these go ahead of the meat rules too.
+ * Recipe lines can come through without "of" ("cream tartar"). Soups need "of" or
+ * "soup", so "sour cream chicken" stays chicken. Food saved before these rules is
+ * refiled (REFILED).
+ */
+const CREAM_OF: [RegExp, GroupId][] = [
+  [/\bcream (?:of )?tartar\b/, 'baking'],
+  [/\bcream (?:of )?wheat\b/, 'breakfast'],
+  [/\bcream (?:of )?coconut\b/, 'canned'],
+  [/\bcream of (?:mushroom|chicken|celery|potato)\b|\bcream (?:of )?[a-z]+ soups?\b/, 'canned'],
+];
+
+/**
  * Keyword rules, most specific first. The first rule whose pattern matches the
  * (lowercased) name wins. Order matters: "ice cream sandwich" is ice cream, not
  * a sandwich; "peanut butter" is a nut butter, not butter.
@@ -196,14 +211,15 @@ const RULES: [RegExp, GroupId][] = [
   [/\b(leftover|meal prep)\b/, 'leftovers'],
   [/\b(pedialyte|baby food|baby .*pouch|pouches|toddler|formula|teether)\b/, 'kids'],
   [/\b(ice cream|gelato|sorbet|popsicle|ice pop|freezer pop|frozen yogurt)\b/, 'ice_cream'],
+  ...CREAM_OF,
   [/\b(oatmeal|oats|cereal|granola|muesli|grits)\b/, 'breakfast'],
   [/\bextract\b/, 'extracts'],
   [/\b(cocoa powder|cacao powder)\b/, 'baking'],
   [/\b(seasoning|spice blend|rub|salute|everything but the bagel|pumpkin pie spice|curry powder|taco seasoning|italian seasoning|onion salt|garlic salt|seasoned salt)\b/, 'blends'],
   [/\b(paprika|cumin|turmeric|oregano|cinnamon|nutmeg|ground cloves|whole cloves|ginger powder|ground ginger|chili powder|garlic powder|onion powder|parsley flakes|basil leaves|dried basil|dried thyme|bay leaf|bay leaves|cayenne|red pepper flake|peppercorn|black pepper|allspice|cardamom|coriander|dill weed|rosemary dried|sage|thyme|spice|spices)\b/, 'spices'],
-  [/\b(peanut butter|almond butter|sunbutter|sun butter|cashew butter|nut butter|nutella)\b/, 'nut_butters'],
+  [/\b(peanut butter|almond butter|sunbutter|sun butter|cashew butter|nut butter|nutella|cookie butter|biscoff)\b/, 'nut_butters'],
   [/\b(dip|hummus|salsa|pico de gallo|guacamole|tzatziki|queso)\b/, 'dips'],
-  [/\b(jam|jelly|preserves|marmalade|fruit spread|fruits spread|guava paste|spread)\b/, 'jams'],
+  [/\b(jam|jelly|preserves|marmalade|fruit spread|fruits spread|guava paste|spread|marshmallow (creme|cream|fluff))\b/, 'jams'],
   [/\b(hot sauce|sriracha|buffalo sauce|chili sauce|chili oil|chili crisp|tabasco|gochujang|harissa|sambal)\b/, 'hot_sauce'],
   [/\b(marinara|pasta sauce|pesto|curry sauce|alfredo|tomato sauce|pizza sauce|enchilada sauce|taco sauce|bbq sauce|barbecue sauce|simmer sauce|stir fry sauce|teriyaki)\b/, 'sauces'],
   [/\b(olive oil|sesame oil|avocado oil|vegetable oil|canola oil|coconut oil|cooking spray|vinegar)\b(?!.*\bmayo)/, 'oils'],
@@ -270,13 +286,26 @@ function classifyEnglish(name: string): GroupId {
   return 'other';
 }
 
+/** A name one of the CREAM_OF rules reads. */
+const CREAM_OF_NAME = new RegExp(CREAM_OF.map(([re]) => re.source).join('|'));
+
 /**
  * Groups an older version filed some foods in wrongly. The group is saved with
  * the food (and shared with the household), so a fixed rule alone doesn't reach
- * food added before it: a saved group gives way when today's rules file the name here.
+ * food added before it: a saved group gives way when today's rules file the name
+ * in one of the groups listed for it. Where the old rule misread only some names,
+ * `only` picks them out and the rest stay put (coconut milk reads as Canned, but
+ * one you keep under Milk & cream stays there).
  * Baking → Tortillas: "flour tortillas" read as flour.
+ * Milk & cream, Poultry, Seafood → Baking, Breakfast, Canned: "cream of" foods
+ * read as cream, or as chicken or fish ("cream of chicken soup").
  */
-const REFILED: Partial<Record<GroupId, GroupId>> = { baking: 'tortillas' };
+const REFILED: Partial<Record<GroupId, { to: GroupId[]; only?: RegExp }>> = {
+  baking: { to: ['tortillas'] },
+  milk_cream: { to: ['baking', 'breakfast', 'canned'], only: CREAM_OF_NAME },
+  poultry: { to: ['canned'], only: CREAM_OF_NAME },
+  seafood: { to: ['canned'], only: CREAM_OF_NAME },
+};
 
 /** Saved groups that may need refiling (see savedGroup). */
 export const REFILED_FROM = Object.keys(REFILED) as GroupId[];
@@ -285,7 +314,8 @@ export const REFILED_FROM = Object.keys(REFILED) as GroupId[];
 export function savedGroup(saved: string | null | undefined, name: string): GroupId {
   const now = classify(name);
   if (!saved || !(saved in GROUPS)) return now;
-  return REFILED[saved as GroupId] === now ? now : (saved as GroupId);
+  const r = REFILED[saved as GroupId];
+  return r && r.to.includes(now) && (!r.only || r.only.test(name.toLowerCase())) ? now : (saved as GroupId);
 }
 
 export function groupOf(id: string | undefined, name: string): Group {

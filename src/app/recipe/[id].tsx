@@ -2,7 +2,8 @@
 // high-protein versions, what you have vs need, steps, "I made this" (updates My Food + saves
 // leftovers), and star rating. Your own recipes and ideas can be edited, filled
 // in by the AI, or deleted. Missing ingredients offer swaps from food you have,
-// and "Start cooking" opens cook mode (src/app/cook/[id].tsx).
+// protein powder links to its options on Amazon, and "Start cooking" opens cook
+// mode (src/app/cook/[id].tsx).
 
 import { useCallback, useMemo, useState } from 'react';
 import { Image, Linking, Pressable, Text, View } from 'react-native';
@@ -33,6 +34,8 @@ import { CookingForNote } from '../../components/CookingForNote';
 import { batchesFor } from '../../domain/household';
 import { LeftoverIdeas } from '../../components/LeftoverRemix';
 import { nameForAmount } from '../../domain/scale';
+import { isSimpleMeal, simpleBucket } from '../../domain/simpleMeals';
+import { simpleCountLabel } from '../../components/useSimpleMeals';
 import { displayAmount, displayStep, servingsFactor, unitSystemFor } from '../../domain/units';
 import { halfEggs, panNotes, panPlan, weighsIn } from '../../domain/pans';
 import { isBaking, isDessert } from '../../domain/recipeTypes';
@@ -45,6 +48,8 @@ import { takeMade } from '../../lib/cookSession';
 import { shareRecipe } from '../../lib/shareRecipe';
 import { RecipeNotFound } from '../../components/RecipeNotFound';
 import { GearLinks } from '../../components/GearLinks';
+import { ProteinPowderLink } from '../../components/ProteinPowderLink';
+import { isProteinPowder } from '../../domain/affiliate';
 import { AiHighProtein } from '../../components/AiHighProtein';
 import { PaidLock } from '../../components/PaidLock';
 import { useFeatureLocked } from '../../sync/usePlan';
@@ -375,6 +380,16 @@ export default function RecipeScreen() {
 
             <Card>
               <H2>{t('plan.recipe.ingredients')}</H2>
+              {isSimpleMeal(recipe) && (
+                <Pressable
+                  onPress={() => router.push({ pathname: '/simple-meals', params: { count: String(simpleBucket(recipe)) } })}
+                  accessibilityRole="link"
+                >
+                  <Muted>
+                    {simpleCountLabel(recipe)} · <Text style={{ color: C.primary }}>{t('plan.recipe.moreSimple')}</Text>
+                  </Muted>
+                </Pressable>
+              )}
               {recipe.ingredients.length === 0 && (
                 <Muted>{mine ? t('plan.recipe.noIngredientsMine') : t('plan.recipe.noIngredients')}</Muted>
               )}
@@ -409,6 +424,7 @@ export default function RecipeScreen() {
                         {have || swapped ? '✓' : '○'}{' '}
                         {amt ? <Text style={{ fontWeight: '600' }}>{amt} </Text> : null}
                         {nameForAmount(amt, ing.name)}
+                        {ing.brand ? <Text style={{ color: C.muted, fontSize: 13 }}>{` (${t('plan.recipe.brandTip', { brand: ing.brand })})`}</Text> : null}
                         {!staple && isInSeasonIngredient(ing.name, today) ? (
                           <Text accessibilityLabel={t('plan.recipe.inSeason')} style={{ fontSize: 12 }}>
                             {' '}🍃
@@ -435,6 +451,7 @@ export default function RecipeScreen() {
                       </Text>
                     </Row>
                     {!have && !ing.optional && <SwapHint name={ing.name} chosen={swapped} options={swapOptions(ing.name, swapCtx)} onPick={pickSwap} />}
+                    {isProteinPowder(ing.name) && <ProteinPowderLink name={ing.name} allergies={data.planningProfile.allergies} />}
                   </View>
                 );
               })}

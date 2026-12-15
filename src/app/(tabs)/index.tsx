@@ -39,6 +39,7 @@ import { RecipeSearch } from '../../components/RecipeSearch';
 import { PaidLock } from '../../components/PaidLock';
 import { useFeatureLocked } from '../../sync/usePlan';
 import { MoreByCategory } from '../../components/MoreByCategory';
+import { useSimpleMeals } from '../../components/useSimpleMeals';
 import { Button, useColors, Card, Chip, ExpiryBadge, H2, Input, Muted, Row } from '../../components/ui';
 import { Columns, Grid, LinkCard, Page, Segmented, SectionTitle, useMainColumns, useWide, type PressState } from '../../components/layout';
 import { joinList, localeTag, t as tr } from '../../i18n';
@@ -160,6 +161,8 @@ export default function Tonight() {
     () => bankCoverage(suggestions, items, appSettings.aiOfferMinGoodMatches),
     [suggestions, items, appSettings.aiOfferMinGoodMatches],
   );
+  // For the Simple meals shortcut: how many 2-4 ingredient dishes you can make now.
+  const simpleNow = useSimpleMeals().canMake.length;
   const unlocks = useMemo(
     // The best 3 show; "Show all by category" opens the rest.
     () => (filters.canBuy > 0 ? [] : unlockSuggestions(allRecipes, items, profile).slice(0, 30)),
@@ -360,6 +363,7 @@ export default function Tonight() {
           onChange={setMadeWith}
           counts={gearChoices}
           emptyNote={tr('tonight.madeWith.noneTonight')}
+          browseAll
           note={
             notOwned.length
               ? tr('tonight.madeWith.overridesGear', { tools: joinList(notOwned.map(gearLabel)), filter: tr('tonight.filters.gearOnly') })
@@ -562,6 +566,11 @@ export default function Tonight() {
 
   const shortcuts = (
     <View style={{ gap: 10 }}>
+      <LinkCard
+        href="/simple-meals"
+        title={tr('library.simpleMealsScreen.title')}
+        body={simpleNow ? tr('library.simpleMealsScreen.linkBodyNow', { count: simpleNow }) : tr('library.simpleMealsScreen.linkBody')}
+      />
       <LinkCard href="/plan" title={tr('tonight.shortcuts.planTitle')} body={tr('tonight.shortcuts.planBody')} />
       <LinkCard href="/meal-prep" title={tr('tonight.shortcuts.prepTitle')} body={tr('tonight.shortcuts.prepBody')} />
       <LinkCard

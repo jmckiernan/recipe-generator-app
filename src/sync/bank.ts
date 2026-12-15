@@ -49,6 +49,9 @@ const Ingredient = z.object({
   use: z.enum(['all', 'half', 'some']),
   optional: z.boolean().optional(),
   amount: z.string().optional(),
+  // What a packaged product hides ("pesto" → pine nut): the allergy filter reads it.
+  contains: z.array(z.string()).optional(),
+  brand: z.string().optional(),
 });
 
 const BankRecipe = z.object({

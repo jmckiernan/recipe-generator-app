@@ -35,8 +35,12 @@ export type RecipeTypeId =
  */
 type Group = 'meal' | 'diet' | 'dish' | 'method';
 
-const MEAT = /\b(chicken|beef|steak|turkey|pork|ham|bacon|sausage|chorizo|pepperoni|salami|prosciutto|lamb|meatball|ground meat|hot dog)\b/;
-const FISH = /\b(shrimp|prawn|salmon|tuna|fish|cod|tilapia|halibut|crab|lobster|scallop|clam|mussel|anchov|sardine)\w*/;
+/** Meat in an ingredient name. Shared with the recipe bank generator's vegetarian tag (scripts/recipe-bank/validate.ts). */
+export const MEAT =
+  /\b(chicken|beef|steak|turkey|pork|ham|bacon|sausage|chorizo|pepperoni|salami|prosciutto|lamb|meatball|ground meat|hot dog|pancetta|guanciale|lardons?|mortadella|soppressata|capicola|coppa|speck|bresaola|nduja|kielbasa|andouille|bratwurst|pastrami|brisket|spam|luncheon meat|lunch meat|deli meat|cold cuts|chicharrons?|chicharrones|pork rinds?|duck|veal|venison|bison|lard|suet|tallow|schmaltz)\b/;
+/** Fish and shellfish in an ingredient name (not "oyster mushroom"). Shared with the generator's seafood tag. */
+export const FISH =
+  /\b(shrimp|prawn|salmon|tuna|fish|cod|tilapia|halibut|crab|lobster|scallop|clam|mussel|anchov|sardine|oyster(?! mushroom)|squid|calamari|octopus|crawfish|crayfish|langoustine|trout|mackerel|haddock|pollock|snapper|swordfish|mahi|catfish|herring|bonito|branzino|sea bass|flounder|lox|caviar)\w*/;
 
 /** Protein a serving needs to count as high protein. */
 export const HIGH_PROTEIN_GRAMS = 30;
@@ -200,9 +204,9 @@ export function isSweet(r: Recipe): boolean {
   return SWEET_BREAKFAST.test(t) && !SAVORY.test(t);
 }
 
-/** Sides, desserts and bakes: part of a meal (or a treat), not the meal itself. */
+/** Sides, snacks, desserts and bakes: part of a meal, between meals or a treat, not the meal itself. */
 export function isSide(r: Recipe): boolean {
-  return has(r, 'side', 'dessert') || isDessert(r) || isBaking(r);
+  return has(r, 'side', 'snack', 'dessert') || isDessert(r) || isBaking(r);
 }
 
 const hasMealTag = (r: Recipe) => has(r, 'breakfast', 'brunch', 'lunch', 'dinner');
@@ -217,11 +221,15 @@ const isDinner = (r: Recipe) =>
   !isSide(r) &&
   (r.kind === 'recipe' || has(r, 'dinner', 'pasta', 'soup', 'stir-fry', 'sheet-pan', 'tacos', 'seafood', 'comfort', 'bowl'));
 
-export type MealId = 'breakfast' | 'lunch' | 'dinner' | 'dessert';
-export const MEALS: MealId[] = ['breakfast', 'lunch', 'dinner', 'dessert'];
+/** The day's meals: what Week plan plans and cooks are set for. Dessert is a treat on top. */
+export type DayMeal = 'breakfast' | 'lunch' | 'dinner';
+export const DAY_MEALS: DayMeal[] = ['breakfast', 'lunch', 'dinner'];
+/** Tonight's meal chips: the day's meals and dessert. */
+export type MealId = DayMeal | 'dessert';
+export const MEALS: MealId[] = [...DAY_MEALS, 'dessert'];
 
 /** The meal for this time of day: breakfast before 11 am, lunch before 3 pm, then dinner. */
-export function mealAt(when: Date = new Date()): MealId {
+export function mealAt(when: Date = new Date()): DayMeal {
   const h = when.getHours();
   return h < 11 ? 'breakfast' : h < 15 ? 'lunch' : 'dinner';
 }

@@ -1,11 +1,14 @@
 // "Made with": filter recipes by the appliance they use (air fryer, Ninja Creami…).
-// Compact: one "Made with…" chip opens a sheet of every appliance that has recipes,
+// Compact: one "Made with…" chip opens a dialog of every appliance that has recipes,
 // with its count ("Ninja Creami · 15"), most first. What you pick shows as removable
 // chips. Picking several means any of them. `inline` also shows the top few as chips
-// right in the row (Collections). Used on Collections, Tonight and Week plan.
+// right in the row (Collections). Used on Collections, Tonight, Week plan and the
+// "Search recipes" box (every recipe, not just tonight's ideas).
+// The dialog sits in the middle of the screen, like the app's other dialogs.
 
 import { useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { router } from 'expo-router';
 import { gearLabel } from '../domain/equipment';
 import type { GearCount } from '../domain/search';
 import { useT } from '../i18n/LanguageProvider';
@@ -17,8 +20,10 @@ export function MadeWithPicker({
   counts,
   inline = 0,
   label,
+  sheetIntro,
   emptyNote,
   note,
+  browseAll,
 }: {
   value: string[];
   onChange: (next: string[]) => void;
@@ -27,10 +32,17 @@ export function MadeWithPicker({
   /** How many of the top appliances to show as chips in the row. 0 = only the "Made with…" chip. */
   inline?: number;
   label?: string;
-  /** Shown in the sheet when no appliance has recipes here. */
+  /** The line under the dialog's title (what picking does here). */
+  sheetIntro?: string;
+  /** Shown in the dialog when no appliance has recipes here. */
   emptyNote?: string;
   /** A line under the chips (e.g. how this works with "Only recipes I have the gear for"). */
   note?: string;
+  /**
+   * A link in the dialog to every recipe made with an appliance (Collections), for when
+   * this list is already narrowed by other filters (Tonight, Week plan).
+   */
+  browseAll?: boolean;
 }) {
   const { t } = useT();
   const C = useColors();
@@ -66,21 +78,20 @@ export function MadeWithPicker({
       {!!note && <Muted>{note}</Muted>}
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
         <Pressable
-          style={{ flex: 1, backgroundColor: C.overlay, justifyContent: 'flex-end', alignItems: 'center' }}
+          style={{ flex: 1, backgroundColor: C.overlay, justifyContent: 'center', alignItems: 'center', padding: 16 }}
           onPress={() => setOpen(false)}
           accessibilityLabel={t('common.close')}
         >
           <Pressable
-            // Taps inside the sheet stay in the sheet.
+            // Taps inside the dialog stay in the dialog.
             onPress={() => undefined}
             accessibilityRole="none"
             style={{
               width: '100%',
               maxWidth: 560,
-              maxHeight: '80%',
+              maxHeight: '92%',
               backgroundColor: C.card,
-              borderTopLeftRadius: 18,
-              borderTopRightRadius: 18,
+              borderRadius: 18,
               padding: 16,
               gap: 10,
             }}
@@ -91,8 +102,8 @@ export function MadeWithPicker({
                 <Text style={{ fontSize: 22, color: C.muted }}>×</Text>
               </Pressable>
             </Row>
-            <Muted>{t('tonight.madeWith.sheetIntro')}</Muted>
-            <ScrollView contentContainerStyle={{ gap: 6 }} style={{ flexGrow: 0 }}>
+            <Muted>{sheetIntro ?? t('tonight.madeWith.sheetIntro')}</Muted>
+            <ScrollView contentContainerStyle={{ gap: 6 }} style={{ flexGrow: 0, flexShrink: 1 }}>
               {counts.length === 0 && value.length === 0 ? (
                 <Muted>{emptyNote ?? t('tonight.madeWith.none')}</Muted>
               ) : (
@@ -108,6 +119,19 @@ export function MadeWithPicker({
                 </Row>
               )}
             </ScrollView>
+            {browseAll && (
+              <Pressable
+                onPress={() => {
+                  setOpen(false);
+                  router.push({ pathname: '/collections', params: value.length ? { gear: value.join(',') } : {} });
+                }}
+                accessibilityRole="link"
+                hitSlop={6}
+                testID="made-with-browse-all"
+              >
+                <Text style={{ color: C.primary, fontWeight: '600' }}>{t('tonight.madeWith.browseAll')}</Text>
+              </Pressable>
+            )}
             <Row>
               <View style={{ flex: 1 }}>
                 <Button label={t('tonight.madeWith.done')} onPress={() => setOpen(false)} />

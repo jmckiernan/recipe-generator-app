@@ -1,0 +1,5866 @@
+{
+  "total": 350,
+  "briefs": [
+    {
+      "title": "Melted ice cream French toast",
+      "meal": "breakfast",
+      "protein": "dairy",
+      "cuisine": "american",
+      "minutes": 20,
+      "idea": "Melted custard-style ice cream is a ready-made French toast custard: soak thick slices of day-old brioche briefly and cook over medium-low so the sugars caramelize without burning.",
+      "slug": "melted-ice-cream-french-toast",
+      "simple": {
+        "ingredients": [
+          "brioche",
+          "ice cream"
+        ],
+        "brands": {
+          "ice cream": "Haagen-Dazs"
+        },
+        "optional": "raspberry"
+      }
+    },
+    {
+      "title": "Two-ingredient banana pancakes",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "Mash a very ripe, freckled banana completely smooth with the eggs and cook small, thin pancakes over medium-low so they set before you flip.",
+      "slug": "two-ingredient-banana-pancakes",
+      "simple": {
+        "ingredients": [
+          "banana",
+          "egg"
+        ],
+        "optional": "maple syrup"
+      }
+    },
+    {
+      "title": "Chili crisp fried eggs",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "chinese",
+      "minutes": 8,
+      "idea": "Fry the eggs right in a spoonful of chili crisp and its oil over medium-high so the whites puff and go lacy while the chili flakes toast.",
+      "slug": "chili-crisp-fried-eggs",
+      "simple": {
+        "ingredients": [
+          "egg",
+          "chili crisp"
+        ],
+        "brands": {
+          "chili crisp": "Lao Gan Ma"
+        },
+        "optional": "green onion"
+      }
+    },
+    {
+      "title": "Cloud eggs",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "american",
+      "minutes": 20,
+      "idea": "Whip the whites to stiff peaks with finely grated parmesan, bake them as nests until golden, then slip the yolks into the centers for the last few minutes.",
+      "slug": "cloud-eggs",
+      "simple": {
+        "ingredients": [
+          "egg",
+          "parmesan"
+        ]
+      }
+    },
+    {
+      "title": "Strawberry kefir overnight oats",
+      "meal": "breakfast",
+      "protein": "dairy",
+      "cuisine": "american",
+      "minutes": 485,
+      "idea": "Kefir soaks oats into a tangy, creamy, lightly sweet porridge with no cooking: about 1 part oats to 1 1/2 parts kefir, left overnight.",
+      "slug": "strawberry-kefir-overnight-oats",
+      "simple": {
+        "ingredients": [
+          "rolled oats",
+          "strawberry kefir"
+        ],
+        "brands": {
+          "strawberry kefir": "Lifeway"
+        }
+      }
+    },
+    {
+      "title": "Sheet-pan blueberry pancakes",
+      "meal": "breakfast",
+      "protein": "dairy",
+      "cuisine": "american",
+      "minutes": 25,
+      "idea": "Spread just-add-water batter in an oiled sheet pan, scatter the blueberries on top so they don't sink, and bake until golden and springy; cut into squares to feed everyone at once.",
+      "slug": "sheet-pan-blueberry-pancakes",
+      "simple": {
+        "ingredients": [
+          "pancake mix",
+          "blueberry"
+        ],
+        "brands": {
+          "pancake mix": "Krusteaz"
+        },
+        "optional": "maple syrup"
+      }
+    },
+    {
+      "title": "Boursin soft-scrambled eggs",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "french",
+      "minutes": 10,
+      "idea": "Cook the eggs low and slow while stirring constantly, then fold in cubes of herb cheese off the heat so they melt into creamy pockets.",
+      "slug": "boursin-soft-scrambled-eggs",
+      "simple": {
+        "ingredients": [
+          "egg",
+          "garlic and herb cheese spread"
+        ],
+        "brands": {
+          "garlic and herb cheese spread": "Boursin"
+        },
+        "optional": "chive"
+      }
+    },
+    {
+      "title": "Two-ingredient bagels",
+      "meal": "breakfast",
+      "protein": "dairy",
+      "cuisine": "american",
+      "minutes": 40,
+      "idea": "Knead self-rising flour into thick full-fat Greek yogurt just until smooth, shape rings, brush with water and bake hot until deep golden.",
+      "slug": "two-ingredient-bagels",
+      "simple": {
+        "ingredients": [
+          "self-rising flour",
+          "greek yogurt"
+        ],
+        "optional": "everything bagel seasoning"
+      }
+    },
+    {
+      "title": "Eggs in purgatory",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "italian",
+      "minutes": 20,
+      "idea": "Simmer the spicy tomato sauce until thick enough to hold a well, then poach the eggs covered just until the whites set; eat straight from the pan with bread.",
+      "slug": "eggs-in-purgatory",
+      "simple": {
+        "ingredients": [
+          "arrabbiata sauce",
+          "egg"
+        ],
+        "brands": {
+          "arrabbiata sauce": "Rao's"
+        },
+        "optional": "parmesan"
+      }
+    },
+    {
+      "title": "Tikka masala baked eggs",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "indian",
+      "minutes": 20,
+      "idea": "Reduce the simmer sauce until rich and thick, nestle in the eggs, cover and cook until the whites are just set: egg curry for breakfast.",
+      "slug": "tikka-masala-baked-eggs",
+      "simple": {
+        "ingredients": [
+          "tikka masala simmer sauce",
+          "egg"
+        ],
+        "brands": {
+          "tikka masala simmer sauce": "Maya Kaimal"
+        },
+        "optional": "cilantro"
+      }
+    },
+    {
+      "title": "Brown butter oatmeal",
+      "meal": "breakfast",
+      "protein": "dairy",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "Brown the butter first and toast the oats in it until they smell nutty before adding water, then salt it properly; it tastes like an oatmeal cookie.",
+      "slug": "brown-butter-oatmeal",
+      "simple": {
+        "ingredients": [
+          "rolled oats",
+          "butter"
+        ],
+        "optional": "brown sugar"
+      }
+    },
+    {
+      "title": "Cheddar grits with a jammy egg",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "southern",
+      "minutes": 25,
+      "idea": "Cook the grits a little loose, beat in plenty of sharp cheddar and top each bowl with a 6 1/2-minute egg so the yolk becomes the sauce.",
+      "slug": "cheddar-grits-with-a-jammy-egg",
+      "simple": {
+        "ingredients": [
+          "quick grits",
+          "sharp cheddar",
+          "egg"
+        ]
+      }
+    },
+    {
+      "title": "Sweet potato and sausage hash",
+      "meal": "breakfast",
+      "protein": "pork",
+      "cuisine": "american",
+      "minutes": 35,
+      "idea": "Brown the sausage first, then crisp small sweet potato cubes in its fat before cracking eggs into wells and covering until set.",
+      "slug": "sweet-potato-and-sausage-hash",
+      "simple": {
+        "ingredients": [
+          "sweet potato",
+          "breakfast sausage",
+          "egg"
+        ]
+      }
+    },
+    {
+      "title": "Greek yogurt with honey and walnuts",
+      "meal": "breakfast",
+      "protein": "dairy",
+      "cuisine": "greek",
+      "minutes": 5,
+      "idea": "Toast the walnuts until fragrant, spoon them over thick strained Greek yogurt and pour over good honey, the classic Athenian breakfast.",
+      "slug": "greek-yogurt-with-honey-and-walnuts",
+      "simple": {
+        "ingredients": [
+          "greek yogurt",
+          "honey",
+          "walnut"
+        ]
+      }
+    },
+    {
+      "title": "Bircher muesli",
+      "meal": "breakfast",
+      "protein": "dairy",
+      "cuisine": "swiss",
+      "minutes": 485,
+      "idea": "Grate a tart apple, skin and all, into the oats and yogurt with a splash of water and let it soak overnight into a creamy, bright muesli.",
+      "slug": "bircher-muesli",
+      "simple": {
+        "ingredients": [
+          "rolled oats",
+          "apple",
+          "plain yogurt"
+        ],
+        "optional": "honey"
+      }
+    },
+    {
+      "title": "Kaya toast",
+      "meal": "breakfast",
+      "protein": "vegetable",
+      "cuisine": "singaporean",
+      "minutes": 10,
+      "idea": "Toast thin white bread until crisp, then sandwich a thick layer of coconut-pandan kaya with cold slabs of butter, the Singapore coffee-shop way.",
+      "slug": "kaya-toast",
+      "simple": {
+        "ingredients": [
+          "white bread",
+          "kaya coconut jam",
+          "butter"
+        ]
+      }
+    },
+    {
+      "title": "Maple sage breakfast sausage",
+      "meal": "breakfast",
+      "protein": "pork",
+      "cuisine": "american",
+      "minutes": 20,
+      "idea": "Mix ground pork with a little maple syrup, chopped fresh sage, salt and plenty of pepper, form thin patties and sear until browned and cooked through to 160°F.",
+      "slug": "maple-sage-breakfast-sausage",
+      "simple": {
+        "ingredients": [
+          "ground pork",
+          "maple syrup",
+          "sage"
+        ]
+      }
+    },
+    {
+      "title": "Bacon and egg puff pastry tarts",
+      "meal": "breakfast",
+      "protein": "pork",
+      "cuisine": "british",
+      "minutes": 35,
+      "idea": "Score a border into puff pastry squares and bake until puffed, press the centers down, then fill with gruyere and crisp bacon and bake again with an egg in each.",
+      "slug": "bacon-and-egg-puff-pastry-tarts",
+      "simple": {
+        "ingredients": [
+          "puff pastry",
+          "egg",
+          "bacon",
+          "gruyere"
+        ],
+        "brands": {
+          "puff pastry": "Dufour or Pepperidge Farm"
+        },
+        "optional": "chive"
+      }
+    },
+    {
+      "title": "Chilaquiles rojos",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "mexican",
+      "minutes": 20,
+      "idea": "Simmer the enchilada sauce until slightly thick, toss in sturdy tortilla chips just long enough to soften at the edges, then top with fried eggs and crumbled queso fresco.",
+      "slug": "chilaquiles-rojos",
+      "simple": {
+        "ingredients": [
+          "tortilla chip",
+          "red enchilada sauce",
+          "egg",
+          "queso fresco"
+        ]
+      }
+    },
+    {
+      "title": "Tortellini in brodo",
+      "meal": "lunch",
+      "protein": "dairy",
+      "cuisine": "italian",
+      "minutes": 20,
+      "idea": "Cook the tortellini directly in well-seasoned simmering broth so they flavor it, and serve in shallow bowls the way they do in Bologna.",
+      "slug": "tortellini-in-brodo",
+      "simple": {
+        "ingredients": [
+          "cheese tortellini",
+          "chicken broth"
+        ],
+        "optional": "parmesan"
+      }
+    },
+    {
+      "title": "Two-can black bean soup",
+      "meal": "lunch",
+      "protein": "legume",
+      "cuisine": "mexican",
+      "minutes": 20,
+      "idea": "Simmer the beans in their liquid with a jar of chunky salsa, then blend half and leave half whole for a soup with body and bite.",
+      "slug": "two-can-black-bean-soup",
+      "simple": {
+        "ingredients": [
+          "canned black bean",
+          "salsa"
+        ],
+        "optional": "sour cream"
+      }
+    },
+    {
+      "title": "Zaru soba",
+      "meal": "lunch",
+      "protein": "vegetable",
+      "cuisine": "japanese",
+      "minutes": 15,
+      "idea": "Boil the soba, then rinse it hard under cold water to wash off the starch and chill it; dip each bite into cold diluted tsuyu.",
+      "slug": "zaru-soba",
+      "simple": {
+        "ingredients": [
+          "soba",
+          "tsuyu"
+        ],
+        "brands": {
+          "tsuyu": "Kikkoman Memmi"
+        },
+        "optional": "green onion"
+      }
+    },
+    {
+      "title": "Kimchi grilled cheese",
+      "meal": "lunch",
+      "protein": "dairy",
+      "cuisine": "korean",
+      "minutes": 15,
+      "idea": "Squeeze the kimchi dry and chop it, layer it between plenty of cheddar and cook the sandwich slowly so the bread crisps as the cheese melts.",
+      "slug": "kimchi-grilled-cheese",
+      "simple": {
+        "ingredients": [
+          "sourdough bread",
+          "sharp cheddar",
+          "kimchi"
+        ]
+      }
+    },
+    {
+      "title": "Salted salmon onigiri",
+      "meal": "lunch",
+      "protein": "seafood",
+      "cuisine": "japanese",
+      "minutes": 40,
+      "idea": "Salt and broil the salmon, flake it into warm rice, shape firm triangles with wet salted hands and wrap each in crisp nori just before eating.",
+      "slug": "salted-salmon-onigiri",
+      "simple": {
+        "ingredients": [
+          "sushi rice",
+          "salmon fillet",
+          "nori"
+        ]
+      }
+    },
+    {
+      "title": "Chicken salad with grapes",
+      "meal": "lunch",
+      "protein": "chicken",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "Shred the chicken and fold it with just enough mayo to bind and halved cold grapes for sweet bursts; season boldly with salt and pepper.",
+      "slug": "chicken-salad-with-grapes",
+      "simple": {
+        "ingredients": [
+          "rotisserie chicken",
+          "mayonnaise",
+          "red grape"
+        ],
+        "brands": {
+          "mayonnaise": "Duke's"
+        }
+      }
+    },
+    {
+      "title": "Carrot miso soup",
+      "meal": "lunch",
+      "protein": "vegetable",
+      "cuisine": "japanese",
+      "minutes": 35,
+      "idea": "Cook carrots slowly in butter, simmer until very soft and blend smooth, then whisk in white miso off the heat so it stays bright and savory.",
+      "slug": "carrot-miso-soup",
+      "simple": {
+        "ingredients": [
+          "carrot",
+          "white miso",
+          "butter"
+        ]
+      }
+    },
+    {
+      "title": "Pesto burrata naan pizza",
+      "meal": "lunch",
+      "protein": "dairy",
+      "cuisine": "italian",
+      "minutes": 15,
+      "idea": "Bake the naan until crisp, spread with pesto and return it to the oven briefly, then tear cold burrata over the top so it stays creamy.",
+      "slug": "pesto-burrata-naan-pizza",
+      "simple": {
+        "ingredients": [
+          "naan",
+          "pesto",
+          "burrata"
+        ]
+      }
+    },
+    {
+      "title": "Southern tomato sandwich",
+      "meal": "lunch",
+      "protein": "vegetable",
+      "cuisine": "southern",
+      "minutes": 5,
+      "idea": "Thick slices of peak-summer tomato, salted and peppered, on soft white bread slathered with tangy mayo: eat it over the sink.",
+      "slug": "southern-tomato-sandwich",
+      "simple": {
+        "ingredients": [
+          "white bread",
+          "ripe tomato",
+          "mayonnaise"
+        ],
+        "brands": {
+          "mayonnaise": "Duke's"
+        }
+      }
+    },
+    {
+      "title": "Kamatama udon",
+      "meal": "lunch",
+      "protein": "egg",
+      "cuisine": "japanese",
+      "minutes": 10,
+      "idea": "Toss steaming-hot udon straight from the pot with a beaten egg so it turns silky and coats the noodles, then season with tsuyu.",
+      "slug": "kamatama-udon",
+      "simple": {
+        "ingredients": [
+          "udon",
+          "egg",
+          "tsuyu"
+        ],
+        "brands": {
+          "tsuyu": "Kikkoman Memmi"
+        },
+        "optional": "green onion"
+      }
+    },
+    {
+      "title": "Cheese and pickle sandwich",
+      "meal": "lunch",
+      "protein": "dairy",
+      "cuisine": "british",
+      "minutes": 5,
+      "idea": "Thick slices of sharp aged cheddar with a generous layer of chunky sweet-sour brown pickle on crusty bread, the pub classic.",
+      "slug": "cheese-and-pickle-sandwich",
+      "simple": {
+        "ingredients": [
+          "crusty bread",
+          "aged cheddar",
+          "brown pickle"
+        ],
+        "brands": {
+          "brown pickle": "Branston"
+        }
+      }
+    },
+    {
+      "title": "Hummus with spiced lamb",
+      "meal": "lunch",
+      "protein": "beef",
+      "cuisine": "middle eastern",
+      "minutes": 20,
+      "idea": "Brown the lamb hard with baharat until crisp in spots, then spoon it, sizzling with its fat, over a swoosh of hummus with warm pita.",
+      "slug": "hummus-with-spiced-lamb",
+      "simple": {
+        "ingredients": [
+          "ground lamb",
+          "baharat",
+          "hummus",
+          "pita"
+        ],
+        "optional": "pine nut"
+      }
+    },
+    {
+      "title": "Peanut chili crisp noodles",
+      "meal": "lunch",
+      "protein": "legume",
+      "cuisine": "chinese",
+      "minutes": 15,
+      "idea": "Whisk peanut butter, soy sauce and chili crisp with hot noodle water into a glossy sauce and toss with chewy wheat noodles.",
+      "slug": "peanut-chili-crisp-noodles",
+      "simple": {
+        "ingredients": [
+          "wheat noodle",
+          "peanut butter",
+          "chili crisp",
+          "soy sauce"
+        ],
+        "brands": {
+          "chili crisp": "Lao Gan Ma"
+        },
+        "optional": "green onion"
+      }
+    },
+    {
+      "title": "Scallion oil noodles",
+      "meal": "lunch",
+      "protein": "vegetable",
+      "cuisine": "chinese",
+      "minutes": 25,
+      "idea": "Fry a big bunch of green onions slowly in oil until dark and crisp, then stir soy sauce and sugar into the hot scallion oil and toss with noodles (Shanghai cong you ban mian).",
+      "slug": "scallion-oil-noodles",
+      "simple": {
+        "ingredients": [
+          "wheat noodle",
+          "green onion",
+          "soy sauce",
+          "sugar"
+        ]
+      }
+    },
+    {
+      "title": "Shoyu ahi poke",
+      "meal": "lunch",
+      "protein": "seafood",
+      "cuisine": "hawaiian",
+      "minutes": 15,
+      "idea": "Cube very cold sushi-grade tuna and toss it with soy, a little sesame oil and green onion just before eating so the fish stays firm.",
+      "slug": "shoyu-ahi-poke",
+      "simple": {
+        "ingredients": [
+          "sushi-grade ahi tuna",
+          "soy sauce",
+          "sesame oil",
+          "green onion"
+        ]
+      }
+    },
+    {
+      "title": "Hot honey chicken thighs",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "american",
+      "minutes": 40,
+      "idea": "Start the thighs skin-side down in a cold pan to render the fat slowly, finish in the oven to 165°F, and brush on hot honey only in the last minutes so it glazes without burning.",
+      "slug": "hot-honey-chicken-thighs",
+      "simple": {
+        "ingredients": [
+          "chicken thigh",
+          "hot honey"
+        ],
+        "brands": {
+          "hot honey": "Mike's Hot Honey"
+        }
+      }
+    },
+    {
+      "title": "Pomegranate molasses chicken",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "middle eastern",
+      "minutes": 45,
+      "idea": "Roast the thighs until the skin is crisp, then brush with tart pomegranate molasses and return to the oven so it lacquers into a sticky sweet-sour glaze.",
+      "slug": "pomegranate-molasses-chicken",
+      "simple": {
+        "ingredients": [
+          "chicken thigh",
+          "pomegranate molasses"
+        ]
+      }
+    },
+    {
+      "title": "Roast chicken with two lemons",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "italian",
+      "minutes": 90,
+      "idea": "Salt the bird well ahead, push two pricked lemons into the cavity so they steam it from inside, and roast hot without any fat or basting; spoon the lemony juices over the carved meat.",
+      "slug": "roast-chicken-with-two-lemons",
+      "simple": {
+        "ingredients": [
+          "whole chicken",
+          "lemon"
+        ]
+      }
+    },
+    {
+      "title": "Baking powder crispy wings",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "american",
+      "minutes": 60,
+      "idea": "Toss very dry wings with baking powder and salt, rest them uncovered on a rack, then bake low and then hot so the skin blisters as crisp as fried.",
+      "slug": "baking-powder-crispy-wings",
+      "simple": {
+        "ingredients": [
+          "chicken wing",
+          "baking powder"
+        ]
+      }
+    },
+    {
+      "title": "Pickle-brined chicken",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "southern",
+      "minutes": 200,
+      "idea": "Brine pounded chicken breasts in the juice from a jar of dill pickles for a few hours so they season deeply and stay juicy, then sear hard to 165°F.",
+      "slug": "pickle-brined-chicken",
+      "simple": {
+        "ingredients": [
+          "chicken breast",
+          "dill pickle"
+        ]
+      }
+    },
+    {
+      "title": "Chicken in mole",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "mexican",
+      "minutes": 45,
+      "idea": "Fry the mole paste briefly in oil to wake it up, thin it with water into a rich sauce and simmer browned chicken in it until tender.",
+      "slug": "chicken-in-mole",
+      "simple": {
+        "ingredients": [
+          "chicken thigh",
+          "mole paste"
+        ],
+        "brands": {
+          "mole paste": "Dona Maria"
+        }
+      }
+    },
+    {
+      "title": "Mojo pork tenderloin",
+      "meal": "dinner",
+      "protein": "pork",
+      "cuisine": "cuban",
+      "minutes": 240,
+      "idea": "Marinate the tenderloin in garlicky citrus mojo, sear it hard and roast to 145°F, then boil down the marinade into a quick sauce.",
+      "slug": "mojo-pork-tenderloin",
+      "simple": {
+        "ingredients": [
+          "pork tenderloin",
+          "mojo marinade"
+        ],
+        "brands": {
+          "mojo marinade": "Goya Mojo Criollo"
+        }
+      }
+    },
+    {
+      "title": "Crispy hoisin pork belly",
+      "meal": "dinner",
+      "protein": "pork",
+      "cuisine": "chinese",
+      "minutes": 75,
+      "idea": "Roast cubes of pork belly until the fat renders and the edges crisp, pour off the fat, then toss with hoisin in the hot pan until sticky.",
+      "slug": "crispy-hoisin-pork-belly",
+      "simple": {
+        "ingredients": [
+          "pork belly",
+          "hoisin sauce"
+        ],
+        "brands": {
+          "hoisin sauce": "Lee Kum Kee"
+        }
+      }
+    },
+    {
+      "title": "Sausage and grapes",
+      "meal": "dinner",
+      "protein": "pork",
+      "cuisine": "italian",
+      "minutes": 35,
+      "idea": "Brown the sausages, then roast them with whole red grapes until the grapes blister and burst into a sweet, jammy sauce (salsiccia e uva).",
+      "slug": "sausage-and-grapes",
+      "simple": {
+        "ingredients": [
+          "italian sausage",
+          "red grape"
+        ]
+      }
+    },
+    {
+      "title": "Kielbasa and sauerkraut",
+      "meal": "dinner",
+      "protein": "pork",
+      "cuisine": "polish",
+      "minutes": 40,
+      "idea": "Brown the kielbasa, then braise it with drained sauerkraut until the kraut softens and soaks up the smoky fat.",
+      "slug": "kielbasa-and-sauerkraut",
+      "simple": {
+        "ingredients": [
+          "kielbasa",
+          "sauerkraut"
+        ]
+      }
+    },
+    {
+      "title": "Butter-basted ribeye",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "american",
+      "minutes": 30,
+      "idea": "Dry and salt the steak ahead, sear it in a ripping-hot pan, then add butter and baste as it foams until 130°F for medium-rare, and rest it.",
+      "slug": "butter-basted-ribeye",
+      "simple": {
+        "ingredients": [
+          "ribeye steak",
+          "butter"
+        ]
+      }
+    },
+    {
+      "title": "Galbi",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "korean",
+      "minutes": 200,
+      "idea": "Marinate thin flanken-cut short ribs for a few hours, then grill or broil very hot so the sugars char before the meat overcooks.",
+      "slug": "galbi",
+      "simple": {
+        "ingredients": [
+          "short rib",
+          "korean bbq marinade"
+        ]
+      }
+    },
+    {
+      "title": "Za'atar lamb chops",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "middle eastern",
+      "minutes": 20,
+      "idea": "Rub the chops with za'atar and salt, sear the fat edge first to render it, then cook to medium-rare so the herbs toast.",
+      "slug": "za-atar-lamb-chops",
+      "simple": {
+        "ingredients": [
+          "lamb chop",
+          "zaatar"
+        ],
+        "optional": "lemon"
+      }
+    },
+    {
+      "title": "Duck breast with cherry sauce",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "french",
+      "minutes": 35,
+      "idea": "Score the skin and start the duck in a cold pan to render the fat slowly until crisp, then melt cherry preserves into the pan juices for a glossy sauce.",
+      "slug": "duck-breast-with-cherry-sauce",
+      "simple": {
+        "ingredients": [
+          "duck breast",
+          "cherry preserves"
+        ]
+      }
+    },
+    {
+      "title": "Everything bagel salmon",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "american",
+      "minutes": 20,
+      "idea": "Press a thick coat of everything seasoning onto the flesh side and sear it in oil until crunchy, then flip to finish skin-side down.",
+      "slug": "everything-bagel-salmon",
+      "simple": {
+        "ingredients": [
+          "salmon fillet",
+          "everything bagel seasoning"
+        ]
+      }
+    },
+    {
+      "title": "Shrimp with chorizo",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "spanish",
+      "minutes": 15,
+      "idea": "Render sliced cured chorizo until its paprika oil pools, then sear the shrimp in that oil just until pink.",
+      "slug": "shrimp-with-chorizo",
+      "simple": {
+        "ingredients": [
+          "shrimp",
+          "spanish chorizo"
+        ]
+      }
+    },
+    {
+      "title": "Cauliflower steaks with romesco",
+      "meal": "dinner",
+      "protein": "vegetable",
+      "cuisine": "spanish",
+      "minutes": 40,
+      "idea": "Cut thick slabs through the core, roast hot until deeply browned on both sides and spoon over smoky romesco.",
+      "slug": "cauliflower-steaks-with-romesco",
+      "simple": {
+        "ingredients": [
+          "cauliflower",
+          "romesco sauce"
+        ]
+      }
+    },
+    {
+      "title": "Crispy pesto gnocchi",
+      "meal": "dinner",
+      "protein": "vegetable",
+      "cuisine": "italian",
+      "minutes": 15,
+      "idea": "Pan-fry the gnocchi straight from the package without boiling, untouched until golden, then toss with pesto off the heat.",
+      "slug": "crispy-pesto-gnocchi",
+      "simple": {
+        "ingredients": [
+          "shelf-stable gnocchi",
+          "pesto"
+        ],
+        "optional": "parmesan"
+      }
+    },
+    {
+      "title": "Boursin pasta",
+      "meal": "dinner",
+      "protein": "dairy",
+      "cuisine": "french",
+      "minutes": 20,
+      "idea": "Melt the herb cheese into the drained pasta with splashes of starchy pasta water until it turns into a glossy, garlicky cream sauce.",
+      "slug": "boursin-pasta",
+      "simple": {
+        "ingredients": [
+          "penne",
+          "garlic and herb cheese spread"
+        ],
+        "brands": {
+          "garlic and herb cheese spread": "Boursin"
+        }
+      }
+    },
+    {
+      "title": "Beef tataki",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "japanese",
+      "minutes": 25,
+      "idea": "Sear a well-salted piece of sirloin hard on all sides, chill it, then slice paper-thin and dress with citrusy ponzu.",
+      "slug": "beef-tataki",
+      "simple": {
+        "ingredients": [
+          "sirloin steak",
+          "ponzu"
+        ],
+        "brands": {
+          "ponzu": "Kikkoman"
+        },
+        "optional": "green onion"
+      }
+    },
+    {
+      "title": "Pesto turkey meatballs",
+      "meal": "dinner",
+      "protein": "turkey",
+      "cuisine": "italian",
+      "minutes": 30,
+      "idea": "Mix pesto into the ground turkey (it keeps the lean meat juicy and seasons it), roll small meatballs and roast hot until browned and 165°F inside.",
+      "slug": "pesto-turkey-meatballs",
+      "simple": {
+        "ingredients": [
+          "ground turkey",
+          "pesto"
+        ],
+        "optional": "parmesan"
+      }
+    },
+    {
+      "title": "Parmesan-mayo crusted chicken",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "american",
+      "minutes": 30,
+      "idea": "Spread a thin layer of mayo mixed with lots of grated parmesan over the chicken; it keeps the meat juicy and bakes into a golden crust.",
+      "slug": "parmesan-mayo-crusted-chicken",
+      "simple": {
+        "ingredients": [
+          "chicken breast",
+          "mayonnaise",
+          "parmesan"
+        ]
+      }
+    },
+    {
+      "title": "Chicken with 40 cloves of garlic",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "french",
+      "minutes": 60,
+      "idea": "Brown the thighs well, then braise with whole unpeeled garlic cloves and wine until the garlic turns sweet and spreadable, to squeeze over the chicken.",
+      "slug": "chicken-with-40-cloves-of-garlic",
+      "simple": {
+        "ingredients": [
+          "chicken thigh",
+          "garlic",
+          "dry white wine"
+        ]
+      }
+    },
+    {
+      "title": "Gochujang honey wings",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "korean",
+      "minutes": 50,
+      "idea": "Bake the wings until crisp, then toss in gochujang and honey simmered until syrupy and return to the oven briefly to set the glaze.",
+      "slug": "gochujang-honey-wings",
+      "simple": {
+        "ingredients": [
+          "chicken wing",
+          "gochujang",
+          "honey"
+        ]
+      }
+    },
+    {
+      "title": "Shortcut chicken parm",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "italian",
+      "minutes": 30,
+      "idea": "Bake the cutlets until very crisp first, then top with a little sauce and fresh mozzarella and broil so the crust stays crunchy.",
+      "slug": "shortcut-chicken-parm",
+      "simple": {
+        "ingredients": [
+          "breaded chicken cutlet",
+          "marinara sauce",
+          "fresh mozzarella"
+        ],
+        "brands": {
+          "marinara sauce": "Rao's"
+        }
+      }
+    },
+    {
+      "title": "Pretzel-crusted chicken tenders",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "american",
+      "minutes": 30,
+      "idea": "Brush the tenders with honey mustard, press them into crushed pretzels and bake on a rack until crunchy; serve more honey mustard for dipping.",
+      "slug": "pretzel-crusted-chicken-tenders",
+      "simple": {
+        "ingredients": [
+          "chicken breast",
+          "pretzel",
+          "honey mustard"
+        ]
+      }
+    },
+    {
+      "title": "Miso butter chicken",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "japanese",
+      "minutes": 35,
+      "idea": "Sear the thighs until golden, then melt miso into butter in the pan and baste until the chicken is glazed and savory.",
+      "slug": "miso-butter-chicken",
+      "simple": {
+        "ingredients": [
+          "boneless chicken thigh",
+          "white miso",
+          "butter"
+        ]
+      }
+    },
+    {
+      "title": "Harissa chicken with chickpeas",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "north african",
+      "minutes": 45,
+      "idea": "Rub the thighs with harissa and roast them on a bed of chickpeas, which crisp in the chicken fat and soak up the spicy drippings.",
+      "slug": "harissa-chicken-with-chickpeas",
+      "simple": {
+        "ingredients": [
+          "chicken thigh",
+          "harissa",
+          "canned chickpea"
+        ],
+        "brands": {
+          "harissa": "Mina"
+        }
+      }
+    },
+    {
+      "title": "Sumac chicken with onions",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "palestinian",
+      "minutes": 55,
+      "idea": "Roast sumac-rubbed chicken over lots of sliced red onion, which slumps into a sweet, tangy, crimson jam (inspired by musakhan).",
+      "slug": "sumac-chicken-with-onions",
+      "simple": {
+        "ingredients": [
+          "chicken thigh",
+          "sumac",
+          "red onion"
+        ]
+      }
+    },
+    {
+      "title": "Poached chicken with ginger-scallion oil",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "chinese",
+      "minutes": 40,
+      "idea": "Gently poach the chicken until just cooked through, then pour sizzling oil over a pile of minced ginger, green onion and salt for the classic bright, pungent sauce.",
+      "slug": "poached-chicken-with-ginger-scallion-oil",
+      "simple": {
+        "ingredients": [
+          "chicken thigh",
+          "ginger",
+          "green onion"
+        ]
+      }
+    },
+    {
+      "title": "Steak tacos with charred onions",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "mexican",
+      "minutes": 25,
+      "idea": "Sear skirt steak and thick onion slices hard in a hot skillet, chop them together and pile into warm corn tortillas.",
+      "slug": "steak-tacos-with-charred-onions",
+      "simple": {
+        "ingredients": [
+          "skirt steak",
+          "white onion",
+          "corn tortilla"
+        ],
+        "optional": "lime"
+      }
+    },
+    {
+      "title": "Two-can beef chili",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "tex-mex",
+      "minutes": 35,
+      "idea": "Brown the beef until crusty, then simmer with chili beans in their spiced sauce and the tomatoes until thick.",
+      "slug": "two-can-beef-chili",
+      "simple": {
+        "ingredients": [
+          "ground beef",
+          "chili bean",
+          "diced tomato with green chile"
+        ],
+        "brands": {
+          "diced tomato with green chile": "Ro-Tel"
+        }
+      }
+    },
+    {
+      "title": "Steak frites",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "french",
+      "minutes": 40,
+      "idea": "Bake or air-fry the fries until crisp while you sear the steak to medium-rare and baste it with butter; spoon the pan butter over the sliced steak.",
+      "slug": "steak-frites",
+      "simple": {
+        "ingredients": [
+          "hanger steak",
+          "french fry",
+          "butter"
+        ]
+      }
+    },
+    {
+      "title": "Root beer pulled pork",
+      "meal": "dinner",
+      "protein": "pork",
+      "cuisine": "american",
+      "minutes": 480,
+      "idea": "Slow-cook the pork in root beer until it falls apart, drain, shred and toss with barbecue sauce, then crisp the edges under the broiler.",
+      "slug": "root-beer-pulled-pork",
+      "simple": {
+        "ingredients": [
+          "pork shoulder",
+          "root beer",
+          "barbecue sauce"
+        ]
+      }
+    },
+    {
+      "title": "Honey mustard pork tenderloin",
+      "meal": "dinner",
+      "protein": "pork",
+      "cuisine": "american",
+      "minutes": 35,
+      "idea": "Sear the tenderloin, brush with a honey-Dijon glaze and roast to 145°F; slice and spoon over the pan juices.",
+      "slug": "honey-mustard-pork-tenderloin",
+      "simple": {
+        "ingredients": [
+          "pork tenderloin",
+          "dijon mustard",
+          "honey"
+        ]
+      }
+    },
+    {
+      "title": "Sausage, white beans and kale",
+      "meal": "dinner",
+      "protein": "pork",
+      "cuisine": "italian",
+      "minutes": 30,
+      "idea": "Brown crumbled sausage, add the beans with a splash of their liquid and the kale, and simmer until it all turns stewy.",
+      "slug": "sausage-white-beans-and-kale",
+      "simple": {
+        "ingredients": [
+          "italian sausage",
+          "cannellini bean",
+          "lacinato kale"
+        ],
+        "optional": "parmesan"
+      }
+    },
+    {
+      "title": "Orecchiette with sausage and broccoli rabe",
+      "meal": "dinner",
+      "protein": "pork",
+      "cuisine": "italian",
+      "minutes": 30,
+      "idea": "Brown the sausage, cook the bitter rabe in the pasta water before the pasta, and toss everything with the sausage fat and a splash of pasta water.",
+      "slug": "orecchiette-with-sausage-and-broccoli-rabe",
+      "simple": {
+        "ingredients": [
+          "orecchiette",
+          "italian sausage",
+          "broccoli rabe"
+        ],
+        "optional": "parmesan"
+      }
+    },
+    {
+      "title": "Pasta alla gricia",
+      "meal": "dinner",
+      "protein": "pork",
+      "cuisine": "italian",
+      "minutes": 25,
+      "idea": "Render guanciale slowly until crisp, then emulsify its fat with pasta water, lots of grated pecorino and black pepper into a creamy sauce.",
+      "slug": "pasta-alla-gricia",
+      "simple": {
+        "ingredients": [
+          "rigatoni",
+          "guanciale",
+          "pecorino"
+        ]
+      }
+    },
+    {
+      "title": "Salmon with crispy capers",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "italian",
+      "minutes": 20,
+      "idea": "Sear the salmon skin-side down until crackling, then fry well-drained capers in the same pan until they burst and crisp and spoon them over the fish with the hot oil.",
+      "slug": "salmon-with-crispy-capers",
+      "simple": {
+        "ingredients": [
+          "salmon fillet",
+          "caper"
+        ],
+        "optional": "lemon"
+      }
+    },
+    {
+      "title": "Fish in crazy water",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "italian",
+      "minutes": 25,
+      "idea": "Simmer cherry tomatoes and garlic in water and olive oil into a light, fragrant broth, then poach the fish in it (pesce all'acqua pazza).",
+      "slug": "fish-in-crazy-water",
+      "simple": {
+        "ingredients": [
+          "cod fillet",
+          "cherry tomato",
+          "garlic"
+        ],
+        "optional": "parsley"
+      }
+    },
+    {
+      "title": "Brown butter sole",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "french",
+      "minutes": 15,
+      "idea": "Sear the delicate fillets quickly, then pour over butter cooked until nutty and brown and sharpened with lemon juice.",
+      "slug": "brown-butter-sole",
+      "simple": {
+        "ingredients": [
+          "sole fillet",
+          "butter",
+          "lemon"
+        ],
+        "optional": "parsley"
+      }
+    },
+    {
+      "title": "Chickpea korma with spinach",
+      "meal": "dinner",
+      "protein": "legume",
+      "cuisine": "indian",
+      "minutes": 25,
+      "idea": "Simmer chickpeas in creamy korma sauce until they soak it up, then wilt in handfuls of spinach.",
+      "slug": "chickpea-korma-with-spinach",
+      "simple": {
+        "ingredients": [
+          "canned chickpea",
+          "korma simmer sauce",
+          "baby spinach"
+        ],
+        "brands": {
+          "korma simmer sauce": "Maya Kaimal"
+        }
+      }
+    },
+    {
+      "title": "Ravioli lasagna",
+      "meal": "dinner",
+      "protein": "dairy",
+      "cuisine": "italian",
+      "minutes": 50,
+      "idea": "Layer frozen ravioli straight from the bag with sauce and mozzarella like lasagna noodles and bake until bubbling, no boiling.",
+      "slug": "ravioli-lasagna",
+      "simple": {
+        "ingredients": [
+          "cheese ravioli",
+          "marinara sauce",
+          "mozzarella"
+        ],
+        "brands": {
+          "marinara sauce": "Rao's"
+        }
+      }
+    },
+    {
+      "title": "Stovetop mac and cheese",
+      "meal": "dinner",
+      "protein": "dairy",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "Cook the pasta in just enough salted water to be absorbed, then stir in evaporated milk and cheese; the milk keeps the sauce smooth without flour.",
+      "slug": "stovetop-mac-and-cheese",
+      "simple": {
+        "ingredients": [
+          "elbow macaroni",
+          "evaporated milk",
+          "sharp cheddar"
+        ]
+      }
+    },
+    {
+      "title": "Gnocchi alla sorrentina",
+      "meal": "dinner",
+      "protein": "dairy",
+      "cuisine": "italian",
+      "minutes": 30,
+      "idea": "Toss boiled gnocchi with tomato sauce, top with torn fresh mozzarella and bake until the cheese melts and the edges bubble.",
+      "slug": "gnocchi-alla-sorrentina",
+      "simple": {
+        "ingredients": [
+          "potato gnocchi",
+          "marinara sauce",
+          "fresh mozzarella"
+        ],
+        "optional": "basil"
+      }
+    },
+    {
+      "title": "Potato gnocchi with brown butter",
+      "meal": "dinner",
+      "protein": "vegetable",
+      "cuisine": "italian",
+      "minutes": 75,
+      "idea": "Bake the potatoes so they're dry, rice them hot and knead in just enough flour to hold, then boil the gnocchi and fry them in brown butter.",
+      "slug": "potato-gnocchi-with-brown-butter",
+      "simple": {
+        "ingredients": [
+          "russet potato",
+          "flour",
+          "butter"
+        ],
+        "optional": "parmesan"
+      }
+    },
+    {
+      "title": "Fettuccine al burro",
+      "meal": "dinner",
+      "protein": "dairy",
+      "cuisine": "italian",
+      "minutes": 20,
+      "idea": "The Roman original before cream: toss hot fettuccine with lots of soft butter, finely grated parmigiano and splashes of pasta water until it turns into a creamy emulsion.",
+      "slug": "fettuccine-al-burro",
+      "simple": {
+        "ingredients": [
+          "fettuccine",
+          "butter",
+          "parmesan"
+        ],
+        "brands": {
+          "parmesan": "Parmigiano-Reggiano"
+        }
+      }
+    },
+    {
+      "title": "Agedashi tofu",
+      "meal": "dinner",
+      "protein": "tofu",
+      "cuisine": "japanese",
+      "minutes": 25,
+      "idea": "Dust cubes of tofu in potato starch and fry until a thin, crisp shell forms, then pour over warm tsuyu so the coating turns silky.",
+      "slug": "agedashi-tofu",
+      "simple": {
+        "ingredients": [
+          "firm tofu",
+          "potato starch",
+          "tsuyu"
+        ],
+        "brands": {
+          "tsuyu": "Kikkoman Memmi"
+        },
+        "optional": "green onion"
+      }
+    },
+    {
+      "title": "Turkey taco lettuce wraps",
+      "meal": "dinner",
+      "protein": "turkey",
+      "cuisine": "tex-mex",
+      "minutes": 20,
+      "idea": "Brown the turkey hard with taco seasoning and a splash of water until saucy, then spoon it into crisp butter lettuce cups.",
+      "slug": "turkey-taco-lettuce-wraps",
+      "simple": {
+        "ingredients": [
+          "ground turkey",
+          "taco seasoning",
+          "butter lettuce"
+        ],
+        "optional": "salsa"
+      }
+    },
+    {
+      "title": "White bean turkey chili",
+      "meal": "dinner",
+      "protein": "turkey",
+      "cuisine": "tex-mex",
+      "minutes": 35,
+      "idea": "Brown the turkey, then simmer with white beans and tangy salsa verde, mashing some of the beans to thicken.",
+      "slug": "white-bean-turkey-chili",
+      "simple": {
+        "ingredients": [
+          "ground turkey",
+          "cannellini bean",
+          "salsa verde"
+        ],
+        "optional": "sour cream"
+      }
+    },
+    {
+      "title": "Turkey kielbasa with potatoes and peppers",
+      "meal": "dinner",
+      "protein": "turkey",
+      "cuisine": "american",
+      "minutes": 35,
+      "idea": "Roast halved baby potatoes until golden, then add sliced kielbasa and peppers to the same pan so they char at the edges.",
+      "slug": "turkey-kielbasa-with-potatoes-and-peppers",
+      "simple": {
+        "ingredients": [
+          "turkey kielbasa",
+          "baby potato",
+          "bell pepper"
+        ]
+      }
+    },
+    {
+      "title": "Red wine braised short ribs",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "french",
+      "minutes": 210,
+      "idea": "Sear the short ribs deeply, braise low in red wine and broth with onions until fork-tender, then reduce the liquid into a glossy sauce.",
+      "slug": "red-wine-braised-short-ribs",
+      "simple": {
+        "ingredients": [
+          "short rib",
+          "dry red wine",
+          "yellow onion",
+          "beef broth"
+        ]
+      }
+    },
+    {
+      "title": "Green chile chicken enchiladas",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "tex-mex",
+      "minutes": 40,
+      "idea": "Soften the tortillas in hot oil first so they don't crack, roll with chicken and cheese, smother in green sauce and bake until bubbling.",
+      "slug": "green-chile-chicken-enchiladas",
+      "simple": {
+        "ingredients": [
+          "rotisserie chicken",
+          "corn tortilla",
+          "green enchilada sauce",
+          "monterey jack"
+        ]
+      }
+    },
+    {
+      "title": "Chicken with vinegar and shallots",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "french",
+      "minutes": 50,
+      "idea": "Brown the chicken, braise with shallots and red wine vinegar until the sharp edge mellows, and swirl in butter for a glossy sauce (poulet au vinaigre).",
+      "slug": "chicken-with-vinegar-and-shallots",
+      "simple": {
+        "ingredients": [
+          "chicken thigh",
+          "shallot",
+          "red wine vinegar",
+          "butter"
+        ]
+      }
+    },
+    {
+      "title": "Moules marinieres",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "french",
+      "minutes": 25,
+      "idea": "Sweat the shallots in butter, add the mussels and wine, cover and steam just until they open, then pour the briny broth over everything.",
+      "slug": "moules-marinieres",
+      "simple": {
+        "ingredients": [
+          "mussel",
+          "dry white wine",
+          "shallot",
+          "butter"
+        ],
+        "optional": "parsley"
+      }
+    },
+    {
+      "title": "Pasta al limone",
+      "meal": "dinner",
+      "protein": "dairy",
+      "cuisine": "italian",
+      "minutes": 20,
+      "idea": "Melt butter with lemon zest and juice, then toss with spaghetti, parmesan and pasta water until it emulsifies into a silky, bright sauce.",
+      "slug": "pasta-al-limone",
+      "simple": {
+        "ingredients": [
+          "spaghetti",
+          "lemon",
+          "butter",
+          "parmesan"
+        ]
+      }
+    },
+    {
+      "title": "Saag paneer",
+      "meal": "dinner",
+      "protein": "dairy",
+      "cuisine": "indian",
+      "minutes": 30,
+      "idea": "Brown the paneer cubes, then simmer chopped spinach with garam masala and cream until thick, and fold the paneer back in.",
+      "slug": "saag-paneer",
+      "simple": {
+        "ingredients": [
+          "paneer",
+          "frozen spinach",
+          "heavy cream",
+          "garam masala"
+        ]
+      }
+    },
+    {
+      "title": "Fresh pappardelle with butter and parmesan",
+      "meal": "dinner",
+      "protein": "egg",
+      "cuisine": "italian",
+      "minutes": 60,
+      "idea": "Knead a stiff egg dough, rest it, roll it thin and cut wide ribbons, then toss the barely cooked pasta with butter, parmesan and pasta water.",
+      "slug": "fresh-pappardelle-with-butter-and-parmesan",
+      "simple": {
+        "ingredients": [
+          "pasta flour",
+          "egg",
+          "butter",
+          "parmesan"
+        ]
+      }
+    },
+    {
+      "title": "Crispy smashed potatoes with parmesan",
+      "meal": "side",
+      "protein": "vegetable",
+      "cuisine": "american",
+      "minutes": 55,
+      "idea": "Boil the potatoes until tender, smash them flat on an oiled pan, roast very hot until craggy and crisp and shower with parmesan for the last minutes.",
+      "slug": "crispy-smashed-potatoes-with-parmesan",
+      "simple": {
+        "ingredients": [
+          "baby potato",
+          "parmesan"
+        ]
+      }
+    },
+    {
+      "title": "Duck fat potatoes",
+      "meal": "side",
+      "protein": "vegetable",
+      "cuisine": "british",
+      "minutes": 60,
+      "idea": "Parboil chunks until the edges fuzz, shake to rough them up, then roast in hot duck fat until glassy-crisp outside and fluffy inside.",
+      "slug": "duck-fat-potatoes",
+      "simple": {
+        "ingredients": [
+          "yukon gold potato",
+          "duck fat"
+        ]
+      }
+    },
+    {
+      "title": "Pommes Anna",
+      "meal": "side",
+      "protein": "vegetable",
+      "cuisine": "french",
+      "minutes": 75,
+      "idea": "Layer paper-thin potato slices in overlapping circles with butter, press and cook on the stove and then in the oven until it turns out as a crisp golden cake.",
+      "slug": "pommes-anna",
+      "simple": {
+        "ingredients": [
+          "russet potato",
+          "butter"
+        ]
+      }
+    },
+    {
+      "title": "Boursin mashed potatoes",
+      "meal": "side",
+      "protein": "dairy",
+      "cuisine": "french",
+      "minutes": 30,
+      "idea": "Mash hot, well-drained potatoes with a whole wheel of herb cheese and a splash of the cooking water for instant garlic-herb mash.",
+      "slug": "boursin-mashed-potatoes",
+      "simple": {
+        "ingredients": [
+          "yukon gold potato",
+          "garlic and herb cheese spread"
+        ],
+        "brands": {
+          "garlic and herb cheese spread": "Boursin"
+        }
+      }
+    },
+    {
+      "title": "Coconut rice",
+      "meal": "side",
+      "protein": "vegetable",
+      "cuisine": "thai",
+      "minutes": 25,
+      "idea": "Rinse the rice well and cook it in coconut milk with water and salt for fluffy, rich, slightly sweet grains.",
+      "slug": "coconut-rice",
+      "simple": {
+        "ingredients": [
+          "jasmine rice",
+          "coconut milk"
+        ]
+      }
+    },
+    {
+      "title": "Prosciutto-wrapped asparagus",
+      "meal": "side",
+      "protein": "pork",
+      "cuisine": "italian",
+      "minutes": 20,
+      "idea": "Wrap bundles of asparagus in thin prosciutto and roast hot until the ham crisps and the spears are just tender.",
+      "slug": "prosciutto-wrapped-asparagus",
+      "simple": {
+        "ingredients": [
+          "asparagus",
+          "prosciutto"
+        ]
+      }
+    },
+    {
+      "title": "Blistered shishito peppers",
+      "meal": "snack",
+      "protein": "vegetable",
+      "cuisine": "japanese",
+      "minutes": 10,
+      "idea": "Char the peppers in a smoking-hot pan with a little oil until blistered all over, then hit them with flaky salt and lime.",
+      "slug": "blistered-shishito-peppers",
+      "simple": {
+        "ingredients": [
+          "shishito pepper",
+          "lime"
+        ]
+      }
+    },
+    {
+      "title": "Two-ingredient cream biscuits",
+      "meal": "side",
+      "protein": "dairy",
+      "cuisine": "southern",
+      "minutes": 25,
+      "idea": "Stir cold heavy cream into self-rising flour just until it comes together, pat and fold a few times for layers and bake hot.",
+      "slug": "two-ingredient-cream-biscuits",
+      "simple": {
+        "ingredients": [
+          "self-rising flour",
+          "heavy cream"
+        ]
+      }
+    },
+    {
+      "title": "Maduros with cotija",
+      "meal": "side",
+      "protein": "vegetable",
+      "cuisine": "latin american",
+      "minutes": 20,
+      "idea": "Fry thick diagonal slices of black-ripe plantain until deeply caramelized and custardy inside, then crumble salty cotija over.",
+      "slug": "maduros-with-cotija",
+      "simple": {
+        "ingredients": [
+          "ripe plantain",
+          "cotija"
+        ]
+      }
+    },
+    {
+      "title": "Radishes with butter",
+      "meal": "snack",
+      "protein": "dairy",
+      "cuisine": "french",
+      "minutes": 5,
+      "idea": "Swipe crisp, cold radishes through soft good butter and dip them in flaky salt, the French snack.",
+      "slug": "radishes-with-butter",
+      "simple": {
+        "ingredients": [
+          "radish",
+          "butter"
+        ]
+      }
+    },
+    {
+      "title": "Chipotle mashed sweet potatoes",
+      "meal": "side",
+      "protein": "vegetable",
+      "cuisine": "mexican",
+      "minutes": 50,
+      "idea": "Roast sweet potatoes whole until syrupy, then mash with minced chipotle and a little adobo sauce for smoky heat.",
+      "slug": "chipotle-mashed-sweet-potatoes",
+      "simple": {
+        "ingredients": [
+          "sweet potato",
+          "chipotle in adobo"
+        ]
+      }
+    },
+    {
+      "title": "Maple-roasted delicata squash",
+      "meal": "side",
+      "protein": "vegetable",
+      "cuisine": "american",
+      "minutes": 35,
+      "idea": "Slice delicata into rings (no peeling), roast hot until browned, then glaze with maple syrup for the last few minutes.",
+      "slug": "maple-roasted-delicata-squash",
+      "simple": {
+        "ingredients": [
+          "delicata squash",
+          "maple syrup"
+        ]
+      }
+    },
+    {
+      "title": "Air fryer corn ribs",
+      "meal": "side",
+      "protein": "vegetable",
+      "cuisine": "mexican",
+      "minutes": 25,
+      "idea": "Carefully quarter the cobs lengthwise, toss with oil and roast or air-fry until the strips curl like ribs, then dust with chili-lime seasoning.",
+      "slug": "air-fryer-corn-ribs",
+      "simple": {
+        "ingredients": [
+          "corn on the cob",
+          "chili-lime seasoning"
+        ],
+        "brands": {
+          "chili-lime seasoning": "Tajin"
+        }
+      }
+    },
+    {
+      "title": "Homemade pita",
+      "meal": "side",
+      "protein": "vegetable",
+      "cuisine": "middle eastern",
+      "minutes": 120,
+      "idea": "Roll the risen dough thin and bake on a blazing-hot surface so each round puffs into a pocket in minutes.",
+      "slug": "homemade-pita",
+      "simple": {
+        "ingredients": [
+          "all-purpose flour",
+          "instant yeast"
+        ]
+      }
+    },
+    {
+      "title": "Homemade flour tortillas",
+      "meal": "side",
+      "protein": "vegetable",
+      "cuisine": "mexican",
+      "minutes": 40,
+      "idea": "Make a soft dough with hot water and oil, rest it, roll it thin and cook on a dry pan until puffed and spotted.",
+      "slug": "homemade-flour-tortillas",
+      "simple": {
+        "ingredients": [
+          "all-purpose flour",
+          "baking powder"
+        ]
+      }
+    },
+    {
+      "title": "Chapati",
+      "meal": "side",
+      "protein": "vegetable",
+      "cuisine": "indian",
+      "minutes": 40,
+      "idea": "Knead a soft atta dough, rest it, roll thin and cook on a hot pan, pressing so it puffs, then brush with ghee.",
+      "slug": "chapati",
+      "simple": {
+        "ingredients": [
+          "whole wheat atta",
+          "ghee"
+        ]
+      }
+    },
+    {
+      "title": "Socca",
+      "meal": "side",
+      "protein": "legume",
+      "cuisine": "french",
+      "minutes": 40,
+      "idea": "Whisk chickpea flour with water and olive oil, rest the batter, and bake in a very hot oiled skillet until crisp-edged; finish with rosemary and pepper.",
+      "slug": "socca",
+      "simple": {
+        "ingredients": [
+          "chickpea flour",
+          "rosemary"
+        ]
+      }
+    },
+    {
+      "title": "Cherry tomato confit",
+      "meal": "side",
+      "protein": "vegetable",
+      "cuisine": "italian",
+      "minutes": 75,
+      "idea": "Slowly bake cherry tomatoes and whole garlic cloves submerged in olive oil until jammy and sweet; spoon over toast, pasta or fish.",
+      "slug": "cherry-tomato-confit",
+      "simple": {
+        "ingredients": [
+          "cherry tomato",
+          "garlic"
+        ],
+        "optional": "basil"
+      }
+    },
+    {
+      "title": "Green beans almondine",
+      "meal": "side",
+      "protein": "vegetable",
+      "cuisine": "french",
+      "minutes": 20,
+      "idea": "Blanch the beans until crisp-tender, then toss with butter browned with sliced almonds until golden and nutty.",
+      "slug": "green-beans-almondine",
+      "simple": {
+        "ingredients": [
+          "green bean",
+          "butter",
+          "sliced almond"
+        ]
+      }
+    },
+    {
+      "title": "Creamed spinach",
+      "meal": "side",
+      "protein": "dairy",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "Squeeze the spinach very dry, then melt it together with cream cheese, parmesan and lots of black pepper, steakhouse-style.",
+      "slug": "creamed-spinach",
+      "simple": {
+        "ingredients": [
+          "frozen spinach",
+          "cream cheese",
+          "parmesan"
+        ]
+      }
+    },
+    {
+      "title": "Miso butter corn",
+      "meal": "side",
+      "protein": "vegetable",
+      "cuisine": "japanese",
+      "minutes": 15,
+      "idea": "Char the corn, then brush it with soft butter mashed with white miso so it melts into every row.",
+      "slug": "miso-butter-corn",
+      "simple": {
+        "ingredients": [
+          "corn on the cob",
+          "white miso",
+          "butter"
+        ]
+      }
+    },
+    {
+      "title": "Anchovy butter roasted cabbage",
+      "meal": "side",
+      "protein": "vegetable",
+      "cuisine": "italian",
+      "minutes": 45,
+      "idea": "Roast thick cabbage wedges until charred and sweet, then spoon over butter melted with anchovies until they dissolve.",
+      "slug": "anchovy-butter-roasted-cabbage",
+      "simple": {
+        "ingredients": [
+          "green cabbage",
+          "butter",
+          "anchovy"
+        ]
+      }
+    },
+    {
+      "title": "Cilantro lime rice",
+      "meal": "side",
+      "protein": "vegetable",
+      "cuisine": "mexican",
+      "minutes": 25,
+      "idea": "Cook the rice, then fold in lots of chopped cilantro with lime zest and juice while it's hot.",
+      "slug": "cilantro-lime-rice",
+      "simple": {
+        "ingredients": [
+          "long-grain rice",
+          "cilantro",
+          "lime"
+        ]
+      }
+    },
+    {
+      "title": "Buttered peas with mint",
+      "meal": "side",
+      "protein": "vegetable",
+      "cuisine": "british",
+      "minutes": 10,
+      "idea": "Simmer frozen peas briefly, then toss with butter and torn fresh mint.",
+      "slug": "buttered-peas-with-mint",
+      "simple": {
+        "ingredients": [
+          "frozen pea",
+          "butter",
+          "mint"
+        ]
+      }
+    },
+    {
+      "title": "Soy butter mushrooms",
+      "meal": "side",
+      "protein": "vegetable",
+      "cuisine": "japanese",
+      "minutes": 15,
+      "idea": "Sear the mushrooms in a hot pan until browned, then add butter and soy sauce and toss until glossy.",
+      "slug": "soy-butter-mushrooms",
+      "simple": {
+        "ingredients": [
+          "cremini mushroom",
+          "butter",
+          "soy sauce"
+        ]
+      }
+    },
+    {
+      "title": "Korean sesame spinach",
+      "meal": "side",
+      "protein": "vegetable",
+      "cuisine": "korean",
+      "minutes": 10,
+      "idea": "Blanch the spinach briefly, squeeze it very dry and season it with toasted sesame oil and salt, the way it's served as banchan (sigeumchi namul).",
+      "slug": "korean-sesame-spinach",
+      "simple": {
+        "ingredients": [
+          "spinach",
+          "sesame oil"
+        ],
+        "optional": "sesame seed"
+      }
+    },
+    {
+      "title": "Tomato salad with sumac and onion",
+      "meal": "side",
+      "protein": "vegetable",
+      "cuisine": "middle eastern",
+      "minutes": 10,
+      "idea": "Salt sliced ripe tomatoes, then top with thin red onion rubbed with sumac and lots of olive oil.",
+      "slug": "tomato-salad-with-sumac-and-onion",
+      "simple": {
+        "ingredients": [
+          "tomato",
+          "red onion",
+          "sumac"
+        ]
+      }
+    },
+    {
+      "title": "Three-ingredient beer bread",
+      "meal": "side",
+      "protein": "vegetable",
+      "cuisine": "american",
+      "minutes": 60,
+      "idea": "Stir beer into self-rising flour, pour melted butter over the top and bake until the crust is crunchy and buttery.",
+      "slug": "three-ingredient-beer-bread",
+      "simple": {
+        "ingredients": [
+          "self-rising flour",
+          "beer",
+          "butter"
+        ]
+      }
+    },
+    {
+      "title": "Yorkshire puddings",
+      "meal": "side",
+      "protein": "egg",
+      "cuisine": "british",
+      "minutes": 40,
+      "idea": "Rest the batter, then pour it into smoking-hot oil in a muffin tin and bake without opening the oven until tall and crisp.",
+      "slug": "yorkshire-puddings",
+      "simple": {
+        "ingredients": [
+          "flour",
+          "egg",
+          "whole milk"
+        ]
+      }
+    },
+    {
+      "title": "Roasted beets with goat cheese",
+      "meal": "side",
+      "protein": "vegetable",
+      "cuisine": "american",
+      "minutes": 70,
+      "idea": "Roast the beets wrapped in foil until tender, slip off the skins, dress with olive oil and flaky salt and top with crumbled goat cheese.",
+      "slug": "roasted-beets-with-goat-cheese",
+      "simple": {
+        "ingredients": [
+          "beet",
+          "goat cheese"
+        ],
+        "optional": "walnut"
+      }
+    },
+    {
+      "title": "Grilled romaine Caesar",
+      "meal": "side",
+      "protein": "vegetable",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "Char halved romaine hearts cut-side down on a hot grill or pan so they stay crisp inside, then drizzle with Caesar dressing and plenty of black pepper.",
+      "slug": "grilled-romaine-caesar",
+      "simple": {
+        "ingredients": [
+          "romaine",
+          "caesar dressing"
+        ],
+        "optional": "parmesan"
+      }
+    },
+    {
+      "title": "Wedge salad",
+      "meal": "side",
+      "protein": "pork",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "Cut ice-cold iceberg into wedges, spoon over thick blue cheese dressing and scatter with crisp bacon and black pepper.",
+      "slug": "wedge-salad",
+      "simple": {
+        "ingredients": [
+          "iceberg lettuce",
+          "blue cheese dressing",
+          "bacon"
+        ]
+      }
+    },
+    {
+      "title": "Fennel and orange salad",
+      "meal": "side",
+      "protein": "vegetable",
+      "cuisine": "italian",
+      "minutes": 15,
+      "idea": "Shave fennel paper-thin and toss with segments of orange, oil-cured olives and olive oil, the Sicilian way.",
+      "slug": "fennel-and-orange-salad",
+      "simple": {
+        "ingredients": [
+          "fennel",
+          "orange",
+          "oil-cured black olive"
+        ]
+      }
+    },
+    {
+      "title": "Quick dill pickles",
+      "meal": "side",
+      "protein": "vegetable",
+      "cuisine": "american",
+      "minutes": 1440,
+      "idea": "Pack cucumber spears with fresh dill, pour over hot salted vinegar brine, and they're ready after a day in the fridge.",
+      "slug": "quick-dill-pickles",
+      "simple": {
+        "ingredients": [
+          "kirby cucumber",
+          "white vinegar",
+          "dill"
+        ]
+      }
+    },
+    {
+      "title": "Crispy yogurt tahdig",
+      "meal": "side",
+      "protein": "dairy",
+      "cuisine": "persian",
+      "minutes": 75,
+      "idea": "Parboil the basmati, mix some with saffron-tinted yogurt to line a well-oiled pot, pile in the rest and cook low and covered until a thick golden crust forms, then flip it out.",
+      "slug": "crispy-yogurt-tahdig",
+      "simple": {
+        "ingredients": [
+          "basmati rice",
+          "greek yogurt",
+          "saffron"
+        ]
+      }
+    },
+    {
+      "title": "Rice pilaf with toasted orzo",
+      "meal": "side",
+      "protein": "vegetable",
+      "cuisine": "armenian",
+      "minutes": 30,
+      "idea": "Toast the orzo in butter until deep golden, add the rice and broth and simmer, then let it steam off the heat for fluffy grains.",
+      "slug": "rice-pilaf-with-toasted-orzo",
+      "simple": {
+        "ingredients": [
+          "long-grain rice",
+          "orzo",
+          "butter",
+          "chicken broth"
+        ]
+      }
+    },
+    {
+      "title": "Everything cottage cheese chips",
+      "meal": "snack",
+      "protein": "dairy",
+      "cuisine": "american",
+      "minutes": 40,
+      "idea": "Spread spoonfuls of cottage cheese thin on parchment, sprinkle with seasoning and bake low until golden and crisp like frico.",
+      "slug": "everything-cottage-cheese-chips",
+      "simple": {
+        "ingredients": [
+          "cottage cheese",
+          "everything bagel seasoning"
+        ]
+      }
+    },
+    {
+      "title": "Prosciutto and melon",
+      "meal": "snack",
+      "protein": "pork",
+      "cuisine": "italian",
+      "minutes": 10,
+      "idea": "Drape thin prosciutto over wedges of ripe, cold cantaloupe; the salty-sweet pairing needs nothing else but black pepper.",
+      "slug": "prosciutto-and-melon",
+      "simple": {
+        "ingredients": [
+          "cantaloupe",
+          "prosciutto"
+        ]
+      }
+    },
+    {
+      "title": "French onion dip",
+      "meal": "snack",
+      "protein": "dairy",
+      "cuisine": "american",
+      "minutes": 125,
+      "idea": "Stir the soup mix into sour cream and chill at least two hours so the dried onions soften and the flavor blooms.",
+      "slug": "french-onion-dip",
+      "simple": {
+        "ingredients": [
+          "sour cream",
+          "onion soup mix"
+        ],
+        "brands": {
+          "onion soup mix": "Lipton"
+        }
+      }
+    },
+    {
+      "title": "Rotel queso dip",
+      "meal": "snack",
+      "protein": "dairy",
+      "cuisine": "tex-mex",
+      "minutes": 10,
+      "idea": "Melt cubes of processed cheese with an undrained can of tomatoes and green chiles, stirring until smooth, and keep it warm.",
+      "slug": "rotel-queso-dip",
+      "simple": {
+        "ingredients": [
+          "processed cheese",
+          "diced tomato with green chile"
+        ],
+        "brands": {
+          "processed cheese": "Velveeta",
+          "diced tomato with green chile": "Ro-Tel"
+        }
+      }
+    },
+    {
+      "title": "Parmesan cheese straws",
+      "meal": "snack",
+      "protein": "dairy",
+      "cuisine": "british",
+      "minutes": 30,
+      "idea": "Press grated parmesan into puff pastry, cut into strips, twist them and bake until crisp and deep golden.",
+      "slug": "parmesan-cheese-straws",
+      "simple": {
+        "ingredients": [
+          "puff pastry",
+          "parmesan"
+        ],
+        "brands": {
+          "puff pastry": "Dufour or Pepperidge Farm"
+        }
+      }
+    },
+    {
+      "title": "Pigs in a blanket",
+      "meal": "snack",
+      "protein": "pork",
+      "cuisine": "american",
+      "minutes": 25,
+      "idea": "Wrap mini sausages in strips of crescent dough and bake until puffed and golden.",
+      "slug": "pigs-in-a-blanket",
+      "simple": {
+        "ingredients": [
+          "cocktail sausage",
+          "crescent roll"
+        ],
+        "brands": {
+          "crescent roll": "Pillsbury"
+        },
+        "optional": "everything bagel seasoning"
+      }
+    },
+    {
+      "title": "Stovetop kettle corn",
+      "meal": "snack",
+      "protein": "vegetable",
+      "cuisine": "american",
+      "minutes": 10,
+      "idea": "Add sugar with the kernels to hot oil and shake the covered pot constantly so it melts into a thin, crackly sweet coating.",
+      "slug": "stovetop-kettle-corn",
+      "simple": {
+        "ingredients": [
+          "popcorn kernel",
+          "sugar"
+        ]
+      }
+    },
+    {
+      "title": "Maple candied pecans",
+      "meal": "snack",
+      "protein": "vegetable",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "Toast pecans, then cook them with maple syrup and salt until the syrup turns into a dry, crackly glaze.",
+      "slug": "maple-candied-pecans",
+      "simple": {
+        "ingredients": [
+          "pecan",
+          "maple syrup"
+        ]
+      }
+    },
+    {
+      "title": "Pepper jelly cream cheese",
+      "meal": "snack",
+      "protein": "dairy",
+      "cuisine": "southern",
+      "minutes": 5,
+      "idea": "Pour sweet-hot pepper jelly over a softened block of cream cheese and serve with crackers.",
+      "slug": "pepper-jelly-cream-cheese",
+      "simple": {
+        "ingredients": [
+          "cream cheese",
+          "hot pepper jelly"
+        ]
+      }
+    },
+    {
+      "title": "Labneh with za'atar",
+      "meal": "snack",
+      "protein": "dairy",
+      "cuisine": "middle eastern",
+      "minutes": 5,
+      "idea": "Swoosh thick labneh into a bowl, fill the hollow with good olive oil and sprinkle generously with za'atar.",
+      "slug": "labneh-with-za-atar",
+      "simple": {
+        "ingredients": [
+          "labneh",
+          "zaatar"
+        ]
+      }
+    },
+    {
+      "title": "Watermelon with chili-lime salt",
+      "meal": "snack",
+      "protein": "vegetable",
+      "cuisine": "mexican",
+      "minutes": 5,
+      "idea": "Cut cold watermelon into spears and dust with tangy chili-lime seasoning.",
+      "slug": "watermelon-with-chili-lime-salt",
+      "simple": {
+        "ingredients": [
+          "watermelon",
+          "chili-lime seasoning"
+        ],
+        "brands": {
+          "chili-lime seasoning": "Tajin"
+        }
+      }
+    },
+    {
+      "title": "Spam fries with sriracha mayo",
+      "meal": "snack",
+      "protein": "pork",
+      "cuisine": "hawaiian",
+      "minutes": 20,
+      "idea": "Cut Spam into sticks and fry until crisp and browned on every side, then dip into sriracha mayo.",
+      "slug": "spam-fries-with-sriracha-mayo",
+      "simple": {
+        "ingredients": [
+          "canned luncheon meat",
+          "sriracha mayonnaise"
+        ],
+        "brands": {
+          "canned luncheon meat": "SPAM"
+        }
+      }
+    },
+    {
+      "title": "Whipped smoked salmon spread",
+      "meal": "snack",
+      "protein": "seafood",
+      "cuisine": "american",
+      "minutes": 10,
+      "idea": "Blend smoked salmon into cream cheese until fluffy and pink and spread thickly on bagels or crackers.",
+      "slug": "whipped-smoked-salmon-spread",
+      "simple": {
+        "ingredients": [
+          "smoked salmon",
+          "cream cheese"
+        ],
+        "optional": "chive"
+      }
+    },
+    {
+      "title": "Frozen yogurt-covered blueberries",
+      "meal": "snack",
+      "protein": "dairy",
+      "cuisine": "american",
+      "minutes": 75,
+      "idea": "Dip blueberries in thick vanilla Greek yogurt with a toothpick and freeze on parchment into poppable bites.",
+      "slug": "frozen-yogurt-covered-blueberries",
+      "simple": {
+        "ingredients": [
+          "blueberry",
+          "vanilla greek yogurt"
+        ]
+      }
+    },
+    {
+      "title": "Roasted grapes with ricotta",
+      "meal": "snack",
+      "protein": "dairy",
+      "cuisine": "italian",
+      "minutes": 25,
+      "idea": "Roast grapes on the vine until blistered and jammy, then spoon them with their juices over cool, salted ricotta.",
+      "slug": "roasted-grapes-with-ricotta",
+      "simple": {
+        "ingredients": [
+          "red grape",
+          "whole milk ricotta"
+        ],
+        "optional": "honey"
+      }
+    },
+    {
+      "title": "Bacon-wrapped scallops",
+      "meal": "snack",
+      "protein": "seafood",
+      "cuisine": "american",
+      "minutes": 25,
+      "idea": "Par-cook the bacon so it crisps in time, wrap the scallops and roast hot until the bacon is crisp and the scallops just opaque.",
+      "slug": "bacon-wrapped-scallops",
+      "simple": {
+        "ingredients": [
+          "scallop",
+          "bacon"
+        ]
+      }
+    },
+    {
+      "title": "Warm fresh ricotta",
+      "meal": "snack",
+      "protein": "dairy",
+      "cuisine": "italian",
+      "minutes": 30,
+      "idea": "Heat milk to just below a simmer, add lemon juice, let curds form and drain briefly for warm, creamy homemade ricotta.",
+      "slug": "warm-fresh-ricotta",
+      "simple": {
+        "ingredients": [
+          "whole milk",
+          "lemon"
+        ],
+        "optional": "honey"
+      }
+    },
+    {
+      "title": "Millionaire's bacon",
+      "meal": "snack",
+      "protein": "pork",
+      "cuisine": "american",
+      "minutes": 35,
+      "idea": "Coat thick bacon in brown sugar and lots of black pepper and bake on a rack until lacquered and candied.",
+      "slug": "millionaire-s-bacon",
+      "simple": {
+        "ingredients": [
+          "bacon",
+          "brown sugar"
+        ]
+      }
+    },
+    {
+      "title": "Baked brie in puff pastry",
+      "meal": "snack",
+      "protein": "dairy",
+      "cuisine": "french",
+      "minutes": 40,
+      "idea": "Wrap a wheel of brie in puff pastry, chill it for 15 minutes, then bake until puffed and deep golden and let it rest 10 minutes before cutting.",
+      "slug": "baked-brie-in-puff-pastry",
+      "simple": {
+        "ingredients": [
+          "brie",
+          "puff pastry"
+        ],
+        "brands": {
+          "puff pastry": "Dufour or Pepperidge Farm"
+        },
+        "optional": "fig jam"
+      }
+    },
+    {
+      "title": "Shortcut guacamole",
+      "meal": "snack",
+      "protein": "vegetable",
+      "cuisine": "mexican",
+      "minutes": 10,
+      "idea": "Mash ripe avocados roughly with salt and lime, then fold in store-bought pico de gallo for instant chunky guacamole.",
+      "slug": "shortcut-guacamole",
+      "simple": {
+        "ingredients": [
+          "avocado",
+          "pico de gallo",
+          "lime"
+        ]
+      }
+    },
+    {
+      "title": "Crispy rice with spicy tuna",
+      "meal": "snack",
+      "protein": "seafood",
+      "cuisine": "japanese",
+      "minutes": 60,
+      "idea": "Press seasoned sushi rice into a pan, chill, cut into squares and fry until crisp, then top with chopped tuna mixed with sriracha mayo.",
+      "slug": "crispy-rice-with-spicy-tuna",
+      "simple": {
+        "ingredients": [
+          "sushi rice",
+          "sushi-grade tuna",
+          "sriracha mayonnaise"
+        ]
+      }
+    },
+    {
+      "title": "Gochujang butter popcorn",
+      "meal": "snack",
+      "protein": "vegetable",
+      "cuisine": "korean",
+      "minutes": 10,
+      "idea": "Melt butter with gochujang into a spicy-sweet glaze and toss it with just-popped corn.",
+      "slug": "gochujang-butter-popcorn",
+      "simple": {
+        "ingredients": [
+          "popcorn kernel",
+          "butter",
+          "gochujang"
+        ]
+      }
+    },
+    {
+      "title": "Ramen eggs",
+      "meal": "snack",
+      "protein": "egg",
+      "cuisine": "japanese",
+      "minutes": 375,
+      "idea": "Boil the eggs exactly 6 1/2 minutes for jammy yolks, peel and marinate in soy, mirin and water for at least 6 hours.",
+      "slug": "ramen-eggs",
+      "simple": {
+        "ingredients": [
+          "egg",
+          "soy sauce",
+          "mirin"
+        ]
+      }
+    },
+    {
+      "title": "Korean corn cheese",
+      "meal": "snack",
+      "protein": "dairy",
+      "cuisine": "korean",
+      "minutes": 20,
+      "idea": "Mix sweet corn with mayo, top with mozzarella and broil in a skillet until the cheese bubbles and browns.",
+      "slug": "korean-corn-cheese",
+      "simple": {
+        "ingredients": [
+          "canned corn",
+          "mozzarella",
+          "mayonnaise"
+        ]
+      }
+    },
+    {
+      "title": "Ham and swiss crescent roll-ups",
+      "meal": "snack",
+      "protein": "pork",
+      "cuisine": "american",
+      "minutes": 25,
+      "idea": "Roll ham and Swiss inside crescent triangles and bake until golden and melty.",
+      "slug": "ham-and-swiss-crescent-roll-ups",
+      "simple": {
+        "ingredients": [
+          "crescent roll",
+          "deli ham",
+          "swiss cheese"
+        ]
+      }
+    },
+    {
+      "title": "Southern sausage balls",
+      "meal": "snack",
+      "protein": "pork",
+      "cuisine": "southern",
+      "minutes": 35,
+      "idea": "Knead raw sausage, baking mix and lots of cheddar together into balls and bake until browned and crisp at the edges.",
+      "slug": "southern-sausage-balls",
+      "simple": {
+        "ingredients": [
+          "breakfast sausage",
+          "baking mix",
+          "sharp cheddar"
+        ],
+        "brands": {
+          "baking mix": "Bisquick"
+        }
+      }
+    },
+    {
+      "title": "Crab rangoon dip",
+      "meal": "snack",
+      "protein": "seafood",
+      "cuisine": "american",
+      "minutes": 30,
+      "idea": "Bake cream cheese mixed with chopped crab until bubbling, then drizzle with sweet chili sauce; scoop with wonton chips.",
+      "slug": "crab-rangoon-dip",
+      "simple": {
+        "ingredients": [
+          "cream cheese",
+          "imitation crab",
+          "sweet chili sauce"
+        ]
+      }
+    },
+    {
+      "title": "Pickle roll-ups",
+      "meal": "snack",
+      "protein": "pork",
+      "cuisine": "american",
+      "minutes": 10,
+      "idea": "Spread ham slices with cream cheese, roll them around whole dill pickles and slice into rounds.",
+      "slug": "pickle-roll-ups",
+      "simple": {
+        "ingredients": [
+          "dill pickle",
+          "deli ham",
+          "cream cheese"
+        ]
+      }
+    },
+    {
+      "title": "Fried pickle chips",
+      "meal": "snack",
+      "protein": "vegetable",
+      "cuisine": "southern",
+      "minutes": 25,
+      "idea": "Dry the pickle chips, dip in egg and cornmeal and fry until crunchy; serve with ranch.",
+      "slug": "fried-pickle-chips",
+      "simple": {
+        "ingredients": [
+          "dill pickle",
+          "cornmeal",
+          "egg"
+        ],
+        "optional": "ranch dressing"
+      }
+    },
+    {
+      "title": "Goat cheese stuffed bacon dates",
+      "meal": "snack",
+      "protein": "pork",
+      "cuisine": "spanish",
+      "minutes": 25,
+      "idea": "Stuff pitted dates with goat cheese, wrap in bacon and roast until the bacon crisps and the dates go jammy.",
+      "slug": "goat-cheese-stuffed-bacon-dates",
+      "simple": {
+        "ingredients": [
+          "medjool date",
+          "goat cheese",
+          "bacon"
+        ]
+      }
+    },
+    {
+      "title": "Korean rice cake skewers",
+      "meal": "snack",
+      "protein": "vegetable",
+      "cuisine": "korean",
+      "minutes": 20,
+      "idea": "Pan-fry skewered rice cakes until crisp outside and chewy inside, then brush with a sticky gochujang-honey glaze (tteok-kkochi).",
+      "slug": "korean-rice-cake-skewers",
+      "simple": {
+        "ingredients": [
+          "korean rice cake",
+          "gochujang",
+          "honey"
+        ]
+      }
+    },
+    {
+      "title": "Tzatziki",
+      "meal": "snack",
+      "protein": "dairy",
+      "cuisine": "greek",
+      "minutes": 15,
+      "idea": "Grate the cucumber and squeeze it dry so the dip stays thick, then fold into yogurt with garlic, dill and olive oil.",
+      "slug": "tzatziki",
+      "simple": {
+        "ingredients": [
+          "greek yogurt",
+          "cucumber",
+          "garlic",
+          "dill"
+        ]
+      }
+    },
+    {
+      "title": "Two-ingredient Nutella cake",
+      "meal": "dessert",
+      "protein": "egg",
+      "cuisine": "italian",
+      "minutes": 30,
+      "idea": "Whip the eggs until tripled in volume, fold in warm Nutella gently so the cake rises, and bake until just set.",
+      "slug": "two-ingredient-nutella-cake",
+      "simple": {
+        "ingredients": [
+          "chocolate hazelnut spread",
+          "egg"
+        ],
+        "brands": {
+          "chocolate hazelnut spread": "Nutella"
+        },
+        "optional": "powdered sugar"
+      }
+    },
+    {
+      "title": "Chocolate chantilly",
+      "meal": "dessert",
+      "protein": "vegetable",
+      "cuisine": "french",
+      "minutes": 15,
+      "idea": "Melt good dark chocolate into hot coffee, then whisk it over a bowl of ice until it thickens into a light mousse; stop the moment it holds soft peaks or it turns grainy.",
+      "slug": "chocolate-chantilly",
+      "simple": {
+        "ingredients": [
+          "dark chocolate",
+          "brewed coffee"
+        ]
+      }
+    },
+    {
+      "title": "Olive oil fudge",
+      "meal": "dessert",
+      "protein": "dairy",
+      "cuisine": "italian",
+      "minutes": 125,
+      "idea": "Melt the chocolate into the condensed milk over low heat with a good glug of olive oil just until smooth, pour into a lined pan, sprinkle with flaky salt and chill until firm.",
+      "slug": "olive-oil-fudge",
+      "simple": {
+        "ingredients": [
+          "chocolate chip",
+          "sweetened condensed milk"
+        ]
+      }
+    },
+    {
+      "title": "Dark chocolate truffles",
+      "meal": "dessert",
+      "protein": "dairy",
+      "cuisine": "french",
+      "minutes": 135,
+      "idea": "Pour hot cream over chopped chocolate, let it stand, stir into a glossy ganache, chill and roll into balls.",
+      "slug": "dark-chocolate-truffles",
+      "simple": {
+        "ingredients": [
+          "dark chocolate",
+          "heavy cream"
+        ],
+        "optional": "cocoa powder"
+      }
+    },
+    {
+      "title": "Meringue cookies",
+      "meal": "dessert",
+      "protein": "egg",
+      "cuisine": "french",
+      "minutes": 120,
+      "idea": "Whip room-temperature whites, adding the sugar slowly until glossy and stiff, pipe and dry in a very low oven.",
+      "slug": "meringue-cookies",
+      "simple": {
+        "ingredients": [
+          "egg white",
+          "sugar"
+        ]
+      }
+    },
+    {
+      "title": "Cake mix cookies",
+      "meal": "dessert",
+      "protein": "egg",
+      "cuisine": "american",
+      "minutes": 25,
+      "idea": "Stir the mix with eggs and oil into a thick dough, roll into balls and bake just until set for soft, chewy cookies.",
+      "slug": "cake-mix-cookies",
+      "simple": {
+        "ingredients": [
+          "cake mix",
+          "egg"
+        ]
+      }
+    },
+    {
+      "title": "Palmiers",
+      "meal": "dessert",
+      "protein": "vegetable",
+      "cuisine": "french",
+      "minutes": 35,
+      "idea": "Roll puff pastry in sugar, fold both sides into the middle, slice and bake until caramelized, flipping once.",
+      "slug": "palmiers",
+      "simple": {
+        "ingredients": [
+          "puff pastry",
+          "sugar"
+        ]
+      }
+    },
+    {
+      "title": "Chocolate wafer icebox cake",
+      "meal": "dessert",
+      "protein": "dairy",
+      "cuisine": "american",
+      "minutes": 370,
+      "idea": "Whip the cream, stack it with chocolate wafers into a log and chill overnight so the wafers soften into cake.",
+      "slug": "chocolate-wafer-icebox-cake",
+      "simple": {
+        "ingredients": [
+          "chocolate wafer cookie",
+          "heavy cream"
+        ],
+        "brands": {
+          "chocolate wafer cookie": "Nabisco Famous Chocolate Wafers"
+        }
+      }
+    },
+    {
+      "title": "Ice cream bread",
+      "meal": "dessert",
+      "protein": "dairy",
+      "cuisine": "american",
+      "minutes": 50,
+      "idea": "Stir softened ice cream into self-rising flour and bake into a sweet quick bread; any flavor works.",
+      "slug": "ice-cream-bread",
+      "simple": {
+        "ingredients": [
+          "ice cream",
+          "self-rising flour"
+        ]
+      }
+    },
+    {
+      "title": "Two-ingredient peanut butter cups",
+      "meal": "dessert",
+      "protein": "legume",
+      "cuisine": "american",
+      "minutes": 45,
+      "idea": "Layer melted chocolate, a spoonful of peanut butter and more chocolate in mini cupcake liners and chill.",
+      "slug": "two-ingredient-peanut-butter-cups",
+      "simple": {
+        "ingredients": [
+          "milk chocolate",
+          "peanut butter"
+        ]
+      }
+    },
+    {
+      "title": "Caramel apples",
+      "meal": "dessert",
+      "protein": "vegetable",
+      "cuisine": "american",
+      "minutes": 45,
+      "idea": "Melt caramels with a splash of water until smooth, dip cold, very dry apples and let them set on parchment.",
+      "slug": "caramel-apples",
+      "simple": {
+        "ingredients": [
+          "apple",
+          "soft caramel"
+        ]
+      }
+    },
+    {
+      "title": "Balsamic strawberries with black pepper",
+      "meal": "dessert",
+      "protein": "vegetable",
+      "cuisine": "italian",
+      "minutes": 20,
+      "idea": "Toss sliced strawberries with balsamic and black pepper and let them macerate until syrupy.",
+      "slug": "balsamic-strawberries-with-black-pepper",
+      "simple": {
+        "ingredients": [
+          "strawberry",
+          "balsamic vinegar"
+        ]
+      }
+    },
+    {
+      "title": "Coffee granita",
+      "meal": "dessert",
+      "protein": "vegetable",
+      "cuisine": "italian",
+      "minutes": 185,
+      "idea": "Freeze sweetened espresso in a shallow pan, scraping with a fork every 30 minutes into fluffy ice crystals.",
+      "slug": "coffee-granita",
+      "simple": {
+        "ingredients": [
+          "espresso",
+          "sugar"
+        ],
+        "optional": "whipped cream"
+      }
+    },
+    {
+      "title": "Churros",
+      "meal": "dessert",
+      "protein": "vegetable",
+      "cuisine": "spanish",
+      "minutes": 30,
+      "idea": "Cook flour into boiling salted water into a stiff dough, pipe ridged ropes into hot oil, fry until crisp and roll in cinnamon sugar.",
+      "slug": "churros",
+      "simple": {
+        "ingredients": [
+          "flour",
+          "cinnamon sugar"
+        ]
+      }
+    },
+    {
+      "title": "No-churn cookie butter ice cream",
+      "meal": "dessert",
+      "protein": "dairy",
+      "cuisine": "belgian",
+      "minutes": 370,
+      "idea": "Whip the cream to stiff peaks, fold in condensed milk and swirl in warm cookie butter, then freeze until scoopable.",
+      "slug": "no-churn-cookie-butter-ice-cream",
+      "simple": {
+        "ingredients": [
+          "heavy cream",
+          "sweetened condensed milk",
+          "cookie butter"
+        ],
+        "brands": {
+          "cookie butter": "Biscoff"
+        }
+      }
+    },
+    {
+      "title": "Chocolate pots de creme",
+      "meal": "dessert",
+      "protein": "dairy",
+      "cuisine": "french",
+      "minutes": 250,
+      "idea": "Pour hot cream over chocolate, whisk in the yolks and bake gently in a water bath until just set, then chill.",
+      "slug": "chocolate-pots-de-creme",
+      "simple": {
+        "ingredients": [
+          "dark chocolate",
+          "heavy cream",
+          "egg yolk"
+        ]
+      }
+    },
+    {
+      "title": "Flourless chocolate cake",
+      "meal": "dessert",
+      "protein": "egg",
+      "cuisine": "french",
+      "minutes": 60,
+      "idea": "Melt the chocolate and butter, whip the eggs until thick and pale, fold together and bake low until the center is barely set.",
+      "slug": "flourless-chocolate-cake",
+      "simple": {
+        "ingredients": [
+          "dark chocolate",
+          "butter",
+          "egg"
+        ]
+      }
+    },
+    {
+      "title": "Amaretti",
+      "meal": "dessert",
+      "protein": "egg",
+      "cuisine": "italian",
+      "minutes": 35,
+      "idea": "Fold almond flour and sugar into whipped egg whites, roll into balls and bake until crackled outside and chewy inside.",
+      "slug": "amaretti",
+      "simple": {
+        "ingredients": [
+          "almond flour",
+          "sugar",
+          "egg white"
+        ]
+      }
+    },
+    {
+      "title": "Oreo truffles",
+      "meal": "dessert",
+      "protein": "dairy",
+      "cuisine": "american",
+      "minutes": 75,
+      "idea": "Blitz the cookies with cream cheese, roll into balls, chill and dip in melted white chocolate.",
+      "slug": "oreo-truffles",
+      "simple": {
+        "ingredients": [
+          "chocolate sandwich cookie",
+          "cream cheese",
+          "white chocolate"
+        ],
+        "brands": {
+          "chocolate sandwich cookie": "Oreo"
+        }
+      }
+    },
+    {
+      "title": "Peppermint bark",
+      "meal": "dessert",
+      "protein": "dairy",
+      "cuisine": "american",
+      "minutes": 60,
+      "idea": "Spread dark chocolate, let it set slightly, top with white chocolate and crushed candy canes and chill until snappy.",
+      "slug": "peppermint-bark",
+      "simple": {
+        "ingredients": [
+          "dark chocolate",
+          "white chocolate",
+          "candy cane"
+        ]
+      }
+    },
+    {
+      "title": "Rocky road",
+      "meal": "dessert",
+      "protein": "vegetable",
+      "cuisine": "australian",
+      "minutes": 60,
+      "idea": "Fold marshmallows and salted peanuts into melted chocolate, press into a pan and chill until firm.",
+      "slug": "rocky-road",
+      "simple": {
+        "ingredients": [
+          "milk chocolate",
+          "mini marshmallow",
+          "peanut"
+        ]
+      }
+    },
+    {
+      "title": "Cherry dump cake",
+      "meal": "dessert",
+      "protein": "vegetable",
+      "cuisine": "american",
+      "minutes": 55,
+      "idea": "Spread the pie filling in a pan, scatter dry cake mix over and top with thin slices of butter so it bakes into a crisp cobbler crust.",
+      "slug": "cherry-dump-cake",
+      "simple": {
+        "ingredients": [
+          "cherry pie filling",
+          "yellow cake mix",
+          "butter"
+        ],
+        "optional": "ice cream"
+      }
+    },
+    {
+      "title": "Sopapillas",
+      "meal": "dessert",
+      "protein": "vegetable",
+      "cuisine": "tex-mex",
+      "minutes": 15,
+      "idea": "Fry tortilla wedges until they puff and crisp, toss in cinnamon sugar and drizzle with honey.",
+      "slug": "sopapillas",
+      "simple": {
+        "ingredients": [
+          "flour tortilla",
+          "cinnamon sugar",
+          "honey"
+        ]
+      }
+    },
+    {
+      "title": "Brigadeiros",
+      "meal": "dessert",
+      "protein": "dairy",
+      "cuisine": "brazilian",
+      "minutes": 60,
+      "idea": "Cook condensed milk with cocoa and butter, stirring constantly, until it pulls away from the pan, cool and roll into balls.",
+      "slug": "brigadeiros",
+      "simple": {
+        "ingredients": [
+          "sweetened condensed milk",
+          "cocoa powder",
+          "butter"
+        ],
+        "optional": "chocolate sprinkle"
+      }
+    },
+    {
+      "title": "Microwave mochi with red bean",
+      "meal": "dessert",
+      "protein": "vegetable",
+      "cuisine": "japanese",
+      "minutes": 30,
+      "idea": "Microwave a sweet rice-flour batter in short bursts, stirring, until stretchy, then wrap it around balls of red bean paste.",
+      "slug": "microwave-mochi-with-red-bean",
+      "simple": {
+        "ingredients": [
+          "glutinous rice flour",
+          "sugar",
+          "sweet red bean paste"
+        ]
+      }
+    },
+    {
+      "title": "Matcha white chocolate truffles",
+      "meal": "dessert",
+      "protein": "dairy",
+      "cuisine": "japanese",
+      "minutes": 135,
+      "idea": "Make a white chocolate ganache with cream, chill and roll into balls, then dust with bitter matcha.",
+      "slug": "matcha-white-chocolate-truffles",
+      "simple": {
+        "ingredients": [
+          "white chocolate",
+          "heavy cream",
+          "matcha"
+        ]
+      }
+    },
+    {
+      "title": "Biscuit strawberry shortcakes",
+      "meal": "dessert",
+      "protein": "dairy",
+      "cuisine": "american",
+      "minutes": 30,
+      "idea": "Bake the biscuits, split them warm and pile with sliced strawberries and softly whipped cream.",
+      "slug": "biscuit-strawberry-shortcakes",
+      "simple": {
+        "ingredients": [
+          "biscuit dough",
+          "strawberry",
+          "heavy cream"
+        ]
+      }
+    },
+    {
+      "title": "Cannoli dip",
+      "meal": "dessert",
+      "protein": "dairy",
+      "cuisine": "italian",
+      "minutes": 10,
+      "idea": "Whip drained ricotta with powdered sugar until smooth and fold in mini chocolate chips; scoop with broken cones or cookies.",
+      "slug": "cannoli-dip",
+      "simple": {
+        "ingredients": [
+          "whole milk ricotta",
+          "powdered sugar",
+          "chocolate chip"
+        ]
+      }
+    },
+    {
+      "title": "Chocolate peanut butter stuffed dates",
+      "meal": "dessert",
+      "protein": "legume",
+      "cuisine": "american",
+      "minutes": 45,
+      "idea": "Fill pitted dates with peanut butter, dip them in melted chocolate and chill until set; they taste like a candy bar.",
+      "slug": "chocolate-peanut-butter-stuffed-dates",
+      "simple": {
+        "ingredients": [
+          "medjool date",
+          "peanut butter",
+          "dark chocolate"
+        ]
+      }
+    },
+    {
+      "title": "Three-ingredient peanut butter cookies",
+      "meal": "dessert",
+      "protein": "legume",
+      "cuisine": "american",
+      "minutes": 20,
+      "idea": "Mix peanut butter, sugar and an egg, roll into balls, crosshatch with a fork and bake until just set at the edges.",
+      "slug": "three-ingredient-peanut-butter-cookies",
+      "simple": {
+        "ingredients": [
+          "peanut butter",
+          "sugar",
+          "egg"
+        ]
+      }
+    },
+    {
+      "title": "Pavlova",
+      "meal": "dessert",
+      "protein": "egg",
+      "cuisine": "australian",
+      "minutes": 150,
+      "idea": "Bake a marshmallowy meringue low and let it cool in the oven, then pile with whipped cream and berries right before serving.",
+      "slug": "pavlova",
+      "simple": {
+        "ingredients": [
+          "egg white",
+          "sugar",
+          "heavy cream",
+          "mixed berry"
+        ]
+      }
+    },
+    {
+      "title": "Vanilla creme brulee",
+      "meal": "dessert",
+      "protein": "dairy",
+      "cuisine": "french",
+      "minutes": 300,
+      "idea": "Bake the vanilla custards gently in a water bath until just set, chill, then torch a thin layer of sugar into crackly glass.",
+      "slug": "vanilla-creme-brulee",
+      "simple": {
+        "ingredients": [
+          "heavy cream",
+          "egg yolk",
+          "sugar",
+          "vanilla bean"
+        ]
+      }
+    },
+    {
+      "title": "Mango sticky rice",
+      "meal": "dessert",
+      "protein": "vegetable",
+      "cuisine": "thai",
+      "minutes": 70,
+      "idea": "Steam soaked sticky rice, soak it in hot sweetened coconut milk and serve with ripe mango and more coconut sauce.",
+      "slug": "mango-sticky-rice",
+      "simple": {
+        "ingredients": [
+          "glutinous rice",
+          "coconut milk",
+          "sugar",
+          "mango"
+        ]
+      }
+    },
+    {
+      "title": "Peanut brittle",
+      "meal": "dessert",
+      "protein": "legume",
+      "cuisine": "american",
+      "minutes": 30,
+      "idea": "Cook sugar to amber, stir in peanuts, butter and baking soda so it foams, and spread thin to harden.",
+      "slug": "peanut-brittle",
+      "simple": {
+        "ingredients": [
+          "sugar",
+          "peanut",
+          "butter",
+          "baking soda"
+        ]
+      }
+    },
+    {
+      "title": "Frico fried eggs",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "italian",
+      "minutes": 10,
+      "idea": "Scatter a thin layer of grated parmesan into a hot nonstick pan, crack the eggs right onto it and cook until the cheese melts and fries into a lacy, crisp crust under the whites.",
+      "slug": "frico-fried-eggs",
+      "simple": {
+        "ingredients": [
+          "egg",
+          "parmesan"
+        ]
+      }
+    },
+    {
+      "title": "Oeufs en cocotte",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "french",
+      "minutes": 20,
+      "idea": "Spoon cream into oiled ramekins, crack in the eggs, season and bake in a water bath just until the whites set and the yolks stay runny; eat with toast.",
+      "slug": "oeufs-en-cocotte",
+      "simple": {
+        "ingredients": [
+          "egg",
+          "heavy cream"
+        ],
+        "optional": "chive"
+      }
+    },
+    {
+      "title": "Za'atar manakish",
+      "meal": "breakfast",
+      "protein": "vegetable",
+      "cuisine": "lebanese",
+      "minutes": 30,
+      "idea": "Stretch the dough thin, spread it with za'atar mixed generously with olive oil and bake on the hottest surface you have until the edges blister.",
+      "slug": "za-atar-manakish",
+      "simple": {
+        "ingredients": [
+          "pizza dough",
+          "zaatar"
+        ]
+      }
+    },
+    {
+      "title": "Kiribath",
+      "meal": "breakfast",
+      "protein": "vegetable",
+      "cuisine": "sri lankan",
+      "minutes": 45,
+      "idea": "Cook the rice very soft in water, then stir in thick coconut milk and salt and cook until creamy and sticky; press it flat on a plate and cut into diamonds once it sets.",
+      "slug": "kiribath",
+      "simple": {
+        "ingredients": [
+          "short-grain white rice",
+          "coconut milk"
+        ]
+      }
+    },
+    {
+      "title": "Kaiserschmarrn",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "austrian",
+      "minutes": 25,
+      "idea": "Whisk a thick batter with the yolks, fold in the whipped whites, cook it in foaming butter until golden underneath, flip it in pieces, then tear it into rough bites in the pan so the edges caramelize.",
+      "slug": "kaiserschmarrn",
+      "simple": {
+        "ingredients": [
+          "flour",
+          "egg",
+          "whole milk",
+          "butter"
+        ],
+        "optional": "powdered sugar"
+      }
+    },
+    {
+      "title": "Crispy Thai omelet (khai jiao)",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "thai",
+      "minutes": 15,
+      "idea": "Whip the eggs with fish sauce until frothy and pour them from a height into a wok of very hot oil so the omelet puffs with crisp, lacy edges; slide it over hot jasmine rice.",
+      "slug": "crispy-thai-omelet-khai-jiao",
+      "simple": {
+        "ingredients": [
+          "egg",
+          "fish sauce",
+          "jasmine rice"
+        ],
+        "brands": {
+          "fish sauce": "Red Boat"
+        },
+        "optional": "sriracha"
+      }
+    },
+    {
+      "title": "Hong Kong macaroni soup",
+      "meal": "breakfast",
+      "protein": "pork",
+      "cuisine": "hong kong",
+      "minutes": 20,
+      "idea": "Boil the macaroni until very soft the way Hong Kong cafes do, then serve it in hot seasoned broth topped with slices of luncheon meat seared until crisp.",
+      "slug": "hong-kong-macaroni-soup",
+      "simple": {
+        "ingredients": [
+          "elbow macaroni",
+          "chicken broth",
+          "canned luncheon meat"
+        ],
+        "brands": {
+          "canned luncheon meat": "SPAM"
+        },
+        "optional": "green onion"
+      }
+    },
+    {
+      "title": "Eggs Kejriwal",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "indian",
+      "minutes": 15,
+      "idea": "Toast the bread on one side, pile the other with cheddar and finely chopped green chile, broil until bubbling and top each slice with a crisp-edged fried egg.",
+      "slug": "eggs-kejriwal",
+      "simple": {
+        "ingredients": [
+          "white bread",
+          "egg",
+          "sharp cheddar",
+          "green chile"
+        ],
+        "optional": "cilantro"
+      }
+    },
+    {
+      "title": "Shortcut pains au chocolat",
+      "meal": "breakfast",
+      "protein": "vegetable",
+      "cuisine": "french",
+      "minutes": 35,
+      "idea": "Roll rectangles of puff pastry around two batons of dark chocolate, brush with beaten egg and bake hot until puffed, flaky and deep golden.",
+      "slug": "shortcut-pains-au-chocolat",
+      "simple": {
+        "ingredients": [
+          "puff pastry",
+          "dark chocolate",
+          "egg"
+        ],
+        "brands": {
+          "puff pastry": "Dufour or Pepperidge Farm"
+        }
+      }
+    },
+    {
+      "title": "French crepes",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "french",
+      "minutes": 40,
+      "idea": "Blend a thin batter and rest it 30 minutes, then swirl it into a hot, lightly oiled pan and cook each crepe until lacy and golden at the edges.",
+      "slug": "french-crepes",
+      "simple": {
+        "ingredients": [
+          "flour",
+          "egg",
+          "whole milk"
+        ],
+        "optional": "lemon"
+      }
+    },
+    {
+      "title": "Condensed milk banana bread",
+      "meal": "breakfast",
+      "protein": "vegetable",
+      "cuisine": "american",
+      "minutes": 60,
+      "idea": "Mash very ripe bananas smooth, stir in the condensed milk and then the flour just until no streaks remain, and bake in a loaf pan until a skewer comes out clean.",
+      "slug": "condensed-milk-banana-bread",
+      "simple": {
+        "ingredients": [
+          "banana",
+          "sweetened condensed milk",
+          "self-rising flour"
+        ]
+      }
+    },
+    {
+      "title": "Lemonade scones",
+      "meal": "breakfast",
+      "protein": "dairy",
+      "cuisine": "australian",
+      "minutes": 30,
+      "idea": "Stir cold cream and lemon-lime soda into self-rising flour just until it comes together, pat it out thick, cut the scones and bake them close together in a hot oven so they rise tall.",
+      "slug": "lemonade-scones",
+      "simple": {
+        "ingredients": [
+          "self-rising flour",
+          "heavy cream",
+          "lemon-lime soda"
+        ],
+        "brands": {
+          "lemon-lime soda": "Sprite or 7UP"
+        },
+        "optional": "jam"
+      }
+    },
+    {
+      "title": "Sinangag garlic fried rice",
+      "meal": "breakfast",
+      "protein": "vegetable",
+      "cuisine": "filipino",
+      "minutes": 15,
+      "idea": "Fry lots of minced garlic slowly in oil until golden and crisp, lift some out for topping, then toss day-old rice in the garlicky oil until hot and lightly toasted.",
+      "slug": "sinangag-garlic-fried-rice",
+      "simple": {
+        "ingredients": [
+          "cooked rice",
+          "garlic"
+        ],
+        "optional": "fried egg"
+      }
+    },
+    {
+      "title": "Pelmeni with sour cream",
+      "meal": "lunch",
+      "protein": "beef",
+      "cuisine": "russian",
+      "minutes": 15,
+      "idea": "Boil the dumplings in well-salted water until they float and plump, drain and serve them hot under spoonfuls of cold sour cream and plenty of black pepper.",
+      "slug": "pelmeni-with-sour-cream",
+      "simple": {
+        "ingredients": [
+          "pelmeni",
+          "sour cream"
+        ],
+        "optional": "dill"
+      }
+    },
+    {
+      "title": "Crispy-skirt dumplings",
+      "meal": "lunch",
+      "protein": "pork",
+      "cuisine": "chinese",
+      "minutes": 20,
+      "idea": "Pan-fry frozen dumplings in oil, pour in a thin slurry of flour and water, cover to steam, then uncover and cook until the slurry fries into one lacy, crackling skirt.",
+      "slug": "crispy-skirt-dumplings",
+      "simple": {
+        "ingredients": [
+          "dumpling",
+          "flour"
+        ],
+        "optional": "chili crisp"
+      }
+    },
+    {
+      "title": "Pimento cheese grilled cheese",
+      "meal": "lunch",
+      "protein": "dairy",
+      "cuisine": "southern",
+      "minutes": 15,
+      "idea": "Spread store-bought pimento cheese thickly between slices of soft white bread and griddle slowly in a little oil until the outside is crisp and the filling oozes.",
+      "slug": "pimento-cheese-grilled-cheese",
+      "simple": {
+        "ingredients": [
+          "white bread",
+          "pimento cheese"
+        ],
+        "brands": {
+          "pimento cheese": "Palmetto Cheese"
+        }
+      }
+    },
+    {
+      "title": "Butter shoyu udon",
+      "meal": "lunch",
+      "protein": "vegetable",
+      "cuisine": "japanese",
+      "minutes": 10,
+      "idea": "Boil the udon briefly, drain and toss it hot with a knob of butter and a splash of soy sauce until glossy, then finish with lots of black pepper.",
+      "slug": "butter-shoyu-udon",
+      "simple": {
+        "ingredients": [
+          "udon",
+          "butter",
+          "soy sauce"
+        ],
+        "optional": "green onion"
+      }
+    },
+    {
+      "title": "Hiyayakko chilled tofu",
+      "meal": "lunch",
+      "protein": "tofu",
+      "cuisine": "japanese",
+      "minutes": 5,
+      "idea": "Drain a block of cold silken tofu, set it in a shallow bowl and spoon over soy sauce and finely sliced green onion just before eating.",
+      "slug": "hiyayakko-chilled-tofu",
+      "simple": {
+        "ingredients": [
+          "silken tofu",
+          "soy sauce",
+          "green onion"
+        ],
+        "optional": "bonito flake"
+      }
+    },
+    {
+      "title": "Artichoke and butter sandwich",
+      "meal": "lunch",
+      "protein": "vegetable",
+      "cuisine": "french",
+      "minutes": 5,
+      "idea": "Spread a split baguette with a thick layer of soft butter, layer in well-drained marinated artichoke hearts and season with flaky salt and black pepper.",
+      "slug": "artichoke-and-butter-sandwich",
+      "simple": {
+        "ingredients": [
+          "baguette",
+          "butter",
+          "marinated artichoke heart"
+        ]
+      }
+    },
+    {
+      "title": "Tomato pimento cheese galette",
+      "meal": "lunch",
+      "protein": "dairy",
+      "cuisine": "southern",
+      "minutes": 50,
+      "idea": "Salt the tomato slices and let them drain, spread pimento cheese over the rolled-out crust, shingle the tomatoes on top, fold up the edges and bake until browned and bubbling.",
+      "slug": "tomato-pimento-cheese-galette",
+      "simple": {
+        "ingredients": [
+          "pie crust",
+          "ripe tomato",
+          "pimento cheese"
+        ],
+        "optional": "basil"
+      }
+    },
+    {
+      "title": "Coronation chicken",
+      "meal": "lunch",
+      "protein": "chicken",
+      "cuisine": "british",
+      "minutes": 15,
+      "idea": "Warm the curry powder in a little oil to wake it up, stir it into mayonnaise with mango chutney and fold in shredded chicken for a sweet, gently spiced salad.",
+      "slug": "coronation-chicken",
+      "simple": {
+        "ingredients": [
+          "rotisserie chicken",
+          "mayonnaise",
+          "curry powder",
+          "mango chutney"
+        ]
+      }
+    },
+    {
+      "title": "Red curry pumpkin soup",
+      "meal": "lunch",
+      "protein": "vegetable",
+      "cuisine": "thai",
+      "minutes": 20,
+      "idea": "Fry the curry paste in a little oil until fragrant, whisk in the pumpkin, coconut milk and some water and simmer briefly into a velvety soup that tastes slow-cooked.",
+      "slug": "red-curry-pumpkin-soup",
+      "simple": {
+        "ingredients": [
+          "canned pumpkin",
+          "coconut milk",
+          "red curry paste"
+        ],
+        "brands": {
+          "red curry paste": "Maesri"
+        }
+      }
+    },
+    {
+      "title": "Macaroni and peas",
+      "meal": "lunch",
+      "protein": "vegetable",
+      "cuisine": "italian",
+      "minutes": 20,
+      "idea": "Cook the small pasta and peas together in just enough salted water to make a brothy sauce, then stir in lots of grated parmesan off the heat.",
+      "slug": "macaroni-and-peas",
+      "simple": {
+        "ingredients": [
+          "ditalini",
+          "frozen pea",
+          "parmesan"
+        ]
+      }
+    },
+    {
+      "title": "Oeufs mayonnaise",
+      "meal": "snack",
+      "protein": "egg",
+      "cuisine": "french",
+      "minutes": 25,
+      "idea": "Cook the eggs 9 minutes so the yolks are just set, chill them, halve and blanket with thick mayonnaise, the Paris bistro way.",
+      "slug": "oeufs-mayonnaise",
+      "simple": {
+        "ingredients": [
+          "egg",
+          "mayonnaise"
+        ],
+        "optional": "chive"
+      }
+    },
+    {
+      "title": "Feta-brine chicken",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "greek",
+      "minutes": 260,
+      "idea": "Marinate the thighs for a few hours in the brine from a block of feta, grill or broil them until charred, then crumble the feta over while they're hot.",
+      "slug": "feta-brine-chicken",
+      "simple": {
+        "ingredients": [
+          "boneless chicken thigh",
+          "feta"
+        ],
+        "optional": "oregano"
+      }
+    },
+    {
+      "title": "Onion soup mix pot roast",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "american",
+      "minutes": 240,
+      "idea": "Rub the chuck roast with onion soup mix, seal it tightly in a Dutch oven with a splash of water and braise low until it falls apart in its own savory gravy.",
+      "slug": "onion-soup-mix-pot-roast",
+      "simple": {
+        "ingredients": [
+          "chuck roast",
+          "onion soup mix"
+        ],
+        "brands": {
+          "onion soup mix": "Lipton"
+        }
+      }
+    },
+    {
+      "title": "Salt-baked branzino",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "italian",
+      "minutes": 50,
+      "idea": "Stuff the fish with lemon slices, pack it in a thick crust of coarse salt moistened with water and bake until the crust hardens, then crack it open at the table.",
+      "slug": "salt-baked-branzino",
+      "simple": {
+        "ingredients": [
+          "whole branzino",
+          "lemon"
+        ],
+        "optional": "parsley"
+      }
+    },
+    {
+      "title": "Pasta con la mollica",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "italian",
+      "minutes": 20,
+      "idea": "Toast the panko in olive oil until golden, melt anchovies into more oil until they dissolve, then toss with the spaghetti and pasta water and shower the crumbs on top like cheese.",
+      "slug": "pasta-con-la-mollica",
+      "simple": {
+        "ingredients": [
+          "spaghetti",
+          "anchovy",
+          "panko"
+        ],
+        "optional": "parsley"
+      }
+    },
+    {
+      "title": "Spaghetti alla Nerano",
+      "meal": "dinner",
+      "protein": "vegetable",
+      "cuisine": "italian",
+      "minutes": 35,
+      "idea": "Fry thin zucchini rounds in olive oil until golden and soft, then toss them with the spaghetti, a ladle of pasta water and lots of parmesan until creamy.",
+      "slug": "spaghetti-alla-nerano",
+      "simple": {
+        "ingredients": [
+          "spaghetti",
+          "zucchini",
+          "parmesan"
+        ],
+        "optional": "basil"
+      }
+    },
+    {
+      "title": "Pasta alla poverella",
+      "meal": "dinner",
+      "protein": "egg",
+      "cuisine": "italian",
+      "minutes": 20,
+      "idea": "Fry the eggs in olive oil until the whites are crisp and the yolks still runny, then cut them into the hot spaghetti with pecorino and black pepper so the yolks become the sauce.",
+      "slug": "pasta-alla-poverella",
+      "simple": {
+        "ingredients": [
+          "spaghetti",
+          "egg",
+          "pecorino"
+        ]
+      }
+    },
+    {
+      "title": "Marmite butter spaghetti",
+      "meal": "dinner",
+      "protein": "dairy",
+      "cuisine": "british",
+      "minutes": 15,
+      "idea": "Melt butter with a spoonful of yeast extract and a splash of pasta water into a glossy, savory sauce and toss with the hot spaghetti.",
+      "slug": "marmite-butter-spaghetti",
+      "simple": {
+        "ingredients": [
+          "spaghetti",
+          "butter",
+          "yeast extract spread"
+        ],
+        "brands": {
+          "yeast extract spread": "Marmite"
+        },
+        "optional": "parmesan"
+      }
+    },
+    {
+      "title": "Cola chicken wings",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "chinese",
+      "minutes": 45,
+      "idea": "Brown the wings well, then braise them in cola and soy sauce until the liquid boils down into a sticky, glossy glaze that coats every piece.",
+      "slug": "cola-chicken-wings",
+      "simple": {
+        "ingredients": [
+          "chicken wing",
+          "cola",
+          "soy sauce"
+        ],
+        "brands": {
+          "cola": "Coca-Cola"
+        },
+        "optional": "sesame seed"
+      }
+    },
+    {
+      "title": "Tagliata",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "italian",
+      "minutes": 25,
+      "idea": "Sear a thick, well-salted strip steak to medium-rare, rest it, slice it thin and fan it over arugula with shaved parmesan and good olive oil.",
+      "slug": "tagliata",
+      "simple": {
+        "ingredients": [
+          "strip steak",
+          "arugula",
+          "parmesan"
+        ],
+        "optional": "lemon"
+      }
+    },
+    {
+      "title": "Beef negimaki",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "japanese",
+      "minutes": 25,
+      "idea": "Roll thin slices of beef around bundles of green onion, sear the rolls seam-side down, then glaze them in teriyaki sauce and slice into pinwheels.",
+      "slug": "beef-negimaki",
+      "simple": {
+        "ingredients": [
+          "sirloin steak",
+          "green onion",
+          "teriyaki sauce"
+        ],
+        "optional": "sesame seed"
+      }
+    },
+    {
+      "title": "Bowl of red",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "tex-mex",
+      "minutes": 180,
+      "idea": "Brown cubes of chuck hard in batches, simmer them low with plenty of chili powder and water until tender, then thicken the brick-red gravy with a slurry of masa harina.",
+      "slug": "bowl-of-red",
+      "simple": {
+        "ingredients": [
+          "chuck roast",
+          "chili powder",
+          "masa harina"
+        ]
+      }
+    },
+    {
+      "title": "Pork loin braised in milk",
+      "meal": "dinner",
+      "protein": "pork",
+      "cuisine": "italian",
+      "minutes": 150,
+      "idea": "Brown the pork in butter, then braise it slowly in milk, turning now and then, until the milk breaks into nutty golden curds that become the sauce (maiale al latte).",
+      "slug": "pork-loin-braised-in-milk",
+      "simple": {
+        "ingredients": [
+          "pork loin",
+          "whole milk",
+          "butter"
+        ]
+      }
+    },
+    {
+      "title": "Cochinita pibil",
+      "meal": "dinner",
+      "protein": "pork",
+      "cuisine": "mexican",
+      "minutes": 300,
+      "idea": "Dissolve achiote paste in orange juice, marinate chunks of pork in it, then wrap tightly and roast low until it shreds into a tangy, brick-red braise.",
+      "slug": "cochinita-pibil",
+      "simple": {
+        "ingredients": [
+          "pork shoulder",
+          "achiote paste",
+          "orange juice"
+        ],
+        "brands": {
+          "achiote paste": "El Yucateco"
+        },
+        "optional": "pickled red onion"
+      }
+    },
+    {
+      "title": "Samgyeopsal lettuce wraps",
+      "meal": "dinner",
+      "protein": "pork",
+      "cuisine": "korean",
+      "minutes": 25,
+      "idea": "Cook thick slices of pork belly in a hot pan until deeply crisp on both sides, snip into bites and wrap them in lettuce leaves with a dab of ssamjang.",
+      "slug": "samgyeopsal-lettuce-wraps",
+      "simple": {
+        "ingredients": [
+          "pork belly",
+          "ssamjang",
+          "red leaf lettuce"
+        ]
+      }
+    },
+    {
+      "title": "Red curry mussels",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "thai",
+      "minutes": 25,
+      "idea": "Fry the curry paste in a little oil until fragrant, add the coconut milk and bring it to a boil, then add the mussels, cover and steam just until they open.",
+      "slug": "red-curry-mussels",
+      "simple": {
+        "ingredients": [
+          "mussel",
+          "coconut milk",
+          "red curry paste"
+        ],
+        "brands": {
+          "red curry paste": "Maesri"
+        },
+        "optional": "thai basil"
+      }
+    },
+    {
+      "title": "Sake-steamed clams",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "japanese",
+      "minutes": 20,
+      "idea": "Steam scrubbed clams in sake in a covered pan just until they pop open, then swirl in butter so the briny juices turn silky (asari sakamushi).",
+      "slug": "sake-steamed-clams",
+      "simple": {
+        "ingredients": [
+          "clam",
+          "sake",
+          "butter"
+        ],
+        "optional": "green onion"
+      }
+    },
+    {
+      "title": "Tacos dorados de papa",
+      "meal": "dinner",
+      "protein": "vegetable",
+      "cuisine": "mexican",
+      "minutes": 45,
+      "idea": "Fill warm tortillas with well-seasoned mashed potato, fold and fry them in oil until crisp and golden, then douse with salsa.",
+      "slug": "tacos-dorados-de-papa",
+      "simple": {
+        "ingredients": [
+          "corn tortilla",
+          "russet potato",
+          "red salsa"
+        ],
+        "optional": "mexican crema"
+      }
+    },
+    {
+      "title": "Mille-feuille hot pot",
+      "meal": "dinner",
+      "protein": "pork",
+      "cuisine": "japanese",
+      "minutes": 35,
+      "idea": "Layer napa cabbage leaves with thinly sliced pork belly (the shabu-shabu kind), cut into short stacks and pack them upright in a pot in a spiral, then simmer in dashi until tender and dip in ponzu.",
+      "slug": "mille-feuille-hot-pot",
+      "simple": {
+        "ingredients": [
+          "pork belly",
+          "napa cabbage",
+          "dashi granules",
+          "ponzu"
+        ],
+        "brands": {
+          "ponzu": "Kikkoman"
+        }
+      }
+    },
+    {
+      "title": "Tarte flambee",
+      "meal": "dinner",
+      "protein": "pork",
+      "cuisine": "french",
+      "minutes": 30,
+      "idea": "Stretch the dough very thin, spread it with creme fraiche, scatter paper-thin onion and bacon over and bake on the hottest surface you have until blistered at the edges.",
+      "slug": "tarte-flambee",
+      "simple": {
+        "ingredients": [
+          "pizza dough",
+          "creme fraiche",
+          "yellow onion",
+          "bacon"
+        ]
+      }
+    },
+    {
+      "title": "Spaghetti with tomato butter sauce",
+      "meal": "dinner",
+      "protein": "vegetable",
+      "cuisine": "italian",
+      "minutes": 60,
+      "idea": "Simmer canned tomatoes with a halved onion and a generous lump of butter for 45 minutes, crushing the tomatoes as they cook, then discard the onion and toss with spaghetti.",
+      "slug": "spaghetti-with-tomato-butter-sauce",
+      "simple": {
+        "ingredients": [
+          "spaghetti",
+          "canned whole tomato",
+          "butter",
+          "yellow onion"
+        ],
+        "brands": {
+          "canned whole tomato": "Mutti"
+        },
+        "optional": "parmesan"
+      }
+    },
+    {
+      "title": "Spaghetti tonno e burro",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "italian",
+      "minutes": 15,
+      "idea": "Warm good oil-packed tuna gently with butter, then toss with the spaghetti and splashes of pasta water until it turns into a rich, savory sauce.",
+      "slug": "spaghetti-tonno-e-burro",
+      "simple": {
+        "ingredients": [
+          "spaghetti",
+          "oil-packed tuna",
+          "butter"
+        ],
+        "brands": {
+          "oil-packed tuna": "Ortiz or Tonnino"
+        },
+        "optional": "lemon"
+      }
+    },
+    {
+      "title": "Syracuse salt potatoes",
+      "meal": "side",
+      "protein": "vegetable",
+      "cuisine": "american",
+      "minutes": 35,
+      "idea": "Boil small potatoes in very heavily salted water until tender so a fine salt crust forms as they dry, then dunk them in melted butter.",
+      "slug": "syracuse-salt-potatoes",
+      "simple": {
+        "ingredients": [
+          "small white potato",
+          "butter"
+        ],
+        "optional": "chive"
+      }
+    },
+    {
+      "title": "Jeera rice",
+      "meal": "side",
+      "protein": "vegetable",
+      "cuisine": "indian",
+      "minutes": 30,
+      "idea": "Rinse and soak the basmati, crackle cumin seeds in hot oil, then steam the rice in it with water and salt until fluffy and separate.",
+      "slug": "jeera-rice",
+      "simple": {
+        "ingredients": [
+          "basmati rice",
+          "cumin seed"
+        ],
+        "optional": "cilantro"
+      }
+    },
+    {
+      "title": "Gai lan with oyster sauce",
+      "meal": "side",
+      "protein": "vegetable",
+      "cuisine": "chinese",
+      "minutes": 10,
+      "idea": "Blanch the gai lan in salted water with a drop of oil until bright and just tender, then drizzle with oyster sauce warmed with a splash of water.",
+      "slug": "gai-lan-with-oyster-sauce",
+      "simple": {
+        "ingredients": [
+          "chinese broccoli",
+          "oyster sauce"
+        ],
+        "brands": {
+          "oyster sauce": "Lee Kum Kee"
+        }
+      }
+    },
+    {
+      "title": "Southern fried cabbage",
+      "meal": "side",
+      "protein": "pork",
+      "cuisine": "southern",
+      "minutes": 25,
+      "idea": "Render chopped bacon until crisp, then fry the cabbage in the fat until it wilts, browns at the edges and turns sweet.",
+      "slug": "southern-fried-cabbage",
+      "simple": {
+        "ingredients": [
+          "green cabbage",
+          "bacon"
+        ]
+      }
+    },
+    {
+      "title": "Leeks vinaigrette",
+      "meal": "side",
+      "protein": "vegetable",
+      "cuisine": "french",
+      "minutes": 25,
+      "idea": "Poach halved leeks until silky, drain them well and spoon over a sharp mustard vinaigrette made with the vinegar and plenty of olive oil.",
+      "slug": "leeks-vinaigrette",
+      "simple": {
+        "ingredients": [
+          "leek",
+          "dijon mustard",
+          "red wine vinegar"
+        ]
+      }
+    },
+    {
+      "title": "Celeriac remoulade",
+      "meal": "side",
+      "protein": "vegetable",
+      "cuisine": "french",
+      "minutes": 15,
+      "idea": "Cut the celery root into thin matchsticks and toss with mayonnaise and plenty of Dijon for a crunchy, creamy bistro salad.",
+      "slug": "celeriac-remoulade",
+      "simple": {
+        "ingredients": [
+          "celery root",
+          "mayonnaise",
+          "dijon mustard"
+        ],
+        "optional": "parsley"
+      }
+    },
+    {
+      "title": "Nasu dengaku",
+      "meal": "side",
+      "protein": "vegetable",
+      "cuisine": "japanese",
+      "minutes": 30,
+      "idea": "Score halved eggplants, roast or broil them until tender, then spread with miso loosened with mirin and broil until the glaze bubbles.",
+      "slug": "nasu-dengaku",
+      "simple": {
+        "ingredients": [
+          "eggplant",
+          "white miso",
+          "mirin"
+        ],
+        "optional": "sesame seed"
+      }
+    },
+    {
+      "title": "Rajas con crema",
+      "meal": "side",
+      "protein": "vegetable",
+      "cuisine": "mexican",
+      "minutes": 30,
+      "idea": "Char the poblanos until blackened, peel and cut them into strips, cook them with onion until soft and simmer briefly in crema.",
+      "slug": "rajas-con-crema",
+      "simple": {
+        "ingredients": [
+          "poblano pepper",
+          "white onion",
+          "mexican crema"
+        ]
+      }
+    },
+    {
+      "title": "Mofongo",
+      "meal": "side",
+      "protein": "pork",
+      "cuisine": "puerto rican",
+      "minutes": 30,
+      "idea": "Fry chunks of green plantain until tender, then mash them with crushed garlic, olive oil and crumbled pork rinds into a rich, garlicky mound.",
+      "slug": "mofongo",
+      "simple": {
+        "ingredients": [
+          "green plantain",
+          "garlic",
+          "chicharron"
+        ]
+      }
+    },
+    {
+      "title": "Kelewele",
+      "meal": "snack",
+      "protein": "vegetable",
+      "cuisine": "ghanaian",
+      "minutes": 20,
+      "idea": "Toss cubes of very ripe plantain with grated ginger and cayenne and fry until caramelized and crisp at the edges.",
+      "slug": "kelewele",
+      "simple": {
+        "ingredients": [
+          "ripe plantain",
+          "ginger",
+          "cayenne"
+        ]
+      }
+    },
+    {
+      "title": "Escalivada",
+      "meal": "side",
+      "protein": "vegetable",
+      "cuisine": "spanish",
+      "minutes": 60,
+      "idea": "Roast the vegetables whole until blackened and collapsing, peel them into strips and dress with good olive oil and flaky salt.",
+      "slug": "escalivada",
+      "simple": {
+        "ingredients": [
+          "eggplant",
+          "red bell pepper",
+          "yellow onion"
+        ]
+      }
+    },
+    {
+      "title": "Kimchi butter sweet potatoes",
+      "meal": "side",
+      "protein": "vegetable",
+      "cuisine": "korean",
+      "minutes": 60,
+      "idea": "Roast the sweet potatoes until syrupy, then split them and top with butter blitzed with chopped kimchi so it melts in.",
+      "slug": "kimchi-butter-sweet-potatoes",
+      "simple": {
+        "ingredients": [
+          "sweet potato",
+          "butter",
+          "kimchi"
+        ],
+        "optional": "green onion"
+      }
+    },
+    {
+      "title": "Gratin dauphinois",
+      "meal": "side",
+      "protein": "dairy",
+      "cuisine": "french",
+      "minutes": 80,
+      "idea": "Simmer thin potato slices in garlicky cream for a few minutes, then bake them in a shallow dish until bubbling, browned and tender.",
+      "slug": "gratin-dauphinois",
+      "simple": {
+        "ingredients": [
+          "yukon gold potato",
+          "heavy cream",
+          "garlic"
+        ]
+      }
+    },
+    {
+      "title": "Fried okra",
+      "meal": "side",
+      "protein": "vegetable",
+      "cuisine": "southern",
+      "minutes": 25,
+      "idea": "Toss sliced okra in seasoned cornmeal while it's still damp and pan-fry in hot oil until golden and crunchy.",
+      "slug": "fried-okra",
+      "simple": {
+        "ingredients": [
+          "okra",
+          "cornmeal"
+        ]
+      }
+    },
+    {
+      "title": "Soft polenta with parmesan",
+      "meal": "side",
+      "protein": "vegetable",
+      "cuisine": "italian",
+      "minutes": 40,
+      "idea": "Whisk polenta into simmering salted water, cook it low while stirring often until thick and creamy, then beat in a heap of parmesan.",
+      "slug": "soft-polenta-with-parmesan",
+      "simple": {
+        "ingredients": [
+          "polenta",
+          "parmesan"
+        ]
+      }
+    },
+    {
+      "title": "Carottes rapees",
+      "meal": "side",
+      "protein": "vegetable",
+      "cuisine": "french",
+      "minutes": 15,
+      "idea": "Grate the carrots finely and toss with lemon juice, honey, a pinch of cumin and olive oil; let it sit 10 minutes so the carrots soften.",
+      "slug": "carottes-rapees",
+      "simple": {
+        "ingredients": [
+          "carrot",
+          "lemon",
+          "ground cumin",
+          "honey"
+        ],
+        "optional": "parsley"
+      }
+    },
+    {
+      "title": "Brussels sprouts with a frico skirt",
+      "meal": "side",
+      "protein": "vegetable",
+      "cuisine": "italian",
+      "minutes": 20,
+      "idea": "Sear halved sprouts cut-side down, then sprinkle parmesan around them and let it melt and fry into one crisp, lacy skirt.",
+      "slug": "brussels-sprouts-with-a-frico-skirt",
+      "simple": {
+        "ingredients": [
+          "brussels sprout",
+          "parmesan"
+        ]
+      }
+    },
+    {
+      "title": "Collard greens with smoked turkey",
+      "meal": "side",
+      "protein": "turkey",
+      "cuisine": "southern",
+      "minutes": 120,
+      "idea": "Simmer the smoked turkey until its broth is rich, add the chopped collards and cook low until silky; serve with plenty of the potlikker.",
+      "slug": "collard-greens-with-smoked-turkey",
+      "simple": {
+        "ingredients": [
+          "collard green",
+          "smoked turkey wing"
+        ],
+        "optional": "hot sauce"
+      }
+    },
+    {
+      "title": "Boursin stuffed mushrooms",
+      "meal": "snack",
+      "protein": "vegetable",
+      "cuisine": "french",
+      "minutes": 25,
+      "idea": "Fill stemmed mushroom caps with herb cheese and bake until the mushrooms are juicy and the filling is golden on top.",
+      "slug": "boursin-stuffed-mushrooms",
+      "simple": {
+        "ingredients": [
+          "cremini mushroom",
+          "garlic and herb cheese spread"
+        ],
+        "brands": {
+          "garlic and herb cheese spread": "Boursin"
+        }
+      }
+    },
+    {
+      "title": "Stuffed peppadews",
+      "meal": "snack",
+      "protein": "dairy",
+      "cuisine": "south african",
+      "minutes": 15,
+      "idea": "Pipe soft goat cheese into drained sweet-hot peppers for a no-cook bite.",
+      "slug": "stuffed-peppadews",
+      "simple": {
+        "ingredients": [
+          "peppadew pepper",
+          "goat cheese"
+        ],
+        "brands": {
+          "peppadew pepper": "Peppadew"
+        }
+      }
+    },
+    {
+      "title": "Furikake rice paper chips",
+      "meal": "snack",
+      "protein": "vegetable",
+      "cuisine": "vietnamese",
+      "minutes": 15,
+      "idea": "Snip rice paper into squares and flash-fry or air-fry until they puff, turn white and crisp, then shake them with furikake.",
+      "slug": "furikake-rice-paper-chips",
+      "simple": {
+        "ingredients": [
+          "rice paper",
+          "furikake"
+        ]
+      }
+    },
+    {
+      "title": "Blue cheese and balsamic kettle chips",
+      "meal": "snack",
+      "protein": "dairy",
+      "cuisine": "american",
+      "minutes": 10,
+      "idea": "Top sturdy kettle chips with crumbled blue cheese, broil just until it melts and drizzle with balsamic glaze.",
+      "slug": "blue-cheese-and-balsamic-kettle-chips",
+      "simple": {
+        "ingredients": [
+          "potato chip",
+          "blue cheese",
+          "balsamic glaze"
+        ]
+      }
+    },
+    {
+      "title": "Air fryer pasta chips",
+      "meal": "snack",
+      "protein": "dairy",
+      "cuisine": "italian",
+      "minutes": 30,
+      "idea": "Boil the rigatoni until al dente, drain it well, toss with oil, salt and finely grated parmesan and air-fry or roast until crunchy.",
+      "slug": "air-fryer-pasta-chips",
+      "simple": {
+        "ingredients": [
+          "rigatoni",
+          "parmesan"
+        ],
+        "optional": "marinara sauce"
+      }
+    },
+    {
+      "title": "Alabama fire crackers",
+      "meal": "snack",
+      "protein": "vegetable",
+      "cuisine": "southern",
+      "minutes": 485,
+      "idea": "Shake saltines in a bag with oil, ranch seasoning and pepper flakes, turning every so often until the crackers soak it all up (best left overnight).",
+      "slug": "alabama-fire-crackers",
+      "simple": {
+        "ingredients": [
+          "saltine",
+          "ranch seasoning mix",
+          "red pepper flake"
+        ],
+        "brands": {
+          "ranch seasoning mix": "Hidden Valley"
+        }
+      }
+    },
+    {
+      "title": "Chili cheese dip",
+      "meal": "snack",
+      "protein": "beef",
+      "cuisine": "american",
+      "minutes": 20,
+      "idea": "Spread softened cream cheese in a dish, top with canned chili and cheddar and bake until bubbling.",
+      "slug": "chili-cheese-dip",
+      "simple": {
+        "ingredients": [
+          "cream cheese",
+          "canned chili",
+          "sharp cheddar"
+        ],
+        "brands": {
+          "canned chili": "Hormel"
+        }
+      }
+    },
+    {
+      "title": "Grape jelly meatballs",
+      "meal": "snack",
+      "protein": "beef",
+      "cuisine": "american",
+      "minutes": 180,
+      "idea": "Simmer frozen meatballs in grape jelly melted with chili sauce until glossy and sticky, in a slow cooker or on the stove.",
+      "slug": "grape-jelly-meatballs",
+      "simple": {
+        "ingredients": [
+          "meatball",
+          "grape jelly",
+          "chili sauce"
+        ],
+        "brands": {
+          "chili sauce": "Heinz"
+        }
+      }
+    },
+    {
+      "title": "Cinnamon candied almonds",
+      "meal": "snack",
+      "protein": "vegetable",
+      "cuisine": "argentinian",
+      "minutes": 25,
+      "idea": "Boil the almonds with sugar, cinnamon and water, stirring until the syrup turns sandy and clings, then keep stirring until the coating caramelizes and crackles (garapinadas).",
+      "slug": "cinnamon-candied-almonds",
+      "simple": {
+        "ingredients": [
+          "almond",
+          "sugar",
+          "ground cinnamon"
+        ]
+      }
+    },
+    {
+      "title": "Gougeres",
+      "meal": "snack",
+      "protein": "dairy",
+      "cuisine": "french",
+      "minutes": 45,
+      "idea": "Cook a choux paste of water, butter and flour, beat in the eggs one at a time and then grated gruyere, pipe small mounds and bake until puffed and hollow.",
+      "slug": "gougeres",
+      "simple": {
+        "ingredients": [
+          "butter",
+          "flour",
+          "egg",
+          "gruyere"
+        ]
+      }
+    },
+    {
+      "title": "Seed crackers",
+      "meal": "snack",
+      "protein": "vegetable",
+      "cuisine": "scandinavian",
+      "minutes": 75,
+      "idea": "Soak the seeds in water until they gel, spread very thin on parchment and bake low until completely crisp, then snap into shards.",
+      "slug": "seed-crackers",
+      "simple": {
+        "ingredients": [
+          "chia seed",
+          "flaxseed",
+          "sunflower seed",
+          "pumpkin seed"
+        ]
+      }
+    },
+    {
+      "title": "Candy grapes",
+      "meal": "snack",
+      "protein": "vegetable",
+      "cuisine": "american",
+      "minutes": 75,
+      "idea": "Rinse the grapes and leave them damp (or roll them in lime juice), toss them in dry gelatin powder and chill until the coating sets into a sour-sweet shell.",
+      "slug": "candy-grapes",
+      "simple": {
+        "ingredients": [
+          "green grape",
+          "flavored gelatin mix"
+        ],
+        "brands": {
+          "flavored gelatin mix": "Jell-O"
+        },
+        "optional": "lime"
+      }
+    },
+    {
+      "title": "Sausage rolls",
+      "meal": "snack",
+      "protein": "pork",
+      "cuisine": "british",
+      "minutes": 40,
+      "idea": "Roll seasoned sausage meat inside strips of puff pastry, cut into pieces, score the tops and bake until puffed and deeply golden.",
+      "slug": "sausage-rolls",
+      "simple": {
+        "ingredients": [
+          "puff pastry",
+          "pork sausage"
+        ],
+        "brands": {
+          "puff pastry": "Dufour or Pepperidge Farm"
+        }
+      }
+    },
+    {
+      "title": "Pao de queijo",
+      "meal": "snack",
+      "protein": "dairy",
+      "cuisine": "brazilian",
+      "minutes": 35,
+      "idea": "Blend everything into a loose batter, pour it into an oiled mini muffin tin and bake until puffed, crisp outside and chewy inside.",
+      "slug": "pao-de-queijo",
+      "simple": {
+        "ingredients": [
+          "tapioca flour",
+          "whole milk",
+          "egg",
+          "parmesan"
+        ]
+      }
+    },
+    {
+      "title": "Greek yogurt chocolate mousse",
+      "meal": "dessert",
+      "protein": "dairy",
+      "cuisine": "american",
+      "minutes": 70,
+      "idea": "Whisk warm melted chocolate quickly into cold Greek yogurt so it sets thick and silky, then chill for an hour.",
+      "slug": "greek-yogurt-chocolate-mousse",
+      "simple": {
+        "ingredients": [
+          "greek yogurt",
+          "milk chocolate"
+        ]
+      }
+    },
+    {
+      "title": "Lemon curd fool",
+      "meal": "dessert",
+      "protein": "dairy",
+      "cuisine": "british",
+      "minutes": 10,
+      "idea": "Whip the cream softly and ripple store-bought lemon curd through it without fully mixing, then spoon into glasses.",
+      "slug": "lemon-curd-fool",
+      "simple": {
+        "ingredients": [
+          "lemon curd",
+          "heavy cream"
+        ],
+        "optional": "blueberry"
+      }
+    },
+    {
+      "title": "Chocolate pomegranate clusters",
+      "meal": "dessert",
+      "protein": "vegetable",
+      "cuisine": "american",
+      "minutes": 40,
+      "idea": "Stir dry pomegranate seeds into melted dark chocolate, spoon small mounds onto parchment and chill until set.",
+      "slug": "chocolate-pomegranate-clusters",
+      "simple": {
+        "ingredients": [
+          "pomegranate",
+          "dark chocolate"
+        ]
+      }
+    },
+    {
+      "title": "Magic oatmeal cookies",
+      "meal": "dessert",
+      "protein": "dairy",
+      "cuisine": "american",
+      "minutes": 25,
+      "idea": "Stir the oats into condensed milk until thick, scoop small mounds and bake until golden at the edges and chewy in the middle.",
+      "slug": "magic-oatmeal-cookies",
+      "simple": {
+        "ingredients": [
+          "sweetened condensed milk",
+          "rolled oats"
+        ]
+      }
+    },
+    {
+      "title": "Strawberry tanghulu",
+      "meal": "dessert",
+      "protein": "vegetable",
+      "cuisine": "chinese",
+      "minutes": 30,
+      "idea": "Skewer very dry strawberries, dip them in sugar syrup cooked to the hard-crack stage (300°F) and let the shell harden into glass.",
+      "slug": "strawberry-tanghulu",
+      "simple": {
+        "ingredients": [
+          "strawberry",
+          "sugar"
+        ]
+      }
+    },
+    {
+      "title": "Dalgona candy",
+      "meal": "dessert",
+      "protein": "vegetable",
+      "cuisine": "korean",
+      "minutes": 15,
+      "idea": "Melt sugar in a ladle over low heat, stir in a pinch of baking soda until it puffs, pour onto parchment, press flat and stamp a shape before it sets.",
+      "slug": "dalgona-candy",
+      "simple": {
+        "ingredients": [
+          "sugar",
+          "baking soda"
+        ]
+      }
+    },
+    {
+      "title": "Tahini halva",
+      "meal": "dessert",
+      "protein": "vegetable",
+      "cuisine": "middle eastern",
+      "minutes": 130,
+      "idea": "Boil honey to the soft-ball stage (about 245°F), beat it into warm tahini until it stiffens and turns fibrous, then press into a pan and chill.",
+      "slug": "tahini-halva",
+      "simple": {
+        "ingredients": [
+          "tahini",
+          "honey"
+        ],
+        "optional": "pistachio"
+      }
+    },
+    {
+      "title": "Nutella puff pastry star",
+      "meal": "dessert",
+      "protein": "vegetable",
+      "cuisine": "french",
+      "minutes": 45,
+      "idea": "Stack rounds of puff pastry with the spread between them, cut and twist into a star and bake until golden; pull it apart to serve.",
+      "slug": "nutella-puff-pastry-star",
+      "simple": {
+        "ingredients": [
+          "puff pastry",
+          "chocolate hazelnut spread"
+        ],
+        "brands": {
+          "puff pastry": "Dufour or Pepperidge Farm",
+          "chocolate hazelnut spread": "Nutella"
+        },
+        "optional": "powdered sugar"
+      }
+    },
+    {
+      "title": "Crookies",
+      "meal": "dessert",
+      "protein": "dairy",
+      "cuisine": "french",
+      "minutes": 25,
+      "idea": "Split day-old croissants, stuff them with cookie dough, press more dough on top and bake until the cookie is just set and the croissant crisp.",
+      "slug": "crookies",
+      "simple": {
+        "ingredients": [
+          "croissant",
+          "chocolate chip cookie dough"
+        ],
+        "brands": {
+          "chocolate chip cookie dough": "Nestle Toll House"
+        }
+      }
+    },
+    {
+      "title": "Lemon angel bars",
+      "meal": "dessert",
+      "protein": "vegetable",
+      "cuisine": "american",
+      "minutes": 40,
+      "idea": "Stir the dry angel food mix into canned lemon pie filling, spread in a sheet pan and bake into light, chewy, tangy bars.",
+      "slug": "lemon-angel-bars",
+      "simple": {
+        "ingredients": [
+          "angel food cake mix",
+          "lemon pie filling"
+        ],
+        "optional": "powdered sugar"
+      }
+    },
+    {
+      "title": "Cookies and cream mug cake",
+      "meal": "dessert",
+      "protein": "dairy",
+      "cuisine": "american",
+      "minutes": 5,
+      "idea": "Crush four cookies in a mug, stir in milk until smooth and microwave about 90 seconds until risen and just set.",
+      "slug": "cookies-and-cream-mug-cake",
+      "simple": {
+        "ingredients": [
+          "chocolate sandwich cookie",
+          "whole milk"
+        ],
+        "brands": {
+          "chocolate sandwich cookie": "Oreo"
+        }
+      }
+    },
+    {
+      "title": "Japanese souffle cheesecake",
+      "meal": "dessert",
+      "protein": "egg",
+      "cuisine": "japanese",
+      "minutes": 90,
+      "idea": "Melt white chocolate with cream cheese, gently fold in stiffly whipped whites and bake low in a water bath until jiggly and just set.",
+      "slug": "japanese-souffle-cheesecake",
+      "simple": {
+        "ingredients": [
+          "cream cheese",
+          "white chocolate",
+          "egg"
+        ],
+        "optional": "powdered sugar"
+      }
+    },
+    {
+      "title": "Fluffy lemon mousse",
+      "meal": "dessert",
+      "protein": "dairy",
+      "cuisine": "american",
+      "minutes": 130,
+      "idea": "Whip ice-cold evaporated milk until tripled, beat in condensed milk with lemon juice and zest, then chill until set.",
+      "slug": "fluffy-lemon-mousse",
+      "simple": {
+        "ingredients": [
+          "evaporated milk",
+          "sweetened condensed milk",
+          "lemon"
+        ]
+      }
+    },
+    {
+      "title": "Strawberry yogurt clusters",
+      "meal": "dessert",
+      "protein": "dairy",
+      "cuisine": "american",
+      "minutes": 120,
+      "idea": "Fold diced strawberries into thick vanilla yogurt, freeze small mounds until solid, then dunk them in melted chocolate.",
+      "slug": "strawberry-yogurt-clusters",
+      "simple": {
+        "ingredients": [
+          "strawberry",
+          "vanilla greek yogurt",
+          "dark chocolate"
+        ]
+      }
+    },
+    {
+      "title": "Pretzel turtles",
+      "meal": "dessert",
+      "protein": "vegetable",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "Set a chocolate caramel on each pretzel, warm in a low oven just until soft, then press a pecan half on top.",
+      "slug": "pretzel-turtles",
+      "simple": {
+        "ingredients": [
+          "mini pretzel",
+          "chocolate-covered caramel candy",
+          "pecan"
+        ],
+        "brands": {
+          "chocolate-covered caramel candy": "Rolo"
+        }
+      }
+    },
+    {
+      "title": "Mud pie",
+      "meal": "dessert",
+      "protein": "dairy",
+      "cuisine": "american",
+      "minutes": 370,
+      "idea": "Pack softened coffee ice cream into the crust, freeze until firm, then spread with hot fudge and freeze again.",
+      "slug": "mud-pie",
+      "simple": {
+        "ingredients": [
+          "chocolate cookie crust",
+          "coffee ice cream",
+          "hot fudge sauce"
+        ],
+        "optional": "whipped cream"
+      }
+    },
+    {
+      "title": "Yogurt custard cake",
+      "meal": "dessert",
+      "protein": "egg",
+      "cuisine": "japanese",
+      "minutes": 60,
+      "idea": "Whisk sweetened yogurt, eggs and cornstarch smooth and bake in a water bath until just set, like a cross between cheesecake and flan.",
+      "slug": "yogurt-custard-cake",
+      "simple": {
+        "ingredients": [
+          "vanilla yogurt",
+          "egg",
+          "cornstarch"
+        ],
+        "optional": "berry"
+      }
+    },
+    {
+      "title": "Coconut ice",
+      "meal": "dessert",
+      "protein": "dairy",
+      "cuisine": "british",
+      "minutes": 130,
+      "idea": "Knead condensed milk, powdered sugar and coconut into a stiff paste, press it into a lined pan and chill until firm enough to cut.",
+      "slug": "coconut-ice",
+      "simple": {
+        "ingredients": [
+          "sweetened condensed milk",
+          "powdered sugar",
+          "shredded coconut"
+        ]
+      }
+    },
+    {
+      "title": "Haupia",
+      "meal": "dessert",
+      "protein": "vegetable",
+      "cuisine": "hawaiian",
+      "minutes": 130,
+      "idea": "Whisk cornstarch into coconut milk with the sugar, cook while stirring until very thick and glossy, then pour into a pan and chill into firm squares.",
+      "slug": "haupia",
+      "simple": {
+        "ingredients": [
+          "coconut milk",
+          "sugar",
+          "cornstarch"
+        ]
+      }
+    },
+    {
+      "title": "Zabaglione",
+      "meal": "dessert",
+      "protein": "egg",
+      "cuisine": "italian",
+      "minutes": 15,
+      "idea": "Whisk the yolks, sugar and Marsala in a bowl over simmering water nonstop until tripled and thick enough to hold a ribbon; serve warm.",
+      "slug": "zabaglione",
+      "simple": {
+        "ingredients": [
+          "egg yolk",
+          "sugar",
+          "marsala wine"
+        ],
+        "optional": "berry"
+      }
+    },
+    {
+      "title": "Mango kulfi",
+      "meal": "dessert",
+      "protein": "dairy",
+      "cuisine": "indian",
+      "minutes": 370,
+      "idea": "Blend ripe mango with condensed milk and cream until smooth, pour into small cups or molds and freeze until firm.",
+      "slug": "mango-kulfi",
+      "simple": {
+        "ingredients": [
+          "mango",
+          "sweetened condensed milk",
+          "heavy cream"
+        ],
+        "optional": "pistachio"
+      }
+    },
+    {
+      "title": "Kalakand",
+      "meal": "dessert",
+      "protein": "dairy",
+      "cuisine": "indian",
+      "minutes": 150,
+      "idea": "Cook ricotta with condensed milk, stirring constantly, until it thickens and pulls away from the pan, add cardamom, press into a dish and chill before slicing.",
+      "slug": "kalakand",
+      "simple": {
+        "ingredients": [
+          "whole milk ricotta",
+          "sweetened condensed milk",
+          "cardamom"
+        ],
+        "optional": "pistachio"
+      }
+    },
+    {
+      "title": "Chocolate ganache tart",
+      "meal": "dessert",
+      "protein": "dairy",
+      "cuisine": "french",
+      "minutes": 135,
+      "idea": "Pour hot cream over the chocolate, whisk it into a glossy ganache and pour it into the crust; chill until set and finish with flaky salt.",
+      "slug": "chocolate-ganache-tart",
+      "simple": {
+        "ingredients": [
+          "chocolate cookie crust",
+          "chocolate chip",
+          "heavy cream"
+        ]
+      }
+    },
+    {
+      "title": "Easy tarte tatin",
+      "meal": "dessert",
+      "protein": "vegetable",
+      "cuisine": "french",
+      "minutes": 60,
+      "idea": "Cook butter and brown sugar into a caramel in an ovenproof skillet, pack in apple wedges, top with puff pastry and bake, then flip it out while warm.",
+      "slug": "easy-tarte-tatin",
+      "simple": {
+        "ingredients": [
+          "puff pastry",
+          "apple",
+          "brown sugar",
+          "butter"
+        ],
+        "optional": "creme fraiche"
+      }
+    },
+    {
+      "title": "Saltine toffee",
+      "meal": "dessert",
+      "protein": "dairy",
+      "cuisine": "american",
+      "minutes": 75,
+      "idea": "Boil butter and brown sugar for 3 minutes, pour it over a pan of saltines and bake until bubbling, then spread melted chocolate on top and chill before breaking.",
+      "slug": "saltine-toffee",
+      "simple": {
+        "ingredients": [
+          "saltine",
+          "butter",
+          "brown sugar",
+          "chocolate chip"
+        ]
+      }
+    },
+    {
+      "title": "Tamago kake gohan",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "japanese",
+      "minutes": 5,
+      "idea": "Crack a very fresh (ideally pasteurized) egg over a bowl of steaming rice, add a splash of soy sauce and whip it in with chopsticks until the rice turns silky and pale gold.",
+      "slug": "tamago-kake-gohan",
+      "simple": {
+        "ingredients": [
+          "cooked rice",
+          "egg",
+          "soy sauce"
+        ],
+        "optional": "furikake"
+      }
+    },
+    {
+      "title": "Natto rice",
+      "meal": "breakfast",
+      "protein": "tofu",
+      "cuisine": "japanese",
+      "minutes": 5,
+      "idea": "Stir the natto with its sauce and mustard packets until it turns frothy and stringy, then pile it onto hot rice and scatter with green onion.",
+      "slug": "natto-rice",
+      "simple": {
+        "ingredients": [
+          "natto",
+          "cooked rice",
+          "green onion"
+        ]
+      }
+    },
+    {
+      "title": "Buckwheat galette with ham and egg",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "french",
+      "minutes": 45,
+      "idea": "Whisk buckwheat flour with water and salt into a thin batter and rest it, cook a large crepe in a hot oiled pan, then top with gruyere, ham and an egg and fold the edges in until the white sets (galette complete).",
+      "slug": "buckwheat-galette-with-ham-and-egg",
+      "simple": {
+        "ingredients": [
+          "buckwheat flour",
+          "egg",
+          "ham",
+          "gruyere"
+        ]
+      }
+    },
+    {
+      "title": "Pumpkin spice pancakes",
+      "meal": "breakfast",
+      "protein": "vegetable",
+      "cuisine": "american",
+      "minutes": 20,
+      "idea": "Whisk canned pumpkin and pumpkin pie spice into just-add-water pancake mix with a little extra water and cook over medium-low so the thick batter cooks through before it browns.",
+      "slug": "pumpkin-spice-pancakes",
+      "simple": {
+        "ingredients": [
+          "pancake mix",
+          "canned pumpkin",
+          "pumpkin pie spice"
+        ],
+        "brands": {
+          "pancake mix": "Krusteaz"
+        },
+        "optional": "maple syrup"
+      }
+    },
+    {
+      "title": "Breakfast banana split",
+      "meal": "breakfast",
+      "protein": "dairy",
+      "cuisine": "american",
+      "minutes": 5,
+      "idea": "Split a ripe banana lengthwise, top it with scoops of thick Greek yogurt and shower with crunchy granola like a breakfast sundae.",
+      "slug": "breakfast-banana-split",
+      "simple": {
+        "ingredients": [
+          "banana",
+          "greek yogurt",
+          "granola"
+        ],
+        "optional": "honey"
+      }
+    },
+    {
+      "title": "Huevos divorciados",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "mexican",
+      "minutes": 20,
+      "idea": "Fry two eggs on warm, lightly fried tortillas, then spoon red salsa over one and green salsa over the other so each half tastes different.",
+      "slug": "huevos-divorciados",
+      "simple": {
+        "ingredients": [
+          "egg",
+          "corn tortilla",
+          "red salsa",
+          "salsa verde"
+        ],
+        "optional": "queso fresco"
+      }
+    },
+    {
+      "title": "Mortadella egg sandwich",
+      "meal": "breakfast",
+      "protein": "pork",
+      "cuisine": "italian",
+      "minutes": 15,
+      "idea": "Sear thin slices of mortadella until the edges crisp and curl, fry an egg in the same pan and stack both with melting provolone on a toasted brioche bun.",
+      "slug": "mortadella-egg-sandwich",
+      "simple": {
+        "ingredients": [
+          "mortadella",
+          "egg",
+          "brioche bun",
+          "provolone"
+        ]
+      }
+    },
+    {
+      "title": "Hong Kong condensed milk toast",
+      "meal": "breakfast",
+      "protein": "dairy",
+      "cuisine": "hong kong",
+      "minutes": 10,
+      "idea": "Toast or pan-fry thick slices of white bread in butter until golden, then drizzle with sweetened condensed milk while hot, the cafe way.",
+      "slug": "hong-kong-condensed-milk-toast",
+      "simple": {
+        "ingredients": [
+          "thick white bread",
+          "butter",
+          "sweetened condensed milk"
+        ]
+      }
+    },
+    {
+      "title": "Cheddar cheese scones",
+      "meal": "breakfast",
+      "protein": "dairy",
+      "cuisine": "british",
+      "minutes": 35,
+      "idea": "Rub cold butter into self-rising flour, stir in grated cheddar and just enough milk to make a soft dough, pat it out thick, cut and bake hot until risen and golden.",
+      "slug": "cheddar-cheese-scones",
+      "simple": {
+        "ingredients": [
+          "self-rising flour",
+          "butter",
+          "sharp cheddar",
+          "whole milk"
+        ]
+      }
+    },
+    {
+      "title": "Stracciatella soup",
+      "meal": "lunch",
+      "protein": "egg",
+      "cuisine": "italian",
+      "minutes": 15,
+      "idea": "Whisk the eggs with lots of grated parmesan and stir them slowly into simmering, well-seasoned broth so they set into soft, cheesy rags.",
+      "slug": "stracciatella-soup",
+      "simple": {
+        "ingredients": [
+          "chicken broth",
+          "egg",
+          "parmesan"
+        ]
+      }
+    },
+    {
+      "title": "Pea and mint soup",
+      "meal": "lunch",
+      "protein": "vegetable",
+      "cuisine": "british",
+      "minutes": 20,
+      "idea": "Simmer frozen peas in broth for just a few minutes so they stay bright green, then blend with fresh mint until velvety.",
+      "slug": "pea-and-mint-soup",
+      "simple": {
+        "ingredients": [
+          "frozen pea",
+          "chicken broth",
+          "mint"
+        ]
+      }
+    },
+    {
+      "title": "Japanese pizza toast",
+      "meal": "lunch",
+      "protein": "pork",
+      "cuisine": "japanese",
+      "minutes": 15,
+      "idea": "Spread thick slices of milk bread with pizza sauce, top with mozzarella and pepperoni and toast until the cheese bubbles and the edges crisp.",
+      "slug": "japanese-pizza-toast",
+      "simple": {
+        "ingredients": [
+          "white bread",
+          "pizza sauce",
+          "mozzarella",
+          "pepperoni"
+        ]
+      }
+    },
+    {
+      "title": "Elvis sandwich",
+      "meal": "lunch",
+      "protein": "pork",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "Fill bread with peanut butter, sliced ripe banana and crisp bacon, then griddle it in a little bacon fat until golden and melty.",
+      "slug": "elvis-sandwich",
+      "simple": {
+        "ingredients": [
+          "white bread",
+          "peanut butter",
+          "banana",
+          "bacon"
+        ]
+      }
+    },
+    {
+      "title": "Fluffernutter",
+      "meal": "lunch",
+      "protein": "legume",
+      "cuisine": "american",
+      "minutes": 5,
+      "idea": "Spread one slice of soft white bread with peanut butter and the other with marshmallow creme and press together, the New England lunchbox classic.",
+      "slug": "fluffernutter",
+      "simple": {
+        "ingredients": [
+          "white bread",
+          "peanut butter",
+          "marshmallow creme"
+        ],
+        "brands": {
+          "marshmallow creme": "Marshmallow Fluff"
+        }
+      }
+    },
+    {
+      "title": "Spanish garlic soup",
+      "meal": "lunch",
+      "protein": "egg",
+      "cuisine": "spanish",
+      "minutes": 25,
+      "idea": "Fry sliced garlic and cubes of bread in olive oil until golden, stir in smoked paprika and water and simmer, then poach the eggs in the soup (sopa de ajo).",
+      "slug": "spanish-garlic-soup",
+      "simple": {
+        "ingredients": [
+          "garlic",
+          "crusty bread",
+          "smoked paprika",
+          "egg"
+        ]
+      }
+    },
+    {
+      "title": "Bacon corn chowder",
+      "meal": "lunch",
+      "protein": "pork",
+      "cuisine": "american",
+      "minutes": 35,
+      "idea": "Render chopped bacon, simmer diced potato and corn in water until tender, mash some to thicken and finish with half-and-half and the crisp bacon.",
+      "slug": "bacon-corn-chowder",
+      "simple": {
+        "ingredients": [
+          "bacon",
+          "frozen corn",
+          "yukon gold potato",
+          "half-and-half"
+        ],
+        "optional": "chive"
+      }
+    },
+    {
+      "title": "Brie, apple and honey baguette",
+      "meal": "lunch",
+      "protein": "dairy",
+      "cuisine": "french",
+      "minutes": 10,
+      "idea": "Layer slices of ripe brie and crisp tart apple in a split baguette and drizzle with honey; toast it if you like the brie melty.",
+      "slug": "brie-apple-and-honey-baguette",
+      "simple": {
+        "ingredients": [
+          "baguette",
+          "brie",
+          "apple",
+          "honey"
+        ]
+      }
+    },
+    {
+      "title": "Cucumber tea sandwiches",
+      "meal": "lunch",
+      "protein": "vegetable",
+      "cuisine": "british",
+      "minutes": 20,
+      "idea": "Salt thin cucumber slices and pat them dry, layer them on soft buttered white bread, trim the crusts and cut into fingers.",
+      "slug": "cucumber-tea-sandwiches",
+      "simple": {
+        "ingredients": [
+          "white bread",
+          "english cucumber",
+          "butter"
+        ],
+        "optional": "dill"
+      }
+    },
+    {
+      "title": "Zosui rice soup",
+      "meal": "lunch",
+      "protein": "egg",
+      "cuisine": "japanese",
+      "minutes": 15,
+      "idea": "Simmer leftover rice in seasoned dashi until it softens, then drizzle in beaten egg and cover for a minute so it sets into soft curds.",
+      "slug": "zosui-rice-soup",
+      "simple": {
+        "ingredients": [
+          "cooked rice",
+          "dashi granules",
+          "egg"
+        ],
+        "brands": {
+          "dashi granules": "Hondashi"
+        },
+        "optional": "green onion"
+      }
+    },
+    {
+      "title": "Butter beans with chorizo",
+      "meal": "lunch",
+      "protein": "pork",
+      "cuisine": "spanish",
+      "minutes": 25,
+      "idea": "Fry sliced chorizo until it releases its red oil, add crushed tomatoes and simmer, then fold in the butter beans and cook until the sauce is thick.",
+      "slug": "butter-beans-with-chorizo",
+      "simple": {
+        "ingredients": [
+          "canned butter bean",
+          "spanish chorizo",
+          "canned crushed tomato"
+        ],
+        "optional": "parsley"
+      }
+    },
+    {
+      "title": "Shrimp toast",
+      "meal": "lunch",
+      "protein": "seafood",
+      "cuisine": "chinese",
+      "minutes": 25,
+      "idea": "Pulse the shrimp into a sticky paste with salt, spread it thickly on bread, press into sesame seeds and shallow-fry paste-side down until golden.",
+      "slug": "shrimp-toast",
+      "simple": {
+        "ingredients": [
+          "shrimp",
+          "white bread",
+          "sesame seed"
+        ],
+        "optional": "sweet chili sauce"
+      }
+    },
+    {
+      "title": "Curry udon",
+      "meal": "lunch",
+      "protein": "vegetable",
+      "cuisine": "japanese",
+      "minutes": 20,
+      "idea": "Dissolve dashi granules and curry roux in hot water to make a thick, glossy curry broth and simmer the udon in it until heated through.",
+      "slug": "curry-udon",
+      "simple": {
+        "ingredients": [
+          "udon",
+          "japanese curry roux",
+          "dashi granules"
+        ],
+        "brands": {
+          "japanese curry roux": "S&B Golden Curry"
+        },
+        "optional": "green onion"
+      }
+    },
+    {
+      "title": "Ramen carbonara",
+      "meal": "lunch",
+      "protein": "pork",
+      "cuisine": "italian",
+      "minutes": 15,
+      "idea": "Crisp the bacon, cook the noodles without the seasoning packet, then toss them off the heat with egg and parmesan beaten together and a splash of noodle water until creamy.",
+      "slug": "ramen-carbonara",
+      "simple": {
+        "ingredients": [
+          "instant ramen",
+          "egg",
+          "parmesan",
+          "bacon"
+        ]
+      }
+    },
+    {
+      "title": "Buttermilk-brined roast chicken",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "american",
+      "minutes": 1500,
+      "idea": "Brine the chicken overnight in heavily salted buttermilk so the meat seasons deeply and the sugars help the skin brown, then roast hot until deep mahogany and 165°F in the thigh.",
+      "slug": "buttermilk-brined-roast-chicken",
+      "simple": {
+        "ingredients": [
+          "whole chicken",
+          "buttermilk"
+        ]
+      }
+    },
+    {
+      "title": "Italian dressing grilled chicken",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "american",
+      "minutes": 240,
+      "idea": "Pound the breasts even, marinate them in bottled Italian dressing for a few hours, then grill or sear hard until charred and 165°F inside.",
+      "slug": "italian-dressing-grilled-chicken",
+      "simple": {
+        "ingredients": [
+          "chicken breast",
+          "italian dressing"
+        ]
+      }
+    },
+    {
+      "title": "Suya beef skewers",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "nigerian",
+      "minutes": 60,
+      "idea": "Slice the beef thin against the grain, rub it heavily with peanutty suya spice and oil, thread onto skewers and grill or broil very hot until charred at the edges.",
+      "slug": "suya-beef-skewers",
+      "simple": {
+        "ingredients": [
+          "flank steak",
+          "suya spice"
+        ],
+        "optional": "red onion"
+      }
+    },
+    {
+      "title": "Oven baby back ribs",
+      "meal": "dinner",
+      "protein": "pork",
+      "cuisine": "american",
+      "minutes": 180,
+      "idea": "Rub the racks well, wrap them tightly in foil and bake low until tender, then unwrap and roast hot so the rub forms a dark crust.",
+      "slug": "oven-baby-back-ribs",
+      "simple": {
+        "ingredients": [
+          "baby back ribs",
+          "barbecue rub"
+        ],
+        "optional": "barbecue sauce"
+      }
+    },
+    {
+      "title": "Apricot-Dijon chicken thighs",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "american",
+      "minutes": 45,
+      "idea": "Roast the thighs until the skin is crisp, then brush with apricot preserves whisked with Dijon and return them to the oven until the glaze bubbles and sets.",
+      "slug": "apricot-dijon-chicken-thighs",
+      "simple": {
+        "ingredients": [
+          "chicken thigh",
+          "apricot preserves",
+          "dijon mustard"
+        ]
+      }
+    },
+    {
+      "title": "Steak with blue cheese butter",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "american",
+      "minutes": 25,
+      "idea": "Mash soft butter with crumbled blue cheese, sear the steak hard to medium-rare, rest it and top each slice with a melting slab of the butter.",
+      "slug": "steak-with-blue-cheese-butter",
+      "simple": {
+        "ingredients": [
+          "strip steak",
+          "butter",
+          "blue cheese"
+        ]
+      }
+    },
+    {
+      "title": "Coffee-rubbed flank steak",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "american",
+      "minutes": 30,
+      "idea": "Rub the steak with finely ground coffee, brown sugar, salt and pepper, sear it hot so the rub forms a dark crust, then slice thin against the grain.",
+      "slug": "coffee-rubbed-flank-steak",
+      "simple": {
+        "ingredients": [
+          "flank steak",
+          "ground coffee",
+          "brown sugar"
+        ]
+      }
+    },
+    {
+      "title": "Beef tenderloin with horseradish cream",
+      "meal": "dinner",
+      "protein": "beef",
+      "cuisine": "british",
+      "minutes": 60,
+      "idea": "Sear a well-salted tenderloin on all sides and roast to 125°F, rest it, then slice and serve with cold sour cream stirred with plenty of horseradish.",
+      "slug": "beef-tenderloin-with-horseradish-cream",
+      "simple": {
+        "ingredients": [
+          "beef tenderloin",
+          "sour cream",
+          "prepared horseradish"
+        ],
+        "optional": "chive"
+      }
+    },
+    {
+      "title": "Kimchi pork belly stir-fry",
+      "meal": "dinner",
+      "protein": "pork",
+      "cuisine": "korean",
+      "minutes": 20,
+      "idea": "Fry thin slices of pork belly until the fat renders and the edges crisp, then add sour kimchi and a spoonful of gochujang and stir-fry until glossy (dweji kimchi bokkeum).",
+      "slug": "kimchi-pork-belly-stir-fry",
+      "simple": {
+        "ingredients": [
+          "pork belly",
+          "kimchi",
+          "gochujang"
+        ],
+        "optional": "sesame seed"
+      }
+    },
+    {
+      "title": "Miso black cod",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "japanese",
+      "minutes": 1460,
+      "idea": "Marinate the cod in miso thinned with mirin for a day or two, wipe off the excess and broil until the edges caramelize and the flesh flakes into silky layers.",
+      "slug": "miso-black-cod",
+      "simple": {
+        "ingredients": [
+          "black cod",
+          "white miso",
+          "mirin"
+        ]
+      }
+    },
+    {
+      "title": "Raclette potatoes",
+      "meal": "dinner",
+      "protein": "dairy",
+      "cuisine": "swiss",
+      "minutes": 35,
+      "idea": "Boil small potatoes until tender, then melt thick slices of raclette under the broiler or in a pan and scrape the bubbling cheese over them with tart cornichons on the side.",
+      "slug": "raclette-potatoes",
+      "simple": {
+        "ingredients": [
+          "baby potato",
+          "raclette cheese",
+          "cornichon"
+        ]
+      }
+    },
+    {
+      "title": "Turkey cutlets with sage butter",
+      "meal": "dinner",
+      "protein": "turkey",
+      "cuisine": "italian",
+      "minutes": 20,
+      "idea": "Sear thin turkey cutlets quickly until golden, then brown butter with whole sage leaves in the pan until crisp and spoon it over.",
+      "slug": "turkey-cutlets-with-sage-butter",
+      "simple": {
+        "ingredients": [
+          "turkey cutlet",
+          "sage",
+          "butter"
+        ],
+        "optional": "lemon"
+      }
+    },
+    {
+      "title": "Shrimp with feta and tomato",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "greek",
+      "minutes": 25,
+      "idea": "Simmer crushed tomatoes with olive oil until thick, nestle in the shrimp, crumble feta over and bake or cover until the shrimp are just pink (garides saganaki).",
+      "slug": "shrimp-with-feta-and-tomato",
+      "simple": {
+        "ingredients": [
+          "shrimp",
+          "canned crushed tomato",
+          "feta"
+        ],
+        "optional": "dill"
+      }
+    },
+    {
+      "title": "Cheddar bacon ranch chicken",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "american",
+      "minutes": 35,
+      "idea": "Rub the chicken with ranch seasoning, bake until nearly done, then top with cheddar and crumbled bacon and bake until melted and 165°F inside.",
+      "slug": "cheddar-bacon-ranch-chicken",
+      "simple": {
+        "ingredients": [
+          "chicken breast",
+          "ranch seasoning mix",
+          "sharp cheddar",
+          "bacon"
+        ],
+        "brands": {
+          "ranch seasoning mix": "Hidden Valley"
+        },
+        "optional": "green onion"
+      }
+    },
+    {
+      "title": "Tonkatsu",
+      "meal": "dinner",
+      "protein": "pork",
+      "cuisine": "japanese",
+      "minutes": 30,
+      "idea": "Pound the chops, dip in beaten egg and press into panko, then fry in hot oil until golden and 145°F; slice and serve with tonkatsu sauce.",
+      "slug": "tonkatsu",
+      "simple": {
+        "ingredients": [
+          "pork chop",
+          "egg",
+          "panko",
+          "tonkatsu sauce"
+        ],
+        "brands": {
+          "tonkatsu sauce": "Bull-Dog"
+        }
+      }
+    },
+    {
+      "title": "Swiss cheese fondue",
+      "meal": "dinner",
+      "protein": "dairy",
+      "cuisine": "swiss",
+      "minutes": 25,
+      "idea": "Toss grated gruyere with cornstarch, melt it gradually into simmering wine while stirring in a figure eight until smooth, and dip cubes of baguette.",
+      "slug": "swiss-cheese-fondue",
+      "simple": {
+        "ingredients": [
+          "gruyere",
+          "dry white wine",
+          "cornstarch",
+          "baguette"
+        ]
+      }
+    },
+    {
+      "title": "Gruyere quiche",
+      "meal": "dinner",
+      "protein": "egg",
+      "cuisine": "french",
+      "minutes": 75,
+      "idea": "Blind-bake the crust, fill it with eggs whisked into cream with plenty of grated gruyere and bake low until just set with a slight wobble.",
+      "slug": "gruyere-quiche",
+      "simple": {
+        "ingredients": [
+          "pie crust",
+          "egg",
+          "heavy cream",
+          "gruyere"
+        ],
+        "optional": "chive"
+      }
+    },
+    {
+      "title": "Spinach feta turkey burgers",
+      "meal": "dinner",
+      "protein": "turkey",
+      "cuisine": "greek",
+      "minutes": 25,
+      "idea": "Squeeze the spinach very dry and mix it with the turkey and crumbled feta, form patties and sear until 165°F, then serve on toasted buns.",
+      "slug": "spinach-feta-turkey-burgers",
+      "simple": {
+        "ingredients": [
+          "ground turkey",
+          "frozen spinach",
+          "feta",
+          "hamburger bun"
+        ],
+        "optional": "tzatziki"
+      }
+    },
+    {
+      "title": "Pierogi with onions",
+      "meal": "dinner",
+      "protein": "vegetable",
+      "cuisine": "polish",
+      "minutes": 30,
+      "idea": "Caramelize sliced onions slowly in butter, boil the pierogi until they float, then fry them in the onion butter until golden and serve with sour cream.",
+      "slug": "pierogi-with-onions",
+      "simple": {
+        "ingredients": [
+          "pierogi",
+          "yellow onion",
+          "butter",
+          "sour cream"
+        ],
+        "optional": "dill"
+      }
+    },
+    {
+      "title": "Haluski",
+      "meal": "dinner",
+      "protein": "vegetable",
+      "cuisine": "polish",
+      "minutes": 30,
+      "idea": "Cook the onion and cabbage slowly in lots of butter until soft and caramelized, then toss with egg noodles and plenty of black pepper.",
+      "slug": "haluski",
+      "simple": {
+        "ingredients": [
+          "green cabbage",
+          "egg noodle",
+          "butter",
+          "yellow onion"
+        ]
+      }
+    },
+    {
+      "title": "Egg-stuffed baked tomatoes",
+      "meal": "breakfast",
+      "protein": "egg",
+      "cuisine": "french",
+      "minutes": 35,
+      "idea": "Hollow out large ripe tomatoes, salt the insides and drain them upside down, then crack an egg into each and bake until the whites set and the tomatoes soften.",
+      "slug": "egg-stuffed-baked-tomatoes",
+      "simple": {
+        "ingredients": [
+          "beefsteak tomato",
+          "egg"
+        ],
+        "optional": "parmesan"
+      }
+    },
+    {
+      "title": "Chorizo potato hash",
+      "meal": "breakfast",
+      "protein": "pork",
+      "cuisine": "mexican",
+      "minutes": 30,
+      "idea": "Crisp small potato cubes in a hot oiled skillet, then add fresh chorizo and cook until it renders its red fat and coats the potatoes in a spicy crust.",
+      "slug": "chorizo-potato-hash",
+      "simple": {
+        "ingredients": [
+          "yukon gold potato",
+          "mexican chorizo"
+        ],
+        "optional": "egg"
+      }
+    },
+    {
+      "title": "Pesto tortellini",
+      "meal": "lunch",
+      "protein": "dairy",
+      "cuisine": "italian",
+      "minutes": 15,
+      "idea": "Boil the tortellini, then toss them off the heat with pesto loosened with a splash of the cooking water so it coats without turning oily.",
+      "slug": "pesto-tortellini",
+      "simple": {
+        "ingredients": [
+          "cheese tortellini",
+          "pesto"
+        ],
+        "optional": "parmesan"
+      }
+    },
+    {
+      "title": "Pastina with egg and parmesan",
+      "meal": "lunch",
+      "protein": "egg",
+      "cuisine": "italian",
+      "minutes": 15,
+      "idea": "Cook tiny pastina in just enough salted water until thick and porridge-like, then stir in a beaten egg and lots of parmesan off the heat until creamy.",
+      "slug": "pastina-with-egg-and-parmesan",
+      "simple": {
+        "ingredients": [
+          "pastina",
+          "egg",
+          "parmesan"
+        ]
+      }
+    },
+    {
+      "title": "Sopa de fideo",
+      "meal": "lunch",
+      "protein": "vegetable",
+      "cuisine": "mexican",
+      "minutes": 25,
+      "idea": "Toast the thin fideo noodles in oil until golden, then simmer them in broth mixed with tomato sauce until tender for a cozy Mexican noodle soup.",
+      "slug": "sopa-de-fideo",
+      "simple": {
+        "ingredients": [
+          "fideo",
+          "tomato sauce",
+          "chicken broth"
+        ],
+        "optional": "lime"
+      }
+    },
+    {
+      "title": "Salmon ochazuke",
+      "meal": "lunch",
+      "protein": "seafood",
+      "cuisine": "japanese",
+      "minutes": 20,
+      "idea": "Salt the salmon and broil it until crisp at the edges, flake it over a bowl of hot rice and pour freshly brewed green tea over the top for a light, savory Japanese rice soup.",
+      "slug": "salmon-ochazuke",
+      "simple": {
+        "ingredients": [
+          "cooked rice",
+          "salmon fillet",
+          "green tea"
+        ],
+        "optional": "nori"
+      }
+    },
+    {
+      "title": "Pesto shrimp skewers",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "italian",
+      "minutes": 30,
+      "idea": "Marinate the shrimp in pesto for 15 minutes, thread them onto skewers and grill or broil hot just until pink and charred at the edges.",
+      "slug": "pesto-shrimp-skewers",
+      "simple": {
+        "ingredients": [
+          "shrimp",
+          "pesto"
+        ],
+        "optional": "lemon"
+      }
+    },
+    {
+      "title": "Old Bay peel-and-eat shrimp",
+      "meal": "dinner",
+      "protein": "seafood",
+      "cuisine": "american",
+      "minutes": 15,
+      "idea": "Simmer the shrimp in their shells in well-seasoned water just until pink, drain and toss with more seafood seasoning while hot; peel them at the table.",
+      "slug": "old-bay-peel-and-eat-shrimp",
+      "simple": {
+        "ingredients": [
+          "shrimp",
+          "seafood seasoning"
+        ],
+        "brands": {
+          "seafood seasoning": "Old Bay"
+        },
+        "optional": "lemon"
+      }
+    },
+    {
+      "title": "Bacon-wrapped pork tenderloin",
+      "meal": "dinner",
+      "protein": "pork",
+      "cuisine": "american",
+      "minutes": 45,
+      "idea": "Wrap the tenderloin in overlapping strips of bacon, sear it seam-side down to set the wrap, then roast until the bacon crisps and the pork reaches 145°F.",
+      "slug": "bacon-wrapped-pork-tenderloin",
+      "simple": {
+        "ingredients": [
+          "pork tenderloin",
+          "bacon"
+        ]
+      }
+    },
+    {
+      "title": "Chicken karaage",
+      "meal": "dinner",
+      "protein": "chicken",
+      "cuisine": "japanese",
+      "minutes": 45,
+      "idea": "Marinate bite-size pieces of thigh in soy sauce and grated ginger for 20 minutes, dredge in potato starch and fry twice in hot oil until shatteringly crisp.",
+      "slug": "chicken-karaage",
+      "simple": {
+        "ingredients": [
+          "boneless chicken thigh",
+          "soy sauce",
+          "ginger",
+          "potato starch"
+        ],
+        "optional": "lemon"
+      }
+    },
+    {
+      "title": "Cauliflower cheese",
+      "meal": "side",
+      "protein": "dairy",
+      "cuisine": "british",
+      "minutes": 45,
+      "idea": "Steam the cauliflower until just tender, cook flour in a little oil, whisk in milk and sharp cheddar for a quick cheese sauce, pour it over and bake until bubbling and browned.",
+      "slug": "cauliflower-cheese",
+      "simple": {
+        "ingredients": [
+          "cauliflower",
+          "sharp cheddar",
+          "whole milk",
+          "flour"
+        ]
+      }
+    }
+  ]
+}

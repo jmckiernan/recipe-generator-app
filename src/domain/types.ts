@@ -63,6 +63,8 @@ export interface RecipeIngredient {
   aisle?: Aisle;
   /** Allergens a packaged product contains that its name doesn't show ("pesto" → pine nuts, dairy). */
   contains?: string[];
+  /** A brand to look for, as a tip ("Boursin" for garlic and herb cheese spread). Any brand of the product works. */
+  brand?: string;
 }
 
 /** Grocery chains with built-in store meals. */
@@ -210,6 +212,8 @@ export interface Profile {
   planReminder?: import('./planReminder').PlanReminderSettings;
   /** "You're cooking … tomorrow" reminder time. Kept on this device only. Missing = on at 6 pm (domain/mealCooks). */
   cookReminder?: import('./mealCooks').CookReminderSettings;
+  /** Who takes turns when you tap "Rotate cooks". Kept on this device only. Missing = everyone but young children (domain/mealCooks). */
+  cookRotation?: import('./mealCooks').RotationPicks;
   /** "My kitchen gear": ids from domain/equipment. Kept on this device only. Missing = not set (no gear filter). */
   gear?: string[];
   /** Gear wishlist ("Save for later"): tools you want, shown on the List tab. Kept on this device only (domain/gearWishlist). */

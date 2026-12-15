@@ -93,7 +93,7 @@ export const en = {
       where: 'Admin → Free and paid features',
       how: {
         h1: 'Each costly feature is Free or Paid: AI high-protein versions, AI recipe ideas, AI-written recipes, receipt scanning, food photos, the AI item reader, recipe site search, recipes from videos, and YouTube search. Until you save, only the AI high-protein version is paid.',
-        h2: 'On the free plan, a paid feature shows a lock with "See plans", and the server answers "This is part of the paid plan" without using an AI request. The paid plan, a free trial and a free week from an invite count as paid.',
+        h2: 'On the free plan, a paid feature shows a lock with "See plans", and the server answers "This is part of the paid plan" without using an AI request. The Individual and Family plans (including a Family plan someone in your household pays for), a free trial and a free week from an invite count as paid.',
         h3: 'Saved in Supabase (app_settings, paid_features). The server reads it within a minute; phones within about 30 minutes. Your plan lists the paid-only features under "Go paid".',
       },
       check: {
@@ -603,14 +603,34 @@ export const en = {
       how: {
         h1: 'One search box finds collections and recipes by name, ingredient, cuisine, tag and gear: "chicken", "italian", "no cook", "microwave", "air fryer", "food processor". Brand names work: Vitamix, Blendtec and "high-speed" mean the high-speed blender; Creami the Ninja Creami; Instant Pot the pressure cooker; Crock-Pot the slow cooker; Blackstone the flat-top griddle; KitchenAid the stand mixer (src/domain/search.ts).',
         h2: 'It runs on this device over the recipes already downloaded: no server, works offline, with a short pause while you type, a clear (✕) button and a "Nothing matches" message.',
-        h3: '"Made with" filters by appliance, each with its count ("Ninja Creami · 15"), most first. Picking several means any of them. On Collections it combines with search and the No-cook / No-bake / Microwave chips; on Tonight and Week plan it sits next to "Kind of recipe".',
+        h3: '"Made with" filters by appliance, each with its count ("Ninja Creami · 15"), most first. Picking several means any of them. On Collections it combines with search and the No-cook / No-bake / Microwave chips; on Tonight and Week plan it sits next to "Kind of recipe". It opens as a dialog in the middle of the screen. On Tonight it only counts tonight\'s ideas, so its dialog also links to every recipe by appliance on Collections.',
         h4: 'Picking an appliance you haven\'t marked in My kitchen gear wins over "Only recipes I have the gear for": those recipes show, with a note saying so.',
         h5: 'Collections also gets a set per appliance with 8+ recipes: Air fryer, Instant Pot, Slow cooker, Vitamix & high-speed blender, Ninja Creami, Food processor, Sous vide, Flat-top griddle, Waffle iron, Stand mixer, Smoker and more. Never for pans or bakeware.',
+        h6: 'Search recipes on Tonight and Week plan has its own "Browse by appliance" picker: every recipe made with that appliance, whatever tonight\'s filters say or what you have. The top 5 show, with a link to all of them on Collections.',
       },
       check: {
         c1: 'Open Collections and type "vitamix", then "creami", then "no cook": each shows the matching collection and recipes. Type "zzz": "Nothing matches" with a button to clear.',
         c2: 'On Collections pick Ninja Creami under Made with, then tap No-cook: the list narrows to both.',
         c3: 'On Tonight, with "Only recipes I have the gear for" on, tap "Made with…" and pick a tool you don\'t own: its recipes show, with a note.',
+        c4: 'On Tonight, under Search recipes → Browse by appliance, pick Ninja Creami with the search box empty: Creami recipes show even if none fit tonight\'s filters, with "See all … in Collections".',
+      },
+    },
+    'simple-meals': {
+      name: 'Simple meals',
+      where: 'Tonight → Simple meals, or Collections → Simple meals (sidebar: Simple meals)',
+      how: {
+        h1: 'Every recipe made from only 2, 3 or 4 ingredients, including the recipe bank\'s set written for this. Salt, black pepper, plain cooking oil and water are free; everything else counts, butter, sugar, flour, soy sauce and spices included. Optional garnishes don\'t count (src/domain/simpleMeals.ts).',
+        h2: 'Filter by number of ingredients (Any, 2, 3, 4; a 1-ingredient dish goes with the 2s) and kind of dish (Breakfast, Lunch & dinner, Snacks & sides, Sweets), each with its count. The filters stay in the address, so Back from a recipe keeps them.',
+        h3: '"You can make now" uses My Food, with your staples counted as had. "Worth picking up" names the one thing that finishes the most meals you\'re one thing away from. "+ List" adds what a meal is missing.',
+        h4: 'Ingredients name the kind of product, with a brand as a tip: "garlic and herb cheese spread (e.g. Boursin)". Brand names and other spellings in My Food match too: Boursin, SPAM, Nutella, scallions for green onion, za\'atar.',
+        h5: 'Allergens that packaged foods hide (pesto, curry roux, chili crisp, tsuyu, kimchi…) count for the allergy filter everywhere. Meals with an allergen for whoever you\'re cooking for are left out.',
+        h6: 'The recipe page of any 2-4 ingredient dish says "3 ingredients + salt, pepper and oil" and links back here.',
+      },
+      check: {
+        c1: 'Open Simple meals and tap 2: only 2-ingredient dishes show, and the kind chips count 2-ingredient dishes.',
+        c2: 'With eggs in My Food, egg dishes that need one more thing show under "One thing away"; "+ List" puts that thing on the shopping list.',
+        c3: 'Add a tree-nut allergy in Taste: dishes with pesto disappear.',
+        c4: 'Open a 3-ingredient dish: under Ingredients it says "3 ingredients + …", and "More simple meals ›" opens this screen on 3.',
       },
     },
     collections: {
@@ -695,10 +715,13 @@ export const en = {
         h2: 'Choose how much you\'re willing to buy per dinner, a weeknight time limit, and the kinds of dinners. Only dinners are planned: no breakfast dishes, sides or desserts. Turn on "Breakfast for dinner" for one breakfast night a week.',
         h3: 'Swap a night, take a night off, or re-plan. "To buy this week" adds everything to the shopping list. "Won\'t get used in time" lists food the plan doesn\'t use before it expires.',
         h4: 'Dinners stay put; what you need and what\'s expiring update as your food changes.',
+        h5: 'Meals: Breakfast · Lunch · Dinner. Dinner only is the default; turn on Breakfast or Lunch (or turn Dinner off) and each day plans those too, breakfast first, so the same eggs aren\'t counted twice. Breakfasts take up to 25 minutes and lunches up to 30. High protein, vegetarian and light apply to every meal; the other kinds, "Made with" and "Breakfast for dinner" to dinner. Each meal can be swapped, skipped and given a cook. "Leftovers for lunch" cooks dinner double and makes the next day\'s lunch its leftovers (not salads, sandwiches or tacos, which don\'t keep).',
       },
       check: {
         c1: 'Tap "Plan my week": 7 nights appear. Tap Swap on one: it changes.',
         c2: 'Turn on "Breakfast for dinner": one night shows "🍳 Breakfast for dinner".',
+        c3: 'Turn on Breakfast and Lunch: each day shows a breakfast, a lunch and a dinner, and "To buy this week" covers them all.',
+        c4: 'Turn on "Leftovers for lunch": lunches show "Leftovers: …" from the night before, and those dinners say to cook a double batch.',
       },
     },
     'meal-prep': {
@@ -852,18 +875,18 @@ export const en = {
       },
     },
     limits: {
-      name: 'Daily limits and the shared cache',
+      name: 'Allowances and the shared cache',
       where: 'Behind the scenes; Recipe videos shows "N of M YouTube searches left today"',
       how: {
-        h1: 'Each signed-in person gets a daily allowance, reset at midnight UTC. Free: 5 YouTube searches and 20 AI requests. Paid: 50 and 200.',
-        h2: 'An AI request is any call to Claude (ideas, receipts, food photos, site search, reading lists, reading recipes). A failed call is given back.',
+        h1: 'Each signed-in person gets an allowance. Free: 3 AI requests a day, 2 recipe-site searches a month, 5 YouTube searches a day. Individual: 15, 10 and 50. Family: 30, 15 and 100, shared by the household. Daily ones reset at midnight UTC, monthly ones on the 1st.',
+        h2: 'An AI request is any call to Claude except searching your sites (ideas, receipts, food photos, reading lists, reading recipes). Searching your sites has its own monthly count because it runs web searches. A failed call is given back.',
         h3: 'YouTube answers are saved in Supabase and shared, so a search anyone already made today is free.',
-        h4: 'Change limits or make someone paid in the SQL Editor (README, "Daily limits"). If Supabase can\'t be reached, requests are allowed.',
+        h4: 'Change limits or make someone paid in the SQL Editor (README, "Allowances"). If Supabase can\'t be reached, requests are allowed.',
       },
       check: {
         c1: 'Search YouTube once: the count of searches left goes down by one.',
       },
-      needs: 'Migration 0004_usage_limits.sql and SUPABASE_SECRET_KEY on Netlify. Without them nothing is limited.',
+      needs: 'Migrations 0004_usage_limits.sql and 0014_family_plan.sql, and SUPABASE_SECRET_KEY on Netlify. Without them nothing is limited.',
     },
     'taste-lists': {
       name: 'Likes, dislikes, allergies, staples',
@@ -929,21 +952,21 @@ export const en = {
     },
     'whos-cooking': {
       name: 'Who\'s cooking tonight',
-      where: 'Plan → Cook chip on each dinner  ·  Tonight  ·  Taste & settings → Your turn to cook',
+      where: 'Plan → Cook chip on each meal  ·  Tonight  ·  Taste & settings → Your turn to cook',
       how: {
-        h1: 'Each planned dinner has a "Cook: Anyone" chip. Tap it to pick Anyone (default), Me, a household member, or one of the people you cook for. The cook shows as a small initial.',
-        h2: '"Rotate cooks this week" shares the dinners without a cook between everyone (young children skipped), fewest first, leaving assigned dinners alone.',
-        h3: 'Tonight shows "Tonight: Sam is cooking …" or "You\'re cooking … tonight" when tonight\'s dinner has a cook.',
-        h4: 'Phones: a reminder the day before, 6 pm by default ("You\'re cooking … tomorrow. Ingredients missing: 2"). Only for dinners assigned to the person signed in on that phone ("Me" when nobody is). Uses its own cook-reminder- ids; other reminders are never touched.',
-        h5: 'Saved on the device, so it works without Supabase. In a household, cooks sync live through meal_plan_cooks. If that table doesn\'t exist yet, sync turns itself off quietly for the session and the cooks stay on the device.',
+        h1: 'Each planned meal (dinner, and breakfast and lunch when the plan has them) has a "Cook: Anyone" chip. Tap it to pick Anyone (default), Me, a household member, or one of the people you cook for. The cook shows as a small initial. Leftover lunches have nothing to cook, so no chip.',
+        h2: '"Rotate cooks this week" shares the meals without a cook between whoever takes turns: fewest of that meal first, then fewest meals in all, leaving assigned meals alone. Tap names above the button to choose who takes turns (saved on this device); until you do, it\'s everyone but young children.',
+        h3: 'Tonight shows "Tonight: Sam is cooking …" or "You\'re cooking … tonight" when tonight\'s dinner has a cook, and "Breakfast: …" / "Lunch: …" lines for the meals still ahead today.',
+        h4: 'Phones: a reminder the day before, 6 pm by default ("You\'re cooking … tomorrow. Ingredients missing: 2"), one per day that names every meal you\'re cooking, for meals assigned to the person signed in on that phone ("Me" when nobody is). People without an account have no phone to remind them, so every phone with "Also remind me when someone without an account is cooking" on (the default) also gets "Mia is cooking … tomorrow", one per day for each of them. Uses its own cook-reminder- ids; other reminders are never touched.',
+        h5: 'Saved on the device, so it works without Supabase. In a household, dinner cooks sync live through meal_plan_cooks, breakfast and lunch cooks through meal_plan_daytime_cooks. If a table doesn\'t exist yet, its sync turns itself off quietly for the session and those cooks stay on the device.',
       },
       check: {
         c1: 'Plan a week, tap "Cook: Anyone" on tonight\'s dinner and pick Me. Tonight shows "You\'re cooking … tonight".',
         c2: 'Pick Anyone again: the line goes away.',
-        c3: 'With someone under Household → People you cook for, tap "Rotate cooks this week": dinners are shared out.',
+        c3: 'With a child under Household → People you cook for, tap their name in Who\'s cooking, then "Rotate cooks this week": they get dinners too.',
         c4: 'Phone: assign tomorrow\'s dinner to Me, set the time to one a few minutes ahead, and wait for the reminder.',
       },
-      needs: 'To share cooks with the household: migration 0011_meal_plan_cooks.sql (run after 0010). Without it, cooks stay on each device.',
+      needs: 'To share cooks with the household: migration 0011_meal_plan_cooks.sql (run after 0010), and 0015_meal_plan_daytime_cooks.sql for breakfast and lunch cooks. Without them, cooks stay on each device.',
     },
     'sign-in': {
       name: 'Sign in',
@@ -995,21 +1018,21 @@ export const en = {
       },
     },
     'paid-plan': {
-      name: 'Your plan and the paid plan',
+      name: 'Your plan: Individual and Family',
       where: 'Taste & settings → Your plan',
       how: {
-        h1: 'Shows your plan (free or paid), today\'s AI requests and YouTube searches against your daily limits, and what paid adds. Limits reset at midnight UTC.',
-        h2: 'On the web, "Upgrade" opens Stripe Checkout for a monthly subscription. Stripe charges the STRIPE_PRICE_ID price; the price shown is read from Stripe (EXPO_PUBLIC_PAID_PLAN_PRICE if it can\'t be).',
+        h1: 'Shows your plan (Free, Individual or Family), this period\'s use against each allowance, and what Individual and Family add. On Family it says who pays and how many of the 6 places are used; the whole household shares one allowance.',
+        h2: 'On the web, "Upgrade" opens Stripe Checkout for a monthly subscription. Stripe charges the STRIPE_PRICE_ID price; the price shown is read from Stripe (EXPO_PUBLIC_PAID_PLAN_PRICE if it can\'t be). With STRIPE_PRICE_ID_FAMILY set, an Individual / Family choice appears; someone their household\'s Family plan already covers sees no Upgrade.',
         h3: 'With STRIPE_PRICE_ID_YEARLY set, a Monthly / Yearly toggle shows the savings ("2 months free"). With STRIPE_TRIAL_DAYS set, people who never subscribed see "Start 7-day free trial" (card required); while trialing, Your plan says "Trial ends …".',
         h4: 'Stripe tells the server when you pay, change, cancel, or a payment fails (a webhook). The server sets your plan in Supabase. A failed payment keeps paid for 3 days while Stripe retries.',
-        h5: 'Paid people get "Manage subscription", Stripe\'s Customer Portal, to cancel or update their card. Cancelling keeps paid until the end of the month already paid for.',
+        h5: 'Paid people get "Manage subscription", Stripe\'s Customer Portal, to change plans, cancel, or update their card. Cancelling keeps paid until the end of the month already paid for.',
         h6: 'Phones show the plan and usage only: the App Store and Google Play don\'t allow selling a subscription in the app through Stripe.',
       },
       check: {
-        c1: 'With Stripe in test mode, sign in on the web, open Your plan, tap Upgrade, and pay with card 4242 4242 4242 4242. Back on Your plan it says "Paid plan" within a minute.',
+        c1: 'With Stripe in test mode, sign in on the web, open Your plan, tap Upgrade, and pay with card 4242 4242 4242 4242. Back on Your plan it says "Individual plan" (or "Family plan") within a minute.',
         c2: 'Tap Manage subscription and cancel. Your plan says "Cancelled. Paid until …".',
       },
-      needs: '{signIn} Migration 0009_billing.sql, and STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, STRIPE_PRICE_ID in Netlify (see the README, "Paid plan with Stripe"). The live site must be public: while Netlify Visitor access (team login) covers production, Stripe\'s webhook gets a 401, so paying never switches anyone to Paid, and only your Netlify team can reach Checkout.',
+      needs: '{signIn} Migration 0009_billing.sql, and STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, STRIPE_PRICE_ID in Netlify (see the README, "Individual and Family plans with Stripe"). The live site must be public: while Netlify Visitor access (team login) covers production, Stripe\'s webhook gets a 401, so paying never switches anyone to Paid, and only your Netlify team can reach Checkout.',
     },
     'invite-friend': {
       name: 'Invite a friend',
@@ -1174,7 +1197,7 @@ export const es: typeof en = {
       where: 'Admin → Free and paid features',
       how: {
         h1: 'Cada función costosa es gratis o de pago: versiones altas en proteína con IA, ideas de recetas con IA, recetas escritas con IA, escaneo de tickets, fotos de comida, el lector de artículos con IA, la búsqueda en sitios de recetas, recetas de videos y la búsqueda en YouTube. Hasta que guardes, solo la versión alta en proteína con IA es de pago.',
-        h2: 'En el plan gratis, una función de pago muestra un candado con "Ver planes", y el servidor responde "Esto es parte del plan de pago" sin usar una solicitud de IA. El plan de pago, una prueba gratis y una semana gratis por invitación cuentan como de pago.',
+        h2: 'En el plan gratis, una función de pago muestra un candado con "Ver planes", y el servidor responde "Esto es parte del plan de pago" sin usar una solicitud de IA. Los planes Individual y Familiar (también un plan Familiar que paga alguien de tu hogar), una prueba gratis y una semana gratis por invitación cuentan como de pago.',
         h3: 'Se guarda en Supabase (app_settings, paid_features). El servidor lo lee en menos de un minuto; los teléfonos, en unos 30 minutos. Tu plan muestra las funciones solo de pago en "Pásate al plan de pago".',
       },
       check: {
@@ -1684,14 +1707,34 @@ export const es: typeof en = {
       how: {
         h1: 'Un solo buscador encuentra colecciones y recetas por nombre, ingrediente, cocina, etiqueta y utensilio: "pollo", "italiana", "sin cocinar", "microondas", "freidora de aire", "procesador de alimentos". Las marcas funcionan: Vitamix, Blendtec y "high-speed" son la licuadora de alta potencia; Creami la Ninja Creami; Instant Pot la olla de presión; Crock-Pot la olla de cocción lenta; Blackstone la plancha para exterior; KitchenAid la batidora de pedestal (src/domain/search.ts).',
         h2: 'Funciona en este dispositivo con las recetas ya descargadas: sin servidor, sin conexión, con una pausa corta mientras escribes, un botón para borrar (✕) y un mensaje de "Nada coincide".',
-        h3: '"Hecho con" filtra por aparato, cada uno con su número ("Ninja Creami · 15"), de más a menos. Elegir varios significa cualquiera de ellos. En Colecciones se combina con la búsqueda y las opciones Sin cocinar / Sin horno / Microondas; en Esta noche y el Plan de la semana está junto a "Tipo de receta".',
+        h3: '"Hecho con" filtra por aparato, cada uno con su número ("Ninja Creami · 15"), de más a menos. Elegir varios significa cualquiera de ellos. En Colecciones se combina con la búsqueda y las opciones Sin cocinar / Sin horno / Microondas; en Esta noche y el Plan de la semana está junto a "Tipo de receta". Se abre como un cuadro en el centro de la pantalla. En Esta noche solo cuenta las ideas de esta noche, así que su cuadro también enlaza a todas las recetas por aparato en Colecciones.',
         h4: 'Elegir un aparato que no marcaste en Mis utensilios de cocina gana sobre "Solo recetas con mis utensilios": esas recetas se muestran, con una nota que lo explica.',
         h5: 'Colecciones también tiene una colección por aparato con 8 o más recetas: Freidora de aire, Instant Pot, Olla de cocción lenta, Vitamix y licuadoras de alta velocidad, Ninja Creami, Procesador de alimentos, Sous vide, Plancha para exteriores, Wafflera, Batidora de pedestal, Ahumador y más. Nunca para sartenes ni moldes.',
+        h6: 'Buscar recetas en Esta noche y el Plan de la semana tiene su propio selector "Buscar por aparato": todas las recetas hechas con ese aparato, sin importar los filtros de esta noche ni lo que tienes. Se muestran las 5 primeras, con un enlace a todas en Colecciones.',
       },
       check: {
         c1: 'Abre Colecciones y escribe "vitamix", luego "creami", luego "sin cocinar": cada una muestra la colección y las recetas que coinciden. Escribe "zzz": "Nada coincide" con un botón para borrar.',
         c2: 'En Colecciones elige Ninja Creami en Hecho con y luego toca Sin cocinar: la lista se reduce a ambas.',
         c3: 'En Esta noche, con "Solo recetas con mis utensilios" activado, toca "Hecho con…" y elige un utensilio que no tienes: sus recetas aparecen, con una nota.',
+        c4: 'En Esta noche, en Buscar recetas → Buscar por aparato, elige Ninja Creami con el buscador vacío: aparecen recetas de Creami aunque ninguna encaje con los filtros de esta noche, con "Ver los … resultados en Colecciones".',
+      },
+    },
+    'simple-meals': {
+      name: 'Comidas sencillas',
+      where: 'Esta noche → Comidas sencillas, o Colecciones → Comidas sencillas (barra lateral: Comidas sencillas)',
+      how: {
+        h1: 'Todas las recetas con solo 2, 3 o 4 ingredientes, incluida la colección del banco de recetas escrita para esto. La sal, la pimienta negra, el aceite común y el agua no cuentan; todo lo demás sí, incluidos la mantequilla, el azúcar, la harina, la salsa de soya y las especias. Las guarniciones opcionales no cuentan (src/domain/simpleMeals.ts).',
+        h2: 'Filtra por número de ingredientes (Cualquiera, 2, 3, 4; un platillo de 1 ingrediente va con los de 2) y tipo de platillo (Desayuno, Comida y cena, Botanas y guarniciones, Dulces), cada uno con su número. Los filtros quedan en la dirección, así que Atrás desde una receta los conserva.',
+        h3: '"Puedes preparar ya" usa Mi comida y cuenta tus básicos como que los tienes. "Vale la pena comprar" muestra la cosa que completa más comidas a las que les falta una. "+ Lista" agrega lo que le falta a una comida.',
+        h4: 'Los ingredientes dicen el tipo de producto, con una marca como sugerencia: "queso untable de ajo y finas hierbas (p. ej. Boursin)". Las marcas y otras formas de escribir en Mi comida también coinciden: Boursin, SPAM, Nutella, scallions por cebollín, za\'atar.',
+        h5: 'Los alérgenos que esconden los alimentos empacados (pesto, roux de curry, chili crisp, tsuyu, kimchi…) cuentan para el filtro de alergias en toda la app. Se omiten las comidas con un alérgeno para quienes van a comer.',
+        h6: 'La página de cualquier receta de 2 a 4 ingredientes dice "3 ingredientes + sal, pimienta y aceite" y enlaza de vuelta aquí.',
+      },
+      check: {
+        c1: 'Abre Comidas sencillas y toca 2: solo aparecen platillos de 2 ingredientes, y las opciones de tipo cuentan los de 2 ingredientes.',
+        c2: 'Con huevos en Mi comida, los platillos de huevo a los que les falta una cosa aparecen en "Te falta una cosa"; "+ Lista" pone esa cosa en la lista de compras.',
+        c3: 'Agrega una alergia a las nueces en Gustos: desaparecen los platillos con pesto.',
+        c4: 'Abre un platillo de 3 ingredientes: bajo Ingredientes dice "3 ingredientes + …", y "Más comidas sencillas ›" abre esta pantalla en 3.',
       },
     },
     collections: {
@@ -1776,10 +1819,13 @@ export const es: typeof en = {
         h2: 'Elige cuánto estás dispuesto a comprar por cena, un límite de tiempo entre semana y los tipos de cena. Solo se planean cenas: nada de desayunos, guarniciones ni postres. Activa "Desayuno para cenar" para tener una noche de desayuno a la semana.',
         h3: 'Cambia una noche, toma una noche libre o vuelve a planear. "Para comprar esta semana" agrega todo a la lista de compras. "No se va a usar a tiempo" muestra la comida que el plan no usa antes de que venza.',
         h4: 'Las cenas no se mueven; lo que te falta y lo que está por vencer se actualizan cuando cambia tu comida.',
+        h5: 'Comidas del día: Desayuno · Comida · Cena. Por defecto solo la cena; activa Desayuno o Comida (o apaga la Cena) y cada día planea también esos platos, empezando por el desayuno, para no contar dos veces los mismos huevos. El desayuno tarda hasta 25 minutos y la comida hasta 30. Alto en proteína, vegetariano y ligero se aplican a todo el día; los demás tipos, "Hecho con" y "Desayuno para cenar", a la cena. Cada plato se puede cambiar, saltar y asignar a alguien. "Sobras para la comida" cocina la cena doble y la comida del día siguiente son sus sobras (no ensaladas, sándwiches ni tacos, que no aguantan).',
       },
       check: {
         c1: 'Toca "Planear mi semana": aparecen 7 noches. Toca Cambiar en una: cambia.',
         c2: 'Activa "Desayuno para cenar": una noche muestra "🍳 Desayuno para cenar".',
+        c3: 'Activa Desayuno y Comida: cada día muestra un desayuno, una comida y una cena, y "Para comprar esta semana" los incluye todos.',
+        c4: 'Activa "Sobras para la comida": las comidas muestran "Sobras: …" de la noche anterior, y esas cenas dicen que se cocine el doble.',
       },
     },
     'meal-prep': {
@@ -1933,18 +1979,18 @@ export const es: typeof en = {
       },
     },
     limits: {
-      name: 'Límites diarios y la caché compartida',
+      name: 'Cupos y la caché compartida',
       where: 'Tras bambalinas; Videos de recetas muestra "Te quedan N de M búsquedas de YouTube hoy"',
       how: {
-        h1: 'Cada persona con sesión iniciada tiene un límite diario, que se reinicia a la medianoche UTC. Gratis: 5 búsquedas de YouTube y 20 solicitudes de IA. De pago: 50 y 200.',
-        h2: 'Una solicitud de IA es cualquier llamada a Claude (ideas, tickets, fotos de comida, búsqueda en sitios, leer listas, leer recetas). Si una llamada falla, se te devuelve.',
+        h1: 'Cada persona con sesión iniciada tiene un cupo. Gratis: 3 solicitudes de IA al día, 2 búsquedas en sitios de recetas al mes y 5 búsquedas de YouTube al día. Individual: 15, 10 y 50. Familiar: 30, 15 y 100, compartidas por el hogar. Los diarios se reinician a la medianoche UTC; los mensuales, el día 1.',
+        h2: 'Una solicitud de IA es cualquier llamada a Claude excepto buscar en tus sitios (ideas, tickets, fotos de comida, leer listas, leer recetas). Buscar en tus sitios tiene su propio cupo mensual porque hace búsquedas web. Si una llamada falla, se te devuelve.',
         h3: 'Las respuestas de YouTube se guardan en Supabase y se comparten, así que una búsqueda que alguien ya hizo hoy es gratis.',
-        h4: 'Cambia los límites o haz que alguien sea de pago en el SQL Editor (README, "Daily limits"). Si no se puede llegar a Supabase, las solicitudes se permiten.',
+        h4: 'Cambia los límites o haz que alguien sea de pago en el SQL Editor (README, "Allowances"). Si no se puede llegar a Supabase, las solicitudes se permiten.',
       },
       check: {
         c1: 'Busca en YouTube una vez: el número de búsquedas que te quedan baja en uno.',
       },
-      needs: 'La migración 0004_usage_limits.sql y SUPABASE_SECRET_KEY en Netlify. Sin ellas no hay ningún límite.',
+      needs: 'Las migraciones 0004_usage_limits.sql y 0014_family_plan.sql, y SUPABASE_SECRET_KEY en Netlify. Sin ellas no hay ningún límite.',
     },
     'taste-lists': {
       name: 'Lo que te gusta, lo que no, alergias y lo básico',
@@ -2010,21 +2056,21 @@ export const es: typeof en = {
     },
     'whos-cooking': {
       name: 'Quién cocina esta noche',
-      where: 'Plan → opción Cocina en cada cena  ·  Esta noche  ·  Gustos y ajustes → Te toca cocinar',
+      where: 'Plan → opción Cocina en cada plato  ·  Esta noche  ·  Gustos y ajustes → Te toca cocinar',
       how: {
-        h1: 'Cada cena planeada tiene una opción "Cocina: Cualquiera". Tócala para elegir Cualquiera (predeterminado), Yo, un miembro del hogar o una de las personas para quienes cocinas. Quien cocina aparece como una inicial pequeña.',
-        h2: '"Turnar quién cocina esta semana" reparte las cenas sin cocinero entre todos (sin contar a los niños pequeños), empezando por quien tiene menos, sin tocar las cenas ya asignadas.',
-        h3: 'Esta noche muestra "Esta noche cocina Sam …" o "Esta noche cocinas tú …" cuando la cena de hoy tiene quien la cocine.',
-        h4: 'Teléfonos: un recordatorio el día anterior, a las 6 pm por defecto ("Mañana cocinas tú … Faltan 2 ingredientes"). Solo para las cenas asignadas a la persona con sesión en ese teléfono ("Yo" si no hay nadie). Usa sus propios ids cook-reminder-; nunca toca otros recordatorios.',
-        h5: 'Se guarda en el dispositivo, así que funciona sin Supabase. En un hogar, quién cocina se sincroniza en vivo con meal_plan_cooks. Si esa tabla todavía no existe, la sincronización se apaga sola y sin avisar durante la sesión, y los cocineros se quedan en el dispositivo.',
+        h1: 'Cada plato planeado (la cena, y el desayuno y la comida cuando el plan los tiene) tiene una opción "Cocina: Cualquiera". Tócala para elegir Cualquiera (predeterminado), Yo, un miembro del hogar o una de las personas para quienes cocinas. Quien cocina aparece como una inicial pequeña. Las comidas de sobras no se cocinan, así que no la tienen.',
+        h2: '"Turnar quién cocina esta semana" reparte los platos sin cocinero entre quienes se turnan: primero quien menos ha hecho ese plato del día, luego quien menos ha cocinado en total, sin tocar los ya asignados. Toca los nombres arriba del botón para elegir quién se turna (se guarda en el dispositivo); mientras no lo hagas, son todos menos los niños pequeños.',
+        h3: 'Esta noche muestra "Esta noche cocina Sam …" o "Esta noche cocinas tú …" cuando la cena de hoy tiene quien la cocine, y líneas "Desayuno: …" / "Comida: …" para los platos que aún quedan hoy.',
+        h4: 'Teléfonos: un recordatorio el día anterior, a las 6 pm por defecto ("Mañana cocinas tú … Faltan 2 ingredientes"), uno por día con todos los platos que te tocan, para los platos asignados a la persona con sesión en ese teléfono ("Yo" si no hay nadie). Las personas sin cuenta no tienen un teléfono que les avise, así que cada teléfono con "Avisarme también cuando cocina alguien sin cuenta" activado (lo predeterminado) también recibe "Mañana Mia cocina …", uno por día para cada una. Usa sus propios ids cook-reminder-; nunca toca otros recordatorios.',
+        h5: 'Se guarda en el dispositivo, así que funciona sin Supabase. En un hogar, quién cocina la cena se sincroniza en vivo con meal_plan_cooks, y el desayuno y la comida con meal_plan_daytime_cooks. Si una tabla todavía no existe, su sincronización se apaga sola y sin avisar durante la sesión, y esos cocineros se quedan en el dispositivo.',
       },
       check: {
         c1: 'Planea una semana, toca "Cocina: Cualquiera" en la cena de hoy y elige Yo. Esta noche muestra "Esta noche cocinas tú …".',
         c2: 'Elige Cualquiera otra vez: la línea desaparece.',
-        c3: 'Con alguien en Hogar → Personas para quienes cocinas, toca "Turnar quién cocina esta semana": las cenas se reparten.',
+        c3: 'Con un niño en Hogar → Personas para quienes cocinas, toca su nombre en Quién cocina y luego "Turnar quién cocina esta semana": también le tocan cenas.',
         c4: 'Teléfono: asígnate la cena de mañana (Yo), pon una hora unos minutos adelante y espera el recordatorio.',
       },
-      needs: 'Para compartir quién cocina con el hogar: la migración 0011_meal_plan_cooks.sql (se corre después de la 0010). Sin ella, quién cocina se queda en cada dispositivo.',
+      needs: 'Para compartir quién cocina con el hogar: la migración 0011_meal_plan_cooks.sql (se corre después de la 0010), y la 0015_meal_plan_daytime_cooks.sql para el desayuno y la comida. Sin ellas, quién cocina se queda en cada dispositivo.',
     },
     'sign-in': {
       name: 'Iniciar sesión',
@@ -2076,21 +2122,21 @@ export const es: typeof en = {
       },
     },
     'paid-plan': {
-      name: 'Tu plan y el plan de pago',
+      name: 'Tu plan: Individual y Familiar',
       where: 'Gustos y ajustes → Tu plan',
       how: {
-        h1: 'Muestra tu plan (gratis o de pago), las solicitudes de IA y búsquedas de YouTube de hoy contra tus límites diarios, y lo que agrega el plan de pago. Los límites se reinician a la medianoche UTC.',
-        h2: 'En la web, "Mejorar plan" abre Stripe Checkout para una suscripción mensual. Stripe cobra el precio de STRIPE_PRICE_ID; el precio que se muestra se lee de Stripe (EXPO_PUBLIC_PAID_PLAN_PRICE si no se puede).',
+        h1: 'Muestra tu plan (Gratis, Individual o Familiar), el uso de este periodo contra cada cupo, y lo que agregan Individual y Familiar. En Familiar dice quién paga y cuántos de los 6 lugares se usan; todo el hogar comparte un solo cupo.',
+        h2: 'En la web, "Mejorar plan" abre Stripe Checkout para una suscripción mensual. Stripe cobra el precio de STRIPE_PRICE_ID; el precio que se muestra se lee de Stripe (EXPO_PUBLIC_PAID_PLAN_PRICE si no se puede). Con STRIPE_PRICE_ID_FAMILY configurada aparece la opción Individual / Familiar; quien ya está cubierto por el plan Familiar de su hogar no ve "Mejorar plan".',
         h3: 'Con STRIPE_PRICE_ID_YEARLY configurada, un selector Mensual / Anual muestra el ahorro ("2 meses gratis"). Con STRIPE_TRIAL_DAYS configurada, quienes nunca se suscribieron ven "Empieza tu prueba gratis de 7 días" (pide tarjeta); durante la prueba, Tu plan dice "La prueba termina el …".',
         h4: 'Stripe le avisa al servidor cuando pagas, cambias, cancelas o falla un pago (un webhook). El servidor pone tu plan en Supabase. Si falla un pago, el plan de pago se mantiene 3 días mientras Stripe reintenta.',
-        h5: 'Quienes pagan tienen "Administrar suscripción", el Customer Portal de Stripe, para cancelar o actualizar su tarjeta. Al cancelar, el plan de pago sigue hasta el final del mes ya pagado.',
+        h5: 'Quienes pagan tienen "Administrar suscripción", el Customer Portal de Stripe, para cambiar de plan, cancelar o actualizar su tarjeta. Al cancelar, el plan de pago sigue hasta el final del mes ya pagado.',
         h6: 'Los teléfonos solo muestran el plan y el uso: la App Store y Google Play no permiten vender una suscripción dentro de la app con Stripe.',
       },
       check: {
-        c1: 'Con Stripe en modo de prueba, inicia sesión en la web, abre Tu plan, toca Mejorar plan y paga con la tarjeta 4242 4242 4242 4242. De vuelta en Tu plan, en menos de un minuto dice "Plan de pago".',
+        c1: 'Con Stripe en modo de prueba, inicia sesión en la web, abre Tu plan, toca Mejorar plan y paga con la tarjeta 4242 4242 4242 4242. De vuelta en Tu plan, en menos de un minuto dice "Plan Individual" (o "Plan Familiar").',
         c2: 'Toca Administrar suscripción y cancela. Tu plan dice "Cancelada. Pagado hasta el …".',
       },
-      needs: '{signIn} La migración 0009_billing.sql, y STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET y STRIPE_PRICE_ID en Netlify (ver el README, "Paid plan with Stripe"). El sitio en vivo debe ser público: mientras Netlify Visitor access (team login) proteja producción, el webhook de Stripe recibe un 401, así que pagar nunca cambia a nadie al plan de pago, y solo tu equipo de Netlify puede llegar al pago.',
+      needs: '{signIn} La migración 0009_billing.sql, y STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET y STRIPE_PRICE_ID en Netlify (ver el README, "Individual and Family plans with Stripe"). El sitio en vivo debe ser público: mientras Netlify Visitor access (team login) proteja producción, el webhook de Stripe recibe un 401, así que pagar nunca cambia a nadie al plan de pago, y solo tu equipo de Netlify puede llegar al pago.',
     },
     'invite-friend': {
       name: 'Invitar a un amigo',

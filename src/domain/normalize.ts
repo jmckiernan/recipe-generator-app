@@ -3,6 +3,7 @@
 // match through their English meaning (spanishFood.ts).
 
 import { englishFood, spanishName } from './spanishFood';
+import { aliasFood } from './foodAliases';
 import { memoPair, memoString } from './memo';
 
 const IRREGULAR: Record<string, string> = {
@@ -105,11 +106,29 @@ function coreNameNow(name: string): string {
   // Spanish names match as the English food they mean ("pimientos rojos" → "bell pepper").
   const english = englishFood(name);
   if (english) name = english;
+  // One food, two spellings: "half-and-half" is "half and half".
+  name = name.replace(/\bhalf-and-half\b/gi, 'half and half');
   const words = normalizeName(name)
     .split(' ')
     .filter((w) => !DESCRIPTORS.has(w));
   return words.join(' ') || normalizeName(name);
 }
+
+/** Whole birds keep "whole" for matching (see matchName). */
+const WHOLE_BIRD = /\bwhole (chicken|turkey|duck|hen)\b/;
+
+/**
+ * The core name, with brand names and other spellings read as the food recipes name
+ * ("Boursin" → garlic and herb cheese spread, "mayo" → mayonnaise). For matching food
+ * to recipes only: what a food is filed under, and how long it keeps, use coreName.
+ */
+export const matchName = memoString((name: string): string => {
+  const english = englishFood(name);
+  const alias = aliasFood(english ?? name);
+  const core = alias ? coreName(alias) : coreName(name);
+  // "Whole" is dropped as a descriptor ("whole milk" is milk), but a whole chicken isn't thighs.
+  return WHOLE_BIRD.test(normalizeName(alias ?? english ?? name)) && !core.startsWith('whole ') ? `whole ${core}` : core;
+});
 
 /**
  * Multi-word ingredients that are a different food from their last word.
@@ -129,6 +148,10 @@ const COMPOUNDS = new Set([
   'sour cream',
   'ice cream',
   'cream cheese',
+  // Not cream: "cream of tartar" is for baking, "cream of wheat" is a cereal.
+  'cream of tartar',
+  'cream of coconut',
+  'cream of wheat',
   'coconut milk',
   'almond milk',
   'oat milk',
@@ -157,37 +180,270 @@ const COMPOUNDS = new Set([
   // Store-meal products that are a dish, not the plain ingredient.
   'orange chicken',
   'fried rice',
+  // Products named after a pantry food: milk in the fridge isn't condensed milk, honey
+  // isn't hot honey, and sesame oil doesn't stand in for cooking oil.
+  'condensed milk',
+  'evaporated milk',
+  'coconut cream',
+  'powdered sugar',
+  'confectioners sugar',
+  'icing sugar',
+  'brown sugar',
+  'cinnamon sugar',
+  'self-rising flour',
+  'almond flour',
+  'coconut flour',
+  'chickpea flour',
+  'rice flour',
+  'glutinous rice flour',
+  'sweet rice flour',
+  'glutinous rice',
+  'tapioca flour',
+  'buckwheat flour',
+  'oat flour',
+  'hot honey',
+  'honey mustard',
+  'cookie butter',
+  'cashew butter',
+  'apple butter',
+  'butter bean',
+  'cottage cheese',
+  'pimento cheese',
+  'sesame oil',
+  'chili oil',
+  'truffle oil',
+  // Named after a food they're made from or grow on: shrimp paste isn't shrimp, lime leaves aren't limes.
+  'shrimp paste',
+  'chili paste',
+  'pepper paste',
+  'bean paste',
+  'almond paste',
+  'lime leaf',
+  'banana leaf',
+  'grape leaf',
+  'chicken heart',
+]);
+
+/** The compound a name is or ends with ("creamy peanut butter" → "peanut butter"), or "". */
+const compoundOf = memoString((name: string): string => {
+  const words = name.split(' ');
+  for (let i = 0; i < words.length - 1; i++) {
+    const tail = words.slice(i).join(' ');
+    if (COMPOUNDS.has(tail)) return tail;
+  }
+  return '';
+});
+
+/**
+ * Words naming a cut, part or form of a food, so the food covers a recipe that asks for
+ * it plainly: "chicken thighs" and "pork chops" are chicken and pork, "garlic cloves" and
+ * "garlic paste" garlic, "cheddar cheese" cheddar and "penne pasta" penne. A food named
+ * after another one is a compound instead ("cream cheese", "shrimp paste", "lime leaves").
+ */
+const PARTS = new Set([
+  'thigh', 'breast', 'wing', 'drumstick', 'leg', 'quarter', 'tender', 'tenderloin', 'cutlet', 'loin', 'chop',
+  'shoulder', 'belly', 'rib', 'spare', 'back', 'short', 'shank', 'fillet', 'filet', 'steak', 'meat',
+  'clove', 'bulb', 'head', 'stalk', 'sprig', 'floret', 'kernel', 'wedge', 'slice', 'chunk', 'piece',
+  'crown', 'heart', 'leaf', 'pearl', 'sheet', 'shell', 'cube', 'paste', 'cheese', 'pasta',
 ]);
 
 /**
- * Prepared foods named after what's inside them. "Chicken gyoza potstickers" are
- * potstickers, so they don't stand in for the chicken in another recipe.
+ * Foods often named with their kind, where the kind word alone names many other foods:
+ * "cayenne pepper" is cayenne and "romaine lettuce" romaine, but "banana peppers" aren't
+ * bananas and "butter lettuce" isn't butter.
  */
-const PREPARED_HEADS = new Set(['potsticker', 'dumpling', 'mandu', 'gyoza', 'burrito', 'pizza', 'nugget', 'soup', 'kit', 'tortellini', 'ravioli', 'meatball']);
+const NAMED_WITH: Record<string, readonly string[]> = {
+  cayenne: ['pepper'], jalapeno: ['pepper'], serrano: ['pepper'], habanero: ['pepper'], poblano: ['pepper'],
+  shishito: ['pepper'], padron: ['pepper'], fresno: ['pepper'], aleppo: ['pepper'], chipotle: ['pepper'],
+  romaine: ['lettuce'], iceberg: ['lettuce'],
+  udon: ['noodle'], soba: ['noodle'], ramen: ['noodle'],
+  saltine: ['cracker'], graham: ['cracker'],
+  panko: ['breadcrumb'],
+  pita: ['bread'], naan: ['bread'], sourdough: ['bread'], brioche: ['bread', 'bun', 'loaf'], ciabatta: ['bread', 'roll', 'loaf'],
+  marinara: ['sauce'], alfredo: ['sauce'], hoisin: ['sauce'], teriyaki: ['sauce'], worcestershire: ['sauce'], sriracha: ['sauce'],
+  ranch: ['dressing'],
+  vanilla: ['extract', 'bean'],
+  pecorino: ['romano'],
+};
 
 /**
- * True when an inventory item can stand in for a recipe ingredient.
- * Matches on the core name, or when one name's last word is the other's head noun
- * ("cheddar cheese" covers "cheese", "chicken thigh" covers "chicken").
+ * The parts and forms a whole food gives, so the whole covers a recipe that names one
+ * (PARTS is the other way round): garlic gives cloves and heads, a lemon its juice,
+ * zest, wedges and slices, herbs their leaves and sprigs, celery its stalks and
+ * broccoli its florets; parmesan is "parmesan cheese" and penne "penne pasta". Keyed by
+ * the whole food's last word, so "meyer lemon" and "monterey jack" count too. Whatever
+ * covers the whole covers its parts: "grated parmesan" covers "parmesan cheese".
+ * - Meat cuts are left out: "chicken" in My Food doesn't say which cut you have, so it
+ *   doesn't promise thighs (thighs still count as chicken).
+ * - So are products made from a food ("garlic powder", "lemon curd", "potato chips"),
+ *   and parts sold as a product of their own (canned "artichoke hearts").
  */
-export const ingredientMatches = memoPair(ingredientMatchesNow);
+const each = (foods: string, parts: readonly string[]) => Object.fromEntries(foods.split(' ').map((f) => [f, parts]));
+const GIVES: Record<string, readonly string[]> = {
+  garlic: ['clove', 'head', 'bulb'],
+  ...each('lemon lime orange grapefruit tangerine clementine mandarin yuzu', ['juice', 'zest', 'wedge', 'slice']),
+  ...each('basil mint sage thyme rosemary parsley cilantro dill oregano tarragon marjoram chervil perilla shiso', ['leaf', 'sprig']),
+  // Named cheeses, not cheese words that name another food: "goat cheese" isn't goat, "cream cheese" isn't cream.
+  ...each(
+    'parmesan cheddar mozzarella feta brie gouda swiss provolone ricotta cotija halloumi gruyere manchego asiago romano pecorino fontina havarti muenster colby jack gorgonzola roquefort stilton camembert mascarpone burrata paneer emmental emmentaler jarlsberg edam taleggio raclette comte oaxaca neufchatel chevre',
+    ['cheese'],
+  ),
+  ...each('penne rotini ditalini fusilli farfalle rigatoni spaghetti linguine fettuccine macaroni orzo ziti orecchiette cavatappi bucatini pappardelle tagliatelle gemelli campanelle', ['pasta']),
+  celery: ['stalk', 'rib', 'heart'],
+  lemongrass: ['stalk'],
+  broccoli: ['floret', 'crown'],
+  cauliflower: ['floret'],
+  ...each('lettuce romaine', ['leaf', 'heart']),
+  ...each('cabbage spinach kale', ['leaf']),
+  fennel: ['bulb'],
+  corn: ['kernel'],
+};
 
-function ingredientMatchesNow(inventoryName: string, recipeName: string): boolean {
-  const a = coreName(inventoryName);
-  const b = coreName(recipeName);
+/**
+ * Eggs give a recipe its yolks ("egg white" is already "egg": "white" is a descriptor).
+ * Only eggs as they are: hard-boiled, fried and liquid eggs count as eggs, not as yolks.
+ */
+const PART_OF: Record<string, string> = { 'egg yolk': 'egg' };
+
+/** The whole food a part comes from, by matching name ("garlic clove" → "garlic", "lemon juice" → "lemon"), or "". */
+function wholeOf(name: string): string {
+  const words = name.split(' ');
+  if (words.length < 2 || compoundOf(name)) return '';
+  return GIVES[words[words.length - 2]]?.includes(words[words.length - 1]) ? words.slice(0, -1).join(' ') : '';
+}
+
+/**
+ * The whole food a recipe's part or form of it comes from: "garlic cloves" → "garlic",
+ * "fresh lemon juice" → "lemon", "parmesan cheese" → "parmesan"; "" for anything else.
+ */
+export const wholeFood = memoString((name: string): string => wholeOf(matchName(name)));
+
+/**
+ * True when something you have covers a recipe ingredient: the same food, a kind, cut,
+ * part or form of it (ingredientIs: "chicken thighs" cover "chicken"), or the whole food
+ * a part comes from ("garlic" covers "garlic cloves", "lemons" cover "lemon juice", eggs
+ * cover "egg yolks").
+ */
+export const ingredientMatches = memoPair((inventoryName: string, recipeName: string): boolean => {
+  const a = matchName(inventoryName);
+  const b = matchName(recipeName);
+  if (isFood(a, b) || PART_OF[b] === a) return true;
+  const whole = wholeOf(b);
+  return whole !== '' && isFood(a, whole);
+});
+
+/**
+ * True when an ingredient is this food, or a kind, cut, part or form of it: "cheddar
+ * cheese" is cheese, "chicken thighs" chicken and "garlic cloves" garlic. One way only:
+ * garlic isn't "garlic cloves", though it covers them (ingredientMatches). For "is this
+ * ingredient one of these foods?", such as which swaps are listed for it.
+ */
+export const ingredientIs = memoPair((ingredientName: string, food: string): boolean => isFood(matchName(ingredientName), matchName(food)));
+
+/**
+ * True when an ingredient has this food in it, for dislikes: "lemon curd" has lemon and
+ * "pork sausage" has pork, though neither stands in for it (ingredientMatches). A food
+ * named after another one still doesn't have it: "peanut butter" has no butter.
+ */
+export const ingredientMentions = memoPair((ingredientName: string, food: string): boolean => {
+  if (ingredientMatches(ingredientName, food) || ingredientMatches(food, ingredientName)) return true;
+  const a = matchName(ingredientName);
+  const b = matchName(food);
+  return !compoundOf(a) && !compoundOf(b) && ` ${a} `.includes(` ${b} `);
+});
+
+/**
+ * ingredientIs on matching names (matchName). Matches on the name, or when one name's
+ * last word is the other's head noun ("cheddar cheese" is cheese, "chicken thigh" chicken).
+ */
+function isFood(a: string, b: string): boolean {
   if (a === b) return true;
-  if (COMPOUNDS.has(a) || COMPOUNDS.has(b)) {
-    // Only "green bell pepper" → "bell pepper" style suffix matches are allowed.
-    return COMPOUNDS.has(b) && a.endsWith(' ' + b);
+  const ca = compoundOf(a);
+  const cb = compoundOf(b);
+  if (ca || cb) {
+    // A compound is its own food whatever comes before it ("creamy peanut butter" is never
+    // butter). It matches a more specific name for itself: "green bell pepper" covers
+    // "bell pepper", and "peanut butter" covers "creamy peanut butter".
+    return ca === cb && (a.endsWith(' ' + b) || b.endsWith(' ' + a));
   }
   const aw = a.split(' ');
   const bw = b.split(' ');
-  const prepared = PREPARED_HEADS.has(aw[aw.length - 1]);
-  // "chicken thigh" vs "chicken": the recipe asks for the broader thing.
-  if (bw.length === 1 && aw.includes(bw[0]) && (!prepared || aw[aw.length - 1] === bw[0])) return true;
+  // The recipe asks for the broader thing: "cheddar cheese" covers "cheese", and a cut or
+  // part covers its food ("chicken thigh" covers "chicken"). The word anywhere else doesn't:
+  // "lemon curd" isn't lemons, "corn tortillas" aren't corn, "chicken gyoza" isn't chicken.
+  if (bw.length === 1) {
+    const at = aw.lastIndexOf(bw[0]);
+    const kinds = NAMED_WITH[bw[0]] ?? [];
+    if (at >= 0 && aw.slice(at + 1).every((w) => PARTS.has(w) || kinds.includes(w))) return true;
+  }
   // "green bell pepper" vs "bell pepper"; "aged cheddar cheese" vs "cheddar cheese".
   if (bw.length > 1 && a.endsWith(' ' + b)) return true;
   // Generic covers specific: fridge "rice" works for "long-grain rice", "cheese" for "goat cheese".
   if (aw.length === 1 && bw.length > 1 && bw[bw.length - 1] === aw[0]) return true;
   return false;
+}
+
+/**
+ * Words that leave a staple the same food: how it's prepared or measured ("butter,
+ * softened", "flour for dusting"), the part used ("garlic cloves", "lemon juice"), and
+ * forms anyone with the staple has ("ground cumin", "frozen diced onion"). STAPLE_KINDS
+ * adds each staple's everyday kinds ("unsalted butter", "kosher salt"). Any other word
+ * makes it another food: "peanut butter", "almond flour", "flour tortillas", "shishito
+ * peppers", "brown sugar" and "Dijon mustard" aren't the butter, flour, pepper, sugar
+ * and mustard you always have.
+ */
+const STAPLE_SAME = new Set([
+  'softened', 'melted', 'cold', 'chilled', 'warm', 'room', 'temperature', 'room-temperature',
+  'cubed', 'diced', 'minced', 'grated', 'crushed', 'smashed', 'peeled', 'beaten', 'sifted', 'packed', 'divided',
+  'finely', 'thinly', 'roughly', 'coarsely', 'freshly', 'squeezed', 'juiced', 'zested', 'cut', 'into', 'cube', 'piece',
+  'ground', 'dried', 'frozen', 'jarred', 'cooked', 'pure', 'light', 'low-sodium', 'reduced-sodium', 'low', 'reduced', 'sodium',
+  'clove', 'juice', 'zest',
+  'for', 'dusting', 'greasing', 'frying', 'brushing', 'drizzling', 'serving', 'garnish', 'the', 'pan',
+  'to', 'taste', 'plus', 'more', 'as', 'needed', 'about', 'optional', 'a', 'pinch', 'dash', 'splash', 'of', 'at',
+]);
+const STAPLE_KINDS: Record<string, readonly string[]> = {
+  salt: ['kosher', 'sea', 'flaky', 'coarse', 'fine', 'table', 'iodized'],
+  pepper: ['black', 'cracked', 'coarse'],
+  butter: ['unsalted', 'salted', 'sweet', 'cultured'],
+  sugar: ['granulated', 'cane', 'caster', 'superfine'],
+  flour: ['all-purpose', 'all', 'purpose', 'plain', 'unbleached', 'bleached', 'heat-treated', 'wheat'],
+  vinegar: ['distilled'],
+  // Pasta water comes from the pot, not the store.
+  water: ['hot', 'boiling', 'ice', 'iced', 'lukewarm', 'tap', 'filtered', 'cool', 'reserved', 'pasta', 'cooking', 'starchy'],
+  oil: ['extra-virgin', 'extra', 'virgin'],
+  'soy sauce': ['lite', 'regular'],
+  egg: ['yolk', 'hard-boiled', 'soft-boiled', 'boiled', 'poached', 'fried', 'scrambled', 'liquid'],
+  rice: ['long-grain', 'jasmine', 'basmati', 'day-old', 'uncooked'],
+  pasta: ['short', 'long', 'dry', 'medium', 'shell', 'elbow', 'penne', 'rotini', 'ditalini', 'fusilli', 'farfalle', 'rigatoni', 'spaghetti', 'linguine', 'angel', 'hair', 'macaroni'],
+  garlic: ['paste', 'head', 'bulb'],
+  onion: ['sweet', 'spanish', 'vidalia'],
+  honey: ['raw', 'clover', 'wildflower'],
+  paprika: ['sweet', 'hungarian'],
+};
+
+/**
+ * True when a staple you always have covers a recipe's ingredient: the same food, a
+ * plain kind of it ("unsalted butter" for butter) or a broader ask ("oil" for olive oil).
+ * Stricter than ingredientMatches, which lets "flour" in My Food stand in for any flour.
+ */
+export function stapleCovers(staple: string, recipeName: string): boolean {
+  const s = matchName(staple);
+  const r = matchName(recipeName);
+  const words = s.split(' ');
+  const named = r.split(' ');
+  // Never a food named after the staple ("peanut butter", "brown sugar"), and it names the
+  // staple's food, not just a word of it: olive oil isn't olives ("vanilla" for vanilla extract is).
+  if (compoundOf(r) !== compoundOf(s)) return false;
+  if (!named.includes(words[words.length - 1]) && !ingredientMatches(staple, recipeName)) return false;
+  const kinds = [...(STAPLE_KINDS[s] ?? []), ...(STAPLE_KINDS[words[words.length - 1]] ?? [])];
+  return named.every((w) => words.includes(w) || STAPLE_SAME.has(w) || kinds.includes(w));
+}
+
+/** True when your staples cover a recipe's ingredient. "Salt and pepper" needs both; "flaky salt or parsley" either. */
+export function staplesCover(staples: string[], recipeName: string): boolean {
+  if (staples.some((s) => stapleCovers(s, recipeName))) return true;
+  const either = recipeName.split(/\s+or\s+/i);
+  if (either.length > 1) return either.some((part) => staplesCover(staples, part));
+  const both = recipeName.split(/\s+(?:and|&)\s+/i);
+  return both.length > 1 && both.every((part) => staplesCover(staples, part));
 }

@@ -4,7 +4,7 @@
 // contains an allergen for whoever you're cooking for, or something you dislike.
 
 import type { Recipe, RecipeIngredient } from './types';
-import { ingredientMatches } from './normalize';
+import { ingredientIs, ingredientMatches } from './normalize';
 import { isAllergen } from './taste';
 import { t, type TKey } from '../i18n';
 
@@ -130,9 +130,12 @@ export const SWAPS: Swap[] = [
   s('yellow-squash-zucchini', ['yellow squash'], ['zucchini']),
 ];
 
-/** The swaps listed for an ingredient, whether or not you have the food for them. */
+/**
+ * The swaps listed for an ingredient, whether or not you have the food for them. Only for
+ * the ingredient's own food: a recipe's "lemon" doesn't get the swaps for lemon juice.
+ */
 export function swapsListedFor(ingredient: string): Swap[] {
-  return SWAPS.filter((sw) => sw.for.some((f) => ingredientMatches(ingredient, f)));
+  return SWAPS.filter((sw) => sw.for.some((f) => ingredientIs(ingredient, f)));
 }
 
 export interface SwapContext {

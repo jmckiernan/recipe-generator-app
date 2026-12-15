@@ -76,6 +76,12 @@ describe('adding your own recipe or idea', () => {
     expect(ings.map((i) => i.name)).toEqual(['sourdough bread', 'avocado', 'pickled red onion']);
   });
 
+  test('a food with "and" in its name stays one food on a one-line list', () => {
+    expect(parseUserIngredients('milk, half and half and eggs').map((i) => i.name)).toEqual(['milk', 'half and half', 'egg']);
+    expect(parseUserIngredients('mac and cheese, hot dogs').map((i) => i.name)).toEqual(['mac and cheese', 'hot dog']);
+    expect(parseUserIngredients('salt and pepper, hot sauce').map((i) => i.name)).toEqual(['salt', 'pepper', 'hot sauce']);
+  });
+
   test('one ingredient per line keeps the amount you wrote', () => {
     const ings = parseUserIngredients('- 2 slices sourdough\n1 avocado\n¼ cup pickled red onion\nflaky salt (optional)');
     expect(ings).toEqual([

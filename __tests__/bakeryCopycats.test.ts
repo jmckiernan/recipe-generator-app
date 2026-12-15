@@ -177,7 +177,8 @@ describe('a favorite bakery', () => {
 
   test('ranks its copycat higher at dessert, with the saving as the reason', () => {
     const fav = { ...profile, favoriteRestaurants: ['Cinnabon'] };
-    const rolls = (p: Profile) => suggest(BUILTIN_RECIPES, fridge(), p, [], { canBuy: 3, meal: 'dessert' }, TODAY).find((s) => s.recipe.id === 'copycat-cinnamon-rolls')!;
+    // Yeast, cinnamon, brown sugar and powdered sugar: the sugar staple doesn't cover the other sugars.
+    const rolls = (p: Profile) => suggest(BUILTIN_RECIPES, fridge(), p, [], { canBuy: 4, meal: 'dessert' }, TODAY).find((s) => s.recipe.id === 'copycat-cinnamon-rolls')!;
     const withFav = rolls(fav);
     expect(withFav.reasons[0]).toBe('Homemade take on your Cinnabon order, saves about $4/serving');
     expect(withFav.score).toBeGreaterThan(rolls(profile).score);

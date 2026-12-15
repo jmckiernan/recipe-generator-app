@@ -616,6 +616,14 @@ export interface WeekPlanState {
   /** The treat chosen (recipe id) and its day. Locked like the dinners. */
   treatId?: string;
   treatOn?: string;
+  /** Meals planned each day. Missing = dinner only (plans saved before breakfast and lunch existed). */
+  meals?: import('../domain/recipeTypes').DayMeal[];
+  /** Breakfasts chosen for each date and days without breakfast (dinner's are `fixed` and `skip`). */
+  breakfast?: import('../domain/weekPlan').MealSlots;
+  /** Lunches chosen for each date and days without lunch. */
+  lunch?: import('../domain/weekPlan').MealSlots;
+  /** "Leftovers for lunch": lunch is the night before's dinner, cooked as a double batch. */
+  leftoverLunch?: boolean;
 }
 
 export async function getWeekPlan(db: SQLiteDatabase): Promise<WeekPlanState | null> {

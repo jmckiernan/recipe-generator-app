@@ -427,11 +427,13 @@ export interface ChannelSummary {
   thumbnail?: string;
 }
 
-/** Today's use of a daily limit, when the server keeps count. */
+/** This period's use of a limit, when the server keeps count. On a Family plan it's the household's. */
 export interface Quota {
-  plan: 'free' | 'paid';
+  plan: 'free' | 'paid' | 'family';
   used: number;
   limit: number;
+  period?: 'day' | 'month';
+  shared?: boolean;
 }
 
 /**

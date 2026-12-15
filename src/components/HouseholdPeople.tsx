@@ -22,7 +22,7 @@ interface Draft {
   mild: boolean;
 }
 
-const EMPTY: Draft = { name: '', allergies: '', dislikes: '', portion: 'child', mild: false };
+const EMPTY: Draft = { name: '', allergies: '', dislikes: '', portion: 'adult', mild: false };
 const toDraft = (p: Person): Draft => ({ ...p, allergies: p.allergies.join(', '), dislikes: p.dislikes.join(', ') });
 
 export function HouseholdPeople() {

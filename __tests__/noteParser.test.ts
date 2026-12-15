@@ -72,6 +72,14 @@ describe('reading a line', () => {
   test('numbers that are part of the name', () => {
     expect(line('Four cheese ravioli use or freeze by 12/28/26')).toMatchObject({ name: 'four cheese ravioli', count: 1 });
     expect(line('- 21 seasoning salute', 'pantry').name).toBe('21 seasoning salute');
+    expect(line('7 layer dip')).toMatchObject({ name: '7 layer dip', count: 1 });
+    expect(line('5 spice', 'pantry')).toMatchObject({ name: '5 spice', count: 1 });
+  });
+
+  test('a number before a plural is a count', () => {
+    expect(line('2 onions use soon', 'pantry')).toMatchObject({ name: 'onion', count: 2, useSoon: true });
+    expect(line('3 peppers opened')).toMatchObject({ name: 'pepper', count: 3, opened: true });
+    expect(line('4 cheeses')).toMatchObject({ name: 'cheese', count: 4 });
   });
 
   test('box counts', () => {
@@ -135,6 +143,49 @@ describe('food groups', () => {
   });
 });
 
+describe('"cream of" foods', () => {
+  // Recipe lines can come through without "of" ("cream tartar").
+  test.each([
+    ['cream of tartar', 'baking'],
+    ['cream tartar', 'baking'],
+    ['Cream of Tartar', 'baking'],
+    ['cream of wheat', 'breakfast'],
+    ['cream wheat', 'breakfast'],
+    ['cream of coconut', 'canned'],
+    ['cream coconut', 'canned'],
+    ['cream of mushroom soup', 'canned'],
+    ['cream of celery soup', 'canned'],
+    ['cream of mushroom', 'canned'],
+    ['condensed cream of mushroom soup', 'canned'],
+    ['cream mushroom soup', 'canned'],
+    // Not chicken or fish either.
+    ['cream of chicken soup', 'canned'],
+    ['cream chicken soup', 'canned'],
+    ['cream of shrimp soup', 'canned'],
+  ])('%s → %s, not cream', (name, group) => {
+    expect(classify(name)).toBe(group);
+  });
+
+  test.each([
+    ['heavy cream', 'milk_cream'],
+    ['whipping cream', 'milk_cream'],
+    ['heavy whipping cream', 'milk_cream'],
+    ['light cream', 'milk_cream'],
+    ['cream', 'milk_cream'],
+    ['creamer', 'milk_cream'],
+    ['sour cream', 'milk_cream'],
+    ['whipped cream', 'milk_cream'],
+    ['half and half', 'milk_cream'],
+    ['cream cheese', 'cheese'],
+    ['ice cream', 'ice_cream'],
+    ['coconut milk', 'canned'],
+    // A soup needs "of" or "soup": this is a chicken dish.
+    ['sour cream chicken', 'poultry'],
+  ])('%s is still %s', (name, group) => {
+    expect(classify(name)).toBe(group);
+  });
+});
+
 describe('groups saved by an older version', () => {
   it('moves flour tortillas saved as Baking to Tortillas', () => {
     expect(savedGroup('baking', 'flour tortilla')).toBe('tortillas');
@@ -147,6 +198,40 @@ describe('groups saved by an older version', () => {
   it('reads the name when nothing usable is saved', () => {
     expect(savedGroup(null, 'flour tortilla')).toBe('tortillas');
     expect(savedGroup('no-such-group', 'cheddar')).toBe('cheese');
+  });
+  it('moves "cream of" foods saved as Milk & cream, Poultry or Seafood', () => {
+    expect(savedGroup('milk_cream', 'cream of tartar')).toBe('baking');
+    expect(savedGroup('milk_cream', 'cream tartar')).toBe('baking');
+    expect(savedGroup('milk_cream', 'cream of wheat')).toBe('breakfast');
+    expect(savedGroup('milk_cream', 'cream of coconut')).toBe('canned');
+    expect(savedGroup('milk_cream', 'cream of mushroom soup')).toBe('canned');
+    expect(savedGroup('poultry', 'cream of chicken soup')).toBe('canned');
+    expect(savedGroup('seafood', 'cream of shrimp soup')).toBe('canned');
+  });
+  it('moves nothing else out of those groups', () => {
+    expect(savedGroup('milk_cream', 'heavy cream')).toBe('milk_cream');
+    // These read as Canned today, but they aren't "cream of" foods: kept where they were saved.
+    expect(savedGroup('milk_cream', 'coconut milk')).toBe('milk_cream');
+    expect(savedGroup('poultry', 'chicken broth')).toBe('poultry');
+  });
+  it('keeps a "cream of" food you filed somewhere else', () => {
+    expect(savedGroup('spices', 'cream of tartar')).toBe('spices');
+  });
+});
+
+describe('"cream of" foods in recipes', () => {
+  const have = (saved: string, name: string) => ({ name, group: savedGroup(saved, name) });
+  it('food saved in the old group still counts for recipes that call for it', () => {
+    expect(itemMatches(have('milk_cream', 'cream of tartar'), 'cream of tartar')).toBe(true);
+    expect(itemMatches(have('milk_cream', 'cream of wheat'), 'cream of wheat')).toBe(true);
+    expect(itemMatches(have('milk_cream', 'cream of coconut'), 'cream of coconut')).toBe(true);
+    expect(itemMatches(have('milk_cream', 'cream of mushroom soup'), 'cream of mushroom soup')).toBe(true);
+    expect(itemMatches(have('poultry', 'cream of chicken soup'), 'cream of chicken soup')).toBe(true);
+  });
+  it('cream of tartar no longer counts as cream; real cream still does', () => {
+    expect(itemMatches(have('milk_cream', 'cream of tartar'), 'cream')).toBe(false);
+    expect(itemMatches({ name: 'cream of tartar' }, 'cream')).toBe(false);
+    expect(itemMatches(have('milk_cream', 'heavy cream'), 'cream')).toBe(true);
   });
 });
 

@@ -61,6 +61,28 @@ export async function planStep(
   return plan;
 }
 
+/** A simple plan has no share targets: report its mix instead (ingredient counts first). */
+export function simpleCoverageReport(briefs: Brief[], total: number): string {
+  const tally = (key: (b: Brief) => string) => {
+    const m = new Map<string, number>();
+    for (const b of briefs) m.set(key(b), (m.get(key(b)) ?? 0) + 1);
+    return [...m].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  };
+  const pct = (n: number) => `${Math.round((n / Math.max(1, briefs.length)) * 100)}%`;
+  const line = (label: string, rows: [string, number][], showPct = false) =>
+    `${label}: ${rows.map(([k, n]) => `${k} ${n}${showPct ? ` (${pct(n)})` : ''}`).join(', ')}`;
+  const timeLabel: Record<string, string> = { '15': '15 min or less', '30': '16-30 min', '45': '31-45 min', '60+': 'over 45 min' };
+  return [
+    `${briefs.length} of ${total} simple dishes planned`,
+    line('Ingredients that count', tally((b) => `${b.simple!.ingredients.length}-ingredient`).sort((a, b) => parseInt(a[0]) - parseInt(b[0])), true),
+    line('Meal', tally((b) => b.meal), true),
+    line('Main protein', tally((b) => b.protein)),
+    line('Total minutes', tally((b) => timeLabel[timeBucket(b.minutes)])),
+    line('Cuisines', tally((b) => b.cuisine)),
+    `With a brand tip: ${briefs.filter((b) => Object.keys(b.simple!.brands ?? {}).length).length}; with an optional garnish: ${briefs.filter((b) => b.simple!.optional).length}`,
+  ].join('\n');
+}
+
 function summarizeSkips(skips: { why: string }[]): string {
   const counts = new Map<string, number>();
   for (const s of skips) counts.set(s.why, (counts.get(s.why) ?? 0) + 1);
@@ -68,6 +90,7 @@ function summarizeSkips(skips: { why: string }[]): string {
 }
 
 export function coverageReport(briefs: Brief[], total: number): string {
+  if (briefs.length && briefs.every((b) => b.simple)) return simpleCoverageReport(briefs, total);
   const t = targetsFor(total);
   const have = countPlan(briefs);
   const rows = <K extends string>(label: string, target: Record<K, number>, got: Record<K, number>) =>
@@ -335,7 +358,10 @@ function reviewText(kept: { b: Brief; r: SetResult }[]): string {
       `\`${e.id}\` · ${r.minutes} min (${r.activeMinutes ?? '?'} hands-on) · serves ${r.servings} · ${r.cuisine ?? ''} · ${n ? `${n.kcal} kcal, ${n.protein} g protein, ${n.carbs} g carbs, ${n.fat} g fat` : ''}`,
       `Tags: ${r.tags.join(', ')}`,
       '',
-      ...r.ingredients.map((i) => `- ${i.amount ? `${i.amount} ` : ''}${i.name}${i.optional ? ' (optional)' : ''}`),
+      ...r.ingredients.map(
+        (i) =>
+          `- ${i.amount ? `${i.amount} ` : ''}${i.name}${i.optional ? ' (optional)' : ''}${i.brand ? ` · try ${i.brand}` : ''}${i.contains?.length ? ` · contains ${i.contains.join(', ')}` : ''}`,
+      ),
       '',
       ...r.steps.map((s, idx) => `${idx + 1}. ${s}`),
       '',
@@ -346,7 +372,15 @@ function reviewText(kept: { b: Brief; r: SetResult }[]): string {
     '',
     `${kept.length} recipes. Each is followed by its quick and high-protein versions when it has them.`,
     '',
-    ...kept.map(({ b, r }) => [`## ${b.title}`, '', `${b.meal} · ${b.protein} · ${timeBucket(b.minutes)} min bucket · ${b.idea}`, '', ...r.entries.map(block)].join('\n')),
+    ...kept.map(({ b, r }) =>
+      [
+        `## ${b.title}`,
+        '',
+        `${b.simple ? `${b.simple.ingredients.length} ingredients: ${b.simple.ingredients.join(', ')} · ` : ''}${b.meal} · ${b.protein} · ${timeBucket(b.minutes)} min bucket · ${b.idea}`,
+        '',
+        ...r.entries.map(block),
+      ].join('\n'),
+    ),
   ].join('\n');
 }
 

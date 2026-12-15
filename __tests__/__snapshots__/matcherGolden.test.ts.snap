@@ -1753,20 +1753,6 @@ exports[`golden ranking (en) suggest: 3 ingredients 1`] = `
   },
   {
     "have": [
-      "lemon",
-      "egg",
-    ],
-    "id": "copycat-lemon-loaf",
-    "missing": [],
-    "reasons": [
-      "You have everything",
-      "Matches what you like",
-    ],
-    "score": 20.666666666666664,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "tomato",
     ],
     "id": "caprese",
@@ -1840,21 +1826,6 @@ exports[`golden ranking (en) suggest: 3 ingredients 1`] = `
       "Just grab cinnamon",
     ],
     "score": 15.333333333333334,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "yogurt",
-    ],
-    "id": "yogurt-bowl",
-    "missing": [
-      "berry",
-    ],
-    "reasons": [
-      "Just grab berry",
-      "Ready in 3 min",
-    ],
-    "score": 15.3,
     "usesExpiring": [],
   },
   {
@@ -1949,6 +1920,22 @@ exports[`golden ranking (en) suggest: 3 ingredients 1`] = `
   },
   {
     "have": [
+      "lemon",
+      "egg",
+    ],
+    "id": "copycat-lemon-loaf",
+    "missing": [
+      "powdered sugar",
+    ],
+    "reasons": [
+      "Just grab powdered sugar",
+      "Matches what you like",
+    ],
+    "score": 14.666666666666666,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "milk",
       "heavy cream",
     ],
@@ -2018,34 +2005,6 @@ exports[`golden ranking (en) suggest: 3 ingredients 1`] = `
       "Sam doesn't like onion",
     ],
     "score": 13.333333333333334,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "egg",
-    ],
-    "id": "stand-mixer-chocolate-chip-cookies",
-    "missing": [
-      "semisweet chocolate chip",
-    ],
-    "reasons": [
-      "Just grab semisweet chocolate chip",
-    ],
-    "score": 12.833333333333334,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "egg",
-    ],
-    "id": "bake-chocolate-chip-cookies",
-    "missing": [
-      "chocolate chip",
-    ],
-    "reasons": [
-      "Just grab chocolate chip",
-    ],
-    "score": 12.833333333333334,
     "usesExpiring": [],
   },
   {
@@ -2287,6 +2246,23 @@ exports[`golden ranking (en) suggest: 30 minutes, buy 2 1`] = `
   },
   {
     "have": [
+      "breakfast sausage",
+      "russet potato",
+      "egg",
+      "milk",
+      "shredded cheddar cheese",
+      "flour tortilla",
+    ],
+    "id": "sausage-breakfast-burritos",
+    "missing": [],
+    "reasons": [
+      "You have everything",
+    ],
+    "score": 27.333333333333332,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "broccoli",
       "parmesan",
     ],
@@ -2351,22 +2327,6 @@ exports[`golden ranking (en) suggest: 30 minutes, buy 2 1`] = `
     "usesExpiring": [
       "chicken breast",
     ],
-  },
-  {
-    "have": [
-      "breakfast sausage",
-      "russet potato",
-      "egg",
-      "milk",
-      "shredded cheddar cheese",
-    ],
-    "id": "sausage-breakfast-burritos",
-    "missing": [],
-    "reasons": [
-      "You have everything",
-    ],
-    "score": 25.833333333333332,
-    "usesExpiring": [],
   },
   {
     "have": [
@@ -2580,21 +2540,6 @@ exports[`golden ranking (en) suggest: 30 minutes, buy 2 1`] = `
   },
   {
     "have": [
-      "yogurt",
-    ],
-    "id": "yogurt-bowl",
-    "missing": [
-      "berry",
-    ],
-    "reasons": [
-      "Just grab berry",
-      "Ready in 3 min",
-    ],
-    "score": 15.3,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "milk",
     ],
     "id": "bake-chocolate-mug-cake",
@@ -2655,6 +2600,24 @@ exports[`golden ranking (en) suggest: 30 minutes, buy 2 1`] = `
   },
   {
     "have": [
+      "bacon",
+      "sharp cheddar cheese",
+      "flour tortilla",
+    ],
+    "id": "griddle-chicken-bacon-ranch-quesadillas",
+    "missing": [
+      "rotisserie chicken",
+      "ranch dressing",
+    ],
+    "reasons": [
+      "Finishes your leftover bacon",
+      "Just grab rotisserie chicken and ranch dressing",
+    ],
+    "score": 14.833333333333334,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "cheese",
     ],
     "id": "grilled-cheese",
@@ -2688,32 +2651,20 @@ exports[`golden ranking (en) suggest: 30 minutes, buy 2 1`] = `
   {
     "have": [
       "egg",
+      "egg yolk",
+      "canadian bacon",
+      "lemon juice",
     ],
-    "id": "stand-mixer-chocolate-chip-cookies-quick",
+    "id": "eggs-benedict",
     "missing": [
-      "semisweet chocolate chip",
-    ],
-    "reasons": [
-      "Just grab semisweet chocolate chip",
-    ],
-    "score": 14.166666666666666,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "bacon",
-      "sharp cheddar cheese",
-    ],
-    "id": "griddle-chicken-bacon-ranch-quesadillas",
-    "missing": [
-      "rotisserie chicken",
-      "ranch dressing",
+      "english muffin",
     ],
     "reasons": [
       "Finishes your leftover bacon",
-      "Just grab rotisserie chicken and ranch dressing",
+      "Just grab english muffin",
+      "Spicy: Mia prefers mild",
     ],
-    "score": 13.333333333333334,
+    "score": 14,
     "usesExpiring": [],
   },
   {
@@ -2827,27 +2778,6 @@ exports[`golden ranking (en) suggest: 30 minutes, buy 2 1`] = `
   },
   {
     "have": [
-      "cucumber",
-      "baby spinach",
-    ],
-    "id": "hummus-veggie-wrap",
-    "missing": [
-      "hummus",
-      "feta cheese",
-    ],
-    "reasons": [
-      "Uses up spinach before it expires",
-      "Just grab hummus and feta cheese",
-      "Ready in 10 min",
-      "Sam doesn't like onion",
-    ],
-    "score": 8.333333333333334,
-    "usesExpiring": [
-      "spinach",
-    ],
-  },
-  {
-    "have": [
       "egg",
     ],
     "id": "cast-iron-skillet-cornbread-quick",
@@ -2857,6 +2787,21 @@ exports[`golden ranking (en) suggest: 30 minutes, buy 2 1`] = `
     ],
     "reasons": [
       "Just grab yellow cornmeal and buttermilk",
+    ],
+    "score": 8.166666666666666,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "egg",
+    ],
+    "id": "stand-mixer-chocolate-chip-cookies-quick",
+    "missing": [
+      "brown sugar",
+      "semisweet chocolate chip",
+    ],
+    "reasons": [
+      "Just grab brown sugar and semisweet chocolate chip",
     ],
     "score": 8.166666666666666,
     "usesExpiring": [],
@@ -3124,6 +3069,23 @@ exports[`golden ranking (en) suggest: budget mode 1`] = `
   },
   {
     "have": [
+      "breakfast sausage",
+      "russet potato",
+      "egg",
+      "milk",
+      "shredded cheddar cheese",
+      "flour tortilla",
+    ],
+    "id": "sausage-breakfast-burritos",
+    "missing": [],
+    "reasons": [
+      "You have everything",
+    ],
+    "score": 27.333333333333332,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "broccoli",
       "parmesan",
     ],
@@ -3170,22 +3132,6 @@ exports[`golden ranking (en) suggest: budget mode 1`] = `
     "usesExpiring": [
       "chicken breast",
     ],
-  },
-  {
-    "have": [
-      "breakfast sausage",
-      "russet potato",
-      "egg",
-      "milk",
-      "shredded cheddar cheese",
-    ],
-    "id": "sausage-breakfast-burritos",
-    "missing": [],
-    "reasons": [
-      "You have everything",
-    ],
-    "score": 25.833333333333332,
-    "usesExpiring": [],
   },
   {
     "have": [
@@ -3236,28 +3182,6 @@ exports[`golden ranking (en) suggest: budget mode 1`] = `
     ],
     "score": 25.166666666666668,
     "usesExpiring": [],
-  },
-  {
-    "have": [
-      "whole chicken",
-      "lemon",
-      "yellow onion",
-    ],
-    "id": "lemon-herb-roast-chicken",
-    "missing": [
-      "garlic",
-      "fresh thyme",
-    ],
-    "reasons": [
-      "Uses up chicken breast before it expires",
-      "Just grab garlic and fresh thyme",
-      "Matches what you like",
-      "Sam doesn't like onion",
-    ],
-    "score": 23.97125,
-    "usesExpiring": [
-      "chicken breast",
-    ],
   },
   {
     "have": [
@@ -3333,20 +3257,6 @@ exports[`golden ranking (en) suggest: budget mode 1`] = `
       "Ready in 15 min",
     ],
     "score": 22,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "lemon",
-      "egg",
-    ],
-    "id": "copycat-lemon-loaf",
-    "missing": [],
-    "reasons": [
-      "You have everything",
-      "Matches what you like",
-    ],
-    "score": 20.666666666666664,
     "usesExpiring": [],
   },
   {
@@ -3444,6 +3354,22 @@ exports[`golden ranking (en) suggest: budget mode 1`] = `
       "Just grab cottage cheese",
     ],
     "score": 14.625,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "lemon",
+      "egg",
+    ],
+    "id": "copycat-lemon-loaf",
+    "missing": [
+      "powdered sugar",
+    ],
+    "reasons": [
+      "Just grab powdered sugar",
+      "Matches what you like",
+    ],
+    "score": 14.535416666666666,
     "usesExpiring": [],
   },
   {
@@ -3602,6 +3528,25 @@ exports[`golden ranking (en) suggest: budget mode 1`] = `
   },
   {
     "have": [
+      "egg",
+      "egg yolk",
+      "canadian bacon",
+      "lemon juice",
+    ],
+    "id": "eggs-benedict",
+    "missing": [
+      "english muffin",
+    ],
+    "reasons": [
+      "Finishes your leftover bacon",
+      "Just grab english muffin",
+      "Spicy: Mia prefers mild",
+    ],
+    "score": 13.25,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "russet potato",
       "shredded cheddar cheese",
     ],
@@ -3661,20 +3606,6 @@ exports[`golden ranking (en) suggest: budget mode 1`] = `
   },
   {
     "have": [
-      "egg",
-    ],
-    "id": "bake-chocolate-chip-cookies",
-    "missing": [
-      "chocolate chip",
-    ],
-    "reasons": [
-      "Just grab chocolate chip",
-    ],
-    "score": 12.5,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "milk",
       "heavy cream",
     ],
@@ -3690,37 +3621,9 @@ exports[`golden ranking (en) suggest: budget mode 1`] = `
   },
   {
     "have": [
-      "egg",
-    ],
-    "id": "stand-mixer-chocolate-chip-cookies",
-    "missing": [
-      "semisweet chocolate chip",
-    ],
-    "reasons": [
-      "Just grab semisweet chocolate chip",
-    ],
-    "score": 11.833333333333334,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "yogurt",
-    ],
-    "id": "yogurt-bowl",
-    "missing": [
-      "berry",
-    ],
-    "reasons": [
-      "Just grab berry",
-      "Ready in 3 min",
-    ],
-    "score": 11.100000000000001,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "bacon",
       "sharp cheddar cheese",
+      "flour tortilla",
     ],
     "id": "griddle-chicken-bacon-ranch-quesadillas",
     "missing": [
@@ -3731,7 +3634,7 @@ exports[`golden ranking (en) suggest: budget mode 1`] = `
       "Finishes your leftover bacon",
       "Just grab rotisserie chicken and ranch dressing",
     ],
-    "score": 10.558333333333334,
+    "score": 12.058333333333334,
     "usesExpiring": [],
   },
   {
@@ -3833,39 +3736,32 @@ exports[`golden ranking (en) suggest: budget mode 1`] = `
   {
     "have": [
       "egg",
-      "milk",
     ],
-    "id": "copycat-blueberry-muffins",
+    "id": "bake-chocolate-chip-cookies",
     "missing": [
-      "blueberry",
-      "sour cream",
+      "brown sugar",
+      "chocolate chip",
     ],
     "reasons": [
-      "Just grab blueberry and sour cream",
+      "Just grab brown sugar and chocolate chip",
     ],
-    "score": 6.506666666666666,
+    "score": 6.465625000000001,
     "usesExpiring": [],
   },
   {
     "have": [
-      "cucumber",
-      "baby spinach",
+      "egg",
     ],
-    "id": "hummus-veggie-wrap",
+    "id": "stand-mixer-chocolate-chip-cookies",
     "missing": [
-      "hummus",
-      "feta cheese",
+      "brown sugar",
+      "semisweet chocolate chip",
     ],
     "reasons": [
-      "Uses up spinach before it expires",
-      "Just grab hummus and feta cheese",
-      "Ready in 10 min",
-      "Sam doesn't like onion",
+      "Just grab brown sugar and semisweet chocolate chip",
     ],
-    "score": 6.045833333333334,
-    "usesExpiring": [
-      "spinach",
-    ],
+    "score": 5.695833333333334,
+    "usesExpiring": [],
   },
   {
     "have": [
@@ -3914,21 +3810,6 @@ exports[`golden ranking (en) suggest: budget mode 1`] = `
       "Ready in 15 min",
     ],
     "score": 3.90625,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "egg",
-    ],
-    "id": "copycat-chocolate-chip-cookies",
-    "missing": [
-      "cornstarch",
-      "chocolate chip",
-    ],
-    "reasons": [
-      "Just grab cornstarch and chocolate chip",
-    ],
-    "score": 3.465,
     "usesExpiring": [],
   },
   {
@@ -4364,6 +4245,23 @@ exports[`golden ranking (en) suggest: have everything 1`] = `
   },
   {
     "have": [
+      "breakfast sausage",
+      "russet potato",
+      "egg",
+      "milk",
+      "shredded cheddar cheese",
+      "flour tortilla",
+    ],
+    "id": "sausage-breakfast-burritos",
+    "missing": [],
+    "reasons": [
+      "You have everything",
+    ],
+    "score": 27.333333333333332,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "broccoli",
       "parmesan",
     ],
@@ -4390,22 +4288,6 @@ exports[`golden ranking (en) suggest: have everything 1`] = `
       "Sam doesn't like onion",
     ],
     "score": 27.166666666666668,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "breakfast sausage",
-      "russet potato",
-      "egg",
-      "milk",
-      "shredded cheddar cheese",
-    ],
-    "id": "sausage-breakfast-burritos",
-    "missing": [],
-    "reasons": [
-      "You have everything",
-    ],
-    "score": 25.833333333333332,
     "usesExpiring": [],
   },
   {
@@ -4480,20 +4362,6 @@ exports[`golden ranking (en) suggest: have everything 1`] = `
       "Ready in 15 min",
     ],
     "score": 22,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "lemon",
-      "egg",
-    ],
-    "id": "copycat-lemon-loaf",
-    "missing": [],
-    "reasons": [
-      "You have everything",
-      "Matches what you like",
-    ],
-    "score": 20.666666666666664,
     "usesExpiring": [],
   },
   {
@@ -4630,6 +4498,7 @@ exports[`golden ranking (en) suggest: high protein, 20 minutes 1`] = `
       "egg",
       "milk",
       "shredded cheddar cheese",
+      "flour tortilla",
     ],
     "id": "sausage-breakfast-burritos-quick",
     "missing": [
@@ -4638,7 +4507,7 @@ exports[`golden ranking (en) suggest: high protein, 20 minutes 1`] = `
     "reasons": [
       "Just grab frozen shredded hash brown",
     ],
-    "score": 18.8,
+    "score": 20.3,
     "usesExpiring": [],
   },
   {
@@ -4695,6 +4564,7 @@ exports[`golden ranking (en) suggest: high protein, 20 minutes 1`] = `
     "have": [
       "precooked bacon",
       "sharp cheddar cheese",
+      "flour tortilla",
     ],
     "id": "griddle-chicken-bacon-ranch-quesadillas-quick",
     "missing": [
@@ -4705,7 +4575,26 @@ exports[`golden ranking (en) suggest: high protein, 20 minutes 1`] = `
       "Finishes your leftover bacon",
       "Just grab rotisserie chicken and ranch dressing",
     ],
-    "score": 13.8,
+    "score": 15.3,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "egg",
+      "egg yolk",
+      "canadian bacon",
+      "lemon juice",
+    ],
+    "id": "eggs-benedict-quick",
+    "missing": [
+      "english muffin",
+    ],
+    "reasons": [
+      "Finishes your leftover bacon",
+      "Just grab english muffin",
+      "Spicy: Mia prefers mild",
+    ],
+    "score": 14.666666666666666,
     "usesExpiring": [],
   },
   {
@@ -4809,25 +4698,6 @@ exports[`golden ranking (en) suggest: high protein, 20 minutes 1`] = `
   },
   {
     "have": [
-      "egg",
-      "canadian bacon",
-    ],
-    "id": "eggs-benedict-quick",
-    "missing": [
-      "egg yolk",
-      "english muffin",
-      "lemon juice",
-    ],
-    "reasons": [
-      "Finishes your leftover bacon",
-      "Just grab egg yolk, english muffin, and lemon juice",
-      "Spicy: Mia prefers mild",
-    ],
-    "score": -0.33333333333333326,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "ground beef",
       "yellow onion",
     ],
@@ -4885,6 +4755,7 @@ exports[`golden ranking (en) suggest: high protein, 20 minutes 1`] = `
   {
     "have": [
       "yellow onion",
+      "green bell pepper",
     ],
     "id": "philly-cheesesteak-quick",
     "missing": [
@@ -4896,7 +4767,7 @@ exports[`golden ranking (en) suggest: high protein, 20 minutes 1`] = `
       "Just grab shaved beef steak, provolone slice, and hoagie roll",
       "Sam doesn't like onion",
     ],
-    "score": -5.7,
+    "score": -4.2,
     "usesExpiring": [],
   },
 ]
@@ -5027,6 +4898,23 @@ exports[`golden ranking (en) suggest: no allergies or table 1`] = `
   },
   {
     "have": [
+      "breakfast sausage",
+      "russet potato",
+      "egg",
+      "milk",
+      "shredded cheddar cheese",
+      "flour tortilla",
+    ],
+    "id": "sausage-breakfast-burritos",
+    "missing": [],
+    "reasons": [
+      "You have everything",
+    ],
+    "score": 27.333333333333332,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "broccoli",
       "parmesan",
     ],
@@ -5070,22 +4958,6 @@ exports[`golden ranking (en) suggest: no allergies or table 1`] = `
       "Matches what you like",
     ],
     "score": 26.833333333333332,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "breakfast sausage",
-      "russet potato",
-      "egg",
-      "milk",
-      "shredded cheddar cheese",
-    ],
-    "id": "sausage-breakfast-burritos",
-    "missing": [],
-    "reasons": [
-      "You have everything",
-    ],
-    "score": 25.833333333333332,
     "usesExpiring": [],
   },
   {
@@ -5210,20 +5082,6 @@ exports[`golden ranking (en) suggest: no allergies or table 1`] = `
   },
   {
     "have": [
-      "egg",
-      "milk",
-    ],
-    "id": "mug-peanut-butter-cake",
-    "missing": [],
-    "reasons": [
-      "You have everything",
-      "Ready in 5 min",
-    ],
-    "score": 22.666666666666668,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "bell pepper",
       "ground beef",
       "rice",
@@ -5234,6 +5092,24 @@ exports[`golden ranking (en) suggest: no allergies or table 1`] = `
       "You have everything",
     ],
     "score": 22.5,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "egg",
+      "egg yolk",
+      "canadian bacon",
+      "lemon juice",
+    ],
+    "id": "eggs-benedict",
+    "missing": [
+      "english muffin",
+    ],
+    "reasons": [
+      "Finishes your leftover bacon",
+      "Just grab english muffin",
+    ],
+    "score": 22,
     "usesExpiring": [],
   },
   {
@@ -5615,19 +5491,6 @@ exports[`golden ranking (en) suggest: no allergies or table 1`] = `
   },
   {
     "have": [
-      "lemon",
-      "egg",
-    ],
-    "id": "copycat-lemon-loaf",
-    "missing": [],
-    "reasons": [
-      "You have everything",
-    ],
-    "score": 14.666666666666666,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "milk",
       "heavy cream",
     ],
@@ -5654,34 +5517,6 @@ exports[`golden ranking (en) suggest: no allergies or table 1`] = `
       "Just grab sour cream",
     ],
     "score": 13.333333333333334,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "egg",
-    ],
-    "id": "stand-mixer-chocolate-chip-cookies",
-    "missing": [
-      "semisweet chocolate chip",
-    ],
-    "reasons": [
-      "Just grab semisweet chocolate chip",
-    ],
-    "score": 12.833333333333334,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "egg",
-    ],
-    "id": "bake-chocolate-chip-cookies",
-    "missing": [
-      "chocolate chip",
-    ],
-    "reasons": [
-      "Just grab chocolate chip",
-    ],
-    "score": 12.833333333333334,
     "usesExpiring": [],
   },
   {
@@ -5726,6 +5561,21 @@ exports[`golden ranking (en) suggest: no allergies or table 1`] = `
     "score": 10.5,
     "usesExpiring": [],
   },
+  {
+    "have": [
+      "lemon",
+      "egg",
+    ],
+    "id": "copycat-lemon-loaf",
+    "missing": [
+      "powdered sugar",
+    ],
+    "reasons": [
+      "Just grab powdered sugar",
+    ],
+    "score": 8.666666666666666,
+    "usesExpiring": [],
+  },
 ]
 `;
 
@@ -5766,6 +5616,27 @@ exports[`golden ranking (en) suggest: three days on 1`] = `
   },
   {
     "have": [
+      "breakfast sausage",
+      "russet potato",
+      "egg",
+      "milk",
+      "shredded cheddar cheese",
+      "flour tortilla",
+    ],
+    "id": "sausage-breakfast-burritos",
+    "missing": [],
+    "reasons": [
+      "Uses up sausage and milk before they expire",
+      "You have everything",
+    ],
+    "score": 36.333333333333336,
+    "usesExpiring": [
+      "sausage",
+      "milk",
+    ],
+  },
+  {
+    "have": [
       "ground beef",
       "tortilla",
       "onion",
@@ -5800,26 +5671,6 @@ exports[`golden ranking (en) suggest: three days on 1`] = `
     ],
     "score": 36,
     "usesExpiring": [],
-  },
-  {
-    "have": [
-      "breakfast sausage",
-      "russet potato",
-      "egg",
-      "milk",
-      "shredded cheddar cheese",
-    ],
-    "id": "sausage-breakfast-burritos",
-    "missing": [],
-    "reasons": [
-      "Uses up sausage and milk before they expire",
-      "You have everything",
-    ],
-    "score": 34.833333333333336,
-    "usesExpiring": [
-      "sausage",
-      "milk",
-    ],
   },
   {
     "have": [
@@ -6103,20 +5954,6 @@ exports[`golden ranking (en) suggest: three days on 1`] = `
   {
     "have": [
       "lemon",
-      "egg",
-    ],
-    "id": "copycat-lemon-loaf",
-    "missing": [],
-    "reasons": [
-      "You have everything",
-      "Matches what you like",
-    ],
-    "score": 20.666666666666664,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "lemon",
     ],
     "id": "baked-lemon-pepper-chicken-wings",
     "missing": [
@@ -6233,21 +6070,6 @@ exports[`golden ranking (en) suggest: three days on 1`] = `
   },
   {
     "have": [
-      "yogurt",
-    ],
-    "id": "yogurt-bowl",
-    "missing": [
-      "berry",
-    ],
-    "reasons": [
-      "Just grab berry",
-      "Ready in 3 min",
-    ],
-    "score": 15.3,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "egg",
       "cheese",
     ],
@@ -6340,6 +6162,41 @@ exports[`golden ranking (en) suggest: three days on 1`] = `
   },
   {
     "have": [
+      "lemon",
+      "egg",
+    ],
+    "id": "copycat-lemon-loaf",
+    "missing": [
+      "powdered sugar",
+    ],
+    "reasons": [
+      "Just grab powdered sugar",
+      "Matches what you like",
+    ],
+    "score": 14.666666666666666,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "egg",
+      "egg yolk",
+      "canadian bacon",
+      "lemon juice",
+    ],
+    "id": "eggs-benedict",
+    "missing": [
+      "english muffin",
+    ],
+    "reasons": [
+      "Finishes your leftover bacon",
+      "Just grab english muffin",
+      "Spicy: Mia prefers mild",
+    ],
+    "score": 14,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "russet potato",
       "shredded cheddar cheese",
     ],
@@ -6365,34 +6222,6 @@ exports[`golden ranking (en) suggest: three days on 1`] = `
       "Sam doesn't like onion",
     ],
     "score": 13.333333333333334,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "egg",
-    ],
-    "id": "stand-mixer-chocolate-chip-cookies",
-    "missing": [
-      "semisweet chocolate chip",
-    ],
-    "reasons": [
-      "Just grab semisweet chocolate chip",
-    ],
-    "score": 12.833333333333334,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "egg",
-    ],
-    "id": "bake-chocolate-chip-cookies",
-    "missing": [
-      "chocolate chip",
-    ],
-    "reasons": [
-      "Just grab chocolate chip",
-    ],
-    "score": 12.833333333333334,
     "usesExpiring": [],
   },
   {
@@ -6634,6 +6463,23 @@ exports[`golden ranking (en) suggest: tonight 1`] = `
   },
   {
     "have": [
+      "breakfast sausage",
+      "russet potato",
+      "egg",
+      "milk",
+      "shredded cheddar cheese",
+      "flour tortilla",
+    ],
+    "id": "sausage-breakfast-burritos",
+    "missing": [],
+    "reasons": [
+      "You have everything",
+    ],
+    "score": 27.333333333333332,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "broccoli",
       "parmesan",
     ],
@@ -6698,22 +6544,6 @@ exports[`golden ranking (en) suggest: tonight 1`] = `
     "usesExpiring": [
       "chicken breast",
     ],
-  },
-  {
-    "have": [
-      "breakfast sausage",
-      "russet potato",
-      "egg",
-      "milk",
-      "shredded cheddar cheese",
-    ],
-    "id": "sausage-breakfast-burritos",
-    "missing": [],
-    "reasons": [
-      "You have everything",
-    ],
-    "score": 25.833333333333332,
-    "usesExpiring": [],
   },
   {
     "have": [
@@ -6821,20 +6651,6 @@ exports[`golden ranking (en) suggest: tonight 1`] = `
       "Ready in 15 min",
     ],
     "score": 22,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "lemon",
-      "egg",
-    ],
-    "id": "copycat-lemon-loaf",
-    "missing": [],
-    "reasons": [
-      "You have everything",
-      "Matches what you like",
-    ],
-    "score": 20.666666666666664,
     "usesExpiring": [],
   },
   {
@@ -6966,21 +6782,6 @@ exports[`golden ranking (en) suggest: tonight 1`] = `
   },
   {
     "have": [
-      "yogurt",
-    ],
-    "id": "yogurt-bowl",
-    "missing": [
-      "berry",
-    ],
-    "reasons": [
-      "Just grab berry",
-      "Ready in 3 min",
-    ],
-    "score": 15.3,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "milk",
     ],
     "id": "bake-chocolate-mug-cake",
@@ -7071,6 +6872,22 @@ exports[`golden ranking (en) suggest: tonight 1`] = `
   },
   {
     "have": [
+      "lemon",
+      "egg",
+    ],
+    "id": "copycat-lemon-loaf",
+    "missing": [
+      "powdered sugar",
+    ],
+    "reasons": [
+      "Just grab powdered sugar",
+      "Matches what you like",
+    ],
+    "score": 14.666666666666666,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "milk",
       "heavy cream",
     ],
@@ -7082,6 +6899,25 @@ exports[`golden ranking (en) suggest: tonight 1`] = `
       "Just grab strawberry",
     ],
     "score": 14.333333333333334,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "egg",
+      "egg yolk",
+      "canadian bacon",
+      "lemon juice",
+    ],
+    "id": "eggs-benedict",
+    "missing": [
+      "english muffin",
+    ],
+    "reasons": [
+      "Finishes your leftover bacon",
+      "Just grab english muffin",
+      "Spicy: Mia prefers mild",
+    ],
+    "score": 14,
     "usesExpiring": [],
   },
   {
@@ -7140,34 +6976,6 @@ exports[`golden ranking (en) suggest: tonight 1`] = `
       "Sam doesn't like onion",
     ],
     "score": 13.333333333333334,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "egg",
-    ],
-    "id": "stand-mixer-chocolate-chip-cookies",
-    "missing": [
-      "semisweet chocolate chip",
-    ],
-    "reasons": [
-      "Just grab semisweet chocolate chip",
-    ],
-    "score": 12.833333333333334,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "egg",
-    ],
-    "id": "bake-chocolate-chip-cookies",
-    "missing": [
-      "chocolate chip",
-    ],
-    "reasons": [
-      "Just grab chocolate chip",
-    ],
-    "score": 12.833333333333334,
     "usesExpiring": [],
   },
   {
@@ -7399,6 +7207,12 @@ exports[`golden ranking (en) unlock suggestions 1`] = `
     ],
   },
   {
+    "ingredient": "english muffin",
+    "unlocks": [
+      "Eggs Benedict with blender hollandaise",
+    ],
+  },
+  {
     "ingredient": "deli ham",
     "unlocks": [
       "Ham and egg cups",
@@ -7411,21 +7225,9 @@ exports[`golden ranking (en) unlock suggestions 1`] = `
     ],
   },
   {
-    "ingredient": "semisweet chocolate chip",
-    "unlocks": [
-      "Stand mixer chocolate chip cookies",
-    ],
-  },
-  {
     "ingredient": "cooking spray",
     "unlocks": [
       "Waffle Iron Hash Browns",
-    ],
-  },
-  {
-    "ingredient": "berry",
-    "unlocks": [
-      "Yogurt & fruit bowl",
     ],
   },
   {
@@ -7501,9 +7303,15 @@ exports[`golden ranking (en) unlock suggestions 1`] = `
     ],
   },
   {
-    "ingredient": "chocolate chip",
+    "ingredient": "blueberry",
     "unlocks": [
-      "Chocolate chip cookies",
+      "Blueberry muffins",
+    ],
+  },
+  {
+    "ingredient": "strawberry",
+    "unlocks": [
+      "Strawberry shortcake",
     ],
   },
 ]
@@ -9262,20 +9070,6 @@ exports[`golden ranking (es) suggest: 3 ingredients 1`] = `
   },
   {
     "have": [
-      "lemon",
-      "egg",
-    ],
-    "id": "copycat-lemon-loaf",
-    "missing": [],
-    "reasons": [
-      "Tienes todo",
-      "Va con tus gustos",
-    ],
-    "score": 20.666666666666664,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "tomato",
     ],
     "id": "caprese",
@@ -9349,21 +9143,6 @@ exports[`golden ranking (es) suggest: 3 ingredients 1`] = `
       "Solo te falta: cinnamon",
     ],
     "score": 15.333333333333334,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "yogurt",
-    ],
-    "id": "yogurt-bowl",
-    "missing": [
-      "berry",
-    ],
-    "reasons": [
-      "Solo te falta: berry",
-      "Listo en 3 min",
-    ],
-    "score": 15.3,
     "usesExpiring": [],
   },
   {
@@ -9458,6 +9237,22 @@ exports[`golden ranking (es) suggest: 3 ingredients 1`] = `
   },
   {
     "have": [
+      "lemon",
+      "egg",
+    ],
+    "id": "copycat-lemon-loaf",
+    "missing": [
+      "powdered sugar",
+    ],
+    "reasons": [
+      "Solo te falta: powdered sugar",
+      "Va con tus gustos",
+    ],
+    "score": 14.666666666666666,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "milk",
       "heavy cream",
     ],
@@ -9527,34 +9322,6 @@ exports[`golden ranking (es) suggest: 3 ingredients 1`] = `
       "A Sam no le gusta: onion",
     ],
     "score": 13.333333333333334,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "egg",
-    ],
-    "id": "stand-mixer-chocolate-chip-cookies",
-    "missing": [
-      "semisweet chocolate chip",
-    ],
-    "reasons": [
-      "Solo te falta: semisweet chocolate chip",
-    ],
-    "score": 12.833333333333334,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "egg",
-    ],
-    "id": "bake-chocolate-chip-cookies",
-    "missing": [
-      "chocolate chip",
-    ],
-    "reasons": [
-      "Solo te falta: chocolate chip",
-    ],
-    "score": 12.833333333333334,
     "usesExpiring": [],
   },
   {
@@ -9796,6 +9563,23 @@ exports[`golden ranking (es) suggest: 30 minutes, buy 2 1`] = `
   },
   {
     "have": [
+      "breakfast sausage",
+      "russet potato",
+      "egg",
+      "milk",
+      "shredded cheddar cheese",
+      "flour tortilla",
+    ],
+    "id": "sausage-breakfast-burritos",
+    "missing": [],
+    "reasons": [
+      "Tienes todo",
+    ],
+    "score": 27.333333333333332,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "broccoli",
       "parmesan",
     ],
@@ -9860,22 +9644,6 @@ exports[`golden ranking (es) suggest: 30 minutes, buy 2 1`] = `
     "usesExpiring": [
       "chicken breast",
     ],
-  },
-  {
-    "have": [
-      "breakfast sausage",
-      "russet potato",
-      "egg",
-      "milk",
-      "shredded cheddar cheese",
-    ],
-    "id": "sausage-breakfast-burritos",
-    "missing": [],
-    "reasons": [
-      "Tienes todo",
-    ],
-    "score": 25.833333333333332,
-    "usesExpiring": [],
   },
   {
     "have": [
@@ -10089,21 +9857,6 @@ exports[`golden ranking (es) suggest: 30 minutes, buy 2 1`] = `
   },
   {
     "have": [
-      "yogurt",
-    ],
-    "id": "yogurt-bowl",
-    "missing": [
-      "berry",
-    ],
-    "reasons": [
-      "Solo te falta: berry",
-      "Listo en 3 min",
-    ],
-    "score": 15.3,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "milk",
     ],
     "id": "bake-chocolate-mug-cake",
@@ -10164,6 +9917,24 @@ exports[`golden ranking (es) suggest: 30 minutes, buy 2 1`] = `
   },
   {
     "have": [
+      "bacon",
+      "sharp cheddar cheese",
+      "flour tortilla",
+    ],
+    "id": "griddle-chicken-bacon-ranch-quesadillas",
+    "missing": [
+      "rotisserie chicken",
+      "ranch dressing",
+    ],
+    "reasons": [
+      "Acaba con lo que te queda de bacon",
+      "Solo te falta: rotisserie chicken y ranch dressing",
+    ],
+    "score": 14.833333333333334,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "cheese",
     ],
     "id": "grilled-cheese",
@@ -10197,32 +9968,20 @@ exports[`golden ranking (es) suggest: 30 minutes, buy 2 1`] = `
   {
     "have": [
       "egg",
+      "egg yolk",
+      "canadian bacon",
+      "lemon juice",
     ],
-    "id": "stand-mixer-chocolate-chip-cookies-quick",
+    "id": "eggs-benedict",
     "missing": [
-      "semisweet chocolate chip",
-    ],
-    "reasons": [
-      "Solo te falta: semisweet chocolate chip",
-    ],
-    "score": 14.166666666666666,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "bacon",
-      "sharp cheddar cheese",
-    ],
-    "id": "griddle-chicken-bacon-ranch-quesadillas",
-    "missing": [
-      "rotisserie chicken",
-      "ranch dressing",
+      "english muffin",
     ],
     "reasons": [
       "Acaba con lo que te queda de bacon",
-      "Solo te falta: rotisserie chicken y ranch dressing",
+      "Solo te falta: english muffin",
+      "Picante: Mia lo prefiere suave",
     ],
-    "score": 13.333333333333334,
+    "score": 14,
     "usesExpiring": [],
   },
   {
@@ -10336,27 +10095,6 @@ exports[`golden ranking (es) suggest: 30 minutes, buy 2 1`] = `
   },
   {
     "have": [
-      "cucumber",
-      "baby spinach",
-    ],
-    "id": "hummus-veggie-wrap",
-    "missing": [
-      "hummus",
-      "feta cheese",
-    ],
-    "reasons": [
-      "Aprovecha spinach antes de que venza",
-      "Solo te falta: hummus y feta cheese",
-      "Listo en 10 min",
-      "A Sam no le gusta: onion",
-    ],
-    "score": 8.333333333333334,
-    "usesExpiring": [
-      "spinach",
-    ],
-  },
-  {
-    "have": [
       "egg",
     ],
     "id": "cast-iron-skillet-cornbread-quick",
@@ -10366,6 +10104,21 @@ exports[`golden ranking (es) suggest: 30 minutes, buy 2 1`] = `
     ],
     "reasons": [
       "Solo te falta: yellow cornmeal y buttermilk",
+    ],
+    "score": 8.166666666666666,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "egg",
+    ],
+    "id": "stand-mixer-chocolate-chip-cookies-quick",
+    "missing": [
+      "brown sugar",
+      "semisweet chocolate chip",
+    ],
+    "reasons": [
+      "Solo te falta: brown sugar y semisweet chocolate chip",
     ],
     "score": 8.166666666666666,
     "usesExpiring": [],
@@ -10633,6 +10386,23 @@ exports[`golden ranking (es) suggest: budget mode 1`] = `
   },
   {
     "have": [
+      "breakfast sausage",
+      "russet potato",
+      "egg",
+      "milk",
+      "shredded cheddar cheese",
+      "flour tortilla",
+    ],
+    "id": "sausage-breakfast-burritos",
+    "missing": [],
+    "reasons": [
+      "Tienes todo",
+    ],
+    "score": 27.333333333333332,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "broccoli",
       "parmesan",
     ],
@@ -10679,22 +10449,6 @@ exports[`golden ranking (es) suggest: budget mode 1`] = `
     "usesExpiring": [
       "chicken breast",
     ],
-  },
-  {
-    "have": [
-      "breakfast sausage",
-      "russet potato",
-      "egg",
-      "milk",
-      "shredded cheddar cheese",
-    ],
-    "id": "sausage-breakfast-burritos",
-    "missing": [],
-    "reasons": [
-      "Tienes todo",
-    ],
-    "score": 25.833333333333332,
-    "usesExpiring": [],
   },
   {
     "have": [
@@ -10745,28 +10499,6 @@ exports[`golden ranking (es) suggest: budget mode 1`] = `
     ],
     "score": 25.166666666666668,
     "usesExpiring": [],
-  },
-  {
-    "have": [
-      "whole chicken",
-      "lemon",
-      "yellow onion",
-    ],
-    "id": "lemon-herb-roast-chicken",
-    "missing": [
-      "garlic",
-      "fresh thyme",
-    ],
-    "reasons": [
-      "Aprovecha chicken breast antes de que venza",
-      "Solo te falta: garlic y fresh thyme",
-      "Va con tus gustos",
-      "A Sam no le gusta: onion",
-    ],
-    "score": 23.97125,
-    "usesExpiring": [
-      "chicken breast",
-    ],
   },
   {
     "have": [
@@ -10842,20 +10574,6 @@ exports[`golden ranking (es) suggest: budget mode 1`] = `
       "Listo en 15 min",
     ],
     "score": 22,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "lemon",
-      "egg",
-    ],
-    "id": "copycat-lemon-loaf",
-    "missing": [],
-    "reasons": [
-      "Tienes todo",
-      "Va con tus gustos",
-    ],
-    "score": 20.666666666666664,
     "usesExpiring": [],
   },
   {
@@ -10953,6 +10671,22 @@ exports[`golden ranking (es) suggest: budget mode 1`] = `
       "Solo te falta: cottage cheese",
     ],
     "score": 14.625,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "lemon",
+      "egg",
+    ],
+    "id": "copycat-lemon-loaf",
+    "missing": [
+      "powdered sugar",
+    ],
+    "reasons": [
+      "Solo te falta: powdered sugar",
+      "Va con tus gustos",
+    ],
+    "score": 14.535416666666666,
     "usesExpiring": [],
   },
   {
@@ -11111,6 +10845,25 @@ exports[`golden ranking (es) suggest: budget mode 1`] = `
   },
   {
     "have": [
+      "egg",
+      "egg yolk",
+      "canadian bacon",
+      "lemon juice",
+    ],
+    "id": "eggs-benedict",
+    "missing": [
+      "english muffin",
+    ],
+    "reasons": [
+      "Acaba con lo que te queda de bacon",
+      "Solo te falta: english muffin",
+      "Picante: Mia lo prefiere suave",
+    ],
+    "score": 13.25,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "russet potato",
       "shredded cheddar cheese",
     ],
@@ -11170,20 +10923,6 @@ exports[`golden ranking (es) suggest: budget mode 1`] = `
   },
   {
     "have": [
-      "egg",
-    ],
-    "id": "bake-chocolate-chip-cookies",
-    "missing": [
-      "chocolate chip",
-    ],
-    "reasons": [
-      "Solo te falta: chocolate chip",
-    ],
-    "score": 12.5,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "milk",
       "heavy cream",
     ],
@@ -11199,37 +10938,9 @@ exports[`golden ranking (es) suggest: budget mode 1`] = `
   },
   {
     "have": [
-      "egg",
-    ],
-    "id": "stand-mixer-chocolate-chip-cookies",
-    "missing": [
-      "semisweet chocolate chip",
-    ],
-    "reasons": [
-      "Solo te falta: semisweet chocolate chip",
-    ],
-    "score": 11.833333333333334,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "yogurt",
-    ],
-    "id": "yogurt-bowl",
-    "missing": [
-      "berry",
-    ],
-    "reasons": [
-      "Solo te falta: berry",
-      "Listo en 3 min",
-    ],
-    "score": 11.100000000000001,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "bacon",
       "sharp cheddar cheese",
+      "flour tortilla",
     ],
     "id": "griddle-chicken-bacon-ranch-quesadillas",
     "missing": [
@@ -11240,7 +10951,7 @@ exports[`golden ranking (es) suggest: budget mode 1`] = `
       "Acaba con lo que te queda de bacon",
       "Solo te falta: rotisserie chicken y ranch dressing",
     ],
-    "score": 10.558333333333334,
+    "score": 12.058333333333334,
     "usesExpiring": [],
   },
   {
@@ -11342,39 +11053,32 @@ exports[`golden ranking (es) suggest: budget mode 1`] = `
   {
     "have": [
       "egg",
-      "milk",
     ],
-    "id": "copycat-blueberry-muffins",
+    "id": "bake-chocolate-chip-cookies",
     "missing": [
-      "blueberry",
-      "sour cream",
+      "brown sugar",
+      "chocolate chip",
     ],
     "reasons": [
-      "Solo te falta: blueberry y sour cream",
+      "Solo te falta: brown sugar y chocolate chip",
     ],
-    "score": 6.506666666666666,
+    "score": 6.465625000000001,
     "usesExpiring": [],
   },
   {
     "have": [
-      "cucumber",
-      "baby spinach",
+      "egg",
     ],
-    "id": "hummus-veggie-wrap",
+    "id": "stand-mixer-chocolate-chip-cookies",
     "missing": [
-      "hummus",
-      "feta cheese",
+      "brown sugar",
+      "semisweet chocolate chip",
     ],
     "reasons": [
-      "Aprovecha spinach antes de que venza",
-      "Solo te falta: hummus y feta cheese",
-      "Listo en 10 min",
-      "A Sam no le gusta: onion",
+      "Solo te falta: brown sugar y semisweet chocolate chip",
     ],
-    "score": 6.045833333333334,
-    "usesExpiring": [
-      "spinach",
-    ],
+    "score": 5.695833333333334,
+    "usesExpiring": [],
   },
   {
     "have": [
@@ -11423,21 +11127,6 @@ exports[`golden ranking (es) suggest: budget mode 1`] = `
       "Listo en 15 min",
     ],
     "score": 3.90625,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "egg",
-    ],
-    "id": "copycat-chocolate-chip-cookies",
-    "missing": [
-      "cornstarch",
-      "chocolate chip",
-    ],
-    "reasons": [
-      "Solo te falta: cornstarch y chocolate chip",
-    ],
-    "score": 3.465,
     "usesExpiring": [],
   },
   {
@@ -11873,6 +11562,23 @@ exports[`golden ranking (es) suggest: have everything 1`] = `
   },
   {
     "have": [
+      "breakfast sausage",
+      "russet potato",
+      "egg",
+      "milk",
+      "shredded cheddar cheese",
+      "flour tortilla",
+    ],
+    "id": "sausage-breakfast-burritos",
+    "missing": [],
+    "reasons": [
+      "Tienes todo",
+    ],
+    "score": 27.333333333333332,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "broccoli",
       "parmesan",
     ],
@@ -11899,22 +11605,6 @@ exports[`golden ranking (es) suggest: have everything 1`] = `
       "A Sam no le gusta: onion",
     ],
     "score": 27.166666666666668,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "breakfast sausage",
-      "russet potato",
-      "egg",
-      "milk",
-      "shredded cheddar cheese",
-    ],
-    "id": "sausage-breakfast-burritos",
-    "missing": [],
-    "reasons": [
-      "Tienes todo",
-    ],
-    "score": 25.833333333333332,
     "usesExpiring": [],
   },
   {
@@ -11989,20 +11679,6 @@ exports[`golden ranking (es) suggest: have everything 1`] = `
       "Listo en 15 min",
     ],
     "score": 22,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "lemon",
-      "egg",
-    ],
-    "id": "copycat-lemon-loaf",
-    "missing": [],
-    "reasons": [
-      "Tienes todo",
-      "Va con tus gustos",
-    ],
-    "score": 20.666666666666664,
     "usesExpiring": [],
   },
   {
@@ -12139,6 +11815,7 @@ exports[`golden ranking (es) suggest: high protein, 20 minutes 1`] = `
       "egg",
       "milk",
       "shredded cheddar cheese",
+      "flour tortilla",
     ],
     "id": "sausage-breakfast-burritos-quick",
     "missing": [
@@ -12147,7 +11824,7 @@ exports[`golden ranking (es) suggest: high protein, 20 minutes 1`] = `
     "reasons": [
       "Solo te falta: frozen shredded hash brown",
     ],
-    "score": 18.8,
+    "score": 20.3,
     "usesExpiring": [],
   },
   {
@@ -12204,6 +11881,7 @@ exports[`golden ranking (es) suggest: high protein, 20 minutes 1`] = `
     "have": [
       "precooked bacon",
       "sharp cheddar cheese",
+      "flour tortilla",
     ],
     "id": "griddle-chicken-bacon-ranch-quesadillas-quick",
     "missing": [
@@ -12214,7 +11892,26 @@ exports[`golden ranking (es) suggest: high protein, 20 minutes 1`] = `
       "Acaba con lo que te queda de bacon",
       "Solo te falta: rotisserie chicken y ranch dressing",
     ],
-    "score": 13.8,
+    "score": 15.3,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "egg",
+      "egg yolk",
+      "canadian bacon",
+      "lemon juice",
+    ],
+    "id": "eggs-benedict-quick",
+    "missing": [
+      "english muffin",
+    ],
+    "reasons": [
+      "Acaba con lo que te queda de bacon",
+      "Solo te falta: english muffin",
+      "Picante: Mia lo prefiere suave",
+    ],
+    "score": 14.666666666666666,
     "usesExpiring": [],
   },
   {
@@ -12318,25 +12015,6 @@ exports[`golden ranking (es) suggest: high protein, 20 minutes 1`] = `
   },
   {
     "have": [
-      "egg",
-      "canadian bacon",
-    ],
-    "id": "eggs-benedict-quick",
-    "missing": [
-      "egg yolk",
-      "english muffin",
-      "lemon juice",
-    ],
-    "reasons": [
-      "Acaba con lo que te queda de bacon",
-      "Solo te falta: egg yolk, english muffin y lemon juice",
-      "Picante: Mia lo prefiere suave",
-    ],
-    "score": -0.33333333333333326,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "ground beef",
       "yellow onion",
     ],
@@ -12394,6 +12072,7 @@ exports[`golden ranking (es) suggest: high protein, 20 minutes 1`] = `
   {
     "have": [
       "yellow onion",
+      "green bell pepper",
     ],
     "id": "philly-cheesesteak-quick",
     "missing": [
@@ -12405,7 +12084,7 @@ exports[`golden ranking (es) suggest: high protein, 20 minutes 1`] = `
       "Solo te falta: shaved beef steak, provolone slice y hoagie roll",
       "A Sam no le gusta: onion",
     ],
-    "score": -5.7,
+    "score": -4.2,
     "usesExpiring": [],
   },
 ]
@@ -12536,6 +12215,23 @@ exports[`golden ranking (es) suggest: no allergies or table 1`] = `
   },
   {
     "have": [
+      "breakfast sausage",
+      "russet potato",
+      "egg",
+      "milk",
+      "shredded cheddar cheese",
+      "flour tortilla",
+    ],
+    "id": "sausage-breakfast-burritos",
+    "missing": [],
+    "reasons": [
+      "Tienes todo",
+    ],
+    "score": 27.333333333333332,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "broccoli",
       "parmesan",
     ],
@@ -12579,22 +12275,6 @@ exports[`golden ranking (es) suggest: no allergies or table 1`] = `
       "Va con tus gustos",
     ],
     "score": 26.833333333333332,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "breakfast sausage",
-      "russet potato",
-      "egg",
-      "milk",
-      "shredded cheddar cheese",
-    ],
-    "id": "sausage-breakfast-burritos",
-    "missing": [],
-    "reasons": [
-      "Tienes todo",
-    ],
-    "score": 25.833333333333332,
     "usesExpiring": [],
   },
   {
@@ -12719,20 +12399,6 @@ exports[`golden ranking (es) suggest: no allergies or table 1`] = `
   },
   {
     "have": [
-      "egg",
-      "milk",
-    ],
-    "id": "mug-peanut-butter-cake",
-    "missing": [],
-    "reasons": [
-      "Tienes todo",
-      "Listo en 5 min",
-    ],
-    "score": 22.666666666666668,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "bell pepper",
       "ground beef",
       "rice",
@@ -12743,6 +12409,24 @@ exports[`golden ranking (es) suggest: no allergies or table 1`] = `
       "Tienes todo",
     ],
     "score": 22.5,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "egg",
+      "egg yolk",
+      "canadian bacon",
+      "lemon juice",
+    ],
+    "id": "eggs-benedict",
+    "missing": [
+      "english muffin",
+    ],
+    "reasons": [
+      "Acaba con lo que te queda de bacon",
+      "Solo te falta: english muffin",
+    ],
+    "score": 22,
     "usesExpiring": [],
   },
   {
@@ -13124,19 +12808,6 @@ exports[`golden ranking (es) suggest: no allergies or table 1`] = `
   },
   {
     "have": [
-      "lemon",
-      "egg",
-    ],
-    "id": "copycat-lemon-loaf",
-    "missing": [],
-    "reasons": [
-      "Tienes todo",
-    ],
-    "score": 14.666666666666666,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "milk",
       "heavy cream",
     ],
@@ -13163,34 +12834,6 @@ exports[`golden ranking (es) suggest: no allergies or table 1`] = `
       "Solo te falta: sour cream",
     ],
     "score": 13.333333333333334,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "egg",
-    ],
-    "id": "stand-mixer-chocolate-chip-cookies",
-    "missing": [
-      "semisweet chocolate chip",
-    ],
-    "reasons": [
-      "Solo te falta: semisweet chocolate chip",
-    ],
-    "score": 12.833333333333334,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "egg",
-    ],
-    "id": "bake-chocolate-chip-cookies",
-    "missing": [
-      "chocolate chip",
-    ],
-    "reasons": [
-      "Solo te falta: chocolate chip",
-    ],
-    "score": 12.833333333333334,
     "usesExpiring": [],
   },
   {
@@ -13235,6 +12878,21 @@ exports[`golden ranking (es) suggest: no allergies or table 1`] = `
     "score": 10.5,
     "usesExpiring": [],
   },
+  {
+    "have": [
+      "lemon",
+      "egg",
+    ],
+    "id": "copycat-lemon-loaf",
+    "missing": [
+      "powdered sugar",
+    ],
+    "reasons": [
+      "Solo te falta: powdered sugar",
+    ],
+    "score": 8.666666666666666,
+    "usesExpiring": [],
+  },
 ]
 `;
 
@@ -13275,6 +12933,27 @@ exports[`golden ranking (es) suggest: three days on 1`] = `
   },
   {
     "have": [
+      "breakfast sausage",
+      "russet potato",
+      "egg",
+      "milk",
+      "shredded cheddar cheese",
+      "flour tortilla",
+    ],
+    "id": "sausage-breakfast-burritos",
+    "missing": [],
+    "reasons": [
+      "Aprovecha sausage y milk antes de que venzan",
+      "Tienes todo",
+    ],
+    "score": 36.333333333333336,
+    "usesExpiring": [
+      "sausage",
+      "milk",
+    ],
+  },
+  {
+    "have": [
       "ground beef",
       "tortilla",
       "onion",
@@ -13309,26 +12988,6 @@ exports[`golden ranking (es) suggest: three days on 1`] = `
     ],
     "score": 36,
     "usesExpiring": [],
-  },
-  {
-    "have": [
-      "breakfast sausage",
-      "russet potato",
-      "egg",
-      "milk",
-      "shredded cheddar cheese",
-    ],
-    "id": "sausage-breakfast-burritos",
-    "missing": [],
-    "reasons": [
-      "Aprovecha sausage y milk antes de que venzan",
-      "Tienes todo",
-    ],
-    "score": 34.833333333333336,
-    "usesExpiring": [
-      "sausage",
-      "milk",
-    ],
   },
   {
     "have": [
@@ -13612,20 +13271,6 @@ exports[`golden ranking (es) suggest: three days on 1`] = `
   {
     "have": [
       "lemon",
-      "egg",
-    ],
-    "id": "copycat-lemon-loaf",
-    "missing": [],
-    "reasons": [
-      "Tienes todo",
-      "Va con tus gustos",
-    ],
-    "score": 20.666666666666664,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "lemon",
     ],
     "id": "baked-lemon-pepper-chicken-wings",
     "missing": [
@@ -13742,21 +13387,6 @@ exports[`golden ranking (es) suggest: three days on 1`] = `
   },
   {
     "have": [
-      "yogurt",
-    ],
-    "id": "yogurt-bowl",
-    "missing": [
-      "berry",
-    ],
-    "reasons": [
-      "Solo te falta: berry",
-      "Listo en 3 min",
-    ],
-    "score": 15.3,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "egg",
       "cheese",
     ],
@@ -13849,6 +13479,41 @@ exports[`golden ranking (es) suggest: three days on 1`] = `
   },
   {
     "have": [
+      "lemon",
+      "egg",
+    ],
+    "id": "copycat-lemon-loaf",
+    "missing": [
+      "powdered sugar",
+    ],
+    "reasons": [
+      "Solo te falta: powdered sugar",
+      "Va con tus gustos",
+    ],
+    "score": 14.666666666666666,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "egg",
+      "egg yolk",
+      "canadian bacon",
+      "lemon juice",
+    ],
+    "id": "eggs-benedict",
+    "missing": [
+      "english muffin",
+    ],
+    "reasons": [
+      "Acaba con lo que te queda de bacon",
+      "Solo te falta: english muffin",
+      "Picante: Mia lo prefiere suave",
+    ],
+    "score": 14,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "russet potato",
       "shredded cheddar cheese",
     ],
@@ -13874,34 +13539,6 @@ exports[`golden ranking (es) suggest: three days on 1`] = `
       "A Sam no le gusta: onion",
     ],
     "score": 13.333333333333334,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "egg",
-    ],
-    "id": "stand-mixer-chocolate-chip-cookies",
-    "missing": [
-      "semisweet chocolate chip",
-    ],
-    "reasons": [
-      "Solo te falta: semisweet chocolate chip",
-    ],
-    "score": 12.833333333333334,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "egg",
-    ],
-    "id": "bake-chocolate-chip-cookies",
-    "missing": [
-      "chocolate chip",
-    ],
-    "reasons": [
-      "Solo te falta: chocolate chip",
-    ],
-    "score": 12.833333333333334,
     "usesExpiring": [],
   },
   {
@@ -14143,6 +13780,23 @@ exports[`golden ranking (es) suggest: tonight 1`] = `
   },
   {
     "have": [
+      "breakfast sausage",
+      "russet potato",
+      "egg",
+      "milk",
+      "shredded cheddar cheese",
+      "flour tortilla",
+    ],
+    "id": "sausage-breakfast-burritos",
+    "missing": [],
+    "reasons": [
+      "Tienes todo",
+    ],
+    "score": 27.333333333333332,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "broccoli",
       "parmesan",
     ],
@@ -14207,22 +13861,6 @@ exports[`golden ranking (es) suggest: tonight 1`] = `
     "usesExpiring": [
       "chicken breast",
     ],
-  },
-  {
-    "have": [
-      "breakfast sausage",
-      "russet potato",
-      "egg",
-      "milk",
-      "shredded cheddar cheese",
-    ],
-    "id": "sausage-breakfast-burritos",
-    "missing": [],
-    "reasons": [
-      "Tienes todo",
-    ],
-    "score": 25.833333333333332,
-    "usesExpiring": [],
   },
   {
     "have": [
@@ -14330,20 +13968,6 @@ exports[`golden ranking (es) suggest: tonight 1`] = `
       "Listo en 15 min",
     ],
     "score": 22,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "lemon",
-      "egg",
-    ],
-    "id": "copycat-lemon-loaf",
-    "missing": [],
-    "reasons": [
-      "Tienes todo",
-      "Va con tus gustos",
-    ],
-    "score": 20.666666666666664,
     "usesExpiring": [],
   },
   {
@@ -14475,21 +14099,6 @@ exports[`golden ranking (es) suggest: tonight 1`] = `
   },
   {
     "have": [
-      "yogurt",
-    ],
-    "id": "yogurt-bowl",
-    "missing": [
-      "berry",
-    ],
-    "reasons": [
-      "Solo te falta: berry",
-      "Listo en 3 min",
-    ],
-    "score": 15.3,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "milk",
     ],
     "id": "bake-chocolate-mug-cake",
@@ -14580,6 +14189,22 @@ exports[`golden ranking (es) suggest: tonight 1`] = `
   },
   {
     "have": [
+      "lemon",
+      "egg",
+    ],
+    "id": "copycat-lemon-loaf",
+    "missing": [
+      "powdered sugar",
+    ],
+    "reasons": [
+      "Solo te falta: powdered sugar",
+      "Va con tus gustos",
+    ],
+    "score": 14.666666666666666,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "milk",
       "heavy cream",
     ],
@@ -14591,6 +14216,25 @@ exports[`golden ranking (es) suggest: tonight 1`] = `
       "Solo te falta: strawberry",
     ],
     "score": 14.333333333333334,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "egg",
+      "egg yolk",
+      "canadian bacon",
+      "lemon juice",
+    ],
+    "id": "eggs-benedict",
+    "missing": [
+      "english muffin",
+    ],
+    "reasons": [
+      "Acaba con lo que te queda de bacon",
+      "Solo te falta: english muffin",
+      "Picante: Mia lo prefiere suave",
+    ],
+    "score": 14,
     "usesExpiring": [],
   },
   {
@@ -14649,34 +14293,6 @@ exports[`golden ranking (es) suggest: tonight 1`] = `
       "A Sam no le gusta: onion",
     ],
     "score": 13.333333333333334,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "egg",
-    ],
-    "id": "stand-mixer-chocolate-chip-cookies",
-    "missing": [
-      "semisweet chocolate chip",
-    ],
-    "reasons": [
-      "Solo te falta: semisweet chocolate chip",
-    ],
-    "score": 12.833333333333334,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "egg",
-    ],
-    "id": "bake-chocolate-chip-cookies",
-    "missing": [
-      "chocolate chip",
-    ],
-    "reasons": [
-      "Solo te falta: chocolate chip",
-    ],
-    "score": 12.833333333333334,
     "usesExpiring": [],
   },
   {
@@ -14908,6 +14524,12 @@ exports[`golden ranking (es) unlock suggestions 1`] = `
     ],
   },
   {
+    "ingredient": "english muffin",
+    "unlocks": [
+      "Eggs Benedict with blender hollandaise",
+    ],
+  },
+  {
     "ingredient": "deli ham",
     "unlocks": [
       "Ham and egg cups",
@@ -14920,21 +14542,9 @@ exports[`golden ranking (es) unlock suggestions 1`] = `
     ],
   },
   {
-    "ingredient": "semisweet chocolate chip",
-    "unlocks": [
-      "Stand mixer chocolate chip cookies",
-    ],
-  },
-  {
     "ingredient": "cooking spray",
     "unlocks": [
       "Waffle Iron Hash Browns",
-    ],
-  },
-  {
-    "ingredient": "berry",
-    "unlocks": [
-      "Yogurt & fruit bowl",
     ],
   },
   {
@@ -15010,9 +14620,15 @@ exports[`golden ranking (es) unlock suggestions 1`] = `
     ],
   },
   {
-    "ingredient": "chocolate chip",
+    "ingredient": "blueberry",
     "unlocks": [
-      "Chocolate chip cookies",
+      "Blueberry muffins",
+    ],
+  },
+  {
+    "ingredient": "strawberry",
+    "unlocks": [
+      "Strawberry shortcake",
     ],
   },
 ]

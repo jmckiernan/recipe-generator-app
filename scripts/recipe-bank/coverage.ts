@@ -19,7 +19,8 @@ export interface Targets {
  * Every dessert is "sweet", so the two shares must match or the protein cap stops desserts short.
  */
 export const SHARES: Targets = {
-  meal: { dinner: 0.5, lunch: 0.22, breakfast: 0.14, side: 0.04, dessert: 0.1 },
+  // Snacks are only planned by hand, for simple dishes (recipe-bank-simple).
+  meal: { dinner: 0.5, lunch: 0.22, breakfast: 0.14, side: 0.04, snack: 0, dessert: 0.1 },
   protein: {
     chicken: 0.18,
     beef: 0.09,
