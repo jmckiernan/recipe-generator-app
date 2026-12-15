@@ -1,6 +1,6 @@
 // The size helper: daily calories from height, weight, age, sex, activity and goal
 // (Mifflin-St Jeor × activity, ±500 to lose or gain, never under 1,200), and the
-// adult size nearest them.
+// adult size for them, with average-size women and men in the middle.
 
 import {
   adultSizeForCalories,
@@ -49,20 +49,32 @@ describe('suggested size', () => {
     expect(suggestAdultSize(smallWoman)).toEqual({ kind: 'size', calories: 1600, portion: 'small_adult' });
   });
 
-  it('moves with activity and goal', () => {
-    expect(suggestAdultSize({ ...bigMan, activity: 'sitting' })).toMatchObject({ portion: 'large_adult' });
-    expect(suggestAdultSize({ ...bigMan, goal: 'lose' })).toMatchObject({ portion: 'large_adult' });
-    expect(suggestAdultSize({ ...smallWoman, activity: 'active', goal: 'gain' })).toMatchObject({ portion: 'large_adult' }); // 1,778 + 500
+  it('makes average-size women and men an Adult', () => {
+    const person = (feet: number, inches: number, pounds: number, sex: 'male' | 'female', activity: Body['activity'] = 'light') =>
+      suggestAdultSize({ heightCm: feetInchesToCm(feet, inches), weightKg: poundsToKg(pounds), age: 35, sex, activity, goal: 'maintain' });
+    expect(person(5, 4, 170, 'female')).toEqual({ kind: 'size', calories: 2000, portion: 'adult' }); // US average woman
+    expect(person(5, 4, 130, 'female')).toEqual({ kind: 'size', calories: 1750, portion: 'adult' });
+    expect(person(5, 10, 180, 'male')).toEqual({ kind: 'size', calories: 2400, portion: 'adult' });
+    expect(person(5, 9, 200, 'male')).toEqual({ kind: 'size', calories: 2500, portion: 'adult' }); // US average man
+    // Bigger, or a lot more active, is a larger adult.
+    expect(person(6, 2, 220, 'male')).toEqual({ kind: 'size', calories: 2750, portion: 'large_adult' });
+    expect(person(5, 10, 180, 'male', 'active')).toEqual({ kind: 'size', calories: 2700, portion: 'large_adult' });
   });
 
-  it('uses the nearest of 1,500 / 2,000 / 2,500 / 3,000', () => {
+  it('moves with activity and goal', () => {
+    expect(suggestAdultSize({ ...bigMan, activity: 'sitting' })).toMatchObject({ calories: 2600, portion: 'large_adult' });
+    expect(suggestAdultSize({ ...bigMan, goal: 'lose' })).toMatchObject({ calories: 2500, portion: 'adult' });
+    expect(suggestAdultSize({ ...smallWoman, activity: 'active', goal: 'gain' })).toMatchObject({ calories: 2300, portion: 'adult' }); // 1,778 + 500
+  });
+
+  it('uses a wide middle: under 1,700 / 1,700 to 2,600 / 2,600 to 3,000 / 3,000 or more', () => {
     expect(adultSizeForCalories(1200)).toBe('small_adult');
-    expect(adultSizeForCalories(1700)).toBe('small_adult');
-    expect(adultSizeForCalories(1750)).toBe('adult');
-    expect(adultSizeForCalories(2200)).toBe('adult');
-    expect(adultSizeForCalories(2250)).toBe('large_adult');
-    expect(adultSizeForCalories(2700)).toBe('large_adult');
-    expect(adultSizeForCalories(2750)).toBe('xl_adult');
+    expect(adultSizeForCalories(1650)).toBe('small_adult');
+    expect(adultSizeForCalories(1700)).toBe('adult');
+    expect(adultSizeForCalories(2550)).toBe('adult');
+    expect(adultSizeForCalories(2600)).toBe('large_adult');
+    expect(adultSizeForCalories(2950)).toBe('large_adult');
+    expect(adultSizeForCalories(3000)).toBe('xl_adult');
     expect(adultSizeForCalories(4000)).toBe('xl_adult');
   });
 

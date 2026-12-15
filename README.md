@@ -496,15 +496,17 @@ Likes, ratings, nutrition, and the week plan stay personal.
   only rank recipes lower, with a note ("Sam doesn't like mushrooms"). Portions set a recipe's
   default batch size and the leftovers estimate. Sharing them (and members' dislikes) needs
   `supabase/migrations/0010_household_people.sql`; until then they stay on each device.
-- **Portion sizes**, in servings (one serving is an average adult's, about 2,000 calories a
-  day): adults by size, since a 6'5", 250 lb adult eats far more than a 110 lb one —
-  smaller adult 0.75 (≈1,500), adult 1, larger adult 1.25 (≈2,500), very large adult 1.5
-  (≈3,000+) — and kids by age: teen 1.25, child 0.6, small child 0.4
-  (`src/domain/household.ts`). **Not sure? Work it out** under the sizes suggests one from
-  height, weight, age, sex (optional), how active and the goal (maintain, lose or gain):
-  Mifflin-St Jeor resting calories × activity (1.2 / 1.375 / 1.55 / 1.725), 500 a day less to
-  lose or more to gain, never under 1,200, then the nearest size
-  (`src/domain/portionEstimate.ts`). Feet, inches and pounds or centimeters and kilograms, by
+- **Portion sizes**, in servings (one serving is an average-size woman's or man's): adults by
+  size, since a 6'5", 250 lb adult eats far more than a 110 lb one — smaller adult 0.75
+  (under 1,700 calories a day), adult 1 (1,700 to 2,600: most women and men), larger adult
+  1.25 (2,600 to 3,000), very large adult 1.5 (3,000 or more) — and kids by age: teen 1.25,
+  child 0.6, small child 0.4 (`src/domain/household.ts`). **Not sure? Work it out** under the
+  sizes suggests one from height, weight, age, sex (optional), how active and the goal
+  (maintain, lose or gain): Mifflin-St Jeor resting calories × activity (1.2 / 1.375 / 1.55 /
+  1.725), 500 a day less to lose or more to gain, never under 1,200, then the size for those
+  calories (`src/domain/portionEstimate.ts`). With light exercise, a 5'4" 170 lb woman (about
+  2,000) and a 5'10" 180 lb man (about 2,400) are Adult; a 6'5" 250 lb man (about 3,000) is Very
+  large. Feet, inches and pounds or centimeters and kilograms, by
   your units; on Your portion the goal starts from Your goal. Nothing typed there is saved.
   Sharing the adult sizes needs
   `supabase/migrations/0021_adult_portions.sql`; until it runs they reach the household as

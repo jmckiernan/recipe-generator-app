@@ -199,10 +199,17 @@ test.describe('settings', () => {
     await app.button(t('account.profile.sizeHelper.use', { size: xl })).click();
     await expect(app.button(xl)).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByText(t('account.profile.sizeHelper.chosen', { size: xl }))).toBeVisible();
-    // Losing weight: 500 a day less, a size down.
+    const adult = t('account.household.portions.adult');
+    // Losing weight: 500 a day less, which is an adult's.
     await app.button(t('account.profile.sizeHelper.goal.lose')).click();
-    const large = t('account.household.portions.large_adult');
-    await expect(page.getByText(t('account.profile.sizeHelper.result', { calories: '2,500', size: large }))).toBeVisible();
+    await expect(page.getByText(t('account.profile.sizeHelper.result', { calories: '2,500', size: adult }))).toBeVisible();
+    // An average-size man (5'10", 180 lb) keeping his weight is an adult too.
+    await app.button(t('account.profile.sizeHelper.goal.maintain')).click();
+    await page.getByLabel(t('account.profile.sizeHelper.feetLabel')).fill('5');
+    await page.getByLabel(t('account.profile.sizeHelper.inchesLabel')).fill('10');
+    await page.getByLabel(t('account.profile.sizeHelper.poundsLabel')).fill('180');
+    await expect(page.getByText(t('account.profile.sizeHelper.result', { calories: '2,400', size: adult }))).toBeVisible();
+    await expect(app.button(t('account.profile.sizeHelper.use', { size: adult }))).toBeVisible();
     // A typo (inches in the feet box) is questioned, not turned into a size.
     await page.getByLabel(t('account.profile.sizeHelper.feetLabel')).fill('65');
     await expect(page.getByText(t('account.profile.sizeHelper.range'))).toBeVisible();
@@ -218,13 +225,13 @@ test.describe('settings', () => {
     await setting(app, t('account.profile.unitsTitle'), t('account.profile.unitsMetric'));
     await app.button(t('account.profile.sizeHelper.open')).click();
     await expect(page.getByLabel(t('account.profile.sizeHelper.feetLabel'))).toHaveCount(0);
-    // 196 cm, 113 kg, 35, mostly sitting, no sex given: about 2,500 calories a day.
+    // 196 cm, 113 kg, 35, mostly sitting, no sex given: about 2,500 calories a day, an adult's.
     await page.getByLabel(t('account.profile.sizeHelper.centimetersLabel')).fill('196');
     await page.getByLabel(t('account.profile.sizeHelper.kilogramsLabel')).fill('113');
     await page.getByLabel(t('account.profile.sizeHelper.ageLabel')).fill('35');
     await app.button(t('account.profile.sizeHelper.activity.sitting')).click();
-    const large = t('account.household.portions.large_adult');
-    await expect(page.getByText(t('account.profile.sizeHelper.result', { calories: '2,500', size: large }))).toBeVisible();
+    const adult = t('account.household.portions.adult');
+    await expect(page.getByText(t('account.profile.sizeHelper.result', { calories: '2,500', size: adult }))).toBeVisible();
   });
 
   test('servings on a recipe scale its amounts, stay at 1 or more, and odd ?servings= values are kept sane', async ({ app, page, t }) => {
