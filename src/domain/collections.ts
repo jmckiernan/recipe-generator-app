@@ -78,6 +78,8 @@ interface Rule {
   blurb: string;
   icon: string;
   test: (r: Recipe) => boolean;
+  /** Simplest first: fewest foods to get, then quickest. Otherwise the recipes' own order. */
+  simplestFirst?: boolean;
 }
 
 /** The fixed collections, in the order they're shown. Exported for tests. */
@@ -127,6 +129,20 @@ export const RULES: Rule[] = [
     },
     icon: '🥦',
     test: typeTest('vegetarian'),
+  },
+  {
+    id: 'baby-friendly',
+    get title() {
+      return t('library.collections.rules.babyFriendly.title');
+    },
+    get blurb() {
+      return t('library.collections.rules.babyFriendly.blurb');
+    },
+    icon: '👶',
+    // Dishes the whole family can share with a baby (domain/baby.ts). Simple ones first:
+    // a weeknight with a baby is no time for a long shopping list.
+    test: typeTest('baby-friendly'),
+    simplestFirst: true,
   },
   {
     id: 'breakfast',
@@ -473,7 +489,8 @@ export function buildCollections(input: CollectionInput): Collection[] {
   const rules = input.proteinFirst ? [...RULES.filter((r) => r.id === 'high-protein'), ...RULES.filter((r) => r.id !== 'high-protein')] : RULES;
   for (const rule of rules) {
     const list = entries.filter((e) => rule.test(e.recipe));
-    if (list.length >= MIN_COLLECTION) out.push(make(rule.id, rule.title, rule.blurb, rule.icon, list));
+    if (list.length < MIN_COLLECTION) continue;
+    out.push(make(rule.id, rule.title, rule.blurb, rule.icon, rule.simplestFirst ? simplestFirst(list, input) : list));
   }
 
   GEAR_COLLECTIONS.map((g) => ({ g, list: entries.filter((e) => recipeGear(e.recipe).has(g.gear)) }))
@@ -509,6 +526,22 @@ export function buildCollections(input: CollectionInput): Collection[] {
 }
 
 /** Recipes nobody at the table minds first, then the rest, otherwise in the same order. */
+/** Fewest foods to get first (staples and optional ones don't count), then quickest. Dislikes still go last. */
+function simplestFirst(list: CollectionEntry[], input: CollectionInput): CollectionEntry[] {
+  const prefs = input.tablePrefs;
+  const key = new Map(
+    list.map((e) => [
+      e,
+      [prefs ? tablePenalty(e.recipe, prefs) : 0, countedIngredients(e.recipe, input.staples).length, recipeReady(e.recipe)] as const,
+    ]),
+  );
+  return [...list].sort((a, b) => {
+    const x = key.get(a)!;
+    const y = key.get(b)!;
+    return x[0] - y[0] || x[1] - y[1] || x[2] - y[2];
+  });
+}
+
 export function sortByTable(recipes: Recipe[], prefs: TablePrefs): Recipe[] {
   const penalty = new Map(recipes.map((r) => [r, tablePenalty(r, prefs)]));
   return [...recipes].sort((a, b) => penalty.get(a)! - penalty.get(b)!);

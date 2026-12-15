@@ -5,6 +5,7 @@
 import type { Recipe } from './types';
 import { t, type TKey } from '../i18n';
 import { recipeMacros } from './nutrition';
+import { isBabyFriendly } from './baby';
 
 export type RecipeTypeId =
   | 'breakfast'
@@ -14,6 +15,7 @@ export type RecipeTypeId =
   | 'vegetarian'
   | 'healthy'
   | 'comfort'
+  | 'baby-friendly'
   | 'soup'
   | 'salad'
   | 'pasta'
@@ -303,6 +305,9 @@ export const RECIPE_TYPES: RecipeType[] = [
     test: (r) => has(r, 'healthy', 'light', 'salad', 'side') || /\bsalad\b/.test(text(r)),
   },
   { id: 'comfort', label: 'Comfort food', group: 'diet', test: (r) => has(r, 'comfort') },
+  // For babies 6 months and up who already eat solids, and the rest of the family (domain/baby.ts).
+  // Not offered with Dessert: the rules leave out sweets and desserts.
+  { id: 'baby-friendly', label: 'Baby-friendly', group: 'diet', meals: SAVORY_MEALS, test: isBabyFriendly },
   { id: 'soup', label: 'Soup & stew', group: 'dish', meals: SAVORY_MEALS, test: (r) => has(r, 'soup', 'stew') || /\b(soup|stew|chili|chowder|bisque|ramen|pho)\b/.test(text(r)) },
   { id: 'salad', label: 'Salad', group: 'dish', meals: SAVORY_MEALS, test: (r) => has(r, 'salad') || /\bsalad\b/.test(text(r)) },
   {

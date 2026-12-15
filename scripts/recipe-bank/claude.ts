@@ -200,6 +200,16 @@ export function estimateUsd(
 export const BUDGET_MARGIN = 1.2;
 
 /**
+ * Can `count` more requests, estimated at `estimate` dollars, be sent after `spent`
+ * without going over `budget`? Checked with BUDGET_MARGIN headroom, because a batch
+ * can't be stopped halfway. When not, how many would fit.
+ */
+export function budgetCheck(spent: number, estimate: number, count: number, budget: number): { ok: true } | { ok: false; fits: number } {
+  if (spent + estimate * BUDGET_MARGIN <= budget) return { ok: true };
+  return { ok: false, fits: Math.max(0, Math.floor((budget - spent) / ((estimate * BUDGET_MARGIN) / count))) };
+}
+
+/**
  * Cost to show before spending: measured tokens per dish when samples have run,
  * otherwise the planning guess. Batches are half price.
  */

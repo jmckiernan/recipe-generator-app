@@ -84,6 +84,9 @@ export function buildUserRecipe(d: RecipeDraft, existing?: Recipe, now: Date = n
   // Ingredients left as they were keep their details (how much of each gets used).
   const unchanged = !!existing && d.ingredients.trim() === draftFrom(existing).ingredients.trim();
   const ingredients = unchanged && existing ? existing.ingredients : parseUserIngredients(d.ingredients);
+  // The bank's baby-friendly review was of the dish as written: change what's in it or
+  // how it's made and only the app's own rules decide (domain/baby.ts).
+  const sameDish = unchanged && !!existing && parseSteps(d.steps).join('\n') === existing.steps.join('\n');
   const notes = d.notes.trim();
   return {
     ...existing,
@@ -98,6 +101,7 @@ export function buildUserRecipe(d: RecipeDraft, existing?: Recipe, now: Date = n
     servings: positive(d.servings, 50) ?? existing?.servings ?? 2,
     source: existing?.source ?? 'user',
     notes: notes || undefined,
+    baby: sameDish ? existing?.baby : undefined,
   };
 }
 

@@ -107,6 +107,11 @@ export interface Recipe {
   addOns?: { name: string; product?: string; note: string }[];
   /** Your own notes on a recipe you added, e.g. "Had it at the café on 5th". */
   notes?: string;
+  /**
+   * Bank recipes: the one-time review of whether it suits babies (scripts/recipe-bank/baby.ts).
+   * The rules in domain/baby.ts still decide; a "no" here wins over them.
+   */
+  baby?: BabyReview;
   /** The YouTube video or Instagram post this recipe came from. We always link out to it. */
   video?: {
     platform: VideoPlatform;
@@ -148,6 +153,15 @@ export interface DrinkInfo {
 export type DrinksSetting = 'off' | 'zero-proof' | 'all';
 
 export type VideoPlatform = 'youtube' | 'instagram';
+
+/** The bank review's verdict on a recipe for babies 6 months and up (see domain/baby.ts). */
+export interface BabyReview {
+  ok: boolean;
+  /** Tips for the baby's portion of this dish, in English, beyond the ones the rules add. */
+  tips?: string[];
+  /** The same tips in Spanish. */
+  tipsEs?: string[];
+}
 
 /** A favorite YouTube channel or Instagram account. */
 export interface Creator {
