@@ -353,7 +353,8 @@ so it covers toddlers too. The rules read the recipe's ingredients, amounts, tit
 (`src/domain/baby.ts`). A dish is not baby-friendly if it has:
 
 - honey (botulism risk under 12 months), even cooked;
-- heat: chili, jalapeño, hot sauce, curry paste… (mild spices and herbs are fine);
+- heat: chili, jalapeño, hot sauce, curry paste, hot blends like berbere, suya spice and
+  shichimi togarashi… (mild spices and herbs are fine);
 - something a baby can choke on that can't be cut or mashed: whole nuts and seeds,
   popcorn, hot dogs, candy, chips;
 - something that stays raw: sushi, ceviche, carpaccio, or raw-egg sauces like

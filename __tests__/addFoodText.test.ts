@@ -159,6 +159,26 @@ describe('reading each food on its own', () => {
     ]);
   });
 
+  test('foods with "and" in their names are one food each', () => {
+    expect(read('mac and cheese, milk').map((f) => f.name)).toEqual(['mac and cheese', 'milk']);
+    expect(read('Mac & Cheese, salt & vinegar chips').map((f) => f.name)).toEqual(['mac and cheese', 'salt and vinegar chip']);
+    expect(read('media crema, café')).toEqual([
+      { name: 'media crema', count: 1, qtyLevel: 'full', location: undefined },
+      { name: 'café', count: 1, qtyLevel: 'full', location: undefined },
+    ]);
+  });
+
+  test('a half gallon is the size of the food it follows, not half of a food', () => {
+    expect(read('milk, half gallon')).toEqual([expect.objectContaining({ name: 'milk', size: 'half gallon', qtyLevel: 'full' })]);
+    // Without details it's quick add's: milk, full, and "and" still splits.
+    expect(read('half gallon of milk and eggs')).toEqual([
+      { name: 'milk', count: 1, qtyLevel: 'full', location: undefined },
+      { name: 'egg', count: 1, qtyLevel: 'full', location: undefined },
+    ]);
+    // "1/2" is not a date (January 2).
+    expect(read('1/2 gallon of milk, eggs')[0]).toMatchObject({ name: 'milk', size: 'half gallon', qtyLevel: 'full', expiryEstimated: true });
+  });
+
   test('the chosen place applies to every food', () => {
     expect(read(PLACEHOLDER, 'freezer').map((f) => f.location)).toEqual(['freezer', 'freezer', 'freezer']);
   });
@@ -193,6 +213,28 @@ describe('frozen food', () => {
   test("a place picked in the add box still wins, with that place's time", () => {
     expect(read('frozen peas', 'fridge')).toEqual([expect.objectContaining({ name: 'frozen pea', location: 'fridge', expiresAt: '2026-12-19' })]);
     expect(read('milk, frozen peas', 'pantry').map((f) => f.location)).toEqual(['pantry', 'pantry']);
+  });
+
+  // Written after the food, "frozen" goes first: the same name as "frozen peas".
+  test.each([
+    ['peas (frozen)', 'frozen pea', 'veg', '2027-08-09'],
+    ['chicken thighs, frozen', 'frozen chicken thigh', 'poultry', '2027-09-08'],
+    ['shrimp - frozen', 'frozen shrimp', 'seafood', '2027-06-10'],
+    ['corn frozen', 'frozen corn', 'veg', '2027-08-09'],
+  ])('%s is read as %s, in the freezer', (text, name, group, expiresAt) => {
+    expect(read(text)).toEqual([expect.objectContaining({ name, group, location: 'freezer', expiresAt })]);
+  });
+
+  test('"frozen" after a comma stays with its food', () => {
+    expect(splitFoods('milk, peas, frozen')).toEqual(['milk', 'peas, frozen']);
+    expect(read('milk, peas, frozen').map((f) => [f.name, f.location])).toEqual([
+      ['milk', undefined],
+      ['frozen pea', 'freezer'],
+    ]);
+    expect(read('corn, frozen, best by Jan 4')).toEqual([expect.objectContaining({ name: 'frozen corn', location: 'freezer', expiresAt: '2027-01-04' })]);
+    // Sold thawed, and Spanish.
+    expect(read('salmon, previously frozen')).toEqual([expect.objectContaining({ name: 'salmon previously frozen', location: 'fridge' })]);
+    expect(read('pollo, congelado')).toEqual([expect.objectContaining({ name: 'pollo congelado', location: 'freezer' })]);
   });
 });
 
@@ -234,6 +276,14 @@ describe('adding to My Food', () => {
     expect(item('half and half')).toMatchObject({ group: 'milk_cream', location: 'fridge', count: 1, qtyLevel: 'full' });
   });
 
+  test('"mac and cheese, salt and vinegar chips, milk, half gallon" adds 3 foods, the chips under Chips', async () => {
+    const { names, item, count } = await add('mac and cheese, salt and vinegar chips, milk, half gallon');
+    expect(names).toEqual(['mac and cheese', 'salt and vinegar chip', 'milk']);
+    expect(count).toBe(3);
+    expect(item('salt and vinegar chip')).toMatchObject({ group: 'chips', location: 'pantry', count: 1, qtyLevel: 'full' });
+    expect(item('milk')).toMatchObject({ group: 'milk_cream', size: 'half gallon', count: 1, qtyLevel: 'full' });
+  });
+
   test('use soon is saved on chicken only', async () => {
     const { item } = await add('eggs, chicken use soon, rice');
     expect(item('chicken')?.useSoon).toBe(true);
@@ -257,7 +307,14 @@ describe('adding to My Food', () => {
     ['chícharos congelados', 'chícharo congelado', 'veg', 240],
     // "frozen" after a brand or after the food.
     ['Birds Eye frozen peas', 'birds eye frozen pea', 'veg', 240],
-    ['chicken thighs (frozen)', 'chicken thighs frozen', 'poultry', 270],
+    // Written after the food, "frozen" goes first, so the name is singular like the rest.
+    ['chicken thighs (frozen)', 'frozen chicken thigh', 'poultry', 270],
+    // Fries and sides, saved singular by quick add.
+    ['tater tots', 'tater tot', 'frozen_sides', 240],
+    ['hash browns', 'hash brown', 'frozen_sides', 240],
+    ['french fries', 'french fry', 'frozen_sides', 240],
+    ['onion rings', 'onion ring', 'frozen_sides', 240],
+    ['sweet potato fries', 'sweet potato fry', 'frozen_sides', 240],
   ])('%s is saved in the freezer, for its freezer time', async (text, name, group, days) => {
     const { item } = await add(text);
     expect(item(name)).toMatchObject({ location: 'freezer', group, expiryEstimated: true, dateKind: 'estimated' });
@@ -281,6 +338,16 @@ describe('adding to My Food', () => {
     expect(item('frozen pea')?.location).toBe('fridge');
     expect(daysUntil(item('frozen pea')!.expiresAt)).toBe(7);
     expect(item('milk')?.location).toBe('fridge');
+    const sides = await add('tater tots, onion rings', 'fridge');
+    expect(sides.item('tater tot')?.location).toBe('fridge');
+    expect(sides.item('onion ring')?.location).toBe('fridge');
+  });
+
+  test('"peas, frozen" saves one food, not a food called "frozen"', async () => {
+    const { names, item, count } = await add('peas, frozen');
+    expect(names).toEqual(['frozen pea']);
+    expect(count).toBe(1);
+    expect(item('frozen pea')).toMatchObject({ location: 'freezer', group: 'veg' });
   });
 
   test('food sold thawed ("previously frozen") goes in the fridge', async () => {

@@ -79,6 +79,13 @@ describe('baby-friendly: the rules', () => {
     expect(reasons(recipe({ title: 'Spicy chicken and rice' }))).toContain('spicy');
     expect(reasons(recipe({ title: 'Jerk chicken thighs' }))).toContain('spicy');
     expect(reasons(recipe({ tags: ['dinner', 'spicy'] }))).toContain('spicy');
+    // Hot blends with no chili in their names.
+    for (const hot of ['berbere', 'suya spice', 'shichimi togarashi', 'nduja', "frank's redhot"]) {
+      expect([hot, reasons(plus(ing(hot, '1 tsp')))]).toEqual([hot, ['spicy']]);
+    }
+    expect(reasons(recipe({ title: 'Suya beef skewers' }))).toContain('spicy');
+    // Spanish "suya" is "theirs".
+    expect(isBabyFriendly(recipe({ steps: ['Cocina el pollo.', 'Cada quien sirve la suya.'] }))).toBe(true);
     for (const mild of ['paprika', 'ground cumin', 'cinnamon', 'garam masala', 'mild green chiles', 'sweet peppers', 'buffalo mozzarella']) {
       expect([mild, isBabyFriendly(plus(ing(mild, '1 tsp')))]).toEqual([mild, true]);
     }

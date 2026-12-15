@@ -262,6 +262,9 @@ const RULES: [RegExp, GroupId][] = [
   [/\b(paprika|cumin|turmeric|oregano|cinnamon|nutmeg|ground cloves|whole cloves|ginger powder|ground ginger|chili powder|garlic powder|onion powder|parsley flakes|basil leaves|dried basil|dried thyme|bay leaf|bay leaves|cayenne|red pepper flake|peppercorn|black pepper|allspice|cardamom|coriander|dill weed|rosemary dried|sage|thyme|spice|spices)\b/, 'spices'],
   [/\b(peanut butter|almond butter|sunbutter|sun butter|cashew butter|nut butter|nutella|cookie butter|biscoff)\b/, 'nut_butters'],
   [/\b(dip|hummus|salsa|pico de gallo|guacamole|tzatziki|queso)\b/, 'dips'],
+  // Chips named for their flavor are chips: "salt and vinegar chips" aren't vinegar, nor are
+  // "sour cream and onion chips" sour cream. Sour cream and onion dip is a dip (above).
+  [/\b(?:salt (?:and|&) (?:vinegar|pepper)|sour cream (?:and|&) onion|cheddar (?:and|&) sour cream)\b.*\b(?:chips?|crisps?)\b/, 'chips'],
   [/\b(jam|jelly|preserves|marmalade|fruit spread|fruits spread|guava paste|spread|marshmallow (creme|cream|fluff))\b/, 'jams'],
   [/\b(hot sauce|sriracha|buffalo sauce|chili sauce|chili oil|chili crisp|tabasco|gochujang|harissa|sambal)\b/, 'hot_sauce'],
   [/\b(marinara|pasta sauce|pesto|curry sauce|alfredo|tomato sauce|pizza sauce|enchilada sauce|taco sauce|bbq sauce|barbecue sauce|simmer sauce|stir fry sauce|teriyaki|vodka sauce)\b/, 'sauces'],
@@ -270,7 +273,10 @@ const RULES: [RegExp, GroupId][] = [
   [/\b(ketchup|mustard|mayo|mayonnaise|relish|pickle|pickles|pickled|aminos?|soy sauce|tamari|fish sauce|worcestershire|lemon juice|lime juice|capers|calabrian|olives in|fried shallots|glaze|dressing|horseradish|chutney)\b/, 'condiments'],
   [/\b(dumplings?|potstickers?|gyoza|mandu|spring rolls?|egg rolls?|flautas|taquitos?|green onion pancakes?|scallion pancakes?|bao)\b/, 'dumplings'],
   [/\b(pizza|quiche|mac and cheese|mac & cheese|bowl|burrito|lasagna|pot pie|entree|tv dinner|frozen meal)\b/, 'frozen_meals'],
-  [/\b(fries|tater tots|hash browns|onion rings)\b/, 'frozen_sides'],
+  // Singular too: quick add saves "tater tots" as "tater tot" and "french fries" as "french
+  // fry", which went to Other or, for "onion ring" and "sweet potato fry", to the onions.
+  // Other fries aren't a side: stir fry, fish fry (a breading), fry sauce, fry bread.
+  [/\b(fries|tater[\s-]?tots?|hash[\s-]?browns?|onion rings?)\b|(?<!\b(?:stir|fish|air|deep|pan|shallow)[\s-])\bfry\b(?![\s-](?:sauce|bread|mix|batter|breading|seasoning|oil|pan)\b)/, 'frozen_sides'],
   [/\b(can|cans|canned|coconut milk|garbanzo|chickpea|pinto|black bean|kidney bean|refried|san marzano|tomato paste|diced tomatoes|crushed tomatoes|pumpkin puree|organic pumpkin|olives|tuna|applesauce|broth|stock)\b/, 'canned'],
   // "Flour tortillas" are tortillas, not flour ("almond flour tortillas" too). Their chips are chips, further down.
   [/\bflour (tortilla|wrap)s?\b(?! chips)/, 'tortillas'],

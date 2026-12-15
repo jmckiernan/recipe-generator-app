@@ -53,24 +53,79 @@ function singularizeWord(word: string): string {
   return w;
 }
 
-/**
- * Half and half, the creamer, however it's written: "half and half", "half & half",
- * "half-and-half", "half 'n' half", or run together as one word.
- */
-const HALF_AND_HALF = /\bhalf[\s-]*(?:and|&|['’]?n['’]?)[\s-]*half\b/gi;
+const CHIPS = 'chips?|crisps?';
 
 /**
- * Half and half run together into one word, "halfandhalf", for readers that split foods on
- * "and" or read a leading "half" as how much is left ("half a bag of spinach"): neither looks
- * inside a word. normalizeName (or nameHalfAndHalf) gives the food its name back.
+ * Foods with "and" in their names: each is one food, though "milk and eggs" is two. Some
+ * are one food only before the right word: "salt and vinegar chips", but "salt and pepper"
+ * on its own is two foods, and so are "bread and butter" and "sour cream and onions".
  */
-export function holdHalfAndHalf(text: string): string {
-  return text.replace(HALF_AND_HALF, 'halfandhalf');
+const AND_FOODS: [name: string, before?: string][] = [
+  ['half and half'],
+  ['mac and cheese'],
+  ['macaroni and cheese'],
+  ['sweet and sour'],
+  ['salt and vinegar', CHIPS],
+  ['salt and pepper', CHIPS],
+  ['sour cream and onion', `${CHIPS}|dips?`],
+  ['cheddar and sour cream', CHIPS],
+  ['cookies and cream', 'ice cream|bars?'],
+  ['bread and butter', 'pickles?'],
+];
+
+/** The "and", however it's written: "and", "&", "'n'", "-and-", or run together ("halfandhalf"). */
+const AND = String.raw`[\s-]*(?:and|&|['’]?n['’]?)[\s-]*`;
+
+const andFoods = AND_FOODS.map(([name, before]) => {
+  const [first, second] = name.split(' and ').map((part) => part.split(' ').join(String.raw`[\s-]*`));
+  // A word or two may come before the word it needs ("salt and vinegar kettle chips"), but
+  // not another food ("salt and pepper and chips").
+  const next = before ? String.raw`(?=[\s-]+(?:(?!(?:and|y)\b)[\w'’]+[\s-]+){0,2}(?:${before})\b)` : '';
+  return { name, held: name.replace(/ /g, ''), spelled: String.raw`\b${first}${AND}${second}\b${next}` };
+});
+
+/** Any of AND_FOODS, however it's written. One group per food. */
+const AND_FOOD = new RegExp(andFoods.map((f) => `(${f.spelled})`).join('|'), 'gi');
+/** Any of AND_FOODS, however it's written or held as one word ("macandcheese"). */
+const AND_FOOD_OR_HELD = new RegExp(andFoods.map((f) => `(${f.spelled}|\\b${f.held}\\b)`).join('|'), 'gi');
+
+/** The food a match of AND_FOOD or AND_FOOD_OR_HELD found: replace() passes its groups, then the offset and text. */
+const matched = (args: unknown[]) => andFoods[args.slice(1, -2).findIndex((g) => g !== undefined)];
+
+/**
+ * Foods with "and" in their names run together into one word ("mac and cheese" →
+ * "macandcheese"), for readers that split foods on "and" or read a leading "half" as how
+ * much is left ("half a bag of spinach"): neither looks inside a word. normalizeName (or
+ * nameAndFoods) gives each food its name back.
+ */
+export function holdAndFoods(text: string): string {
+  return text.replace(AND_FOOD, (...args) => matched(args).held);
 }
 
-/** Half and half, however it's written (or held as one word), by its one name: "half and half". */
-export function nameHalfAndHalf(text: string): string {
-  return text.replace(HALF_AND_HALF, 'half and half');
+/**
+ * Foods with "and" in their names, however they're written or held as one word, by their one
+ * name: "Mac & Cheese", "mac-and-cheese" and "mac 'n' cheese" are "mac and cheese".
+ */
+export function nameAndFoods(text: string): string {
+  return text.replace(AND_FOOD_OR_HELD, (...args) => matched(args).name);
+}
+
+/** "frozen" written after the food, punctuation gone: "peas frozen", "shrimp - frozen", "salmon flash frozen". */
+const FROZEN_AFTER = /^(.*?\S)(?:\s+-)?\s+((?:flash|fresh|quick|deep)\s+)?frozen$/;
+
+/**
+ * "frozen" before the food, as in "frozen peas": "peas (frozen)", "shrimp - frozen" and "chicken
+ * thighs, frozen" are frozen peas, frozen shrimp and frozen chicken thighs. The food is then
+ * the last word, so it's singular like any other name and counts for recipes ("chicken
+ * thighs frozen" didn't count for chicken thighs). Food sold thawed is left as written
+ * ("salmon, previously frozen"). Takes a lowercase name with its punctuation gone.
+ */
+export function frozenFirst(name: string): string {
+  const m = FROZEN_AFTER.exec(name);
+  if (!m || /\b(?:previously|never|not|non)$/.test(m[1])) return name;
+  // Said twice ("frozen peas, frozen"): once is enough.
+  if (/\bfrozen\b/.test(m[1])) return m[1];
+  return `${m[2] ?? ''}frozen ${m[1]}`;
 }
 
 /** Lowercase, singular, Spanish kept as Spanish. Cached: the bank repeats the same names. */
@@ -80,8 +135,8 @@ function normalizeNameNow(raw: string): string {
   // Spanish food: its Spanish name, singular, as the user would write it ("Limones" → "limón").
   const es = spanishName(raw);
   if (es) return es;
-  // One food, one name: "Half & Half" and "half-and-half" are "half and half".
-  const cleaned = nameHalfAndHalf(raw.toLowerCase())
+  // One food, one name: "Half & Half" and "half-and-half" are "half and half", "Mac & Cheese" is "mac and cheese".
+  const cleaned = nameAndFoods(raw.toLowerCase())
     // Accents and apostrophes fold instead of splitting the word: "Gruyère" → "gruyere" and
     // "za'atar" → "zaatar", not "gruy re" and "za atar" (which is also what the app shows).
     .normalize('NFD')
@@ -91,7 +146,8 @@ function normalizeNameNow(raw: string): string {
     .replace(/\s+/g, ' ')
     .trim();
   if (!cleaned) return '';
-  const words = cleaned.split(' ');
+  // "chicken thighs (frozen)" → "frozen chicken thigh", like "frozen chicken thighs".
+  const words = frozenFirst(cleaned).split(' ');
   words[words.length - 1] = singularize(words[words.length - 1]);
   return words.join(' ');
 }
@@ -268,7 +324,8 @@ const PARTS = new Set([
 /**
  * Foods often named with their kind, where the kind word alone names many other foods:
  * "cayenne pepper" is cayenne and "romaine lettuce" romaine, but "banana peppers" aren't
- * bananas and "butter lettuce" isn't butter.
+ * bananas and "butter lettuce" isn't butter. Either name is the same food, so each covers
+ * the other: "vanilla" in My Food covers "vanilla extract" (withoutKind).
  */
 const NAMED_WITH: Record<string, readonly string[]> = {
   cayenne: ['pepper'], jalapeno: ['pepper'], serrano: ['pepper'], habanero: ['pepper'], poblano: ['pepper'],
@@ -283,6 +340,23 @@ const NAMED_WITH: Record<string, readonly string[]> = {
   vanilla: ['extract', 'bean'],
   pecorino: ['romano'],
 };
+
+/**
+ * Shapes and forms a bare name doesn't promise, so they stay one way: "brioche" in My Food
+ * may be a loaf, not buns, and "vanilla" is the extract, not beans. Brioche buns and
+ * vanilla beans still count as brioche and vanilla.
+ */
+const ONE_WAY_KINDS = new Set(['bun', 'roll', 'bean']);
+
+/** The kind words a food is named with both ways: "cayenne" → pepper, "brioche" → bread and loaf. */
+const twoWayKinds = (food: string): readonly string[] => (NAMED_WITH[food] ?? []).filter((k) => !ONE_WAY_KINDS.has(k));
+
+/** A name without the kind word it's named with ("cayenne pepper" → "cayenne", "pita bread" → "pita"), or "". */
+function withoutKind(name: string): string {
+  const words = name.split(' ');
+  if (words.length < 2 || compoundOf(name)) return '';
+  return twoWayKinds(words[words.length - 2]).includes(words[words.length - 1]) ? words.slice(0, -1).join(' ') : '';
+}
 
 /**
  * The parts and forms a whole food gives, so the whole covers a recipe that names one
@@ -331,16 +405,20 @@ function wholeOf(name: string): string {
 }
 
 /**
- * The whole food a recipe's part or form of it comes from: "garlic cloves" → "garlic",
- * "fresh lemon juice" → "lemon", "parmesan cheese" → "parmesan"; "" for anything else.
+ * The whole food a recipe's part or form of it comes from, or the food it names with its
+ * kind word: "garlic cloves" → "garlic", "fresh lemon juice" → "lemon", "parmesan cheese"
+ * → "parmesan", "cayenne pepper" → "cayenne"; "" for anything else.
  */
-export const wholeFood = memoString((name: string): string => wholeOf(matchName(name)));
+export const wholeFood = memoString((name: string): string => {
+  const m = matchName(name);
+  return wholeOf(m) || withoutKind(m);
+});
 
 /**
  * True when something you have covers a recipe ingredient: the same food, a kind, cut,
- * part or form of it (ingredientIs: "chicken thighs" cover "chicken"), or the whole food
- * a part comes from ("garlic" covers "garlic cloves", "lemons" cover "lemon juice", eggs
- * cover "egg yolks").
+ * part or form of it (ingredientIs: "chicken thighs" cover "chicken", "vanilla" covers
+ * "vanilla extract"), or the whole food a part comes from ("garlic" covers "garlic
+ * cloves", "lemons" cover "lemon juice", eggs cover "egg yolks").
  */
 export const ingredientMatches = memoPair((inventoryName: string, recipeName: string): boolean => {
   const a = matchName(inventoryName);
@@ -353,8 +431,9 @@ export const ingredientMatches = memoPair((inventoryName: string, recipeName: st
 /**
  * True when an ingredient is this food, or a kind, cut, part or form of it: "cheddar
  * cheese" is cheese, "chicken thighs" chicken and "garlic cloves" garlic. One way only:
- * garlic isn't "garlic cloves", though it covers them (ingredientMatches). For "is this
- * ingredient one of these foods?", such as which swaps are listed for it.
+ * garlic isn't "garlic cloves", though it covers them (ingredientMatches). A food named
+ * with its kind word is the exception: "vanilla" is "vanilla extract" and the other way
+ * round. For "is this ingredient one of these foods?", such as which swaps are listed for it.
  */
 export const ingredientIs = memoPair((ingredientName: string, food: string): boolean => isFood(matchName(ingredientName), matchName(food)));
 
@@ -371,8 +450,9 @@ export const ingredientMentions = memoPair((ingredientName: string, food: string
 });
 
 /**
- * ingredientIs on matching names (matchName). Matches on the name, or when one name's
- * last word is the other's head noun ("cheddar cheese" is cheese, "chicken thigh" chicken).
+ * ingredientIs on matching names (matchName). Matches on the name, when one name's last
+ * word is the other's head noun ("cheddar cheese" is cheese, "chicken thigh" chicken), or
+ * on the name without its kind word ("cayenne" is "cayenne pepper").
  */
 function isFood(a: string, b: string): boolean {
   if (a === b) return true;
@@ -398,7 +478,9 @@ function isFood(a: string, b: string): boolean {
   if (bw.length > 1 && a.endsWith(' ' + b)) return true;
   // Generic covers specific: fridge "rice" works for "long-grain rice", "cheese" for "goat cheese".
   if (aw.length === 1 && bw.length > 1 && bw[bw.length - 1] === aw[0]) return true;
-  return false;
+  // The same food without its kind word: "cayenne" is "cayenne pepper", "vanilla" "vanilla extract".
+  const plain = withoutKind(b);
+  return plain !== '' && isFood(a, plain);
 }
 
 /**
@@ -441,7 +523,8 @@ const STAPLE_KINDS: Record<string, readonly string[]> = {
 
 /**
  * True when a staple you always have covers a recipe's ingredient: the same food, a
- * plain kind of it ("unsalted butter" for butter) or a broader ask ("oil" for olive oil).
+ * plain kind of it ("unsalted butter" for butter), its name with its kind word ("vanilla
+ * extract" for vanilla) or a broader ask ("oil" for olive oil).
  * Stricter than ingredientMatches, which lets "flour" in My Food stand in for any flour.
  */
 export function stapleCovers(staple: string, recipeName: string): boolean {
@@ -453,7 +536,7 @@ export function stapleCovers(staple: string, recipeName: string): boolean {
   // staple's food, not just a word of it: olive oil isn't olives ("vanilla" for vanilla extract is).
   if (compoundOf(r) !== compoundOf(s)) return false;
   if (!named.includes(words[words.length - 1]) && !ingredientMatches(staple, recipeName)) return false;
-  const kinds = [...(STAPLE_KINDS[s] ?? []), ...(STAPLE_KINDS[words[words.length - 1]] ?? [])];
+  const kinds = [...(STAPLE_KINDS[s] ?? []), ...(STAPLE_KINDS[words[words.length - 1]] ?? []), ...twoWayKinds(words[words.length - 1])];
   return named.every((w) => words.includes(w) || STAPLE_SAME.has(w) || kinds.includes(w));
 }
 

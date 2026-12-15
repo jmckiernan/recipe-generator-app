@@ -36,6 +36,9 @@ describe('Spanish food names', () => {
     expect(englishFood('fresas congeladas')).toBe('strawberry');
     expect(englishFood('queso manchego')).toBe('manchego cheese');
     expect(englishFood('aceite de oliva')).toBe('olive oil');
+    // With or without the accent: serrano ham, not serrano peppers.
+    expect(englishFood('jamón serrano')).toBe('serrano ham');
+    expect(englishFood('jamon serrano')).toBe('serrano ham');
   });
   test('English stays English, even words spelled the same', () => {
     for (const n of ['onion', 'lima beans', 'tortilla chips', 'salmon', 'banana', 'pasta', 'red onion']) expect(spanishName(n)).toBeUndefined();
@@ -61,6 +64,7 @@ describe('Spanish food names', () => {
     expect(ingredientMatches('queso crema', 'cheese')).toBe(false);
     expect(ingredientMatches('leche de coco', 'milk')).toBe(false);
     expect(ingredientMatches('cebolla', 'garlic')).toBe(false);
+    expect(ingredientMatches('jamon serrano', 'serrano pepper')).toBe(false);
   });
   test('go in the right group', () => {
     expect(classify('pechuga de pollo')).toBe('poultry');
@@ -69,6 +73,36 @@ describe('Spanish food names', () => {
     expect(classify('helado')).toBe('ice_cream');
     expect(classify('espinacas')).toBe('leafy');
     expect(classify('frijoles negros')).toBe('canned');
+  });
+  test('everyday pantry words: olives, capers, pickles, syrups, molasses, piloncillo', () => {
+    expect(englishFood('aceitunas')).toBe('olives');
+    expect(englishFood('aceitunas negras')).toBe('black olives');
+    expect(englishFood('alcaparras')).toBe('capers');
+    expect(englishFood('pepinillos')).toBe('pickle');
+    expect(englishFood('jarabe')).toBe('syrup');
+    expect(englishFood('jarabe de maíz')).toBe('corn syrup');
+    expect(englishFood('melaza')).toBe('molasses');
+    expect(englishFood('piloncillo')).toBe('brown sugar');
+    // Kept in Spanish, singular, for display.
+    expect(normalizeName('Aceitunas verdes')).toBe('aceituna verde');
+    expect(normalizeName('alcaparras')).toBe('alcaparra');
+    // They match the recipes' English names.
+    expect(ingredientMatches('aceitunas', 'kalamata olive')).toBe(true);
+    expect(ingredientMatches('alcaparras', 'caper')).toBe(true);
+    expect(ingredientMatches('pepinillos', 'dill pickle')).toBe(true);
+    expect(ingredientMatches('piloncillo', 'brown sugar')).toBe(true);
+    expect(ingredientMatches('melaza', 'molasses')).toBe(true);
+    expect(ingredientMatches('aceitunas', 'olive oil')).toBe(false);
+    // And go where the English ones go.
+    expect(classify('aceitunas')).toBe('canned');
+    expect(classify('alcaparras')).toBe('condiments');
+    expect(classify('pepinillos')).toBe('condiments');
+    expect(classify('jarabe')).toBe('sweeteners');
+    expect(classify('melaza')).toBe('sweeteners');
+    expect(classify('piloncillo')).toBe('sweeteners');
+    // "Panela" alone is left out on purpose (queso panela in Mexico, cane sugar in Colombia).
+    expect(englishFood('panela')).toBeUndefined();
+    expect(classify('queso panela')).toBe('cheese');
   });
 });
 
@@ -99,6 +133,17 @@ describe('Spanish quick-add', () => {
     expect(short('tres limones')).toEqual(['3 limón']);
     expect(short('unos jitomates')).toEqual(['1 jitomate']);
   });
+  test('media crema is a cream, not half of one', () => {
+    expect(short('media crema')).toEqual(['1 media crema']);
+    expect(short('Media Crema y café')).toEqual(['1 media crema', '1 café']);
+    expect(short('la media crema')).toEqual(['1 media crema']);
+    // "Media" before anything else is still half.
+    expect(short('media lata de media crema')).toEqual(['1 media crema (half)']);
+    expect(short('media taza de crema')).toEqual(['1 crema (half)']);
+  });
+  test('medio galón is the size, not half of one', () => {
+    expect(short('medio galón de leche')).toEqual(['1 leche']);
+  });
   test('English is unchanged', () => {
     expect(short('2 onions, milk, half a bag of spinach and a dozen eggs')).toEqual(['2 onion', '1 milk', '1 spinach (half)', '12 egg']);
   });
@@ -118,6 +163,13 @@ describe('Spanish voice-add', () => {
       ['plátano', 3, undefined],
       ['zanahoria', 1, 'pantry'],
     ]);
+  });
+  test('media crema is a cream, not half of one', () => {
+    expect(voiceEntries('compré media crema y huevos')).toEqual([
+      { name: 'media crema', count: 1, qtyLevel: 'full' },
+      { name: 'huevo', count: 1, qtyLevel: 'full' },
+    ]);
+    expect(voiceEntries('media crema en el refri')).toEqual([{ name: 'media crema', count: 1, qtyLevel: 'full', location: 'fridge' }]);
   });
   test('listens in the app language', () => {
     expect(speechLang('es-AR', 'es')).toBe('es-AR');

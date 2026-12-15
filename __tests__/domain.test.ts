@@ -83,6 +83,56 @@ describe('quick add parser', () => {
       { name: 'spinach', count: 1, qtyLevel: 'half' },
       { name: 'milk', count: 1, qtyLevel: 'half' },
     ]);
+    // Foods that go together, but are two foods.
+    expect(parseQuickAdd('salt and pepper').map((e) => e.name)).toEqual(['salt', 'pepper']);
+    expect(parseQuickAdd('salt and pepper and chips').map((e) => e.name)).toEqual(['salt', 'pepper', 'chip']);
+    expect(parseQuickAdd('bread and butter').map((e) => e.name)).toEqual(['bread', 'butter']);
+    expect(parseQuickAdd('sour cream and onions').map((e) => e.name)).toEqual(['sour cream', 'onion']);
+    expect(parseQuickAdd('chips and salsa').map((e) => e.name)).toEqual(['chip', 'salsa']);
+  });
+  it.each(['mac and cheese', 'Mac & Cheese', 'mac-and-cheese', "mac 'n' cheese", 'mac n cheese'])('keeps %s as one food, mac and cheese', (text) => {
+    expect(parseQuickAdd(text)).toEqual([{ name: 'mac and cheese', count: 1, qtyLevel: 'full' }]);
+  });
+  it.each([
+    ['macaroni and cheese', 'macaroni and cheese'],
+    ['salt and vinegar chips', 'salt and vinegar chip'],
+    ['salt & vinegar kettle chips', 'salt and vinegar kettle chip'],
+    ['salt and pepper chips', 'salt and pepper chip'],
+    ['sour cream and onion chips', 'sour cream and onion chip'],
+    ['sour cream & onion dip', 'sour cream and onion dip'],
+    ['cheddar and sour cream chips', 'cheddar and sour cream chip'],
+    ['cookies and cream ice cream', 'cookies and cream ice cream'],
+    ['bread and butter pickles', 'bread and butter pickle'],
+    ['sweet-and-sour sauce', 'sweet and sour sauce'],
+  ])('keeps %s as one food', (text, name) => {
+    expect(parseQuickAdd(text)).toEqual([{ name, count: 1, qtyLevel: 'full' }]);
+  });
+  it('reads foods with "and" in their names among other foods', () => {
+    expect(parseQuickAdd('2 boxes of mac and cheese and milk')).toEqual([
+      { name: 'mac and cheese', count: 2, qtyLevel: 'full' },
+      { name: 'milk', count: 1, qtyLevel: 'full' },
+    ]);
+    expect(parseQuickAdd('Half & Half, salt and vinegar chips and eggs').map((e) => e.name)).toEqual([
+      'half and half',
+      'salt and vinegar chip',
+      'egg',
+    ]);
+  });
+  // A half gallon is the size of the carton or jug, not how much is left.
+  it.each(['half gallon of milk', 'a half gallon of milk', 'half-gallon of milk', 'half a gallon of milk', '1/2 gallon of milk', '½ gal milk', 'milk half gallon'])(
+    '%s is milk, full',
+    (text) => {
+      expect(parseQuickAdd(text)).toEqual([{ name: 'milk', count: 1, qtyLevel: 'full' }]);
+    },
+  );
+  it('counts half gallons, and still reads half of one', () => {
+    expect(parseQuickAdd('2 half gallons of milk')).toEqual([{ name: 'milk', count: 2, qtyLevel: 'full' }]);
+    expect(parseQuickAdd('half gallon half and half, eggs')).toEqual([
+      { name: 'half and half', count: 1, qtyLevel: 'full' },
+      { name: 'egg', count: 1, qtyLevel: 'full' },
+    ]);
+    expect(parseQuickAdd('half of a half gallon of milk')).toEqual([{ name: 'milk', count: 1, qtyLevel: 'half' }]);
+    expect(parseQuickAdd('half a carton of milk')).toEqual([{ name: 'milk', count: 1, qtyLevel: 'half' }]);
   });
 });
 
@@ -316,6 +366,28 @@ describe('a whole food covers its parts and forms', () => {
   });
 });
 
+describe('a food named with its kind word', () => {
+  it('is the same food with or without the kind word, both ways', () => {
+    for (const [a, b] of [['vanilla', 'vanilla extract'], ['vanilla', 'pure vanilla extract'], ['worcestershire', 'worcestershire sauce'], ['panko', 'panko breadcrumbs'], ['marinara', 'jarred marinara sauce'], ['hoisin', 'hoisin sauce'], ['romaine', 'romaine lettuce'], ['cayenne', 'cayenne pepper'], ['jalapeños', 'jalapeno peppers'], ['pita', 'pita bread'], ['sourdough', 'sourdough bread'], ['brioche', 'brioche loaf'], ['ranch', 'ranch dressing'], ['graham', 'graham crackers'], ['udon', 'udon noodles'], ['pecorino', 'pecorino romano']]) {
+      expect([a, b, ingredientMatches(a, b), ingredientMatches(b, a)]).toEqual([a, b, true, true]);
+    }
+    expect(ingredientIs('cayenne', 'cayenne pepper')).toBe(true);
+    expect(itemMatches({ name: 'worcestershire' }, 'worcestershire sauce')).toBe(true);
+    expect(itemMatches({ name: 'vanilla' }, 'pure vanilla extract')).toBe(true);
+  });
+  it('a bare name does not promise a shape: buns, rolls and beans stay one way', () => {
+    // A judgment call: "brioche" may be a loaf and "vanilla" the extract. Brioche buns are still brioche.
+    for (const [a, b] of [['brioche', 'brioche buns'], ['ciabatta', 'ciabatta rolls'], ['vanilla', 'vanilla beans']]) {
+      expect([a, b, ingredientMatches(a, b), ingredientMatches(b, a)]).toEqual([a, b, false, true]);
+    }
+  });
+  it('does not cover another food named after it', () => {
+    for (const [have, recipe] of [['banana', 'banana peppers'], ['butter', 'butter lettuce'], ['vanilla', 'vanilla ice cream'], ['ranch', 'ranch seasoning'], ['teriyaki', 'teriyaki chicken'], ['pita', 'pita chips'], ['sourdough', 'sourdough starter'], ['graham', 'graham flour'], ['serrano ham', 'serrano peppers'], ['jamon serrano', 'serrano peppers'], ['jamón serrano', 'serrano peppers']]) {
+      expect([have, recipe, ingredientMatches(have, recipe)]).toEqual([have, recipe, false]);
+    }
+  });
+});
+
 describe('staples', () => {
   const covered = (name: string, staples = DEFAULT_STAPLES) => staplesCover(staples, name);
 
@@ -340,6 +412,16 @@ describe('staples', () => {
       expect([name, covered(name, mine)]).toEqual([name, true]);
     }
     for (const name of ['egg noodles', 'garlic bread', 'chili garlic sauce', 'rice noodles', 'rice paper', 'microwave jasmine rice', 'smoked paprika', 'pickled red onion', 'onion powder']) {
+      expect([name, covered(name, mine)]).toEqual([name, false]);
+    }
+  });
+
+  it('cover a food named with its kind word', () => {
+    const mine = ['vanilla', 'worcestershire', 'cayenne'];
+    for (const name of ['vanilla extract', 'pure vanilla extract', 'worcestershire sauce', 'cayenne pepper', 'ground cayenne pepper']) {
+      expect([name, covered(name, mine)]).toEqual([name, true]);
+    }
+    for (const name of ['vanilla beans', 'vanilla ice cream', 'black pepper']) {
       expect([name, covered(name, mine)]).toEqual([name, false]);
     }
   });

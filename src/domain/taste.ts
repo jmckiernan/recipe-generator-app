@@ -357,11 +357,20 @@ const GLUTEN = [
   'pie shell', 'phyllo', 'filo', 'croissant', 'brioche', 'challah', 'baguette', 'ciabatta', 'focaccia', 'dinner roll', 'crescent roll',
   'cinnamon roll', 'hoagie roll', 'sub roll', 'kaiser roll', 'dough', 'biscuit', 'scone', 'cake', 'cookie', 'wafer', 'oreo', 'pancake',
   'waffle', 'crepe', 'batter', 'tempura', 'stuffing', 'cereal', 'caesar salad',
+  // Bread rolls by name: "roll" alone would take in sushi, cabbage, summer and pork rolls, and rolled oats.
+  'hero roll', 'sandwich roll', 'slider roll', 'burger roll', 'hot dog roll', 'hotdog roll', 'potato roll', 'french roll',
+  'crusty roll', 'onion roll', 'parker house roll', 'yeast roll', 'cloverleaf roll', 'torpedo roll', 'bulkie roll',
+  'portuguese roll', 'split-top roll', 'split top roll',
+  // Mexican bread rolls ("bolillos", "teleras") by the start of the word: the Spanish dictionary reads
+  // the whole words as any roll, and as allergy words they would take in sushi rolls too.
+  'bolill', 'teler',
+  // Matzo is made from wheat, spelt, rye or barley. Oat matzo is the exception (MADE_WITHOUT).
+  'matzo', 'matza',
   'pasta', 'noodle', 'spaghetti', 'penne', 'macaroni', 'fettuccine', 'fettucine', 'linguine', 'linguini', 'rigatoni', 'ziti', 'rotini',
   'fusilli', 'farfalle', 'orecchiette', 'tagliatelle', 'pappardelle', 'bucatini', 'cavatappi', 'campanelle', 'gemelli', 'manicotti',
-  'cannelloni', 'ravioli', 'tortellini', 'tortelloni', 'agnolotti', 'capellini', 'vermicelli', 'orzo', 'pastina', 'lasagna', 'lasagne',
-  'gnocchi', 'spaetzle', 'pierog', 'perog', 'udon', 'ramen', 'soba', 'somen', 'lo mein', 'chow mein', 'wonton', 'dumpling', 'gyoza',
-  'potsticker', 'egg roll', 'spring roll', 'empanada',
+  'cannelloni', 'ravioli', 'tortellini', 'tortelloni', 'agnolotti', 'capellini', 'vermicelli', 'orzo', 'pastina', 'ditalini',
+  'lasagna', 'lasagne', 'gnocchi', 'spaetzle', 'pierog', 'perog', 'udon', 'ramen', 'soba', 'somen', 'lo mein', 'chow mein',
+  'wonton', 'dumpling', 'gyoza', 'potsticker', 'egg roll', 'spring roll', 'empanada',
   // Sauces and mixes made with wheat, and beer, brewed from barley or wheat.
   'soy sauce', 'shoyu', 'teriyaki', 'hoisin', 'oyster sauce', 'ponzu', 'gochujang', 'doenjang', 'kecap', 'roux', 'gravy',
   'cream of chicken', 'cream of mushroom', 'cream of celery', 'cream of potato', 'imitation crab', 'surimi', 'beer', 'stout', 'lager',
@@ -452,6 +461,8 @@ const PLANT_MILK = /\b(?:coconut|almond|oat|soy|soya|rice|cashew|hemp|pea|flax(?
 const CREAM = [PLANT_MILK, NUT_BUTTER, /\bcream of tartar\b/, /\bcream sodas?$/];
 // Ginger, root and birch beer are soft drinks, also in Spanish ("cerveza de raíz" is root beer).
 const SODA_BEER = [/\b(?:ginger|root|birch) ?beers?\b/, /\bcervezas? de (?:jengibre|raiz)\b/];
+// Pasta made from something other than wheat says so: "chickpea pasta", "brown rice ditalini".
+const GF_PASTA = /\b(?:chickpea|lentil|black bean|edamame|soybean|rice|corn|quinoa|zucchini|konjac) (?:pastas?|ditalini)$/;
 const GF_FLOUR = /\b(?:almond|coconut|(?:brown |sweet |white |glutinous )?rice|chickpea|garbanzo(?: bean)?|tapioca|cassava|potato|sorghum|teff|millet|corn|buckwheat|quinoa|amaranth|arrowroot|banana|lupin|hazelnut|cashew|pistachio|walnut|pecan|peanut|tiger ?nut|sunflower(?: seed)?|flax(?:seed)?|lentil|chestnut|plantain) ?flours?$/;
 
 /**
@@ -474,6 +485,8 @@ const NOT_ALLERGEN: Record<string, RegExp | undefined> = {
   ranch: safe(/\brancher[oa]s?\b/),
   // Gluten
   wheat: safe(/\bbuckwheat\b/),
+  // Only a word that starts with it is the roll: "crema pastelera" is pastry cream, a "coctelera" a shaker.
+  teler: safe(/\w+teler\w*/),
   // "Pasta de tomate" is Spanish for tomato paste.
   pasta: safe(/\bpasta sauces?$/, /\bpasta de tomate$/),
   spaghetti: safe(/\bspaghetti squash(?:es)?$/),
@@ -523,6 +536,10 @@ const MADE_WITHOUT: Record<string, RegExp | undefined> = {
     /\b(?:rice|rice vermicelli|glass|cellophane|mung bean|bean thread|sweet potato(?: starch)?|potato starch|shirataki|konjac|kelp|zucchini|squash|vegetable|veggie|tofu) noodles?$/,
   ),
   vermicelli: safe(/\b(?:rice vermicelli|vermicelli rice)(?: noodles?)?$/),
-  pasta: safe(/\b(?:chickpea|lentil|black bean|edamame|soybean|rice|corn|quinoa|zucchini|konjac) pastas?$/),
+  pasta: safe(GF_PASTA),
+  ditalini: safe(GF_PASTA),
+  // Oat matzo is made for people who can't have gluten.
+  matzo: safe(/\boat matzo(?:h|t)?s?$/),
+  matza: safe(/\boat matzah?s?$/),
   rye: safe(/\brye whiske?y\b/),
 };
