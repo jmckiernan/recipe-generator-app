@@ -401,6 +401,10 @@ export const SPANISH_FOODS: Record<string, string> = {
   'vino blanco': 'white wine',
   'vino tinto': 'red wine',
   cerveza: 'beer',
+  // Not beer, or not in the Bar: root beer is a soda (cerveza de jengibre reads word by word),
+  // and beer without the alcohol goes with the drinks (it still has gluten).
+  'cerveza de raíz': 'root beer',
+  'cerveza sin alcohol': 'non-alcoholic beer',
   // Sidra is alcoholic (Spain's, and Mexico's sparkling sidra), unlike US apple cider.
   sidra: 'hard cider',
   'vino espumoso': 'sparkling wine',
