@@ -31,11 +31,12 @@ export default function TabsLayout() {
         sceneStyle: { backgroundColor: C.bg },
       }}
     >
-      <Tabs.Screen name="index" options={{ title: t('nav.tabs.tonight'), tabBarIcon: icon('🍳') }} />
-      <Tabs.Screen name="plan" options={{ title: t('nav.tabs.plan'), tabBarIcon: icon('📅') }} />
-      <Tabs.Screen name="fridge" options={{ title: t('nav.tabs.myFood'), tabBarIcon: () => <FridgeIcon size={22} /> }} />
-      <Tabs.Screen name="list" options={{ title: t('nav.tabs.list'), tabBarIcon: icon('🛒') }} />
-      <Tabs.Screen name="profile" options={{ title: t('nav.tabs.taste'), tabBarIcon: icon('⭐') }} />
+      {/* Wide screens name each screen as the sidebar does; that's also the browser tab's title. */}
+      <Tabs.Screen name="index" options={{ title: t(wide ? 'nav.sidebar.tonight' : 'nav.tabs.tonight'), tabBarIcon: icon('🍳') }} />
+      <Tabs.Screen name="plan" options={{ title: t(wide ? 'nav.sidebar.weekPlan' : 'nav.tabs.plan'), tabBarIcon: icon('📅') }} />
+      <Tabs.Screen name="fridge" options={{ title: t(wide ? 'nav.sidebar.myFood' : 'nav.tabs.myFood'), tabBarIcon: () => <FridgeIcon size={22} /> }} />
+      <Tabs.Screen name="list" options={{ title: t(wide ? 'nav.sidebar.shoppingList' : 'nav.tabs.list'), tabBarIcon: icon('🛒') }} />
+      <Tabs.Screen name="profile" options={{ title: t(wide ? 'nav.sidebar.tasteSettings' : 'nav.tabs.taste'), tabBarIcon: icon('⭐') }} />
     </Tabs>
   );
 }
