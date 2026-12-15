@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { type AdminStats, AI_ROUTE_LABELS, type AiSpend, type DayStats, loadAdminStats, type Metric, money, usd } from '../sync/adminStats';
 import { Button, useColors, Card, H2, Muted } from './ui';
+import { DessertStatsCard } from './admin/DessertStats';
 
 export function AdminStatsSection() {
   const C = useColors();
@@ -36,13 +37,16 @@ export function AdminStatsSection() {
   };
 
   return (
-    <Card>
-      <H2>Stats</H2>
-      {!stats && busy && <ActivityIndicator color={C.primary} />}
-      {error && <Text style={{ color: C.danger }}>{error}</Text>}
-      {stats && <StatsBody stats={stats} />}
-      <Button label={busy ? 'Loading…' : 'Refresh'} kind="secondary" onPress={refresh} disabled={busy} />
-    </Card>
+    <>
+      <Card>
+        <H2>Stats</H2>
+        {!stats && busy && <ActivityIndicator color={C.primary} />}
+        {error && <Text style={{ color: C.danger }}>{error}</Text>}
+        {stats && <StatsBody stats={stats} />}
+        <Button label={busy ? 'Loading…' : 'Refresh'} kind="secondary" onPress={refresh} disabled={busy} />
+      </Card>
+      {stats && <DessertStatsCard stats={stats} />}
+    </>
   );
 }
 

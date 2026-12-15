@@ -28,6 +28,7 @@ import type { PlanNight } from '../../domain/mealCooks';
 import { batchesFor } from '../../domain/household';
 import { RecipeTypePicker } from '../../components/RecipeTypePicker';
 import { MadeWithPicker } from '../../components/MadeWithPicker';
+import { countUse } from '../../sync/featureUse';
 import { RecipeSearch } from '../../components/RecipeSearch';
 import { gearCounts } from '../../domain/search';
 import { gearLabel } from '../../domain/equipment';
@@ -85,7 +86,14 @@ function BreakfastNightChip({ value, onChange }: { value: boolean; onChange: (ne
 function TreatChip({ value, onChange }: { value: boolean; onChange: (next: boolean) => void }) {
   return (
     <Row>
-      <Chip label={t('plan.week.treat')} active={value} onPress={() => onChange(!value)} />
+      <Chip
+        label={t('plan.week.treat')}
+        active={value}
+        onPress={() => {
+          if (!value) countUse('week_treat');
+          onChange(!value);
+        }}
+      />
       <Muted>{t('plan.week.treatHint')}</Muted>
     </Row>
   );

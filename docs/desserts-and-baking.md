@@ -209,9 +209,27 @@ In rough priority order.
      breakfast and lunch cooks table only accepts those two meals), sync, reminders and the
      picker. Worth it if analytics show households use the weekly treat.
    Tests: `__tests__/mealPrepTreat.test.ts`.
-10. **Analytics.** Track the Dessert meal, the treat chip and the sweet card in the owner
-    dashboard, to see whether desserts pull their weight before growing their bank share past
-    10%.
+10. **Analytics.** Done. Admin → Overview has a "Desserts and baking" card under Stats, to
+    see whether desserts pull their weight before growing their bank share.
+    - The app counts eight things (`src/sync/featureUse.ts`): being active (once a day), the
+      Dessert meal on Tonight, "Sweet ways to use it up" shown (once a day) and tapped, the
+      weekly treat and the make-ahead treat turned on, "I made this", and "I made this" on a
+      dessert or bake.
+    - Counts only: one row per person, day and feature in `feature_use`
+      (`supabase/migrations/0018_feature_use.sql`), written through `count_feature()`, which
+      accepts only those eight names and stops at 500 a day. Nothing is counted for someone
+      who isn't signed in. Counting never waits or shows an error, and it stops for the
+      session if 0018 hasn't run.
+    - The server (`server/adminStats.ts`) sums people and uses over 30 days, and counts the
+      published bank recipes, not their versions, and how many are tagged dessert or baking.
+    - The card (`src/components/admin/DessertStats.tsx`, sums in
+      `src/domain/dessertStats.ts`) shows each count with its share of active people, the
+      share of cooked meals that were desserts and bakes, and the bank's share. After 30
+      meals cooked it says "they pull their weight" when the cooked share is at least the
+      bank's, or to hold the bank's share where it is.
+    - "Active" here means opened the app signed in, unlike the Stats card's active (an AI
+      request or video search that day), so the shares compare like with like.
+    Tests: `__tests__/dessertAnalytics.test.ts`.
 
 ## Known gaps
 
@@ -220,6 +238,8 @@ In rough priority order.
   carry a meal tag, so it mostly affects saved recipes. Worth fixing (with a golden snapshot
   review) when breakfast and dessert overlap more (crêpes, waffles, sweet breads).
 - The weekly treat is one per plan. Households that bake twice a week will want a count.
+- The feature counts have no opt-out yet. They are counts only and signed-in only, but a
+  switch in Settings (and a line in the privacy policy) should come with the App Store build.
 - Sweet ways to use it up only considers desserts that are in the app already; it doesn't ask
   the AI. A "Bake something with my bananas" shortcut to AI ideas would close that.
 - Cookie dough saved before shelf life for bakes keeps its old filing (Chocolate & sweets, a
