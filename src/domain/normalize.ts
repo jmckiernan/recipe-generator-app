@@ -37,12 +37,16 @@ const KEEP = new Set([
   'hibiscus',
 ]);
 
+/** Nouns ending in "-ie", so "cookies" → "cookie" rather than "cooky". */
+const IE_NOUNS = new Set(['cookie', 'brownie', 'smoothie', 'veggie', 'hoagie', 'cutie', 'potpie', 'goodie', 'pierogie', 'sweetie']);
+
 export const singularize = memoString(singularizeWord);
 
 function singularizeWord(word: string): string {
   const w = word.toLowerCase();
   if (KEEP.has(w)) return w;
   if (IRREGULAR[w]) return IRREGULAR[w];
+  if (w.endsWith('ies') && IE_NOUNS.has(w.slice(0, -1))) return w.slice(0, -1);
   if (w.endsWith('ies') && w.length > 4) return w.slice(0, -3) + 'y';
   if (/(ch|sh|x|ss)es$/.test(w)) return w.slice(0, -2);
   if (w.endsWith('s') && !w.endsWith('ss') && w.length > 3) return w.slice(0, -1);
@@ -58,6 +62,11 @@ function normalizeNameNow(raw: string): string {
   if (es) return es;
   const cleaned = raw
     .toLowerCase()
+    // Accents and apostrophes fold instead of splitting the word: "Gruyère" → "gruyere" and
+    // "za'atar" → "zaatar", not "gruy re" and "za atar" (which is also what the app shows).
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/['’]/g, '')
     .replace(/[^a-z\s-]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();

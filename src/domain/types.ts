@@ -231,6 +231,8 @@ export interface Profile {
   notifyMinute: number;
   /** Units for recipe amounts and oven temperatures. Missing = from the device's region (domain/units). */
   units?: import('./units').UnitSystem;
+  /** Bake by weight: bakes and desserts show flour, sugar, butter, nuts, chocolate and any weight in grams (domain/units). Missing = off. */
+  bakeByWeight?: boolean;
   /** App language. Missing = Automatic (the phone's or browser's language, src/i18n). */
   language?: import('../i18n/core').Lang;
   /** Light or dark colors. Kept on this device only. Missing = follow the device (domain/theme). */

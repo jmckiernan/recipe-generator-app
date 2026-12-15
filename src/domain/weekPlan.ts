@@ -17,6 +17,12 @@
 //
 // Dinner only (the default) plans exactly as before breakfast and lunch existed:
 // the golden test (__tests__/matcherGolden.test.ts) holds it to that.
+//
+// "Weekly treat" adds one dessert or bake to the week: on its first Saturday or
+// Sunday, or sooner when a dessert can save food that won't last that long (soft
+// bananas on Tuesday make Tuesday's banana bread). It is picked after the week's meals,
+// from the food they leave, so it never takes a meal's chicken (or its last
+// eggs); its shopping joins the list.
 
 import type { InventoryItem, Profile, Rating, Recipe, Suggestion } from './types';
 import { changesForCooking, type InventoryChange } from './inventory';
@@ -24,13 +30,13 @@ import { suggest } from './matcher';
 import { recipeMatchesTypes, recipeProtein } from './recipeFacts';
 import { addDays, toISODate } from './shelfLife';
 import { coreName } from './normalize';
-import { isSide, MEALS, type MealId, type RecipeTypeId } from './recipeTypes';
+import { DAY_MEALS, isSide, type DayMeal, type RecipeTypeId } from './recipeTypes';
 import { withVersions, type BankVersions } from './bankVersions';
 import { matchesGear } from './search';
 import { t } from '../i18n';
 
 /** The meals besides dinner. */
-export type DaytimeMeal = Exclude<MealId, 'dinner'>;
+export type DaytimeMeal = Exclude<DayMeal, 'dinner'>;
 export const DAYTIME_MEALS: DaytimeMeal[] = ['breakfast', 'lunch'];
 
 /** One meal's chosen recipes and days without it. Dinner's are the plan's own `fixed` and `skip`. */
@@ -59,10 +65,16 @@ export interface WeekPlanOptions {
   gear?: string[];
   /** "Breakfast for dinner": plan one breakfast night in the week. */
   breakfastNight?: boolean;
+  /** "Weekly treat": plan one dessert or bake for the week. */
+  treat?: boolean;
+  /** The treat already chosen (recipe id); kept like a chosen dinner. */
+  treatId?: string;
+  /** The chosen treat's day (YYYY-MM-DD); the weekend if not given. */
+  treatOn?: string;
   /** Ready-made 20-minute / high-protein versions of bank dishes, used when the time limit or types call for them. */
   versions?: Map<string, BankVersions>;
   /** Meals to plan each day. Missing or empty = dinner only. */
-  meals?: MealId[];
+  meals?: DayMeal[];
   /** Breakfasts already chosen, and days without breakfast. */
   breakfast?: MealSlots;
   /** Lunches already chosen, and days without lunch. */
@@ -126,6 +138,8 @@ export type PlannedMeal = PlannedDay;
 export interface WeekPlan {
   /** Dinners, one per day (with no recipe on each day when dinner isn't planned). */
   days: PlannedDay[];
+  /** The week's treat, when asked for and one fits. */
+  treat?: PlannedDay;
   /** Breakfasts, one per day, when breakfast is planned. */
   breakfasts?: PlannedDay[];
   /** Lunches, one per day, when lunch is planned. */
@@ -139,41 +153,41 @@ export interface WeekPlan {
 // ---------- The plan's meals and slots ----------
 
 /** The meals a plan covers, breakfast first. Dinner only when it doesn't say. */
-export function planMeals(p: { meals?: MealId[] }): MealId[] {
-  const on = MEALS.filter((m) => p.meals?.includes(m));
+export function planMeals(p: { meals?: DayMeal[] }): DayMeal[] {
+  const on = DAY_MEALS.filter((m) => p.meals?.includes(m));
   return on.length ? on : ['dinner'];
 }
 
 type SlotHolder = Pick<WeekPlanOptions, 'fixed' | 'skip' | 'breakfast' | 'lunch'>;
 
 /** A meal's chosen recipes and days off. Dinner's are the plan's `fixed` and `skip`. */
-export function slotsOf(p: SlotHolder, meal: MealId): MealSlots {
+export function slotsOf(p: SlotHolder, meal: DayMeal): MealSlots {
   if (meal === 'dinner') return { fixed: p.fixed ?? {}, skip: p.skip ?? [] };
   return { fixed: p[meal]?.fixed ?? {}, skip: p[meal]?.skip ?? [] };
 }
 
 /** The plan with a meal's chosen recipes and days off replaced. */
-export function withSlots<T extends SlotHolder>(p: T, meal: MealId, slots: MealSlots): T {
+export function withSlots<T extends SlotHolder>(p: T, meal: DayMeal, slots: MealSlots): T {
   return meal === 'dinner' ? { ...p, fixed: slots.fixed, skip: slots.skip } : { ...p, [meal]: slots };
 }
 
-type PlanShape = SlotHolder & { start: string; days: number; meals?: MealId[] };
+type PlanShape = SlotHolder & { start: string; days: number; meals?: DayMeal[] };
 
 /**
  * Turn a meal on or off. Off: its choices and days off go. On: the days before
  * `today` are left out (no meals planned in the past) and the rest are open for the
  * planner to fill. The last meal can't be turned off.
  */
-export function setMealOn<T extends PlanShape>(p: T, meal: MealId, on: boolean, today: string): T {
+export function setMealOn<T extends PlanShape>(p: T, meal: DayMeal, on: boolean, today: string): T {
   const meals = planMeals(p);
   if (on === meals.includes(meal) || (!on && meals.length === 1)) return p;
-  const next = { ...p, meals: MEALS.filter((m) => (m === meal ? on : meals.includes(m))) };
+  const next = { ...p, meals: DAY_MEALS.filter((m) => (m === meal ? on : meals.includes(m))) };
   const past = Array.from({ length: p.days }, (_, d) => addDays(p.start, d)).filter((date) => date < today);
   return withSlots(next, meal, { fixed: {}, skip: on ? past : [] });
 }
 
 /** Drop the choices for these meals from `today` on, so they're planned again (days off stay). */
-export function reopenAhead<T extends SlotHolder>(p: T, meals: MealId[], today: string): T {
+export function reopenAhead<T extends SlotHolder>(p: T, meals: DayMeal[], today: string): T {
   let next = p;
   for (const meal of meals) {
     const s = slotsOf(next, meal);
@@ -208,6 +222,11 @@ function toDay(s: Suggestion, date: string): PlannedDay {
 
 /** Local midnight for a YYYY-MM-DD date (so "days until expiry" counts from that day). */
 const at = (date: string) => new Date(`${date}T12:00:00`);
+
+/** The treat's usual day: the plan's first Saturday or Sunday, else its last day. */
+export function treatDate(dates: string[]): string {
+  return dates.find((d) => [0, 6].includes(at(d).getDay())) ?? dates[dates.length - 1];
+}
 
 export function planWeek(
   recipes: Recipe[],
@@ -414,8 +433,56 @@ export function planWeek(
     leftover = dinner.leftover;
   }
 
+  // The week's treat, from what the dinners leave.
+  let treat: PlannedDay | undefined;
+  if (opts.treat && dates.length) {
+    const weekend = treatDate(dates);
+    const chosenTreat = opts.treatId ? byId.get(opts.treatId) : undefined;
+    let date = weekend;
+    let pick: Suggestion | undefined;
+    if (chosenTreat) {
+      date = opts.treatOn && dates.includes(opts.treatOn) ? opts.treatOn : weekend;
+      pick = suggest([chosenTreat], inv, profile, ratings, { canBuy: 99 }, at(date))[0] ?? {
+        recipe: chosenTreat,
+        have: [],
+        missing: chosenTreat.ingredients.filter((i) => !i.optional).map((i) => i.name),
+        usesExpiring: [],
+        score: 0,
+        reasons: [],
+      };
+    } else {
+      // No weeknight time limit for a treat. "Made with" is a preference, not a rule.
+      const sweets = recipes.filter((r) => recipeMatchesTypes(r, ['dessert']));
+      const gearSweets = wantGear ? withGear(sweets) : [];
+      const bestOn = (on: string) => {
+        const rank = (list: Recipe[]) =>
+          suggest(list, inv, profile, ratings, { canBuy: opts.canBuy, meal: 'dessert' }, at(on)).find(
+            (s) => !used.has(s.recipe.id) && !used.has(dishId(s.recipe)),
+          );
+        return (gearSweets.length ? rank(gearSweets) : undefined) ?? rank(sweets);
+      };
+      // Sooner, to save food: the first day whose best dessert uses something that won't last to the weekend.
+      const lastsTo = (name: string) => inv.some((i) => i.name === name && i.expiresAt >= weekend);
+      for (const on of dates) {
+        if (on >= weekend) break;
+        const s = bestOn(on);
+        if (s && s.usesExpiring.some((name) => !lastsTo(name))) {
+          date = on;
+          pick = s;
+          break;
+        }
+      }
+      pick ??= bestOn(weekend);
+    }
+    if (pick) {
+      treat = toDay(pick, date);
+      inv = applyChanges(inv, changesForCooking(inv, pick.recipe, profile.staples, at(date)));
+    }
+  }
+
   const shopping: string[] = [];
-  for (const d of eaten) for (const m of d.missing) if (!shopping.some((s) => coreName(s) === coreName(m))) shopping.push(m);
+  for (const d of treat ? [...eaten, treat] : eaten)
+    for (const m of d.missing) if (!shopping.some((s) => coreName(s) === coreName(m))) shopping.push(m);
 
   const end = addDays(toISODate(start), opts.days - 1);
   const stillWasted = inv
@@ -429,6 +496,7 @@ export function planWeek(
     days,
     ...(breakfastDays ? { breakfasts: breakfastDays } : {}),
     ...(lunchDays ? { lunches: lunchDays } : {}),
+    ...(treat ? { treat } : {}),
     shopping,
     stillWasted,
   };

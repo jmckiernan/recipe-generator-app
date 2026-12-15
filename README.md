@@ -56,15 +56,21 @@ and Claude for fresh recipe ideas.
   - Hearty doubles the protein and adds toppings.
   - It never adds an allergen. It never sends you shopping for a swap: if you have the
     original ingredient, it keeps it and suggests a smaller portion.
-- **Restaurant copycats:** cheaper homemade takes on dishes from Chipotle, Panera,
-  Chick-fil-A, Taco Bell, Panda Express, and Starbucks. When a restaurant is in your
-  favorites, they rank higher and show the savings per serving.
+- **Restaurant and bakery copycats:** cheaper homemade takes on dishes from Chipotle,
+  Panera, Chick-fil-A, Taco Bell, Panda Express, and Starbucks, and on treats from
+  Starbucks, Panera, Cinnabon, Crumbl, Magnolia Bakery, The Cheesecake Factory, and
+  Auntie Anne's. When a restaurant or bakery is in your favorites, they rank higher and
+  show the savings per serving. The "Copycats" collection gathers them all.
 - **Leftovers:** after "I made this," say how many servings are left. Tonight shows
   "Eat your leftovers first" with a 4-day expiry and an "Ate one" button. Leftovers never
   count as raw ingredients.
 - **Leftover remix:** Tonight's "Or turn it into…" offers 2-3 new dishes per leftover
   (roast chicken → chicken fried rice, chili → chili mac), from recipes the leftover covers
-  an ingredient of, fewest extras first. Allergies are respected; "I made this" uses it up.
+  an ingredient of, fewest extras first. Bakes count too: leftover cake → trifle or cake
+  truffles, cookies → ice cream sandwiches, bread, banana bread or cinnamon rolls → bread
+  pudding or French toast, plain rice → rice pudding. Sweet leftovers only go into sweet
+  dishes and savory ones never into desserts. Allergies are respected; "I made this" uses
+  it up.
 - **Meal prep planner** ("Cooking for the week?" on Tonight):
   - Choose 2–5 dishes, how much you're willing to buy, and whether to make double batches.
   - It picks dishes with different proteins that use up expiring food, without counting the
@@ -194,8 +200,10 @@ and Claude for fresh recipe ideas.
   saved recipes) that use produce in season this month. Recipes you can mostly make from My Food
   come first (the existing matcher decides what you have), then the most seasonal. It also leans
   toward seasonal comfort food: soups and stews in winter (Nov–Feb), grilling and salads in
-  summer (Jun–Aug), and holiday baking from Nov 20 through December. Allergies of whoever
-  you're cooking for are a hard filter, as everywhere else.
+  summer (Jun–Aug), fall baking (apples, pears, pumpkin) from September to Nov 19, and holiday
+  baking from Nov 20 through December. Baking themes use the same dessert and bake tests as the
+  rest of the app, so "Chicken pot pie" is soup-and-stew weather, not holiday baking. Allergies
+  of whoever you're cooking for are a hard filter, as everywhere else.
 - **Collections → 🍃 Seasonal** chip filters every collection to seasonal recipes
   (`/collections?seasonal=1`; "See all" on the home card opens it).
 - **Recipe page:** a small 🍃 next to in-season ingredients.
@@ -203,6 +211,51 @@ and Claude for fresh recipe ideas.
   scoring live in `src/domain/seasonal.ts`, matched with the usual ingredient normalization
   (`src/domain/normalize.ts`). No AI calls, no network, nothing stored, no migration.
   Tests inject the date (`__tests__/seasonal.test.ts`).
+
+## Desserts and baking (new)
+
+Desserts and baked goods are a meal like breakfast, lunch and dinner, not a side.
+The plan, and what's still to do, is in [docs/desserts-and-baking.md](docs/desserts-and-baking.md).
+
+- **Tonight:** the meal switch has **Dessert** (Breakfast / Lunch / Dinner / Dessert / Any).
+  "Kind of recipe" follows the meal: Dessert adds **Cookies & bars**, **Cakes & cupcakes**,
+  **Pies, tarts & crisps**, **Breads & muffins** and **No-bake** and hides soup, salad, pasta,
+  bowls, handhelds and seafood; Dinner hides the baking chips. Switching meals drops chips the
+  new meal hides. AI ideas get the meal too, with baking rules (exact amounts, oven
+  temperature, pan size, a doneness cue, cooling as its own step).
+- **🧁 Sweet ways to use it up** (Tonight): desserts and bakes that use what's about to expire,
+  like banana bread for soft bananas or a crisp for the last apples. Same ranking as Tonight
+  (allergies, taste, budget); hidden while the meal is Dessert, since the list already shows them.
+- **Week plan → 🧁 Weekly treat:** one dessert or bake on the week's first Saturday or Sunday
+  (the last day if there's no weekend), or sooner when a dessert can save food that won't last
+  that long (Tuesday's banana bread for bananas going soft Tuesday). It's picked after the
+  dinners, from what they leave, so it never takes a dinner's ingredients; what it needs joins
+  the shopping list, and what it saves comes off "Won't get used in time". It keeps its day once
+  chosen; swap it like a dinner. The dinner-kind chips hide the baking chips.
+- **Collections:** Desserts, Baking day, and Cookies & bars / Cakes & cupcakes / Pies, tarts &
+  crisps / Breads & muffins once each has 8 recipes. Searching "dessert", "cookies", "pastel" or
+  "baking" finds them. "Under 500 calories" is for meals, so desserts and bakes are left out.
+- **Built-in recipes** (`src/data/bakeRecipes.ts`): banana bread, chocolate chip cookies, cocoa
+  brownies, apple crisp, blueberry muffins, lemon yogurt loaf cake, strawberry shortcake, a
+  chocolate mug cake and frozen yogurt bark, chosen to use up what goes soft first.
+- **Staples:** baking soda, baking powder and vanilla extract are default staples (next to flour
+  and sugar). Profile → Staples has **🧁 Add baking basics** (brown sugar, baking soda, baking
+  powder, vanilla, cinnamon), and first-run setup offers them too.
+- **Recipe page:** desserts and bakes don't get Lighter / Hearty versions (those swapped butter
+  for olive oil and added spinach or a fried egg to brownies); the switch becomes a plain
+  "Per serving" heading.
+- **Money saved** compares a dessert or bake with a bakery treat (35% of your takeout price), not
+  a takeout dinner, so a batch of 36 cookies no longer claims 36 dinners' worth of savings.
+- **How a recipe counts as a dessert or bake** (`src/domain/recipeTypes.ts`): its tags first
+  (`dessert`, `baking`, `lunch`/`dinner`), then its title, read for the dish's form, not its
+  flavor: "Cookies and cream ice cream" is ice cream, "Key lime pie bars" are bars, "Banana bread
+  pudding" is a pudding. Savory look-alikes stay dinners: crab cakes, pot pie, shepherd's pie,
+  egg muffins, English muffins, Yorkshire pudding, biscuits and gravy. Savory bakes (focaccia,
+  cornbread, dinner rolls) are **Breads & muffins** but never desserts. Tested in
+  `__tests__/desserts.test.ts`.
+- **Recipe bank:** desserts are a meal of their own in the generator, with a "sweet" protein
+  family, baking rules in the prompts, and batch servings up to 48. See "Desserts and baking"
+  in `scripts/recipe-bank/README.md` for adding them to the existing bank.
 
 ## First-run setup
 
@@ -1050,7 +1103,7 @@ the front, at most every 6 hours, signed in or not (`src/sync/bank.ts`).
   saved to the bank as drafts for review (`server/bank.ts`).
 - To fill the bank, see `scripts/recipe-bank/README.md`.
 - Collections (`/collections`) group bank, built-in and saved recipes into curated sets
-  (Weeknight in 20, High-protein, No-cook, No-bake desserts, Microwave meals, each cuisine
+  (Weeknight in 20, High-protein, Desserts, Baking day, No-cook, No-bake desserts, Microwave meals, each cuisine
   with 12+ dishes, …), each showing how many you can make now. No-cook, No-bake and
   Microwave come from the bank recipe's tags (`no-cook`, `no-bake`, `microwave`), then the
   title ("No-Cook …", "No-Bake …", "Microwave …", "Mug …"), never the steps, so a recipe
@@ -1182,3 +1235,6 @@ you own. Deploy `server/` somewhere public (Fly.io, Render, or similar) first, a
 - Daily nutrition that also counts leftovers and snacks, and uses packaged-food nutrition
   from barcodes.
 - An App Store build: icon, splash screen, onboarding, and a privacy policy.
+- Desserts and baking, Phase 2: shelf life for baked goods, desserts in meal prep and the
+  household, and analytics. See
+  [docs/desserts-and-baking.md](docs/desserts-and-baking.md).

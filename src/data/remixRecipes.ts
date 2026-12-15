@@ -1,5 +1,5 @@
-// Leftover remixes: built-in recipes that turn last night's dinner into a new
-// dish (src/domain/remix.ts finds them for each leftover on Tonight).
+// Leftover remixes: built-in recipes that turn last night's dinner (or the rest of
+// a cake) into a new dish (src/domain/remix.ts finds them for each leftover on Tonight).
 // "cooked chicken", "cooked rice" and friends are what a leftover stands in for.
 // Only dishes the recipe bank and the other built-ins don't already cover.
 
@@ -284,6 +284,84 @@ export const REMIX_RECIPES: Recipe[] = [
       'Warm the vegetables in olive oil with a little garlic, add the pasta, parmesan and splashes of pasta water until glossy. Finish with lemon.',
     ],
     servings: 2,
+    source: 'builtin',
+  },
+  // ---------- Sweet remixes: leftover cake and cookies ----------
+  // Bread pudding, French toast and strata for day-old bread are in the recipe bank.
+  {
+    id: 'remix-cake-trifle',
+    title: 'Leftover cake trifle',
+    kind: 'recipe',
+    minutes: 85,
+    activeMinutes: 25,
+    cuisine: 'british',
+    tags: ['remix', 'leftovers', 'dessert', 'no-bake', 'make-ahead', 'kid-friendly', 'vegetarian'],
+    ingredients: [
+      i('cake', 'all', '6 cups cubed leftover cake, pound cake, brownies or banana bread (about 1 lb)'),
+      i('instant vanilla pudding mix', 'all', '1 (3.4 oz) box'),
+      i('milk', 'half', '2 cups, cold'),
+      i('heavy cream', 'all', '1½ cups, cold'),
+      i('powdered sugar', 'some', '3 tbsp'),
+      i('vanilla extract', 'some', '1 tsp'),
+      i('strawberry', 'all', '1 lb, hulled and sliced'),
+      i('blueberry', 'some', '1 cup', true),
+    ],
+    steps: [
+      'Whisk the pudding mix and cold milk for 2 min, then let it set 5 min.',
+      'Whisk or beat the cream with the powdered sugar and vanilla to soft peaks, 3–4 min. Fold a third of it into the pudding to lighten it.',
+      'If the cake is dry, drizzle the cubes with a few spoonfuls of milk, orange juice or coffee. Frosting can stay on.',
+      'In a glass bowl (about 3 quarts) or 6 glasses, layer half the cake, half the pudding and half the berries. Repeat, then spread the rest of the whipped cream on top.',
+      'Cover and chill at least 1 hour so the cake soaks up the custard; it keeps 2 days. Scatter the last berries on top to serve.',
+    ],
+    servings: 8,
+    nutrition: { kcal: 495, protein: 6, carbs: 53, fat: 29 },
+    source: 'builtin',
+  },
+  {
+    id: 'remix-cake-truffles',
+    title: 'Cake truffles from leftover cake',
+    kind: 'recipe',
+    minutes: 60,
+    activeMinutes: 30,
+    tags: ['remix', 'leftovers', 'dessert', 'no-bake', 'make-ahead', 'kid-friendly', 'vegetarian'],
+    ingredients: [
+      i('cake', 'all', '4 cups leftover cake, frosting and all (about 1 lb)'),
+      i('cream cheese', 'some', '2–4 oz, softened, if the cake has no frosting', true),
+      i('chocolate chip', 'all', '1½ cups (9 oz), or melting wafers'),
+      i('vegetable oil', 'some', '1 tsp'),
+      i('sprinkle', 'some', '2 tbsp', true),
+    ],
+    steps: [
+      'Crumble the cake into fine crumbs in a bowl, frosting included. Squeeze a handful: it should hold together like soft dough. If it stays crumbly (unfrosted cake), mash in the cream cheese a spoonful at a time.',
+      'Roll into 1-inch balls, about 20, and set them on a parchment-lined plate. Freeze 20 min, until firm.',
+      'Microwave the chocolate chips with the oil in 30-second bursts, stirring each time, until smooth.',
+      'Drop the balls in one at a time, lift out with a fork, tap off the extra chocolate and set back on the parchment. Add sprinkles before the chocolate sets.',
+      'Chill 15 min, until the shells are hard. Keep in the fridge up to 5 days.',
+    ],
+    servings: 10,
+    nutrition: { kcal: 305, protein: 4, carbs: 37, fat: 16 },
+    source: 'builtin',
+  },
+  {
+    id: 'remix-cookie-ice-cream-sandwiches',
+    title: 'Ice cream sandwiches from leftover cookies',
+    kind: 'recipe',
+    minutes: 75,
+    activeMinutes: 15,
+    tags: ['remix', 'leftovers', 'dessert', 'no-bake', 'make-ahead', 'kid-friendly', 'vegetarian'],
+    ingredients: [
+      i('cookie', 'all', '8 leftover cookies, about 3 inches across'),
+      i('ice cream', 'half', '1 pint, any flavor'),
+      i('sprinkle', 'some', '¼ cup, or mini chocolate chips', true),
+    ],
+    steps: [
+      'Let the ice cream sit on the counter 5–10 min, until it scoops easily but isn\'t melting.',
+      'Turn 4 cookies flat side up. Top each with about ⅓ cup ice cream, then a second cookie, flat side down, and press gently until the ice cream reaches the edges.',
+      'Roll the edges in sprinkles or mini chips.',
+      'Wrap each sandwich in plastic wrap and freeze at least 1 hour, until firm. Crisp cookies soften a little in the freezer, which is what you want. Keep frozen up to 2 weeks.',
+    ],
+    servings: 4,
+    nutrition: { kcal: 445, protein: 6, carbs: 56, fat: 22 },
     source: 'builtin',
   },
 ];

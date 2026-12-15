@@ -59,6 +59,25 @@ describe('what a recipe costs you', () => {
   });
 });
 
+describe('baking on a budget', () => {
+  const cookies = recipe({
+    id: 'cookies',
+    servings: 24,
+    ingredients: [ing('flour', '2¼ cups'), ing('sugar', '¾ cup'), ing('butter', '1 cup'), ing('egg', '2'), ing('vanilla extract', '1 tsp'), ing('chocolate chips', '2 cups (12 oz)')],
+  });
+
+  it('buying chocolate chips costs more than buying flour and sugar', () => {
+    expect(missingSpend(cookies, ['chocolate chip'])).toBeCloseTo(4);
+    expect(missingSpend(cookies, ['flour', 'sugar'])).toBeLessThan(1);
+    expect(budgetPenalty(cookies, ['chocolate chip'])).toBeGreaterThan(budgetPenalty(cookies, ['flour', 'sugar']));
+  });
+
+  it('a batch of cookies is cheap by the cookie', () => {
+    expect(costPerServing(cookies)).toBeLessThanOrEqual(0.4);
+    expect(spendPerServing(cookies, ['butter', 'chocolate chip'])).toBeLessThan(0.3);
+  });
+});
+
 describe('Cheap eats', () => {
   it('sorts by spend per serving, then full cost per serving', () => {
     const list = [

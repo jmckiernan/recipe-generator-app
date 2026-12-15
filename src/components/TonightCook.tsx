@@ -6,7 +6,7 @@ import { Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useAppData } from '../state';
 import { mealLine, slotKey } from '../domain/mealCooks';
-import { MEALS, mealAt, type MealId } from '../domain/recipeTypes';
+import { DAY_MEALS, mealAt, type DayMeal } from '../domain/recipeTypes';
 import { slotsOf } from '../domain/weekPlan';
 import { toISODate } from '../domain/shelfLife';
 import { useMealCooks } from './useMealCooks';
@@ -14,7 +14,7 @@ import { useSavedPlan } from './usePlanReminder';
 import { CookAvatar } from './CookPicker';
 import { useColors, Card, Row } from './ui';
 
-const TEST_IDS: Record<MealId, string> = { breakfast: 'tonight-cook-breakfast', lunch: 'tonight-cook-lunch', dinner: 'tonight-cook' };
+const TEST_IDS: Record<DayMeal, string> = { breakfast: 'tonight-cook-breakfast', lunch: 'tonight-cook-lunch', dinner: 'tonight-cook' };
 
 export function TonightCook() {
   const C = useColors();
@@ -25,7 +25,7 @@ export function TonightCook() {
   const now = new Date();
   const today = toISODate(now);
   // Breakfast until 11, lunch until 3; dinner all day, as before.
-  const ahead = MEALS.slice(MEALS.indexOf(mealAt(now)));
+  const ahead = DAY_MEALS.slice(DAY_MEALS.indexOf(mealAt(now)));
   const lines = ahead.flatMap((meal) => {
     const slots = saved ? slotsOf(saved, meal) : undefined;
     if (slots?.skip.includes(today)) return [];

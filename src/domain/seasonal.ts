@@ -1,6 +1,7 @@
 // Seasonal picks: what's in season this month (US, temperate Northern Hemisphere),
 // which recipes use it, and a lean toward seasonal comfort food: soups and stews
-// in winter, grilling and salads in summer, holiday baking from late November.
+// in winter, grilling and salads in summer, fall baking from September and
+// holiday baking from late November.
 // Static and offline: no AI calls, no network. Every function takes the date so
 // tests (and the app) can ask about any day.
 
@@ -9,6 +10,7 @@ import { coreName, ingredientMatches } from './normalize';
 import { countedIngredients, isStaple } from './matcher';
 import { entryFor, type Collection } from './collections';
 import { violatesAllergies } from './taste';
+import { isBaking, isDessert } from './recipeTypes';
 import { getLanguage, t, type TKey } from '../i18n';
 
 /** 1 = January … 12 = December. */
@@ -150,16 +152,18 @@ export function isInSeasonIngredient(ingredient: string, date: Date): boolean {
   return inSeasonMatch(ingredient, date) !== undefined;
 }
 
-export type SeasonalTheme = 'holiday-baking' | 'winter-comfort' | 'summer-grill';
+export type SeasonalTheme = 'holiday-baking' | 'fall-baking' | 'winter-comfort' | 'summer-grill';
 
 export const THEME_LABEL: Record<SeasonalTheme, string> = {
   'holiday-baking': 'Holiday baking',
+  'fall-baking': 'Fall baking',
   'winter-comfort': 'Soup & stew weather',
   'summer-grill': 'Grilling & salad season',
 };
 
 const THEME_KEY: Record<SeasonalTheme, TKey> = {
   'holiday-baking': 'tonight.seasonal.holidayBaking',
+  'fall-baking': 'tonight.seasonal.fallBaking',
   'winter-comfort': 'tonight.seasonal.winterComfort',
   'summer-grill': 'tonight.seasonal.summerGrill',
 };
@@ -183,39 +187,49 @@ export function isHolidayBaking(date: Date): boolean {
   return m === 12 || (m === 11 && date.getDate() >= 20);
 }
 
-/** The comfort themes for this date, strongest first. Spring and early fall have none. */
+/** September to November 19th: apple, pear and pumpkin baking, until holiday baking takes over. */
+export function isFallBaking(date: Date): boolean {
+  const m = monthOf(date);
+  return m >= 9 && m <= 11 && !isHolidayBaking(date);
+}
+
+/** The comfort themes for this date, strongest first. Spring has none. */
 export function themesFor(date: Date): SeasonalTheme[] {
   const m = monthOf(date);
   const out: SeasonalTheme[] = [];
   if (isHolidayBaking(date)) out.push('holiday-baking');
+  if (isFallBaking(date)) out.push('fall-baking');
   if (m === 11 || m === 12 || m === 1 || m === 2) out.push('winter-comfort');
   if (m >= 6 && m <= 8) out.push('summer-grill');
   return out;
 }
 
-const THEME_TEST: Record<SeasonalTheme, { words: RegExp; tags: string[] }> = {
-  'holiday-baking': {
-    words: /\b(cookies?|gingerbread|pies?|cakes?|muffins?|scones?|biscotti|fudge|brownies?|crumble|cobbler|tarts?|banana bread|pumpkin bread|cornbread|cinnamon rolls?|shortbread)\b/,
-    tags: ['baking', 'dessert', 'holiday', 'cookies'],
-  },
-  'winter-comfort': {
-    words: /\b(soups?|stews?|chili|chowder|bisque|braised?|pot roast|casserole|pot pie|ramen|pho|gumbo|goulash|gratin|minestrone)\b/,
-    tags: ['soup', 'stew', 'braise', 'casserole'],
-  },
-  'summer-grill': {
-    words: /\b(grill(ed)?|bbq|barbecue|kebabs?|skewers?|salads?|gazpacho|burgers?|ceviche|caprese)\b/,
-    tags: ['grill', 'grilling', 'bbq', 'salad'],
-  },
-};
+// Baking themes use the app's own dessert and bake tests (domain/recipeTypes), so
+// "Chicken pot pie", crab cakes and potato cakes stay dinners.
+const HOLIDAY_SWEETS = /\b(gingerbread|biscotti|shortbread|fruitcake|panettone|stollen|yule log|rugelach|snickerdoodles?|fudge|toffee|brittle|peppermint|truffles|eggnog|candy canes?)\b/;
+const FALL_SWEETS = /\b(pumpkin|apples?|pears?|cider|pecans?|sweet potato|maple|cranberr(y|ies))\b/;
 
-/** Savory "cakes" that aren't baking. */
-const SAVORY_CAKES = /\b(potato|crab|fish|rice|salmon|tuna|zucchini|veggie|vegetable|savory|corn) cakes?\b/g;
+const hasAnyTag = (tags: string[], ...want: string[]) => tags.some((t) => want.includes(t));
+
+/** Does the recipe fit the theme? `title` is lowercase, `tags` lowercase. */
+const THEME_TEST: Record<SeasonalTheme, (r: Recipe, title: string, tags: string[]) => boolean> = {
+  // Anything baked, plus the no-bake holiday sweets (fudge, toffee, truffles).
+  'holiday-baking': (r, title, tags) => isBaking(r) || (isDessert(r) && (HOLIDAY_SWEETS.test(title) || hasAnyTag(tags, 'holiday', 'christmas'))),
+  // Anything baked, plus apple, pear and pumpkin desserts that aren't baked (pumpkin mousse, caramel apple dip).
+  'fall-baking': (r, title) => isBaking(r) || (isDessert(r) && FALL_SWEETS.test(title)),
+  'winter-comfort': (_r, title, tags) =>
+    /\b(soups?|stews?|chili|chowder|bisque|braised?|pot roast|casserole|pot pie|ramen|pho|gumbo|goulash|gratin|minestrone)\b/.test(title) ||
+    hasAnyTag(tags, 'soup', 'stew', 'braise', 'casserole'),
+  'summer-grill': (_r, title, tags) =>
+    /\b(grill(ed)?|bbq|barbecue|kebabs?|skewers?|salads?|gazpacho|burgers?|ceviche|caprese)\b/.test(title) ||
+    hasAnyTag(tags, 'grill', 'grilling', 'bbq', 'salad'),
+};
 
 /** The first of today's themes this recipe fits, from its title and tags. */
 export function themeMatch(recipe: Recipe, date: Date): SeasonalTheme | undefined {
-  const title = recipe.title.toLowerCase().replace(SAVORY_CAKES, '');
+  const title = recipe.title.toLowerCase();
   const tags = recipe.tags.map((t) => t.toLowerCase());
-  return themesFor(date).find((th) => THEME_TEST[th].words.test(title) || tags.some((t) => THEME_TEST[th].tags.includes(t)));
+  return themesFor(date).find((th) => THEME_TEST[th](recipe, title, tags));
 }
 
 export interface SeasonalInfo {

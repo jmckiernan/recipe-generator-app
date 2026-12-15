@@ -23,7 +23,7 @@ import {
   type WeekPlanOptions,
 } from '../../domain/weekPlan';
 import { afterPaint } from '../../lib/afterPaint';
-import { MEALS, recipeTypeLabel, type MealId, type RecipeTypeId } from '../../domain/recipeTypes';
+import { DAY_MEALS, recipeTypeLabel, type DayMeal, type RecipeTypeId } from '../../domain/recipeTypes';
 import type { PlanNight } from '../../domain/mealCooks';
 import { batchesFor } from '../../domain/household';
 import { RecipeTypePicker } from '../../components/RecipeTypePicker';
@@ -42,7 +42,7 @@ import { weekdayShort } from '../../domain/planReminder';
 import { joinList, t, type TKey } from '../../i18n';
 import { useT } from '../../i18n/LanguageProvider';
 
-const MEAL_LABEL: Record<MealId, TKey> = { breakfast: 'common.breakfast', lunch: 'common.lunch', dinner: 'common.dinner' };
+const MEAL_LABEL: Record<DayMeal, TKey> = { breakfast: 'common.breakfast', lunch: 'common.lunch', dinner: 'common.dinner' };
 
 /** "Tonight" for a dinner plan, "Today" once it has breakfast or lunch too. */
 function dayLabel(date: string, meals = false): string {
@@ -59,7 +59,7 @@ function kindsText(types: RecipeTypeId[], gear: string[], sep = ', '): string {
 }
 
 /** "Breakfasts take up to 25 minutes and lunches up to 30." for the meals planned. */
-function mealTimesText(meals: MealId[]): string | null {
+function mealTimesText(meals: DayMeal[]): string | null {
   const b = meals.includes('breakfast');
   const l = meals.includes('lunch');
   if (b && l) return t('plan.week.mealTimes', { breakfast: MEAL_MINUTES.breakfast, lunch: MEAL_MINUTES.lunch });
@@ -80,14 +80,24 @@ function BreakfastNightChip({ value, onChange }: { value: boolean; onChange: (ne
   );
 }
 
+/** "Weekly treat": a chip that adds one dessert or bake to the week. */
+function TreatChip({ value, onChange }: { value: boolean; onChange: (next: boolean) => void }) {
+  return (
+    <Row>
+      <Chip label={t('plan.week.treat')} active={value} onPress={() => onChange(!value)} />
+      <Muted>{t('plan.week.treatHint')}</Muted>
+    </Row>
+  );
+}
+
 /** Meals: Breakfast · Lunch · Dinner, any of them; the last one on stays on. */
-function MealChips({ value, onChange }: { value: MealId[]; onChange: (meal: MealId, on: boolean) => void }) {
+function MealChips({ value, onChange }: { value: DayMeal[]; onChange: (meal: DayMeal, on: boolean) => void }) {
   const C = useColors();
   return (
     <View style={{ gap: 6 }}>
       <Text style={{ fontSize: 12, fontWeight: '600', color: C.muted, textTransform: 'uppercase', letterSpacing: 0.5 }}>{t('plan.week.meals')}</Text>
       <Row style={{ gap: 6 }}>
-        {MEALS.map((m) => {
+        {DAY_MEALS.map((m) => {
           const on = value.includes(m);
           return <Chip key={m} label={t(MEAL_LABEL[m])} active={on} onPress={() => (on && value.length === 1 ? undefined : onChange(m, !on))} />;
         })}
@@ -118,8 +128,9 @@ export default function PlanScreen() {
   // "Made with": dinners that use any of these appliances.
   const [gear, setGear] = useState<string[]>([]);
   const [breakfastNight, setBreakfastNight] = useState(false);
+  const [treat, setTreat] = useState(false);
   // Meals to plan each day, and leftovers for lunch: a new week starts with the last one's.
-  const [startMeals, setStartMeals] = useState<MealId[]>(['dinner']);
+  const [startMeals, setStartMeals] = useState<DayMeal[]>(['dinner']);
   const [startLeftovers, setStartLeftovers] = useState(false);
   const [note, setNote] = useState<string>();
   // Planning runs after the screen has drawn, so taps stay responsive and
@@ -167,7 +178,7 @@ export default function PlanScreen() {
         for (const d of list) if (d.recipeId) fixed[d.date] = d.recipeId;
         next = withSlots(next, meal, { ...slots, fixed });
       }
-      return { state: next, plan };
+      return { state: { ...next, treatId: plan.treat?.recipeId, treatOn: plan.treat?.date }, plan };
     },
     [allRecipes, bankVersions, items, planningProfile, ratings],
   );
@@ -207,11 +218,11 @@ export default function PlanScreen() {
   // Breakfast or lunch planned too: the screen talks about meals, not dinners.
   const daytime = meals.some((m) => m !== 'dinner');
   const dinnerOn = meals.includes('dinner');
-  const listOf = (meal: MealId): PlannedDay[] => (meal === 'dinner' ? view?.days : meal === 'breakfast' ? view?.breakfasts : view?.lunches) ?? [];
+  const listOf = (meal: DayMeal): PlannedDay[] => (meal === 'dinner' ? view?.days : meal === 'breakfast' ? view?.breakfasts : view?.lunches) ?? [];
   const outdated = !!state && addDays(state.start, state.days - 1) < today;
 
   /** Lunches that are now leftovers have nothing to cook, so no cook either; nor do meals turned off. */
-  const settleCooks = (plan: WeekPlan, off: { date: string; meal: MealId }[] = []) =>
+  const settleCooks = (plan: WeekPlan, off: { date: string; meal: DayMeal }[] = []) =>
     cooks.clearCooks([...off, ...(plan.lunches ?? []).filter((p) => p.leftoversOf && p.date >= today).map((p) => ({ date: p.date, meal: 'lunch' as const }))]);
 
   const makePlan = () =>
@@ -228,6 +239,7 @@ export default function PlanScreen() {
         skip: [],
         fixed: {},
         breakfastNight,
+        treat,
         ...(withMeals ? { meals: startMeals } : {}),
         ...(leftovers ? { leftoverLunch: true } : {}),
       });
@@ -300,7 +312,7 @@ export default function PlanScreen() {
     });
 
   /** Plan a meal from today on, or stop planning it (its cooks go too). */
-  const toggleMeal = (meal: MealId, on: boolean) =>
+  const toggleMeal = (meal: DayMeal, on: boolean) =>
     run(async () => {
       if (!state) return;
       const { state: next, plan } = fill(setMealOn(state, meal, on, today));
@@ -319,17 +331,36 @@ export default function PlanScreen() {
       setNote(t('plan.week.replannedMeals'));
     });
 
-  /** New dinner kinds, gear or breakfast night: keep past nights, re-plan the nights ahead. */
-  const replanFor = (change: Pick<repo.WeekPlanState, 'types' | 'gear' | 'breakfastNight'>) =>
+  /** Another dessert for the weekly treat. With none to swap in, the one you have stays. */
+  const swapTreat = () =>
+    run(async () => {
+      if (!state) return;
+      const { state: next } = fill({ ...state, treatId: undefined, treatOn: undefined }, state.treatId ? [state.treatId] : []);
+      if (!next.treatId) {
+        setNote(t('plan.week.noOtherTreat'));
+        return;
+      }
+      await save(next);
+    });
+
+  /** New dinner kinds, gear, breakfast night or treat: keep past nights, re-plan the nights ahead. */
+  const replanFor = (change: Pick<repo.WeekPlanState, 'types' | 'gear' | 'breakfastNight' | 'treat'>) =>
     run(async () => {
       if (!state) return;
       // Breakfasts and lunches follow only the kinds for every meal (high protein, vegetarian, light).
       const daytimeToo = change.types !== undefined && !sameIds(everyMealTypes(change.types), everyMealTypes(state.types));
       const reopen = planMeals(state).filter((m) => m === 'dinner' || (daytimeToo && DAYTIME_MEALS.includes(m)));
-      const { state: next, plan } = fill(reopenAhead({ ...state, ...change }, reopen, today));
+      // The treat stays put unless it's the treat being turned on or off.
+      const keepTreat = !('treat' in change);
+      const changed = { ...state, ...change, treatId: keepTreat ? state.treatId : undefined, treatOn: keepTreat ? state.treatOn : undefined };
+      const { state: next, plan } = fill(reopenAhead(changed, reopen, today));
       await save(next);
       await settleCooks(plan);
-      const kinds = [kindsText(next.types ?? [], next.gear ?? []), next.breakfastNight ? t('plan.week.breakfastNight').toLowerCase() : '']
+      const kinds = [
+        kindsText(next.types ?? [], next.gear ?? []),
+        next.breakfastNight ? t('plan.week.breakfastNight').toLowerCase() : '',
+        next.treat ? t('plan.week.treatName') : '',
+      ]
         .filter(Boolean)
         .join(', ');
       setNote(t('plan.week.replannedFor', { kinds: kinds || t('plan.week.anyKind') }));
@@ -337,6 +368,7 @@ export default function PlanScreen() {
   const changeTypes = (types: RecipeTypeId[]) => replanFor({ types });
   const changeGear = (gear: string[]) => replanFor({ gear });
   const changeBreakfastNight = (breakfastNight: boolean) => replanFor({ breakfastNight });
+  const changeTreat = (treat: boolean) => replanFor({ treat });
 
   /** Every meal still to cook: not past, not off, not leftovers. */
   const toCook: PlanNight[] = state
@@ -381,7 +413,7 @@ export default function PlanScreen() {
               ? t('plan.week.startBodyMeals', { meals: joinList(startMeals.map((m) => t(MEAL_LABEL[m]).toLowerCase())) })
               : t('plan.week.startBody')}
           </Muted>
-          <MealChips value={startMeals} onChange={(meal, on) => setStartMeals((ms) => MEALS.filter((m) => (m === meal ? on : ms.includes(m))))} />
+          <MealChips value={startMeals} onChange={(meal, on) => setStartMeals((ms) => DAY_MEALS.filter((m) => (m === meal ? on : ms.includes(m))))} />
           {startMeals.includes('lunch') && startDinner && <LeftoverLunchChip value={startLeftovers} onChange={setStartLeftovers} />}
           <Segmented
             label={startDaytime ? t('plan.week.willingToBuyMeal') : t('plan.week.willingToBuy')}
@@ -398,9 +430,10 @@ export default function PlanScreen() {
             />
           )}
           {times && <Muted>{times}</Muted>}
-          <RecipeTypePicker label={startDaytime ? t('plan.week.kindsMeals') : t('plan.week.kinds')} value={types} onChange={setTypes} hideMeals />
+          <RecipeTypePicker label={startDaytime ? t('plan.week.kindsMeals') : t('plan.week.kinds')} value={types} onChange={setTypes} meal="dinner" hideMeals />
           {startDaytime && startDinner && <Muted>{t('plan.week.kindsMealsHint')}</Muted>}
           {startDinner && <BreakfastNightChip value={breakfastNight} onChange={setBreakfastNight} />}
+          <TreatChip value={treat} onChange={setTreat} />
           {startDinner && <MadeWithPicker value={gear} onChange={setGear} counts={gearChoices} />}
           <Button label={busy ? t('plan.week.planning') : t('plan.week.planMyWeek')} onPress={makePlan} disabled={items.length === 0 || busy} />
           {items.length === 0 && <Muted>{t('plan.week.addFoodFirst')}</Muted>}
@@ -412,6 +445,38 @@ export default function PlanScreen() {
       </Page>
     );
   }
+
+  // The week's treat: next to its day's dinner, until its day has passed.
+  const treatDay = view?.treat;
+  const noTreatCard =
+    state.treat && view && !treatDay ? (
+      <Card>
+        <H2>{t('plan.week.treat')}</H2>
+        <Muted>{t('plan.week.noTreat')}</Muted>
+      </Card>
+    ) : null;
+  const treatCard =
+    !state.treat || !treatDay || treatDay.date < today ? null : (
+      <Card key="treat" style={planCols > 1 ? { flex: 1 } : undefined}>
+        <Text style={{ fontSize: 13, fontWeight: '700', color: C.muted, textTransform: 'uppercase' }}>
+          {t('plan.week.treatTitle', { day: dayLabel(treatDay.date) })}
+        </Text>
+        {treatDay.recipeId && (
+          <Link href={{ pathname: '/recipe/[id]', params: { id: treatDay.recipeId } }} asChild>
+            <Pressable>
+              <Text style={{ fontSize: 17, fontWeight: '600', color: C.text }}>{treatDay.title}</Text>
+            </Pressable>
+          </Link>
+        )}
+        {treatDay.usesExpiring.length > 0 && (
+          <Text style={{ color: C.warn, fontSize: 14 }}>{t('plan.week.usesUp', { foods: treatDay.usesExpiring.join(', ') })}</Text>
+        )}
+        {treatDay.missing.length > 0 && <Muted>{t('plan.week.need', { foods: treatDay.missing.join(', ') })}</Muted>}
+        <Row>
+          <Chip label={t('plan.week.swap')} onPress={swapTreat} />
+        </Row>
+      </Card>
+    );
 
   /** Dinner only: one dinner a card, as it has always looked. */
   const dinnerCard = (d: PlannedDay) => {
@@ -459,7 +524,7 @@ export default function PlanScreen() {
   };
 
   /** One meal of a day, when the plan has breakfast or lunch too. `i`: the day's place in the plan. */
-  const mealBlock = (meal: MealId, p: PlannedDay, i: number, first: boolean) => {
+  const mealBlock = (meal: DayMeal, p: PlannedDay, i: number, first: boolean) => {
     const off = slotsOf(state, meal).skip.includes(p.date);
     const leftovers = !off && !!p.leftoversOf;
     const cooked = !off && !!p.recipeId;
@@ -538,7 +603,12 @@ export default function PlanScreen() {
     );
   };
 
-  const dayCards = (view?.days ?? []).flatMap((d, i) => (d.date < today ? [] : [daytime ? mealsCard(d, i) : dinnerCard(d)]));
+  // The week's treat goes next to its day.
+  const dayCards = (view?.days ?? []).flatMap((d, i) => {
+    if (d.date < today) return [];
+    const card = daytime ? mealsCard(d, i) : dinnerCard(d);
+    return treatCard && treatDay?.date === d.date ? [card, treatCard] : [card];
+  });
 
   const times = mealTimesText(meals);
   const sideCol = (
@@ -547,9 +617,10 @@ export default function PlanScreen() {
         <MealChips value={meals} onChange={toggleMeal} />
         {meals.includes('lunch') && dinnerOn && <LeftoverLunchChip value={!!state.leftoverLunch} onChange={toggleLeftovers} />}
         {times && <Muted>{times}</Muted>}
-        <RecipeTypePicker label={daytime ? t('plan.week.kindsMeals') : t('plan.week.kinds')} value={state.types ?? []} onChange={changeTypes} hideMeals />
+        <RecipeTypePicker label={daytime ? t('plan.week.kindsMeals') : t('plan.week.kinds')} value={state.types ?? []} onChange={changeTypes} meal="dinner" hideMeals />
         {daytime && dinnerOn && <Muted>{t('plan.week.kindsMealsHint')}</Muted>}
         {dinnerOn && <BreakfastNightChip value={!!state.breakfastNight} onChange={changeBreakfastNight} />}
+        <TreatChip value={!!state.treat} onChange={changeTreat} />
         {dinnerOn && <MadeWithPicker value={state.gear ?? []} onChange={changeGear} counts={gearChoices} />}
         <Muted>{daytime ? t('plan.week.changingReplansMeals') : t('plan.week.changingReplans')}</Muted>
       </Card>
@@ -612,8 +683,9 @@ export default function PlanScreen() {
   ) : (
     <View style={{ gap: 12 }}>
       {planning && planningNote}
-      <View style={planning ? { opacity: 0.5 } : undefined}>
+      <View style={planning ? { opacity: 0.5, gap: 12 } : { gap: 12 }}>
         <Grid columns={planCols}>{dayCards}</Grid>
+        {noTreatCard}
       </View>
     </View>
   );

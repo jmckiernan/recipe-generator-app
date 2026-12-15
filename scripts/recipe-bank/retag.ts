@@ -1,15 +1,23 @@
-// Read-only check of the published bank against the "long waits are never quick" rule.
-// Lists every row whose 'quick' tag would come off, and every 'quick' version
-// that still needs a long wait (so should be unpublished). It never writes:
-// changing published rows needs the owner's go-ahead and is done separately.
+// Tag checks on the published bank.
 //
 //   npm run bank -- retag --dry-run [--json out.json]
+//     Read-only check against the "long waits are never quick" rule: every row whose
+//     'quick' tag would come off, and every 'quick' version that still needs a long
+//     wait (so should be unpublished).
+//
+//   npm run bank -- retag --desserts [--dry-run]
+//     Sweets the app counts as desserts get the tags the build now gives them
+//     (validate.ts sweetTags): 'dessert', 'baking' when baked, never 'side'.
+//     --dry-run lists the changes; without it the rows are updated in place and stay
+//     published, and phones pick the new tags up on their next check. Only with the
+//     owner's go-ahead: it writes to the production bank.
 //
 // Reads with SUPABASE_URL and SUPABASE_SECRET_KEY (or SUPABASE_SERVICE_ROLE_KEY).
 
 import { waitAhead, waitPhrase, readyMinutes, type WaitKind } from '../../src/domain/waitTime';
 import type { Recipe } from '../../src/domain/types';
-import { PAGE } from './supabase';
+import { PAGE, type BankTable } from './supabase';
+import { sweetTags } from './validate';
 
 export interface BankRow {
   id: string;
@@ -92,6 +100,54 @@ export function formatReport(rep: RetagReport): string {
     '',
     'Dry run: nothing was changed.',
   ].join('\n');
+}
+
+export interface SweetRetag {
+  id: string;
+  title: string;
+  before: string[];
+  after: string[];
+  /** The row's recipe with the new tags, ready to write back. */
+  entry: { id: string; variant_of: string | null; variant: 'quick' | 'high-protein' | null; recipe: Recipe };
+}
+
+/** Published sweets whose tags don't say so yet, with the tags they'd get. Rows already right are left out. */
+export function sweetRetags(rows: BankRow[]): SweetRetag[] {
+  const out: SweetRetag[] = [];
+  for (const row of rows) {
+    const before = row.recipe.tags ?? row.tags ?? [];
+    const recipe = { ...row.recipe, tags: before };
+    const after = sweetTags(recipe);
+    if (after.length === before.length && after.every((t) => before.includes(t))) continue;
+    out.push({
+      id: row.id,
+      title: recipe.title,
+      before,
+      after,
+      entry: { id: row.id, variant_of: row.variant_of, variant: row.variant, recipe: { ...recipe, tags: after } },
+    });
+  }
+  return out;
+}
+
+export function formatSweetRetags(list: SweetRetag[], dryRun: boolean): string {
+  const count = (pred: (x: SweetRetag) => boolean) => list.filter(pred).length;
+  const diff = (x: SweetRetag) =>
+    [...x.after.filter((t) => !x.before.includes(t)).map((t) => `+${t}`), ...x.before.filter((t) => !x.after.includes(t)).map((t) => `-${t}`)].join(' ');
+  return [
+    `Sweets to retag: ${list.length}`,
+    `  +dessert ${count((x) => !x.before.includes('dessert'))}, +baking ${count((x) => !x.before.includes('baking') && x.after.includes('baking'))}, -side ${count((x) => x.before.includes('side'))}`,
+    '',
+    ...list.map((x) => `- ${x.id} | ${x.title} | ${diff(x)}`),
+    '',
+    dryRun ? 'Dry run: nothing was changed. Run without --dry-run to update these rows.' : '',
+  ].join('\n');
+}
+
+/** Write the new tags. The rows stay published; the table's trigger bumps updated_at so phones fetch them. */
+export async function applySweetRetags(table: Pick<BankTable, 'updateRecipe'>, list: SweetRetag[]): Promise<number> {
+  for (const x of list) await table.updateRecipe(x.entry);
+  return list.length;
 }
 
 /** Every published row, PAGE at a time, over the REST API. Reads only. */

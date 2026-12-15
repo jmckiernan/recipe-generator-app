@@ -7,6 +7,7 @@ import { coreName, ingredientMatches } from './normalize';
 import { violatesAllergies } from './taste';
 import { addMacros, estimateMacros, ingredientMacros, ingredientServing, recipeMacros, type Macros } from './nutrition';
 import { highProteinPlan } from './proteinVersion';
+import { isBaking, isDessert } from './recipeTypes';
 import { t, type TKey } from '../i18n';
 
 /** Calories per serving: the recipe's own nutrition when it has it, else the rough estimate (see nutrition.ts). */
@@ -52,6 +53,19 @@ export interface Variant {
 const SUFFIX: Record<Exclude<Style, 'classic'>, string> = { lighter: 'lighter', hearty: 'hearty', 'high-protein': 'high-protein' };
 
 /**
+ * Lighter, hearty and high protein are rules for savory meals (lean protein, more
+ * vegetables, a fried egg on top, half again as much chicken). Baking is chemistry:
+ * butter can't become olive oil in a cookie, Greek yogurt changes a cheesecake, and
+ * brownies don't want spinach. Desserts and bakes only come as they are (a bank
+ * dessert's own curated high-protein version still shows).
+ */
+export function hasStyles(recipe: Recipe): boolean {
+  return !isDessert(recipe) && !isBaking(recipe);
+}
+
+/**
+ * Desserts and bakes (see hasStyles) always come back as the classic recipe.
+ *
  * @param allergies Never added by a version. The high-protein version also leaves out
  *   anything in `avoid` (your dislikes) when it adds food.
  * @param have Optional "is this in my kitchen?" check. When you have the original
@@ -65,7 +79,7 @@ export function makeVariant(
   have?: (name: string) => boolean,
   avoid: string[] = [],
 ): Variant {
-  if (style === 'classic') {
+  if (style === 'classic' || !hasStyles(recipe)) {
     const macros = recipeMacros(recipe);
     return { recipe, changes: [], kcal: macros.kcal, macros };
   }
