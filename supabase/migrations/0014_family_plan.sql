@@ -27,11 +27,14 @@
 -- Which plan someone is on (plan_status below), first match wins:
 --   their own paid or family plan in user_plans (while paid_until is unset or ahead)
 --   → a Family plan bought by someone in their household (if they're among the 6 covered)
+--   → paid time the admin gave them (plan_grants, if 0013_admin_controls.sql has run)
 --   → a free week from an invite (referral_rewards, 0012) counts as paid
 --   → free.
 --
--- 0004 and 0012 hold older versions of use_quota. If you ever run either of them
--- again, run this file again afterwards.
+-- 0004, 0012 and 0013_admin_controls.sql hold older versions of use_quota that
+-- don't know about Family: run this file after them, and again if you ever run
+-- one of them again. (If 0013_admin_controls.sql ran after this, Family payers
+-- would be counted as free.)
 --
 -- Change a number:  update public.plan_limits set daily_limit = 20 where plan = 'paid' and kind = 'ai';
 -- Make someone family by hand:
@@ -75,7 +78,7 @@ on conflict (plan, kind) do update set daily_limit = excluded.daily_limit, perio
 -- Returns {plan, source, pool, payer, max_people}:
 --   plan    free | paid | family
 --   source  own (their own subscription) | household (a family member pays)
---           | invite (a free week from an invite) | none
+--           | gift (paid time from the admin) | invite (a free week from an invite) | none
 --   pool    the user whose usage_daily rows count this person's use: the payer
 --           on a Family plan, otherwise the person themselves
 --   payer   who pays for the Family plan (null on other plans)
@@ -94,6 +97,7 @@ declare
   v_joined timestamptz;
   v_payer  uuid;
   v_place  integer;
+  v_gift   boolean;
 begin
   select up.plan into v_own
     from public.user_plans up
@@ -127,6 +131,16 @@ begin
         return jsonb_build_object('plan', 'family', 'source', 'household', 'pool', v_payer,
           'payer', v_payer, 'max_people', c_family_people);
       end if;
+    end if;
+  end if;
+
+  -- Paid time the admin gave them (plan_grants, from 0013_admin_controls.sql, if it has run).
+  -- Looked up by name so this file also runs where that table doesn't exist.
+  if to_regclass('public.plan_grants') is not null then
+    execute 'select exists (select 1 from public.plan_grants g where g.user_id = $1 and g.paid_until > now())'
+      into v_gift using p_user;
+    if v_gift then
+      return jsonb_build_object('plan', 'paid', 'source', 'gift', 'pool', p_user, 'payer', null, 'max_people', c_family_people);
     end if;
   end if;
 

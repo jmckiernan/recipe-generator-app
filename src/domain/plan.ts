@@ -42,8 +42,8 @@ export interface BillingRow {
 /** What my_plan() returns (0014_family_plan.sql). */
 export interface MyPlan {
   plan: PlanName;
-  /** own | household (someone in the household pays for Family) | invite (a free week) | none */
-  source: 'own' | 'household' | 'invite' | 'none';
+  /** own | household (someone in the household pays for Family) | gift (paid time from the admin) | invite (a free week) | none */
+  source: 'own' | 'household' | 'gift' | 'invite' | 'none';
   usage: { kind: string; period: Period; used: number; limit: number }[];
   family?: { payer_name: string | null; is_payer: boolean; people: number; max_people: number };
 }

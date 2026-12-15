@@ -593,7 +593,9 @@ To turn this on:
 
 1. Run `supabase/migrations/0004_usage_limits.sql`, then `0014_family_plan.sql` (it needs
    0001 and 0012 too), in the Supabase SQL Editor. 0014 sets the numbers above; running it
-   again puts them back.
+   again puts them back. Run 0014 after any other migration that redefines `use_quota`
+   (0004, 0012, and Admin controls' `0013_admin_controls.sql`), and again if you re-run one
+   of those: theirs don't know about Family. 0014 keeps Admin controls' paid time.
 2. In Supabase, open **Project Settings → API Keys** and create (or copy) a **secret key**
    (`sb_secret_…`). In Netlify, add it as `SUPABASE_SECRET_KEY`, marked secret, Functions
    scope only. This key can read and write everything, so it must never go in the app or in

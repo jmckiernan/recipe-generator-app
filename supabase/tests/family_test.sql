@@ -178,4 +178,47 @@ do $$ begin
 end $$;
 reset role;
 
+-- Paid time from the admin (plan_grants, from 0013_admin_controls.sql). Everything above
+-- ran without that table; here it's the real one if that migration ran, or a stand-in.
+create table if not exists public.plan_grants (user_id uuid primary key, paid_until timestamptz not null);
+grant select, insert, update, delete on public.plan_grants to service_role;
+delete from public.plan_grants;
+
+set role service_role;
+do $$
+declare
+  x  uuid := '00000000-0000-0000-0000-0000000000ff';
+  m1 uuid := '00000000-0000-0000-0000-0000000000a1';
+  r  jsonb;
+begin
+  insert into public.plan_grants (user_id, paid_until) values (x, now() + interval '7 days');
+  r := public.plan_status(x);
+  if r->>'plan' <> 'paid' or r->>'source' <> 'gift' or (r->>'pool')::uuid <> x then raise exception 'FAIL gift: %', r; end if;
+  r := public.use_quota(x, 'ai', 0);
+  if r->>'plan' <> 'paid' or (r->>'limit')::int <> 15 or (r->>'shared')::boolean then raise exception 'FAIL gift allowance: %', r; end if;
+
+  -- Ended: free again.
+  update public.plan_grants set paid_until = now() - interval '1 minute' where user_id = x;
+  if public.plan_status(x)->>'plan' <> 'free' then raise exception 'FAIL ended gift'; end if;
+
+  -- Covered by the household's Family plan: the shared allowance wins over a gift.
+  insert into public.plan_grants (user_id, paid_until) values (m1, now() + interval '7 days');
+  r := public.plan_status(m1);
+  if r->>'plan' <> 'family' or r->>'source' <> 'household' then raise exception 'FAIL gift inside a family: %', r; end if;
+  delete from public.plan_grants;
+end $$;
+reset role;
+
+select set_config('test.uid', '00000000-0000-0000-0000-0000000000ff', false);
+insert into public.plan_grants (user_id, paid_until) values ('00000000-0000-0000-0000-0000000000ff', now() + interval '7 days');
+set role authenticated;
+do $$
+declare r jsonb := public.my_plan();
+begin
+  if r->>'plan' <> 'paid' or r->>'source' <> 'gift' then raise exception 'FAIL my_plan gift: %', r; end if;
+end $$;
+reset role;
+select set_config('test.uid', '', false);
+delete from public.plan_grants;
+
 select 'family plan tests passed';
