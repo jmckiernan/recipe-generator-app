@@ -1,5 +1,5 @@
 import { formatClock, formatDuration, parseStepTimes } from '../src/domain/cookTimes';
-import { cookChecklist, cookSteps } from '../src/domain/cookMode';
+import { cookChecklist, cookSteps, stepParts } from '../src/domain/cookMode';
 import { applySwaps, decodeSwaps, encodeSwaps, haveLabel, swapOptions, SWAPS, swapsListedFor, type SwapContext } from '../src/domain/swaps';
 import { changesForCooking, findItemFor } from '../src/domain/inventory';
 import { violatesAllergies } from '../src/domain/taste';
@@ -71,10 +71,14 @@ describe('cook mode steps and checklist', () => {
     const r = recipe({ steps: ['Whisk in 1 cup buttermilk.', 'Cook 2 minutes per side.'] });
     expect(cookSteps(r, 2)).toEqual([{ text: 'Whisk in 2 cups buttermilk.' }, { text: 'Cook 2 minutes per side.' }]);
   });
-  test('quick ideas and recipes with no steps get one "Put it together" step', () => {
+  test('recipes with no steps, and one-step quick ideas, get one "Put it together" step', () => {
     expect(cookSteps(recipe({ steps: [] }))).toEqual([{ title: 'Put it together', text: expect.any(String) }]);
-    const a = cookSteps(recipe({ kind: 'assembly', steps: ['Toast the bread.', 'Add the egg.'] }));
+    const a = cookSteps(recipe({ kind: 'assembly', steps: ['Toast the bread. Add the egg.'] }));
     expect(a).toEqual([{ title: 'Put it together', text: 'Toast the bread. Add the egg.' }]);
+  });
+  test('a quick idea with several steps gets a page per step, not one wall of text', () => {
+    const a = cookSteps(recipe({ kind: 'assembly', steps: ['Toast the bread.', ' ', 'Add the egg.'] }));
+    expect(a).toEqual([{ text: 'Toast the bread.' }, { text: 'Add the egg.' }]);
   });
   test('checklist scales amounts and shows swaps', () => {
     const sw = SWAPS.find((x) => x.id === 'buttermilk-milk-lemon')!;
@@ -86,6 +90,38 @@ describe('cook mode steps and checklist', () => {
   test('checklist falls back to the amounts table', () => {
     const r = recipe({ ingredients: [{ name: 'onion', use: 'half' }] });
     expect(cookChecklist(r, 1, {}, (n) => (n === 'onion' ? '1 medium' : undefined))[0].label).toBe('1 medium onion');
+  });
+});
+
+describe('a step is broken into short paragraphs', () => {
+  const texts = (s: string) => stepParts(s).map((p) => p.text);
+
+  test('one paragraph per sentence', () => {
+    expect(
+      texts(
+        "Rinse the strawberries, pat them dry, then hull and quarter them. Put them in a wide bowl! Toss gently? Don't bruise them.",
+      ),
+    ).toEqual(['Rinse the strawberries, pat them dry, then hull and quarter them.', 'Put them in a wide bowl!', 'Toss gently?', "Don't bruise them."]);
+  });
+  test('a one-sentence step stays whole, and blank text gives nothing', () => {
+    expect(texts('Cook 2 minutes per side.')).toEqual(['Cook 2 minutes per side.']);
+    expect(texts('   ')).toEqual([]);
+  });
+  test('numbers, abbreviations and lowercase words after a period do not split a sentence', () => {
+    expect(texts('Add 1.5 cups milk and cook 3-4 min. per side, e.g. Parmesan or cheddar.')).toEqual([
+      'Add 1.5 cups milk and cook 3-4 min. per side, e.g. Parmesan or cheddar.',
+    ]);
+  });
+  test('quotes and brackets stay with their sentence', () => {
+    expect(texts('Say "when." Then pour (slowly.) Done.')).toEqual(['Say "when."', 'Then pour (slowly.)', 'Done.']);
+  });
+  test('"ready when" sentences are marked as the cue to look for', () => {
+    const parts = stepParts(
+      "Let them macerate 15 minutes. They're ready when a glossy syrup has pooled. It’s done when golden. You'll know by the smell. Ready when soft. Serve.",
+    );
+    expect(parts.map((p) => p.cue)).toEqual([false, true, true, true, true, false]);
+    expect(stepParts('Están listas cuando suelten jugo.')[0].cue).toBe(true);
+    expect(stepParts('Cook until ready, when you like.')[0].cue).toBe(false);
   });
 });
 
