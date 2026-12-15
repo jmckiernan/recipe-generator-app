@@ -90,7 +90,6 @@ function FoodRecipeScreen() {
   const wide = useWide();
   const parsed = parseVariantId(id);
   const base = data.findRecipe(parsed.baseId);
-  const sourceLink = webLink(base?.sourceUrl);
   // A bank dish and its ready-made 20-minute / high-protein versions share one rating.
   const dishId = base?.variantOf ?? parsed.baseId;
   // An explicit version in the link wins; otherwise Protein first or your goal picks the default (below).
@@ -288,6 +287,8 @@ function FoodRecipeScreen() {
   }
   const pans = panNotes(recipe, batches, units, amountOf);
   const bigger = batches > 1 && !panPlan(recipe, batches) ? ` ${t('plan.recipe.biggerBatch')}` : '';
+  // Only a web link opens: a recipe can come from a household member.
+  const sourceLink = webLink(base.sourceUrl);
 
   return (
     <Page maxWidth={1100}>
