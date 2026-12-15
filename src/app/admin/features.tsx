@@ -26,13 +26,16 @@ function FeatureAccessSetting() {
   const db = useSQLiteContext();
   const { appSettings, refresh } = useAppData();
   const saved = appSettings.featureAccess;
-  const [value, setValue] = useState<FeatureAccess>(saved);
+  // Only your changes are kept here, over what's saved: the saved choices show once they're
+  // read, also when this is the first page opened, and Save sends no defaults you never chose.
+  const [edits, setEdits] = useState<Partial<FeatureAccess>>({});
+  const value: FeatureAccess = { ...saved, ...edits };
   const { busy, note, setNote, run } = useAction();
   const same = FEATURE_IDS.every((id) => value[id] === saved[id]);
   const isDefault = FEATURE_IDS.every((id) => value[id] === DEFAULT_FEATURE_ACCESS[id]);
   const set = (id: FeatureId, access: Access) => {
     setNote(undefined);
-    setValue((v) => ({ ...v, [id]: access }));
+    setEdits((e) => ({ ...e, [id]: access }));
   };
 
   const save = () =>
@@ -66,7 +69,7 @@ function FeatureAccessSetting() {
       ))}
       <Row>
         <Button label={busy ? 'Saving…' : 'Save for everyone'} onPress={save} disabled={busy || same} />
-        {!isDefault && <Button label="Back to the defaults" kind="secondary" onPress={() => setValue({ ...DEFAULT_FEATURE_ACCESS })} disabled={busy} />}
+        {!isDefault && <Button label="Back to the defaults" kind="secondary" onPress={() => setEdits({ ...DEFAULT_FEATURE_ACCESS })} disabled={busy} />}
       </Row>
       <Muted>Default: everything free except the AI high-protein version.</Muted>
       <NoteLine note={note} />
