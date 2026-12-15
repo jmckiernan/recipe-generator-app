@@ -17,7 +17,7 @@ const when = (iso: string) => new Date(iso).toLocaleString('en-US', { dateStyle:
 
 export default function AdminActivity() {
   return (
-    <AdminPage title="Activity log" intro="Every admin change: settings, limits, paid time, resets and promotion codes. Changes made in the Supabase SQL Editor show without a name.">
+    <AdminPage title="Activity log" intro="Every admin change: settings, limits, paid time, resets, promotion codes and recipe bank changes. Changes made in the Supabase SQL Editor show without a name.">
       <ActivityList />
     </AdminPage>
   );
@@ -75,12 +75,18 @@ function ActivityList() {
 function Entry({ e, first }: { e: ActivityEntry; first: boolean }) {
   const C = useColors();
   const target = e.target_user;
+  // A deleted draft has no page to open.
+  const recipe = (e.action === 'bank_status' || e.action === 'bank_edit') && typeof e.detail?.id === 'string' ? e.detail.id : undefined;
   return (
     <View style={{ gap: 2, paddingTop: first ? 0 : 10, borderTopWidth: first ? 0 : 1, borderColor: C.border }}>
       <Text style={{ color: C.text, fontSize: 15 }}>{describeActivity(e)}</Text>
       {target ? (
         <Pressable accessibilityRole="link" onPress={() => router.navigate({ pathname: '/admin/user/[id]', params: { id: target } })}>
           <Text style={{ color: C.primary, fontSize: 14 }}>{e.target_email ?? 'a deleted account'}</Text>
+        </Pressable>
+      ) : recipe ? (
+        <Pressable accessibilityRole="link" onPress={() => router.navigate({ pathname: '/admin/bank/[id]', params: { id: recipe } })}>
+          <Text style={{ color: C.primary, fontSize: 14 }}>Open the recipe ({recipe})</Text>
         </Pressable>
       ) : null}
       <Text style={{ color: C.muted, fontSize: 12 }}>

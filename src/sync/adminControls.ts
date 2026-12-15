@@ -15,14 +15,14 @@ const NOT_ADMIN = "Only the app's admin can do this. Sign in with your admin acc
 
 const missing = (m: string) => /could not find the (function|table)|does not exist|schema cache/i.test(m);
 
-/** A friendlier message for what Supabase sends back. */
-export function adminError(e: { code?: string; message: string }): Error {
-  if (e.code === 'PGRST202' || e.code === '42883' || e.code === '42P01' || missing(e.message)) return new Error(RUN_0016);
+/** A friendlier message for what Supabase sends back. `run` says which update adds what's missing. */
+export function adminError(e: { code?: string; message: string }, run = RUN_0016): Error {
+  if (e.code === 'PGRST202' || e.code === '42883' || e.code === '42P01' || missing(e.message)) return new Error(run);
   if (e.code === '42501' || /row-level security|permission denied/i.test(e.message)) return new Error(NOT_ADMIN);
   return new Error(e.message);
 }
 
-function client(): SupabaseClient {
+export function client(): SupabaseClient {
   const sb = getSupabase();
   if (!sb) throw new Error('Admin needs the hosted app (Supabase isn’t set up in this build).');
   return sb;

@@ -36,6 +36,7 @@ import { addDays, daysUntil, toISODate } from '../../domain/shelfLife';
 import * as repo from '../../db/repo';
 import { Button, useColors, Card, Chip, H2, Muted, Row } from '../../components/ui';
 import { Columns, Grid, Page, Segmented, useMainColumns, useWide } from '../../components/layout';
+import { AnnouncementBanner } from '../../components/AnnouncementBanner';
 import { CookPicker } from '../../components/CookPicker';
 import { useMealCooks } from '../../components/useMealCooks';
 import { weekdayShort } from '../../domain/planReminder';
@@ -406,6 +407,7 @@ export default function PlanScreen() {
     const times = mealTimesText(startMeals);
     return (
       <Page title={t('plan.week.title')} subtitle={startDaytime ? t('plan.week.startSubtitleMeals') : t('plan.week.startSubtitle')} maxWidth={820}>
+        <AnnouncementBanner />
         <Card style={wide ? { padding: 24, gap: 12 } : undefined}>
           <H2>{startDaytime ? t('plan.week.startHeadingMeals') : t('plan.week.startHeading')}</H2>
           <Muted>
@@ -692,6 +694,7 @@ export default function PlanScreen() {
 
   return (
     <Page title={t('plan.week.title')} subtitle={daytime ? t('plan.week.viewSubtitleMeals') : t('plan.week.viewSubtitle')}>
+      <AnnouncementBanner />
       <Columns main={main} side={sideCol} sideWidth={320} />
     </Page>
   );

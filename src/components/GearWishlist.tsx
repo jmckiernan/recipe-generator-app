@@ -11,7 +11,7 @@ import { useAppData } from '../state';
 import { equipmentById, gearLabel } from '../domain/equipment';
 import { affiliateNote, amazonDisclosure, gearLinks, storeRegionOk } from '../domain/affiliate';
 import { deviceLocale } from '../domain/units';
-import { AFFILIATE_IDS } from '../lib/affiliateConfig';
+import { useShopLinks } from './useShopLinks';
 import { useT } from '../i18n/LanguageProvider';
 import { StoreLink } from './GearLinks';
 import { useGearWishlist } from './useGearWishlist';
@@ -22,8 +22,10 @@ export function GearWishlist() {
   const C = useColors();
   const { findRecipe } = useAppData();
   const { wishlist, gotIt, remove } = useGearWishlist();
+  const shop = useShopLinks();
   if (!wishlist.length) return null;
-  const stores = storeRegionOk(deviceLocale());
+  // Admin → Content can turn the store links off; the list itself stays.
+  const stores = shop.gear && storeRegionOk(deviceLocale());
 
   return (
     <Card>
@@ -34,7 +36,7 @@ export function GearWishlist() {
         if (!tool) return null;
         const name = gearLabel(w.id);
         const recipes = w.recipeIds.map((id) => findRecipe(id)).filter((r): r is NonNullable<typeof r> => !!r);
-        const links = gearLinks(tool, AFFILIATE_IDS);
+        const links = gearLinks(tool, shop.ids);
         return (
           <View key={w.id} style={{ gap: 6, paddingVertical: 8, borderTopWidth: 1, borderTopColor: C.border }} testID={`gear-wish-${w.id}`}>
             <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>

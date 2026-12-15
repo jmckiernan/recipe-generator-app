@@ -67,25 +67,33 @@ export function parseReferralSettings(v: unknown): ReferralSettings {
 
 // ---------- Pausing AI ----------
 
+/** 'ai': the AI features. 'all': every feature that goes through the server's API (maintenance). */
+export type PauseScope = 'ai' | 'all';
+
 export interface AiPause {
   paused: boolean;
+  /** What the pause stops. */
+  scope: PauseScope;
   /** Shown to people while AI is paused; empty = the standard message. */
   message: string;
   /** The same in Spanish; empty = the English message (or the standard one in Spanish). */
   messageEs: string;
 }
 
-export const DEFAULT_AI_PAUSE: AiPause = { paused: false, message: '', messageEs: '' };
+export const DEFAULT_AI_PAUSE: AiPause = { paused: false, scope: 'ai', message: '', messageEs: '' };
 export const AI_PAUSE_MESSAGE_MAX = 300;
 /** Same words as the server's DEFAULT_PAUSE_MESSAGE. */
 export const DEFAULT_PAUSE_MESSAGE = 'AI features are taking a short break. Everything else in FridgeChef still works. Try again a little later.';
+/** Same words as the server's DEFAULT_MAINTENANCE_MESSAGE. */
+export const DEFAULT_MAINTENANCE_MESSAGE =
+  'FridgeChef’s online features are taking a short break for maintenance. Your food, recipes and plans on this phone still work. Try again a little later.';
 
 const text = (v: unknown) => (typeof v === 'string' ? v.trim().slice(0, AI_PAUSE_MESSAGE_MAX) : '');
 
 export function parseAiPause(v: unknown): AiPause {
   const o = obj(v);
   if (!o) return { ...DEFAULT_AI_PAUSE };
-  return { paused: o.paused === true, message: text(o.message), messageEs: text(o.messageEs) };
+  return { paused: o.paused === true, scope: o.scope === 'all' ? 'all' : 'ai', message: text(o.message), messageEs: text(o.messageEs) };
 }
 
 // ---------- Daily AI spending cap ----------

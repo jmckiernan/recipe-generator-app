@@ -11,6 +11,9 @@ export const ADMIN_SCREENS: { name: string; title: string }[] = [
   { name: 'admin/features', title: 'Free & paid' },
   { name: 'admin/invites', title: 'Invites' },
   { name: 'admin/ai', title: 'AI' },
+  { name: 'admin/content', title: 'Content' },
+  { name: 'admin/bank', title: 'Recipe bank' },
+  { name: 'admin/bank/[id]', title: 'Recipe' },
   { name: 'admin/activity', title: 'Activity log' },
   { name: 'admin/guide', title: 'Feature guide' },
 ];

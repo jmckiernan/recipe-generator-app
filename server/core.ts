@@ -859,7 +859,9 @@ async function paidOnly(route: Route, body: unknown, ctx: ApiContext): Promise<{
 async function aiStopped(ctx: ApiContext, lang: Lang): Promise<{ status: number; body: unknown } | undefined> {
   if (!ctx.settings) return undefined;
   const s = await ctx.settings();
-  if (s.aiPause.paused) return { status: 503, body: { error: pauseMessage(s.aiPause, lang), aiPaused: true } };
+  if (s.aiPause.paused) {
+    return { status: 503, body: { error: pauseMessage(s.aiPause, lang), aiPaused: true, ...(s.aiPause.scope === 'all' ? { maintenance: true } : {}) } };
+  }
   const budget = s.aiDailyBudgetUsd;
   if (!(budget > 0)) return undefined;
   const capped = { status: 503, body: { error: AI_BUDGET_MESSAGE, aiBudget: true } };
@@ -874,12 +876,20 @@ async function aiStopped(ctx: ApiContext, lang: Lang): Promise<{ status: number;
   return undefined;
 }
 
+/**
+ * Every online feature paused (Admin → AI, "everything"): the routes that aren't AI
+ * stop too. Billing, invites, sharing and Admin are separate functions and keep working.
+ */
+async function allPaused(ctx: ApiContext, lang: Lang): Promise<{ status: number; body: unknown } | undefined> {
+  if (!ctx.settings) return undefined;
+  const p = (await ctx.settings()).aiPause;
+  return p.paused && p.scope === 'all' ? { status: 503, body: { error: pauseMessage(p, lang), aiPaused: true, maintenance: true } } : undefined;
+}
+
 async function handleInLanguage(route: Route, body: unknown, ctx: ApiContext, lang: Lang): Promise<{ status: number; body: unknown }> {
-  // AI paused, or today's AI budget used up: refused before anything is counted.
-  if (AI_ROUTES[route] !== undefined) {
-    const stopped = await aiStopped(ctx, lang);
-    if (stopped) return stopped;
-  }
+  // AI paused (or everything is), or today's AI budget used up: refused before anything is counted.
+  const stopped = AI_ROUTES[route] !== undefined ? await aiStopped(ctx, lang) : await allPaused(ctx, lang);
+  if (stopped) return stopped;
   // A paid feature on the free plan: refused before anything is counted.
   const refused = await paidOnly(route, body, ctx);
   if (refused) return refused;

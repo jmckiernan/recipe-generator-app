@@ -1,6 +1,6 @@
-// Admin → AI: switch every AI feature off and on (app_settings ai_pause), cap what
-// AI costs a day for the whole app (ai_daily_budget_usd), and choose when Tonight
-// offers AI ideas. The server reads the first two within a minute: while paused or
+// Admin → AI: switch every AI feature (or, for maintenance, every online feature)
+// off and on (app_settings ai_pause), cap what AI costs a day for the whole app
+// (ai_daily_budget_usd), and choose when Tonight offers AI ideas. The server reads the first two within a minute: while paused or
 // over the cap, AI requests get a friendly message and nothing is sent to the AI.
 
 import { useState } from 'react';
@@ -18,7 +18,9 @@ import {
   type AiPause,
   checkWhole,
   dailyRequestCap,
+  DEFAULT_MAINTENANCE_MESSAGE,
   DEFAULT_PAUSE_MESSAGE,
+  type PauseScope,
 } from '../../domain/adminSettings';
 import { confirm } from '../../components/confirm';
 import { AdminPage, Field, Loading, NoteLine, useAction } from '../../components/admin/AdminPage';
@@ -64,33 +66,53 @@ function PauseCard({ saved, reload, act }: { saved: AiPause; reload: () => void;
   const C = useColors();
   const [message, setMessage] = useState(saved.message);
   const [messageEs, setMessageEs] = useState(saved.messageEs);
+  const [scope, setScope] = useState<PauseScope>(saved.scope);
 
   const words = { message: message.trim(), messageEs: messageEs.trim() };
-  const wordsChanged = words.message !== saved.message || words.messageEs !== saved.messageEs;
+  const changed = words.message !== saved.message || words.messageEs !== saved.messageEs || scope !== saved.scope;
+  const everything = scope === 'all';
+  const standard = everything ? DEFAULT_MAINTENANCE_MESSAGE : DEFAULT_PAUSE_MESSAGE;
 
   const save = (paused: boolean, done: string) =>
     act.run(async () => {
-      await saveSetting(ADMIN_SETTING_KEYS.aiPause, { paused, ...words });
+      await saveSetting(ADMIN_SETTING_KEYS.aiPause, { paused, scope, ...words });
       reload();
       return done;
     });
 
   const pause = async () => {
-    const ok = await confirm('Pause every AI feature?', 'AI ideas, AI recipes, scanning, food photos and video recipes stop for everyone until you turn them back on.', 'Pause AI');
-    if (ok) await save(true, 'Paused. The server stops AI requests within a minute.');
+    const ok = everything
+      ? await confirm(
+          'Pause every online feature?',
+          'AI features, recipe links, YouTube and Instagram imports stop for everyone until you turn them back on. Food, recipes and plans already on phones keep working, and so do sign-in, billing and invites.',
+          'Pause everything',
+        )
+      : await confirm('Pause every AI feature?', 'AI ideas, AI recipes, scanning, food photos and video recipes stop for everyone until you turn them back on.', 'Pause AI');
+    if (ok) await save(true, 'Paused. The server stops requests within a minute.');
   };
+
+  const status = !saved.paused ? 'AI is on' : saved.scope === 'all' ? 'Every online feature is paused (maintenance)' : 'AI is paused for everyone';
 
   return (
     <Card>
       <H2>Pause AI</H2>
       <Muted>
         An off switch for every AI feature at once, for an outage, a surprise bill or a bad answer you need to stop. Everything else keeps working,
-        and paused requests don&apos;t count against anyone&apos;s daily limit.
+        and paused requests don&apos;t count against anyone&apos;s daily limit. For maintenance, pause every online feature instead.
       </Muted>
-      <Text style={{ color: saved.paused ? C.danger : C.primary, fontSize: 16, fontWeight: '700' }}>
-        {saved.paused ? 'AI is paused for everyone' : 'AI is on'}
-      </Text>
-      <Input value={message} onChangeText={setMessage} placeholder={DEFAULT_PAUSE_MESSAGE} maxLength={AI_PAUSE_MESSAGE_MAX} multiline accessibilityLabel="Message while paused" />
+      <Text style={{ color: saved.paused ? C.danger : C.primary, fontSize: 16, fontWeight: '700' }}>{status}</Text>
+      <Row>
+        <Text style={{ color: C.text, fontSize: 15, fontWeight: '600' }}>Pausing stops</Text>
+        <Chip label="AI features" active={!everything} onPress={() => setScope('ai')} />
+        <Chip label="Every online feature" active={everything} onPress={() => setScope('all')} />
+      </Row>
+      {everything ? (
+        <Muted>
+          Also recipe links, YouTube and Instagram imports: everything that goes through the app&apos;s server. Sign-in, billing, invites, sharing and
+          Admin keep working, so you can always turn it back on. To tell people ahead of time, add an announcement under Admin → Content.
+        </Muted>
+      ) : null}
+      <Input value={message} onChangeText={setMessage} placeholder={standard} maxLength={AI_PAUSE_MESSAGE_MAX} multiline accessibilityLabel="Message while paused" />
       <Input
         value={messageEs}
         onChangeText={setMessageEs}
@@ -99,14 +121,14 @@ function PauseCard({ saved, reload, act }: { saved: AiPause; reload: () => void;
         multiline
         accessibilityLabel="Message while paused, in Spanish"
       />
-      <Muted>What people see when they try an AI feature while it&apos;s paused. Leave it blank for the standard one: &ldquo;{DEFAULT_PAUSE_MESSAGE}&rdquo;</Muted>
+      <Muted>What people see when they try a paused feature. Leave it blank for the standard one: &ldquo;{standard}&rdquo;</Muted>
       <Row style={{ flexWrap: 'wrap' }}>
         {saved.paused ? (
-          <Button label={act.busy ? 'Working…' : 'Turn AI back on'} onPress={() => save(false, 'AI is back on (within a minute).')} disabled={act.busy} />
+          <Button label={act.busy ? 'Working…' : saved.scope === 'all' ? 'Turn everything back on' : 'Turn AI back on'} onPress={() => save(false, 'Back on (within a minute).')} disabled={act.busy} />
         ) : (
-          <Button label={act.busy ? 'Working…' : 'Pause AI now'} kind="danger" onPress={pause} disabled={act.busy} />
+          <Button label={act.busy ? 'Working…' : everything ? 'Pause everything now' : 'Pause AI now'} kind="danger" onPress={pause} disabled={act.busy} />
         )}
-        {wordsChanged && <Button label="Save the message" kind="secondary" onPress={() => save(saved.paused, 'Message saved.')} disabled={act.busy} />}
+        {changed && <Button label="Save the changes" kind="secondary" onPress={() => save(saved.paused, 'Saved.')} disabled={act.busy} />}
       </Row>
       <NoteLine note={act.note} />
     </Card>
