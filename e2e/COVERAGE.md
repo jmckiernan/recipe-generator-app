@@ -150,6 +150,7 @@ All plan tests run with the clock fixed at Wed 2027-03-10 15:00 UTC.
 | Store meals: "I shop here" → "✓", "+ List (n)" adds under that store, kept, list shows the store | library | ✓ |
 | Store meals for every store, Collections, Meal prep, Simple meals with each allergy | allergies (sweep) | ✓ |
 | Opened by address: no allergen even for a moment | allergies | ✓ (was E2E-052) |
+| Web recipes, Find on my sites: the two foods expiring soonest start on; each food chip turns only itself on and off, down to none ("Using: anything") | library | ✓ (mobile, es) |
 
 ## 8. Shopping list
 
@@ -292,7 +293,7 @@ Switches reaching the app and the server are in §4 and §12: a feature switched
 
 - **Native builds (iOS/Android).** The suite runs the web export. Native-only paths aren't exercised: camera and barcode scanning, the share sheet, notifications, "manage on the web" notices, SQLite on device.
 - **Scan.** Barcode (needs a camera), receipt photo, food photo: the screen opens. The receipt and food-photo routes are covered at the API (§12).
-- **Web recipes and videos.** Find on my sites, fetch a recipe page, YouTube and Instagram: the screens open, find-recipes is covered at the API. The page-fetching and social routes aren't driven.
+- **Web recipes and videos.** Find on my sites, fetch a recipe page, YouTube and Instagram: the screens open, Find on my sites' food chips are driven (§7), and find-recipes is covered at the API. The search itself, page-fetching and social routes aren't driven.
 - **Import a list, Food report, New recipe, Meal prep's own workflow, cook mode steps and timers, recipe actions** (rate, favorite, notes, I made this, swaps, share). Not driven (time). Their screens open by URL and from the sidebar.
 - **Shopping list actions** (check off, clear, move to My Food, Send to…) and **Running low**. Not driven (time).
 - **Taste settings without a visible effect elsewhere**: likes, staples, restaurants, sites, creators, gear, reminders, takeout cost, protein target, weigh when baking. Not driven.
