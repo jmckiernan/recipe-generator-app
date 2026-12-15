@@ -362,11 +362,19 @@ so it covers toddlers too. The rules read the recipe's ingredients, amounts, tit
 - alcohol or caffeine;
 - dessert or sweets, or more than a teaspoon a serving of added sugar or syrup;
 - salty processed food (bacon, ham, sausage, deli meat, pickles…), or more than a
-  teaspoon a serving of soy sauce, fish sauce, miso, olives or capers;
+  teaspoon a serving of soy sauce, fish sauce, tsuyu, miso, olives or capers;
 - a salad of raw leaves, which babies can't chew.
 
 Drinks never count (juice before 1 and sweet drinks before 2 aren't for babies); they have
 their own page anyway. When the rules can't tell, they say no.
+
+**Spanish recipes.** The rules read Spanish too: your own recipes written in Spanish, and
+the AI's when the app runs in Spanish (Spanish titles and steps, English ingredient names).
+Every list has its Spanish words, with look-alikes kept apart: "nuez moscada" is nutmeg,
+"vinagre de vino" isn't wine, "miel de agave" is a syrup, not honey. Spanish amounts count
+("media cucharadita", "1/4 de taza", "al gusto" says nothing), and ingredient names are also
+read through the app's Spanish dictionary (`src/domain/spanishFood.ts`). A food the rules
+can't read is a no in a recipe written in Spanish, and most of them are a no in any recipe.
 
 **Small changes are fine.** They become tips in the recipe's "Baby-friendly" note, under the
 ingredients (`src/components/BabyNote.tsx`). Examples: set the baby's portion aside before

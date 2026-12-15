@@ -167,6 +167,17 @@ describe('baby-friendly: the rules', () => {
     expect(isBabyFriendly(recipe({ steps: ['Cook the chicken.', 'Toss with soy sauce.'] }))).toBe(true);
     expect(tips(recipe({ steps: ['Cook the chicken.', 'Toss with soy sauce.'] }))).toContain('setAsideSauce');
     expect(reasons(recipe({ steps: ['Cook the chicken.', 'Stir in 4 tbsp soy sauce.'] }))).toContain('saltySauce');
+    // 1½ tbsp is 4½ tsp: more than a teaspoon a serving for four.
+    expect(reasons(plus(ing('soy sauce', '1½ tbsp')))).toEqual(['saltySauce']);
+    expect(reasons(recipe({ steps: ['Cook the chicken.', 'Stir in 1 1/2 tbsp soy sauce.'] }))).toEqual(['saltySauce']);
+  });
+
+  test('noodle soup bases are salty sauces; kecap manis is a sweet one, not a peanut', () => {
+    expect(reasons(plus(ing('mentsuyu', '¼ cup')))).toEqual(['saltySauce']);
+    expect(reasons(plus(ing('tsuyu', '3 tbsp')))).toEqual(['saltySauce']);
+    const kecap = babyCheck(plus(ing('kecap mani', '2 tbsp')));
+    expect(kecap.reasons.map((x) => x.id)).toEqual(['sugar']);
+    expect(kecap.allergens).not.toContain('peanut');
   });
 
   test('no salty processed food', () => {
@@ -256,6 +267,20 @@ describe('baby-friendly: amounts', () => {
     ['20 g', 5],
     ['a pinch', 1 / 16],
     ['about 1 ½ tbsp', 4.5],
+    ['1½ tbsp', 4.5],
+    ['1 1/2 cups', 72],
+    ['100 g', 25],
+    ['1 cucharadita', 1],
+    ['2 cucharadas', 6],
+    ['media taza', 24],
+    ['media cucharadita', 0.5],
+    ['1 y ½ cucharadas', 4.5],
+    ['1/4 de taza', 12],
+    ['un cuarto de taza', 12],
+    ['tres cuartos de taza', 36],
+    ['1 a 2 cucharaditas', 2],
+    ['una pizca', 1 / 16],
+    ['aprox. 2 cdas', 6],
   ])('%s is %d tsp', (amount, tsp) => {
     expect(teaspoons(amount)).toBeCloseTo(tsp);
   });
@@ -264,6 +289,9 @@ describe('baby-friendly: amounts', () => {
     expect(teaspoons('to taste')).toBeUndefined();
     expect(teaspoons('2 cloves')).toBeUndefined();
     expect(teaspoons(undefined)).toBeUndefined();
+    // Not "a l(iter)".
+    expect(teaspoons('al gusto')).toBeUndefined();
+    expect(teaspoons('2 dientes')).toBeUndefined();
   });
 });
 
@@ -549,6 +577,13 @@ describe('Baby-friendly: the note in words', () => {
     expect(babyTipText({ id: 'skip', foods: ['red pepper flakes', 'walnuts'] })).toBe('Deja fuera de la porción del bebé: red pepper flakes y walnuts.');
   });
 
+  test("the sugar tip doesn't name sugar twice, in either language", () => {
+    expect(babyTipText({ id: 'skipSugar', foods: ['azúcar'] })).toBe('Leave out the sugar if you can: babies under 2 shouldn’t have added sugar.');
+    setLanguage('es');
+    expect(babyTipText({ id: 'skipSugar', foods: ['azúcar'] })).toBe('Si puedes, no le pongas azúcar: los menores de 2 años no deben comer azúcar añadido.');
+    expect(babyTipText({ id: 'skipSugar', foods: ['piloncillo'] })).toBe('Si puedes, deja fuera el azúcar añadido: piloncillo. Los menores de 2 años no deben comer azúcar añadido.');
+  });
+
   test('every tip has its words', () => {
     for (const lang of ['en', 'es'] as const) {
       setLanguage(lang);
@@ -564,5 +599,154 @@ describe('Baby-friendly: the note in words', () => {
     expect(babyAllergenText(['egg', 'dairy', 'wheat'])).toMatch(/^This dish has egg, dairy and wheat\./);
     setLanguage('es');
     expect(babyAllergenText(['egg', 'treeNut'])).toMatch(/^Este platillo tiene huevo y frutos secos\./);
+  });
+});
+
+describe('baby-friendly: Spanish recipes', () => {
+  // A user's own recipe in Spanish: Spanish names and amounts.
+  const plato = (...more: RecipeIngredient[]) =>
+    recipe({
+      title: 'Pollo con arroz',
+      ingredients: [ing('pechuga de pollo', '1 lb'), ing('arroz', '1 taza'), ...more],
+      steps: ['Cocina el arroz.', 'Cocina el pollo hasta que esté bien cocido.'],
+    });
+  // The AI's recipes in Spanish: Spanish steps, English ingredient names.
+  const ai = (more: RecipeIngredient[], step: string) =>
+    recipe({ title: 'Pollo con arroz', ingredients: [ing('chicken breast', '1 lb'), ing('rice', '1 cup'), ...more], steps: ['Cocina el arroz.', step] });
+
+  test('the Spanish dish itself passes', () => {
+    expect(babyCheck(plato())).toMatchObject({ ok: true, reasons: [] });
+  });
+
+  test.each([
+    ['miel', '2 cucharadas', 'honey'],
+    ['miel de abeja', '2 cucharadas', 'honey'],
+    ['nueces enteras', '1 taza', 'choking'],
+    ['cacahuates', '½ taza', 'choking'],
+    ['palomitas de maíz', '2 tazas', 'choking'],
+    ['salchichas', '4', 'choking'],
+    ['salsa picante', '2 cucharadas', 'spicy'],
+    ['chile de árbol', '2', 'spicy'],
+    ['vino blanco', '1 taza', 'alcohol'],
+    ['cerveza', '1 taza', 'alcohol'],
+    ['café', '1 taza', 'caffeine'],
+    ['té negro', '1 taza', 'caffeine'],
+    ['pez espada', '1 lb', 'mercury'],
+    ['cazón', '1 lb', 'mercury'],
+    ['tocino', '4 rebanadas', 'salty'],
+    ['jamón', '100 g', 'salty'],
+    ['queso amarillo', '4 rebanadas', 'salty'],
+    ['azúcar', '1 taza', 'sugar'],
+    ['salsa de soya', '½ taza', 'saltySauce'],
+    ['leche sin pasteurizar', '1 taza', 'raw'],
+    ['huevo crudo', '1', 'raw'],
+  ])('%s (%s) is a no: %s', (name, amount, reason) => {
+    expect(reasons(plato(ing(name, amount)))).toContain(reason);
+  });
+
+  test('look-alikes are fine: nutmeg, wine vinegar, sweet peppers, alcohol-free beer', () => {
+    const fine = [
+      ['nuez moscada', '1 pizca'],
+      ['vinagre de vino tinto', '1 cucharada'],
+      ['cerveza sin alcohol', '1 taza'],
+      ['pimientos dulces', '2'],
+      ['chile dulce', '1'],
+      ['zanahoria rallada', '1'],
+      ['epazote', '2 ramas'],
+      ['nopales', '2 tazas'],
+    ];
+    for (const [name, amount] of fine) expect([name, isBabyFriendly(plato(ing(name, amount)))]).toEqual([name, true]);
+  });
+
+  test('agave "honey" is a sugar, measured like one', () => {
+    expect(isBabyFriendly(plato(ing('miel de agave', '1 cucharadita')))).toBe(true);
+    expect(foodsFor(plato(ing('miel de agave', '1 cucharadita')), 'skipSugar')).toEqual(['miel de agave']);
+    expect(reasons(plato(ing('miel de agave', '½ taza')))).toEqual(['sugar']);
+  });
+
+  test('Spanish amounts: a little sugar or soy sauce is a tip, more or "al gusto" a no', () => {
+    expect(foodsFor(plato(ing('azúcar', '1 cucharadita')), 'skipSugar')).toEqual(['azúcar']);
+    expect(foodsFor(plato(ing('salsa de soya', 'media cucharadita')), 'setAsideSauce')).toEqual(['salsa de soya']);
+    expect(foodsFor(plato(ing('azúcar morena', '1 a 2 cucharaditas')), 'skipSugar')).toEqual(['azúcar morena']);
+    expect(reasons(plato(ing('salsa de soya', '1 y ½ cucharadas')))).toEqual(['saltySauce']);
+    expect(reasons(plato(ing('azúcar', 'al gusto')))).toEqual(['sugar']);
+  });
+
+  test('tips and allergens read Spanish too', () => {
+    const c = babyCheck(plato(ing('crema de cacahuate', '2 cucharadas'), ing('uvas', '1 taza')));
+    expect(c.ok).toBe(true);
+    expect(c.tips.map((x) => x.id)).toEqual(expect.arrayContaining(['nutButter', 'cutRound']));
+    expect(c.allergens).toContain('peanut');
+    expect(babyCheck(plato(ing('bolillos', '2'))).allergens).toContain('wheat');
+  });
+
+  test('Spanish titles: desserts, heat and raw fish', () => {
+    expect(reasons(recipe({ title: 'Pastel de chocolate' }))).toContain('sweets');
+    expect(reasons(recipe({ title: 'Arroz con leche' }))).toContain('sweets');
+    expect(reasons(recipe({ title: 'Camarones a la diabla' }))).toContain('spicy');
+    expect(reasons(recipe({ title: 'Ceviche de pescado' }))).toContain('raw');
+    expect(reasons(recipe({ title: 'Tiradito de pescado' }))).toContain('raw');
+    expect(reasons(recipe({ title: 'Café de olla' }))).toContain('caffeine');
+    // Meatloaf, oyster sauce and a glaze aren't any of those.
+    expect(isBabyFriendly(recipe({ title: 'Pastel de carne' }))).toBe(true);
+    expect(isBabyFriendly(recipe({ title: 'Pollo en salsa de ostión' }))).toBe(true);
+    expect(isBabyFriendly(recipe({ title: 'Pollo glaseado con naranja' }))).toBe(true);
+    // In English a cafe is a place.
+    expect(isBabyFriendly(recipe({ title: 'Hong Kong cafe chicken and rice' }))).toBe(true);
+    // Made for babies: the title isn't a dessert, the ingredients still have to pass.
+    expect(isBabyFriendly(recipe({ title: 'Galletas de avena para bebé', ingredients: [ing('avena', '1 taza'), ing('plátano', '2')] }))).toBe(true);
+    // One reason, however the accents fall.
+    expect(reasons(recipe({ title: 'Torta de jamón', ingredients: [ing('bolillo', '1'), ing('jamón', '2 rebanadas'), ing('aguacate', '½')] }))).toEqual(['salty']);
+  });
+
+  test('a Spanish step that adds honey, wine, bacon or sugar is a no', () => {
+    expect(reasons(ai([], 'Agrega 2 cucharadas de miel y mezcla.'))).toEqual(['honey']);
+    expect(reasons(ai([], 'Agrega un chorrito de vino blanco.'))).toEqual(['alcohol']);
+    expect(reasons(ai([], 'Fríe el tocino hasta que esté crujiente.'))).toEqual(['salty']);
+    expect(reasons(ai([], 'Agrega 2 cucharadas de azúcar.'))).toEqual(['sugar']);
+    expect(reasons(ai([], 'Agrega 1 y 1/2 cucharadas de salsa de soya.'))).toEqual(['saltySauce']);
+    expect(foodsFor(ai([], 'Agrega 1/4 de cucharadita de azúcar.'), 'skipSugar')).toEqual(['azúcar']);
+  });
+
+  test("a step's Spanish name for a listed ingredient isn't a new food", () => {
+    expect(isBabyFriendly(ai([ing('honey', '1 tbsp', { optional: true })], 'Sirve con un poco de miel, si quieres.'))).toBe(true);
+    expect(isBabyFriendly(ai([ing('maple syrup', '1 tsp')], 'Rocía el jarabe de maple.'))).toBe(true);
+    expect(isBabyFriendly(ai([ing('apricot preserves', '1 tsp')], 'Unta la mermelada.'))).toBe(true);
+    expect(foodsFor(ai([ing('chicken broth', '2 cups')], 'Agrega el caldo.'), 'lowSodium')).toEqual(['chicken broth']);
+    expect(foodsFor(ai([ing('tomato puree', '1 cup')], 'Agrega el puré de tomate.'), 'lowSodium')).toEqual(['tomato puree']);
+    expect(foodsFor(ai([ing('diced tomatoes', '1 can')], 'Agrega los tomates en lata.'), 'lowSodium')).toEqual(['diced tomatoes']);
+    expect(foodsFor(ai([ing('capers', '1 tsp')], 'Agrega las alcaparras.'), 'setAsideSauce')).toEqual(['capers']);
+    expect(foodsFor(ai([ing('oyster sauce', '1 tsp')], 'Agrega la salsa de ostión.'), 'setAsideSauce')).toEqual(['oyster sauce']);
+  });
+
+  test('"la salsa" is the dish\'s own sauce; "salsa" alone is a jar of it', () => {
+    expect(tips(ai([], 'Vierte la salsa sobre el pollo.'))).not.toContain('lowSodium');
+    expect(foodsFor(ai([], 'Sirve con salsa.'), 'lowSodium')).toEqual(['salsa']);
+    expect(foodsFor(ai([], 'Agrega la salsa de tomate.'), 'lowSodium')).toEqual(['salsa de tomate']);
+    const soy = ai([], 'Agrega 1 cucharadita de salsa de soya.');
+    expect(foodsFor(soy, 'setAsideSauce')).toEqual(['salsa de soya']);
+    expect(tips(soy)).not.toContain('lowSodium');
+  });
+
+  test("garnishes and drinks on the side are tips, in the step's own spelling", () => {
+    expect(foodsFor(ai([], 'Decora con nueces picadas.'), 'skip')).toEqual(['nueces']);
+    expect(foodsFor(ai([], 'Acompaña con un té helado.'), 'skip')).toEqual(['té helado']);
+    expect(foodsFor(ai([], 'Sirve con salsa picante al gusto, si quieres.'), 'skip')).toEqual(['salsa picante']);
+  });
+
+  test('brown is a color, not coffee; nutmeg is not a nut', () => {
+    expect(isBabyFriendly(ai([], 'Dora el pollo hasta que tome un color café.'))).toBe(true);
+    expect(isBabyFriendly(ai([], 'Espolvorea nuez moscada.'))).toBe(true);
+    expect(isBabyFriendly(ai([], 'Agrega 1 cucharada de vinagre de vino tinto.'))).toBe(true);
+  });
+
+  test("foods the rules can't read: any in a Spanish recipe, most in any recipe, is a no", () => {
+    expect(babyCheck(plato(ing('blanquillo', '2'))).reasons).toEqual([{ id: 'unknown', food: 'blanquillo' }]);
+    expect(reasons(plato(ing('huitzitzilin', '1')))).toEqual(['unknown']);
+    expect(reasons(recipe({ ingredients: [ing('flurb', '1 cup'), ing('zixel', '2'), ing('rice', '1 cup')] }))).toEqual(['unknown']);
+    // One the rules don't know among English foods they do isn't enough.
+    expect(isBabyFriendly(plus(ing('shiso leaves', '4')))).toBe(true);
+    expect(isBabyFriendly(recipe({ ingredients: [ing('silken tofu', '1 block'), ing('mexican crema', '2 tbsp'), ing('rice', '1 cup')] }))).toBe(true);
+    expect(isBabyFriendly(recipe({ ingredients: [ing('labneh', '1 cup'), ing("za'atar", '1 tsp'), ing('olive oil', '1 tbsp')] }))).toBe(true);
   });
 });
