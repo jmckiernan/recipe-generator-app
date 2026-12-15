@@ -6,7 +6,7 @@
 
 import type { Page } from '@playwright/test';
 import type { App } from '../support/app';
-import type { AiReply } from '../support/control';
+import { MEAL_ASKED, type AiReply } from '../support/control';
 import { bug, expect, test } from '../support/fixtures';
 
 const EMAIL = 'cook@example.com';
@@ -35,7 +35,8 @@ function recipe(title: string, ingredients: string[]) {
     minutes: 20,
     kind: 'recipe',
     cuisine: 'american',
-    tags: ['dinner', 'lunch', 'breakfast', 'dessert'],
+    // Tonight hides ideas that don't suit its Meal chip, which follows the clock.
+    tags: [MEAL_ASKED],
     ingredients: ingredients.map((name, i) => ({ name, use: i ? 'some' : 'all', optional: false, amount: '1 cup' })),
     steps: ['Cook.'],
     why: 'x',
