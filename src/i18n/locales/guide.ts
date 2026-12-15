@@ -965,6 +965,22 @@ export const en = {
         c3: 'Tap Got it ✓: it leaves the list, and Taste & settings → My kitchen gear shows ✓ Air fryer.',
       },
     },
+    'kitchen-basics': {
+      name: 'Kitchen basics (starter kit)',
+      where: 'Taste & settings → My kitchen gear → Kitchen basics',
+      how: {
+        h1: 'The everyday things every kitchen needs, in groups: cookware, knives, prep, utensils, straining and baking, storage. One hand-picked, well-reviewed, mid-priced Amazon product each (src/domain/equipment.ts, BASIC_GEAR; the kit is src/domain/kitchenBasics.ts). For a first kitchen or a gift.',
+        h2: 'Each item has View on Amazon / or Walmart (US only, rel="sponsored", the disclosure once) and ☆ Save for later (List → Kitchen gear). The cookware set and the knife block set are marked "All at once".',
+        h3: 'A few special tools are part of the kit too (sheet pan, 9x13 baking dish, cast iron skillet, Dutch oven, kitchen scale, meat thermometer); if they\'re ticked in My kitchen gear they show ✓ In your gear.',
+        h4: 'Basics are never read from recipes: no "Need a whisk?", no "needs" tag, not in the gear filter, search or collections. Got it ✓ on a saved basic only takes it off the wishlist.',
+      },
+      check: {
+        c1: 'Open Taste & settings → My kitchen gear → Kitchen basics: six groups show, each item with store links.',
+        c2: 'Tap View on Amazon next to Whisk: the OXO balloon whisk product page opens (with tag= when EXPO_PUBLIC_AMAZON_ASSOCIATE_TAG is set).',
+        c3: 'Tap ☆ Save for later on Knife block set, open the List: Kitchen gear shows it. Got it ✓ takes it off, and My kitchen gear is unchanged.',
+      },
+      needs: 'Nothing. Optional tracking ids, as for the other gear links.',
+    },
     'kitchen-gear': {
       name: 'Kitchen gear filter and "get the gear" links',
       where: 'Taste & settings → My kitchen gear (and the first step of the setup); Tonight → "Only recipes I have the gear for"; bottom of a recipe',
@@ -2237,6 +2253,22 @@ export const es: typeof en = {
         c2: 'Abre la Lista: Utensilios de cocina muestra la freidora de aire, "Para:" la receta y los enlaces a tiendas.',
         c3: 'Toca Ya lo tengo ✓: sale de la lista, y Gustos y ajustes → Mis utensilios de cocina muestra ✓ Freidora de aire.',
       },
+    },
+    'kitchen-basics': {
+      name: 'Básicos de cocina (kit para empezar)',
+      where: 'Gustos y ajustes → Mis utensilios de cocina → Básicos de cocina',
+      how: {
+        h1: 'Lo de todos los días que toda cocina necesita, por grupos: ollas y sartenes, cuchillos, para preparar, utensilios, para colar y hornear, para guardar. Un producto de Amazon elegido a mano, bien calificado y de precio medio para cada uno (src/domain/equipment.ts, BASIC_GEAR; el kit está en src/domain/kitchenBasics.ts). Para una primera cocina o para regalar.',
+        h2: 'Cada artículo tiene Ver en Amazon / o Walmart (solo EE. UU., rel="sponsored", el aviso una vez) y ☆ Guardar para después (Lista → Utensilios de cocina). La batería de cocina y el juego de cuchillos con bloque dicen "Todo de una vez".',
+        h3: 'Algunos utensilios especiales también son parte del kit (charola para horno, refractario de 9x13, sartén de hierro fundido, olla de hierro, báscula, termómetro para carne); si están marcados en Mis utensilios de cocina muestran ✓ Ya lo tienes.',
+        h4: 'Los básicos nunca se leen de las recetas: no hay "¿Necesitas un batidor?", ni etiqueta "necesita", ni aparecen en el filtro de utensilios, la búsqueda o las colecciones. Ya lo tengo ✓ en un básico guardado solo lo quita de la lista de deseos.',
+      },
+      check: {
+        c1: 'Abre Gustos y ajustes → Mis utensilios de cocina → Básicos de cocina: se ven seis grupos, cada artículo con enlaces a tiendas.',
+        c2: 'Toca Ver en Amazon junto a Batidor de globo: se abre la página del batidor OXO (con tag= cuando EXPO_PUBLIC_AMAZON_ASSOCIATE_TAG está configurada).',
+        c3: 'Toca ☆ Guardar para después en Juego de cuchillos con bloque y abre la Lista: aparece en Utensilios de cocina. Ya lo tengo ✓ lo quita, y Mis utensilios de cocina no cambia.',
+      },
+      needs: 'Nada. Ids de seguimiento opcionales, como en los demás enlaces de utensilios.',
     },
     'kitchen-gear': {
       name: 'Filtro de utensilios y enlaces para "conseguir el utensilio"',

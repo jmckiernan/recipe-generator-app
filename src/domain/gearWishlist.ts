@@ -6,8 +6,10 @@
 // the shopping list a household shares, and nothing goes to a server.
 // "Got it ✓" takes a tool off the wishlist and adds it to your gear, so the recipes
 // that wanted it stop showing "needs: …".
+// Kitchen basics (a skillet, a whisk) can be saved too, from the Kitchen basics page.
+// "Got it ✓" only takes those off the list: they're never part of your gear.
 
-import { COMMON_GEAR, equipmentById } from './equipment';
+import { COMMON_GEAR, equipmentById, isBasicGear } from './equipment';
 import type { Profile } from './types';
 
 export interface GearWish {
@@ -66,9 +68,11 @@ export function toggleWish(list: GearWish[] | undefined, id: string, recipeId?: 
 
 /**
  * "Got it ✓": off the wishlist and into your gear. Before you've set your gear, the
- * common tools you start with (sheet pan, baking dishes) are kept.
+ * common tools you start with (sheet pan, baking dishes) are kept. A kitchen basic only
+ * leaves the wishlist: your gear stays as it was.
  */
 export function gotGear(profile: Pick<Profile, 'gear' | 'gearWishlist'>, id: string): Pick<Profile, 'gear' | 'gearWishlist'> {
+  if (isBasicGear(id)) return { gear: profile.gear, gearWishlist: removeWish(profile.gearWishlist, id) };
   const owned = profile.gear ?? COMMON_GEAR;
   return {
     gear: owned.includes(id) ? owned : [...owned, id],
