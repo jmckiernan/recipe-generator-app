@@ -471,12 +471,14 @@ const NOT_ALLERGEN: Record<string, RegExp | undefined> = {
   ranch: safe(/\brancher[oa]s?\b/),
   // Gluten
   wheat: safe(/\bbuckwheat\b/),
-  pasta: safe(/\bpasta sauces?$/),
+  // "Pasta de tomate" is Spanish for tomato paste.
+  pasta: safe(/\bpasta sauces?$/, /\bpasta de tomate$/),
   spaghetti: safe(/\bspaghetti squash(?:es)?$/),
   bagel: safe(/\bbagel seasoning$/),
   bread: safe(/\bbreadfruits?\b/, /\bsweetbreads?\b/),
   bun: safe(/\bbunch(?:es|ing)?\b/),
-  pita: safe(/\bpita(?:ha)?yas?\b/, /\bpapitas?\b/),
+  // Pepitas are pumpkin seeds.
+  pita: safe(/\bpita(?:ha)?yas?\b/, /\b(?:papitas?|pepitas?)\b/),
   cake: safe(/\brice cakes?$/),
   malt: safe(/\bmalt(?:odextrin|ose|itol)\b/),
   rye: safe(/\b(?:air ?)?fryers?\b/),
@@ -512,7 +514,7 @@ const MADE_WITHOUT: Record<string, RegExp | undefined> = {
   'protein powder': safe(/\b(?:pea|soy|rice|brown rice|hemp|pumpkin seed|plant|plant[- ]based) protein powders?$/),
   // Gluten
   flour: safe(GF_FLOUR),
-  tortilla: safe(/\bcorn tortillas?$/),
+  tortilla: safe(/\bcorn tortillas?$/, /\btortillas? de maiz$/),
   noodle: safe(
     /\b(?:rice|rice vermicelli|glass|cellophane|mung bean|bean thread|sweet potato(?: starch)?|potato starch|shirataki|konjac|kelp|zucchini|squash|vegetable|veggie|tofu) noodles?$/,
   ),

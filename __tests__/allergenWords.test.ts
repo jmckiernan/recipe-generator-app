@@ -66,6 +66,9 @@ describe('look-alikes: foods named after an allergen they do not have', () => {
       ['leche de almendra', 'dairy'], ['leche de avena', 'dairy'],
       ['peanut butter', 'lácteos'], ['cream of tartar', 'lácteos'], ['leche de coco', 'lácteos'], ['Biscoff', 'lácteos'],
       ['eggplant', 'huevo'], ['berenjena', 'huevos'], ['oyster mushrooms', 'mariscos'],
+      // Spanish names whose English name is already clear: corn tortillas, pumpkin seeds, tomato paste.
+      ['tortillas de maíz', 'gluten'], ['tortilla de maíz', 'trigo'], ['pepitas', 'gluten'], ['pepita', 'trigo'],
+      ['pasta de tomate', 'gluten'], ['pasta de tomate', 'trigo'],
     ];
     expect(flags(cases)).toEqual(all(cases, false));
   });
@@ -88,7 +91,8 @@ describe('foods that keep their flag', () => {
       ['crema', 'lácteos'], ['crema de leche', 'dairy'], ['oyster sauce', 'shellfish'], ['smoked oysters', 'shellfish'], ['fish sauce', 'fish'],
       ['Worcestershire sauce', 'fish'], ['egg noodles', 'egg'], ['mayonnaise', 'egg'], ['huevo', 'huevo'],
       ['ajonjolí', 'sesame'], ['sésamo', 'sesame'], ['semillas de sésamo', 'sesame'], ['mantequilla de maní', 'peanuts'],
-      ['salsa de soja', 'soy'],
+      ['salsa de soja', 'soy'], ['tortilla de harina', 'gluten'], ['pita', 'gluten'], ['pita chips', 'trigo'], ['pasta', 'gluten'],
+      ['pasta de trigo', 'gluten'],
     ];
     expect(flags(cases)).toEqual(all(cases, true));
   });
@@ -117,11 +121,13 @@ describe('foods that keep their flag', () => {
   test('allergies typed as one food', () => {
     const notFlagged: [string, string][] = [
       ['coconut milk', 'milk'], ['peanut butter', 'butter'], ['cream of tartar', 'cream'], ['cream of tartar', 'crema'],
-      ['eggplant', 'egg'], ['oyster mushrooms', 'oyster'], ['oyster mushrooms', 'oysters'],
+      ['eggplant', 'egg'], ['oyster mushrooms', 'oyster'], ['oyster mushrooms', 'oysters'], ['pepitas', 'pita'],
     ];
     const flagged: [string, string][] = [
       ['buttermilk', 'milk'], ['brown butter', 'butter'], ['ice cream', 'cream'], ['crema', 'crema'], ['egg noodles', 'egg'],
       ['oyster sauce', 'oyster'], ['oyster sauce', 'oysters'],
+      // Corn tortillas are tortillas: only the gluten group lets them through.
+      ['corn tortillas', 'tortilla'], ['tortillas de maíz', 'tortilla'],
       // The rest of a look-alike's name is a food too.
       ['coconut milk', 'coconut'], ['almond milk', 'almond'], ['oat milk', 'oat'], ['apple butter', 'apple'],
       ['butternut squash', 'squash'], ['butter lettuce', 'lettuce'], ['oyster mushrooms', 'mushroom'], ['cocoa butter', 'cocoa'],
