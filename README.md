@@ -389,6 +389,51 @@ sections on the other phones.
 no account. Their full data download (openfoodfacts.org/data) needs no login either, but the
 app doesn't use it. Only their search API asks for a free account now.
 
+## Simple meals (new)
+
+Dishes made from only **2, 3 or 4 ingredients**, on their own screen (`/simple-meals`): from
+the sidebar, a card on Tonight and on Collections, and "More simple meals ›" on any recipe
+that qualifies.
+
+- **What counts:** every ingredient but salt, black pepper, plain cooking oil and water.
+  Butter, sugar, flour, soy sauce and spices count, so "3 ingredients" means three things
+  to buy or have. An optional garnish doesn't count. Recipes say "2 ingredients + salt,
+  pepper and oil" (`src/domain/simpleMeals.ts`). Tonight's own "2 or 3 ingredients" filter
+  still leaves your staples out of the count.
+- **Filters:** Any, 2, 3 or 4 ingredients, and the kind of dish (Breakfast, Lunch & dinner,
+  Snacks & sides, Sweets). Both stay in the link (`/simple-meals?count=3&kind=sweet`).
+- **Sections:** You can make now (from My Food, with your staples counted as had), Worth
+  picking up (the one food that finishes the most meals you're one thing away from), One
+  thing away, and More simple meals. "+ List" adds what a dish is missing. Allergies and
+  who's eating apply as on Tonight.
+- **Brands are a tip:** a recipe names the kind of product ("garlic and herb cheese
+  spread") and suggests a brand ("e.g. Boursin"). Packaged foods list the allergens their
+  names don't show (Oreos have wheat, soy and milk). A brand typed into My Food counts as
+  its food: Boursin, Nutella, Marmite, Spam, Velveeta, Old Bay, Biscoff and more
+  (`src/domain/foodAliases.ts`).
+- **The dishes:** 350 bank recipes written for this screen (137 with 2 ingredients, 163
+  with 3, 50 with 4; breakfasts, dinners, sides, snacks and sweets), with high-protein
+  versions for 56 of them that keep the same ingredients. Any other bank, built-in or saved
+  recipe that fits the count shows up too. They're bank recipes, so Tonight and the week
+  plan suggest them as well. To add more, see "Simple meals" in
+  `scripts/recipe-bank/README.md`.
+
+**Matching changed with it, everywhere in the app:**
+
+- A staple covers its own food and its everyday kinds ("butter" covers "unsalted butter,
+  softened"), never a food named after it: not peanut butter, butter beans, flour
+  tortillas, almond flour, brown sugar, Dijon mustard, smoked paprika or cider vinegar. Those
+  now go on shopping lists (`staplesCover` in `src/domain/normalize.ts`).
+- A food named after another food isn't that food: lemon curd isn't lemons, potato chips
+  aren't potatoes, egg noodles aren't eggs, and Boursin isn't garlic. A cut, part, form or
+  kind still is: chicken thighs are chicken, garlic paste is garlic, and parmesan cheese is
+  parmesan (`ingredientMatches`). Milk isn't condensed milk, honey isn't hot honey, and
+  chicken thighs aren't a whole chicken.
+- Dislikes still look for the food anywhere in a name, so someone who dislikes pork still
+  sees "doesn't like pork" on a dish with pork sausage (`ingredientMentions`).
+
+Tests: `__tests__/simpleMeals.test.ts`, and the matching in `__tests__/domain.test.ts`.
+
 ## Send the list to a delivery service (new)
 
 List tab → To buy → **Send to…** hands the shopping list to a delivery service. It sends only

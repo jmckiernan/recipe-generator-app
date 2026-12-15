@@ -103,6 +103,7 @@ const GUIDE: { id: GroupId; features: { id: FeatureId; href?: Href }[] }[] = [
       { id: 'my-recipes', href: '/recipes' },
       { id: 'collections', href: '/collections' },
       { id: 'recipe-search', href: '/collections' },
+      { id: 'simple-meals', href: '/simple-meals' },
       { id: 'add-recipe', href: '/new-recipe' },
       { id: 'recipe-bank' },
       { id: 'share-recipe' },

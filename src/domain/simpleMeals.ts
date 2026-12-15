@@ -143,9 +143,9 @@ export interface SimpleUnlock {
 export interface SimpleView {
   /** You have every ingredient (staples count as had). */
   canMake: SimpleEntry[];
-  /** One ingredient short. */
+  /** One ingredient short, and you have the rest. */
   oneAway: SimpleEntry[];
-  /** Two or more short. */
+  /** Everything else: two or more short, or a one-ingredient dish you don't have. */
   more: SimpleEntry[];
   /** The ingredients that would complete the most one-away meals, best first (at most 3). */
   unlocks: SimpleUnlock[];
@@ -224,11 +224,14 @@ export function simpleMealsView(input: SimpleInput): SimpleView {
       a.e.recipe.title.localeCompare(b.e.recipe.title),
   );
   const entries = shown.map((s) => s.e);
-  const oneAway = entries.filter((e) => e.missing.length === 1);
+  // One thing away means you have the rest: a one-ingredient dish you have none of is
+  // just shopping, so it waits under More with the others.
+  const isOneAway = (e: SimpleEntry) => e.missing.length === 1 && e.count > 1;
+  const oneAway = entries.filter(isOneAway);
   return {
     canMake: entries.filter((e) => e.missing.length === 0),
     oneAway,
-    more: entries.filter((e) => e.missing.length > 1),
+    more: entries.filter((e) => e.missing.length > 0 && !isOneAway(e)),
     unlocks: unlocksFrom(oneAway),
     counts,
     kinds,
@@ -238,7 +241,7 @@ export function simpleMealsView(input: SimpleInput): SimpleView {
 
 /**
  * The missing ingredients that would complete the most meals, grouped by food ("feta"
- * and "feta cheese" together, "egg yolk" with "egg"), named by the plainest name.
+ * and "feta cheese" together, "scallions" with "green onion"), named by the plainest name.
  */
 function unlocksFrom(oneAway: SimpleEntry[]): SimpleUnlock[] {
   const byFood = new Map<string, SimpleUnlock>();

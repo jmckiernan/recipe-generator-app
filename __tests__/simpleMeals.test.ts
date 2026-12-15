@@ -193,6 +193,23 @@ describe('the Simple meals screen', () => {
   test('a recipe listed twice shows once', () => {
     expect(simpleMealsView({ ...base, recipes: [pesto, pesto] }).total).toBe(1);
   });
+
+  test('one thing away means you have the rest', () => {
+    const salad = recipe('green-salad', ['lettuce'], { title: 'Green salad' });
+    const v = simpleMealsView({ ...base, recipes: [salad, pesto], inventory: [item('spaghetti')] });
+    expect(v.oneAway.map((e) => e.recipe.id)).toEqual(['pesto-pasta']);
+    expect(v.more.map((e) => e.recipe.id)).toEqual(['green-salad']);
+  });
+
+  test('a staple covers its own food, not a different one that shares a word', () => {
+    // Pepper, butter and flour are staples; shishito peppers, butter beans and flour tortillas aren't.
+    const shishito = recipe('shishito', ['shishito pepper', 'lime'], { title: 'Blistered shishitos' });
+    const beans = recipe('beans', ['canned butter bean', 'lemon'], { title: 'Lemony butter beans' });
+    const quesadilla = recipe('quesadilla', ['flour tortilla', 'cheddar'], { title: 'Quesadilla' });
+    const v = simpleMealsView({ ...base, recipes: [shishito, beans, quesadilla], inventory: [item('lime'), item('lemon'), item('cheddar')] });
+    expect(v.canMake).toEqual([]);
+    expect(v.oneAway.map((e) => e.missing[0]).sort()).toEqual(['canned butter bean', 'flour tortilla', 'shishito pepper']);
+  });
 });
 
 describe('brand names and other spellings', () => {
