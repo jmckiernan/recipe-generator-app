@@ -1512,6 +1512,21 @@ households, and recipe bank size, plus a 30-day chart of daily active people and
   refreshing doesn't hit the database each time.
 - **Missing tables:** a metric whose table isn't there yet (for example `billing_customers`
   before `0009_billing.sql`) comes back as `null` with a note, and the tile shows "—".
+- **Desserts and baking** (a second card under Stats): whether desserts pull their weight.
+  For the last 30 days it shows active people, how many picked the Dessert meal on Tonight,
+  saw and tapped "Sweet ways to use it up", turned on the weekly treat and the make-ahead
+  treat, and what share of "I made this" meals were desserts and bakes. It compares that
+  with the recipe bank's share (published recipes tagged dessert or baking, not their
+  versions). After 30 meals cooked it says whether the bank has room for more desserts.
+  - **What is counted:** `feature_use` in `supabase/migrations/0018_feature_use.sql`. Each
+    row is one person, one day, one feature name and a count. No recipes, foods or text,
+    nothing for someone who isn't signed in, and the rows go when the account does. The app
+    writes only through `count_feature()`, which accepts the eight names in
+    `src/sync/featureUse.ts` and stops at 500 a day. People can read their own rows; the
+    dashboard reads all of them with the server's secret key.
+  - **Turning it on:** run `0018_feature_use.sql` in the Supabase SQL Editor (safe to run
+    again). Until then the card says the table isn't there, and the app stops trying to
+    count for the session.
 - Load in batches of a few hundred rows per transaction.
 
 ## Checks
@@ -1560,6 +1575,6 @@ you own. Deploy `server/` somewhere public (Fly.io, Render, or similar) first, a
 - Daily nutrition that also counts leftovers and snacks, and uses packaged-food nutrition
   from barcodes.
 - An App Store build: icon, splash screen, onboarding, and a privacy policy.
-- Desserts and baking, Phase 2: analytics for the Dessert meal, the treat chips and the sweet
-  card. See
+- Desserts and baking: an opt-out for the feature counts in Settings, and "Who's cooking" for
+  the weekly treat if the dashboard shows households use it. See
   [docs/desserts-and-baking.md](docs/desserts-and-baking.md).

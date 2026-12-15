@@ -47,6 +47,7 @@ import { AnnouncementBanner } from '../../components/AnnouncementBanner';
 import { joinList, localeTag, t as tr } from '../../i18n';
 import { useT } from '../../i18n/LanguageProvider';
 import { makeStyles } from '../../components/useTheme';
+import { countUse } from '../../sync/featureUse';
 
 const MEAL_OPTS = (): { label: string; value: MealId | undefined }[] => [
   { label: tr('common.breakfast'), value: 'breakfast' },
@@ -101,6 +102,10 @@ export default function Tonight() {
     });
     return () => sub.remove();
   }, []);
+  // The owner dashboard counts how often Dessert is picked (a link to it counts too).
+  useEffect(() => {
+    if (filters.meal === 'dessert') countUse('meal_dessert');
+  }, [filters.meal]);
   const [ask, setAsk] = useState(params.ask ?? '');
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState<string>();
