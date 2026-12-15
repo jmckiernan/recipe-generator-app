@@ -7,7 +7,7 @@ import { normalizeName } from './normalize';
 import { spanishName } from './spanishFood';
 import { getLanguage, t as tr } from '../i18n';
 import { addDays, toISODate } from './shelfLife';
-import { classify, GROUPS, groupDays, type GroupId } from './taxonomy';
+import { classify, GROUPS, groupDays, usualPlace, type GroupId } from './taxonomy';
 
 export type DateKind = 'best-by' | 'use-by' | 'sell-by' | 'packed' | 'estimated';
 
@@ -598,8 +598,7 @@ export function parseNoteLine(rawLine: string, opts: { location?: Location; toda
 
   const fromText = classify(classText);
   const group = fromText !== 'other' ? fromText : classify(name);
-  const g = GROUPS[group];
-  const where: Location = location ?? g.home;
+  const where: Location = location ?? usualPlace(name, group);
   const { expiresAt, estimated } = computeExpiry({ group, location: where, opened, printedDate, kind: dateKind, today });
   if (markedExpired && !printedDate) {
     // "expired" with no date: already past.
