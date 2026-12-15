@@ -1290,7 +1290,8 @@ Every change made in Admin (settings, limits, paid time given or ended, resets) 
 written by the database itself into `admin_activity`, with who did it and when. New
 promotion codes and turning one off or on are written there by the server. Settings
 and limits changed in the SQL Editor are logged too, without a name. Only the admin can read
-it (Admin → Activity log, newest first).
+it (Admin → Activity log, newest first). The server's secret key can add entries but not
+change or delete them.
 
 ### Free and paid features
 

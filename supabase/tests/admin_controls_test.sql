@@ -433,6 +433,19 @@ begin
 end $$;
 reset role;
 
+-- The secret key can add to the log but not change or empty it, even with Supabase's
+-- default privileges (every privilege on a new table) and after 0016 runs again.
+grant all on public.admin_activity to service_role;
+\ir ../migrations/0016_admin_controls.sql
+do $$
+begin
+  assert has_table_privilege('service_role', 'public.admin_activity', 'INSERT'), 'FAIL: the server can no longer write the log';
+  assert has_table_privilege('service_role', 'public.admin_activity', 'SELECT'), 'FAIL: the server can no longer read the log';
+  assert not has_table_privilege('service_role', 'public.admin_activity', 'UPDATE'), 'FAIL: the secret key can change the log';
+  assert not has_table_privilege('service_role', 'public.admin_activity', 'DELETE'), 'FAIL: the secret key can delete from the log';
+  assert not has_table_privilege('service_role', 'public.admin_activity', 'TRUNCATE'), 'FAIL: the secret key can empty the log';
+end $$;
+
 -- Put the limit back for the other test files.
 update public.plan_limits set daily_limit = 3 where plan = 'free' and kind = 'ai';
 

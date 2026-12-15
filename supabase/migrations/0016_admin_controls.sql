@@ -50,8 +50,10 @@ create index if not exists admin_activity_recent on public.admin_activity (id de
 create index if not exists admin_activity_target on public.admin_activity (target_user, id desc) where target_user is not null;
 
 -- Nobody reads or writes it through the API; admins read it with admin_activity_log().
+-- The server's secret key may add entries but never change or remove them (Supabase gives
+-- service_role every privilege on a new table, so take the rest back first).
 alter table public.admin_activity enable row level security;
-revoke all on public.admin_activity from anon, authenticated;
+revoke all on public.admin_activity from anon, authenticated, service_role;
 grant select, insert on public.admin_activity to service_role;
 
 -- Internal: add one entry. The caller (auth.uid()) is recorded as the actor.
