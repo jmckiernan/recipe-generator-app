@@ -83,6 +83,56 @@ describe('quick add parser', () => {
       { name: 'spinach', count: 1, qtyLevel: 'half' },
       { name: 'milk', count: 1, qtyLevel: 'half' },
     ]);
+    // Foods that go together, but are two foods.
+    expect(parseQuickAdd('salt and pepper').map((e) => e.name)).toEqual(['salt', 'pepper']);
+    expect(parseQuickAdd('salt and pepper and chips').map((e) => e.name)).toEqual(['salt', 'pepper', 'chip']);
+    expect(parseQuickAdd('bread and butter').map((e) => e.name)).toEqual(['bread', 'butter']);
+    expect(parseQuickAdd('sour cream and onions').map((e) => e.name)).toEqual(['sour cream', 'onion']);
+    expect(parseQuickAdd('chips and salsa').map((e) => e.name)).toEqual(['chip', 'salsa']);
+  });
+  it.each(['mac and cheese', 'Mac & Cheese', 'mac-and-cheese', "mac 'n' cheese", 'mac n cheese'])('keeps %s as one food, mac and cheese', (text) => {
+    expect(parseQuickAdd(text)).toEqual([{ name: 'mac and cheese', count: 1, qtyLevel: 'full' }]);
+  });
+  it.each([
+    ['macaroni and cheese', 'macaroni and cheese'],
+    ['salt and vinegar chips', 'salt and vinegar chip'],
+    ['salt & vinegar kettle chips', 'salt and vinegar kettle chip'],
+    ['salt and pepper chips', 'salt and pepper chip'],
+    ['sour cream and onion chips', 'sour cream and onion chip'],
+    ['sour cream & onion dip', 'sour cream and onion dip'],
+    ['cheddar and sour cream chips', 'cheddar and sour cream chip'],
+    ['cookies and cream ice cream', 'cookies and cream ice cream'],
+    ['bread and butter pickles', 'bread and butter pickle'],
+    ['sweet-and-sour sauce', 'sweet and sour sauce'],
+  ])('keeps %s as one food', (text, name) => {
+    expect(parseQuickAdd(text)).toEqual([{ name, count: 1, qtyLevel: 'full' }]);
+  });
+  it('reads foods with "and" in their names among other foods', () => {
+    expect(parseQuickAdd('2 boxes of mac and cheese and milk')).toEqual([
+      { name: 'mac and cheese', count: 2, qtyLevel: 'full' },
+      { name: 'milk', count: 1, qtyLevel: 'full' },
+    ]);
+    expect(parseQuickAdd('Half & Half, salt and vinegar chips and eggs').map((e) => e.name)).toEqual([
+      'half and half',
+      'salt and vinegar chip',
+      'egg',
+    ]);
+  });
+  // A half gallon is the size of the carton or jug, not how much is left.
+  it.each(['half gallon of milk', 'a half gallon of milk', 'half-gallon of milk', 'half a gallon of milk', '1/2 gallon of milk', '½ gal milk', 'milk half gallon'])(
+    '%s is milk, full',
+    (text) => {
+      expect(parseQuickAdd(text)).toEqual([{ name: 'milk', count: 1, qtyLevel: 'full' }]);
+    },
+  );
+  it('counts half gallons, and still reads half of one', () => {
+    expect(parseQuickAdd('2 half gallons of milk')).toEqual([{ name: 'milk', count: 2, qtyLevel: 'full' }]);
+    expect(parseQuickAdd('half gallon half and half, eggs')).toEqual([
+      { name: 'half and half', count: 1, qtyLevel: 'full' },
+      { name: 'egg', count: 1, qtyLevel: 'full' },
+    ]);
+    expect(parseQuickAdd('half of a half gallon of milk')).toEqual([{ name: 'milk', count: 1, qtyLevel: 'half' }]);
+    expect(parseQuickAdd('half a carton of milk')).toEqual([{ name: 'milk', count: 1, qtyLevel: 'half' }]);
   });
 });
 

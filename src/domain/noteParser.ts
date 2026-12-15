@@ -3,7 +3,8 @@
 // Used for importing lists and for the quick-add box.
 
 import type { Location, QtyLevel } from './types';
-import { frozenFirst, holdHalfAndHalf, nameHalfAndHalf, normalizeName } from './normalize';
+import { frozenFirst, holdAndFoods, nameAndFoods, normalizeName } from './normalize';
+import { HALF_GALLON } from './quickAdd';
 import { spanishName } from './spanishFood';
 import { getLanguage, t as tr } from '../i18n';
 import { addDays, toISODate } from './shelfLife';
@@ -383,10 +384,17 @@ export function parseNoteLine(rawLine: string, opts: { location?: Location; toda
   // Titles like "Fridge chef list" or "Groceries" are not food.
   if (/^[\w' ]{0,30}\b(list|inventory|groceries|grocery list|notes?)\s*:?$/i.test(raw)) return null;
   const issues: string[] = [];
-  // Half and half is a food, not half of one ("half and half opened"): held as one word
-  // while amounts are read, named again below.
-  let t = ` ${holdHalfAndHalf(raw)} `;
+  // Foods with "and" in their names are one food, and half and half isn't half of one ("half
+  // and half opened"): held as one word while amounts are read, named again below.
+  let t = ` ${holdAndFoods(raw)} `;
   for (const [re, to] of FIXES) t = t.replace(re, to);
+  // A half gallon is a size, not half of one left ("milk half gallon", "1/2 gal"): read before
+  // dates ("1/2" isn't January 2) and amounts ("half").
+  let size: string | undefined;
+  if (HALF_GALLON.test(t)) {
+    size = 'half gallon';
+    t = t.replace(HALF_GALLON, ' ');
+  }
 
   // Notes to self ("already showing some frostbite so should probably be used soon").
   let notes: string | undefined;
@@ -460,7 +468,7 @@ export function parseNoteLine(rawLine: string, opts: { location?: Location; toda
   const frac = /\b(\d)\/(\d)\s*(?:of\s+(?:a\s+|the\s+)?)?(?:bottle|bag|jar|box|container|block|tub|carton)?\s*(full|left|gone|remaining)?/i.exec(t);
   const words = /\b(?:about\s+)?(two|one)[- ]thirds?\s*(full|left|gone|remaining)?/i.exec(t);
   const half =
-    /\b(?:about\s+)?half(?:\s+a)?(?:\s+(?:bag|box|bottle|jar|block|tub|carton|container))?\s*(left|gone|full|remaining)?\b|\b(?:queda\s+)?(?:la\s+)?mitad\b|\ba\s+la\s+mitad\b/i.exec(t);
+    /\b(?:about\s+)?half(?:\s+a)?(?:\s+(?:bag|box|bottle|jar|block|tub|carton|container|gallon))?\s*(left|gone|full|remaining)?\b|\b(?:queda\s+)?(?:la\s+)?mitad\b|\ba\s+la\s+mitad\b/i.exec(t);
   const little =
     /\b(almost\s+(?:gone|empty|out)|nearly\s+(?:gone|empty)|a\s+little\s+left|(?:one|a)\s+(?:slice|piece|serving|bit)\s+left|queda\s+poco|casi\s+(?:vac[ií]o|vac[ií]a|se\s+acaba|no\s+queda))(?=\s|$|[,.])/i.exec(t);
   if (frac && Number(frac[2]) > 0 && Number(frac[1]) < Number(frac[2])) {
@@ -486,7 +494,6 @@ export function parseNoteLine(rawLine: string, opts: { location?: Location; toda
   }
 
   // Package size and how many.
-  let size: string | undefined;
   // "Two 2.5 lb bags of …", "5 17.6 oz packs", "6 1-lb. pouches", "5 1-pound bags"
   const countSize = new RegExp(`\\b${NUM}\\s+(\\d+(?:\\.\\d+)?)\\s*-?\\s*${UNIT}\\.?\\s*(?:packs?|bags?|pouches?|cans?|bottles?|jars?|box(?:es)?|containers?|blocks?|tubs?|cartons?)?\\b`, 'i').exec(t);
   if (countSize && count === undefined) {
@@ -504,10 +511,6 @@ export function parseNoteLine(rawLine: string, opts: { location?: Location; toda
   if (!size && single) {
     size = cleanSize(single[1], single[2]);
     t = t.replace(single[0], ' ');
-  }
-  if (!size && /\bhalf[- ]gallon\b/i.test(t)) {
-    size = 'half gallon';
-    t = t.replace(/\bhalf[- ]gallon\b/i, ' ');
   }
   // "4-packs" (packs of four) → size; "Three pack of", "Two-pack", "Two packs" → count
   // "chicken thighs, 4-packs" = packs of four (size); "Peanut Butter 2-Pack" = two of them.
@@ -578,7 +581,7 @@ export function parseNoteLine(rawLine: string, opts: { location?: Location; toda
   // Name.
   t = t.replace(/,?\s*\b(italy|mexico|spain|france|greece|japan|thailand|india|china|korea)\s*$/i, ' ');
   t = t.replace(/\b(microwavable|microwaveable|steamable|ready to eat|family size|value pack|bulk)\b/gi, ' ');
-  t = nameHalfAndHalf(t);
+  t = nameAndFoods(t);
   // Classify on the wording as written (plurals, "cans", "pouches" are useful clues).
   const classText = t.replace(/[^a-zA-Z0-9'&\-\s]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
   let name = t

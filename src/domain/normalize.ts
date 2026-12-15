@@ -53,24 +53,61 @@ function singularizeWord(word: string): string {
   return w;
 }
 
-/**
- * Half and half, the creamer, however it's written: "half and half", "half & half",
- * "half-and-half", "half 'n' half", or run together as one word.
- */
-const HALF_AND_HALF = /\bhalf[\s-]*(?:and|&|['’]?n['’]?)[\s-]*half\b/gi;
+const CHIPS = 'chips?|crisps?';
 
 /**
- * Half and half run together into one word, "halfandhalf", for readers that split foods on
- * "and" or read a leading "half" as how much is left ("half a bag of spinach"): neither looks
- * inside a word. normalizeName (or nameHalfAndHalf) gives the food its name back.
+ * Foods with "and" in their names: each is one food, though "milk and eggs" is two. Some
+ * are one food only before the right word: "salt and vinegar chips", but "salt and pepper"
+ * on its own is two foods, and so are "bread and butter" and "sour cream and onions".
  */
-export function holdHalfAndHalf(text: string): string {
-  return text.replace(HALF_AND_HALF, 'halfandhalf');
+const AND_FOODS: [name: string, before?: string][] = [
+  ['half and half'],
+  ['mac and cheese'],
+  ['macaroni and cheese'],
+  ['sweet and sour'],
+  ['salt and vinegar', CHIPS],
+  ['salt and pepper', CHIPS],
+  ['sour cream and onion', `${CHIPS}|dips?`],
+  ['cheddar and sour cream', CHIPS],
+  ['cookies and cream', 'ice cream|bars?'],
+  ['bread and butter', 'pickles?'],
+];
+
+/** The "and", however it's written: "and", "&", "'n'", "-and-", or run together ("halfandhalf"). */
+const AND = String.raw`[\s-]*(?:and|&|['’]?n['’]?)[\s-]*`;
+
+const andFoods = AND_FOODS.map(([name, before]) => {
+  const [first, second] = name.split(' and ').map((part) => part.split(' ').join(String.raw`[\s-]*`));
+  // A word or two may come before the word it needs ("salt and vinegar kettle chips"), but
+  // not another food ("salt and pepper and chips").
+  const next = before ? String.raw`(?=[\s-]+(?:(?!(?:and|y)\b)[\w'’]+[\s-]+){0,2}(?:${before})\b)` : '';
+  return { name, held: name.replace(/ /g, ''), spelled: String.raw`\b${first}${AND}${second}\b${next}` };
+});
+
+/** Any of AND_FOODS, however it's written. One group per food. */
+const AND_FOOD = new RegExp(andFoods.map((f) => `(${f.spelled})`).join('|'), 'gi');
+/** Any of AND_FOODS, however it's written or held as one word ("macandcheese"). */
+const AND_FOOD_OR_HELD = new RegExp(andFoods.map((f) => `(${f.spelled}|\\b${f.held}\\b)`).join('|'), 'gi');
+
+/** The food a match of AND_FOOD or AND_FOOD_OR_HELD found: replace() passes its groups, then the offset and text. */
+const matched = (args: unknown[]) => andFoods[args.slice(1, -2).findIndex((g) => g !== undefined)];
+
+/**
+ * Foods with "and" in their names run together into one word ("mac and cheese" →
+ * "macandcheese"), for readers that split foods on "and" or read a leading "half" as how
+ * much is left ("half a bag of spinach"): neither looks inside a word. normalizeName (or
+ * nameAndFoods) gives each food its name back.
+ */
+export function holdAndFoods(text: string): string {
+  return text.replace(AND_FOOD, (...args) => matched(args).held);
 }
 
-/** Half and half, however it's written (or held as one word), by its one name: "half and half". */
-export function nameHalfAndHalf(text: string): string {
-  return text.replace(HALF_AND_HALF, 'half and half');
+/**
+ * Foods with "and" in their names, however they're written or held as one word, by their one
+ * name: "Mac & Cheese", "mac-and-cheese" and "mac 'n' cheese" are "mac and cheese".
+ */
+export function nameAndFoods(text: string): string {
+  return text.replace(AND_FOOD_OR_HELD, (...args) => matched(args).name);
 }
 
 /** "frozen" written after the food, punctuation gone: "peas frozen", "shrimp - frozen", "salmon flash frozen". */
@@ -98,8 +135,8 @@ function normalizeNameNow(raw: string): string {
   // Spanish food: its Spanish name, singular, as the user would write it ("Limones" → "limón").
   const es = spanishName(raw);
   if (es) return es;
-  // One food, one name: "Half & Half" and "half-and-half" are "half and half".
-  const cleaned = nameHalfAndHalf(raw.toLowerCase())
+  // One food, one name: "Half & Half" and "half-and-half" are "half and half", "Mac & Cheese" is "mac and cheese".
+  const cleaned = nameAndFoods(raw.toLowerCase())
     // Accents and apostrophes fold instead of splitting the word: "Gruyère" → "gruyere" and
     // "za'atar" → "zaatar", not "gruy re" and "za atar" (which is also what the app shows).
     .normalize('NFD')

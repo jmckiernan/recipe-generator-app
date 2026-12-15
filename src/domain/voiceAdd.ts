@@ -3,8 +3,7 @@
 // Spanish works too: "compré pollo, dos pimientos y arroz; el helado en el congelador".
 
 import type { Location } from './types';
-import { holdHalfAndHalf } from './normalize';
-import { parseQuickAdd, type ParsedEntry } from './quickAdd';
+import { parseQuickAdd, quickAddParts, type ParsedEntry } from './quickAdd';
 
 /** Phrases that introduce food rather than name it; each becomes a separator. Longer phrases first. */
 const LEAD_INS = [
@@ -56,10 +55,8 @@ export function voiceEntries(text: string): (ParsedEntry & { location?: Location
   const out: (ParsedEntry & { location?: Location })[] = [];
   const segs: string[] = [];
   let lead = '';
-  // Half and half is one food, though it has "and" in it.
-  for (const part of holdHalfAndHalf(cleanSpoken(text)).split(/,|\n|;|\band\b|\by\b|\+/i)) {
-    const seg = part.trim();
-    if (!seg) continue;
+  // Split as quick add splits: "mac and cheese and milk" is two foods.
+  for (const seg of quickAddParts(cleanSpoken(text))) {
     // "Frozen" goes with the food it's said after (or before, when it comes first), not a food of its own.
     if (KEPT_ONLY.test(seg.replace(PLACE, '').trim())) {
       if (segs.length) segs[segs.length - 1] += ` ${seg}`;

@@ -133,6 +133,17 @@ describe('Spanish quick-add', () => {
     expect(short('tres limones')).toEqual(['3 limón']);
     expect(short('unos jitomates')).toEqual(['1 jitomate']);
   });
+  test('media crema is a cream, not half of one', () => {
+    expect(short('media crema')).toEqual(['1 media crema']);
+    expect(short('Media Crema y café')).toEqual(['1 media crema', '1 café']);
+    expect(short('la media crema')).toEqual(['1 media crema']);
+    // "Media" before anything else is still half.
+    expect(short('media lata de media crema')).toEqual(['1 media crema (half)']);
+    expect(short('media taza de crema')).toEqual(['1 crema (half)']);
+  });
+  test('medio galón is the size, not half of one', () => {
+    expect(short('medio galón de leche')).toEqual(['1 leche']);
+  });
   test('English is unchanged', () => {
     expect(short('2 onions, milk, half a bag of spinach and a dozen eggs')).toEqual(['2 onion', '1 milk', '1 spinach (half)', '12 egg']);
   });
@@ -152,6 +163,13 @@ describe('Spanish voice-add', () => {
       ['plátano', 3, undefined],
       ['zanahoria', 1, 'pantry'],
     ]);
+  });
+  test('media crema is a cream, not half of one', () => {
+    expect(voiceEntries('compré media crema y huevos')).toEqual([
+      { name: 'media crema', count: 1, qtyLevel: 'full' },
+      { name: 'huevo', count: 1, qtyLevel: 'full' },
+    ]);
+    expect(voiceEntries('media crema en el refri')).toEqual([{ name: 'media crema', count: 1, qtyLevel: 'full', location: 'fridge' }]);
   });
   test('listens in the app language', () => {
     expect(speechLang('es-AR', 'es')).toBe('es-AR');

@@ -262,6 +262,9 @@ const RULES: [RegExp, GroupId][] = [
   [/\b(paprika|cumin|turmeric|oregano|cinnamon|nutmeg|ground cloves|whole cloves|ginger powder|ground ginger|chili powder|garlic powder|onion powder|parsley flakes|basil leaves|dried basil|dried thyme|bay leaf|bay leaves|cayenne|red pepper flake|peppercorn|black pepper|allspice|cardamom|coriander|dill weed|rosemary dried|sage|thyme|spice|spices)\b/, 'spices'],
   [/\b(peanut butter|almond butter|sunbutter|sun butter|cashew butter|nut butter|nutella|cookie butter|biscoff)\b/, 'nut_butters'],
   [/\b(dip|hummus|salsa|pico de gallo|guacamole|tzatziki|queso)\b/, 'dips'],
+  // Chips named for their flavor are chips: "salt and vinegar chips" aren't vinegar, nor are
+  // "sour cream and onion chips" sour cream. Sour cream and onion dip is a dip (above).
+  [/\b(?:salt (?:and|&) (?:vinegar|pepper)|sour cream (?:and|&) onion|cheddar (?:and|&) sour cream)\b.*\b(?:chips?|crisps?)\b/, 'chips'],
   [/\b(jam|jelly|preserves|marmalade|fruit spread|fruits spread|guava paste|spread|marshmallow (creme|cream|fluff))\b/, 'jams'],
   [/\b(hot sauce|sriracha|buffalo sauce|chili sauce|chili oil|chili crisp|tabasco|gochujang|harissa|sambal)\b/, 'hot_sauce'],
   [/\b(marinara|pasta sauce|pesto|curry sauce|alfredo|tomato sauce|pizza sauce|enchilada sauce|taco sauce|bbq sauce|barbecue sauce|simmer sauce|stir fry sauce|teriyaki|vodka sauce)\b/, 'sauces'],

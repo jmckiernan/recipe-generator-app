@@ -255,6 +255,29 @@ describe('voice add', () => {
     // Milk & cream, so its review row puts it in the fridge.
     expect(entryRows(voiceEntries('add half and half'))[0]).toMatchObject({ name: 'half and half', location: 'fridge' });
   });
+
+  it('hears other foods with "and" in their names as one food', () => {
+    expect(voiceEntries('I bought mac and cheese and milk')).toEqual([
+      { name: 'mac and cheese', count: 1, qtyLevel: 'full' },
+      { name: 'milk', count: 1, qtyLevel: 'full' },
+    ]);
+    expect(voiceEntries('we got salt and vinegar chips and eggs').map((x) => x.name)).toEqual(['salt and vinegar chip', 'egg']);
+    expect(voiceEntries('mac-and-cheese in the pantry')).toEqual([{ name: 'mac and cheese', count: 1, qtyLevel: 'full', location: 'pantry' }]);
+    // Chips, so their review row puts them in the pantry.
+    expect(entryRows(voiceEntries('add sour cream and onion chips'))[0]).toMatchObject({ name: 'sour cream and onion chip', location: 'pantry' });
+    // Still two foods.
+    expect(voiceEntries('I got salt and pepper').map((x) => x.name)).toEqual(['salt', 'pepper']);
+  });
+
+  it('hears a half gallon as the size, not half of one', () => {
+    expect(voiceEntries('I bought a half gallon of milk and eggs')).toEqual([
+      { name: 'milk', count: 1, qtyLevel: 'full' },
+      { name: 'egg', count: 1, qtyLevel: 'full' },
+    ]);
+    expect(voiceEntries('half gallon of half and half in the fridge')).toEqual([
+      { name: 'half and half', count: 1, qtyLevel: 'full', location: 'fridge' },
+    ]);
+  });
 });
 
 describe('N AI requests left today', () => {
