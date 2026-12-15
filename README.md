@@ -337,15 +337,22 @@ Give each dinner on the week plan a cook, and the cook gets a reminder the day b
   **Anyone** (the default), **Me**, another household member, or one of the people you cook
   for. The chosen cook shows as a small initial on the plan.
 - **Rotate cooks this week** (Plan, side card): shares the dinners nobody has yet between
-  everyone (young children are skipped), fewest dinners first, so nobody cooks two nights
-  running if it can be helped. Dinners that already have a cook stay put.
+  whoever takes turns, fewest dinners first, so nobody cooks two nights running if it can be
+  helped. Dinners that already have a cook stay put. Tap the names above the button to choose
+  who takes turns, for example to put a child in or leave someone out for a week. The choice
+  is saved on the device (`Profile.cookRotation`). Until you change it, everyone but young
+  children (Child and Small child portions) takes turns.
 - **Tonight** shows "Tonight: Sam is cooking Chicken tikka" or "You're cooking … tonight"
   when tonight's planned dinner has a cook.
 - **Reminder the day before** (phones): "You're cooking Chicken tikka tomorrow. Ingredients
   missing: 2", at 6 pm by default. Change the time or turn it off in Taste & settings → **Your
-  turn to cook**, next to the weekly plan reminder. A phone only reminds the person signed in
-  on it ("Me" when nobody is signed in). Cook reminders use their own ids (`cook-reminder-…`)
-  and changing a cook only touches those. Nothing is pushed to other people's phones.
+  turn to cook**, next to the weekly plan reminder. A phone reminds the person signed in on it
+  ("Me" when nobody is signed in). People without an account (usually kids) have no phone to
+  remind them, so their nights remind you instead: "Mia is cooking Chicken tikka tomorrow." This
+  is on by default and goes to every phone in the household that has **Also remind me when
+  someone without an account is cooking** turned on, in the same settings card. Cook reminders
+  use their own ids (`cook-reminder-…`) and changing a cook only touches those. Nothing is
+  pushed to other people's phones; each phone schedules its own.
 - **Works on one device without Supabase**: assignments are saved on the device.
 - **In a household** the cooks are shared live once the household database has the table:
   run **`supabase/migrations/0011_meal_plan_cooks.sql` after `0010_household_people.sql` in
