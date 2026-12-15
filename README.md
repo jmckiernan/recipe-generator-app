@@ -97,7 +97,10 @@ and Claude for fresh recipe ideas.
 - **Recipes from your favorite sites** ("Find recipes on your sites" on Tonight):
   - Import any recipe by pasting its link. Most recipe sites publish structured recipe
     data. The app saves a summary (ingredients matched against your fridge, steps,
-    time, servings) and always links back to the original.
+    time, servings) and always links back to the original. Ingredient lines, there and in
+    recipes you add, keep the food's whole name ("hot sauce", "whole milk", "cream of
+    tartar") and drop amounts, prep and serving notes ("2 cups hot water" is water);
+    "chicken or vegetable broth" is read as chicken broth.
   - Add favorite sites on the Taste tab. **Search my sites for me** uses Claude web
     search, limited to only those sites, to find recipes that use what's expiring.
     Results are checked so every link really points to one of your sites. There are also
