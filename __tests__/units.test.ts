@@ -227,6 +227,13 @@ describe('unconvertible and uncountable', () => {
   });
 });
 
+describe('a can size between the number and the unit', () => {
+  test('the unit agrees with the number', () => {
+    expect(displayAmount('2 (15-oz) cans', 'beans', 0.5, 'us')).toBe('1 (15-oz) can');
+    expect(displayAmount('1 (15-oz) can', 'beans', 2, 'us')).toBe('2 (15-oz) cans');
+  });
+});
+
 describe('temperatures in step text', () => {
   test('°F to °C', () => {
     expect(convertTemperatures('Preheat the oven to 350°F.', 'metric')).toBe('Preheat the oven to 175°C.');
@@ -248,6 +255,25 @@ describe('temperatures in step text', () => {
     expect(convertTemperatures('Bake at 180°C', 'metric')).toBe('Bake at 180°C');
     expect(convertTemperatures('Bake 25 minutes in a 9x13 pan.', 'metric')).toBe('Bake 25 minutes in a 9x13 pan.');
     expect(convertTemperatures('Use 2 cups flour', 'metric')).toBe('Use 2 cups flour');
+  });
+  test('below zero keeps its sign; a fridge reads to the degree', () => {
+    expect(convertTemperatures('Freeze at -18°C', 'us')).toBe('Freeze at 0°F');
+    expect(convertTemperatures('Freeze at −18 °C', 'us')).toBe('Freeze at 0°F');
+    expect(convertTemperatures('Freeze at 0°F', 'metric')).toBe('Freeze at -18°C');
+    expect(convertTemperatures('Keep between -20 to -18°C', 'us')).toBe('Keep between -4 to 0°F');
+    expect(convertTemperatures('Chill to 4°C', 'us')).toBe('Chill to 39°F');
+    // A dash between numbers is a range, not a sign.
+    expect(convertTemperatures('Bake 20-25 minutes at 350°F', 'metric')).toBe('Bake 20-25 minutes at 175°C');
+  });
+  test('"350 F", and an oven at "425 degrees" (too hot for Celsius) is °F', () => {
+    expect(convertTemperatures('Bake at 350 F', 'metric')).toBe('Bake at 175°C');
+    expect(convertTemperatures('Bake at 425 degrees for 10 minutes', 'metric')).toBe('Bake at 220°C for 10 minutes');
+    expect(convertTemperatures('Bake at 425 degrees', 'us')).toBe('Bake at 425 degrees');
+    // 200 degrees could be either: left as written. So are angles and big numbers.
+    expect(convertTemperatures('Bake at 200 degrees', 'metric')).toBe('Bake at 200 degrees');
+    expect(convertTemperatures('Turn the pan 90 degrees', 'metric')).toBe('Turn the pan 90 degrees');
+    expect(convertTemperatures('Makes 200 Calories', 'metric')).toBe('Makes 200 Calories');
+    expect(convertTemperatures('Kiln at 1350°F', 'metric')).toBe('Kiln at 1350°F');
   });
   test('the conversions round like an oven dial', () => {
     expect(fToC(350)).toBe(175);
