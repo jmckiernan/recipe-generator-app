@@ -23,6 +23,7 @@ import type { Macros } from '../domain/nutrition';
 import { UUID_SQL } from './schema';
 import { classify, GROUPS, REFILED_FROM, savedGroup, usualPlace, type GroupId } from '../domain/taxonomy';
 import { computeExpiry, openedExpiry, type DateKind } from '../domain/noteParser';
+import { checkRecipe } from '../domain/recipeCheck';
 
 /** Local change time. Shared rows changed locally are flagged dirty until uploaded. */
 const now = () => new Date().toISOString();
@@ -364,11 +365,27 @@ export async function saveRecipe(db: SQLiteDatabase, r: Recipe): Promise<void> {
   );
 }
 
+/**
+ * Your saved recipes, and the household's when it shares them. Each is checked
+ * (domain/recipeCheck): a household member's copy is used as data, never trusted,
+ * and a row that isn't a recipe is skipped.
+ */
 export async function listSavedRecipes(db: SQLiteDatabase): Promise<Recipe[]> {
   const rows = await db.getAllAsync<{ json: string }>(
     'SELECT json FROM recipes WHERE deleted = 0 ORDER BY created_at DESC',
   );
-  return rows.map((r) => JSON.parse(r.json) as Recipe);
+  const out: Recipe[] = [];
+  for (const row of rows) {
+    let raw: unknown;
+    try {
+      raw = JSON.parse(row.json);
+    } catch {
+      continue;
+    }
+    const recipe = checkRecipe(raw);
+    if (recipe) out.push(recipe);
+  }
+  return out;
 }
 
 /** Remove a saved recipe (soft delete, so it leaves the household recipe box too) and your marks on it. */

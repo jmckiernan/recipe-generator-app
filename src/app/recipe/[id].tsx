@@ -19,6 +19,7 @@ import { cookingChanges } from '../../domain/remix';
 import { isStaple } from '../../domain/matcher';
 import { isInSeasonIngredient } from '../../domain/seasonal';
 import { hasStyles, makeVariant, parseVariantId } from '../../domain/variants';
+import { videoLink, webLink } from '../../domain/recipeCheck';
 import { defaultStyle } from '../../domain/nutrition';
 import { siteName } from '../../domain/recipeImport';
 import { versionLinks } from '../../domain/bankVersions';
@@ -89,6 +90,7 @@ function FoodRecipeScreen() {
   const wide = useWide();
   const parsed = parseVariantId(id);
   const base = data.findRecipe(parsed.baseId);
+  const sourceLink = webLink(base?.sourceUrl);
   // A bank dish and its ready-made 20-minute / high-protein versions share one rating.
   const dishId = base?.variantOf ?? parsed.baseId;
   // An explicit version in the link wins; otherwise Protein first or your goal picks the default (below).
@@ -346,10 +348,11 @@ function FoodRecipeScreen() {
       )}
       {base.notes && <Text style={{ color: C.text }}>📝 {base.notes}</Text>}
       {base.why && <Text style={{ fontStyle: 'italic', color: C.text }}>{base.why}</Text>}
-      {base.video && <VideoLink video={base.video} />}
-      {base.sourceUrl && base.sourceUrl !== base.video?.url && (
-        <Pressable onPress={() => Linking.openURL(base.sourceUrl!)}>
-          <Text style={{ color: C.primary, fontWeight: '600' }}>{t('plan.recipe.fullRecipeOn', { site: siteName(base.sourceUrl) })}</Text>
+      {/* Only links that go where they say: a recipe can come from a household member. */}
+      {base.video && videoLink(base.video.platform, base.video.url) && <VideoLink video={base.video} />}
+      {sourceLink && sourceLink !== base.video?.url && (
+        <Pressable onPress={() => Linking.openURL(sourceLink)}>
+          <Text style={{ color: C.primary, fontWeight: '600' }}>{t('plan.recipe.fullRecipeOn', { site: siteName(sourceLink) })}</Text>
         </Pressable>
       )}
       {base.copycat && (
@@ -713,7 +716,7 @@ function VideoLink({ video }: { video: NonNullable<Recipe['video']> }) {
       accessibilityLabel={t('plan.recipe.watchOn', { platform })}
       style={{ flexDirection: 'row', alignItems: 'center', gap: 12, maxWidth: 520 }}
     >
-      {video.thumbnail ? (
+      {webLink(video.thumbnail) ? (
         <Image source={{ uri: video.thumbnail }} style={{ width: 120, aspectRatio: 16 / 9, borderRadius: 8, backgroundColor: C.border }} />
       ) : null}
       <View style={{ flexShrink: 1, gap: 2 }}>

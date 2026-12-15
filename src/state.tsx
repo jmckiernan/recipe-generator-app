@@ -124,13 +124,19 @@ interface Loaded {
   people: Person[];
 }
 
+/**
+ * The app's own recipes and drinks. A saved copy never stands in for one: nothing in
+ * the app saves one under its id, so such a copy came from somewhere else.
+ */
+const APP_RECIPE_IDS = new Set([...BUILTIN_RECIPES, ...BUILTIN_DRINKS, ...COCKTAILS, ...STORE_MEALS].map((r) => r.id));
+
 async function loadAll(db: SQLiteDatabase): Promise<Loaded> {
   const [items, profile, ratings, marks, savedRecipes, recentCooks, stats, shopping, usedCounts, today, appSettings, people] = await Promise.all([
     repo.listItems(db),
     repo.getProfile(db),
     repo.listRatings(db),
     repo.listMarks(db),
-    repo.listSavedRecipes(db),
+    repo.listSavedRecipes(db).then((saved) => saved.filter((r) => !APP_RECIPE_IDS.has(r.id))),
     repo.recentCooks(db),
     repo.wasteStats(db),
     repo.listShopping(db),
