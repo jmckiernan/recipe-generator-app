@@ -2130,6 +2130,23 @@ exports[`golden ranking (en) suggest: 30 minutes, buy 2 1`] = `
   },
   {
     "have": [
+      "breakfast sausage",
+      "russet potato",
+      "egg",
+      "milk",
+      "shredded cheddar cheese",
+      "flour tortilla",
+    ],
+    "id": "sausage-breakfast-burritos",
+    "missing": [],
+    "reasons": [
+      "You have everything",
+    ],
+    "score": 27.333333333333332,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "broccoli",
       "parmesan",
     ],
@@ -2194,22 +2211,6 @@ exports[`golden ranking (en) suggest: 30 minutes, buy 2 1`] = `
     "usesExpiring": [
       "chicken breast",
     ],
-  },
-  {
-    "have": [
-      "breakfast sausage",
-      "russet potato",
-      "egg",
-      "milk",
-      "shredded cheddar cheese",
-    ],
-    "id": "sausage-breakfast-burritos",
-    "missing": [],
-    "reasons": [
-      "You have everything",
-    ],
-    "score": 25.833333333333332,
-    "usesExpiring": [],
   },
   {
     "have": [
@@ -2453,6 +2454,24 @@ exports[`golden ranking (en) suggest: 30 minutes, buy 2 1`] = `
   },
   {
     "have": [
+      "bacon",
+      "sharp cheddar cheese",
+      "flour tortilla",
+    ],
+    "id": "griddle-chicken-bacon-ranch-quesadillas",
+    "missing": [
+      "rotisserie chicken",
+      "ranch dressing",
+    ],
+    "reasons": [
+      "Finishes your leftover bacon",
+      "Just grab rotisserie chicken and ranch dressing",
+    ],
+    "score": 14.833333333333334,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "cheese",
     ],
     "id": "grilled-cheese",
@@ -2497,23 +2516,6 @@ exports[`golden ranking (en) suggest: 30 minutes, buy 2 1`] = `
       "Matches what you like",
     ],
     "score": 14.166666666666666,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "bacon",
-      "sharp cheddar cheese",
-    ],
-    "id": "griddle-chicken-bacon-ranch-quesadillas",
-    "missing": [
-      "rotisserie chicken",
-      "ranch dressing",
-    ],
-    "reasons": [
-      "Finishes your leftover bacon",
-      "Just grab rotisserie chicken and ranch dressing",
-    ],
-    "score": 13.333333333333334,
     "usesExpiring": [],
   },
   {
@@ -2624,27 +2626,6 @@ exports[`golden ranking (en) suggest: 30 minutes, buy 2 1`] = `
     ],
     "score": 8.5,
     "usesExpiring": [],
-  },
-  {
-    "have": [
-      "cucumber",
-      "baby spinach",
-    ],
-    "id": "hummus-veggie-wrap",
-    "missing": [
-      "hummus",
-      "feta cheese",
-    ],
-    "reasons": [
-      "Uses up spinach before it expires",
-      "Just grab hummus and feta cheese",
-      "Ready in 10 min",
-      "Sam doesn't like onion",
-    ],
-    "score": 8.333333333333334,
-    "usesExpiring": [
-      "spinach",
-    ],
   },
   {
     "have": [
@@ -2928,6 +2909,23 @@ exports[`golden ranking (en) suggest: budget mode 1`] = `
   },
   {
     "have": [
+      "breakfast sausage",
+      "russet potato",
+      "egg",
+      "milk",
+      "shredded cheddar cheese",
+      "flour tortilla",
+    ],
+    "id": "sausage-breakfast-burritos",
+    "missing": [],
+    "reasons": [
+      "You have everything",
+    ],
+    "score": 27.333333333333332,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "broccoli",
       "parmesan",
     ],
@@ -2977,22 +2975,6 @@ exports[`golden ranking (en) suggest: budget mode 1`] = `
   },
   {
     "have": [
-      "breakfast sausage",
-      "russet potato",
-      "egg",
-      "milk",
-      "shredded cheddar cheese",
-    ],
-    "id": "sausage-breakfast-burritos",
-    "missing": [],
-    "reasons": [
-      "You have everything",
-    ],
-    "score": 25.833333333333332,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "cooked rice",
       "egg",
       "parmesan",
@@ -3024,28 +3006,6 @@ exports[`golden ranking (en) suggest: budget mode 1`] = `
     "score": 25.166666666666668,
     "usesExpiring": [
       "salmon",
-    ],
-  },
-  {
-    "have": [
-      "whole chicken",
-      "lemon",
-      "yellow onion",
-    ],
-    "id": "lemon-herb-roast-chicken",
-    "missing": [
-      "garlic",
-      "fresh thyme",
-    ],
-    "reasons": [
-      "Uses up chicken breast before it expires",
-      "Just grab garlic and fresh thyme",
-      "Matches what you like",
-      "Sam doesn't like onion",
-    ],
-    "score": 23.97125,
-    "usesExpiring": [
-      "chicken breast",
     ],
   },
   {
@@ -3379,6 +3339,7 @@ exports[`golden ranking (en) suggest: budget mode 1`] = `
     "have": [
       "bacon",
       "sharp cheddar cheese",
+      "flour tortilla",
     ],
     "id": "griddle-chicken-bacon-ranch-quesadillas",
     "missing": [
@@ -3389,7 +3350,7 @@ exports[`golden ranking (en) suggest: budget mode 1`] = `
       "Finishes your leftover bacon",
       "Just grab rotisserie chicken and ranch dressing",
     ],
-    "score": 10.558333333333334,
+    "score": 12.058333333333334,
     "usesExpiring": [],
   },
   {
@@ -3474,27 +3435,6 @@ exports[`golden ranking (en) suggest: budget mode 1`] = `
     ],
     "score": 7.5616666666666665,
     "usesExpiring": [],
-  },
-  {
-    "have": [
-      "cucumber",
-      "baby spinach",
-    ],
-    "id": "hummus-veggie-wrap",
-    "missing": [
-      "hummus",
-      "feta cheese",
-    ],
-    "reasons": [
-      "Uses up spinach before it expires",
-      "Just grab hummus and feta cheese",
-      "Ready in 10 min",
-      "Sam doesn't like onion",
-    ],
-    "score": 6.045833333333334,
-    "usesExpiring": [
-      "spinach",
-    ],
   },
   {
     "have": [
@@ -3967,6 +3907,23 @@ exports[`golden ranking (en) suggest: have everything 1`] = `
   },
   {
     "have": [
+      "breakfast sausage",
+      "russet potato",
+      "egg",
+      "milk",
+      "shredded cheddar cheese",
+      "flour tortilla",
+    ],
+    "id": "sausage-breakfast-burritos",
+    "missing": [],
+    "reasons": [
+      "You have everything",
+    ],
+    "score": 27.333333333333332,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "broccoli",
       "parmesan",
     ],
@@ -3993,22 +3950,6 @@ exports[`golden ranking (en) suggest: have everything 1`] = `
       "Sam doesn't like onion",
     ],
     "score": 27.166666666666668,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "breakfast sausage",
-      "russet potato",
-      "egg",
-      "milk",
-      "shredded cheddar cheese",
-    ],
-    "id": "sausage-breakfast-burritos",
-    "missing": [],
-    "reasons": [
-      "You have everything",
-    ],
-    "score": 25.833333333333332,
     "usesExpiring": [],
   },
   {
@@ -4204,6 +4145,7 @@ exports[`golden ranking (en) suggest: high protein, 20 minutes 1`] = `
       "egg",
       "milk",
       "shredded cheddar cheese",
+      "flour tortilla",
     ],
     "id": "sausage-breakfast-burritos-quick",
     "missing": [
@@ -4212,7 +4154,7 @@ exports[`golden ranking (en) suggest: high protein, 20 minutes 1`] = `
     "reasons": [
       "Just grab frozen shredded hash brown",
     ],
-    "score": 18.8,
+    "score": 20.3,
     "usesExpiring": [],
   },
   {
@@ -4269,6 +4211,7 @@ exports[`golden ranking (en) suggest: high protein, 20 minutes 1`] = `
     "have": [
       "precooked bacon",
       "sharp cheddar cheese",
+      "flour tortilla",
     ],
     "id": "griddle-chicken-bacon-ranch-quesadillas-quick",
     "missing": [
@@ -4279,7 +4222,7 @@ exports[`golden ranking (en) suggest: high protein, 20 minutes 1`] = `
       "Finishes your leftover bacon",
       "Just grab rotisserie chicken and ranch dressing",
     ],
-    "score": 13.8,
+    "score": 15.3,
     "usesExpiring": [],
   },
   {
@@ -4459,6 +4402,7 @@ exports[`golden ranking (en) suggest: high protein, 20 minutes 1`] = `
   {
     "have": [
       "yellow onion",
+      "green bell pepper",
     ],
     "id": "philly-cheesesteak-quick",
     "missing": [
@@ -4470,7 +4414,7 @@ exports[`golden ranking (en) suggest: high protein, 20 minutes 1`] = `
       "Just grab shaved beef steak, provolone slice, and hoagie roll",
       "Sam doesn't like onion",
     ],
-    "score": -5.7,
+    "score": -4.2,
     "usesExpiring": [],
   },
 ]
@@ -4601,6 +4545,23 @@ exports[`golden ranking (en) suggest: no allergies or table 1`] = `
   },
   {
     "have": [
+      "breakfast sausage",
+      "russet potato",
+      "egg",
+      "milk",
+      "shredded cheddar cheese",
+      "flour tortilla",
+    ],
+    "id": "sausage-breakfast-burritos",
+    "missing": [],
+    "reasons": [
+      "You have everything",
+    ],
+    "score": 27.333333333333332,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "broccoli",
       "parmesan",
     ],
@@ -4644,22 +4605,6 @@ exports[`golden ranking (en) suggest: no allergies or table 1`] = `
       "Matches what you like",
     ],
     "score": 26.833333333333332,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "breakfast sausage",
-      "russet potato",
-      "egg",
-      "milk",
-      "shredded cheddar cheese",
-    ],
-    "id": "sausage-breakfast-burritos",
-    "missing": [],
-    "reasons": [
-      "You have everything",
-    ],
-    "score": 25.833333333333332,
     "usesExpiring": [],
   },
   {
@@ -5184,6 +5129,27 @@ exports[`golden ranking (en) suggest: three days on 1`] = `
   },
   {
     "have": [
+      "breakfast sausage",
+      "russet potato",
+      "egg",
+      "milk",
+      "shredded cheddar cheese",
+      "flour tortilla",
+    ],
+    "id": "sausage-breakfast-burritos",
+    "missing": [],
+    "reasons": [
+      "Uses up sausage and milk before they expire",
+      "You have everything",
+    ],
+    "score": 36.333333333333336,
+    "usesExpiring": [
+      "sausage",
+      "milk",
+    ],
+  },
+  {
+    "have": [
       "ground beef",
       "tortilla",
       "onion",
@@ -5218,26 +5184,6 @@ exports[`golden ranking (en) suggest: three days on 1`] = `
     ],
     "score": 36,
     "usesExpiring": [],
-  },
-  {
-    "have": [
-      "breakfast sausage",
-      "russet potato",
-      "egg",
-      "milk",
-      "shredded cheddar cheese",
-    ],
-    "id": "sausage-breakfast-burritos",
-    "missing": [],
-    "reasons": [
-      "Uses up sausage and milk before they expire",
-      "You have everything",
-    ],
-    "score": 34.833333333333336,
-    "usesExpiring": [
-      "sausage",
-      "milk",
-    ],
   },
   {
     "have": [
@@ -5882,6 +5828,23 @@ exports[`golden ranking (en) suggest: tonight 1`] = `
   },
   {
     "have": [
+      "breakfast sausage",
+      "russet potato",
+      "egg",
+      "milk",
+      "shredded cheddar cheese",
+      "flour tortilla",
+    ],
+    "id": "sausage-breakfast-burritos",
+    "missing": [],
+    "reasons": [
+      "You have everything",
+    ],
+    "score": 27.333333333333332,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "broccoli",
       "parmesan",
     ],
@@ -5946,22 +5909,6 @@ exports[`golden ranking (en) suggest: tonight 1`] = `
     "usesExpiring": [
       "chicken breast",
     ],
-  },
-  {
-    "have": [
-      "breakfast sausage",
-      "russet potato",
-      "egg",
-      "milk",
-      "shredded cheddar cheese",
-    ],
-    "id": "sausage-breakfast-burritos",
-    "missing": [],
-    "reasons": [
-      "You have everything",
-    ],
-    "score": 25.833333333333332,
-    "usesExpiring": [],
   },
   {
     "have": [
@@ -8690,6 +8637,23 @@ exports[`golden ranking (es) suggest: 30 minutes, buy 2 1`] = `
   },
   {
     "have": [
+      "breakfast sausage",
+      "russet potato",
+      "egg",
+      "milk",
+      "shredded cheddar cheese",
+      "flour tortilla",
+    ],
+    "id": "sausage-breakfast-burritos",
+    "missing": [],
+    "reasons": [
+      "Tienes todo",
+    ],
+    "score": 27.333333333333332,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "broccoli",
       "parmesan",
     ],
@@ -8754,22 +8718,6 @@ exports[`golden ranking (es) suggest: 30 minutes, buy 2 1`] = `
     "usesExpiring": [
       "chicken breast",
     ],
-  },
-  {
-    "have": [
-      "breakfast sausage",
-      "russet potato",
-      "egg",
-      "milk",
-      "shredded cheddar cheese",
-    ],
-    "id": "sausage-breakfast-burritos",
-    "missing": [],
-    "reasons": [
-      "Tienes todo",
-    ],
-    "score": 25.833333333333332,
-    "usesExpiring": [],
   },
   {
     "have": [
@@ -9013,6 +8961,24 @@ exports[`golden ranking (es) suggest: 30 minutes, buy 2 1`] = `
   },
   {
     "have": [
+      "bacon",
+      "sharp cheddar cheese",
+      "flour tortilla",
+    ],
+    "id": "griddle-chicken-bacon-ranch-quesadillas",
+    "missing": [
+      "rotisserie chicken",
+      "ranch dressing",
+    ],
+    "reasons": [
+      "Acaba con lo que te queda de bacon",
+      "Solo te falta: rotisserie chicken y ranch dressing",
+    ],
+    "score": 14.833333333333334,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "cheese",
     ],
     "id": "grilled-cheese",
@@ -9057,23 +9023,6 @@ exports[`golden ranking (es) suggest: 30 minutes, buy 2 1`] = `
       "Va con tus gustos",
     ],
     "score": 14.166666666666666,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "bacon",
-      "sharp cheddar cheese",
-    ],
-    "id": "griddle-chicken-bacon-ranch-quesadillas",
-    "missing": [
-      "rotisserie chicken",
-      "ranch dressing",
-    ],
-    "reasons": [
-      "Acaba con lo que te queda de bacon",
-      "Solo te falta: rotisserie chicken y ranch dressing",
-    ],
-    "score": 13.333333333333334,
     "usesExpiring": [],
   },
   {
@@ -9184,27 +9133,6 @@ exports[`golden ranking (es) suggest: 30 minutes, buy 2 1`] = `
     ],
     "score": 8.5,
     "usesExpiring": [],
-  },
-  {
-    "have": [
-      "cucumber",
-      "baby spinach",
-    ],
-    "id": "hummus-veggie-wrap",
-    "missing": [
-      "hummus",
-      "feta cheese",
-    ],
-    "reasons": [
-      "Aprovecha spinach antes de que venza",
-      "Solo te falta: hummus y feta cheese",
-      "Listo en 10 min",
-      "A Sam no le gusta: onion",
-    ],
-    "score": 8.333333333333334,
-    "usesExpiring": [
-      "spinach",
-    ],
   },
   {
     "have": [
@@ -9488,6 +9416,23 @@ exports[`golden ranking (es) suggest: budget mode 1`] = `
   },
   {
     "have": [
+      "breakfast sausage",
+      "russet potato",
+      "egg",
+      "milk",
+      "shredded cheddar cheese",
+      "flour tortilla",
+    ],
+    "id": "sausage-breakfast-burritos",
+    "missing": [],
+    "reasons": [
+      "Tienes todo",
+    ],
+    "score": 27.333333333333332,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "broccoli",
       "parmesan",
     ],
@@ -9537,22 +9482,6 @@ exports[`golden ranking (es) suggest: budget mode 1`] = `
   },
   {
     "have": [
-      "breakfast sausage",
-      "russet potato",
-      "egg",
-      "milk",
-      "shredded cheddar cheese",
-    ],
-    "id": "sausage-breakfast-burritos",
-    "missing": [],
-    "reasons": [
-      "Tienes todo",
-    ],
-    "score": 25.833333333333332,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "cooked rice",
       "egg",
       "parmesan",
@@ -9584,28 +9513,6 @@ exports[`golden ranking (es) suggest: budget mode 1`] = `
     "score": 25.166666666666668,
     "usesExpiring": [
       "salmon",
-    ],
-  },
-  {
-    "have": [
-      "whole chicken",
-      "lemon",
-      "yellow onion",
-    ],
-    "id": "lemon-herb-roast-chicken",
-    "missing": [
-      "garlic",
-      "fresh thyme",
-    ],
-    "reasons": [
-      "Aprovecha chicken breast antes de que venza",
-      "Solo te falta: garlic y fresh thyme",
-      "Va con tus gustos",
-      "A Sam no le gusta: onion",
-    ],
-    "score": 23.97125,
-    "usesExpiring": [
-      "chicken breast",
     ],
   },
   {
@@ -9939,6 +9846,7 @@ exports[`golden ranking (es) suggest: budget mode 1`] = `
     "have": [
       "bacon",
       "sharp cheddar cheese",
+      "flour tortilla",
     ],
     "id": "griddle-chicken-bacon-ranch-quesadillas",
     "missing": [
@@ -9949,7 +9857,7 @@ exports[`golden ranking (es) suggest: budget mode 1`] = `
       "Acaba con lo que te queda de bacon",
       "Solo te falta: rotisserie chicken y ranch dressing",
     ],
-    "score": 10.558333333333334,
+    "score": 12.058333333333334,
     "usesExpiring": [],
   },
   {
@@ -10034,27 +9942,6 @@ exports[`golden ranking (es) suggest: budget mode 1`] = `
     ],
     "score": 7.5616666666666665,
     "usesExpiring": [],
-  },
-  {
-    "have": [
-      "cucumber",
-      "baby spinach",
-    ],
-    "id": "hummus-veggie-wrap",
-    "missing": [
-      "hummus",
-      "feta cheese",
-    ],
-    "reasons": [
-      "Aprovecha spinach antes de que venza",
-      "Solo te falta: hummus y feta cheese",
-      "Listo en 10 min",
-      "A Sam no le gusta: onion",
-    ],
-    "score": 6.045833333333334,
-    "usesExpiring": [
-      "spinach",
-    ],
   },
   {
     "have": [
@@ -10527,6 +10414,23 @@ exports[`golden ranking (es) suggest: have everything 1`] = `
   },
   {
     "have": [
+      "breakfast sausage",
+      "russet potato",
+      "egg",
+      "milk",
+      "shredded cheddar cheese",
+      "flour tortilla",
+    ],
+    "id": "sausage-breakfast-burritos",
+    "missing": [],
+    "reasons": [
+      "Tienes todo",
+    ],
+    "score": 27.333333333333332,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "broccoli",
       "parmesan",
     ],
@@ -10553,22 +10457,6 @@ exports[`golden ranking (es) suggest: have everything 1`] = `
       "A Sam no le gusta: onion",
     ],
     "score": 27.166666666666668,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "breakfast sausage",
-      "russet potato",
-      "egg",
-      "milk",
-      "shredded cheddar cheese",
-    ],
-    "id": "sausage-breakfast-burritos",
-    "missing": [],
-    "reasons": [
-      "Tienes todo",
-    ],
-    "score": 25.833333333333332,
     "usesExpiring": [],
   },
   {
@@ -10764,6 +10652,7 @@ exports[`golden ranking (es) suggest: high protein, 20 minutes 1`] = `
       "egg",
       "milk",
       "shredded cheddar cheese",
+      "flour tortilla",
     ],
     "id": "sausage-breakfast-burritos-quick",
     "missing": [
@@ -10772,7 +10661,7 @@ exports[`golden ranking (es) suggest: high protein, 20 minutes 1`] = `
     "reasons": [
       "Solo te falta: frozen shredded hash brown",
     ],
-    "score": 18.8,
+    "score": 20.3,
     "usesExpiring": [],
   },
   {
@@ -10829,6 +10718,7 @@ exports[`golden ranking (es) suggest: high protein, 20 minutes 1`] = `
     "have": [
       "precooked bacon",
       "sharp cheddar cheese",
+      "flour tortilla",
     ],
     "id": "griddle-chicken-bacon-ranch-quesadillas-quick",
     "missing": [
@@ -10839,7 +10729,7 @@ exports[`golden ranking (es) suggest: high protein, 20 minutes 1`] = `
       "Acaba con lo que te queda de bacon",
       "Solo te falta: rotisserie chicken y ranch dressing",
     ],
-    "score": 13.8,
+    "score": 15.3,
     "usesExpiring": [],
   },
   {
@@ -11019,6 +10909,7 @@ exports[`golden ranking (es) suggest: high protein, 20 minutes 1`] = `
   {
     "have": [
       "yellow onion",
+      "green bell pepper",
     ],
     "id": "philly-cheesesteak-quick",
     "missing": [
@@ -11030,7 +10921,7 @@ exports[`golden ranking (es) suggest: high protein, 20 minutes 1`] = `
       "Solo te falta: shaved beef steak, provolone slice y hoagie roll",
       "A Sam no le gusta: onion",
     ],
-    "score": -5.7,
+    "score": -4.2,
     "usesExpiring": [],
   },
 ]
@@ -11161,6 +11052,23 @@ exports[`golden ranking (es) suggest: no allergies or table 1`] = `
   },
   {
     "have": [
+      "breakfast sausage",
+      "russet potato",
+      "egg",
+      "milk",
+      "shredded cheddar cheese",
+      "flour tortilla",
+    ],
+    "id": "sausage-breakfast-burritos",
+    "missing": [],
+    "reasons": [
+      "Tienes todo",
+    ],
+    "score": 27.333333333333332,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "broccoli",
       "parmesan",
     ],
@@ -11204,22 +11112,6 @@ exports[`golden ranking (es) suggest: no allergies or table 1`] = `
       "Va con tus gustos",
     ],
     "score": 26.833333333333332,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "breakfast sausage",
-      "russet potato",
-      "egg",
-      "milk",
-      "shredded cheddar cheese",
-    ],
-    "id": "sausage-breakfast-burritos",
-    "missing": [],
-    "reasons": [
-      "Tienes todo",
-    ],
-    "score": 25.833333333333332,
     "usesExpiring": [],
   },
   {
@@ -11744,6 +11636,27 @@ exports[`golden ranking (es) suggest: three days on 1`] = `
   },
   {
     "have": [
+      "breakfast sausage",
+      "russet potato",
+      "egg",
+      "milk",
+      "shredded cheddar cheese",
+      "flour tortilla",
+    ],
+    "id": "sausage-breakfast-burritos",
+    "missing": [],
+    "reasons": [
+      "Aprovecha sausage y milk antes de que venzan",
+      "Tienes todo",
+    ],
+    "score": 36.333333333333336,
+    "usesExpiring": [
+      "sausage",
+      "milk",
+    ],
+  },
+  {
+    "have": [
       "ground beef",
       "tortilla",
       "onion",
@@ -11778,26 +11691,6 @@ exports[`golden ranking (es) suggest: three days on 1`] = `
     ],
     "score": 36,
     "usesExpiring": [],
-  },
-  {
-    "have": [
-      "breakfast sausage",
-      "russet potato",
-      "egg",
-      "milk",
-      "shredded cheddar cheese",
-    ],
-    "id": "sausage-breakfast-burritos",
-    "missing": [],
-    "reasons": [
-      "Aprovecha sausage y milk antes de que venzan",
-      "Tienes todo",
-    ],
-    "score": 34.833333333333336,
-    "usesExpiring": [
-      "sausage",
-      "milk",
-    ],
   },
   {
     "have": [
@@ -12442,6 +12335,23 @@ exports[`golden ranking (es) suggest: tonight 1`] = `
   },
   {
     "have": [
+      "breakfast sausage",
+      "russet potato",
+      "egg",
+      "milk",
+      "shredded cheddar cheese",
+      "flour tortilla",
+    ],
+    "id": "sausage-breakfast-burritos",
+    "missing": [],
+    "reasons": [
+      "Tienes todo",
+    ],
+    "score": 27.333333333333332,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "broccoli",
       "parmesan",
     ],
@@ -12506,22 +12416,6 @@ exports[`golden ranking (es) suggest: tonight 1`] = `
     "usesExpiring": [
       "chicken breast",
     ],
-  },
-  {
-    "have": [
-      "breakfast sausage",
-      "russet potato",
-      "egg",
-      "milk",
-      "shredded cheddar cheese",
-    ],
-    "id": "sausage-breakfast-burritos",
-    "missing": [],
-    "reasons": [
-      "Tienes todo",
-    ],
-    "score": 25.833333333333332,
-    "usesExpiring": [],
   },
   {
     "have": [

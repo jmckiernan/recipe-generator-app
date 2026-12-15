@@ -2,7 +2,7 @@
 // become per-ingredient and per-tag scores. No ML model needed for v1.
 
 import type { Profile, Rating, Recipe, RecipeMark } from './types';
-import { coreName, ingredientMatches } from './normalize';
+import { coreName, ingredientMatches, ingredientMentions } from './normalize';
 import { memoString } from './memo';
 import { hiddenAllergens } from './packagedAllergens';
 import type { TablePrefs } from './household';
@@ -127,7 +127,7 @@ export function recipeHasFood(recipe: Recipe, food: string): boolean {
   if (!f) return false;
   if (recipe.tags.some((t) => t.toLowerCase() === f)) return true;
   return recipe.ingredients.some((ing) =>
-    [ing.name, ...(ing.contains ?? [])].some((n) => ingredientMatches(n, f) || ingredientMatches(f, n) || coreName(n) === coreName(f)),
+    [ing.name, ...(ing.contains ?? [])].some((n) => ingredientMentions(n, f) || coreName(n) === coreName(f)),
   );
 }
 

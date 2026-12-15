@@ -28,6 +28,7 @@ const ALIASES: [RegExp, string][] = [
   [/^(kikkoman )?memmi$/, 'tsuyu'],
   [/^peppadews?( peppers?)?$/, 'peppadew pepper'],
   [/^lao gan ma$/, 'chili crisp'],
+  [/^salsa autentica$/, 'salsa'], // Trader Joe's
   // Other names and spellings.
   [/^(za ?atar|zatar)$/, 'zaatar'],
   [/^(scallions?|spring onions?)$/, 'green onion'],

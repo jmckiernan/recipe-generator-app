@@ -3,7 +3,7 @@ import { categorize, daysUntil, estimateExpiry, shouldSuggestFreezing } from '..
 import { changesForCooking, totalAmount, amountAfterUse } from '../src/domain/inventory';
 import { countedIngredients, expiringItems, suggest, unlockSuggestions } from '../src/domain/matcher';
 import { adjacentSuggestions, buildTaste, violatesAllergies } from '../src/domain/taste';
-import { ingredientMatches } from '../src/domain/normalize';
+import { ingredientMatches, staplesCover } from '../src/domain/normalize';
 import { BUILTIN_RECIPES, DEFAULT_STAPLES } from '../src/data/recipes';
 import type { InventoryItem, Profile, Recipe } from '../src/domain/types';
 
@@ -193,10 +193,90 @@ describe('compound ingredient names', () => {
     expect(ingredientMatches('green bell pepper', 'bell pepper')).toBe(true);
     expect(ingredientMatches('sweet potato', 'potato')).toBe(false);
   });
+  it('a name ending in a compound is that compound', () => {
+    // Words in front don't make it the last word's food again.
+    expect(ingredientMatches('butter', 'creamy peanut butter')).toBe(false);
+    expect(ingredientMatches('creamy peanut butter', 'butter')).toBe(false);
+    expect(ingredientMatches('cream', 'coffee ice cream')).toBe(false);
+    expect(ingredientMatches('milk', 'canned coconut milk')).toBe(false);
+    expect(ingredientMatches('pepper', 'green bell pepper')).toBe(false);
+    // The compound covers its more specific kinds, and they cover it.
+    expect(ingredientMatches('peanut butter', 'creamy peanut butter')).toBe(true);
+    expect(ingredientMatches('chicken broth', 'low-sodium chicken broth')).toBe(true);
+    expect(ingredientMatches('bell pepper', 'green bell pepper')).toBe(true);
+    expect(ingredientMatches('green bell pepper', 'bell pepper')).toBe(true);
+  });
+  it('products named after a pantry food are their own food', () => {
+    for (const [have, recipe] of [['milk', 'sweetened condensed milk'], ['milk', 'evaporated milk'], ['sugar', 'powdered sugar'], ['sugar', 'brown sugar'], ['sugar', 'cinnamon sugar'], ['flour', 'self-rising flour'], ['flour', 'almond flour'], ['honey', 'hot honey'], ['butter', 'cookie butter'], ['cheese', 'cottage cheese'], ['mustard', 'honey mustard'], ['rice flour', 'glutinous rice flour'], ['sesame oil', 'oil'], ['canned butter beans', 'butter']]) {
+      expect([have, recipe, ingredientMatches(have, recipe)]).toEqual([have, recipe, false]);
+    }
+    expect(ingredientMatches('sesame oil', 'toasted sesame oil')).toBe(true);
+    expect(ingredientMatches('cheese', 'goat cheese')).toBe(true);
+    expect(ingredientMatches('rice', 'jasmine rice')).toBe(true);
+  });
+  it('a food named after another food is not it', () => {
+    for (const [have, recipe] of [['lemon curd', 'lemon'], ['corn tortillas', 'corn'], ['flour tortillas', 'flour'], ['egg noodles', 'eggs'], ['potato chips', 'potatoes'], ['butter lettuce', 'butter'], ['banana peppers', 'banana'], ['spaghetti squash', 'spaghetti'], ['garlic and herb cheese spread', 'garlic'], ['Boursin', 'cheese'], ['shrimp paste', 'shrimp'], ['red pepper paste', 'pepper'], ['lime leaves', 'lime'], ['chicken gyoza', 'chicken'], ['apple juice', 'apples']]) {
+      expect([have, recipe, ingredientMatches(have, recipe)]).toEqual([have, recipe, false]);
+    }
+  });
+  it('a cut, part, form or kind of a food is that food', () => {
+    for (const [have, recipe] of [['chicken thighs', 'chicken'], ['pork chops', 'pork'], ['garlic cloves', 'garlic'], ['garlic paste', 'garlic'], ['broccoli crowns', 'broccoli'], ['mint leaves', 'mint'], ['parmesan cheese', 'parmesan'], ['shredded cheddar cheese', 'cheddar'], ['penne pasta', 'penne'], ['cayenne pepper', 'cayenne'], ['romaine lettuce', 'romaine'], ['udon noodles', 'udon'], ['vanilla extract', 'vanilla'], ['cheddar cheese', 'cheese']]) {
+      expect([have, recipe, ingredientMatches(have, recipe)]).toEqual([have, recipe, true]);
+    }
+  });
+  it('a whole chicken is not its parts', () => {
+    expect(ingredientMatches('chicken thighs', 'whole chicken')).toBe(false);
+    expect(ingredientMatches('chicken breast', 'whole chicken')).toBe(false);
+    expect(ingredientMatches('chicken', 'whole chicken')).toBe(true);
+    expect(ingredientMatches('whole chicken', 'chicken')).toBe(true);
+    expect(ingredientMatches('whole milk', 'milk')).toBe(true);
+  });
   it('fresh garlic and bell peppers are not treated as staples', () => {
     const stir = BUILTIN_RECIPES.find((r) => r.id === 'chicken-stir-fry')!;
     expect(countedIngredients(stir, DEFAULT_STAPLES)).toContain('bell pepper');
     const shrimp = BUILTIN_RECIPES.find((r) => r.id === 'garlic-butter-shrimp')!;
     expect(countedIngredients(shrimp, DEFAULT_STAPLES)).toEqual(['shrimp', 'garlic']);
+  });
+});
+
+describe('staples', () => {
+  const covered = (name: string, staples = DEFAULT_STAPLES) => staplesCover(staples, name);
+
+  it('cover the same food and its everyday kinds', () => {
+    for (const name of ['butter', 'unsalted butter', 'butter, softened', 'all-purpose flour', 'flour, plus more for dusting', 'granulated sugar', 'white vinegar', 'distilled white vinegar', 'black pepper', 'freshly ground black pepper', 'kosher salt', 'flaky sea salt', 'warm water', 'reserved pasta water', 'extra-virgin olive oil', 'oil', 'low-sodium soy sauce', 'crushed red pepper flakes']) {
+      expect([name, covered(name)]).toEqual([name, true]);
+    }
+  });
+
+  it('do not cover a different food that shares a word', () => {
+    for (const name of ['peanut butter', 'creamy peanut butter', 'cookie butter', 'butter lettuce', 'canned butter beans', 'almond flour', 'self-rising flour', 'flour tortillas', 'green bell pepper', 'shishito peppers', 'cayenne pepper', 'roasted red peppers', 'hot pepper jelly', 'brown sugar', 'powdered sugar', 'cinnamon sugar', 'sugar snap peas', 'balsamic vinegar', 'apple cider vinegar', 'coconut water', 'water chestnuts', 'garlic and herb cheese spread']) {
+      expect([name, covered(name)]).toEqual([name, false]);
+    }
+    // A word of the staple isn't its food: olive oil isn't olives.
+    expect(covered('olives', ['olive oil'])).toBe(false);
+    expect(covered('vanilla', ['vanilla extract'])).toBe(true);
+  });
+
+  it('cover the parts and forms of staples people add', () => {
+    const mine = ['eggs', 'garlic', 'lemon', 'rice', 'pasta', 'paprika', 'onion'];
+    for (const name of ['egg yolks', 'hard-boiled eggs', 'garlic cloves', 'minced garlic', 'lemon juice', 'lemon zest', 'jasmine rice', 'penne pasta', 'sweet paprika', 'frozen diced onion']) {
+      expect([name, covered(name, mine)]).toEqual([name, true]);
+    }
+    for (const name of ['egg noodles', 'garlic bread', 'chili garlic sauce', 'rice noodles', 'rice paper', 'microwave jasmine rice', 'smoked paprika', 'pickled red onion', 'onion powder']) {
+      expect([name, covered(name, mine)]).toEqual([name, false]);
+    }
+  });
+
+  it('cover a pair only when they have both, a choice when they have either', () => {
+    expect(covered('salt and pepper')).toBe(true);
+    expect(covered('salt and pepper to taste')).toBe(true);
+    expect(covered('flaky salt or parsley')).toBe(true);
+    expect(covered('frozen pepper and onion blend', [...DEFAULT_STAPLES, 'onion'])).toBe(false);
+    expect(covered('half and half')).toBe(false);
+  });
+
+  it('a recipe with a different food keeps it on the list', () => {
+    const wrap: Recipe = { id: 'w', title: 'Wrap', kind: 'quick', minutes: 5, tags: [], steps: [], source: 'builtin', ingredients: [{ name: 'flour tortilla' }, { name: 'peanut butter' }, { name: 'butter' }, { name: 'shishito pepper' }] };
+    expect(countedIngredients(wrap, DEFAULT_STAPLES)).toEqual(['flour tortilla', 'peanut butter', 'shishito pepper']);
   });
 });
