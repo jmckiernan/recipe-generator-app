@@ -94,10 +94,29 @@ In rough priority order.
    text now mentions it. Overripe bananas already made banana bread there. Plurals like
    "cookies" and "brownies" no longer normalize to "cooky" and "browny", so a pack of
    cookies in the fridge now matches a recipe's "cookie".
-5. **Baking prices.** Add flour, sugar, butter, chocolate chips, cocoa, vanilla and heavy cream
-   to `src/domain/cost.ts` PRICES so budget mode and cost per serving are accurate for bakes.
-   Left out of Phase 1 because it shifts the golden budget snapshots; do it with a reviewed
-   snapshot update.
+5. **Baking prices.** Done. `src/domain/cost.ts` PRICES now has baking staples at store-brand
+   shelf prices (Walmart, December 2026): flour ($0.18 a cup, a 5 lb bag for about $3), sugar,
+   brown and powdered sugar, chocolate chips ($2 a cup, a 12 oz bag), chocolate, cocoa
+   ($0.15 a tbsp), vanilla ($0.45 a tsp), yeast, condensed and evaporated milk, oats, pecans,
+   walnuts, coconut, maple syrup, graham crackers and crumbs, pudding mix and vanilla wafers.
+   Butter ($0.12 a tbsp), eggs ($0.25), heavy cream ($1.40 a cup) and sour cream ($0.08 a tbsp)
+   were updated to the same prices; the old figures were about double for butter and sour cream.
+   Fixes that mattered for bakes:
+   - Salt fell to the "other" group and cost $0.70 a recipe, and water $0.70 or more. Both
+     are now free. Most bank recipes list salt, so most cost a little less.
+   - Foods priced by their last word: "vanilla ice cream" and "whipped cream" were heavy cream,
+     "almond butter" butter, "chickpea flour" flour, "canned salmon" fresh salmon. Each has its
+     own price now.
+   - Pack sizes: "4 (8-oz) packages" of cream cheese read as 8 oz, and "4 chops (about 8 oz
+     each)" as one chop. A count is now multiplied by the size of one when the size follows
+     the count directly or says "each" ("8 (about 3 lb)" stays a total).
+   - Sums: "1 cup + 6 tbsp" and "2 tbsp (crust) + 1¼ cups (filling)" add up. An extra in
+     brackets ("plus 1 tbsp for dusting") doesn't.
+   Results: a chocolate chip cookie is about $0.20, the Cheesecake Factory-style cheesecake
+   $1.50 a slice (was $1.00), banana pudding $1.00 (was $0.60). Every bakery copycat's home
+   cost plus its saving stays at or below the shop's price, now checked by a test. In the
+   golden snapshots, only budget mode moved: recipes that need chocolate chips or cocoa
+   bought dropped a few places, and the top 26 didn't change.
 6. **Baking-aware scaling.** Scaling a cake should suggest a pan (8x8 → 9x13 for 2x) and warn
    that bake time changes, rather than scaling eggs to 1.5. `src/domain/scale.ts` plus a
    pan-size table.

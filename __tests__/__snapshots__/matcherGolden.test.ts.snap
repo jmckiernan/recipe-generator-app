@@ -3417,21 +3417,6 @@ exports[`golden ranking (en) suggest: budget mode 1`] = `
   },
   {
     "have": [
-      "milk",
-    ],
-    "id": "bake-chocolate-mug-cake",
-    "missing": [
-      "cocoa powder",
-    ],
-    "reasons": [
-      "Just grab cocoa powder",
-      "Ready in 5 min",
-    ],
-    "score": 14.746666666666666,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "tomato",
     ],
     "id": "caprese",
@@ -3459,6 +3444,21 @@ exports[`golden ranking (en) suggest: budget mode 1`] = `
       "Just grab cottage cheese",
     ],
     "score": 14.625,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "milk",
+    ],
+    "id": "bake-chocolate-mug-cake",
+    "missing": [
+      "cocoa powder",
+    ],
+    "reasons": [
+      "Just grab cocoa powder",
+      "Ready in 5 min",
+    ],
+    "score": 14.266666666666666,
     "usesExpiring": [],
   },
   {
@@ -3602,16 +3602,17 @@ exports[`golden ranking (en) suggest: budget mode 1`] = `
   },
   {
     "have": [
-      "egg",
+      "russet potato",
+      "shredded cheddar cheese",
     ],
-    "id": "bake-cocoa-brownies",
+    "id": "air-fryer-baked-potatoes",
     "missing": [
-      "cocoa powder",
+      "sour cream",
     ],
     "reasons": [
-      "Just grab cocoa powder",
+      "Just grab sour cream",
     ],
-    "score": 12.807083333333335,
+    "score": 12.853333333333333,
     "usesExpiring": [],
   },
   {
@@ -3633,14 +3634,14 @@ exports[`golden ranking (en) suggest: budget mode 1`] = `
     "have": [
       "egg",
     ],
-    "id": "bake-chocolate-chip-cookies",
+    "id": "bake-cocoa-brownies",
     "missing": [
-      "chocolate chip",
+      "cocoa powder",
     ],
     "reasons": [
-      "Just grab chocolate chip",
+      "Just grab cocoa powder",
     ],
-    "score": 12.666666666666668,
+    "score": 12.683333333333334,
     "usesExpiring": [],
   },
   {
@@ -3660,31 +3661,16 @@ exports[`golden ranking (en) suggest: budget mode 1`] = `
   },
   {
     "have": [
-      "russet potato",
-      "shredded cheddar cheese",
-    ],
-    "id": "air-fryer-baked-potatoes",
-    "missing": [
-      "sour cream",
-    ],
-    "reasons": [
-      "Just grab sour cream",
-    ],
-    "score": 12.433333333333334,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "egg",
     ],
-    "id": "stand-mixer-chocolate-chip-cookies",
+    "id": "bake-chocolate-chip-cookies",
     "missing": [
-      "semisweet chocolate chip",
+      "chocolate chip",
     ],
     "reasons": [
-      "Just grab semisweet chocolate chip",
+      "Just grab chocolate chip",
     ],
-    "score": 12.333333333333334,
+    "score": 12.5,
     "usesExpiring": [],
   },
   {
@@ -3700,6 +3686,20 @@ exports[`golden ranking (en) suggest: budget mode 1`] = `
       "Just grab strawberry",
     ],
     "score": 12.333333333333334,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "egg",
+    ],
+    "id": "stand-mixer-chocolate-chip-cookies",
+    "missing": [
+      "semisweet chocolate chip",
+    ],
+    "reasons": [
+      "Just grab semisweet chocolate chip",
+    ],
+    "score": 11.833333333333334,
     "usesExpiring": [],
   },
   {
@@ -3843,7 +3843,7 @@ exports[`golden ranking (en) suggest: budget mode 1`] = `
     "reasons": [
       "Just grab blueberry and sour cream",
     ],
-    "score": 6.366666666666666,
+    "score": 6.506666666666666,
     "usesExpiring": [],
   },
   {
@@ -3902,21 +3902,6 @@ exports[`golden ranking (en) suggest: budget mode 1`] = `
   },
   {
     "have": [
-      "egg",
-    ],
-    "id": "copycat-chocolate-chip-cookies",
-    "missing": [
-      "cornstarch",
-      "chocolate chip",
-    ],
-    "reasons": [
-      "Just grab cornstarch and chocolate chip",
-    ],
-    "score": 3.965,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "sweet potato",
     ],
     "id": "remix-bbq-pork-sweet-potatoes",
@@ -3929,6 +3914,21 @@ exports[`golden ranking (en) suggest: budget mode 1`] = `
       "Ready in 15 min",
     ],
     "score": 3.90625,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "egg",
+    ],
+    "id": "copycat-chocolate-chip-cookies",
+    "missing": [
+      "cornstarch",
+      "chocolate chip",
+    ],
+    "reasons": [
+      "Just grab cornstarch and chocolate chip",
+    ],
+    "score": 3.465,
     "usesExpiring": [],
   },
   {
@@ -10926,21 +10926,6 @@ exports[`golden ranking (es) suggest: budget mode 1`] = `
   },
   {
     "have": [
-      "milk",
-    ],
-    "id": "bake-chocolate-mug-cake",
-    "missing": [
-      "cocoa powder",
-    ],
-    "reasons": [
-      "Solo te falta: cocoa powder",
-      "Listo en 5 min",
-    ],
-    "score": 14.746666666666666,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "tomato",
     ],
     "id": "caprese",
@@ -10968,6 +10953,21 @@ exports[`golden ranking (es) suggest: budget mode 1`] = `
       "Solo te falta: cottage cheese",
     ],
     "score": 14.625,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "milk",
+    ],
+    "id": "bake-chocolate-mug-cake",
+    "missing": [
+      "cocoa powder",
+    ],
+    "reasons": [
+      "Solo te falta: cocoa powder",
+      "Listo en 5 min",
+    ],
+    "score": 14.266666666666666,
     "usesExpiring": [],
   },
   {
@@ -11111,16 +11111,17 @@ exports[`golden ranking (es) suggest: budget mode 1`] = `
   },
   {
     "have": [
-      "egg",
+      "russet potato",
+      "shredded cheddar cheese",
     ],
-    "id": "bake-cocoa-brownies",
+    "id": "air-fryer-baked-potatoes",
     "missing": [
-      "cocoa powder",
+      "sour cream",
     ],
     "reasons": [
-      "Solo te falta: cocoa powder",
+      "Solo te falta: sour cream",
     ],
-    "score": 12.807083333333335,
+    "score": 12.853333333333333,
     "usesExpiring": [],
   },
   {
@@ -11142,14 +11143,14 @@ exports[`golden ranking (es) suggest: budget mode 1`] = `
     "have": [
       "egg",
     ],
-    "id": "bake-chocolate-chip-cookies",
+    "id": "bake-cocoa-brownies",
     "missing": [
-      "chocolate chip",
+      "cocoa powder",
     ],
     "reasons": [
-      "Solo te falta: chocolate chip",
+      "Solo te falta: cocoa powder",
     ],
-    "score": 12.666666666666668,
+    "score": 12.683333333333334,
     "usesExpiring": [],
   },
   {
@@ -11169,31 +11170,16 @@ exports[`golden ranking (es) suggest: budget mode 1`] = `
   },
   {
     "have": [
-      "russet potato",
-      "shredded cheddar cheese",
-    ],
-    "id": "air-fryer-baked-potatoes",
-    "missing": [
-      "sour cream",
-    ],
-    "reasons": [
-      "Solo te falta: sour cream",
-    ],
-    "score": 12.433333333333334,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "egg",
     ],
-    "id": "stand-mixer-chocolate-chip-cookies",
+    "id": "bake-chocolate-chip-cookies",
     "missing": [
-      "semisweet chocolate chip",
+      "chocolate chip",
     ],
     "reasons": [
-      "Solo te falta: semisweet chocolate chip",
+      "Solo te falta: chocolate chip",
     ],
-    "score": 12.333333333333334,
+    "score": 12.5,
     "usesExpiring": [],
   },
   {
@@ -11209,6 +11195,20 @@ exports[`golden ranking (es) suggest: budget mode 1`] = `
       "Solo te falta: strawberry",
     ],
     "score": 12.333333333333334,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "egg",
+    ],
+    "id": "stand-mixer-chocolate-chip-cookies",
+    "missing": [
+      "semisweet chocolate chip",
+    ],
+    "reasons": [
+      "Solo te falta: semisweet chocolate chip",
+    ],
+    "score": 11.833333333333334,
     "usesExpiring": [],
   },
   {
@@ -11352,7 +11352,7 @@ exports[`golden ranking (es) suggest: budget mode 1`] = `
     "reasons": [
       "Solo te falta: blueberry y sour cream",
     ],
-    "score": 6.366666666666666,
+    "score": 6.506666666666666,
     "usesExpiring": [],
   },
   {
@@ -11411,21 +11411,6 @@ exports[`golden ranking (es) suggest: budget mode 1`] = `
   },
   {
     "have": [
-      "egg",
-    ],
-    "id": "copycat-chocolate-chip-cookies",
-    "missing": [
-      "cornstarch",
-      "chocolate chip",
-    ],
-    "reasons": [
-      "Solo te falta: cornstarch y chocolate chip",
-    ],
-    "score": 3.965,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "sweet potato",
     ],
     "id": "remix-bbq-pork-sweet-potatoes",
@@ -11438,6 +11423,21 @@ exports[`golden ranking (es) suggest: budget mode 1`] = `
       "Listo en 15 min",
     ],
     "score": 3.90625,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "egg",
+    ],
+    "id": "copycat-chocolate-chip-cookies",
+    "missing": [
+      "cornstarch",
+      "chocolate chip",
+    ],
+    "reasons": [
+      "Solo te falta: cornstarch y chocolate chip",
+    ],
+    "score": 3.465,
     "usesExpiring": [],
   },
   {

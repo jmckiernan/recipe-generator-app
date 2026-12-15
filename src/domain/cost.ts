@@ -44,16 +44,18 @@ export const PRICES: Record<string, Price> = {
   turkey: P(10, 'lb', 0.25, ['slice']),
   ham: P(7, 'lb', 0.25, ['slice']),
   salmon: P(11, 'lb', 0.75, ['fillet']),
+  'canned salmon': P(0.3, 'oz', 6, ['can']),
   shrimp: P(10, 'lb', 1),
   tuna: P(1.5, 'each', 1, ['can']),
   tofu: P(2.5, 'each', 1, ['block', 'package']),
-  egg: P(0.35, 'each', 4),
+  egg: P(0.25, 'each', 4),
 
   // Dairy
   milk: P(0.25, 'cup', 1),
-  cream: P(0.6, 'cup', 0.5),
-  'heavy cream': P(0.6, 'cup', 0.5),
-  butter: P(0.3, 'tbsp', 2),
+  cream: P(1.4, 'cup', 0.5),
+  'heavy cream': P(1.4, 'cup', 0.5),
+  'whipping cream': P(1.4, 'cup', 0.5),
+  butter: P(0.12, 'tbsp', 2),
   cheese: P(6, 'lb', 0.25),
   cheddar: P(6, 'lb', 0.25),
   'cheddar cheese': P(6, 'lb', 0.25),
@@ -61,7 +63,10 @@ export const PRICES: Record<string, Price> = {
   parmesan: P(14, 'lb', 0.12),
   feta: P(8, 'lb', 0.25),
   'cream cheese': P(0.35, 'oz', 4),
-  'sour cream': P(0.15, 'tbsp', 4),
+  // Not cream: "vanilla ice cream" and "whipped cream" would otherwise price as heavy cream.
+  'ice cream': P(0.75, 'cup', 3),
+  'whipped cream': P(0.7, 'cup', 1),
+  'sour cream': P(0.08, 'tbsp', 4),
   yogurt: P(1.2, 'cup', 1),
 
   // Produce
@@ -107,6 +112,7 @@ export const PRICES: Record<string, Price> = {
   tortilla: P(0.3, 'each', 4),
   'black bean': P(1.2, 'each', 1, ['can']),
   chickpea: P(1.2, 'each', 1, ['can']),
+  'black-eyed pea': P(1.2, 'each', 1, ['can']),
   lentil: P(2, 'lb', 0.5),
   'tomato sauce': P(1.5, 'each', 1, ['can', 'jar']),
   'tomato paste': P(1, 'each', 1, ['can']),
@@ -115,6 +121,8 @@ export const PRICES: Record<string, Price> = {
   'coconut milk': P(2.5, 'each', 1, ['can']),
   salsa: P(0.11, 'tbsp', 4),
   'peanut butter': P(0.12, 'tbsp', 2),
+  'almond butter': P(0.35, 'tbsp', 2),
+  'cashew butter': P(0.4, 'tbsp', 2),
   honey: P(0.25, 'tbsp', 1),
   'soy sauce': P(0.1, 'tbsp', 2),
   'olive oil': P(0.2, 'tbsp', 2),
@@ -122,6 +130,39 @@ export const PRICES: Record<string, Price> = {
   dressing: P(0.2, 'tbsp', 2),
   granola: P(1.6, 'cup', 0.25),
   hummus: P(4, 'each', 0.5, ['container', 'tub']),
+  // A pinch of salt or a cup of water isn't a grocery cost; without these, salt fell to
+  // "other" and cost $0.70 a recipe.
+  salt: P(0.01, 'tsp', 1),
+  water: P(0, 'cup', 1),
+
+  // Baking. Store-brand shelf prices, late 2026: a 5 lb bag of flour about $3 (18 cups),
+  // 4 lb of sugar about $3 (9 cups), a 12 oz bag of chocolate chips about $3.90 (2 cups),
+  // an 8 oz can of cocoa about $6.25 (43 tbsp), 2 oz of pure vanilla about $5.40 (12 tsp).
+  flour: P(0.18, 'cup', 2),
+  'almond flour': P(2.25, 'cup', 1),
+  'chickpea flour': P(1, 'cup', 1),
+  sugar: P(0.35, 'cup', 1),
+  'brown sugar': P(0.55, 'cup', 1),
+  'powdered sugar': P(0.35, 'cup', 1),
+  'chocolate chip': P(2, 'cup', 1),
+  chocolate: P(0.85, 'oz', 4, ['bar', 'square']),
+  'cocoa powder': P(0.15, 'tbsp', 4),
+  cocoa: P(0.15, 'tbsp', 4),
+  'vanilla extract': P(0.45, 'tsp', 1),
+  yeast: P(0.6, 'each', 1, ['packet', 'envelope', 'package']),
+  'nutritional yeast': P(0.25, 'tbsp', 2),
+  'sweetened condensed milk': P(2.5, 'each', 1, ['can']),
+  'condensed milk': P(2.5, 'each', 1, ['can']),
+  'evaporated milk': P(1.5, 'each', 1, ['can']),
+  oat: P(0.35, 'cup', 1),
+  pecan: P(3, 'cup', 1),
+  walnut: P(1.75, 'cup', 1),
+  coconut: P(1.1, 'cup', 1),
+  'maple syrup': P(0.3, 'tbsp', 2),
+  'graham cracker crumb': P(0.9, 'cup', 1.5),
+  'graham cracker': P(0.13, 'each', 9, ['sheet', 'cracker']),
+  'pudding mix': P(1.3, 'each', 1, ['box', 'package']),
+  'vanilla wafer': P(3, 'each', 1, ['box']),
 };
 
 /**
@@ -206,8 +247,8 @@ function parseNumber(s: string): number {
 }
 
 const NUM = String.raw`\d+\s+\d+\/\d+|\d+\/\d+|\d*[½⅓⅔¼¾⅛]|\d+(?:\.\d+)?`;
-// A quantity (or a range like "3–4"), an optional size word, then the next word.
-const PAIR = new RegExp(`(${NUM})(?:\\s*[–-]\\s*(${NUM}))?(?:\\s*-?\\s*([a-z]+))?(?:\\s+([a-z]+))?`, 'gi');
+// A quantity (or a range like "3–4"), then the next word, skipping a size word before it.
+const PAIR = new RegExp(`(${NUM})(?:\\s*[–-]\\s*(${NUM}))?(?:\\s*-?\\s*(?:(?:${[...SIZE_WORDS].join('|')})\\s+)?([a-z]+))?`, 'gi');
 
 export interface Quantity {
   family: Family;
@@ -215,21 +256,46 @@ export interface Quantity {
   value: number;
   /** For counts: the word after the number ("slices"), if any. */
   noun?: string;
+  /** Added to the quantity before it: "1 cup plus 2 tbsp", "2 tbsp (crust) + 1¼ cups (filling)". */
+  plus?: boolean;
 }
+
+// A count of packs and the size of one: "4 (8-oz) packages", "2 (15 oz) cans",
+// "4 chops (about 8 oz each)". A size straight after the count is one pack's unless it says
+// "about" or the brackets go on: "8 (about 3 lb)" is a total, left to PAIR. After a word
+// ("2 fillets (about 12 oz)") it's a total unless it says "each".
+const PACK = new RegExp(`(${NUM})((?:\\s+[a-z][a-z-]*)*?)\\s*\\(\\s*(about\\s+)?(${NUM})\\s*-?\\s*(lbs?|pounds?|oz|ounces?)\\b(\\s+each)?([^)]*)\\)`, 'gi');
 
 /** Every quantity in an amount: "2 fillets (about 12 oz)" → 2 fillets, 12 oz. */
 export function parseQuantities(amount: string): Quantity[] {
   const out: Quantity[] = [];
-  for (const m of amount.toLowerCase().matchAll(PAIR)) {
+  const rest = amount.toLowerCase().replace(PACK, (all: string, n: string, between: string, about?: string, size?: string, unit?: string, each?: string, tail?: string) => {
+    const words = between.trim().split(/\s+/).filter(Boolean);
+    if (words.some((w) => MEASURE_WORDS[w])) return all;
+    if (words.length ? !each : !each && (about || tail?.trim())) return all;
+    const count = parseNumber(n);
+    const one = parseNumber(size ?? '');
+    const measure = MEASURE_WORDS[unit ?? ''];
+    if (!(count > 0 && one > 0) || !measure) return all;
+    out.push({ family: 'weight', value: count * one * UNIT_BASE[measure].base });
+    out.push({ family: 'count', value: count, noun: words.find((w) => !SIZE_WORDS.has(w)) });
+    return ' ';
+  });
+  let last = 0;
+  for (const m of rest.matchAll(PAIR)) {
     const lo = parseNumber(m[1]);
     const hi = m[2] ? parseNumber(m[2]) : lo;
     const n = (lo + hi) / 2;
     if (!(n > 0)) continue;
-    let word = m[3];
-    if (word && SIZE_WORDS.has(word)) word = m[4];
+    // "+" or "plus" since the last quantity, outside brackets: "(plus ¼ cup for dusting)" is an extra.
+    const gap = rest.slice(last, m.index);
+    const depth = (rest.slice(0, m.index).match(/\(/g)?.length ?? 0) - (rest.slice(0, m.index).match(/\)/g)?.length ?? 0);
+    const plus = last > 0 && depth === 0 && /\+|\bplus\b/.test(gap) ? true : undefined;
+    last = m.index + m[0].length;
+    const word = m[3] && !SIZE_WORDS.has(m[3]) ? m[3] : undefined;
     const unit = word ? MEASURE_WORDS[word] : undefined;
-    if (unit) out.push({ family: UNIT_BASE[unit].family, value: n * UNIT_BASE[unit].base });
-    else out.push({ family: 'count', value: n, noun: word });
+    if (unit) out.push({ family: UNIT_BASE[unit].family, value: n * UNIT_BASE[unit].base, plus });
+    else out.push({ family: 'count', value: n, noun: word, plus });
   }
   return out;
 }
@@ -250,12 +316,15 @@ export function priceFor(name: string): Price | undefined {
 function unitsFromAmount(p: Price, amount: string | undefined): number | undefined {
   if (!amount) return undefined;
   const { family, base } = UNIT_BASE[p.unit];
+  let total: number | undefined;
   for (const q of parseQuantities(amount)) {
     if (q.family !== family) continue;
-    if (family === 'count' && q.noun && !SIZE_WORDS.has(q.noun) && !p.countWords?.some((w) => q.noun!.startsWith(w))) continue;
-    return q.value / base;
+    if (family === 'count' && q.noun && !p.countWords?.some((w) => q.noun!.startsWith(w))) continue;
+    if (total === undefined) total = q.value;
+    else if (q.plus) total += q.value;
+    else break;
   }
-  return undefined;
+  return total === undefined ? undefined : total / base;
 }
 
 /** Estimated cost of one recipe ingredient, for the recipe's stated servings. */

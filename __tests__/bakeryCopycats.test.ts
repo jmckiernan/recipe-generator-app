@@ -135,6 +135,26 @@ describe('savings against the bakery price', () => {
     expect(mealSaving(byId('copycat-original-cheesecake')).saved).toBe(8);
   });
 
+  test('never claims more than the shop charges', () => {
+    // The low end of each shop's price for one serving (see bakeryCopycats.ts).
+    const shop: Record<string, number> = {
+      'copycat-lemon-loaf': 4.25,
+      'copycat-pumpkin-loaf': 3.75,
+      'copycat-blueberry-muffins': 3.79,
+      'copycat-cinnamon-rolls': 5,
+      'copycat-chocolate-chip-cookies': 4.49,
+      'copycat-banana-pudding': 5.8,
+      'copycat-original-cheesecake': 9.95,
+      'copycat-cinnamon-sugar-pretzels': 4.79,
+    };
+    expect(Object.keys(shop).sort()).toEqual(BAKERY_COPYCATS.map((r) => r.id).sort());
+    for (const r of BAKERY_COPYCATS) {
+      const s = mealSaving(r);
+      expect(s.home).toBeLessThan(shop[r.id]);
+      expect(s.takeout).toBeLessThanOrEqual(shop[r.id] + 1e-9);
+    }
+  });
+
   test('the recipe card names the dish and the place without a broken possessive', () => {
     const card = (id: string) => {
       const c = byId(id).copycat!;

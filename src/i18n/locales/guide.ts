@@ -452,11 +452,13 @@ export const en = {
         h2: 'Home cost comes from a built-in table of rough US grocery prices (src/domain/cost.ts), with a fallback by food group. No live prices, no paid calls. Every figure is labeled ≈ as an estimate.',
         h3: 'Takeout defaults to ≈$15 a serving (60% of that for no-recipe meals like sandwiches). Copycat recipes use their own "about $N cheaper" figure. Change the takeout price on Taste & settings → Your goal.',
         h4: 'Recipe pages show "≈$2.40 a serving · ≈$9.60 for 4"; My recipes shows the per-serving cost. The Food report adds dollars wasted on tossed food.',
+        h5: 'Baking staples are in the table too: flour, sugar, butter, eggs, chocolate chips, cocoa, vanilla, heavy cream, cream cheese, condensed milk and more, priced by the amount ("2¼ cups", "4 (8-oz) packages", "1 cup + 2 tbsp"). Salt and water count as free.',
       },
       check: {
         c1: 'Make a recipe with "I made this". The Money saved card appears on Tonight.',
         c2: 'Change the takeout price on Taste & settings: the figure changes.',
         c3: 'Mark an item Tossed: the Food report shows a "wasted" dollar figure.',
+        c4: 'Open Chocolate chip cookies: about $0.20 a cookie. Open Original cheesecake (Cheesecake Factory-style): about $1.50 a slice.',
       },
     },
     'budget-mode': {
@@ -1527,11 +1529,13 @@ export const es: typeof en = {
         h2: 'El costo en casa sale de una tabla incluida de precios aproximados del súper en EE. UU. (src/domain/cost.ts), con un respaldo por grupo de alimentos. Sin precios en vivo ni llamadas de pago. Cada cifra lleva ≈ porque es una estimación.',
         h3: 'La comida para llevar se calcula en ≈$15 por porción (60% de eso para comidas sin receta, como sándwiches). Las recetas que imitan a un restaurante usan su propia cifra de "como $N más barato". Cambia el precio de la comida para llevar en Gustos y ajustes → Tu meta.',
         h4: 'Las páginas de receta muestran "≈$2.40 por porción · ≈$9.60 por 4"; Mis recetas muestra el costo por porción. El Reporte de comida agrega el dinero desperdiciado en comida tirada.',
+        h5: 'Los básicos de repostería también están en la tabla: harina, azúcar, mantequilla, huevos, chispas de chocolate, cacao, vainilla, crema para batir, queso crema, leche condensada y más, con precio según la cantidad ("2¼ tazas", "4 paquetes de 8 oz", "1 taza + 2 cdas"). La sal y el agua cuentan como gratis.',
       },
       check: {
         c1: 'Cocina una receta con "Lo cociné". La tarjeta de dinero ahorrado aparece en Esta noche.',
         c2: 'Cambia el precio de la comida para llevar en Gustos y ajustes: la cifra cambia.',
         c3: 'Marca un artículo como Tirado: el Reporte de comida muestra una cifra en dólares "desperdiciada".',
+        c4: 'Abre Chocolate chip cookies: como $0.20 por galleta. Abre Original cheesecake (Cheesecake Factory-style): como $1.50 por rebanada.',
       },
     },
     'budget-mode': {

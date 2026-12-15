@@ -36,6 +36,45 @@ describe('parseQuantities', () => {
     expect(parseQuantities('a 28-oz can')).toEqual([{ family: 'weight', value: 28 }]);
     expect(parseQuantities('a handful')).toEqual([]);
   });
+
+  it('multiplies a count by the size of one pack', () => {
+    expect(parseQuantities('4 (8-oz) packages, softened')).toEqual([
+      { family: 'weight', value: 32 },
+      { family: 'count', value: 4 },
+    ]);
+    expect(parseQuantities('2 (15 oz) cans')[0]).toEqual({ family: 'weight', value: 30 });
+    expect(parseQuantities('4 chops (about 8 oz each, 1 inch thick)').slice(0, 2)).toEqual([
+      { family: 'weight', value: 32 },
+      { family: 'count', value: 4, noun: 'chops' },
+    ]);
+    expect(parseQuantities('4 (about 6 oz each, 1½ lb total)')[0]).toEqual({ family: 'weight', value: 24 });
+  });
+
+  it('leaves a total weight alone', () => {
+    // "About" or a word before the brackets means the weight is for all of them.
+    expect(parseQuantities('8 (about 3 lb), skin on')).toEqual([
+      { family: 'count', value: 8 },
+      { family: 'weight', value: 48 },
+    ]);
+    expect(parseQuantities('2 fillets (about 12 oz)')[1]).toEqual({ family: 'weight', value: 12 });
+    // Cups are a measure, not a pack: "2 cups (12 oz)" of chocolate chips is 12 oz in all.
+    expect(parseQuantities('2 cups (12 oz)')).toEqual([
+      { family: 'volume', value: 96 },
+      { family: 'weight', value: 12 },
+    ]);
+  });
+
+  it('marks the parts of a sum', () => {
+    expect(parseQuantities('1 cup + 6 tbsp')).toEqual([
+      { family: 'volume', value: 48 },
+      { family: 'volume', value: 18, plus: true },
+    ]);
+    expect(parseQuantities('½ cup (1 stick) plus 1 tbsp, softened')[2]).toEqual({ family: 'volume', value: 3, plus: true });
+    // An extra in brackets isn't part of the amount.
+    expect(parseQuantities('¼ cup (plus 1 tbsp for dusting)')[1].plus).toBeUndefined();
+    // Nor is a breakdown of a total.
+    expect(parseQuantities('1⅔ cups: ⅔ cup for the filling, 1 cup for the topping')[1].plus).toBeUndefined();
+  });
 });
 
 describe('ingredient prices', () => {
@@ -50,10 +89,21 @@ describe('ingredient prices', () => {
   it('uses the stated amount when it is in a unit we can convert', () => {
     expect(ingredientCost(ing('chicken', 'all', '1½ lb'))).toBeCloseTo(6);
     expect(ingredientCost(ing('pasta', 'half', '8 oz'))).toBeCloseTo(0.9);
-    expect(ingredientCost(ing('egg', 'all', '4'))).toBeCloseTo(1.4);
+    // A dozen store-brand eggs is about $3.
+    expect(ingredientCost(ing('egg', 'all', '4'))).toBeCloseTo(1);
     expect(ingredientCost(ing('bread', 'all', '2 slices'))).toBeCloseTo(0.5);
     expect(ingredientCost(ing('garlic', 'all', '4 cloves'))).toBeCloseTo(0.6);
     expect(ingredientCost(ing('salmon', 'all', '2 fillets (about 12 oz)'))).toBeCloseTo(11 * 0.75);
+  });
+
+  it('adds up "plus" amounts and packs', () => {
+    expect(ingredientCost(ing('all-purpose flour', 'some', '1 cup + 6 tbsp'))).toBeCloseTo(1.375 * 0.18);
+    expect(ingredientCost(ing('sugar', 'some', '2 tbsp (crust) + 1¼ cups (filling)'))).toBeCloseTo(1.375 * 0.35);
+    expect(ingredientCost(ing('powdered sugar', 'some', '¼ cup (plus 1 tbsp for dusting)'))).toBeCloseTo(0.25 * 0.35);
+    expect(ingredientCost(ing('sour cream', 'half', '1⅔ cups: ⅔ cup for the filling, 1 cup for the topping'))).toBeCloseTo((80 / 3) * 0.08);
+    expect(ingredientCost(ing('cream cheese', 'all', '4 (8-oz) packages, at room temperature'))).toBeCloseTo(32 * 0.35);
+    // A count-priced can still counts cans.
+    expect(ingredientCost(ing('sweetened condensed milk', 'all', '2 cans (14 oz each)'))).toBeCloseTo(5);
   });
 
   it('falls back to a typical amount scaled by use', () => {
@@ -72,6 +122,61 @@ describe('ingredient prices', () => {
   it('prices a whole item as a typical pack', () => {
     expect(itemCost('chicken')).toBeCloseTo(6);
     expect(itemCost('Strawberries')).toBe(GROUP_COST.berries);
+  });
+});
+
+describe('baking prices', () => {
+  // Store-brand shelf prices, late 2026: see the table in cost.ts.
+  it('prices flour, sugar, butter, chocolate, cocoa, vanilla and cream by the amount', () => {
+    expect(ingredientCost(ing('all-purpose flour', 'some', '2¼ cups'))).toBeCloseTo(2.25 * 0.18);
+    expect(ingredientCost(ing('granulated sugar', 'some', '¾ cup'))).toBeCloseTo(0.75 * 0.35);
+    expect(ingredientCost(ing('light brown sugar', 'some', '1 cup packed'))).toBeCloseTo(0.55);
+    expect(ingredientCost(ing('unsalted butter', 'some', '1 cup (2 sticks), softened'))).toBeCloseTo(16 * 0.12);
+    expect(ingredientCost(ing('semisweet chocolate chips', 'some', '2 cups (12 oz)'))).toBeCloseTo(4);
+    expect(ingredientCost(ing('unsweetened cocoa powder', 'some', '½ cup'))).toBeCloseTo(8 * 0.15);
+    expect(ingredientCost(ing('vanilla extract', 'some', '2 tsp'))).toBeCloseTo(0.9);
+    expect(ingredientCost(ing('heavy cream', 'some', '1 cup, cold'))).toBeCloseTo(1.4);
+    expect(ingredientCost(ing('active dry yeast', 'some', '1 packet'))).toBeCloseTo(0.6);
+  });
+
+  it('a whole bag or can costs about what the shelf says', () => {
+    expect(ingredientCost(ing('flour', 'all', '18 cups'))).toBeGreaterThan(2.5); // 5 lb bag
+    expect(ingredientCost(ing('flour', 'all', '18 cups'))).toBeLessThan(4);
+    expect(ingredientCost(ing('sugar', 'all', '9 cups'))).toBeCloseTo(3.15, 1); // 4 lb bag
+    expect(ingredientCost(ing('butter', 'all', '32 tbsp'))).toBeCloseTo(3.84); // 1 lb
+    expect(ingredientCost(ing('vanilla extract', 'all', '4 tbsp'))).toBeCloseTo(5.4); // 2 oz bottle
+  });
+
+  it('does not price other foods as their last word', () => {
+    expect(priceFor('vanilla ice cream')).toBe(priceFor('ice cream'));
+    expect(priceFor('vanilla ice cream')).not.toBe(priceFor('heavy cream'));
+    expect(priceFor('whipped cream')!.price).toBeLessThan(priceFor('heavy cream')!.price);
+    expect(priceFor('almond butter')!.price).toBeGreaterThan(priceFor('butter')!.price);
+    expect(priceFor('almond flour')!.price).toBeGreaterThan(10 * priceFor('flour')!.price);
+    expect(priceFor('nutritional yeast')).not.toBe(priceFor('yeast'));
+    expect(priceFor('canned salmon')).not.toBe(priceFor('salmon'));
+  });
+
+  it('a pinch of salt or a cup of water costs next to nothing', () => {
+    // Recipes for bakes list salt; it used to fall to "other" and cost $0.70 a recipe.
+    expect(ingredientCost(ing('kosher salt', 'some', '1 tsp'))).toBeLessThan(0.05);
+    expect(ingredientCost(ing('salt', 'some'))).toBeLessThan(0.05);
+    expect(ingredientCost(ing('water', 'some', '1½ cups, ice-cold'))).toBe(0);
+  });
+
+  it('gives built-in bakes and desserts a believable cost', () => {
+    const per = (id: string) => costPerServing(RECIPES.find((r) => r.id === id)!);
+    // A homemade chocolate chip cookie: about a quarter.
+    expect(per('bake-chocolate-chip-cookies')).toBeGreaterThanOrEqual(0.2);
+    expect(per('bake-chocolate-chip-cookies')).toBeLessThanOrEqual(0.4);
+    // Four packs of cream cheese make cheesecake the dearest bake by the slice.
+    expect(per('copycat-original-cheesecake')).toBeGreaterThanOrEqual(1.2);
+    expect(per('copycat-original-cheesecake')).toBeLessThanOrEqual(2.5);
+    expect(per('copycat-original-cheesecake')).toBeGreaterThan(per('bake-cocoa-brownies'));
+    // Chocolate chips are the dear part of a cookie.
+    const cookies = RECIPES.find((r) => r.id === 'bake-chocolate-chip-cookies')!;
+    const chips = cookies.ingredients.find((i) => /chocolate chip/.test(i.name))!;
+    expect(ingredientCost(chips)).toBeGreaterThan(recipeCost(cookies) / 3);
   });
 });
 
