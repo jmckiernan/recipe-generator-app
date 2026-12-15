@@ -33,6 +33,8 @@ import { listPeople } from './db/people';
 import { loadSavedMembers, type SavedMembers } from './db/householdMembers';
 import { listUserCollections } from './db/userCollections';
 import type { UserCollection } from './domain/userCollections';
+import { listMealPrepChoices } from './db/mealPrepCollection';
+import type { MealPrepChoice } from './domain/mealPrepCollection';
 import { bankCheckDue, combineRecipes, listBankRecipes, pullBank, supabaseBankRemote, type BankRecipes } from './sync/bank';
 import {
   appSettingsCheckDue,
@@ -66,6 +68,8 @@ interface AppData {
   marks: RecipeMark[];
   /** Collections you made yourself (domain/userCollections), oldest first. */
   userCollections: UserCollection[];
+  /** Your changes to the Meal prep collection (domain/mealPrepCollection), newest first. */
+  mealPrepChoices: MealPrepChoice[];
   /**
    * Ratings plus likes. Use this for anything that learns your taste (suggestions,
    * plans, shopping ideas); use `ratings` where stars themselves are shown.
@@ -120,6 +124,7 @@ interface Loaded {
   ratings: Rating[];
   marks: RecipeMark[];
   userCollections: UserCollection[];
+  mealPrepChoices: MealPrepChoice[];
   savedRecipes: Recipe[];
   recentCooks: string[];
   stats: { used: number; tossed: number };
@@ -140,12 +145,13 @@ interface Loaded {
 const APP_RECIPE_IDS = new Set([...BUILTIN_RECIPES, ...BUILTIN_DRINKS, ...COCKTAILS, ...STORE_MEALS].map((r) => r.id));
 
 async function loadAll(db: SQLiteDatabase): Promise<Loaded> {
-  const [items, profile, ratings, marks, userCollections, savedRecipes, recentCooks, stats, shopping, usedCounts, today, appSettings, people, savedMembers] = await Promise.all([
+  const [items, profile, ratings, marks, userCollections, mealPrepChoices, savedRecipes, recentCooks, stats, shopping, usedCounts, today, appSettings, people, savedMembers] = await Promise.all([
     repo.listItems(db),
     repo.getProfile(db),
     repo.listRatings(db),
     repo.listMarks(db),
     listUserCollections(db),
+    listMealPrepChoices(db),
     repo.listSavedRecipes(db).then((saved) => saved.filter((r) => !APP_RECIPE_IDS.has(r.id))),
     repo.recentCooks(db),
     repo.wasteStats(db),
@@ -156,7 +162,7 @@ async function loadAll(db: SQLiteDatabase): Promise<Loaded> {
     listPeople(db),
     loadSavedMembers(db),
   ]);
-  return { items, profile, ratings, marks, userCollections, savedRecipes, recentCooks, stats, shopping, usedCounts, today, appSettings, people, savedMembers };
+  return { items, profile, ratings, marks, userCollections, mealPrepChoices, savedRecipes, recentCooks, stats, shopping, usedCounts, today, appSettings, people, savedMembers };
 }
 
 const NOTHING_LOADED: Loaded = {
@@ -165,6 +171,7 @@ const NOTHING_LOADED: Loaded = {
   ratings: [],
   marks: [],
   userCollections: [],
+  mealPrepChoices: [],
   savedRecipes: [],
   appSettings: DEFAULT_APP_SETTINGS,
   recentCooks: [],

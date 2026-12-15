@@ -14,9 +14,9 @@ What the Playwright suite drives, where, and what it doesn't. Checked against be
 | Project | What runs | Tests |
 |---|---|---|
 | `logic` | Pure domain code from `src/domain`, no browser (`e2e/logic`) | 158 |
-| `mobile` | Every UI and API test, 390×844, English (`e2e/tests`, all but `@full`) | 289 |
-| `desktop` | Tests tagged `@desktop`, 1280×800 sidebar layout | 52 |
-| `es` | Tests tagged `@es`, phone, `es-MX` browser | 48 |
+| `mobile` | Every UI and API test, 390×844, English (`e2e/tests`, all but `@full`) | 334 |
+| `desktop` | Tests tagged `@desktop`, 1280×800 sidebar layout | 61 |
+| `es` | Tests tagged `@es`, phone, `es-MX` browser | 57 |
 | `full` | Tests tagged `@full`, only with `E2E_FULL=1` (`npm run e2e:full`) | 20 |
 
 Every browser test fails on:
@@ -138,7 +138,7 @@ All plan tests run with the clock fixed at Wed 2027-03-10 15:00 UTC.
 | Who's cooking: a person you cook for can be picked ("Cook: Mia"), kept after a reload, and the other household member sees it within 20 s | plan › who's cooking | ✓ |
 | The plan never shows an allergen | allergies (sweep) | ✓ |
 
-## 7. Library: Simple meals, Drinks, Store meals, Collections, Meal prep (`library`, `allergies`, `collections`)
+## 7. Library: Simple meals, Drinks, Store meals, Collections, Meal prep (`library`, `allergies`, `collections`, `meal-prep`)
 
 | Workflow | Spec | Status |
 |---|---|---|
@@ -156,9 +156,12 @@ All plan tests run with the clock fixed at Wed 2027-03-10 15:00 UTC.
 | Opened by address: no allergen even for a moment | allergies | ✓ (was E2E-052) |
 | Your own collections: make one, add from search, ✕ out and Undo, rename and change icon, kept after a reload, delete (asked first; the recipe stays) | collections | ✓ (mobile, desktop, es) |
 | Your own collections: add from a built-in one; the built-in one offers no add, edit, delete or ✕ | collections | ✓ |
-| "Add to collection" on a recipe: make one there ("In 1 collection"), take it out again | collections | ✓ (mobile, desktop) |
+| "Add to collection" on a recipe: a meal-prep dish is already in 🥡 Meal prep ("In 1 collection"); make one there ("In 2 collections"), take it out again | collections | ✓ (mobile, desktop) |
 | "Write a recipe" from a collection: it's picked on the form, Want to cook isn't, and the saved recipe is in it | collections | ✓ |
 | "Ideas with AI" on a collection: the prompt names it and what you asked; an added idea is saved to My recipes and stays after a reload | collections | ✓ |
+| Meal prep plans from the 🥡 Meal prep collection (it says so); ✕ on a dish takes it out and the plan picks another, Undo puts it back | meal-prep | ✓ (mobile, desktop, es) |
+| Meal prep page: search the collection card, a dish already in shows as in, add one ("Added by you (1)"), kept after a reload; See all opens it on Collections with no Edit or Delete; take it out there; Plan a prep day goes back | meal-prep | ✓ (mobile, desktop, es) |
+| Collections: 🥡 Meal prep leads Your collections and the "Make your own" invitation stays; a recipe page puts a dish in it from Add to collection | meal-prep | ✓ |
 | Web recipes, Find on my sites: the two foods expiring soonest start on; each food chip turns only itself on and off, down to none ("Using: anything") | library | ✓ (mobile, es) |
 
 ## 8. Shopping list
@@ -305,7 +308,7 @@ Switches reaching the app and the server are in §4 and §12: a feature switched
 - **Native builds (iOS/Android).** The suite runs the web export. Native-only paths aren't exercised: camera and barcode scanning, the share sheet, notifications, "manage on the web" notices, SQLite on device.
 - **Scan.** Barcode (needs a camera), receipt photo, food photo: the screen opens. The receipt and food-photo routes are covered at the API (§12).
 - **Web recipes and videos.** Find on my sites, fetch a recipe page, YouTube and Instagram: the screens open, Find on my sites' food chips are driven (§7), and find-recipes is covered at the API. YouTube search, its written-recipe hints and the AI-written fallback are driven (`videos`, §12). The site search itself, page-fetching, a successful "Get recipe" and Instagram aren't driven.
-- **Import a list, the rest of the Food report** (trend, money, cooking, tips: unit-tested in `__tests__/insights.test.ts`), **New recipe, Meal prep's own workflow, cook mode steps and timers, recipe actions** (rate, favorite, notes, I made this, swaps). Not driven (time). Their screens open by URL and from the sidebar.
+- **Import a list, the rest of the Food report** (trend, money, cooking, tips: unit-tested in `__tests__/insights.test.ts`), **New recipe, Meal prep's servings, buy-per-dish and treat options, cook mode steps and timers, recipe actions** (rate, favorite, notes, I made this, swaps). Not driven (time). Their screens open by URL and from the sidebar.
 - **Shopping list actions** (check off, clear, move to My Food, Send to…) and **Running low**. Not driven (time).
 - **Taste settings without a visible effect elsewhere**: likes, staples, restaurants, sites, creators, gear, reminders, takeout cost, protein target, weigh when baking. Not driven.
 - **Setup's other steps.** Not driven.

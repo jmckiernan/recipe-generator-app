@@ -1,7 +1,7 @@
 // Collections you make yourself, on Collections: make one, add recipes from search and
 // from other collections, take one out (and undo), rename, write a recipe into it, AI
 // ideas that fit it, "Add to collection" on a recipe, and delete it. The built-in
-// collections can't be changed.
+// collections can't be changed. Meal prep, yours from the start, is in meal-prep.spec.ts.
 
 import { expect, test } from '../support/fixtures';
 import { escape, type App } from '../support/app';
@@ -93,12 +93,13 @@ test.describe('your own collections', () => {
     await app.start('/collections');
     await page.getByPlaceholder(t('library.search.placeholder')).fill('garlic chicken');
     await page.getByRole('link', { name: new RegExp(escape(DISH)) }).first().click();
-    await app.button(t('library.myCollections.addToCollection')).click();
-    await expect(page.getByText(t('library.myCollections.noneYet'))).toBeVisible();
+    // Chicken and rice keeps and reheats, so it's already in Meal prep (the app's pick).
+    await app.button(t('library.myCollections.inCollections', { count: 1 })).click();
+    await expect(app.button(`🥡 ${t('library.mealPrepCollection.title')} ✓`)).toBeVisible();
     await page.getByPlaceholder(t('library.myCollections.newNamePlaceholder')).fill('Party food');
     await app.button(t('library.myCollections.createAndAdd')).click();
     await expect(page.getByText(t('library.myCollections.addedTo', { name: 'Party food' }))).toBeVisible();
-    await expect(app.button(t('library.myCollections.inCollections', { count: 1 }))).toBeVisible();
+    await expect(app.button(t('library.myCollections.inCollections', { count: 2 }))).toBeVisible();
 
     await app.open('/collections');
     await expect(page.getByText(`${'⭐'} Party food`, { exact: true })).toBeVisible();
@@ -106,10 +107,10 @@ test.describe('your own collections', () => {
 
     // Take it out from the recipe's page.
     await page.getByRole('link', { name: new RegExp(escape(DISH)) }).first().click();
-    await app.button(t('library.myCollections.inCollections', { count: 1 })).click();
+    await app.button(t('library.myCollections.inCollections', { count: 2 })).click();
     await app.button(/Party food ✓$/, false).click();
     await expect(page.getByText(t('library.myCollections.removedFrom', { name: 'Party food' }))).toBeVisible();
-    await expect(app.button(t('library.myCollections.addToCollection'))).toBeVisible();
+    await expect(app.button(t('library.myCollections.inCollections', { count: 1 }))).toBeVisible();
   });
 
   test('write a recipe into a collection: it goes there, not to Want to cook', async ({ app, page, t }) => {

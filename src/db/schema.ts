@@ -232,6 +232,16 @@ export async function ensureSchema(db: SchemaDb): Promise<void> {
         PRIMARY KEY (collection_id, recipe_id)
       );
     `);
+    // The Meal prep collection is a rule over the recipes (domain/mealPrepCollection);
+    // only your changes to it are kept: a recipe you added (included = 1), or one of
+    // the app's picks you took out (included = 0). On this device only, like the above.
+    await tx.execAsync(`
+      CREATE TABLE IF NOT EXISTS meal_prep_recipes (
+        recipe_id TEXT PRIMARY KEY NOT NULL,
+        included INTEGER NOT NULL,
+        changed_at TEXT NOT NULL DEFAULT ''
+      );
+    `);
     // A test build of the first "Cook later" version kept bookmarks in a table
     // of their own: move them into recipe_marks.
     const old = await tx.getFirstAsync<{ name: string }>("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'bookmarks'");

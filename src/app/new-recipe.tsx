@@ -2,7 +2,7 @@
 // café), optionally have the AI write the full recipe, then save it to Want to
 // cook and/or Liked, and into any of your own collections. With ?id=... it edits one
 // of your recipes; &fill=1 starts the AI right away (from an idea's "Write the full
-// recipe" button). ?collection=<id> comes from one of your collections: it's picked.
+// recipe" button). ?collection=<id> comes from one of your collections (or Meal prep): it's picked.
 // With ?store=trader-joes it adds a store meal of your own (from the Store meals
 // page): what you buy at the store, as it reads on the shelf, then anything else.
 
@@ -20,6 +20,9 @@ import { STORES, exampleProducts, isStoreId, storeInfo } from '../data/storeMeal
 import * as repo from '../db/repo';
 import { setInCollection } from '../db/userCollections';
 import { collectionsWith, DEFAULT_COLLECTION_ICON } from '../domain/userCollections';
+import { setMealPrepChoice } from '../db/mealPrepCollection';
+import { mealPrepChange, MEAL_PREP_ICON, MEAL_PREP_ID } from '../domain/mealPrepCollection';
+import { useInMealPrep } from '../components/MyCollections';
 import { Button, useColors, Card, Chip, H2, Input, Muted, Row } from '../components/ui';
 import { Page, useWide } from '../components/layout';
 import { useT } from '../i18n/LanguageProvider';
@@ -82,6 +85,11 @@ function RecipeForm({ editing, autoFill, store, collection }: { editing?: Recipe
     if (collection) now.add(collection);
     return now;
   });
+  // Meal prep: only what you choose here is saved. Left alone, a recipe the app would
+  // pick for it (a soup, a stew) goes in by itself, as any such recipe does.
+  const inMealPrepNow = useInMealPrep();
+  const [mealPrepWant, setMealPrepWant] = useState<boolean | undefined>(collection === MEAL_PREP_ID ? true : undefined);
+  const mealPrepOn = mealPrepWant ?? (editing ? inMealPrepNow(editing) : false);
   const toggleCollection = (cid: string) =>
     setInCollections((cur) => {
       const next = new Set(cur);
@@ -152,6 +160,7 @@ function RecipeForm({ editing, autoFill, store, collection }: { editing?: Recipe
         const want = inCollections.has(c.id);
         if (want !== c.recipeIds.includes(recipe.id)) await setInCollection(db, c.id, recipe.id, want);
       }
+      if (mealPrepWant !== undefined) await setMealPrepChoice(db, recipe.id, mealPrepChange(recipe, mealPrepWant, data.planningProfile.allergies));
       await data.refresh();
       router.replace({ pathname: '/recipe/[id]', params: { id: recipe.id } });
     } catch (e) {
@@ -284,21 +293,24 @@ function RecipeForm({ editing, autoFill, store, collection }: { editing?: Recipe
             ? t('library.newRecipe.likedHelp')
             : t('library.newRecipe.notLikedHelp')}
         </Muted>
-        {data.userCollections.length > 0 && (
-          <View style={{ gap: 6, marginTop: 6 }}>
-            <Text style={{ fontSize: 14, fontWeight: '600', color: C.text }}>{t('library.myCollections.alsoIn')}</Text>
-            <Row>
-              {data.userCollections.map((c) => (
-                <Chip
-                  key={c.id}
-                  label={`${c.icon || DEFAULT_COLLECTION_ICON} ${c.name}${inCollections.has(c.id) ? ' ✓' : ''}`}
-                  active={inCollections.has(c.id)}
-                  onPress={() => toggleCollection(c.id)}
-                />
-              ))}
-            </Row>
-          </View>
-        )}
+        <View style={{ gap: 6, marginTop: 6 }}>
+          <Text style={{ fontSize: 14, fontWeight: '600', color: C.text }}>{t('library.myCollections.alsoIn')}</Text>
+          <Row>
+            <Chip
+              label={`${MEAL_PREP_ICON} ${t('library.mealPrepCollection.title')}${mealPrepOn ? ' ✓' : ''}`}
+              active={mealPrepOn}
+              onPress={() => setMealPrepWant(!mealPrepOn)}
+            />
+            {data.userCollections.map((c) => (
+              <Chip
+                key={c.id}
+                label={`${c.icon || DEFAULT_COLLECTION_ICON} ${c.name}${inCollections.has(c.id) ? ' ✓' : ''}`}
+                active={inCollections.has(c.id)}
+                onPress={() => toggleCollection(c.id)}
+              />
+            ))}
+          </Row>
+        </View>
       </Card>
 
       {error && <Text style={{ color: C.danger }}>{error}</Text>}
