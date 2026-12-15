@@ -455,6 +455,8 @@ export interface VideoSummary {
   channelTitle: string;
   thumbnail?: string;
   publishedAt?: string;
+  /** The full description, when the server sent it: says whether there's a written recipe (domain/social recipeHint). */
+  description?: string;
 }
 
 export interface VideoDetails extends VideoSummary {
@@ -487,9 +489,9 @@ export async function searchYoutube(args: {
   channelIds?: string[];
 }): Promise<{ videos: VideoSummary[]; quota?: Quota }> {
   const r = await post<{ videos?: unknown; quota?: Quota }>('/youtube-search', args);
-  const videos = list(r.videos).filter(
-    (v): v is VideoSummary => isObj(v) && typeof v.id === 'string' && typeof v.title === 'string' && typeof v.channelId === 'string',
-  );
+  const videos = list(r.videos)
+    .filter((v): v is VideoSummary => isObj(v) && typeof v.id === 'string' && typeof v.title === 'string' && typeof v.channelId === 'string')
+    .map((v) => (v.description === undefined || typeof v.description === 'string' ? v : { ...v, description: undefined }));
   return { videos, quota: r.quota };
 }
 

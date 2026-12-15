@@ -6,13 +6,16 @@ import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useAppData } from '../state';
 import { recipeFromHtml } from '../domain/recipeImport';
-import { parseSocialUrl, PLATFORM_NAME, recipeSourceLabel, type SocialLink } from '../domain/social';
+import { dishFromTitle, parseSocialUrl, PLATFORM_NAME, recipeSourceLabel, type SocialLink, type VideoMeta } from '../domain/social';
 import { isStaple } from '../domain/matcher';
 import { findItemFor } from '../domain/inventory';
 import { violatesAllergies } from '../domain/taste';
 import type { Recipe } from '../domain/types';
-import { fetchPageHtml, importSocial, NeedCaptionError } from '../ai/socialImport';
+import { fetchPageHtml, importSocial, NeedCaptionError, NoRecipeError, writeForVideo } from '../ai/socialImport';
+import { aiConfigured } from '../ai/client';
 import * as repo from '../db/repo';
+import { useFeatureLocked } from '../sync/usePlan';
+import { PaidLock } from './PaidLock';
 import { Button, useColors, Card, Chip, H2, Input, Muted, Row } from './ui';
 import type { TKey } from '../i18n';
 import { useT } from '../i18n/LanguageProvider';
@@ -22,13 +25,14 @@ const RECIPE_FROM: Record<NonNullable<Recipe['video']>['recipeFrom'], (caption: 
   caption: (caption) => (caption ? 'library.importByLink.fromCaption' : 'library.importByLink.fromDescription'),
   site: () => 'library.importByLink.fromSite',
   ai: (caption) => (caption ? 'library.importByLink.aiCaption' : 'library.importByLink.aiDescription'),
+  inspired: () => 'library.importByLink.inspired',
 };
 
 /** The import state, so a page can also start an import itself (e.g. from search results). */
 export function useRecipeImport(initialUrl = '') {
   const { t } = useT();
   const db = useSQLiteContext();
-  const { refresh } = useAppData();
+  const { refresh, items, planningProfile } = useAppData();
   const [url, setUrl] = useState(initialUrl);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
@@ -37,6 +41,8 @@ export function useRecipeImport(initialUrl = '') {
   const [watchUrl, setWatchUrl] = useState<string>();
   /** Instagram hid the caption: ask the person to paste it. */
   const [needCaption, setNeedCaption] = useState<SocialLink>();
+  /** The video/post had no written recipe: AI can write one for its dish. */
+  const [noRecipe, setNoRecipe] = useState<VideoMeta>();
 
   async function run(work: () => Promise<Recipe>) {
     setBusy(true);
@@ -48,6 +54,7 @@ export function useRecipeImport(initialUrl = '') {
     } catch (e) {
       // Instagram hid the caption: the paste box explains that, so no error line.
       if (!(e instanceof NeedCaptionError)) setError(e instanceof Error ? e.message : String(e));
+      if (e instanceof NoRecipeError) setNoRecipe(e.video);
     } finally {
       setBusy(false);
     }
@@ -58,6 +65,7 @@ export function useRecipeImport(initialUrl = '') {
     setUrl(u);
     setWatchUrl(undefined);
     setNeedCaption(undefined);
+    setNoRecipe(undefined);
     if (!/^https?:\/\//i.test(u)) return setError(t('library.importByLink.pasteFullLink'));
     const social = parseSocialUrl(u);
     if (social) {
@@ -85,6 +93,16 @@ export function useRecipeImport(initialUrl = '') {
     return run(() => importSocial(link, { caption }));
   }
 
+  /** No written recipe: AI writes one for the dish the person named. */
+  async function writeFor(video: VideoMeta, dish: string) {
+    if (!dish.trim()) return;
+    setUrl(video.url);
+    setWatchUrl(video.url);
+    setNeedCaption(undefined);
+    setNoRecipe(video);
+    return run(() => writeForVideo(video, dish, { inventory: items, profile: planningProfile }));
+  }
+
   async function save() {
     if (!preview) return;
     await repo.saveRecipe(db, preview);
@@ -92,10 +110,11 @@ export function useRecipeImport(initialUrl = '') {
     router.push({ pathname: '/recipe/[id]', params: { id: preview.id } });
     setPreview(undefined);
     setWatchUrl(undefined);
+    setNoRecipe(undefined);
     setUrl('');
   }
 
-  return { url, setUrl, busy, error, preview, watchUrl, needCaption, importUrl, importCaption, save };
+  return { url, setUrl, busy, error, preview, watchUrl, needCaption, noRecipe, importUrl, importCaption, writeFor, save };
 }
 
 export type RecipeImport = ReturnType<typeof useRecipeImport>;
@@ -136,9 +155,51 @@ export function ImportByLink({
             <WatchLink url={imp.watchUrl} />
           </Row>
         )}
+        {showStatus && imp.noRecipe && !imp.preview && (
+          <WriteForVideo key={imp.noRecipe.url} title={imp.noRecipe.title} busy={busy} onWrite={(dish) => imp.noRecipe && imp.writeFor(imp.noRecipe, dish)} />
+        )}
       </Card>
       {showStatus && <ImportPreview imp={imp} />}
     </>
+  );
+}
+
+/**
+ * No written recipe for a video: name the dish (the video's title to start with) and AI
+ * writes a recipe for it. Says plainly that it won't be the creator's own recipe.
+ */
+export function WriteForVideo({ title, busy, onWrite }: { title: string; busy: boolean; onWrite: (dish: string) => void }) {
+  const { t } = useT();
+  const C = useColors();
+  const locked = useFeatureLocked('ai_recipe');
+  const [dish, setDish] = useState(() => dishFromTitle(title));
+  if (!aiConfigured()) return null;
+  return (
+    <View style={{ gap: 6 }}>
+      <Text style={{ fontSize: 15, fontWeight: '600', color: C.text }}>{t('library.importByLink.inspiredTitle')}</Text>
+      <Muted>{t('library.importByLink.inspiredHelp')}</Muted>
+      {locked ? (
+        <PaidLock feature="ai_recipe" />
+      ) : (
+        <>
+          <Input
+            value={dish}
+            onChangeText={setDish}
+            placeholder={t('library.importByLink.dishPlaceholder')}
+            accessibilityLabel={t('library.importByLink.dish')}
+            returnKeyType="go"
+            onSubmitEditing={() => !busy && dish.trim() && onWrite(dish)}
+          />
+          <Button
+            label={busy ? t('library.importByLink.writing') : t('library.importByLink.writeRecipe')}
+            kind="secondary"
+            onPress={() => onWrite(dish)}
+            disabled={busy || !dish.trim()}
+            busy={busy}
+          />
+        </>
+      )}
+    </View>
   );
 }
 
