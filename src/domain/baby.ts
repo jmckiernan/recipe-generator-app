@@ -150,7 +150,7 @@ export type { BabyReview };
 /** At most this much added sugar or salty sauce per serving still counts as "a little". */
 export const SMALL_TSP_PER_SERVING = 1;
 
-/** At most this much plain chili powder per serving, all of it together, can stay in the dish. */
+/** Less than this much plain chili powder per serving, all of it together, can stay in the dish: exactly this much is too much. */
 export const SMALL_CHILI_TSP_PER_SERVING = 0.5;
 
 // ---------- Reading text ----------
@@ -847,7 +847,7 @@ function amountBefore(sentence: string, at: number): number | undefined {
 
 // ---------- A little chili powder ----------
 // American chili powder is a mild blend: mostly ground ancho chile, with cumin,
-// garlic and oregano. Up to half a teaspoon a serving can stay in a family's tacos
+// garlic and oregano. Less than half a teaspoon a serving can stay in a family's tacos
 // or fajitas when the baby's portion is set aside before it goes in. Elsewhere
 // "chili powder" is often straight ground chili and can be hot, so this is only for:
 // - the plain name "chili powder", the American blend. "Chile powder" (pure ground
@@ -903,7 +903,7 @@ function chiliPowder(f: Found, servings: number, blend: () => boolean) {
   if (!f.chili.length) return;
   let tsp: number | undefined = 0;
   for (const c of f.chili) tsp = tsp === undefined || c.tsp === undefined ? undefined : tsp + c.tsp;
-  const ok = tsp !== undefined && tsp / servings <= SMALL_CHILI_TSP_PER_SERVING && !f.heat && !f.reasons.some((x) => x.id === 'spicy') && blend();
+  const ok = tsp !== undefined && tsp / servings < SMALL_CHILI_TSP_PER_SERVING && !f.heat && !f.reasons.some((x) => x.id === 'spicy') && blend();
   for (const c of f.chili) {
     if (ok) addTip(f, 'setAsideChili', c.food);
     else addReason(f, 'spicy', c.food);

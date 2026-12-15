@@ -28,6 +28,7 @@ describe('splitting a typed line into foods', () => {
     // Thawed is how a food is, not a food.
     ['ground beef, thawed', ['ground beef, thawed']],
     ['milk, chicken thighs, defrosted, eggs', ['milk', 'chicken thighs, defrosted', 'eggs']],
+    ['ground beef, thawed out', ['ground beef, thawed out']],
   ])('%s', (text, parts) => {
     expect(splitFoods(text)).toEqual(parts);
   });
@@ -380,9 +381,17 @@ describe('adding to My Food', () => {
     ['frozen shrimp, thawed', 'frozen shrimp'],
     ['chicken thighs, defrosted', 'chicken thigh'],
     ['pollo, descongelado', 'pollo'],
+    ['ground beef, thawed out', 'ground beef'],
   ])('%s is one food, in the fridge', async (text, name) => {
     const { names, item } = await add(text);
     expect(names).toEqual([name]);
     expect(item(name)?.location).toBe('fridge');
+  });
+
+  test('"thawed out" is the note, not a food called "out"', async () => {
+    const { names, item, count } = await add('ground beef thawed out, milk');
+    expect(names).toEqual(['ground beef', 'milk']);
+    expect(count).toBe(2);
+    expect(item('ground beef')).toMatchObject({ location: 'fridge', notes: 'thawed out' });
   });
 });

@@ -318,8 +318,11 @@ const RULES: [RegExp, GroupId][] = [
 const FROZEN = /(?<!\b(?:previously|never|not|non)[\s-])\bfrozen\b/;
 /** Spanish puts it after the food: "espinacas congeladas". */
 const CONGELADO = /(?<!\b(?:previamente|nunca|no)\s)\bcongelad[oa]s?\b/;
-/** Frozen once, thawed now ("ground beef, thawed"): it's kept in the fridge. */
-export const THAWED = /\b(?:thaw(?:ed|ing)|defrost(?:ed|ing)|descongelad[oa]s?|descongelando)\b/i;
+/**
+ * Frozen once, thawed now ("ground beef, thawed"): it's kept in the fridge. "Thawed out" is
+ * one word here, or the "out" was read as a food of its own.
+ */
+export const THAWED = /\b(?:thaw(?:ed|ing)|defrost(?:ed|ing))\b(?:\s+out\b)?|\b(?:descongelad[oa]s?|descongelando)\b/i;
 
 /**
  * Food bought frozen, by its name: "frozen peas", "Birds Eye frozen peas", "chicken thighs

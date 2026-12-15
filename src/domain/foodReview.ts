@@ -18,6 +18,8 @@ export interface ReviewRow {
   count: number;
   location: Location;
   keep: boolean;
+  /** Said with the food and kept with it ("thawed"); not shown while reviewing. */
+  notes?: string;
 }
 
 /** The food-photo reply, checked again in the app: a reply that doesn't fit is an error, never half-read. */
@@ -81,8 +83,11 @@ export function photoRows(items: PhotoFoodItem[]): ReviewRow[] {
 
 const levelWords = (l: QtyLevel): string => (l === 'full' ? '' : t(`food.amount.${l}` as const));
 
-/** Quick-add entries (typed or spoken) as review rows. A spoken "in the freezer" wins over the usual place. */
-export function entryRows(entries: (ParsedEntry & { location?: Location })[]): ReviewRow[] {
+/**
+ * Quick-add entries (typed or spoken) as review rows. A spoken "in the freezer" wins over the
+ * usual place, and a note said with a food ("ground beef, thawed") stays with it.
+ */
+export function entryRows(entries: (ParsedEntry & { location?: Location; notes?: string })[]): ReviewRow[] {
   return entries.map((e, idx) => ({
     key: `e${idx}`,
     name: e.name,
@@ -90,6 +95,7 @@ export function entryRows(entries: (ParsedEntry & { location?: Location })[]): R
     count: e.count,
     location: e.location ?? homeFor(e.name),
     keep: true,
+    ...(e.notes ? { notes: e.notes } : {}),
   }));
 }
 
@@ -108,6 +114,7 @@ export interface NewFood {
   location: Location;
   /** A measured amount ("about 1 lb"), kept as the item's size. */
   size?: string;
+  notes?: string;
 }
 
 /** The ticked rows, ready for the same add as quick add (which fills in category and estimated expiry). */
@@ -120,7 +127,7 @@ export function rowsToNewFoods(rows: ReviewRow[]): NewFood[] {
     const amount = r.amount.trim();
     const qtyLevel = qtyFromAmount(amount);
     const size = qtyLevel === 'full' && /\d/.test(amount) ? amount : undefined;
-    out.push({ name, count: clampCount(r.count), qtyLevel, location: r.location, size });
+    out.push({ name, count: clampCount(r.count), qtyLevel, location: r.location, size, ...(r.notes ? { notes: r.notes } : {}) });
   }
   return out;
 }
