@@ -205,6 +205,15 @@ describe('voice add', () => {
     expect(rowsToNewFoods(rows)[0]).toMatchObject({ name: 'milk', qtyLevel: 'half' });
   });
 
+  it('puts frozen food in the freezer', () => {
+    const rows = entryRows(voiceEntries('frozen peas and milk'));
+    expect(rows.map((r) => [r.name, r.location])).toEqual([
+      ['frozen pea', 'freezer'],
+      ['milk', 'fridge'],
+    ]);
+    expect(homeFor('frozen strawberry')).toBe('freezer');
+  });
+
   it('finds nothing in filler alone', () => {
     expect(voiceEntries('um okay so')).toEqual([]);
     expect(cleanSpoken('I just bought. Thanks!')).toBe('');

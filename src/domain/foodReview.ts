@@ -5,7 +5,7 @@
 import { z } from 'zod';
 import type { Location, QtyLevel } from './types';
 import { normalizeName } from './normalize';
-import { classify, GROUPS } from './taxonomy';
+import { classify, GROUPS, keptFrozen } from './taxonomy';
 import { categorize, defaultLocation } from './shelfLife';
 import type { ParsedEntry } from './quickAdd';
 import { t } from '../i18n';
@@ -63,8 +63,9 @@ export function cleanPhotoItems(reply: unknown): PhotoFoodItem[] {
   return [...byName.values()];
 }
 
-/** Where a food usually lives, the same way quick add decides it. */
+/** Where a food usually lives, the same way quick add decides it ("frozen peas" in the freezer). */
 export function homeFor(name: string): Location {
+  if (keptFrozen(name)) return 'freezer';
   const g = classify(name);
   return g !== 'other' ? GROUPS[g].home : defaultLocation(categorize(name));
 }

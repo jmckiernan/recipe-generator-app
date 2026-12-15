@@ -8,6 +8,8 @@ import { addFoodText } from '../src/lib/addFoodText';
 import { migrate } from '../src/db/schema';
 import * as repo from '../src/db/repo';
 import { nodeDb } from './support/nodeDb';
+import { daysUntil } from '../src/domain/shelfLife';
+import type { Location } from '../src/domain/types';
 
 const today = new Date('2026-12-12T12:00:00');
 const read = (text: string, location?: 'fridge' | 'freezer' | 'pantry') => readFoodText(text, { today, location });
@@ -153,10 +155,10 @@ describe('reading each food on its own', () => {
 });
 
 describe('adding to My Food', () => {
-  async function add(text: string) {
+  async function add(text: string, where?: Location) {
     const db = nodeDb();
     await migrate(db);
-    const names = await addFoodText(db, text);
+    const names = await addFoodText(db, text, where);
     const items = await repo.listItems(db);
     return { names, item: (name: string) => items.find((i) => i.name === name), count: items.length };
   }
@@ -194,5 +196,28 @@ describe('adding to My Food', () => {
     const { names, item } = await add('cream cheese best by January 4, 2027');
     expect(names).toEqual(['cream cheese']);
     expect(item('cream cheese')).toMatchObject({ expiresAt: '2027-01-04', expiryEstimated: false, dateKind: 'best-by' });
+  });
+
+  test('frozen peas go in the freezer, with freezer time', async () => {
+    const { item } = await add('milk, frozen peas');
+    expect(item('milk')?.location).toBe('fridge');
+    expect(item('frozen pea')).toMatchObject({ location: 'freezer', group: 'veg' });
+    // Months, not the week peas get in the fridge.
+    expect(daysUntil(item('frozen pea')!.expiresAt)).toBeGreaterThan(200);
+  });
+
+  test('a place picked in the add box still wins', async () => {
+    const { item } = await add('frozen peas', 'fridge');
+    expect(item('frozen pea')?.location).toBe('fridge');
+  });
+
+  test('a frozen food saved with no place goes in the freezer', async () => {
+    const db = nodeDb();
+    await migrate(db);
+    await repo.addItem(db, { name: 'frozen pea' });
+    await repo.addItem(db, { name: 'pea' });
+    const items = await repo.listItems(db);
+    expect(items.find((i) => i.name === 'frozen pea')).toMatchObject({ location: 'freezer', group: 'veg' });
+    expect(items.find((i) => i.name === 'pea')).toMatchObject({ location: 'fridge', group: 'veg' });
   });
 });

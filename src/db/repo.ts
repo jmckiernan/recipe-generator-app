@@ -20,7 +20,7 @@ import { isStoreId, storeName } from '../data/storeMeals';
 import { coreName, ingredientMatches } from '../domain/normalize';
 import type { Macros } from '../domain/nutrition';
 import { UUID_SQL } from './schema';
-import { classify, GROUPS, REFILED_FROM, savedGroup, type GroupId } from '../domain/taxonomy';
+import { classify, GROUPS, keptFrozen, REFILED_FROM, savedGroup, type GroupId } from '../domain/taxonomy';
 import { computeExpiry, openedExpiry, type DateKind } from '../domain/noteParser';
 
 /** Local change time. Shared rows changed locally are flagged dirty until uploaded. */
@@ -96,7 +96,7 @@ export async function addItem(db: SQLiteDatabase, n: NewItem): Promise<void> {
   const group = n.group ?? classify(n.name);
   const g = GROUPS[group];
   const category = n.category ?? (group !== 'other' ? g.category : categorize(n.name));
-  const location = n.location ?? (group !== 'other' ? g.home : defaultLocation(category));
+  const location = n.location ?? (keptFrozen(n.name) ? 'freezer' : group !== 'other' ? g.home : defaultLocation(category));
   const purchasedAt = n.purchasedAt ?? toISODate(new Date());
   let expiresAt = n.expiresAt;
   let estimated = n.expiryEstimated ?? !n.expiresAt;

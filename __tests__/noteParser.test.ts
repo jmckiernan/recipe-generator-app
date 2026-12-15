@@ -1,5 +1,5 @@
 import { parseNote, parseNoteLine, findDate } from '../src/domain/noteParser';
-import { classify, savedGroup } from '../src/domain/taxonomy';
+import { classify, keptFrozen, savedGroup } from '../src/domain/taxonomy';
 import { itemMatches } from '../src/domain/inventory';
 
 const today = new Date('2026-12-12T12:00:00');
@@ -87,6 +87,46 @@ describe('reading a line', () => {
   });
 });
 
+describe('food bought frozen', () => {
+  const read = (t: string, location?: 'fridge' | 'freezer' | 'pantry') => parseNoteLine(t, { location, today })!;
+
+  test.each([
+    ['frozen peas', 'frozen pea', 'veg', '2027-08-09'],
+    ['frozen shrimp', 'frozen shrimp', 'seafood', '2027-06-10'],
+    // Leafy greens have freezer time now, so frozen spinach isn't given 5 days.
+    ['frozen spinach', 'frozen spinach', 'leafy', '2027-08-09'],
+    ['camarones congelados', 'camarón congelado', 'seafood', '2027-06-10'],
+  ])('%s goes in the freezer', (text, name, group, expiresAt) => {
+    expect(read(text)).toMatchObject({ name, group, location: 'freezer', expiresAt });
+  });
+
+  test('without "frozen", food stays in its usual place', () => {
+    expect(read('peas')).toMatchObject({ group: 'veg', location: 'fridge' });
+    expect(read('shrimp').location).toBe('fridge');
+  });
+
+  test('a place written or picked wins', () => {
+    expect(read('frozen peas in the fridge').location).toBe('fridge');
+    expect(read('frozen peas', 'fridge').location).toBe('fridge');
+  });
+
+  test('thawed food is back in the fridge', () => {
+    expect(read('thawed frozen shrimp')).toMatchObject({ group: 'seafood', location: 'fridge' });
+  });
+
+  test.each([
+    ['frozen peas', true],
+    ['Frozen Pizza', true],
+    ['fresas congeladas', true],
+    ['unfrozen peas', false],
+    ['congelador', false],
+    ['defrosted frozen chicken', false],
+    ['pollo descongelado', false],
+  ])('keptFrozen(%s) is %s', (text, frozen) => {
+    expect(keptFrozen(text)).toBe(frozen);
+  });
+});
+
 describe('a whole note', () => {
   const note = `Fridge chef list
 
@@ -138,8 +178,17 @@ describe('food groups', () => {
     ['flour tortilla chips', 'chips'],
     ['flour', 'baking'],
     ['almond flour', 'baking'],
+    // Quick add saves "peas" as "pea".
+    ['pea', 'veg'],
+    ['frozen pea', 'veg'],
+    ['snow pea', 'veg'],
+    ['guisantes', 'veg'],
   ])('%s → %s', (name, group) => {
     expect(classify(name)).toBe(group);
+  });
+
+  test('pea protein is not a vegetable', () => {
+    expect(classify('pea protein powder')).not.toBe('veg');
   });
 });
 

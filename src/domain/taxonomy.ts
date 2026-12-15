@@ -134,7 +134,8 @@ export const GROUPS: Record<GroupId, Group> = {
   butter: G('butter', 'dairy', 'Butter', 'dairy', [90, 270, 0], 'fridge'),
   eggs: G('eggs', 'dairy', 'Eggs', 'eggs', [28, 0, 0], 'fridge'),
 
-  leafy: G('leafy', 'vegetables', 'Leafy greens', 'leafy', [5, 0, 0], 'fridge', { openByNature: true }),
+  // Bought-frozen spinach and kale keep for months.
+  leafy: G('leafy', 'vegetables', 'Leafy greens', 'leafy', [5, 240, 0], 'fridge', { openByNature: true }),
   veg: G('veg', 'vegetables', 'Vegetables', 'produce', [7, 240, 4], 'fridge', { openByNature: true }),
   alliums: G('alliums', 'vegetables', 'Onions, garlic & roots', 'hardy_produce', [21, 240, 30], 'pantry', { openByNature: true }),
   herbs: G('herbs', 'vegetables', 'Fresh herbs', 'herbs', [7, 120, 0], 'fridge', { openByNature: true }),
@@ -259,7 +260,7 @@ const RULES: [RegExp, GroupId][] = [
   [/\b(basil|cilantro|parsley|mint|dill|chive|chives|scallion|green onion|thyme|rosemary)\b/, 'herbs'],
   [/\b(lettuce|spinach|arugula|kale|romaine|chard|greens|cabbage|spring mix|salad mix|bok choy)\b/, 'leafy'],
   [/\b(onion|onions|shallot|shallots|garlic|potato|potatoes|sweet potato|carrot|carrots|ginger|beet|beets|squash|celery root|turnip|radish|leek)\b/, 'alliums'],
-  [/\b(pepper|peppers|tomato|tomatoes|zucchini|cucumber|broccoli|cauliflower|mushroom|corn|green bean|green beans|asparagus|eggplant|peas|edamame|brussels|celery|okra|artichoke|mixed vegetables|vegetables|veggies)\b/, 'veg'],
+  [/\b(pepper|peppers|tomato|tomatoes|zucchini|cucumber|broccoli|cauliflower|mushroom|corn|green bean|green beans|asparagus|eggplant|pea(?! protein)|peas|edamame|brussels|celery|okra|artichoke|mixed vegetables|vegetables|veggies)\b/, 'veg'],
 ];
 
 /** Pick a sub-group for a food name. */
@@ -341,6 +342,14 @@ export function bySection<T>(items: T[], nameOf: (item: T) => string): { section
     out.set('other', other);
   }
   return [...out].map(([id, list]) => ({ section: SECTIONS.find((s) => s.id === id)!, items: list }));
+}
+
+/**
+ * True when the food was bought frozen ("frozen peas", "camarones congelados"), so it goes
+ * in the freezer whatever its group, unless it has since thawed.
+ */
+export function keptFrozen(text: string): boolean {
+  return /\b(frozen|congelad[oa]s?)\b/i.test(text) && !/\b(thawed|defrosted|descongelad[oa]s?)\b/i.test(text);
 }
 
 /** Typical days for a sub-group in a place (falls back to the fridge number). */
