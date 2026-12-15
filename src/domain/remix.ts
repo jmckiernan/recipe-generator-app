@@ -9,7 +9,7 @@
 // title only, so we look the recipe up by name. Pure and offline, like matcher.ts.
 
 import type { InventoryItem, Profile, Rating, Recipe } from './types';
-import { coreName, ingredientMatches, ingredientMentions, normalizeName } from './normalize';
+import { coreName, coversAnyKind, ingredientMentions, normalizeName } from './normalize';
 import { changesForCooking, findItemFor, fromAmount, totalAmount, type InventoryChange } from './inventory';
 import { buildTaste, isAllergen, tasteScore, violatesAllergies } from './taste';
 import { isStaple } from './matcher';
@@ -190,7 +190,7 @@ export function covers(standIns: string[], ingredientName: string): boolean {
     if (SPECIAL_DIET.test(need) && !SPECIAL_DIET.test(s)) return false;
     // A leftover loaf works for "day-old french bread", not for pita or garlic bread.
     if (BREAD_STANDINS.includes(s) && SPECIAL_BREAD.test(need)) return false;
-    return ingredientMatches(s, ingredientName);
+    return coversAnyKind(s, ingredientName);
   });
 }
 

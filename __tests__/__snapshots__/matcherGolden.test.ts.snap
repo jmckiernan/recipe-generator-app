@@ -1495,6 +1495,25 @@ exports[`golden ranking (en) suggest: 3 ingredients 1`] = `
 [
   {
     "have": [
+      "cooked chicken",
+      "tortilla",
+      "cheese",
+    ],
+    "id": "remix-chicken-quesadillas",
+    "missing": [],
+    "reasons": [
+      "Uses up chicken breast before it expires",
+      "You have everything",
+      "Matches what you like",
+      "Ready in 12 min",
+    ],
+    "score": 38.7,
+    "usesExpiring": [
+      "chicken breast",
+    ],
+  },
+  {
+    "have": [
       "tortilla",
       "cheese",
     ],
@@ -1524,6 +1543,22 @@ exports[`golden ranking (en) suggest: 3 ingredients 1`] = `
       "Ready in 15 min",
     ],
     "score": 36,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "cooked pasta",
+      "egg",
+      "parmesan",
+    ],
+    "id": "remix-pasta-frittata",
+    "missing": [],
+    "reasons": [
+      "Finishes your leftover parmesan",
+      "You have everything",
+      "Matches what you like",
+    ],
+    "score": 33.166666666666664,
     "usesExpiring": [],
   },
   {
@@ -1642,40 +1677,6 @@ exports[`golden ranking (en) suggest: 3 ingredients 1`] = `
     "usesExpiring": [
       "chicken breast",
     ],
-  },
-  {
-    "have": [
-      "egg",
-      "parmesan",
-    ],
-    "id": "remix-pasta-frittata",
-    "missing": [
-      "cooked pasta",
-    ],
-    "reasons": [
-      "Finishes your leftover parmesan",
-      "Just grab cooked pasta",
-      "Matches what you like",
-    ],
-    "score": 25.666666666666668,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "tortilla",
-      "cheese",
-    ],
-    "id": "remix-chicken-quesadillas",
-    "missing": [
-      "cooked chicken",
-    ],
-    "reasons": [
-      "Just grab cooked chicken",
-      "Matches what you like",
-      "Ready in 12 min",
-    ],
-    "score": 25.2,
-    "usesExpiring": [],
   },
   {
     "have": [
@@ -2126,6 +2127,25 @@ exports[`golden ranking (en) suggest: 30 minutes, buy 2 1`] = `
   },
   {
     "have": [
+      "cooked chicken",
+      "tortilla",
+      "cheese",
+    ],
+    "id": "remix-chicken-quesadillas",
+    "missing": [],
+    "reasons": [
+      "Uses up chicken breast before it expires",
+      "You have everything",
+      "Matches what you like",
+      "Ready in 12 min",
+    ],
+    "score": 38.7,
+    "usesExpiring": [
+      "chicken breast",
+    ],
+  },
+  {
+    "have": [
       "tortilla",
       "cheese",
     ],
@@ -2155,6 +2175,22 @@ exports[`golden ranking (en) suggest: 30 minutes, buy 2 1`] = `
       "Ready in 15 min",
     ],
     "score": 36,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "cooked pasta",
+      "egg",
+      "parmesan",
+    ],
+    "id": "remix-pasta-frittata",
+    "missing": [],
+    "reasons": [
+      "Finishes your leftover parmesan",
+      "You have everything",
+      "Matches what you like",
+    ],
+    "score": 33.166666666666664,
     "usesExpiring": [],
   },
   {
@@ -2246,23 +2282,6 @@ exports[`golden ranking (en) suggest: 30 minutes, buy 2 1`] = `
   },
   {
     "have": [
-      "breakfast sausage",
-      "russet potato",
-      "egg",
-      "milk",
-      "shredded cheddar cheese",
-      "flour tortilla",
-    ],
-    "id": "sausage-breakfast-burritos",
-    "missing": [],
-    "reasons": [
-      "You have everything",
-    ],
-    "score": 27.333333333333332,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "broccoli",
       "parmesan",
     ],
@@ -2330,40 +2349,6 @@ exports[`golden ranking (en) suggest: 30 minutes, buy 2 1`] = `
   },
   {
     "have": [
-      "egg",
-      "parmesan",
-    ],
-    "id": "remix-pasta-frittata",
-    "missing": [
-      "cooked pasta",
-    ],
-    "reasons": [
-      "Finishes your leftover parmesan",
-      "Just grab cooked pasta",
-      "Matches what you like",
-    ],
-    "score": 25.666666666666668,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "tortilla",
-      "cheese",
-    ],
-    "id": "remix-chicken-quesadillas",
-    "missing": [
-      "cooked chicken",
-    ],
-    "reasons": [
-      "Just grab cooked chicken",
-      "Matches what you like",
-      "Ready in 12 min",
-    ],
-    "score": 25.2,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "salmon",
       "rice",
       "cucumber",
@@ -2377,6 +2362,26 @@ exports[`golden ranking (en) suggest: 30 minutes, buy 2 1`] = `
     "score": 25.166666666666668,
     "usesExpiring": [
       "salmon",
+    ],
+  },
+  {
+    "have": [
+      "cooked chicken",
+      "cooked rice",
+      "egg",
+    ],
+    "id": "remix-chicken-fried-rice",
+    "missing": [
+      "green onion",
+    ],
+    "reasons": [
+      "Uses up chicken breast before it expires",
+      "Just grab green onion",
+      "Ready in 15 min",
+    ],
+    "score": 23.5,
+    "usesExpiring": [
+      "chicken breast",
     ],
   },
   {
@@ -2406,6 +2411,24 @@ exports[`golden ranking (en) suggest: 30 minutes, buy 2 1`] = `
       "Matches what you like",
     ],
     "score": 20.166666666666668,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "russet potato",
+      "egg",
+      "milk",
+      "shredded cheddar cheese",
+      "flour tortilla",
+    ],
+    "id": "sausage-breakfast-burritos",
+    "missing": [
+      "breakfast sausage",
+    ],
+    "reasons": [
+      "Just grab breakfast sausage",
+    ],
+    "score": 19.833333333333332,
     "usesExpiring": [],
   },
   {
@@ -2441,6 +2464,22 @@ exports[`golden ranking (en) suggest: 30 minutes, buy 2 1`] = `
       "Ready in 5 min",
     ],
     "score": 19.166666666666668,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "cooked pasta",
+    ],
+    "id": "remix-pasta-bake",
+    "missing": [
+      "marinara",
+      "mozzarella",
+    ],
+    "reasons": [
+      "Just grab marinara and mozzarella",
+      "Matches what you like",
+    ],
+    "score": 17.833333333333332,
     "usesExpiring": [],
   },
   {
@@ -2650,25 +2689,6 @@ exports[`golden ranking (en) suggest: 30 minutes, buy 2 1`] = `
   },
   {
     "have": [
-      "egg",
-      "egg yolk",
-      "canadian bacon",
-      "lemon juice",
-    ],
-    "id": "eggs-benedict",
-    "missing": [
-      "english muffin",
-    ],
-    "reasons": [
-      "Finishes your leftover bacon",
-      "Just grab english muffin",
-      "Spicy: Mia prefers mild",
-    ],
-    "score": 14,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "tomato",
       "onion",
     ],
@@ -2729,23 +2749,6 @@ exports[`golden ranking (en) suggest: 30 minutes, buy 2 1`] = `
   },
   {
     "have": [
-      "cooked rice",
-      "egg",
-    ],
-    "id": "remix-chicken-fried-rice",
-    "missing": [
-      "cooked chicken",
-      "green onion",
-    ],
-    "reasons": [
-      "Just grab cooked chicken and green onion",
-      "Ready in 15 min",
-    ],
-    "score": 10,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "sweet potato",
       "cheddar cheese",
     ],
@@ -2759,6 +2762,27 @@ exports[`golden ranking (en) suggest: 30 minutes, buy 2 1`] = `
     ],
     "score": 9.666666666666666,
     "usesExpiring": [],
+  },
+  {
+    "have": [
+      "cooked chicken",
+      "tortilla",
+    ],
+    "id": "remix-buffalo-chicken-wraps",
+    "missing": [
+      "hot sauce",
+      "lettuce",
+    ],
+    "reasons": [
+      "Uses up chicken breast before it expires",
+      "Just grab hot sauce and lettuce",
+      "Ready in 10 min",
+      "Spicy: Mia prefers mild",
+    ],
+    "score": 9.333333333333334,
+    "usesExpiring": [
+      "chicken breast",
+    ],
   },
   {
     "have": [
@@ -2873,6 +2897,24 @@ exports[`golden ranking (en) suggest: 30 minutes, buy 2 1`] = `
   },
   {
     "have": [
+      "egg",
+      "egg yolk",
+      "lemon juice",
+    ],
+    "id": "eggs-benedict",
+    "missing": [
+      "english muffin",
+      "canadian bacon",
+    ],
+    "reasons": [
+      "Just grab english muffin and canadian bacon",
+      "Spicy: Mia prefers mild",
+    ],
+    "score": 2.5,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "ground beef",
       "yellow onion",
     ],
@@ -2949,6 +2991,25 @@ exports[`golden ranking (en) suggest: budget mode 1`] = `
   },
   {
     "have": [
+      "cooked chicken",
+      "tortilla",
+      "cheese",
+    ],
+    "id": "remix-chicken-quesadillas",
+    "missing": [],
+    "reasons": [
+      "Uses up chicken breast before it expires",
+      "You have everything",
+      "Matches what you like",
+      "Ready in 12 min",
+    ],
+    "score": 38.7,
+    "usesExpiring": [
+      "chicken breast",
+    ],
+  },
+  {
+    "have": [
       "tortilla",
       "cheese",
     ],
@@ -2960,6 +3021,22 @@ exports[`golden ranking (en) suggest: budget mode 1`] = `
       "Ready in 10 min",
     ],
     "score": 37.333333333333336,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "cooked pasta",
+      "egg",
+      "parmesan",
+    ],
+    "id": "remix-pasta-frittata",
+    "missing": [],
+    "reasons": [
+      "Finishes your leftover parmesan",
+      "You have everything",
+      "Matches what you like",
+    ],
+    "score": 33.166666666666664,
     "usesExpiring": [],
   },
   {
@@ -3069,23 +3146,6 @@ exports[`golden ranking (en) suggest: budget mode 1`] = `
   },
   {
     "have": [
-      "breakfast sausage",
-      "russet potato",
-      "egg",
-      "milk",
-      "shredded cheddar cheese",
-      "flour tortilla",
-    ],
-    "id": "sausage-breakfast-burritos",
-    "missing": [],
-    "reasons": [
-      "You have everything",
-    ],
-    "score": 27.333333333333332,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "broccoli",
       "parmesan",
     ],
@@ -3185,23 +3245,6 @@ exports[`golden ranking (en) suggest: budget mode 1`] = `
   },
   {
     "have": [
-      "egg",
-      "parmesan",
-    ],
-    "id": "remix-pasta-frittata",
-    "missing": [
-      "cooked pasta",
-    ],
-    "reasons": [
-      "Finishes your leftover parmesan",
-      "Just grab cooked pasta",
-      "Matches what you like",
-    ],
-    "score": 23.866666666666667,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "pasta",
       "onion",
     ],
@@ -3230,23 +3273,6 @@ exports[`golden ranking (en) suggest: budget mode 1`] = `
   },
   {
     "have": [
-      "tortilla",
-      "cheese",
-    ],
-    "id": "remix-chicken-quesadillas",
-    "missing": [
-      "cooked chicken",
-    ],
-    "reasons": [
-      "Just grab cooked chicken",
-      "Matches what you like",
-      "Ready in 12 min",
-    ],
-    "score": 22.05,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "rice",
       "egg",
     ],
@@ -3258,6 +3284,26 @@ exports[`golden ranking (en) suggest: budget mode 1`] = `
     ],
     "score": 22,
     "usesExpiring": [],
+  },
+  {
+    "have": [
+      "cooked chicken",
+      "cooked rice",
+      "egg",
+    ],
+    "id": "remix-chicken-fried-rice",
+    "missing": [
+      "green onion",
+    ],
+    "reasons": [
+      "Uses up chicken breast before it expires",
+      "Just grab green onion",
+      "Ready in 15 min",
+    ],
+    "score": 19,
+    "usesExpiring": [
+      "chicken breast",
+    ],
   },
   {
     "have": [
@@ -3280,6 +3326,24 @@ exports[`golden ranking (en) suggest: budget mode 1`] = `
   },
   {
     "have": [
+      "russet potato",
+      "egg",
+      "milk",
+      "shredded cheddar cheese",
+      "flour tortilla",
+    ],
+    "id": "sausage-breakfast-burritos",
+    "missing": [
+      "breakfast sausage",
+    ],
+    "reasons": [
+      "Just grab breakfast sausage",
+    ],
+    "score": 17.020833333333332,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "milk",
       "shredded cheddar cheese",
     ],
@@ -3292,6 +3356,22 @@ exports[`golden ranking (en) suggest: budget mode 1`] = `
       "Ready in 10 min",
     ],
     "score": 15.808333333333332,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "cooked pasta",
+    ],
+    "id": "remix-pasta-bake",
+    "missing": [
+      "marinara",
+      "mozzarella",
+    ],
+    "reasons": [
+      "Just grab marinara and mozzarella",
+      "Matches what you like",
+    ],
+    "score": 15.783333333333331,
     "usesExpiring": [],
   },
   {
@@ -3528,25 +3608,6 @@ exports[`golden ranking (en) suggest: budget mode 1`] = `
   },
   {
     "have": [
-      "egg",
-      "egg yolk",
-      "canadian bacon",
-      "lemon juice",
-    ],
-    "id": "eggs-benedict",
-    "missing": [
-      "english muffin",
-    ],
-    "reasons": [
-      "Finishes your leftover bacon",
-      "Just grab english muffin",
-      "Spicy: Mia prefers mild",
-    ],
-    "score": 13.25,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "russet potato",
       "shredded cheddar cheese",
     ],
@@ -3704,6 +3765,27 @@ exports[`golden ranking (en) suggest: budget mode 1`] = `
   },
   {
     "have": [
+      "cooked chicken",
+      "tortilla",
+    ],
+    "id": "remix-buffalo-chicken-wraps",
+    "missing": [
+      "hot sauce",
+      "lettuce",
+    ],
+    "reasons": [
+      "Uses up chicken breast before it expires",
+      "Just grab hot sauce and lettuce",
+      "Ready in 10 min",
+      "Spicy: Mia prefers mild",
+    ],
+    "score": 7.863333333333334,
+    "usesExpiring": [
+      "chicken breast",
+    ],
+  },
+  {
+    "have": [
       "russet potato",
       "yellow onion",
     ],
@@ -3828,23 +3910,6 @@ exports[`golden ranking (en) suggest: budget mode 1`] = `
   },
   {
     "have": [
-      "cooked rice",
-      "egg",
-    ],
-    "id": "remix-chicken-fried-rice",
-    "missing": [
-      "cooked chicken",
-      "green onion",
-    ],
-    "reasons": [
-      "Just grab cooked chicken and green onion",
-      "Ready in 15 min",
-    ],
-    "score": 2.3500000000000005,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "whole milk",
       "yellow onion",
       "russet potato",
@@ -3893,6 +3958,24 @@ exports[`golden ranking (en) suggest: budget mode 1`] = `
       "Sam doesn't like onion",
     ],
     "score": 0.08333333333333304,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "egg",
+      "egg yolk",
+      "lemon juice",
+    ],
+    "id": "eggs-benedict",
+    "missing": [
+      "english muffin",
+      "canadian bacon",
+    ],
+    "reasons": [
+      "Just grab english muffin and canadian bacon",
+      "Spicy: Mia prefers mild",
+    ],
+    "score": -0.875,
     "usesExpiring": [],
   },
   {
@@ -4061,6 +4144,26 @@ exports[`golden ranking (en) suggest: exactly +1, dinner 1`] = `
   },
   {
     "have": [
+      "cooked chicken",
+      "cooked rice",
+      "egg",
+    ],
+    "id": "remix-chicken-fried-rice",
+    "missing": [
+      "green onion",
+    ],
+    "reasons": [
+      "Uses up chicken breast before it expires",
+      "Just grab green onion",
+      "Ready in 15 min",
+    ],
+    "score": 23.5,
+    "usesExpiring": [
+      "chicken breast",
+    ],
+  },
+  {
+    "have": [
       "tomato",
     ],
     "id": "caprese",
@@ -4179,6 +4282,25 @@ exports[`golden ranking (en) suggest: have everything 1`] = `
 [
   {
     "have": [
+      "cooked chicken",
+      "tortilla",
+      "cheese",
+    ],
+    "id": "remix-chicken-quesadillas",
+    "missing": [],
+    "reasons": [
+      "Uses up chicken breast before it expires",
+      "You have everything",
+      "Matches what you like",
+      "Ready in 12 min",
+    ],
+    "score": 38.7,
+    "usesExpiring": [
+      "chicken breast",
+    ],
+  },
+  {
+    "have": [
       "tortilla",
       "cheese",
     ],
@@ -4190,6 +4312,22 @@ exports[`golden ranking (en) suggest: have everything 1`] = `
       "Ready in 10 min",
     ],
     "score": 37.333333333333336,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "cooked pasta",
+      "egg",
+      "parmesan",
+    ],
+    "id": "remix-pasta-frittata",
+    "missing": [],
+    "reasons": [
+      "Finishes your leftover parmesan",
+      "You have everything",
+      "Matches what you like",
+    ],
+    "score": 33.166666666666664,
     "usesExpiring": [],
   },
   {
@@ -4242,23 +4380,6 @@ exports[`golden ranking (en) suggest: have everything 1`] = `
     "usesExpiring": [
       "chicken breast",
     ],
-  },
-  {
-    "have": [
-      "breakfast sausage",
-      "russet potato",
-      "egg",
-      "milk",
-      "shredded cheddar cheese",
-      "flour tortilla",
-    ],
-    "id": "sausage-breakfast-burritos",
-    "missing": [],
-    "reasons": [
-      "You have everything",
-    ],
-    "score": 27.333333333333332,
-    "usesExpiring": [],
   },
   {
     "have": [
@@ -4444,6 +4565,25 @@ exports[`golden ranking (en) suggest: high protein, 20 minutes 1`] = `
 [
   {
     "have": [
+      "cooked chicken",
+      "tortilla",
+      "cheese",
+    ],
+    "id": "remix-chicken-quesadillas",
+    "missing": [],
+    "reasons": [
+      "Uses up chicken breast before it expires",
+      "You have everything",
+      "Matches what you like",
+      "Ready in 12 min",
+    ],
+    "score": 38.7,
+    "usesExpiring": [
+      "chicken breast",
+    ],
+  },
+  {
+    "have": [
       "ground beef",
       "tortilla",
       "onion",
@@ -4456,23 +4596,6 @@ exports[`golden ranking (en) suggest: high protein, 20 minutes 1`] = `
       "Sam doesn't like onion",
     ],
     "score": 27.166666666666668,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "tortilla",
-      "cheese",
-    ],
-    "id": "remix-chicken-quesadillas",
-    "missing": [
-      "cooked chicken",
-    ],
-    "reasons": [
-      "Just grab cooked chicken",
-      "Matches what you like",
-      "Ready in 12 min",
-    ],
-    "score": 25.2,
     "usesExpiring": [],
   },
   {
@@ -4494,21 +4617,23 @@ exports[`golden ranking (en) suggest: high protein, 20 minutes 1`] = `
   },
   {
     "have": [
-      "breakfast sausage",
+      "cooked chicken",
+      "cooked rice",
       "egg",
-      "milk",
-      "shredded cheddar cheese",
-      "flour tortilla",
     ],
-    "id": "sausage-breakfast-burritos-quick",
+    "id": "remix-chicken-fried-rice",
     "missing": [
-      "frozen shredded hash brown",
+      "green onion",
     ],
     "reasons": [
-      "Just grab frozen shredded hash brown",
+      "Uses up chicken breast before it expires",
+      "Just grab green onion",
+      "Ready in 15 min",
     ],
-    "score": 20.3,
-    "usesExpiring": [],
+    "score": 23.5,
+    "usesExpiring": [
+      "chicken breast",
+    ],
   },
   {
     "have": [
@@ -4581,20 +4706,19 @@ exports[`golden ranking (en) suggest: high protein, 20 minutes 1`] = `
   {
     "have": [
       "egg",
-      "egg yolk",
-      "canadian bacon",
-      "lemon juice",
+      "milk",
+      "shredded cheddar cheese",
+      "flour tortilla",
     ],
-    "id": "eggs-benedict-quick",
+    "id": "sausage-breakfast-burritos-quick",
     "missing": [
-      "english muffin",
+      "breakfast sausage",
+      "frozen shredded hash brown",
     ],
     "reasons": [
-      "Finishes your leftover bacon",
-      "Just grab english muffin",
-      "Spicy: Mia prefers mild",
+      "Just grab breakfast sausage and frozen shredded hash brown",
     ],
-    "score": 14.666666666666666,
+    "score": 12.8,
     "usesExpiring": [],
   },
   {
@@ -4632,19 +4756,26 @@ exports[`golden ranking (en) suggest: high protein, 20 minutes 1`] = `
   },
   {
     "have": [
-      "cooked rice",
-      "egg",
+      "canned chickpea",
+      "store-bought hard-boiled egg",
+      "cucumber",
+      "tomato",
+      "red onion",
+      "plain greek yogurt",
+      "lemon",
     ],
-    "id": "remix-chicken-fried-rice",
+    "id": "no-cook-greek-orzo-free-salad-bowl-high-protein",
     "missing": [
-      "cooked chicken",
-      "green onion",
+      "kalamata olive",
+      "feta cheese",
+      "dried oregano",
     ],
     "reasons": [
-      "Just grab cooked chicken and green onion",
-      "Ready in 15 min",
+      "Just grab kalamata olive, feta cheese, and dried oregano",
+      "Ready in 10 min",
+      "Sam doesn't like onion",
     ],
-    "score": 10,
+    "score": 9.833333333333334,
     "usesExpiring": [],
   },
   {
@@ -4665,6 +4796,27 @@ exports[`golden ranking (en) suggest: high protein, 20 minutes 1`] = `
   },
   {
     "have": [
+      "cooked chicken",
+      "tortilla",
+    ],
+    "id": "remix-buffalo-chicken-wraps",
+    "missing": [
+      "hot sauce",
+      "lettuce",
+    ],
+    "reasons": [
+      "Uses up chicken breast before it expires",
+      "Just grab hot sauce and lettuce",
+      "Ready in 10 min",
+      "Spicy: Mia prefers mild",
+    ],
+    "score": 9.333333333333334,
+    "usesExpiring": [
+      "chicken breast",
+    ],
+  },
+  {
+    "have": [
       "sweet potato",
     ],
     "id": "remix-bbq-pork-sweet-potatoes",
@@ -4677,6 +4829,24 @@ exports[`golden ranking (en) suggest: high protein, 20 minutes 1`] = `
       "Ready in 15 min",
     ],
     "score": 8.5,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "egg",
+      "egg yolk",
+      "lemon juice",
+    ],
+    "id": "eggs-benedict-quick",
+    "missing": [
+      "english muffin",
+      "canadian bacon",
+    ],
+    "reasons": [
+      "Just grab english muffin and canadian bacon",
+      "Spicy: Mia prefers mild",
+    ],
+    "score": 3.166666666666667,
     "usesExpiring": [],
   },
   {
@@ -4736,24 +4906,6 @@ exports[`golden ranking (en) suggest: high protein, 20 minutes 1`] = `
   },
   {
     "have": [
-      "tortilla",
-    ],
-    "id": "remix-buffalo-chicken-wraps",
-    "missing": [
-      "cooked chicken",
-      "hot sauce",
-      "lettuce",
-    ],
-    "reasons": [
-      "Just grab cooked chicken, hot sauce, and lettuce",
-      "Ready in 10 min",
-      "Spicy: Mia prefers mild",
-    ],
-    "score": -4.166666666666667,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "yellow onion",
       "green bell pepper",
     ],
@@ -4775,6 +4927,40 @@ exports[`golden ranking (en) suggest: high protein, 20 minutes 1`] = `
 
 exports[`golden ranking (en) suggest: no allergies or table 1`] = `
 [
+  {
+    "have": [
+      "cooked pasta",
+      "egg",
+      "parmesan",
+    ],
+    "id": "remix-pasta-frittata",
+    "missing": [],
+    "reasons": [
+      "Finishes your leftover parmesan",
+      "You have everything",
+      "Matches what you like",
+    ],
+    "score": 33.166666666666664,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "cooked chicken",
+      "tortilla",
+      "cheese",
+    ],
+    "id": "remix-chicken-quesadillas",
+    "missing": [],
+    "reasons": [
+      "Uses up chicken breast before it expires",
+      "You have everything",
+      "Ready in 12 min",
+    ],
+    "score": 32.7,
+    "usesExpiring": [
+      "chicken breast",
+    ],
+  },
   {
     "have": [
       "chicken",
@@ -4898,23 +5084,6 @@ exports[`golden ranking (en) suggest: no allergies or table 1`] = `
   },
   {
     "have": [
-      "breakfast sausage",
-      "russet potato",
-      "egg",
-      "milk",
-      "shredded cheddar cheese",
-      "flour tortilla",
-    ],
-    "id": "sausage-breakfast-burritos",
-    "missing": [],
-    "reasons": [
-      "You have everything",
-    ],
-    "score": 27.333333333333332,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "broccoli",
       "parmesan",
     ],
@@ -4971,23 +5140,6 @@ exports[`golden ranking (en) suggest: no allergies or table 1`] = `
     ],
     "reasons": [
       "Just grab garlic",
-      "Matches what you like",
-    ],
-    "score": 25.666666666666668,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "egg",
-      "parmesan",
-    ],
-    "id": "remix-pasta-frittata",
-    "missing": [
-      "cooked pasta",
-    ],
-    "reasons": [
-      "Finishes your leftover parmesan",
-      "Just grab cooked pasta",
       "Matches what you like",
     ],
     "score": 25.666666666666668,
@@ -5082,6 +5234,26 @@ exports[`golden ranking (en) suggest: no allergies or table 1`] = `
   },
   {
     "have": [
+      "cooked chicken",
+      "cooked rice",
+      "egg",
+    ],
+    "id": "remix-chicken-fried-rice",
+    "missing": [
+      "green onion",
+    ],
+    "reasons": [
+      "Uses up chicken breast before it expires",
+      "Just grab green onion",
+      "Ready in 15 min",
+    ],
+    "score": 23.5,
+    "usesExpiring": [
+      "chicken breast",
+    ],
+  },
+  {
+    "have": [
       "bell pepper",
       "ground beef",
       "rice",
@@ -5092,24 +5264,6 @@ exports[`golden ranking (en) suggest: no allergies or table 1`] = `
       "You have everything",
     ],
     "score": 22.5,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "egg",
-      "egg yolk",
-      "canadian bacon",
-      "lemon juice",
-    ],
-    "id": "eggs-benedict",
-    "missing": [
-      "english muffin",
-    ],
-    "reasons": [
-      "Finishes your leftover bacon",
-      "Just grab english muffin",
-    ],
-    "score": 22,
     "usesExpiring": [],
   },
   {
@@ -5199,6 +5353,24 @@ exports[`golden ranking (en) suggest: no allergies or table 1`] = `
   },
   {
     "have": [
+      "russet potato",
+      "egg",
+      "milk",
+      "shredded cheddar cheese",
+      "flour tortilla",
+    ],
+    "id": "sausage-breakfast-burritos",
+    "missing": [
+      "breakfast sausage",
+    ],
+    "reasons": [
+      "Just grab breakfast sausage",
+    ],
+    "score": 19.833333333333332,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "pasta",
       "cheddar",
     ],
@@ -5228,22 +5400,6 @@ exports[`golden ranking (en) suggest: no allergies or table 1`] = `
       "Ready in 15 min",
     ],
     "score": 19.5,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "tortilla",
-      "cheese",
-    ],
-    "id": "remix-chicken-quesadillas",
-    "missing": [
-      "cooked chicken",
-    ],
-    "reasons": [
-      "Just grab cooked chicken",
-      "Ready in 12 min",
-    ],
-    "score": 19.2,
     "usesExpiring": [],
   },
   {
@@ -5616,27 +5772,6 @@ exports[`golden ranking (en) suggest: three days on 1`] = `
   },
   {
     "have": [
-      "breakfast sausage",
-      "russet potato",
-      "egg",
-      "milk",
-      "shredded cheddar cheese",
-      "flour tortilla",
-    ],
-    "id": "sausage-breakfast-burritos",
-    "missing": [],
-    "reasons": [
-      "Uses up sausage and milk before they expire",
-      "You have everything",
-    ],
-    "score": 36.333333333333336,
-    "usesExpiring": [
-      "sausage",
-      "milk",
-    ],
-  },
-  {
-    "have": [
       "ground beef",
       "tortilla",
       "onion",
@@ -5710,6 +5845,22 @@ exports[`golden ranking (en) suggest: three days on 1`] = `
   },
   {
     "have": [
+      "cooked pasta",
+      "egg",
+      "parmesan",
+    ],
+    "id": "remix-pasta-frittata",
+    "missing": [],
+    "reasons": [
+      "Finishes your leftover parmesan",
+      "You have everything",
+      "Matches what you like",
+    ],
+    "score": 33.166666666666664,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "bell pepper",
       "ground beef",
       "rice",
@@ -5765,20 +5916,24 @@ exports[`golden ranking (en) suggest: three days on 1`] = `
   },
   {
     "have": [
+      "russet potato",
       "egg",
-      "parmesan",
+      "milk",
+      "shredded cheddar cheese",
+      "flour tortilla",
     ],
-    "id": "remix-pasta-frittata",
+    "id": "sausage-breakfast-burritos",
     "missing": [
-      "cooked pasta",
+      "breakfast sausage",
     ],
     "reasons": [
-      "Finishes your leftover parmesan",
-      "Just grab cooked pasta",
-      "Matches what you like",
+      "Uses up milk before it expires",
+      "Just grab breakfast sausage",
     ],
-    "score": 25.666666666666668,
-    "usesExpiring": [],
+    "score": 25.833333333333332,
+    "usesExpiring": [
+      "milk",
+    ],
   },
   {
     "have": [
@@ -6178,25 +6333,6 @@ exports[`golden ranking (en) suggest: three days on 1`] = `
   },
   {
     "have": [
-      "egg",
-      "egg yolk",
-      "canadian bacon",
-      "lemon juice",
-    ],
-    "id": "eggs-benedict",
-    "missing": [
-      "english muffin",
-    ],
-    "reasons": [
-      "Finishes your leftover bacon",
-      "Just grab english muffin",
-      "Spicy: Mia prefers mild",
-    ],
-    "score": 14,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "russet potato",
       "shredded cheddar cheese",
     ],
@@ -6343,6 +6479,25 @@ exports[`golden ranking (en) suggest: tonight 1`] = `
   },
   {
     "have": [
+      "cooked chicken",
+      "tortilla",
+      "cheese",
+    ],
+    "id": "remix-chicken-quesadillas",
+    "missing": [],
+    "reasons": [
+      "Uses up chicken breast before it expires",
+      "You have everything",
+      "Matches what you like",
+      "Ready in 12 min",
+    ],
+    "score": 38.7,
+    "usesExpiring": [
+      "chicken breast",
+    ],
+  },
+  {
+    "have": [
       "tortilla",
       "cheese",
     ],
@@ -6372,6 +6527,22 @@ exports[`golden ranking (en) suggest: tonight 1`] = `
       "Ready in 15 min",
     ],
     "score": 36,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "cooked pasta",
+      "egg",
+      "parmesan",
+    ],
+    "id": "remix-pasta-frittata",
+    "missing": [],
+    "reasons": [
+      "Finishes your leftover parmesan",
+      "You have everything",
+      "Matches what you like",
+    ],
+    "score": 33.166666666666664,
     "usesExpiring": [],
   },
   {
@@ -6463,23 +6634,6 @@ exports[`golden ranking (en) suggest: tonight 1`] = `
   },
   {
     "have": [
-      "breakfast sausage",
-      "russet potato",
-      "egg",
-      "milk",
-      "shredded cheddar cheese",
-      "flour tortilla",
-    ],
-    "id": "sausage-breakfast-burritos",
-    "missing": [],
-    "reasons": [
-      "You have everything",
-    ],
-    "score": 27.333333333333332,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "broccoli",
       "parmesan",
     ],
@@ -6547,40 +6701,6 @@ exports[`golden ranking (en) suggest: tonight 1`] = `
   },
   {
     "have": [
-      "egg",
-      "parmesan",
-    ],
-    "id": "remix-pasta-frittata",
-    "missing": [
-      "cooked pasta",
-    ],
-    "reasons": [
-      "Finishes your leftover parmesan",
-      "Just grab cooked pasta",
-      "Matches what you like",
-    ],
-    "score": 25.666666666666668,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "tortilla",
-      "cheese",
-    ],
-    "id": "remix-chicken-quesadillas",
-    "missing": [
-      "cooked chicken",
-    ],
-    "reasons": [
-      "Just grab cooked chicken",
-      "Matches what you like",
-      "Ready in 12 min",
-    ],
-    "score": 25.2,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "salmon",
       "rice",
       "cucumber",
@@ -6610,6 +6730,26 @@ exports[`golden ranking (en) suggest: tonight 1`] = `
     ],
     "score": 25.166666666666668,
     "usesExpiring": [],
+  },
+  {
+    "have": [
+      "cooked chicken",
+      "cooked rice",
+      "egg",
+    ],
+    "id": "remix-chicken-fried-rice",
+    "missing": [
+      "green onion",
+    ],
+    "reasons": [
+      "Uses up chicken breast before it expires",
+      "Just grab green onion",
+      "Ready in 15 min",
+    ],
+    "score": 23.5,
+    "usesExpiring": [
+      "chicken breast",
+    ],
   },
   {
     "have": [
@@ -6651,6 +6791,24 @@ exports[`golden ranking (en) suggest: tonight 1`] = `
       "Ready in 15 min",
     ],
     "score": 22,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "russet potato",
+      "egg",
+      "milk",
+      "shredded cheddar cheese",
+      "flour tortilla",
+    ],
+    "id": "sausage-breakfast-burritos",
+    "missing": [
+      "breakfast sausage",
+    ],
+    "reasons": [
+      "Just grab breakfast sausage",
+    ],
+    "score": 19.833333333333332,
     "usesExpiring": [],
   },
   {
@@ -6899,25 +7057,6 @@ exports[`golden ranking (en) suggest: tonight 1`] = `
       "Just grab strawberry",
     ],
     "score": 14.333333333333334,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "egg",
-      "egg yolk",
-      "canadian bacon",
-      "lemon juice",
-    ],
-    "id": "eggs-benedict",
-    "missing": [
-      "english muffin",
-    ],
-    "reasons": [
-      "Finishes your leftover bacon",
-      "Just grab english muffin",
-      "Spicy: Mia prefers mild",
-    ],
-    "score": 14,
     "usesExpiring": [],
   },
   {
@@ -7182,6 +7321,13 @@ exports[`golden ranking (en) unlock suggestions 1`] = `
     ],
   },
   {
+    "ingredient": "green onion",
+    "unlocks": [
+      "Chicken fried rice",
+      "Crispy potato cakes",
+    ],
+  },
+  {
     "ingredient": "cocoa powder",
     "unlocks": [
       "Fudgy cocoa brownies",
@@ -7207,12 +7353,6 @@ exports[`golden ranking (en) unlock suggestions 1`] = `
     ],
   },
   {
-    "ingredient": "english muffin",
-    "unlocks": [
-      "Eggs Benedict with blender hollandaise",
-    ],
-  },
-  {
     "ingredient": "deli ham",
     "unlocks": [
       "Ham and egg cups",
@@ -7222,6 +7362,12 @@ exports[`golden ranking (en) unlock suggestions 1`] = `
     "ingredient": "elbow macaroni",
     "unlocks": [
       "Microwave mac and cheese in a mug",
+    ],
+  },
+  {
+    "ingredient": "breakfast sausage",
+    "unlocks": [
+      "Sausage breakfast burritos",
     ],
   },
   {
@@ -7261,27 +7407,9 @@ exports[`golden ranking (en) unlock suggestions 1`] = `
     ],
   },
   {
-    "ingredient": "cooked chicken",
-    "unlocks": [
-      "Leftover chicken quesadillas",
-    ],
-  },
-  {
     "ingredient": "cinnamon",
     "unlocks": [
       "Stovetop rice pudding",
-    ],
-  },
-  {
-    "ingredient": "cooked pasta",
-    "unlocks": [
-      "Leftover pasta frittata",
-    ],
-  },
-  {
-    "ingredient": "green onion",
-    "unlocks": [
-      "Crispy potato cakes",
     ],
   },
   {
@@ -7312,6 +7440,12 @@ exports[`golden ranking (en) unlock suggestions 1`] = `
     "ingredient": "strawberry",
     "unlocks": [
       "Strawberry shortcake",
+    ],
+  },
+  {
+    "ingredient": "powdered sugar",
+    "unlocks": [
+      "Iced lemon loaf (Starbucks-style)",
     ],
   },
 ]
@@ -8812,6 +8946,25 @@ exports[`golden ranking (es) suggest: 3 ingredients 1`] = `
 [
   {
     "have": [
+      "cooked chicken",
+      "tortilla",
+      "cheese",
+    ],
+    "id": "remix-chicken-quesadillas",
+    "missing": [],
+    "reasons": [
+      "Aprovecha chicken breast antes de que venza",
+      "Tienes todo",
+      "Va con tus gustos",
+      "Listo en 12 min",
+    ],
+    "score": 38.7,
+    "usesExpiring": [
+      "chicken breast",
+    ],
+  },
+  {
+    "have": [
       "tortilla",
       "cheese",
     ],
@@ -8841,6 +8994,22 @@ exports[`golden ranking (es) suggest: 3 ingredients 1`] = `
       "Listo en 15 min",
     ],
     "score": 36,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "cooked pasta",
+      "egg",
+      "parmesan",
+    ],
+    "id": "remix-pasta-frittata",
+    "missing": [],
+    "reasons": [
+      "Acaba con lo que te queda de parmesan",
+      "Tienes todo",
+      "Va con tus gustos",
+    ],
+    "score": 33.166666666666664,
     "usesExpiring": [],
   },
   {
@@ -8959,40 +9128,6 @@ exports[`golden ranking (es) suggest: 3 ingredients 1`] = `
     "usesExpiring": [
       "chicken breast",
     ],
-  },
-  {
-    "have": [
-      "egg",
-      "parmesan",
-    ],
-    "id": "remix-pasta-frittata",
-    "missing": [
-      "cooked pasta",
-    ],
-    "reasons": [
-      "Acaba con lo que te queda de parmesan",
-      "Solo te falta: cooked pasta",
-      "Va con tus gustos",
-    ],
-    "score": 25.666666666666668,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "tortilla",
-      "cheese",
-    ],
-    "id": "remix-chicken-quesadillas",
-    "missing": [
-      "cooked chicken",
-    ],
-    "reasons": [
-      "Solo te falta: cooked chicken",
-      "Va con tus gustos",
-      "Listo en 12 min",
-    ],
-    "score": 25.2,
-    "usesExpiring": [],
   },
   {
     "have": [
@@ -9443,6 +9578,25 @@ exports[`golden ranking (es) suggest: 30 minutes, buy 2 1`] = `
   },
   {
     "have": [
+      "cooked chicken",
+      "tortilla",
+      "cheese",
+    ],
+    "id": "remix-chicken-quesadillas",
+    "missing": [],
+    "reasons": [
+      "Aprovecha chicken breast antes de que venza",
+      "Tienes todo",
+      "Va con tus gustos",
+      "Listo en 12 min",
+    ],
+    "score": 38.7,
+    "usesExpiring": [
+      "chicken breast",
+    ],
+  },
+  {
+    "have": [
       "tortilla",
       "cheese",
     ],
@@ -9472,6 +9626,22 @@ exports[`golden ranking (es) suggest: 30 minutes, buy 2 1`] = `
       "Listo en 15 min",
     ],
     "score": 36,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "cooked pasta",
+      "egg",
+      "parmesan",
+    ],
+    "id": "remix-pasta-frittata",
+    "missing": [],
+    "reasons": [
+      "Acaba con lo que te queda de parmesan",
+      "Tienes todo",
+      "Va con tus gustos",
+    ],
+    "score": 33.166666666666664,
     "usesExpiring": [],
   },
   {
@@ -9563,23 +9733,6 @@ exports[`golden ranking (es) suggest: 30 minutes, buy 2 1`] = `
   },
   {
     "have": [
-      "breakfast sausage",
-      "russet potato",
-      "egg",
-      "milk",
-      "shredded cheddar cheese",
-      "flour tortilla",
-    ],
-    "id": "sausage-breakfast-burritos",
-    "missing": [],
-    "reasons": [
-      "Tienes todo",
-    ],
-    "score": 27.333333333333332,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "broccoli",
       "parmesan",
     ],
@@ -9647,40 +9800,6 @@ exports[`golden ranking (es) suggest: 30 minutes, buy 2 1`] = `
   },
   {
     "have": [
-      "egg",
-      "parmesan",
-    ],
-    "id": "remix-pasta-frittata",
-    "missing": [
-      "cooked pasta",
-    ],
-    "reasons": [
-      "Acaba con lo que te queda de parmesan",
-      "Solo te falta: cooked pasta",
-      "Va con tus gustos",
-    ],
-    "score": 25.666666666666668,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "tortilla",
-      "cheese",
-    ],
-    "id": "remix-chicken-quesadillas",
-    "missing": [
-      "cooked chicken",
-    ],
-    "reasons": [
-      "Solo te falta: cooked chicken",
-      "Va con tus gustos",
-      "Listo en 12 min",
-    ],
-    "score": 25.2,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "salmon",
       "rice",
       "cucumber",
@@ -9694,6 +9813,26 @@ exports[`golden ranking (es) suggest: 30 minutes, buy 2 1`] = `
     "score": 25.166666666666668,
     "usesExpiring": [
       "salmon",
+    ],
+  },
+  {
+    "have": [
+      "cooked chicken",
+      "cooked rice",
+      "egg",
+    ],
+    "id": "remix-chicken-fried-rice",
+    "missing": [
+      "green onion",
+    ],
+    "reasons": [
+      "Aprovecha chicken breast antes de que venza",
+      "Solo te falta: green onion",
+      "Listo en 15 min",
+    ],
+    "score": 23.5,
+    "usesExpiring": [
+      "chicken breast",
     ],
   },
   {
@@ -9723,6 +9862,24 @@ exports[`golden ranking (es) suggest: 30 minutes, buy 2 1`] = `
       "Va con tus gustos",
     ],
     "score": 20.166666666666668,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "russet potato",
+      "egg",
+      "milk",
+      "shredded cheddar cheese",
+      "flour tortilla",
+    ],
+    "id": "sausage-breakfast-burritos",
+    "missing": [
+      "breakfast sausage",
+    ],
+    "reasons": [
+      "Solo te falta: breakfast sausage",
+    ],
+    "score": 19.833333333333332,
     "usesExpiring": [],
   },
   {
@@ -9758,6 +9915,22 @@ exports[`golden ranking (es) suggest: 30 minutes, buy 2 1`] = `
       "Listo en 5 min",
     ],
     "score": 19.166666666666668,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "cooked pasta",
+    ],
+    "id": "remix-pasta-bake",
+    "missing": [
+      "marinara",
+      "mozzarella",
+    ],
+    "reasons": [
+      "Solo te falta: marinara y mozzarella",
+      "Va con tus gustos",
+    ],
+    "score": 17.833333333333332,
     "usesExpiring": [],
   },
   {
@@ -9967,25 +10140,6 @@ exports[`golden ranking (es) suggest: 30 minutes, buy 2 1`] = `
   },
   {
     "have": [
-      "egg",
-      "egg yolk",
-      "canadian bacon",
-      "lemon juice",
-    ],
-    "id": "eggs-benedict",
-    "missing": [
-      "english muffin",
-    ],
-    "reasons": [
-      "Acaba con lo que te queda de bacon",
-      "Solo te falta: english muffin",
-      "Picante: Mia lo prefiere suave",
-    ],
-    "score": 14,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "tomato",
       "onion",
     ],
@@ -10046,23 +10200,6 @@ exports[`golden ranking (es) suggest: 30 minutes, buy 2 1`] = `
   },
   {
     "have": [
-      "cooked rice",
-      "egg",
-    ],
-    "id": "remix-chicken-fried-rice",
-    "missing": [
-      "cooked chicken",
-      "green onion",
-    ],
-    "reasons": [
-      "Solo te falta: cooked chicken y green onion",
-      "Listo en 15 min",
-    ],
-    "score": 10,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "sweet potato",
       "cheddar cheese",
     ],
@@ -10076,6 +10213,27 @@ exports[`golden ranking (es) suggest: 30 minutes, buy 2 1`] = `
     ],
     "score": 9.666666666666666,
     "usesExpiring": [],
+  },
+  {
+    "have": [
+      "cooked chicken",
+      "tortilla",
+    ],
+    "id": "remix-buffalo-chicken-wraps",
+    "missing": [
+      "hot sauce",
+      "lettuce",
+    ],
+    "reasons": [
+      "Aprovecha chicken breast antes de que venza",
+      "Solo te falta: hot sauce y lettuce",
+      "Listo en 10 min",
+      "Picante: Mia lo prefiere suave",
+    ],
+    "score": 9.333333333333334,
+    "usesExpiring": [
+      "chicken breast",
+    ],
   },
   {
     "have": [
@@ -10190,6 +10348,24 @@ exports[`golden ranking (es) suggest: 30 minutes, buy 2 1`] = `
   },
   {
     "have": [
+      "egg",
+      "egg yolk",
+      "lemon juice",
+    ],
+    "id": "eggs-benedict",
+    "missing": [
+      "english muffin",
+      "canadian bacon",
+    ],
+    "reasons": [
+      "Solo te falta: english muffin y canadian bacon",
+      "Picante: Mia lo prefiere suave",
+    ],
+    "score": 2.5,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "ground beef",
       "yellow onion",
     ],
@@ -10266,6 +10442,25 @@ exports[`golden ranking (es) suggest: budget mode 1`] = `
   },
   {
     "have": [
+      "cooked chicken",
+      "tortilla",
+      "cheese",
+    ],
+    "id": "remix-chicken-quesadillas",
+    "missing": [],
+    "reasons": [
+      "Aprovecha chicken breast antes de que venza",
+      "Tienes todo",
+      "Va con tus gustos",
+      "Listo en 12 min",
+    ],
+    "score": 38.7,
+    "usesExpiring": [
+      "chicken breast",
+    ],
+  },
+  {
+    "have": [
       "tortilla",
       "cheese",
     ],
@@ -10277,6 +10472,22 @@ exports[`golden ranking (es) suggest: budget mode 1`] = `
       "Listo en 10 min",
     ],
     "score": 37.333333333333336,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "cooked pasta",
+      "egg",
+      "parmesan",
+    ],
+    "id": "remix-pasta-frittata",
+    "missing": [],
+    "reasons": [
+      "Acaba con lo que te queda de parmesan",
+      "Tienes todo",
+      "Va con tus gustos",
+    ],
+    "score": 33.166666666666664,
     "usesExpiring": [],
   },
   {
@@ -10386,23 +10597,6 @@ exports[`golden ranking (es) suggest: budget mode 1`] = `
   },
   {
     "have": [
-      "breakfast sausage",
-      "russet potato",
-      "egg",
-      "milk",
-      "shredded cheddar cheese",
-      "flour tortilla",
-    ],
-    "id": "sausage-breakfast-burritos",
-    "missing": [],
-    "reasons": [
-      "Tienes todo",
-    ],
-    "score": 27.333333333333332,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "broccoli",
       "parmesan",
     ],
@@ -10502,23 +10696,6 @@ exports[`golden ranking (es) suggest: budget mode 1`] = `
   },
   {
     "have": [
-      "egg",
-      "parmesan",
-    ],
-    "id": "remix-pasta-frittata",
-    "missing": [
-      "cooked pasta",
-    ],
-    "reasons": [
-      "Acaba con lo que te queda de parmesan",
-      "Solo te falta: cooked pasta",
-      "Va con tus gustos",
-    ],
-    "score": 23.866666666666667,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "pasta",
       "onion",
     ],
@@ -10547,23 +10724,6 @@ exports[`golden ranking (es) suggest: budget mode 1`] = `
   },
   {
     "have": [
-      "tortilla",
-      "cheese",
-    ],
-    "id": "remix-chicken-quesadillas",
-    "missing": [
-      "cooked chicken",
-    ],
-    "reasons": [
-      "Solo te falta: cooked chicken",
-      "Va con tus gustos",
-      "Listo en 12 min",
-    ],
-    "score": 22.05,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "rice",
       "egg",
     ],
@@ -10575,6 +10735,26 @@ exports[`golden ranking (es) suggest: budget mode 1`] = `
     ],
     "score": 22,
     "usesExpiring": [],
+  },
+  {
+    "have": [
+      "cooked chicken",
+      "cooked rice",
+      "egg",
+    ],
+    "id": "remix-chicken-fried-rice",
+    "missing": [
+      "green onion",
+    ],
+    "reasons": [
+      "Aprovecha chicken breast antes de que venza",
+      "Solo te falta: green onion",
+      "Listo en 15 min",
+    ],
+    "score": 19,
+    "usesExpiring": [
+      "chicken breast",
+    ],
   },
   {
     "have": [
@@ -10597,6 +10777,24 @@ exports[`golden ranking (es) suggest: budget mode 1`] = `
   },
   {
     "have": [
+      "russet potato",
+      "egg",
+      "milk",
+      "shredded cheddar cheese",
+      "flour tortilla",
+    ],
+    "id": "sausage-breakfast-burritos",
+    "missing": [
+      "breakfast sausage",
+    ],
+    "reasons": [
+      "Solo te falta: breakfast sausage",
+    ],
+    "score": 17.020833333333332,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "milk",
       "shredded cheddar cheese",
     ],
@@ -10609,6 +10807,22 @@ exports[`golden ranking (es) suggest: budget mode 1`] = `
       "Listo en 10 min",
     ],
     "score": 15.808333333333332,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "cooked pasta",
+    ],
+    "id": "remix-pasta-bake",
+    "missing": [
+      "marinara",
+      "mozzarella",
+    ],
+    "reasons": [
+      "Solo te falta: marinara y mozzarella",
+      "Va con tus gustos",
+    ],
+    "score": 15.783333333333331,
     "usesExpiring": [],
   },
   {
@@ -10845,25 +11059,6 @@ exports[`golden ranking (es) suggest: budget mode 1`] = `
   },
   {
     "have": [
-      "egg",
-      "egg yolk",
-      "canadian bacon",
-      "lemon juice",
-    ],
-    "id": "eggs-benedict",
-    "missing": [
-      "english muffin",
-    ],
-    "reasons": [
-      "Acaba con lo que te queda de bacon",
-      "Solo te falta: english muffin",
-      "Picante: Mia lo prefiere suave",
-    ],
-    "score": 13.25,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "russet potato",
       "shredded cheddar cheese",
     ],
@@ -11021,6 +11216,27 @@ exports[`golden ranking (es) suggest: budget mode 1`] = `
   },
   {
     "have": [
+      "cooked chicken",
+      "tortilla",
+    ],
+    "id": "remix-buffalo-chicken-wraps",
+    "missing": [
+      "hot sauce",
+      "lettuce",
+    ],
+    "reasons": [
+      "Aprovecha chicken breast antes de que venza",
+      "Solo te falta: hot sauce y lettuce",
+      "Listo en 10 min",
+      "Picante: Mia lo prefiere suave",
+    ],
+    "score": 7.863333333333334,
+    "usesExpiring": [
+      "chicken breast",
+    ],
+  },
+  {
+    "have": [
       "russet potato",
       "yellow onion",
     ],
@@ -11145,23 +11361,6 @@ exports[`golden ranking (es) suggest: budget mode 1`] = `
   },
   {
     "have": [
-      "cooked rice",
-      "egg",
-    ],
-    "id": "remix-chicken-fried-rice",
-    "missing": [
-      "cooked chicken",
-      "green onion",
-    ],
-    "reasons": [
-      "Solo te falta: cooked chicken y green onion",
-      "Listo en 15 min",
-    ],
-    "score": 2.3500000000000005,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "whole milk",
       "yellow onion",
       "russet potato",
@@ -11210,6 +11409,24 @@ exports[`golden ranking (es) suggest: budget mode 1`] = `
       "A Sam no le gusta: onion",
     ],
     "score": 0.08333333333333304,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "egg",
+      "egg yolk",
+      "lemon juice",
+    ],
+    "id": "eggs-benedict",
+    "missing": [
+      "english muffin",
+      "canadian bacon",
+    ],
+    "reasons": [
+      "Solo te falta: english muffin y canadian bacon",
+      "Picante: Mia lo prefiere suave",
+    ],
+    "score": -0.875,
     "usesExpiring": [],
   },
   {
@@ -11378,6 +11595,26 @@ exports[`golden ranking (es) suggest: exactly +1, dinner 1`] = `
   },
   {
     "have": [
+      "cooked chicken",
+      "cooked rice",
+      "egg",
+    ],
+    "id": "remix-chicken-fried-rice",
+    "missing": [
+      "green onion",
+    ],
+    "reasons": [
+      "Aprovecha chicken breast antes de que venza",
+      "Solo te falta: green onion",
+      "Listo en 15 min",
+    ],
+    "score": 23.5,
+    "usesExpiring": [
+      "chicken breast",
+    ],
+  },
+  {
+    "have": [
       "tomato",
     ],
     "id": "caprese",
@@ -11496,6 +11733,25 @@ exports[`golden ranking (es) suggest: have everything 1`] = `
 [
   {
     "have": [
+      "cooked chicken",
+      "tortilla",
+      "cheese",
+    ],
+    "id": "remix-chicken-quesadillas",
+    "missing": [],
+    "reasons": [
+      "Aprovecha chicken breast antes de que venza",
+      "Tienes todo",
+      "Va con tus gustos",
+      "Listo en 12 min",
+    ],
+    "score": 38.7,
+    "usesExpiring": [
+      "chicken breast",
+    ],
+  },
+  {
+    "have": [
       "tortilla",
       "cheese",
     ],
@@ -11507,6 +11763,22 @@ exports[`golden ranking (es) suggest: have everything 1`] = `
       "Listo en 10 min",
     ],
     "score": 37.333333333333336,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "cooked pasta",
+      "egg",
+      "parmesan",
+    ],
+    "id": "remix-pasta-frittata",
+    "missing": [],
+    "reasons": [
+      "Acaba con lo que te queda de parmesan",
+      "Tienes todo",
+      "Va con tus gustos",
+    ],
+    "score": 33.166666666666664,
     "usesExpiring": [],
   },
   {
@@ -11559,23 +11831,6 @@ exports[`golden ranking (es) suggest: have everything 1`] = `
     "usesExpiring": [
       "chicken breast",
     ],
-  },
-  {
-    "have": [
-      "breakfast sausage",
-      "russet potato",
-      "egg",
-      "milk",
-      "shredded cheddar cheese",
-      "flour tortilla",
-    ],
-    "id": "sausage-breakfast-burritos",
-    "missing": [],
-    "reasons": [
-      "Tienes todo",
-    ],
-    "score": 27.333333333333332,
-    "usesExpiring": [],
   },
   {
     "have": [
@@ -11761,6 +12016,25 @@ exports[`golden ranking (es) suggest: high protein, 20 minutes 1`] = `
 [
   {
     "have": [
+      "cooked chicken",
+      "tortilla",
+      "cheese",
+    ],
+    "id": "remix-chicken-quesadillas",
+    "missing": [],
+    "reasons": [
+      "Aprovecha chicken breast antes de que venza",
+      "Tienes todo",
+      "Va con tus gustos",
+      "Listo en 12 min",
+    ],
+    "score": 38.7,
+    "usesExpiring": [
+      "chicken breast",
+    ],
+  },
+  {
+    "have": [
       "ground beef",
       "tortilla",
       "onion",
@@ -11773,23 +12047,6 @@ exports[`golden ranking (es) suggest: high protein, 20 minutes 1`] = `
       "A Sam no le gusta: onion",
     ],
     "score": 27.166666666666668,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "tortilla",
-      "cheese",
-    ],
-    "id": "remix-chicken-quesadillas",
-    "missing": [
-      "cooked chicken",
-    ],
-    "reasons": [
-      "Solo te falta: cooked chicken",
-      "Va con tus gustos",
-      "Listo en 12 min",
-    ],
-    "score": 25.2,
     "usesExpiring": [],
   },
   {
@@ -11811,21 +12068,23 @@ exports[`golden ranking (es) suggest: high protein, 20 minutes 1`] = `
   },
   {
     "have": [
-      "breakfast sausage",
+      "cooked chicken",
+      "cooked rice",
       "egg",
-      "milk",
-      "shredded cheddar cheese",
-      "flour tortilla",
     ],
-    "id": "sausage-breakfast-burritos-quick",
+    "id": "remix-chicken-fried-rice",
     "missing": [
-      "frozen shredded hash brown",
+      "green onion",
     ],
     "reasons": [
-      "Solo te falta: frozen shredded hash brown",
+      "Aprovecha chicken breast antes de que venza",
+      "Solo te falta: green onion",
+      "Listo en 15 min",
     ],
-    "score": 20.3,
-    "usesExpiring": [],
+    "score": 23.5,
+    "usesExpiring": [
+      "chicken breast",
+    ],
   },
   {
     "have": [
@@ -11898,20 +12157,19 @@ exports[`golden ranking (es) suggest: high protein, 20 minutes 1`] = `
   {
     "have": [
       "egg",
-      "egg yolk",
-      "canadian bacon",
-      "lemon juice",
+      "milk",
+      "shredded cheddar cheese",
+      "flour tortilla",
     ],
-    "id": "eggs-benedict-quick",
+    "id": "sausage-breakfast-burritos-quick",
     "missing": [
-      "english muffin",
+      "breakfast sausage",
+      "frozen shredded hash brown",
     ],
     "reasons": [
-      "Acaba con lo que te queda de bacon",
-      "Solo te falta: english muffin",
-      "Picante: Mia lo prefiere suave",
+      "Solo te falta: breakfast sausage y frozen shredded hash brown",
     ],
-    "score": 14.666666666666666,
+    "score": 12.8,
     "usesExpiring": [],
   },
   {
@@ -11949,19 +12207,26 @@ exports[`golden ranking (es) suggest: high protein, 20 minutes 1`] = `
   },
   {
     "have": [
-      "cooked rice",
-      "egg",
+      "canned chickpea",
+      "store-bought hard-boiled egg",
+      "cucumber",
+      "tomato",
+      "red onion",
+      "plain greek yogurt",
+      "lemon",
     ],
-    "id": "remix-chicken-fried-rice",
+    "id": "no-cook-greek-orzo-free-salad-bowl-high-protein",
     "missing": [
-      "cooked chicken",
-      "green onion",
+      "kalamata olive",
+      "feta cheese",
+      "dried oregano",
     ],
     "reasons": [
-      "Solo te falta: cooked chicken y green onion",
-      "Listo en 15 min",
+      "Solo te falta: kalamata olive, feta cheese y dried oregano",
+      "Listo en 10 min",
+      "A Sam no le gusta: onion",
     ],
-    "score": 10,
+    "score": 9.833333333333334,
     "usesExpiring": [],
   },
   {
@@ -11982,6 +12247,27 @@ exports[`golden ranking (es) suggest: high protein, 20 minutes 1`] = `
   },
   {
     "have": [
+      "cooked chicken",
+      "tortilla",
+    ],
+    "id": "remix-buffalo-chicken-wraps",
+    "missing": [
+      "hot sauce",
+      "lettuce",
+    ],
+    "reasons": [
+      "Aprovecha chicken breast antes de que venza",
+      "Solo te falta: hot sauce y lettuce",
+      "Listo en 10 min",
+      "Picante: Mia lo prefiere suave",
+    ],
+    "score": 9.333333333333334,
+    "usesExpiring": [
+      "chicken breast",
+    ],
+  },
+  {
+    "have": [
       "sweet potato",
     ],
     "id": "remix-bbq-pork-sweet-potatoes",
@@ -11994,6 +12280,24 @@ exports[`golden ranking (es) suggest: high protein, 20 minutes 1`] = `
       "Listo en 15 min",
     ],
     "score": 8.5,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "egg",
+      "egg yolk",
+      "lemon juice",
+    ],
+    "id": "eggs-benedict-quick",
+    "missing": [
+      "english muffin",
+      "canadian bacon",
+    ],
+    "reasons": [
+      "Solo te falta: english muffin y canadian bacon",
+      "Picante: Mia lo prefiere suave",
+    ],
+    "score": 3.166666666666667,
     "usesExpiring": [],
   },
   {
@@ -12053,24 +12357,6 @@ exports[`golden ranking (es) suggest: high protein, 20 minutes 1`] = `
   },
   {
     "have": [
-      "tortilla",
-    ],
-    "id": "remix-buffalo-chicken-wraps",
-    "missing": [
-      "cooked chicken",
-      "hot sauce",
-      "lettuce",
-    ],
-    "reasons": [
-      "Solo te falta: cooked chicken, hot sauce y lettuce",
-      "Listo en 10 min",
-      "Picante: Mia lo prefiere suave",
-    ],
-    "score": -4.166666666666667,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "yellow onion",
       "green bell pepper",
     ],
@@ -12092,6 +12378,40 @@ exports[`golden ranking (es) suggest: high protein, 20 minutes 1`] = `
 
 exports[`golden ranking (es) suggest: no allergies or table 1`] = `
 [
+  {
+    "have": [
+      "cooked pasta",
+      "egg",
+      "parmesan",
+    ],
+    "id": "remix-pasta-frittata",
+    "missing": [],
+    "reasons": [
+      "Acaba con lo que te queda de parmesan",
+      "Tienes todo",
+      "Va con tus gustos",
+    ],
+    "score": 33.166666666666664,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "cooked chicken",
+      "tortilla",
+      "cheese",
+    ],
+    "id": "remix-chicken-quesadillas",
+    "missing": [],
+    "reasons": [
+      "Aprovecha chicken breast antes de que venza",
+      "Tienes todo",
+      "Listo en 12 min",
+    ],
+    "score": 32.7,
+    "usesExpiring": [
+      "chicken breast",
+    ],
+  },
   {
     "have": [
       "chicken",
@@ -12215,23 +12535,6 @@ exports[`golden ranking (es) suggest: no allergies or table 1`] = `
   },
   {
     "have": [
-      "breakfast sausage",
-      "russet potato",
-      "egg",
-      "milk",
-      "shredded cheddar cheese",
-      "flour tortilla",
-    ],
-    "id": "sausage-breakfast-burritos",
-    "missing": [],
-    "reasons": [
-      "Tienes todo",
-    ],
-    "score": 27.333333333333332,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "broccoli",
       "parmesan",
     ],
@@ -12288,23 +12591,6 @@ exports[`golden ranking (es) suggest: no allergies or table 1`] = `
     ],
     "reasons": [
       "Solo te falta: garlic",
-      "Va con tus gustos",
-    ],
-    "score": 25.666666666666668,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "egg",
-      "parmesan",
-    ],
-    "id": "remix-pasta-frittata",
-    "missing": [
-      "cooked pasta",
-    ],
-    "reasons": [
-      "Acaba con lo que te queda de parmesan",
-      "Solo te falta: cooked pasta",
       "Va con tus gustos",
     ],
     "score": 25.666666666666668,
@@ -12399,6 +12685,26 @@ exports[`golden ranking (es) suggest: no allergies or table 1`] = `
   },
   {
     "have": [
+      "cooked chicken",
+      "cooked rice",
+      "egg",
+    ],
+    "id": "remix-chicken-fried-rice",
+    "missing": [
+      "green onion",
+    ],
+    "reasons": [
+      "Aprovecha chicken breast antes de que venza",
+      "Solo te falta: green onion",
+      "Listo en 15 min",
+    ],
+    "score": 23.5,
+    "usesExpiring": [
+      "chicken breast",
+    ],
+  },
+  {
+    "have": [
       "bell pepper",
       "ground beef",
       "rice",
@@ -12409,24 +12715,6 @@ exports[`golden ranking (es) suggest: no allergies or table 1`] = `
       "Tienes todo",
     ],
     "score": 22.5,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "egg",
-      "egg yolk",
-      "canadian bacon",
-      "lemon juice",
-    ],
-    "id": "eggs-benedict",
-    "missing": [
-      "english muffin",
-    ],
-    "reasons": [
-      "Acaba con lo que te queda de bacon",
-      "Solo te falta: english muffin",
-    ],
-    "score": 22,
     "usesExpiring": [],
   },
   {
@@ -12516,6 +12804,24 @@ exports[`golden ranking (es) suggest: no allergies or table 1`] = `
   },
   {
     "have": [
+      "russet potato",
+      "egg",
+      "milk",
+      "shredded cheddar cheese",
+      "flour tortilla",
+    ],
+    "id": "sausage-breakfast-burritos",
+    "missing": [
+      "breakfast sausage",
+    ],
+    "reasons": [
+      "Solo te falta: breakfast sausage",
+    ],
+    "score": 19.833333333333332,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "pasta",
       "cheddar",
     ],
@@ -12545,22 +12851,6 @@ exports[`golden ranking (es) suggest: no allergies or table 1`] = `
       "Listo en 15 min",
     ],
     "score": 19.5,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "tortilla",
-      "cheese",
-    ],
-    "id": "remix-chicken-quesadillas",
-    "missing": [
-      "cooked chicken",
-    ],
-    "reasons": [
-      "Solo te falta: cooked chicken",
-      "Listo en 12 min",
-    ],
-    "score": 19.2,
     "usesExpiring": [],
   },
   {
@@ -12933,27 +13223,6 @@ exports[`golden ranking (es) suggest: three days on 1`] = `
   },
   {
     "have": [
-      "breakfast sausage",
-      "russet potato",
-      "egg",
-      "milk",
-      "shredded cheddar cheese",
-      "flour tortilla",
-    ],
-    "id": "sausage-breakfast-burritos",
-    "missing": [],
-    "reasons": [
-      "Aprovecha sausage y milk antes de que venzan",
-      "Tienes todo",
-    ],
-    "score": 36.333333333333336,
-    "usesExpiring": [
-      "sausage",
-      "milk",
-    ],
-  },
-  {
-    "have": [
       "ground beef",
       "tortilla",
       "onion",
@@ -13027,6 +13296,22 @@ exports[`golden ranking (es) suggest: three days on 1`] = `
   },
   {
     "have": [
+      "cooked pasta",
+      "egg",
+      "parmesan",
+    ],
+    "id": "remix-pasta-frittata",
+    "missing": [],
+    "reasons": [
+      "Acaba con lo que te queda de parmesan",
+      "Tienes todo",
+      "Va con tus gustos",
+    ],
+    "score": 33.166666666666664,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
       "bell pepper",
       "ground beef",
       "rice",
@@ -13082,20 +13367,24 @@ exports[`golden ranking (es) suggest: three days on 1`] = `
   },
   {
     "have": [
+      "russet potato",
       "egg",
-      "parmesan",
+      "milk",
+      "shredded cheddar cheese",
+      "flour tortilla",
     ],
-    "id": "remix-pasta-frittata",
+    "id": "sausage-breakfast-burritos",
     "missing": [
-      "cooked pasta",
+      "breakfast sausage",
     ],
     "reasons": [
-      "Acaba con lo que te queda de parmesan",
-      "Solo te falta: cooked pasta",
-      "Va con tus gustos",
+      "Aprovecha milk antes de que venza",
+      "Solo te falta: breakfast sausage",
     ],
-    "score": 25.666666666666668,
-    "usesExpiring": [],
+    "score": 25.833333333333332,
+    "usesExpiring": [
+      "milk",
+    ],
   },
   {
     "have": [
@@ -13495,25 +13784,6 @@ exports[`golden ranking (es) suggest: three days on 1`] = `
   },
   {
     "have": [
-      "egg",
-      "egg yolk",
-      "canadian bacon",
-      "lemon juice",
-    ],
-    "id": "eggs-benedict",
-    "missing": [
-      "english muffin",
-    ],
-    "reasons": [
-      "Acaba con lo que te queda de bacon",
-      "Solo te falta: english muffin",
-      "Picante: Mia lo prefiere suave",
-    ],
-    "score": 14,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "russet potato",
       "shredded cheddar cheese",
     ],
@@ -13660,6 +13930,25 @@ exports[`golden ranking (es) suggest: tonight 1`] = `
   },
   {
     "have": [
+      "cooked chicken",
+      "tortilla",
+      "cheese",
+    ],
+    "id": "remix-chicken-quesadillas",
+    "missing": [],
+    "reasons": [
+      "Aprovecha chicken breast antes de que venza",
+      "Tienes todo",
+      "Va con tus gustos",
+      "Listo en 12 min",
+    ],
+    "score": 38.7,
+    "usesExpiring": [
+      "chicken breast",
+    ],
+  },
+  {
+    "have": [
       "tortilla",
       "cheese",
     ],
@@ -13689,6 +13978,22 @@ exports[`golden ranking (es) suggest: tonight 1`] = `
       "Listo en 15 min",
     ],
     "score": 36,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "cooked pasta",
+      "egg",
+      "parmesan",
+    ],
+    "id": "remix-pasta-frittata",
+    "missing": [],
+    "reasons": [
+      "Acaba con lo que te queda de parmesan",
+      "Tienes todo",
+      "Va con tus gustos",
+    ],
+    "score": 33.166666666666664,
     "usesExpiring": [],
   },
   {
@@ -13780,23 +14085,6 @@ exports[`golden ranking (es) suggest: tonight 1`] = `
   },
   {
     "have": [
-      "breakfast sausage",
-      "russet potato",
-      "egg",
-      "milk",
-      "shredded cheddar cheese",
-      "flour tortilla",
-    ],
-    "id": "sausage-breakfast-burritos",
-    "missing": [],
-    "reasons": [
-      "Tienes todo",
-    ],
-    "score": 27.333333333333332,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "broccoli",
       "parmesan",
     ],
@@ -13864,40 +14152,6 @@ exports[`golden ranking (es) suggest: tonight 1`] = `
   },
   {
     "have": [
-      "egg",
-      "parmesan",
-    ],
-    "id": "remix-pasta-frittata",
-    "missing": [
-      "cooked pasta",
-    ],
-    "reasons": [
-      "Acaba con lo que te queda de parmesan",
-      "Solo te falta: cooked pasta",
-      "Va con tus gustos",
-    ],
-    "score": 25.666666666666668,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "tortilla",
-      "cheese",
-    ],
-    "id": "remix-chicken-quesadillas",
-    "missing": [
-      "cooked chicken",
-    ],
-    "reasons": [
-      "Solo te falta: cooked chicken",
-      "Va con tus gustos",
-      "Listo en 12 min",
-    ],
-    "score": 25.2,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
       "salmon",
       "rice",
       "cucumber",
@@ -13927,6 +14181,26 @@ exports[`golden ranking (es) suggest: tonight 1`] = `
     ],
     "score": 25.166666666666668,
     "usesExpiring": [],
+  },
+  {
+    "have": [
+      "cooked chicken",
+      "cooked rice",
+      "egg",
+    ],
+    "id": "remix-chicken-fried-rice",
+    "missing": [
+      "green onion",
+    ],
+    "reasons": [
+      "Aprovecha chicken breast antes de que venza",
+      "Solo te falta: green onion",
+      "Listo en 15 min",
+    ],
+    "score": 23.5,
+    "usesExpiring": [
+      "chicken breast",
+    ],
   },
   {
     "have": [
@@ -13968,6 +14242,24 @@ exports[`golden ranking (es) suggest: tonight 1`] = `
       "Listo en 15 min",
     ],
     "score": 22,
+    "usesExpiring": [],
+  },
+  {
+    "have": [
+      "russet potato",
+      "egg",
+      "milk",
+      "shredded cheddar cheese",
+      "flour tortilla",
+    ],
+    "id": "sausage-breakfast-burritos",
+    "missing": [
+      "breakfast sausage",
+    ],
+    "reasons": [
+      "Solo te falta: breakfast sausage",
+    ],
+    "score": 19.833333333333332,
     "usesExpiring": [],
   },
   {
@@ -14216,25 +14508,6 @@ exports[`golden ranking (es) suggest: tonight 1`] = `
       "Solo te falta: strawberry",
     ],
     "score": 14.333333333333334,
-    "usesExpiring": [],
-  },
-  {
-    "have": [
-      "egg",
-      "egg yolk",
-      "canadian bacon",
-      "lemon juice",
-    ],
-    "id": "eggs-benedict",
-    "missing": [
-      "english muffin",
-    ],
-    "reasons": [
-      "Acaba con lo que te queda de bacon",
-      "Solo te falta: english muffin",
-      "Picante: Mia lo prefiere suave",
-    ],
-    "score": 14,
     "usesExpiring": [],
   },
   {
@@ -14499,6 +14772,13 @@ exports[`golden ranking (es) unlock suggestions 1`] = `
     ],
   },
   {
+    "ingredient": "green onion",
+    "unlocks": [
+      "Chicken fried rice",
+      "Crispy potato cakes",
+    ],
+  },
+  {
     "ingredient": "cocoa powder",
     "unlocks": [
       "Fudgy cocoa brownies",
@@ -14524,12 +14804,6 @@ exports[`golden ranking (es) unlock suggestions 1`] = `
     ],
   },
   {
-    "ingredient": "english muffin",
-    "unlocks": [
-      "Eggs Benedict with blender hollandaise",
-    ],
-  },
-  {
     "ingredient": "deli ham",
     "unlocks": [
       "Ham and egg cups",
@@ -14539,6 +14813,12 @@ exports[`golden ranking (es) unlock suggestions 1`] = `
     "ingredient": "elbow macaroni",
     "unlocks": [
       "Microwave mac and cheese in a mug",
+    ],
+  },
+  {
+    "ingredient": "breakfast sausage",
+    "unlocks": [
+      "Sausage breakfast burritos",
     ],
   },
   {
@@ -14578,27 +14858,9 @@ exports[`golden ranking (es) unlock suggestions 1`] = `
     ],
   },
   {
-    "ingredient": "cooked chicken",
-    "unlocks": [
-      "Leftover chicken quesadillas",
-    ],
-  },
-  {
     "ingredient": "cinnamon",
     "unlocks": [
       "Stovetop rice pudding",
-    ],
-  },
-  {
-    "ingredient": "cooked pasta",
-    "unlocks": [
-      "Leftover pasta frittata",
-    ],
-  },
-  {
-    "ingredient": "green onion",
-    "unlocks": [
-      "Crispy potato cakes",
     ],
   },
   {
@@ -14629,6 +14891,12 @@ exports[`golden ranking (es) unlock suggestions 1`] = `
     "ingredient": "strawberry",
     "unlocks": [
       "Strawberry shortcake",
+    ],
+  },
+  {
+    "ingredient": "powdered sugar",
+    "unlocks": [
+      "Iced lemon loaf (Starbucks-style)",
     ],
   },
 ]

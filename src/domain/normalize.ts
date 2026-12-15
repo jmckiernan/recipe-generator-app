@@ -21,6 +21,7 @@ const IRREGULAR: Record<string, string> = {
   radishes: 'radish',
   peaches: 'peach',
   sandwiches: 'sandwich',
+  halves: 'half',
 };
 
 /** Words that never get singularized (mass nouns or words ending in "s"). */
@@ -222,9 +223,129 @@ const WHOLE_BIRD = /\bwhole (chicken|turkey|duck|hen)\b/;
 export const matchName = memoString((name: string): string => {
   const english = englishFood(name);
   const alias = aliasFood(english ?? name);
-  const core = alias ? coreName(alias) : coreName(name);
+  const core = matchCore(alias ?? english ?? name);
   // "Whole" is dropped as a descriptor ("whole milk" is milk), but a whole chicken isn't thighs.
   return WHOLE_BIRD.test(normalizeName(alias ?? english ?? name)) && !core.startsWith('whole ') ? `whole ${core}` : core;
+});
+
+/**
+ * Two-word spellings written as one word, so they're one word wherever they're read:
+ * "whole wheat" and "whole-wheat", "semisweet" and "semi-sweet", "long grain" and
+ * "long-grain". "Whole milk" before another food is how it's made ("whole milk yogurt");
+ * on its own it's milk.
+ */
+const JOINED: [RegExp, string][] = [
+  [/\bwhole (wheat|grain)\b/g, 'whole-$1'],
+  [/\bwhole milk\b(?= [a-z])/g, 'whole-milk'],
+  [/\b(full|low|reduced|non|no) fat\b/g, '$1-fat'],
+  [/\b(gluten|dairy|sugar|lactose|fat|sodium) free\b/g, '$1-free'],
+  [/\bpart skim\b/g, 'part-skim'],
+  [/\bsemi ?sweet\b/g, 'semi-sweet'],
+  [/\b(long|short|medium) grain\b/g, '$1-grain'],
+  [/\bold fashioned\b/g, 'old-fashioned'],
+  [/\bextra (virgin|sharp|large|firm|lean|thick)\b/g, 'extra-$1'],
+  [/\ball purpose\b/g, 'all-purpose'],
+  [/\b(low|reduced) sodium\b/g, '$1-sodium'],
+  [/\bno salt added\b/g, 'no-salt-added'],
+  [/\bready to (eat|cook|serve|use)\b/g, 'ready-to-$1'],
+  [/\b(thick|thin|center) (cut|sliced)\b/g, '$1-$2'],
+  [/\bfully cooked\b/g, 'fully-cooked'],
+  [/\bpre[ -]?cooked\b/g, 'precooked'],
+  [/\b(freeze|sun) dried\b/g, '$1-dried'],
+  [/\bflat leaf\b/g, 'flat-leaf'],
+  [/\blow moisture\b/g, 'low-moisture'],
+  [/\b(dry|fire|honey|oven) roasted\b/g, '$1-roasted'],
+  [/\b(hard|soft) boiled\b/g, '$1-boiled'],
+  [/\bbone in\b/g, 'bone-in'],
+  [/\bskin on\b/g, 'skin-on'],
+  [/\bcage free\b/g, 'cage-free'],
+  [/\bfree range\b/g, 'free-range'],
+  [/\bgrass fed\b/g, 'grass-fed'],
+  [/\bpasture raised\b/g, 'pasture-raised'],
+  [/\broom temperature\b/g, 'room-temperature'],
+  [/\bstore bought\b/g, 'store-bought'],
+  [/\bplant based\b/g, 'plant-based'],
+  [/\bhigh protein\b/g, 'high-protein'],
+  [/\blow carb\b/g, 'low-carb'],
+  [/\bsteel cut\b/g, 'steel-cut'],
+  [/\bquick cooking\b/g, 'quick-cooking'],
+  [/\bblack eyed\b/g, 'black-eyed'],
+  [/\bwild caught\b/g, 'wild-caught'],
+  [/\bfarm raised\b/g, 'farm-raised'],
+  [/\bno stir\b/g, 'no-stir'],
+  [/\btri colou?r\b/g, 'tri-color'],
+  [/\bvine ripened\b/g, 'vine-ripened'],
+  [/\b(oil|water) packed\b/g, '$1-packed'],
+];
+
+/**
+ * Other names for a food, read anywhere in a name: "canned garbanzo beans" are
+ * chickpeas and "SunButter" is sunflower seed butter. Brand names that are the whole
+ * name are in foodAliases.ts.
+ */
+const SAME_FOOD: [RegExp, string][] = [
+  [/\bgarbanzo(?: beans?)?\b/g, 'chickpea'],
+  [/\b(?:ham)?burger bun\b/g, 'hamburger bun'],
+  [/\bsun ?butter\b/g, 'sunflower seed butter'],
+  [/\beverything but the bagel(?: seasoning)?\b/g, 'everything bagel seasoning'],
+  [/\bcrushed red pepper(?: flakes?)?$/g, 'red pepper flake'],
+  [/\bred chil(?:i|e|li) flakes?$/g, 'red pepper flake'],
+  [/\b(?:dry|dried|powdered) mustard$|\bmustard powder$/g, 'ground mustard'],
+  [/\b(parsley|oregano|basil|chive|dill|cilantro|rosemary|thyme|mint) flakes?$/g, 'dried $1'],
+  [/\bbread crumb\b/g, 'breadcrumb'],
+  [/\bcheese blend$/g, 'cheese'],
+  [/\brice wine vinegar$/g, 'rice vinegar'],
+  [/\bpumpkin puree$/g, 'pumpkin'],
+  [/\btomato(?:es)? on the vine$/g, 'vine tomato'],
+  [/\b(?:beaten|flattened) rice$/g, 'poha'],
+];
+
+/** "Chickpeas, canned", "shrimp cooked": how it's kept or made, said after the food. Read as said before it. */
+const SAID_AFTER = new Set([
+  'cooked', 'uncooked', 'raw', 'thawed', 'defrosted', 'canned', 'drained', 'rinsed', 'peeled', 'deveined', 'chopped',
+  'diced', 'minced', 'sliced', 'shredded', 'grated', 'softened', 'melted', 'cubed', 'halved', 'quartered', 'trimmed',
+  'cleaned', 'crumbled', 'toasted', 'roasted', 'cold', 'chilled', 'warm', 'divided', 'optional', 'packed', 'sifted',
+  'beaten', 'ready-to-eat', 'precooked', 'fully-cooked', 'shelled', 'pitted', 'seeded', 'julienned', 'smashed', 'crushed',
+]);
+
+/** Words saying how much fat it has: "whole milk yogurt" and "nonfat yogurt" are both yogurt. */
+const FAT_WORDS = new Set([
+  'nonfat', 'non-fat', 'no-fat', 'fat-free', 'low-fat', 'lowfat', 'reduced-fat', 'full-fat', 'part-skim', 'whole-milk', 'skim',
+]);
+
+/** The word a color names a different food before: red wine isn't white wine, white pepper isn't black pepper. */
+const COLOR_SENSITIVE = new Set([
+  'pepper', 'peppercorn', 'bean', 'wine', 'vinegar', 'chocolate', 'miso', 'mustard', 'chili', 'chile', 'lentil', 'fish',
+  'curry', 'cabbage', 'squash', 'asparagus', 'rice',
+]);
+
+/** Fresh mozzarella (soft balls) isn't the low-moisture kind for shredding. */
+const FRESH_SENSITIVE = new Set(['mozzarella']);
+
+/** The name ingredient matching compares: matchName before brand names and birds. */
+const matchCore = memoString((name: string): string => {
+  let n = normalizeName(name);
+  // "Buffalo sauce with avocado oil" is buffalo sauce, with avocado oil in it; "tuna in olive oil" is tuna.
+  n = n.replace(/^(.+?) (with .+)$/, '$2 $1');
+  const packed = / in (?:[a-z-]+ ){0,3}(?:oil|water|syrup|juice|brine|sauce|broth|vinegar)$/.exec(n);
+  if (packed && packed.index > 0 && !packed[0].includes('adobo')) n = n.slice(0, packed.index);
+  for (const [re, joined] of JOINED) n = n.replace(re, joined);
+  let words = n.split(' ');
+  // "Jumbo shrimp, cooked" → "cooked jumbo shrimp", so the food is the last word.
+  while (words.length > 1 && SAID_AFTER.has(words[words.length - 1])) words = [words.pop()!, ...words];
+  words[words.length - 1] = singularize(words[words.length - 1]);
+  n = words.join(' ');
+  for (const [re, same] of SAME_FOOD) n = n.replace(re, same);
+  words = n.split(' ');
+  const kept = words.filter((w, i) => {
+    if (FAT_WORDS.has(w)) return i === words.length - 1;
+    if (!DESCRIPTORS.has(w)) return true;
+    const next = words[i + 1] ?? '';
+    if ((w === 'red' || w === 'white' || w === 'yellow') && COLOR_SENSITIVE.has(next)) return true;
+    // Deli turkey is cooked, sliced turkey: a recipe asking for it takes roast turkey breast, not raw.
+    return w === 'deli' || (w === 'fresh' && FRESH_SENSITIVE.has(next));
+  });
+  return kept.join(' ') || n;
 });
 
 /**
@@ -262,6 +383,8 @@ const COMPOUNDS = new Set([
   // Lighter swaps are different foods from the generic word, so "rice" never counts as cauliflower rice.
   'cauliflower rice',
   'whole-wheat pasta',
+  'whole-wheat flour',
+  'wild rice',
   // High-protein swaps, so plain pasta in the fridge doesn't count as chickpea pasta.
   'chickpea pasta',
   'lentil pasta',
@@ -319,6 +442,13 @@ const COMPOUNDS = new Set([
   'banana leaf',
   'grape leaf',
   'chicken heart',
+  // Not the plain food: cream from the can, frozen yogurt, and peas sold in their pods or dried.
+  'whipped cream',
+  'frozen yogurt',
+  'snap pea',
+  'snow pea',
+  'split pea',
+  'black-eyed pea',
 ]);
 
 /** The compound a name is or ends with ("creamy peanut butter" → "peanut butter"), or "". */
@@ -341,7 +471,13 @@ const PARTS = new Set([
   'thigh', 'breast', 'wing', 'drumstick', 'leg', 'quarter', 'tender', 'tenderloin', 'cutlet', 'loin', 'chop',
   'shoulder', 'belly', 'rib', 'spare', 'back', 'short', 'shank', 'fillet', 'filet', 'steak', 'meat',
   'clove', 'bulb', 'head', 'stalk', 'sprig', 'floret', 'kernel', 'wedge', 'slice', 'chunk', 'piece',
-  'crown', 'heart', 'leaf', 'pearl', 'sheet', 'shell', 'cube', 'paste', 'cheese', 'pasta',
+  'crown', 'heart', 'leaf', 'pearl', 'sheet', 'shell', 'cube', 'paste', 'cheese', 'pasta', 'half', 'spear',
+]);
+
+/** Cuts of meat: "chicken thighs" are chicken, but not a whole chicken (MEAT_CUTS ⊂ PARTS). */
+const MEAT_CUTS = new Set([
+  'thigh', 'breast', 'wing', 'drumstick', 'leg', 'quarter', 'tender', 'tenderloin', 'cutlet', 'loin', 'chop',
+  'shoulder', 'belly', 'rib', 'spare', 'back', 'short', 'shank', 'fillet', 'filet', 'steak', 'meat',
 ]);
 
 /**
@@ -420,6 +556,8 @@ const GIVES: Record<string, readonly string[]> = {
   ...each('cabbage spinach kale', ['leaf']),
   fennel: ['bulb'],
   corn: ['kernel'],
+  pickle: ['slice', 'chip', 'spear'],
+  ...each('walnut pecan', ['half', 'piece']),
 };
 
 /**
@@ -452,12 +590,30 @@ export const wholeFood = memoString((name: string): string => {
  * cloves", "lemons" cover "lemon juice", eggs cover "egg yolks").
  */
 export const ingredientMatches = memoPair((inventoryName: string, recipeName: string): boolean => {
+  if (freshForDried(inventoryName, recipeName)) return false;
   const a = matchName(inventoryName);
   const b = matchName(recipeName);
   if (isFood(a, b) || own(PART_OF, b) === a) return true;
   const whole = wholeOf(b);
   return whole !== '' && isFood(a, whole);
 });
+
+/** "Fresh" in a recipe, not "fresh ground" or "freshly": the herb, not the jar. */
+export const SAYS_FRESH = /\bfresh\b(?! (?:ground|cracked|grated))/;
+/** A dried form: "dried oregano", "ground ginger", "parsley flakes", "garlic powder". */
+export const SAYS_DRIED = /\b(?:dried|dry|ground|powder|powdered|flakes?|dehydrated|freeze[- ]dried)\b/;
+
+/**
+ * True when the recipe wants it fresh and yours is dried, or the other way round: dried
+ * oregano isn't fresh oregano, ground ginger isn't fresh ginger, and fresh basil isn't
+ * the jar a recipe's "dried basil" means.
+ */
+function freshForDried(inventoryName: string, recipeName: string): boolean {
+  const have = (englishFood(inventoryName) ?? inventoryName).toLowerCase();
+  const want = (englishFood(recipeName) ?? recipeName).toLowerCase();
+  if (SAYS_FRESH.test(want) && SAYS_DRIED.test(have) && !SAYS_FRESH.test(have)) return true;
+  return /\b(?:dried|dry)\b/.test(want) && SAYS_FRESH.test(have);
+}
 
 /**
  * True when an ingredient is this food, or a kind, cut, part or form of it: "cheddar
@@ -467,6 +623,23 @@ export const ingredientMatches = memoPair((inventoryName: string, recipeName: st
  * round. For "is this ingredient one of these foods?", such as which swaps are listed for it.
  */
 export const ingredientIs = memoPair((ingredientName: string, food: string): boolean => isFood(matchName(ingredientName), matchName(food)));
+
+/**
+ * True when a plain food covers any kind of it, for leftovers that stand in for one:
+ * leftover chili's beans are black beans or pinto beans alike, and a leftover loaf is
+ * "day-old french bread". Looser than ingredientMatches, where rice in My Food covers
+ * jasmine rice but not wild rice or brown rice's look-alikes.
+ */
+export const coversAnyKind = memoPair((food: string, ingredientName: string): boolean => {
+  if (ingredientMatches(food, ingredientName)) return true;
+  const a = matchName(food)
+    .split(' ')
+    .filter((w) => !COOKED_ASKS.has(w))
+    .join(' ');
+  const b = matchName(ingredientName);
+  const cb = compoundOf(b);
+  return a !== '' && a === (cb || b.split(' ').pop()) && compoundOf(a) === cb;
+});
 
 /**
  * True when an ingredient has this food in it, for dislikes: "lemon curd" has lemon and
@@ -481,9 +654,11 @@ export const ingredientMentions = memoPair((ingredientName: string, food: string
 });
 
 /**
- * ingredientIs on matching names (matchName). Matches on the name, when one name's last
- * word is the other's head noun ("cheddar cheese" is cheese, "chicken thigh" chicken), or
- * on the name without its kind word ("cayenne" is "cayenne pepper").
+ * ingredientIs on matching names (matchName): the recipe's food (b) found in the name you
+ * have (a), followed by nothing or a part of it ("cheddar cheese" is cheddar, "chicken
+ * thigh" chicken), and its other words there too or allowed by its kind (modsCover). Or
+ * a named cheese or pasta shape for "cheese" or "pasta", or the name without its kind word
+ * ("cayenne" is "cayenne pepper").
  */
 function isFood(a: string, b: string): boolean {
   if (a === b) return true;
@@ -493,25 +668,311 @@ function isFood(a: string, b: string): boolean {
     // A compound is its own food whatever comes before it ("creamy peanut butter" is never
     // butter). It matches a more specific name for itself: "green bell pepper" covers
     // "bell pepper", and "peanut butter" covers "creamy peanut butter".
-    return ca === cb && (a.endsWith(' ' + b) || b.endsWith(' ' + a));
+    if (ca !== cb) return false;
+    return modsCover(wordsBefore(a, ca), wordsBefore(b, cb), cb, false);
   }
   const aw = a.split(' ');
   const bw = b.split(' ');
-  // The recipe asks for the broader thing: "cheddar cheese" covers "cheese", and a cut or
-  // part covers its food ("chicken thigh" covers "chicken"). The word anywhere else doesn't:
+  const head = bw[bw.length - 1];
+  // The food's word, then nothing or a part of it. The word anywhere else isn't the food:
   // "lemon curd" isn't lemons, "corn tortillas" aren't corn, "chicken gyoza" isn't chicken.
-  if (bw.length === 1) {
-    const at = aw.lastIndexOf(bw[0]);
-    const kinds = own(NAMED_WITH, bw[0]) ?? [];
-    if (at >= 0 && aw.slice(at + 1).every((w) => PARTS.has(w) || kinds.includes(w))) return true;
+  const at = aw.lastIndexOf(head);
+  const kinds = own(NAMED_WITH, head) ?? [];
+  const rest = at >= 0 ? aw.slice(at + 1) : [];
+  // A part of another food isn't this one: garlic cloves aren't cloves (the spice), unless
+  // the recipe names that food too. Named cheeses and pasta shapes are cheese and pasta.
+  const before = at > 0 ? aw[at - 1] : '';
+  const partOfOther = before !== '' && !!own(GIVES, before)?.includes(head) && head !== 'cheese' && head !== 'pasta' && !bw.includes(before);
+  if (at >= 0 && !partOfOther && rest.every((w) => PARTS.has(w) || kinds.includes(w))) {
+    if (modsCover(aw.slice(0, at), bw.slice(0, -1), head, rest.some((w) => MEAT_CUTS.has(w)))) return true;
   }
-  // "green bell pepper" vs "bell pepper"; "aged cheddar cheese" vs "cheddar cheese".
-  if (bw.length > 1 && a.endsWith(' ' + b)) return true;
-  // Generic covers specific: fridge "rice" works for "long-grain rice", "cheese" for "goat cheese".
-  if (aw.length === 1 && bw.length > 1 && bw[bw.length - 1] === aw[0]) return true;
+  // "Cheese" and "pasta" plainly: a named cheese or pasta shape covers them ("parmesan", "penne").
+  // Smoked gouda is cheese; baked ziti and chickpea penne aren't the pasta a recipe cooks.
+  if ((head === 'cheese' || head === 'pasta') && asked(bw.slice(0, -1), head).length === 0 && own(GIVES, aw[aw.length - 1])?.includes(head)) {
+    if (!aw.slice(0, -1).some((w) => OTHER_BASE.has(w) || COOKED_FORMS.has(w) || BREADED.has(w))) return true;
+  }
   // The same food without its kind word: "cayenne" is "cayenne pepper", "vanilla" "vanilla extract".
   const plain = withoutKind(b);
   return plain !== '' && isFood(a, plain);
+}
+
+/** The words of a name before the compound it ends with ("creamy peanut butter" → ["creamy"]). */
+function wordsBefore(name: string, compound: string): string[] {
+  return name.slice(0, name.length - compound.length).split(' ').filter(Boolean);
+}
+
+/**
+ * Words that say how a food is prepared, sized, packed or raised, not which food it is:
+ * "minced garlic" is garlic, "jumbo shrimp" shrimp and "canned pinto beans" pinto beans.
+ */
+const ANY_OF_IT = new Set([
+  // Prepared
+  'softened', 'melted', 'cold', 'chilled', 'warm', 'room-temperature', 'cubed', 'diced', 'minced', 'grated', 'crushed',
+  'smashed', 'peeled', 'deveined', 'trimmed', 'cleaned', 'rinsed', 'drained', 'halved', 'quartered', 'pitted', 'seeded',
+  'cored', 'stemmed', 'hulled', 'shelled', 'thawed', 'defrosted', 'ready-to-eat', 'ready-to-cook', 'ready-to-use',
+  'uncooked', 'raw', 'frozen', 'julienned', 'matchstick', 'spiralized', 'crumbled', 'torn', 'sifted', 'packed', 'divided',
+  'finely', 'thinly', 'roughly', 'coarsely', 'freshly', 'lightly', 'loosely', 'firmly', 'cut', 'into', 'inch', 'beaten',
+  'whisked', 'squeezed', 'juiced', 'zested', 'scrubbed', 'washed', 'butterflied', 'deboned', 'chopped', 'sliced', 'shredded',
+  'pre-sliced', 'presliced', 'pre-cut', 'precut', 'pre-chopped', 'pre-shredded', 'pre-washed', 'prewashed', 'pre-diced', 'pre-minced',
+  // Size
+  'large', 'small', 'medium', 'jumbo', 'extra-large', 'mini', 'big', 'little', 'petite', 'bite-size', 'bite-sized', 'thin',
+  'thick', 'thin-cut', 'thin-sliced', 'thick-sliced', 'colossal', 'giant', 'baby',
+  // Ripeness
+  'ripe', 'overripe', 'very', 'slightly', 'firm',
+  // Packed or bought
+  'canned', 'tinned', 'jarred', 'bottled', 'boxed', 'bagged', 'store-bought', 'refrigerated', 'packaged', 'can', 'jar',
+  'homemade', 'organic', 'quality', 'good', 'good-quality', 'high-quality', 'best', 'premium', 'imported', 'real', 'pure',
+  'authentic', 'oil-packed', 'water-packed', 'pasteurized', 'blanched',
+  // Raised or caught
+  'wild', 'wild-caught', 'farm-raised', 'farmed', 'free-range', 'cage-free', 'pasture-raised', 'grass-fed', 'grass-finished',
+  'hormone-free', 'antibiotic-free', 'all-natural', 'non-gmo', 'local',
+  // Salt and fat
+  'unsalted', 'salted', 'low-sodium', 'reduced-sodium', 'no-salt-added', 'sodium-free', 'lean', 'extra-lean',
+  // Words that name no food
+  'style', 'type', 'brand', 'variety', 'kind', 'and', 'or', 'of', 'for', 'the', 'a', 'an', 'to', 'from', 'about',
+  'optional', 'more', 'plus', 'additional', 'your', 'favorite', 'any', 'some', 'with',
+]);
+
+/** A recipe asking for it cooked: whatever you have, raw or cooked, will do. */
+const COOKED_ASKS = new Set(['cooked', 'precooked', 'fully-cooked', 'leftover', 'deli', 'microwave']);
+
+/** Already cooked: covers a recipe that asks for it cooked, not one that cooks it ("rotisserie chicken"). */
+const COOKED_FORMS = new Set([
+  'cooked', 'precooked', 'fully-cooked', 'rotisserie', 'roasted', 'grilled', 'baked', 'hard-boiled', 'soft-boiled',
+  'boiled', 'poached', 'scrambled', 'deviled', 'mashed', 'braised', 'pulled', 'steamed', 'sauteed', 'seared', 'blackened',
+  'barbecued', 'bbq', 'leftover', 'deli',
+]);
+
+/** Made into another product: fried shallots aren't shallots, smoked paprika isn't paprika. */
+const PRODUCT = new Set([
+  'smoked', 'cold-smoked', 'hot-smoked', 'candied', 'fried', 'crispy', 'pickled', 'preserved', 'cured', 'powdered',
+  'whipped', 'instant', 'quick', 'quick-cooking', 'minute', 'microwave', 'microwavable', 'puffed', 'freeze-dried',
+  'dehydrated', 'sun-dried', 'maraschino', 'breaded', 'battered', 'marinated', 'glazed', 'stuffed', 'flavored', 'frosted',
+  'chocolate-covered', 'yogurt-covered', 'honey-roasted', 'seasoned', 'spiced', 'toasted', 'refried', 'creamed', 'silken',
+]);
+
+/** Coated and cooked: fried mozzarella sticks aren't mozzarella for a recipe. */
+const BREADED = new Set(['fried', 'breaded', 'battered', 'stuffed', 'crispy']);
+
+/** Meat a recipe names bare ("turkey" in a sandwich): cooked or raw, it's the meat. */
+const MEATS = new Set(['chicken', 'turkey', 'beef', 'pork', 'shrimp', 'salmon', 'lamb', 'duck', 'crab', 'lobster', 'fish', 'steak', 'bacon']);
+
+/** Foods sold cooked, whatever their label says: deli ham, baked ham and smoked ham are all ham. */
+const COOKED_ANYWAY = new Set(['ham', 'salami', 'pepperoni', 'prosciutto', 'bologna', 'pastrami', 'mortadella']);
+
+/** Made from something else: chickpea spaghetti isn't spaghetti, coconut sugar isn't sugar. */
+const OTHER_BASE = new Set([
+  'chickpea', 'lentil', 'protein', 'high-protein', 'cauliflower', 'zucchini',
+  'konjac', 'shirataki', 'low-carb', 'keto', 'brown-rice', 'black-bean', 'edamame', 'veggie', 'rice', 'coconut', 'almond',
+  'oat', 'soy', 'cashew', 'tapioca', 'quinoa',
+]);
+
+/** "Plain" and its kin in a recipe: a flavored one won't do ("plain yogurt", "unsweetened almond milk"). */
+const PLAIN_ASKS = new Set(['plain', 'unsweetened', 'unflavored', 'original', 'natural', 'regular', 'classic', 'simple', 'neutral']);
+
+/** Words a plain food may still have: plain Greek yogurt is plain yogurt. */
+const PLAIN_OK = new Set([
+  ...PLAIN_ASKS, 'greek', 'icelandic', 'strained', 'cultured', 'lactose-free', 'ultra-filtered', 'vegan', 'dairy-free',
+  'plant-based', 'gluten-free', 'probiotic',
+]);
+
+/**
+ * Flavors, which make a food not plain: guava yogurt, chocolate milk, garlic butter,
+ * Spanish-style rice. Other words, such as brands ("Total Greek yogurt"), leave it plain.
+ */
+const FLAVORS = new Set([
+  'vanilla', 'chocolate', 'honey', 'strawberry', 'blueberry', 'raspberry', 'blackberry', 'berry', 'cherry', 'peach', 'mango',
+  'pineapple', 'guava', 'passion', 'fruit', 'lemon', 'lime', 'orange', 'key', 'apple', 'pear', 'plum', 'apricot', 'fig',
+  'pomegranate', 'cranberry', 'grape', 'watermelon', 'melon', 'kiwi', 'papaya', 'lychee', 'acai', 'banana', 'coconut',
+  'caramel', 'toffee', 'mocha', 'espresso', 'coffee', 'cinnamon', 'maple', 'pumpkin', 'spice', 'gingerbread', 'peppermint',
+  'mint', 'cookie', 'cake', 'birthday', 'fudge', 'marshmallow', 'peanut', 'hazelnut', 'pistachio', 'chai', 'matcha', 'tea',
+  'rose', 'lavender', 'garlic', 'onion', 'chive', 'herb', 'dill', 'cucumber', 'jalapeno', 'salsa', 'everything', 'bagel',
+  'salmon', 'bacon', 'truffle', 'parmesan', 'pesto', 'tomato', 'basil', 'cilantro', 'saffron', 'turmeric', 'curry',
+  'swirl', 'italian', 'spanish', 'mexican', 'cajun', 'thai', 'asian', 'teriyaki', 'bbq', 'buffalo', 'ranch', 'cheddar',
+  'cheese', 'chipotle', 'sriracha', 'spicy', 'hot', 'chicken', 'beef', 'mushroom', 'broccoli', 'pilaf', 'yellow', 'dulce',
+  'sweetened',
+]);
+
+/** Foods a recipe means plain when it names them bare: "yogurt" isn't guava yogurt, "milk" isn't chocolate milk. */
+const PLAIN_BY_DEFAULT = new Set([
+  'yogurt', 'milk', 'almond milk', 'oat milk', 'soy milk', 'cashew milk', 'coconut milk', 'kefir', 'cream cheese', 'butter',
+  'breadcrumb', 'cottage cheese', 'sour cream', 'tofu', 'rice',
+]);
+
+/** Spices whose recipes say "ground" or not for the same jar: ground cumin is cumin. */
+const SPICES = new Set([
+  'cumin', 'coriander', 'cinnamon', 'nutmeg', 'clove', 'allspice', 'cardamom', 'paprika', 'pepper', 'peppercorn', 'cayenne',
+  'fennel', 'sumac', 'flaxseed', 'flax', 'coffee', 'espresso', 'mace', 'anise', 'caraway', 'fenugreek', 'juniper',
+]);
+
+/** Foods bought dried, so "dried" changes nothing: dried oregano, dried pinto beans, dried pasta. */
+const DRIED_OK = new Set([
+  // Not parsley, basil, cilantro, mint, dill or chives: bare, a recipe means them fresh.
+  ...SPICES, 'oregano', 'thyme', 'rosemary', 'sage', 'tarragon', 'marjoram', 'leaf', 'savory', 'lavender', 'bean', 'lentil', 'chickpea', 'split pea', 'black-eyed pea', 'pasta', 'noodle',
+  'rice', 'oat', 'quinoa', 'couscous', 'polenta', 'cornmeal', 'yeast', 'barley', 'farro', 'bulgur',
+  ...Object.keys(GIVES).filter((k) => GIVES[k].includes('pasta')),
+]);
+
+/** Nuts and seeds: roasted, salted and slivered are the same nut. */
+const NUTS = new Set(['peanut', 'almond', 'cashew', 'walnut', 'pecan', 'pistachio', 'hazelnut', 'macadamia', 'nut', 'seed', 'pepita', 'filbert']);
+const NUT_KINDS = ['raw', 'roasted', 'salted', 'unsalted', 'dry-roasted', 'toasted', 'blanched', 'slivered', 'shelled', 'whole'];
+
+/**
+ * Everyday kinds of a food that the plain food covers: "rice" in My Food works for
+ * jasmine rice and "peanut butter" for creamy. Not the other way round: basmati rice
+ * isn't jasmine rice. Keyed by the food (its last word or compound, or the two words
+ * that name it, as in "chocolate chip").
+ */
+const EVERYDAY: Record<string, readonly string[]> = {
+  rice: ['long-grain', 'jasmine', 'basmati', 'white', 'brown'],
+  pickle: ['dill', 'kosher'],
+  mustard: ['yellow', 'american', 'prepared'],
+  cabbage: ['green'],
+  lentil: ['brown', 'green'],
+  egg: ['brown', 'liquid', 'hard-boiled', 'soft-boiled', 'boiled', 'poached', 'fried', 'scrambled'],
+  banana: ['sweet'],
+  cream: ['heavy', 'whipping', 'double'],
+  pea: ['green', 'sweet', 'english', 'garden', 'petite'],
+  corn: ['sweet', 'super', 'bicolor'],
+  bacon: ['smoked', 'thick-cut', 'regular', 'center-cut', 'applewood', 'hickory', 'applewood-smoked', 'hickory-smoked', 'uncured'],
+  ham: ['smoked', 'spiral', 'uncured', 'honey'],
+  breadcrumb: ['dry', 'dried', 'plain', 'unseasoned', 'fine'],
+  paprika: ['sweet', 'hungarian', 'regular'],
+  'peanut butter': ['creamy', 'smooth', 'crunchy', 'chunky', 'natural', 'no-stir'],
+  'almond butter': ['creamy', 'smooth', 'crunchy', 'natural'],
+  'coconut milk': ['light', 'canned'],
+  'sesame oil': ['toasted', 'dark'],
+  'cream cheese': ['whipped', 'block', 'brick', 'soft'],
+  'whipped cream': ['aerosol', 'sweetened'],
+  'curry powder': ['mild', 'madras'],
+  wine: ['dry'],
+  // A loaf does for "day-old french bread" in bread pudding or French toast.
+  bread: ['sandwich', 'white', 'soft', 'crusty', 'rustic', 'country', 'loaf', 'french', 'italian', 'day-old', 'stale'],
+  bun: ['hamburger', 'sandwich'],
+  tortilla: ['flour'],
+  pasta: ['short', 'long', 'dry', 'dried'],
+  oat: ['rolled', 'old-fashioned'],
+  'maple syrup': ['dark', 'amber', 'grade'],
+  honey: ['raw', 'clover', 'wildflower', 'orange', 'blossom'],
+  'corn syrup': ['light'],
+  'soy sauce': ['light', 'lite', 'all-purpose'],
+  'sour cream': ['light'],
+  butter: ['sweet', 'cream', 'cultured', 'european', 'irish', 'whipped'],
+  chicken: ['whole'],
+  pepper: ['black', 'cracked', 'coarse'],
+};
+
+/**
+ * Kinds that stand in for each other: russet for Yukon Gold potatoes, canola oil for
+ * vegetable oil. Having one of them still counts as having the plain food.
+ */
+const SWAPPABLE: Record<string, readonly string[]> = {
+  'bell pepper': ['green', 'orange', 'mixed', 'tri-color'],
+  apple: ['granny', 'smith', 'honeycrisp', 'gala', 'fuji', 'red', 'green', 'tart', 'crisp', 'baking', 'eating', 'pink', 'lady', 'braeburn', 'golden', 'delicious', 'mcintosh', 'jazz', 'envy', 'cosmic', 'ambrosia', 'jonagold'],
+  potato: ['russet', 'yukon', 'gold', 'golden', 'new', 'waxy', 'idaho', 'baking', 'boiling'],
+  onion: ['sweet', 'spanish', 'vidalia', 'brown', 'walla'],
+  tomato: ['roma', 'plum', 'beefsteak', 'vine', 'vine-ripened', 'heirloom', 'round', 'hothouse', 'slicing'],
+  mushroom: ['cremini', 'crimini', 'button', 'bella', 'brown', 'portobello', 'portabella', 'chestnut'],
+  cucumber: ['english', 'persian', 'kirby', 'seedless', 'hothouse', 'mini', 'garden'],
+  cheddar: ['aged', 'extra-sharp', 'medium', 'old', 'vintage', 'irish', 'english'],
+  mozzarella: ['low-moisture'],
+  parsley: ['flat-leaf', 'curly', 'italian'],
+  basil: ['sweet', 'genovese', 'italian'],
+  oil: ['neutral', 'vegetable', 'canola', 'cooking', 'sunflower', 'safflower', 'grapeseed', 'corn'],
+  grape: ['seedless', 'red', 'green', 'black'],
+  pear: ['bosc', 'anjou', 'danjou', 'bartlett', 'red', 'green'],
+  cornmeal: ['fine', 'medium', 'coarse', 'stone-ground'],
+  semolina: ['fine', 'coarse'],
+  'brown sugar': ['light', 'dark'],
+  'chocolate chip': ['semi-sweet', 'bittersweet', 'dark'],
+  tofu: ['firm', 'extra-firm', 'super-firm'],
+  salmon: ['atlantic', 'sockeye', 'king', 'coho', 'pink', 'chinook', 'norwegian'],
+  shrimp: ['argentine', 'pink', 'tiger', 'gulf', 'white'],
+};
+
+/** Kinds that are also another kind: basmati and jasmine rice are long-grain, cannellini beans white beans. */
+const IMPLIES: Record<string, Record<string, readonly string[]>> = {
+  rice: { basmati: ['long-grain', 'white'], jasmine: ['long-grain', 'white'], arborio: ['short-grain', 'white'], sushi: ['short-grain', 'white'], carnaroli: ['short-grain', 'white'], calrose: ['medium-grain', 'white'] },
+  tomato: { grape: ['cherry'], cherry: ['grape'], vine: ['vine-ripened'] },
+  bean: { cannellini: ['white'], navy: ['white'], northern: ['white'] },
+  oat: { 'old-fashioned': ['rolled'], rolled: ['old-fashioned'] },
+};
+
+/** The keys a food's kinds are listed under: its last word or compound, and the two words that name it. */
+function kindKeys(head: string, mods: string[]): string[] {
+  return mods.length ? [head, `${mods[mods.length - 1]} ${head}`] : [head];
+}
+
+/** The words a name has, hyphenated or not ("semi-sweet", "semisweet", "semi" and "sweet"), and the kinds they are. */
+function wordsOf(words: readonly string[], implies: Record<string, readonly string[]>[] = []): Set<string> {
+  const out = new Set<string>();
+  for (const w of words) {
+    out.add(w);
+    out.add(w.replace(/-/g, ''));
+    for (const p of w.split('-')) out.add(p);
+    for (const i of implies) for (const k of own(i, w) ?? []) out.add(k);
+  }
+  return out;
+}
+
+const hasWord = (set: Set<string>, w: string) => set.has(w) || set.has(w.replace(/-/g, '')) || (w.includes('-') && w.split('-').every((p) => set.has(p)));
+
+/** The words of a recipe's name that say which food it is, before its last word or compound. */
+function asked(mods: readonly string[], head: string): string[] {
+  const keys = kindKeys(head, [...mods]);
+  const dryOk = keys.some((k) => DRIED_OK.has(k));
+  const spice = keys.some((k) => SPICES.has(k));
+  return mods.filter(
+    (w) => !ANY_OF_IT.has(w) && !COOKED_ASKS.has(w) && !PLAIN_ASKS.has(w) && !(w === 'dried' && dryOk) && !(w === 'ground' && spice),
+  );
+}
+
+/**
+ * True when the words before the food in the name you have (aMods) cover the recipe's
+ * (bMods): every word the recipe needs is there ("plain yogurt" in "plain whole milk
+ * yogurt"), none of yours makes it another product ("smoked paprika", "fried shallots"),
+ * and a plain food covers the recipe's everyday kinds ("rice" covers "jasmine rice"). A
+ * cut of meat (cut) is that cut: chicken thighs aren't a whole chicken.
+ */
+function modsCover(aMods: string[], bMods: string[], head: string, cut: boolean): boolean {
+  const keys = kindKeys(head, bMods);
+  const everyday = keys.flatMap((k) => own(EVERYDAY, k) ?? []);
+  const swappable = keys.flatMap((k) => own(SWAPPABLE, k) ?? []);
+  const nut = keys.some((k) => NUTS.has(k));
+  if (nut) everyday.push(...NUT_KINDS);
+  const dryOk = keys.some((k) => DRIED_OK.has(k));
+  const spice = keys.some((k) => SPICES.has(k));
+  const mine = wordsOf(aMods, keys.map((k) => own(IMPLIES, k)).filter((i) => i !== undefined));
+  const theirs = wordsOf(bMods);
+  const needed = asked(bMods, head);
+  const kindOf = (w: string) => everyday.includes(w) || swappable.includes(w);
+  // Plain asked for, said or meant: a flavor or other word of yours makes it another food.
+  const plain =
+    bMods.some((w) => PLAIN_ASKS.has(w)) || (keys.some((k) => PLAIN_BY_DEFAULT.has(k)) && needed.every((w) => PLAIN_OK.has(w) || kindOf(w)));
+  const plainWord = (w: string) =>
+    ANY_OF_IT.has(w) || PLAIN_OK.has(w) || kindOf(w) || hasWord(theirs, w) || (w === 'dried' && dryOk) || (w === 'ground' && spice);
+  const flavor = (w: string) => FLAVORS.has(w) || w.split('-').some((p) => FLAVORS.has(p));
+  if (plain && aMods.some((w) => !plainWord(w) && flavor(w))) return false;
+  const cooked = bMods.some((w) => COOKED_ASKS.has(w));
+  const otherProduct = (w: string) => {
+    // An everyday kind isn't another product (smoked bacon), unless it's cooked: hard-boiled eggs aren't eggs to cook.
+    if (hasWord(theirs, w) || swappable.includes(w) || (everyday.includes(w) && !COOKED_FORMS.has(w))) return false;
+    if (nut && NUT_KINDS.includes(w)) return false;
+    if (w === 'dried') return !dryOk;
+    if (w === 'ground') return !spice;
+    if (COOKED_FORMS.has(w)) return !cooked && !keys.some((k) => COOKED_ANYWAY.has(k)) && !(MEATS.has(head) && needed.length === 0);
+    return PRODUCT.has(w) || OTHER_BASE.has(w);
+  };
+  // Only said of the food itself: "roasted garlic marinara" is marinara, "roasted turkey breast" isn't raw turkey.
+  if (aMods.some((w, i) => otherProduct(w) && aMods.slice(i + 1).every((x) => hasWord(theirs, x) || ANY_OF_IT.has(x)))) return false;
+  const missing = needed.filter((w) => !hasWord(mine, w));
+  if (missing.length === 0) return true;
+  // The plain food covers its everyday kinds, if yours is plain too (or a kind that swaps in).
+  if (cut || !missing.every(kindOf)) return false;
+  const anyKind = (w: string) =>
+    ANY_OF_IT.has(w) || PLAIN_ASKS.has(w) || swappable.includes(w) || hasWord(theirs, w) || (plain && PLAIN_OK.has(w)) ||
+    (w === 'dried' && dryOk) || (w === 'ground' && spice) || (nut && NUT_KINDS.includes(w));
+  return aMods.every(anyKind);
 }
 
 /**
@@ -537,8 +998,9 @@ const STAPLE_KINDS: Record<string, readonly string[]> = {
   pepper: ['black', 'cracked', 'coarse'],
   butter: ['unsalted', 'salted', 'sweet', 'cultured'],
   sugar: ['granulated', 'cane', 'caster', 'superfine'],
-  flour: ['all-purpose', 'all', 'purpose', 'plain', 'unbleached', 'bleached', 'heat-treated', 'wheat'],
-  vinegar: ['distilled'],
+  // Not whole-wheat flour: it bakes differently.
+  flour: ['all-purpose', 'all', 'purpose', 'plain', 'unbleached', 'bleached', 'heat-treated'],
+  vinegar: ['distilled', 'white'],
   // Pasta water comes from the pot, not the store.
   water: ['hot', 'boiling', 'ice', 'iced', 'lukewarm', 'tap', 'filtered', 'cool', 'reserved', 'pasta', 'cooking', 'starchy'],
   oil: ['extra-virgin', 'extra', 'virgin'],

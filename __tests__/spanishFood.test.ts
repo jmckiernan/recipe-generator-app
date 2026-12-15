@@ -87,7 +87,9 @@ describe('Spanish food names', () => {
     expect(normalizeName('Aceitunas verdes')).toBe('aceituna verde');
     expect(normalizeName('alcaparras')).toBe('alcaparra');
     // They match the recipes' English names.
-    expect(ingredientMatches('aceitunas', 'kalamata olive')).toBe(true);
+    expect(ingredientMatches('aceitunas', 'olive')).toBe(true);
+    // Plain olives aren't the kalamatas a recipe names (they may be black or green).
+    expect(ingredientMatches('aceitunas', 'kalamata olive')).toBe(false);
     expect(ingredientMatches('alcaparras', 'caper')).toBe(true);
     expect(ingredientMatches('pepinillos', 'dill pickle')).toBe(true);
     expect(ingredientMatches('piloncillo', 'brown sugar')).toBe(true);

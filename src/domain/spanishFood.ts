@@ -317,7 +317,7 @@ export const SPANISH_FOODS: Record<string, string> = {
   'queso mozzarella': 'mozzarella cheese',
   'queso parmesano': 'parmesan cheese',
   parmesano: 'parmesan cheese',
-  'queso fresco': 'queso fresco',
+  'queso fresco': 'queso fresco cheese',
   'queso cotija': 'cotija',
   'queso feta': 'feta cheese',
   'queso de cabra': 'goat cheese',
@@ -699,9 +699,9 @@ function englishFoodNow(raw: string): string | undefined {
   if (!c) return undefined;
   const words = c.split(' ').filter((w) => !isDescriptor(w));
   if (!words.length) return undefined;
-  // A known phrase without its descriptors ("queso fresco" is cheese), or else as typed:
-  // "en" is a descriptor, but "chile en polvo" and "atún en lata" need it.
-  const whole = lookup(words) ?? lookup(c.split(' '));
+  // A known phrase as typed ("queso fresco" is its own cheese, "carne picada" ground beef),
+  // or else without its descriptors ("tomates frescos" are tomatoes).
+  const whole = lookup(c.split(' ')) ?? lookup(words);
   if (whole) return SPANISH_FOODS[whole];
   // "sin piel", "sin hueso": drop them and retry.
   const sin = words.indexOf('sin');
