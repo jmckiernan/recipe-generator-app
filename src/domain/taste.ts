@@ -345,6 +345,8 @@ const DAIRY = [
   'alfredo', 'bechamel', 'tzatziki', 'raita', 'ranch', 'pesto', 'caesar', 'brioche', 'croissant',
   // Most protein powder is whey or casein; plant protein says so.
   'protein powder',
+  // Cream liqueurs and eggnog (rompope is Mexican eggnog).
+  'baileys', 'rumchata', 'eggnog', 'rompope',
 ];
 
 // Wheat, barley and rye, and what's made from them.
@@ -363,17 +365,23 @@ const GLUTEN = [
   // Sauces and mixes made with wheat, and beer, brewed from barley or wheat.
   'soy sauce', 'shoyu', 'teriyaki', 'hoisin', 'oyster sauce', 'ponzu', 'gochujang', 'doenjang', 'kecap', 'roux', 'gravy',
   'cream of chicken', 'cream of mushroom', 'cream of celery', 'cream of potato', 'imitation crab', 'surimi', 'beer', 'stout', 'lager',
+  'cerveza',
 ];
 
 const EGG = [
   'egg', 'mayo', 'aioli', 'meringue', 'hollandaise', 'bearnaise', 'custard', 'brioche', 'challah', 'tartar sauce', 'caesar',
   'ranch dressing', 'wonton', 'lo mein', 'quiche', 'frittata', 'omelet', 'souffle', 'pavlova',
+  // Egg liqueurs.
+  'advocaat', 'rompope',
 ];
 
 const TREE_NUTS = [
   'almond', 'walnut', 'pecan', 'cashew', 'pistachio', 'hazelnut', 'filbert', 'pine nut', 'pignoli', 'pinoli', 'macadamia', 'brazil nut',
   'nuts', 'mixed nut', 'nut butter', 'nut milk', 'marzipan', 'nutella', 'praline', 'frangipane', 'gianduja', 'nougat', 'baklava',
   'amaretti', 'pesto',
+  // Orgeat is almond syrup; amaretto, falernum and crème de noyaux are made with almonds
+  // or apricot kernels, Frangelico with hazelnuts, nocino with walnuts.
+  'orgeat', 'amaretto', 'frangelico', 'nocino', 'noyaux', 'falernum',
 ];
 
 const PEANUT = ['peanut', 'groundnut', 'satay', 'arachis'];
