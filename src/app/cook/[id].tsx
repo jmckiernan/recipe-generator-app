@@ -14,9 +14,9 @@ import { findItemFor } from '../../domain/inventory';
 import { isStaple } from '../../domain/matcher';
 import { makeVariant, parseVariantId } from '../../domain/variants';
 import { defaultStyle } from '../../domain/nutrition';
-import { cookChecklist, cookSteps } from '../../domain/cookMode';
+import { cookChecklist, cookSteps, stepParts } from '../../domain/cookMode';
 import { panNotes, weighsIn } from '../../domain/pans';
-import { formatClock, parseStepTimes } from '../../domain/cookTimes';
+import { formatClock, stepTimers } from '../../domain/cookTimes';
 import { decodeSwaps } from '../../domain/swaps';
 import { servingsFactor, unitSystemFor } from '../../domain/units';
 import type { Style } from '../../domain/types';
@@ -168,7 +168,7 @@ export default function CookScreen() {
 
   const big = wide ? 30 : 24;
   const step = page > 0 ? steps[page - 1] : undefined;
-  const stepTimes = step ? parseStepTimes(step.text) : [];
+  const stepTimes = step ? stepTimers(step.text) : [];
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top', 'bottom', 'left', 'right']}>
@@ -294,17 +294,39 @@ export default function CookScreen() {
             </>
           ) : step ? (
             <>
-              {step.title && <Text style={{ fontSize: big, fontWeight: '700', color: C.text }}>{step.title}</Text>}
-              {recipe.kind === 'assembly' || recipe.steps.length === 0 ? (
-                <View style={{ gap: 4 }}>
-                  {checklist.map((it) => (
-                    <Text key={it.key} style={{ fontSize: 18, color: C.text }}>
-                      • {it.swap ? tr('plan.cook.insteadOf', { foods: it.swap.foods, name: it.key }) : it.label}
-                    </Text>
-                  ))}
-                </View>
+              {/* Only the one-page "Put it together" step has a title; it lists what goes in. */}
+              {step.title ? (
+                <>
+                  <Text style={{ fontSize: big, fontWeight: '700', color: C.text }}>{step.title}</Text>
+                  <View style={{ gap: 8, backgroundColor: C.card, borderRadius: 12, padding: 14 }}>
+                    {checklist.map((it) => (
+                      <Text key={it.key} style={{ fontSize: 18, lineHeight: 26, color: C.text }}>
+                        • {it.swap ? tr('plan.cook.insteadOf', { foods: it.swap.foods, name: it.key }) : it.label}
+                      </Text>
+                    ))}
+                  </View>
+                </>
               ) : null}
-              <Text style={{ fontSize: big, lineHeight: big * 1.4, color: C.text }}>{step.text}</Text>
+              {/* One sentence per paragraph, with room between them, so a long step isn't a wall of text. */}
+              <View style={{ gap: Math.round(big * 0.75) }}>
+                {stepParts(step.text).map((part, i) =>
+                  part.cue ? (
+                    <View
+                      key={i}
+                      style={{ flexDirection: 'row', gap: 12, backgroundColor: C.primarySoft, borderRadius: 12, paddingVertical: 12, paddingHorizontal: 14 }}
+                    >
+                      <Text aria-hidden style={{ fontSize: big, lineHeight: big * 1.45, fontWeight: '700', color: C.primary }}>
+                        ✓
+                      </Text>
+                      <Text style={{ flex: 1, fontSize: big, lineHeight: big * 1.45, color: C.text }}>{part.text}</Text>
+                    </View>
+                  ) : (
+                    <Text key={i} style={{ fontSize: big, lineHeight: big * 1.45, color: C.text }}>
+                      {part.text}
+                    </Text>
+                  ),
+                )}
+              </View>
               {stepTimes.length > 0 && (
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
                   {stepTimes.map((st, i) => {

@@ -11,6 +11,8 @@ export interface StepTime {
   label: string;
   /** The text it came from, as written in the step. */
   text: string;
+  /** Where that text starts in the step. */
+  at: number;
 }
 
 const WORDS: Record<string, number> = {
@@ -76,8 +78,9 @@ export function parseStepTimes(step: string): StepTime[] {
   const out: StepTime[] = [];
   for (const m of step.matchAll(TIME)) {
     const [text, half, a, b, unit, a2, b2, unit2] = m;
+    const at = m.index ?? 0;
     if (half) {
-      out.push({ seconds: 1800, label: '30 min', text });
+      out.push({ seconds: 1800, label: '30 min', text, at });
       continue;
     }
     // "a" / "an" only count right before the unit: "an hour", not "a pan for 5 minutes".
@@ -90,9 +93,23 @@ export function parseStepTimes(step: string): StepTime[] {
     if (!(seconds > 0) || seconds > 24 * 3600) continue;
     const top = high !== undefined ? Math.round(high + extraLow) : a2 && b2 ? Math.round(low + extraHigh) : undefined;
     const label = top !== undefined && top > seconds ? rangeLabel(seconds, top) : formatDuration(seconds);
-    out.push({ seconds, label, text: text.trim() });
+    out.push({ seconds, label, text: text.trim(), at });
   }
   return out;
+}
+
+// Said right before a time that's a limit or a warning, not something to count down:
+// "don't leave them much past an hour", "longer than 10 minutes and it turns bitter",
+// "or up to 2 hours", "serve within 30 minutes". "No more than 2 minutes" is still a timer.
+const LIMIT_BEFORE = /\b(?:past|beyond|longer than|more than|up to|within)\s+(?:about\s+|around\s+|roughly\s+)?$/i;
+const MOST_BEFORE = /\bno (?:more|longer) than\s+(?:about\s+|around\s+|roughly\s+)?$/i;
+
+/** The times in a step worth a tap-to-start timer in cook mode: every time it mentions, but limits and warnings. */
+export function stepTimers(step: string): StepTime[] {
+  return parseStepTimes(step).filter((st) => {
+    const before = step.slice(0, st.at);
+    return MOST_BEFORE.test(before) || !LIMIT_BEFORE.test(before);
+  });
 }
 
 /** "25–30 min", "1–1½ hr", "45 min–1 hr". */
