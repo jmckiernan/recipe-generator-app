@@ -10,7 +10,7 @@ import type { Recipe } from '../domain/types';
 import { COMMON_GEAR, equipmentById, gearLabel, missingGear, needLabel } from '../domain/equipment';
 import { affiliateNote, amazonDisclosure, gearLinks, storeRegionOk } from '../domain/affiliate';
 import { deviceLocale } from '../domain/units';
-import { AFFILIATE_IDS } from '../lib/affiliateConfig';
+import { useShopLinks } from './useShopLinks';
 import { useT } from '../i18n/LanguageProvider';
 import { useColors, Card, Muted } from './ui';
 import { useGearWishlist } from './useGearWishlist';
@@ -59,7 +59,8 @@ export function GearLinks({
   const { t, lang } = useT();
   const C = useColors();
   const wish = useGearWishlist();
-  if (!storeRegionOk(deviceLocale())) return null;
+  const shop = useShopLinks();
+  if (!shop.gear || !storeRegionOk(deviceLocale())) return null;
   const missing = missingGear(recipe, owned ?? COMMON_GEAR).slice(0, MAX_TOOLS);
   if (!missing.length) return null;
   const one = missing.length === 1;
@@ -74,7 +75,7 @@ export function GearLinks({
         // "Hand mixer or stand mixer": link the first choice.
         const tool = equipmentById(need.ids[0]);
         if (!tool) return null;
-        const links = gearLinks(tool, AFFILIATE_IDS);
+        const links = gearLinks(tool, shop.ids);
         const name = gearLabel(tool.id);
         return (
           <View key={need.ids.join('+')} style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>

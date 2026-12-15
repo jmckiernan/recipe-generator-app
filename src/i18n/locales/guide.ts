@@ -213,9 +213,11 @@ export const en = {
         h1: 'Pause AI stops every AI feature for everyone at once, with a message you can write (and a Spanish one). Everything else keeps working and nothing counts against daily limits.',
         h2: 'The daily spending cap is a dollar amount for the whole app. When what AI cost today reaches it, AI stops until midnight UTC with a message saying so. The server adds up the measured cost of each request (ai_calls); if it can\'t read that, it counts requests at the estimate (about $0.0016 each). 0 means no cap.',
         h3: 'Both are read by the server within a minute.',
+        h4: 'For maintenance, set the pause to stop every online feature: recipe links, YouTube and Instagram imports stop too, with their own message. Sign-in, billing, invites, sharing and Admin keep working, so you can always turn it back on.',
       },
       check: {
         c1: 'Pause AI, wait a minute, and ask Tonight for fresh ideas: you see the pause message. Turn AI back on.',
+        c3: 'Set the pause to every online feature and pause: within a minute, pasting a recipe link shows the maintenance message. Turn it back on.',
         c2: 'When Admin → AI shows more than $1 spent today, set the cap to $1: within a minute the next AI request says AI is stopped for the day. Set it back to 0 or your real cap.',
       },
       needs: 'Migrations 0013_ai_calls.sql and 0016_admin_controls.sql, SUPABASE_SECRET_KEY in Netlify, and an admin account.',
@@ -224,13 +226,45 @@ export const en = {
       name: 'Activity log',
       where: 'Admin → Activity log',
       how: {
-        h1: 'Every admin change, newest first: settings (including what\'s sold), daily limits, paid time given or ended, limit resets and promotion codes, with who did it and when.',
+        h1: 'Every admin change, newest first: settings (including what\'s sold and Content), daily limits, paid time given or ended, limit resets, promotion codes and recipe bank changes, with who did it and when.',
         h2: 'The database writes it itself, so changes made in the Supabase SQL Editor show up too (without a name).',
       },
       check: {
         c1: 'Change any setting in Admin and open the Activity log: it\'s at the top.',
       },
       needs: 'Migration 0016_admin_controls.sql and an admin account.',
+    },
+    'admin-bank': {
+      name: 'Recipe bank',
+      where: 'Admin → Recipe bank',
+      how: {
+        h1: 'Counts of published, draft and retired recipes; search by title or id, and filter by status, where a recipe came from, or main recipes only.',
+        h2: 'A recipe\'s page shows it as phones get it. Publish a draft (its draft versions go with it), retire a recipe (its versions go too), bring a retired one back, or delete a draft that never reached phones.',
+        h3: 'Edit fixes the title, times, servings, tags, ingredients and steps, or the whole recipe as JSON. Before saving, the page checks the recipe the way phones read it; the database checks it again. Changing ingredients or steps drops the baby-friendly review until the bank tool reviews it again.',
+        h4: 'Phones download changes at their next check (within about 6 hours). Every change is in the Activity log. Writing new recipes, versions and nutrition still uses the bank tool (scripts/recipe-bank).',
+      },
+      check: {
+        c1: 'Open Admin → Recipe bank: the counts match the bank, and searching a title finds it.',
+        c2: 'Open a published recipe, fix a typo in a step with Edit and save: "Saved (steps)", and the Activity log has it.',
+        c3: 'Retire a test recipe, then bring it back: its versions stay retired until you bring each back.',
+      },
+      needs: 'Migrations 0007_recipe_bank.sql, 0016_admin_controls.sql and 0017_admin_recipe_bank.sql, and an admin account.',
+    },
+    'admin-content': {
+      name: 'Announcements and other content',
+      where: 'Admin → Content',
+      how: {
+        h1: 'An announcement banner at the top of Tonight, Plan, My Food and List, in English and Spanish, as news or a warning, with an optional link (a web page or a screen in the app) and an end date. People can close it unless you say otherwise; it comes back when you change the words.',
+        h2: 'A note on the Upgrade card (Plan screen), for a sale or a promotion code.',
+        h3: 'Shop links: turn the gear links, protein powder links and Walmart grocery links on or off, and set the Amazon and Walmart affiliate ids (blank uses the build\'s).',
+        h4: 'Phones pick up changes within about 30 minutes; the phone you saved from, right away.',
+      },
+      check: {
+        c1: 'Write an announcement and show it: it appears on Tonight. Close it, then change the words: it comes back.',
+        c2: 'Add an Upgrade card note and open Taste & settings → Your plan on a free account: the note is under the perks.',
+        c3: 'Turn gear links off and open a recipe that needs a tool: no "Get the gear" links.',
+      },
+      needs: 'Migrations 0005_app_settings.sql and 0016_admin_controls.sql, and an admin account.',
     },
     'quick-add': {
       name: 'Quick add',
@@ -1452,9 +1486,11 @@ export const es: typeof en = {
         h1: 'Pausar la IA detiene todas las funciones de IA para todos a la vez, con un mensaje que puedes escribir (y uno en español). Todo lo demás sigue funcionando y nada cuenta para los límites diarios.',
         h2: 'El tope de gasto diario es una cantidad en dólares para toda la app. Cuando lo que costó la IA hoy llega a ella, la IA se detiene hasta la medianoche UTC con un mensaje que lo dice. El servidor suma el costo medido de cada solicitud (ai_calls); si no puede leerlo, cuenta las solicitudes según la estimación (unos $0.0016 cada una). 0 significa sin tope.',
         h3: 'El servidor lee los dos en menos de un minuto.',
+        h4: 'Para mantenimiento, haz que la pausa detenga todas las funciones en línea: también se detienen los enlaces de recetas y las importaciones de YouTube e Instagram, con su propio mensaje. El inicio de sesión, los pagos, las invitaciones, compartir y Admin siguen funcionando, así que siempre puedes volver a activarlo.',
       },
       check: {
         c1: 'Pausa la IA, espera un minuto y pide ideas nuevas en Esta noche: ves el mensaje de pausa. Vuelve a activar la IA.',
+        c3: 'Haz que la pausa detenga todas las funciones en línea y pausa: en menos de un minuto, pegar el enlace de una receta muestra el mensaje de mantenimiento. Vuelve a activarlo.',
         c2: 'Cuando Admin → AI muestre más de $1 gastado hoy, pon el tope en $1: en menos de un minuto, la siguiente solicitud de IA dice que la IA se detuvo por hoy. Vuelve a ponerlo en 0 o en tu tope real.',
       },
       needs: 'Las migraciones 0013_ai_calls.sql y 0016_admin_controls.sql, SUPABASE_SECRET_KEY en Netlify y una cuenta de administrador.',
@@ -1463,13 +1499,45 @@ export const es: typeof en = {
       name: 'Registro de actividad',
       where: 'Admin → Activity log',
       how: {
-        h1: 'Cada cambio de administración, del más nuevo al más viejo: ajustes (incluido lo que se vende), límites diarios, tiempo de pago regalado o terminado, reinicios de límites y códigos promocionales, con quién lo hizo y cuándo.',
+        h1: 'Cada cambio de administración, del más nuevo al más viejo: ajustes (incluido lo que se vende y el contenido), límites diarios, tiempo de pago regalado o terminado, reinicios de límites, códigos promocionales y cambios en el banco de recetas, con quién lo hizo y cuándo.',
         h2: 'La base de datos lo escribe por su cuenta, así que también aparecen los cambios hechos en el SQL Editor de Supabase (sin nombre).',
       },
       check: {
         c1: 'Cambia cualquier ajuste en Admin y abre el registro de actividad: está arriba.',
       },
       needs: 'La migración 0016_admin_controls.sql y una cuenta de administrador.',
+    },
+    'admin-bank': {
+      name: 'Banco de recetas',
+      where: 'Admin → Recipe bank',
+      how: {
+        h1: 'Cuántas recetas hay publicadas, en borrador y retiradas; busca por título o id, y filtra por estado, por de dónde vino la receta o solo recetas principales.',
+        h2: 'La página de una receta la muestra como la reciben los teléfonos. Publica un borrador (sus versiones en borrador van con él), retira una receta (sus versiones también), vuelve a publicar una retirada o borra un borrador que nunca llegó a los teléfonos.',
+        h3: 'Editar corrige el título, los tiempos, las porciones, las etiquetas, los ingredientes y los pasos, o toda la receta como JSON. Antes de guardar, la página revisa la receta como la leen los teléfonos; la base de datos la revisa otra vez. Cambiar ingredientes o pasos quita la revisión de apta para bebés hasta que la herramienta del banco la revise de nuevo.',
+        h4: 'Los teléfonos descargan los cambios en su siguiente revisión (en unas 6 horas). Cada cambio queda en el registro de actividad. Escribir recetas nuevas, versiones y nutrición sigue usando la herramienta del banco (scripts/recipe-bank).',
+      },
+      check: {
+        c1: 'Abre Admin → Recipe bank: los totales coinciden con el banco, y buscar un título lo encuentra.',
+        c2: 'Abre una receta publicada, corrige un error en un paso con Editar y guarda: "Saved (steps)", y aparece en el registro de actividad.',
+        c3: 'Retira una receta de prueba y luego vuelve a publicarla: sus versiones siguen retiradas hasta que publiques cada una.',
+      },
+      needs: 'Las migraciones 0007_recipe_bank.sql, 0016_admin_controls.sql y 0017_admin_recipe_bank.sql, y una cuenta de administrador.',
+    },
+    'admin-content': {
+      name: 'Anuncios y otro contenido',
+      where: 'Admin → Content',
+      how: {
+        h1: 'Un anuncio arriba de Esta noche, Plan, Mi comida y Lista, en inglés y español, como noticia o aviso, con un enlace opcional (una página web o una pantalla de la app) y una fecha de fin. La gente puede cerrarlo salvo que digas lo contrario; vuelve cuando cambias el texto.',
+        h2: 'Una nota en la tarjeta para pasarte al plan de pago (pantalla del plan), para una oferta o un código promocional.',
+        h3: 'Enlaces de tiendas: activa o desactiva los enlaces de utensilios, de proteína en polvo y de compras en Walmart, y pon los ids de afiliado de Amazon y Walmart (en blanco usa los de la compilación).',
+        h4: 'Los teléfonos reciben los cambios en unos 30 minutos; el teléfono desde el que guardaste, al instante.',
+      },
+      check: {
+        c1: 'Escribe un anuncio y muéstralo: aparece en Esta noche. Ciérralo y cambia el texto: vuelve a aparecer.',
+        c2: 'Agrega una nota a la tarjeta del plan de pago y abre Gustos y ajustes → Tu plan con una cuenta gratis: la nota está debajo de las ventajas.',
+        c3: 'Desactiva los enlaces de utensilios y abre una receta que necesite uno: no hay enlaces para conseguirlo.',
+      },
+      needs: 'Las migraciones 0005_app_settings.sql y 0016_admin_controls.sql, y una cuenta de administrador.',
     },
     'quick-add': {
       name: 'Agregar rápido',

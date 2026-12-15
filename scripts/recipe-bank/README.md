@@ -9,6 +9,11 @@ git-ignored, but commit `plan.json` and `batches.json` after `plan` and `submit`
 `edits.json` when you correct a recipe by hand: with them,
 a fresh machine can pick up where you left off (see [If the machine is wiped](#if-the-machine-is-wiped)).
 
+Reviewing, publishing, retiring and small fixes to single recipes can also be done in the
+app: Admin → Recipe bank (`0017_admin_recipe_bank.sql`). A fix made there lives only in
+Supabase, so `load --update-published` would undo it: leave that dish out, or make the same
+fix in `edits.json`.
+
 ## Before you start
 
 - Claude: `ant auth login`, or set `ANTHROPIC_API_KEY`.

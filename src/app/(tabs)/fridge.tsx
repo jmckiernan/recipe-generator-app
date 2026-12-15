@@ -16,6 +16,7 @@ import { ensurePermission } from '../../notifications';
 import { FridgeIcon } from '../../components/FridgeIcon';
 import { Button, useColors, Card, Chip, ExpiryBadge, H2, Input, Muted, Row } from '../../components/ui';
 import { Columns, Masonry, Page, SectionTitle, Segmented, useMainColumns, useWide } from '../../components/layout';
+import { AnnouncementBanner } from '../../components/AnnouncementBanner';
 import { confirm } from '../../components/confirm';
 import { useVoiceAdd } from '../../components/VoiceAdd';
 import { daysUntil } from '../../domain/shelfLife';
@@ -301,6 +302,7 @@ export default function Fridge() {
         subtitle={items.length ? `${plural(items.length)}${soon ? ` · ${t('food.fridge.toUseSoon', { count: soon })}` : ''}` : undefined}
         actions={<Button label={t('food.fridge.report')} kind="secondary" onPress={() => router.push('/report')} />}
       >
+        <AnnouncementBanner />
         <Columns sideFirst sideWidth={340} side={addCard} main={lists} />
       </Page>
       {selecting && (

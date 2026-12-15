@@ -19,7 +19,9 @@ export const ADMIN_SECTIONS: { href: Href; path: string; label: string; what: st
   { href: '/admin/plans', path: '/admin/plans', label: 'Plans & limits', what: 'Limits on each plan (Family too) and the free-trial length.' },
   { href: '/admin/features', path: '/admin/features', label: 'Free & paid', what: 'Which features need the paid plan.' },
   { href: '/admin/invites', path: '/admin/invites', label: 'Invites', what: 'Turn invites on or off and set the free time and caps.' },
-  { href: '/admin/ai', path: '/admin/ai', label: 'AI', what: 'Pause AI features, cap daily AI spending, and when Tonight offers AI ideas.' },
+  { href: '/admin/ai', path: '/admin/ai', label: 'AI', what: 'Pause AI features (or everything, for maintenance), cap daily AI spending, and when Tonight offers AI ideas.' },
+  { href: '/admin/content', path: '/admin/content', label: 'Content', what: 'A banner for everyone, a note on the Upgrade card, and the shop links and their affiliate ids.' },
+  { href: '/admin/bank', path: '/admin/bank', label: 'Recipe bank', what: 'Review drafts, publish, retire or bring back recipes, and fix a recipe’s details.' },
   { href: '/admin/activity', path: '/admin/activity', label: 'Activity log', what: 'Every admin change, who made it and when.' },
   { href: '/admin/guide', path: '/admin/guide', label: 'Feature guide', what: 'Every feature, how it works, and how to check it.' },
 ];

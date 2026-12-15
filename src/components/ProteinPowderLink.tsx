@@ -6,7 +6,7 @@
 import { Text, View } from 'react-native';
 import { amazonDisclosure, proteinPowderLink, storeRegionOk } from '../domain/affiliate';
 import { deviceLocale } from '../domain/units';
-import { AFFILIATE_IDS } from '../lib/affiliateConfig';
+import { useShopLinks } from './useShopLinks';
 import { useT } from '../i18n/LanguageProvider';
 import { useColors } from './ui';
 import { StoreLink } from './GearLinks';
@@ -14,8 +14,9 @@ import { StoreLink } from './GearLinks';
 export function ProteinPowderLink({ name, allergies }: { name: string; allergies: string[] }) {
   const { t } = useT();
   const C = useColors();
-  if (!storeRegionOk(deviceLocale())) return null;
-  const link = proteinPowderLink(name, allergies, AFFILIATE_IDS.amazonTag);
+  const shop = useShopLinks();
+  if (!shop.proteinPowder || !storeRegionOk(deviceLocale())) return null;
+  const link = proteinPowderLink(name, allergies, shop.ids.amazonTag);
   if (!link) return null;
   const label = link.plant ? t('tonight.gear.plantProteinPowderOptions') : t('tonight.gear.proteinPowderOptions');
   return (

@@ -33,7 +33,7 @@ import { describeActivity, planLine, type UserDetail, usageToday } from '../src/
 // ---------- The app and the server read settings the same way ----------
 
 describe('settings', () => {
-  const odd: unknown[] = [undefined, null, 'x', 3, -1, 1.5, 731, 730, 0, [], {}, { paused: 'yes' }, { enabled: false, bonusDays: 14 }];
+  const odd: unknown[] = [undefined, null, 'x', 3, -1, 1.5, 731, 730, 0, [], {}, { paused: 'yes' }, { paused: true, scope: 'all' }, { scope: 'everything' }, { enabled: false, bonusDays: 14 }];
 
   test('the same keys, defaults and ranges on both sides', () => {
     const { paidFeatures, ...rest } = serverSettings.SETTING_KEYS;
@@ -80,7 +80,10 @@ describe('settings', () => {
 
   test('the pause message is trimmed and capped', () => {
     const long = 'x'.repeat(400);
-    expect(app.parseAiPause({ paused: true, message: `  Back soon  `, messageEs: long })).toEqual({ paused: true, message: 'Back soon', messageEs: 'x'.repeat(300) });
+    expect(app.parseAiPause({ paused: true, scope: 'all' }).scope).toBe('all');
+    expect(app.parseAiPause({ paused: true, scope: 'everything' }).scope).toBe('ai');
+    expect(app.DEFAULT_MAINTENANCE_MESSAGE).toBe(serverSettings.DEFAULT_MAINTENANCE_MESSAGE);
+    expect(app.parseAiPause({ paused: true, message: `  Back soon  `, messageEs: long })).toEqual({ paused: true, scope: 'ai', message: 'Back soon', messageEs: 'x'.repeat(300) });
   });
 
   test('all settings from the rows, ignoring others', () => {
@@ -93,7 +96,7 @@ describe('settings', () => {
     expect(app.parseAdminSettings(rows)).toEqual({
       trialDays: 30,
       referral: app.DEFAULT_REFERRAL_SETTINGS,
-      aiPause: { paused: true, message: '', messageEs: '' },
+      aiPause: { paused: true, scope: 'ai', message: '', messageEs: '' },
       aiDailyBudgetUsd: 25,
       billing: app.DEFAULT_BILLING_SETTINGS,
     });
@@ -133,7 +136,7 @@ describe('the server reads settings once a minute', () => {
       return Response.json([{ key: 'ai_pause', value: { paused: true, message: 'Maintenance' } }]);
     }) as unknown as typeof fetch;
     const read = serverSettings.settingsReader('https://a.supabase.co', 'k', f);
-    expect((await read()).aiPause).toEqual({ paused: true, message: 'Maintenance', messageEs: '' });
+    expect((await read()).aiPause).toEqual({ paused: true, scope: 'ai', message: 'Maintenance', messageEs: '' });
     await read();
     expect(reads).toBe(1);
 
@@ -144,9 +147,9 @@ describe('the server reads settings once a minute', () => {
   });
 
   test('the pause message in the app language', () => {
-    expect(serverSettings.pauseMessage({ paused: true, message: '', messageEs: '' }, 'en')).toBe(serverSettings.DEFAULT_PAUSE_MESSAGE);
-    expect(serverSettings.pauseMessage({ paused: true, message: 'Back at 5', messageEs: '' }, 'es')).toBe('Back at 5');
-    expect(serverSettings.pauseMessage({ paused: true, message: 'Back at 5', messageEs: 'Volvemos a las 5' }, 'es')).toBe('Volvemos a las 5');
+    expect(serverSettings.pauseMessage({ paused: true, scope: 'ai', message: '', messageEs: '' }, 'en')).toBe(serverSettings.DEFAULT_PAUSE_MESSAGE);
+    expect(serverSettings.pauseMessage({ paused: true, scope: 'ai', message: 'Back at 5', messageEs: '' }, 'es')).toBe('Back at 5');
+    expect(serverSettings.pauseMessage({ paused: true, scope: 'ai', message: 'Back at 5', messageEs: 'Volvemos a las 5' }, 'es')).toBe('Volvemos a las 5');
   });
 });
 
@@ -187,7 +190,7 @@ describe('AI stops for everyone when the admin says so', () => {
 
   test('paused: 503 with the message, nothing counted or sent', async () => {
     const { meter, log } = fakeMeter();
-    const out = await handleApi('recipes', IDEAS, { meter, settings: settingsWith({ aiPause: { paused: true, message: '', messageEs: '' } }) });
+    const out = await handleApi('recipes', IDEAS, { meter, settings: settingsWith({ aiPause: { paused: true, scope: 'ai', message: '', messageEs: '' } }) });
     expect(out.status).toBe(503);
     expect(out.body).toEqual({ error: serverSettings.DEFAULT_PAUSE_MESSAGE, aiPaused: true });
     expect(log).toEqual([]);
@@ -195,7 +198,7 @@ describe('AI stops for everyone when the admin says so', () => {
   });
 
   test('paused, in Spanish: the standard Spanish words, or the admin’s', async () => {
-    const paused = (messageEs: string) => settingsWith({ aiPause: { paused: true, message: '', messageEs } });
+    const paused = (messageEs: string) => settingsWith({ aiPause: { paused: true, scope: 'ai', message: '', messageEs } });
     const std = await handleApi('recipes', { ...IDEAS, lang: 'es' }, { settings: paused('') });
     expect((std.body as { error: string }).error).toMatch(/^Las funciones de IA están en una pausa corta/);
     const own = await handleApi('recipes', { ...IDEAS, lang: 'es' }, { settings: paused('Volvemos pronto') });
@@ -266,8 +269,23 @@ describe('AI stops for everyone when the admin says so', () => {
 
   test('YouTube search isn’t AI: the pause doesn’t touch it', async () => {
     const { meter } = fakeMeter();
-    const out = await handleApi('youtube-search', { query: '' }, { meter, settings: settingsWith({ aiPause: { paused: true, message: '', messageEs: '' } }) });
+    const out = await handleApi('youtube-search', { query: '' }, { meter, settings: settingsWith({ aiPause: { paused: true, scope: 'ai', message: '', messageEs: '' } }) });
     expect((out.body as { aiPaused?: boolean }).aiPaused).toBeUndefined();
+  });
+
+  test('everything paused (maintenance): routes that aren’t AI stop too, with their own message', async () => {
+    const everything = (message = '') => settingsWith({ aiPause: { paused: true, scope: 'all', message, messageEs: '' } });
+    const yt = await handleApi('youtube-search', { query: 'pasta' }, { settings: everything() });
+    expect(yt.status).toBe(503);
+    expect(yt.body).toEqual({ error: serverSettings.DEFAULT_MAINTENANCE_MESSAGE, aiPaused: true, maintenance: true });
+    const es = await handleApi('fetch-recipe', { url: 'https://example.com', lang: 'es' }, { settings: everything() });
+    expect((es.body as { error: string }).error).toMatch(/^Las funciones en línea de FridgeChef están en una pausa corta/);
+    const ai = await handleApi('recipes', IDEAS, { settings: everything('Back at 5') });
+    expect(ai.body).toEqual({ error: 'Back at 5', aiPaused: true, maintenance: true });
+    expect(mockParse).not.toHaveBeenCalled();
+    // On again: nothing in the way.
+    const on = await handleApi('youtube-search', { query: '' }, { settings: settingsWith({ aiPause: { paused: false, scope: 'all', message: '', messageEs: '' } }) });
+    expect((on.body as { aiPaused?: boolean }).aiPaused).toBeUndefined();
   });
 });
 
@@ -479,6 +497,10 @@ describe('the activity log in plain words', () => {
     expect(say('setting', { key: 'trial_days', old: 14, new: 'netlify' })).toBe('Free trial: 14 days → the Netlify setting');
     expect(say('setting', { key: 'ai_pause', old: null, new: { paused: true } })).toBe('Paused all AI features');
     expect(say('setting', { key: 'ai_pause', old: { paused: true }, new: { paused: false } })).toBe('Turned AI features back on');
+    expect(say('setting', { key: 'ai_pause', old: null, new: { paused: true, scope: 'all' } })).toBe('Paused every online feature (maintenance)');
+    expect(say('setting', { key: 'ai_pause', old: { paused: true, scope: 'all' }, new: { paused: false, scope: 'all' } })).toBe('Turned online features back on');
+    expect(say('setting', { key: 'ai_pause', old: { paused: true }, new: { paused: true, scope: 'all' } })).toBe('Widened the pause to every online feature');
+    expect(say('setting', { key: 'ai_pause', old: { paused: true, scope: 'all' }, new: { paused: true } })).toBe('Narrowed the pause to AI features only');
     expect(say('setting', { key: 'ai_daily_budget_usd', old: 0, new: 25 })).toBe('Daily AI spending cap: no cap → $25 a day');
     expect(say('setting', { key: 'referral_rules', old: null, new: { enabled: false, bonusDays: 14 } })).toBe('Invites: turned off, free days 7 → 14');
     expect(say('setting', { key: 'paid_features', old: null, new: { receipt_scan: 'paid' } })).toBe('Free and paid features: Receipt scanning → paid');
