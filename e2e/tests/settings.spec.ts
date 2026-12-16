@@ -11,6 +11,17 @@ import { KNOWN_RECIPES, titlesShown } from '../support/recipes';
 
 const es = (key: TKey, params?: TParams) => translate('es', key, params);
 
+/** The chip `label` in the Taste & settings card that has the text `card`. */
+function settingChip(app: App, card: string, label: string): Locator {
+  const { page } = app;
+  const box = page
+    .locator('div')
+    .filter({ has: page.getByText(card, { exact: true }) })
+    .filter({ has: page.getByRole('button', { name: label, exact: true }) })
+    .last();
+  return box.getByRole('button', { name: label, exact: true });
+}
+
 /**
  * Press the chip `label` in the Taste & settings card that has the text `card`, and wait until
  * it's saved: the chip turns "on" (aria-pressed) only after the save, or, when the change
@@ -18,13 +29,7 @@ const es = (key: TKey, params?: TParams) => translate('es', key, params);
  */
 async function setting(app: App, card: string, label: string, done?: Locator) {
   await app.nav('taste');
-  const { page } = app;
-  const box = page
-    .locator('div')
-    .filter({ has: page.getByText(card, { exact: true }) })
-    .filter({ has: page.getByRole('button', { name: label, exact: true }) })
-    .last();
-  const chip = box.getByRole('button', { name: label, exact: true });
+  const chip = settingChip(app, card, label);
   await chip.scrollIntoViewIfNeeded();
   const was = await chip.getAttribute('aria-pressed');
   await chip.click();
@@ -88,6 +93,10 @@ test.describe('settings', () => {
     await expect.poll(() => lightness(page)).toBeLessThan(0.3);
     await app.reload();
     await expect.poll(() => lightness(page)).toBeLessThan(0.3);
+    // Taste shows the saved choice before System is pressed: read too early (under load),
+    // System still looks pressed (the default), and pressing it would change nothing.
+    await app.nav('taste');
+    await expect(settingChip(app, t('account.appearance.title'), t('account.appearance.dark'))).toHaveAttribute('aria-pressed', 'true');
     await setting(app, t('account.appearance.title'), t('account.appearance.system'));
     await expect.poll(() => lightness(page)).toBeGreaterThan(0.8);
     await page.emulateMedia({ colorScheme: 'dark' });

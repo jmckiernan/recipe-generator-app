@@ -518,6 +518,10 @@ test.describe('Receipt saved', () => {
   test('switched off for everyone: no link to Spending; Go to My food opens the food', async ({ app, page, t, control }) => {
     await control.setting('feature_switches', { spending: 'off' });
     await app.injectSession('receipt-off@e2e.test');
+    // The app reads the switches once at start (and keeps them on this device): wait until it
+    // has, or under load the Scan screen can be checked before they arrive.
+    await app.start('/spending');
+    await expect(page.getByText(t('account.features.off', { feature: t('account.features.names.spending') }))).toBeVisible({ timeout: 15_000 });
     await saveReceipt(app, page, t);
     await expect(page.getByText(t('food.list.movedToFood', { count: 3 }), { exact: true })).toBeVisible();
     await expect(app.link(`${t('food.report.seeSpending')} ›`)).toHaveCount(0);
