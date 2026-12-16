@@ -181,6 +181,32 @@ export async function ensureSchema(db: SchemaDb): Promise<void> {
     await addColumn('waste_log', 'count', 'INTEGER');
     await addColumn('waste_log', 'qty_level', 'TEXT');
     await addColumn('waste_log', 'reason', 'TEXT');
+    // Prices you paid (domain/prices): a line per receipt line, or a price you typed.
+    // Shared with the household along with My food, like the other synced rows. The item
+    // on My food and its entry in the used/tossed log keep the line they came off
+    // (price_id), so tossed food counts what you paid. Here rather than a numbered step so
+    // parallel branches don't fight over the next number.
+    await tx.execAsync(`
+      CREATE TABLE IF NOT EXISTS prices (
+        uid TEXT PRIMARY KEY NOT NULL,
+        name TEXT NOT NULL,
+        brand TEXT,
+        size TEXT,
+        store TEXT,
+        paid REAL NOT NULL,
+        count INTEGER NOT NULL DEFAULT 1,
+        weight_lb REAL,
+        bought_at TEXT NOT NULL,
+        source TEXT NOT NULL DEFAULT 'receipt',
+        currency TEXT NOT NULL DEFAULT 'USD',
+        receipt TEXT,
+        updated_at TEXT NOT NULL DEFAULT '',
+        dirty INTEGER NOT NULL DEFAULT 1,
+        deleted INTEGER NOT NULL DEFAULT 0
+      );
+    `);
+    await addColumn('items', 'price_id', 'TEXT');
+    await addColumn('waste_log', 'price_id', 'TEXT');
     // v8: bookmarks and likes.
     await tx.execAsync(`
       CREATE TABLE IF NOT EXISTS recipe_marks (

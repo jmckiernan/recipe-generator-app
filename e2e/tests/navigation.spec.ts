@@ -21,6 +21,7 @@ const ROUTES: [string, TKey | string, (TKey | string)?][] = [
   ['/import-list', 'nav.stack.importList'],
   ['/cook-with', 'nav.stack.cookWith'],
   ['/report', 'nav.stack.foodReport'],
+  ['/spending', 'nav.stack.spending'],
   ['/admin', '=Admin'],
   ['/admin/users', '=People'],
   ['/admin/user/00000000-0000-4000-8000-000000000000', '=Account'],

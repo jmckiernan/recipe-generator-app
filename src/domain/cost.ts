@@ -1,13 +1,15 @@
 // Money: rough grocery cost of a recipe, what home cooking saves over takeout,
-// and what tossed food cost. Every figure here is an estimate from a static
-// table of typical US grocery prices; there are no live price lookups.
+// and what tossed food cost. Every figure starts from a static table of typical US
+// grocery prices; there are no live price lookups. Where you've scanned a receipt,
+// your own prices (domain/prices) take over: see "Your prices" below.
 
-import type { QtyLevel, Recipe, RecipeIngredient, UseAmount } from './types';
-import { coreName, own } from './normalize';
+import type { InventoryItem, QtyLevel, Recipe, RecipeIngredient, UseAmount } from './types';
+import { coreName, matchName, own } from './normalize';
 import { classify, type GroupId } from './taxonomy';
 import { isBaking, isDessert } from './recipeTypes';
 import { monthsAgo, type CookEvent, type LogEvent } from './insights';
 import { totalAmount } from './inventory';
+import { counts, daysBetween, isoDay, parseSize, sameSize, sameText, type Purchase } from './prices';
 import { t } from '../i18n';
 
 type Unit = 'lb' | 'oz' | 'cup' | 'tbsp' | 'tsp' | 'each';
@@ -333,16 +335,17 @@ function unitsFromAmount(p: Price, amount: string | undefined): number | undefin
 /** Estimated cost of one recipe ingredient, for the recipe's stated servings. */
 export function ingredientCost(ing: Pick<RecipeIngredient, 'name' | 'use' | 'amount'>): number {
   const factor = USE_FACTOR[ing.use] ?? 1;
+  const yours = yourFactor(ing.name);
   const p = priceFor(ing.name);
-  if (!p) return GROUP_COST[classify(ing.name)] * factor;
+  if (!p) return GROUP_COST[classify(ing.name)] * factor * yours;
   const units = unitsFromAmount(p, ing.amount) ?? p.typical * factor;
-  return units * p.price;
+  return units * p.price * yours;
 }
 
-/** Estimated cost of a whole food item: what you paid for a typical pack of it. */
-export function itemCost(name: string): number {
+/** Estimated cost of a whole food item: what you'd pay for a typical pack of it. */
+export function itemCost(name: string, ctx?: PriceContext): number {
   const p = priceFor(name);
-  return p ? p.typical * p.price : GROUP_COST[classify(name)];
+  return (p ? p.typical * p.price : GROUP_COST[classify(name)]) * yourFactor(name, ctx);
 }
 
 /**
@@ -350,14 +353,27 @@ export function itemCost(name: string): number {
  * (as on My food). Foods priced by the piece (eggs, onions) count pieces once there are
  * several, never less than one pack; everything else counts packs. No count: one full pack.
  */
-export function amountCost(name: string, count = 1, level: QtyLevel = 'full'): number {
+export function amountCost(name: string, count = 1, level: QtyLevel = 'full', ctx?: PriceContext): number {
   const n = Math.max(1, Math.round(count));
   const amount = totalAmount({ count: n, qtyLevel: level });
-  const pack = itemCost(name);
+  const pack = itemCost(name, ctx);
   const p = priceFor(name);
-  if (p && p.unit === 'each' && n > 1) return Math.max(pack, p.price * amount);
+  if (p && p.unit === 'each' && n > 1) return Math.max(pack, p.price * yourFactor(name, ctx) * amount);
   return pack * amount;
 }
+
+/**
+ * What an item on My food is worth. Off a receipt: what you paid for it, by how much is
+ * left. Otherwise your price for that food (the same brand and size first), or the typical one.
+ */
+export function itemValue(item: Pick<InventoryItem, 'name' | 'count' | 'qtyLevel' | 'brand' | 'size' | 'priceId'>): number {
+  const bought = item.priceId ? book.byUid.get(item.priceId) : undefined;
+  if (bought) return paidFor(bought, totalAmount(item));
+  return amountCost(item.name, item.count, item.qtyLevel, { brand: item.brand, size: item.size });
+}
+
+/** What `amount` units of a receipt line cost (bought 3 avocados for $3.90: 2 of them, $2.60). */
+const paidFor = (bought: Purchase, amount: number) => (bought.paid / Math.max(1, bought.count)) * amount;
 
 const roundTo = (n: number, step: number) => Number((Math.round(n / step + 1e-9) * step).toFixed(2));
 
@@ -467,14 +483,19 @@ export interface WasteCost {
 }
 
 /**
- * Rough cost of food marked Tossed, by how much of it was left. Entries from before
- * the log saved the amount count as one typical pack.
+ * Rough cost of food marked Tossed, by how much of it was left: what you paid when it
+ * came off a receipt, else your price or the typical one. Entries from before the log
+ * saved the amount count as one typical pack.
  */
 export function wasteCost(log: LogEvent[], today: Date = new Date()): WasteCost {
   const out: WasteCost = { total: 0, month: 0, lastMonth: 0 };
   for (const e of log) {
     if (e.outcome !== 'tossed') continue;
-    const cost = amountCost(e.name, e.count, e.qtyLevel);
+    // Off a receipt: what you paid for it, by how much was left.
+    const bought = e.priceId ? book.byUid.get(e.priceId) : undefined;
+    const cost = bought
+      ? paidFor(bought, totalAmount({ count: e.count ?? bought.count, qtyLevel: e.qtyLevel ?? 'full' }))
+      : amountCost(e.name, e.count, e.qtyLevel);
     out.total += cost;
     const ago = monthsAgo(e.loggedAt, today);
     if (ago === 0) out.month += cost;
@@ -485,9 +506,172 @@ export function wasteCost(log: LogEvent[], today: Date = new Date()): WasteCost 
 
 /** The "how this is worked out" note shown with money figures. */
 export function savingsExplainer(takeoutPerServing = DEFAULT_TAKEOUT): string {
-  return t('plan.cost.explainer', {
+  const how = t('plan.cost.explainer', {
     takeout: formatEstimate(takeoutPerServing),
     quick: formatEstimate(takeoutPerServing * ASSEMBLY_TAKEOUT_SHARE),
     bakery: formatEstimate(takeoutPerServing * BAKERY_TAKEOUT_SHARE),
   });
+  return `${how} ${pricesNote()}`;
+}
+
+/** "Your receipt prices are used for 12 foods…", or how to get them. */
+export function pricesNote(today: Date = new Date()): string {
+  const n = pricedFoods(today);
+  return n ? t('plan.cost.yourPrices', { count: n }) : t('plan.cost.noPrices');
+}
+
+// ---------- Your prices ----------
+//
+// Each purchase (domain/prices) gives a factor: what you paid over what the typical-price
+// table charges for the same amount. Your price for a food is the middle factor of your
+// last few purchases of it, and every estimate above multiplies by it: chicken at your
+// store at 0.8× typical makes a recipe's chicken 20% cheaper. A factor works whatever
+// unit a recipe uses, so a 32 oz tub of yogurt prices half a cup in a recipe.
+//
+// Matching is strict, by what the food is (matchName): your chicken breast price never
+// prices rotisserie chicken. The same brand and size come first (a food added later,
+// by barcode or by hand, gets that exact product's price), then the same store, then
+// any of your purchases of it.
+
+/** Food groups whose ounces are fluid ounces on a pack (a 32 oz tub of yogurt is 4 cups). */
+const LIQUID_GROUPS = new Set<GroupId>(['milk_cream', 'yogurt', 'juice', 'drinks', 'oils', 'sauces', 'condiments', 'dips', 'sweeteners']);
+
+/** How far your price may be from typical before we take it that the pack size was misread. */
+export const FACTOR_RANGE = { min: 1 / 3, max: 3 } as const;
+/** Foods the table doesn't list are priced by food group, a rough guess: a receipt is the better one, within reason. */
+export const GROUP_FACTOR_RANGE = { min: 0.1, max: 10 } as const;
+/** Your price for a food: the middle of your last few purchases of it, from the past six months. */
+export const RECENT_DAYS = 183;
+export const RECENT_PURCHASES = 3;
+
+/**
+ * What the typical-price table would charge for what was bought, or undefined when the
+ * amount can't be told (a pack with no size, of a food the table prices by the pound).
+ * `table` is false for foods priced by food group, by the pack.
+ */
+export function typicalCostOf(p: Pick<Purchase, 'name' | 'count' | 'size' | 'weightLb'>): { cost: number; table: boolean } | undefined {
+  const count = Math.max(1, p.count);
+  const entry = priceFor(p.name);
+  if (!entry) return { cost: GROUP_COST[classify(p.name)] * count, table: false };
+  const { family, base } = UNIT_BASE[entry.unit];
+  const size = parseSize(p.size);
+  let units: number | undefined;
+  if (p.weightLb && family === 'weight') units = (p.weightLb * 16) / base;
+  else if (size && size.family === family) {
+    // "KS EGGS 24CT" reads as 24 eggs in a "24 ct" pack: the count already counts them.
+    units = family === 'count' && count === size.value ? count : (count * size.value) / base;
+  } else if (size && size.family === 'weight' && family === 'volume' && LIQUID_GROUPS.has(classify(p.name))) {
+    units = (count * size.value * 6) / base;
+  } else if (!size && family === 'count' && (count > 1 || !p.weightLb)) {
+    // Bananas by the pound with a count of 6: six bananas.
+    units = count;
+  }
+  return units && units > 0 ? { cost: units * entry.price, table: true } : undefined;
+}
+
+/** Your price over typical for one purchase; undefined when it can't be compared or looks misread. */
+export function purchaseFactor(p: Purchase): number | undefined {
+  if (!counts(p) || !(p.paid > 0)) return undefined;
+  const typical = typicalCostOf(p);
+  if (!typical || !(typical.cost > 0)) return undefined;
+  const f = p.paid / typical.cost;
+  const range = typical.table ? FACTOR_RANGE : GROUP_FACTOR_RANGE;
+  return f >= range.min && f <= range.max ? f : undefined;
+}
+
+interface PricedPurchase {
+  p: Purchase;
+  factor?: number;
+}
+
+export interface PriceBook {
+  /** Your purchases in dollars by food (matchName), newest first. */
+  foods: Map<string, PricedPurchase[]>;
+  byUid: Map<string, Purchase>;
+  /** Lookups worked out today, by food, brand, size and store. */
+  cache: Map<string, YourPrice | null>;
+}
+
+export interface PriceContext {
+  brand?: string;
+  size?: string;
+  store?: string;
+}
+
+export interface YourPrice {
+  /** Your price over typical. */
+  factor: number;
+  /** The purchases it comes from, newest first. */
+  from: Purchase[];
+}
+
+const foodKey = (name: string) => matchName(name) || name.toLowerCase();
+
+export function buildPriceBook(purchases: Purchase[]): PriceBook {
+  const foods = new Map<string, PricedPurchase[]>();
+  const byUid = new Map<string, Purchase>();
+  for (const p of purchases) {
+    if (!counts(p)) continue;
+    byUid.set(p.uid, p);
+    const k = foodKey(p.name);
+    const list = foods.get(k) ?? [];
+    list.push({ p, factor: purchaseFactor(p) });
+    foods.set(k, list);
+  }
+  for (const list of foods.values()) list.sort((a, b) => b.p.boughtAt.localeCompare(a.p.boughtAt));
+  return { foods, byUid, cache: new Map() };
+}
+
+const EMPTY_BOOK: PriceBook = { foods: new Map(), byUid: new Map(), cache: new Map() };
+/** The prices every estimate uses: the household's purchases, set by the app's data (state.tsx). */
+let book: PriceBook = EMPTY_BOOK;
+
+/** Use these purchases for every estimate from now on (an empty list: typical prices only). */
+export function setPriceBook(purchases: Purchase[]): void {
+  book = purchases.length ? buildPriceBook(purchases) : EMPTY_BOOK;
+}
+
+/** A purchase by its id, if it's one of yours in dollars. */
+export function purchaseById(uid: string | undefined): Purchase | undefined {
+  return uid ? book.byUid.get(uid) : undefined;
+}
+
+const median = (xs: number[]) => {
+  const s = [...xs].sort((a, b) => a - b);
+  const m = s.length >> 1;
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+};
+
+/** Your price for a food, or undefined when you have none from the past six months. */
+export function yourPrice(name: string, ctx: PriceContext = {}, today: Date = new Date()): YourPrice | undefined {
+  if (!book.foods.size) return undefined;
+  const k = foodKey(name);
+  const list = book.foods.get(k);
+  if (!list) return undefined;
+  const day = isoDay(today);
+  const cacheKey = [k, ctx.brand ?? '', ctx.size ?? '', ctx.store ?? '', day].join('|');
+  const cached = book.cache.get(cacheKey);
+  if (cached !== undefined) return cached ?? undefined;
+  const recent = list.filter((x) => x.factor !== undefined && daysBetween(x.p.boughtAt, day) <= RECENT_DAYS);
+  const tiers = [
+    ctx.brand ? recent.filter((x) => sameText(x.p.brand, ctx.brand) && (!ctx.size || sameSize(x.p.size, ctx.size))) : [],
+    ctx.store ? recent.filter((x) => sameText(x.p.store, ctx.store)) : [],
+    recent,
+  ];
+  const last = (tiers.find((tier) => tier.length) ?? []).slice(0, RECENT_PURCHASES);
+  const out = last.length ? { factor: median(last.map((x) => x.factor!)), from: last.map((x) => x.p) } : undefined;
+  book.cache.set(cacheKey, out ?? null);
+  return out;
+}
+
+/** Your price over typical for a food; 1 when you have none. */
+export function yourFactor(name: string, ctx?: PriceContext, today?: Date): number {
+  return yourPrice(name, ctx, today)?.factor ?? 1;
+}
+
+/** How many foods have a price of yours behind them. */
+export function pricedFoods(today: Date = new Date()): number {
+  let n = 0;
+  for (const k of book.foods.keys()) if (yourPrice(k, {}, today)) n += 1;
+  return n;
 }

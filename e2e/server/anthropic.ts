@@ -200,6 +200,18 @@ function findRecipesUse(body: MessagesBody, prompt: string) {
 }
 
 let seq = 0;
+/** The receipt every test reads unless it scripts another: prices, one sold by weight, a brand and size. */
+export const RECEIPT_REPLY = {
+  store: 'E2E Mart',
+  date: '',
+  currency: 'USD',
+  items: [
+    { name: 'milk', count: 1, price: 3.49, weightLb: 0, brand: '', size: '1 gal' },
+    { name: 'egg', count: 12, price: 3.99, weightLb: 0, brand: 'Kirkland Signature', size: '12 ct' },
+    { name: 'banana', count: 6, price: 1.62, weightLb: 2.7, brand: '', size: '' },
+  ],
+};
+
 const msg = (model: string, content: unknown[], stop_reason = 'end_turn') => ({
   id: `msg_e2e_${++seq}`,
   type: 'message',
@@ -256,7 +268,7 @@ export async function fakeMessages(ns: string, request: Request): Promise<Respon
     case 'receipt':
       return json(
         200,
-        msg(body.model, [{ type: 'text', text: JSON.stringify({ store: 'E2E Mart', items: [{ name: 'milk', count: 1 }, { name: 'egg', count: 12 }, { name: 'banana', count: 6 }] }) }]),
+        msg(body.model, [{ type: 'text', text: JSON.stringify(RECEIPT_REPLY) }]),
       );
     case 'food-photo':
       return json(

@@ -168,6 +168,33 @@ describe('the AI client and odd answers', () => {
     expect(await client.scanReceipt('abc', 'image/jpeg')).toEqual({ store: '', items: [{ name: 'banana', count: 2 }] });
   });
 
+  test('a receipt keeps each line\'s price, weight, brand and size, and drops what isn\'t one', async () => {
+    answer({
+      store: 'Safeway',
+      date: '2026-12-14',
+      currency: 'usd',
+      items: [
+        { name: 'Chicken Breasts', count: 1, price: 10.334, weightLb: 2.3, brand: '  Foster Farms ', size: '' },
+        { name: 'egg', count: 12, price: '3.99', brand: '', size: '12 ct' },
+        { name: 'milk', count: 1, price: 0, weightLb: 0, brand: 3, size: null },
+        { name: 'bread', count: 1, price: 99999 },
+      ],
+    });
+    expect(await client.scanReceipt('abc', 'image/jpeg')).toEqual({
+      store: 'Safeway',
+      date: '2026-12-14',
+      currency: 'USD',
+      items: [
+        { name: 'chicken breast', count: 1, price: 10.33, weightLb: 2.3, brand: 'Foster Farms' },
+        { name: 'egg', count: 12, price: 3.99, size: '12 ct' },
+        { name: 'milk', count: 1 },
+        { name: 'bread', count: 1 },
+      ],
+    });
+    answer({ store: 'Shop', date: 'Dec 14', currency: 'dollars', items: [] });
+    expect(await client.scanReceipt('abc', 'image/jpeg')).toEqual({ store: 'Shop', items: [] });
+  });
+
   test('a recipe page answer without the page is unexpected', async () => {
     answer({ url: 'https://example.com/soup' });
     await expect(client.fetchRecipeHtml('https://example.com/soup')).rejects.toThrow(UNEXPECTED);

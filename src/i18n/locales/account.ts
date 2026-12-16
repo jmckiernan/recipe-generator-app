@@ -139,7 +139,7 @@ export const en = {
   },
   share: {
     options: {
-      food: { label: 'My food', hint: 'What’s in the fridge, freezer, and pantry', inline: 'my food' },
+      food: { label: 'My food', hint: 'What’s in the fridge, freezer, and pantry, and what you paid for it', inline: 'my food' },
       shopping: { label: 'Shopping list', hint: 'One list everyone can add to and check off', inline: 'shopping list' },
       recipes: { label: 'Saved recipes', hint: 'Recipes imported from websites or saved from AI ideas', inline: 'saved recipes' },
       history: { label: 'Food history', hint: 'What got used or tossed, for the food report', inline: 'food history' },
@@ -608,6 +608,7 @@ export const en = {
       site_search: 'Recipe site search',
       video_recipe: 'Recipes from videos',
       youtube_search: 'YouTube search',
+      spending: 'Spending',
     },
     paidOnly: '{feature}: paid plan only.',
     paidOnlyAny: 'This is part of the paid plan. See Taste & settings → Your plan.',
@@ -756,7 +757,7 @@ export const es: typeof en = {
   },
   share: {
     options: {
-      food: { label: 'Mi comida', hint: 'Lo que hay en el refri, el congelador y la despensa', inline: 'tu comida' },
+      food: { label: 'Mi comida', hint: 'Lo que hay en el refri, el congelador y la despensa, y lo que pagaste', inline: 'tu comida' },
       shopping: { label: 'Lista de compras', hint: 'Una sola lista donde todos agregan y marcan cosas', inline: 'la lista de compras' },
       recipes: { label: 'Recetas guardadas', hint: 'Recetas importadas de sitios web o guardadas de ideas de la IA', inline: 'las recetas guardadas' },
       history: { label: 'Historial de comida', hint: 'Lo que se usó o se tiró, para el reporte de comida', inline: 'el historial de comida' },
@@ -1224,6 +1225,7 @@ export const es: typeof en = {
       site_search: 'Búsqueda en sitios de recetas',
       video_recipe: 'Recetas de videos',
       youtube_search: 'Búsqueda en YouTube',
+      spending: 'Gastos',
     },
     paidOnly: '{feature}: solo en el plan de pago.',
     paidOnlyAny: 'Esto es parte del plan de pago. Mira Gustos y ajustes → Tu plan.',

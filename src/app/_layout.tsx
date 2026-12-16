@@ -89,6 +89,7 @@ function AppStack() {
       <Stack.Screen name="import-list" options={{ title: t('nav.stack.importList') }} />
       <Stack.Screen name="cook-with" options={{ title: t('nav.stack.cookWith') }} />
       <Stack.Screen name="report" options={{ title: t('nav.stack.foodReport') }} />
+      <Stack.Screen name="spending" options={{ title: t('nav.stack.spending') }} />
       {ADMIN_SCREENS.map((a) => (
         <Stack.Screen key={a.name} name={a.name} options={{ title: a.title }} />
       ))}

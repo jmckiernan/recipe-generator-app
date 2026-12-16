@@ -238,3 +238,57 @@ test.describe('Food report', () => {
     await expect(page).toHaveURL(/\/cook-with\?ids=\d+$/);
   });
 });
+
+test.describe('Spending page', () => {
+  test('is paid by default: the free plan sees a lock with See plans', async ({ app, page, t }) => {
+    await app.start('/spending');
+    await expect(page.getByText(t('food.spending.lockedHint'), { exact: true })).toBeVisible();
+    await expect(app.button(t('food.spending.addButton'))).toHaveCount(0);
+    await app.link(`${t('account.features.seePlans')} ›`).click();
+    await expect(page).toHaveURL(/\/my-plan$/);
+  });
+
+  test('type a price, see it this month and on the report, fix it, take it out @desktop @es', async ({ app, page, t, control }) => {
+    const email = 'spender@e2e.test';
+    await app.injectSession(email);
+    await control.setPlan(email, 'paid', new Date(Date.now() + 30 * 864e5).toISOString());
+    await app.start('/spending');
+    await expect(page.getByText(t('food.spending.emptyTitle'), { exact: true })).toBeVisible();
+    await expect(app.button(t('food.spending.scanReceipt'))).toBeVisible();
+
+    // A price typed in by hand.
+    const save = app.button(t('food.spending.addButton'));
+    await expect(save).toBeDisabled();
+    await page.getByLabel(t('food.spending.nameLabel'), { exact: true }).fill('Chicken breasts');
+    await page.getByLabel(t('food.spending.priceLabel'), { exact: true }).fill('9.50');
+    await page.getByLabel(t('food.spending.sizeLabel'), { exact: true }).fill('2 lb');
+    await page.getByLabel(t('food.spending.storeLabel'), { exact: true }).fill('Aldi');
+    await save.click();
+    await expect(page.getByText(t('food.spending.added', { name: 'Chicken breasts', amount: '$9.50' }), { exact: true })).toBeVisible();
+    await expect(page.getByText(t('food.spending.emptyTitle'), { exact: true })).toHaveCount(0);
+    await expect(page.getByText(t('food.spending.monthTitle'), { exact: true })).toBeVisible();
+    await expect(page.getByText(`${t('food.spending.lines', { count: 1 })} · ${t('food.spending.trips', { count: 1 })}`, { exact: true })).toBeVisible();
+    await expect(page.getByText(t('food.spending.pricesTitle'), { exact: true })).toBeVisible();
+    await expect(page.getByText('chicken breast', { exact: true })).toBeVisible();
+    await expect(page.getByText('$9.50', { exact: true })).toHaveCount(2); // this month, and the food's last price
+
+    // The Food report's Spending card says the same and opens the page.
+    await app.open('/report');
+    await expect(page.getByText(t('food.report.spendingLead', { amount: '$9.50' }), { exact: true })).toBeVisible();
+    await app.link(`${t('food.report.seeSpending')} ›`).click();
+    await expect(page).toHaveURL(/\/spending$/);
+
+    // Fix the price.
+    await app.button(/^chicken breast/, false).click();
+    const price = page.getByLabel(t('food.spending.priceOf', { name: 'chicken breast' }), { exact: true });
+    await expect(price).toHaveValue('9.50');
+    await price.fill('8.75');
+    await app.button(t('food.spending.savePrice')).click();
+    await expect(page.getByText('$8.75', { exact: true })).toHaveCount(2);
+    await expect(page.getByText('$9.50', { exact: true })).toHaveCount(0);
+
+    // Take it out: back to empty.
+    await app.button(t('food.spending.removeOf', { name: 'chicken breast' })).click();
+    await expect(page.getByText(t('food.spending.emptyTitle'), { exact: true })).toBeVisible();
+  });
+});

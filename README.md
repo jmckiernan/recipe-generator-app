@@ -112,7 +112,9 @@ and Claude for fresh recipe ideas.
     category, and nutrition per 100 g.
   - **Receipt:** take a photo and Claude reads it on your server. It expands
     abbreviations ("BNLS CHKN BRST" → chicken breast) and skips non-food lines. You
-    untick anything you don't want, then add the rest in one tap.
+    untick anything you don't want, then add the rest in one tap. It also reads each
+    line's price (see [Prices and spending](#prices-and-spending-new)), which you can fix
+    before adding.
   - **Photo of food:** photograph a fridge shelf, the pantry or a grocery haul. The photo
     is shrunk on the device, Claude lists the foods it sees (with rough amounts), and you
     review the list (untick, rename, set fridge/freezer/pantry) before anything is added.
@@ -148,8 +150,10 @@ and Claude for fresh recipe ideas.
     130 g" line on Tonight based on the meals you log with "I made this".
 - **Money saved:** "Saved ≈$38 this month vs. takeout" on Tonight, from the meals you log
   with "I made this", plus cost per serving on recipes and dollars wasted on the Food report.
-  Costs are rough estimates from a built-in US grocery price table (`src/domain/cost.ts`);
-  the takeout price (default ≈$15 a serving) is set on Taste & settings.
+  Costs are rough estimates from a built-in US grocery price table (`src/domain/cost.ts`),
+  or from what you paid where you've scanned receipts (see
+  [Prices and spending](#prices-and-spending-new)); the takeout price (default ≈$15 a
+  serving) is set on Taste & settings.
 - **Food report** (My food → Food report), from what you mark Used it or Tossed and the
   meals you log (`src/domain/insights.ts`). Every window is the calendar month:
   - This month's used and tossed, and whether waste is up or down from last month.
@@ -159,7 +163,9 @@ and Claude for fresh recipe ideas.
   - **Why food gets tossed:** past its date vs. went bad before it, where it was kept,
     opened or sealed, how much was left, and the optional reason picked after tapping
     Tossed (Went bad, Forgot about it, Didn't like it, Bought too much). Tossed food is
-    priced by how much was left. Food tossed before this was saved has no details.
+    priced by how much was left, at what you paid when it came off a receipt. Food tossed
+    before this was saved has no details.
+  - **Spending:** this month's receipts, and a link to the Spending page.
   - What you toss by kind of food, Tossed most, Cooking (meals this month and last, made
     most, average calories and protein), tips, and the full history.
   - Sharing the details with the household needs `supabase/migrations/0022_food_report_details.sql`;
@@ -320,9 +326,49 @@ When it's on:
 - Recipe cards show "about $2.40/serving (est.)".
 - The week plan's "To buy this week" and the shopping list show "About $32 of $75 this week
   (est.)" with a calm bar. Going over turns it amber; there are no warnings.
-- Every figure is an estimate from the price table in `src/domain/cost.ts`; the budget logic
-  is in `src/domain/budget.ts` (`__tests__/budget.test.ts`). Saved in the profile on this
-  device only: no migration, no Supabase writes.
+- **Real spending:** with receipts scanned this week (the week starts on Sunday), the bar
+  starts from what you actually paid: "Spent $62 of $75 this week · about $18 more on the
+  list". The darker part of the bar is spent, the lighter part still to buy.
+- Every other figure is an estimate from the price table in `src/domain/cost.ts`, using your
+  own prices where you have them; the budget logic is in `src/domain/budget.ts`
+  (`__tests__/budget.test.ts`). The budget setting is saved in the profile on this device
+  only; receipt prices are shared with the household (below).
+
+## Prices and spending (new)
+
+Scanning a receipt now saves what you paid, and the app's money figures use it. Prices stay
+off My food and the recipe screens: they live on their own **Spending** page.
+
+- **Reading prices.** The receipt reader returns each line's price (after a coupon on that
+  line, before tax: groceries are mostly untaxed, so the printed prices are used), the
+  weight and price for food sold by the pound, and the brand and pack size when printed.
+  Whole-order discounts are left out. The review list shows each price in a box to fix a
+  misread; an unreadable price is left empty and the food is still added. A receipt in
+  another currency is saved but left out of every figure for now.
+- **Price history.** One row per line bought, in the `prices` table (`src/db/prices.ts`,
+  `src/domain/prices.ts`). Food added from a receipt remembers its line (`price_id`), so
+  tossing half of it counts half of what you actually paid. Brand and size stay with the
+  price, so My food looks the same.
+- **Your price for a food** (`src/domain/cost.ts`, "Your prices"): each purchase is
+  compared with what the typical-price table charges for the same amount, and your price is
+  the middle of your last 3 purchases from the past 6 months: the same brand and size first,
+  then the same store, then any. Recipe costs, food values, tossed food and the budget bar
+  multiply by it; foods without one use the typical price. Matching is strict, by what the
+  food is (`matchName`), so a chicken breast price never prices rotisserie chicken. A price
+  far from typical (under a third or over 3×) is taken as a misread pack size and skipped.
+- **Recipe cards** no longer show a cost all the time (budget mode still does). The recipe
+  page keeps its "≈$2.40 a serving" line.
+- **The Spending page** (Food report → See spending): spent this month, things bought and
+  shopping trips, what tossed food cost and its share of what you spent, last month's total;
+  the meals you cooked this month with their cost a serving and for the whole recipe; and
+  **Your prices** by food, where you can fix a price, take one out, or type one in for food
+  bought without a receipt. It's a paid feature by default (Admin → Features); receipt prices
+  are saved, and the budget bar uses them, on every plan.
+- **Shared with the household** along with My food (the Food sharing choice covers both). It
+  needs `supabase/migrations/0023_prices.sql`; until it's run, prices stay on the phone they
+  were added on, and food syncs without its `price_id`.
+- Later: reading online orders and comparing stores, in
+  [docs/growth-and-revenue-ideas.md](docs/growth-and-revenue-ideas.md).
 
 ## High protein (new)
 
@@ -524,7 +570,8 @@ Likes, ratings, nutrition, and the week plan stay personal.
    `0008_bookmarks.sql` for the shared Want to cook list, … `0010_household_people.sql`,
    `0011_meal_plan_cooks.sql` for shared cooks, … `0015_meal_plan_daytime_cooks.sql` for
    breakfast and lunch cooks, `0020_household_join_guard.sql` for invite codes and the
-   activity log, … `0022_food_report_details.sql` for the Food report's details). Each is safe
+   activity log, … `0022_food_report_details.sql` for the Food report's details,
+   `0023_prices.sql` for receipt prices). Each is safe
    to run again, except that running `0014_family_plan.sql` again puts the plan limits back
    to its numbers. Run `0020_household_join_guard.sql` only once the app version that comes
    with it is live: it answers a wrong invite code in a way older versions don't expect.
@@ -1656,7 +1703,7 @@ everything is on. Saved as the `feature_switches` row of `app_settings`.
 ### Free and paid features
 
 Each costly feature is Free or Paid. Until you save a choice, everything is free except the
-AI high-protein version.
+AI high-protein version and the Spending page.
 
 | Feature | What it covers |
 |---|---|
@@ -1669,6 +1716,7 @@ AI high-protein version.
 | Recipe site search | Import → "Find on your sites" |
 | Recipes from videos | The AI reading a recipe out of a video's caption or transcript |
 | YouTube search | Searching YouTube in the app (your creators' latest videos stay free) |
+| Spending page | Food report → See spending (no AI; receipt prices are saved on every plan) |
 
 - **On the free plan, a paid feature** shows a lock with "See plans" in the app, and the
   server answers "This is part of the paid plan" (HTTP 402) without using an AI request.
@@ -1769,6 +1817,7 @@ cd supabase/tests && createdb fc_referral_test && psql -v ON_ERROR_STOP=1 -d fc_
 cd supabase/tests && createdb fc_family_test && psql -v ON_ERROR_STOP=1 -d fc_family_test -f auth_stub.sql -f ../migrations/0001_household.sql -f ../migrations/0004_usage_limits.sql -f ../migrations/0012_referrals.sql -f ../migrations/0014_family_plan.sql -f family_test.sql
 cd supabase/tests && createdb fc_cooks_test && psql -v ON_ERROR_STOP=1 -d fc_cooks_test -f auth_stub.sql -f ../migrations/0001_household.sql -f ../migrations/0011_meal_plan_cooks.sql -f ../migrations/0015_meal_plan_daytime_cooks.sql -f meal_plan_cooks_test.sql
 cd supabase/tests && createdb fc_join_test && psql -v ON_ERROR_STOP=1 -d fc_join_test -f auth_stub.sql -f ../migrations/0001_household.sql -f ../migrations/0020_household_join_guard.sql -f household_join_test.sql
+cd supabase/tests && createdb fc_prices_test && psql -v ON_ERROR_STOP=1 -d fc_prices_test -f auth_stub.sql -f ../migrations/0001_household.sql -f ../migrations/0002_item_details.sql -f ../migrations/0003_food_history.sql -f ../migrations/0022_food_report_details.sql -f ../migrations/0023_prices.sql -f ../migrations/0023_prices.sql -f prices_test.sql
 ```
 
 And the Admin controls (every migration, then the test):

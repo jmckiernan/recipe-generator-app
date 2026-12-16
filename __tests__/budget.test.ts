@@ -135,7 +135,15 @@ describe('labels and the budget bar', () => {
   });
 
   it('shows "about $X of $Y", capped and calm when over', () => {
-    expect(budgetMeter(32.4, 75)).toEqual({ spend: 32.4, budget: 75, share: 32.4 / 75, over: false, label: 'About $32 of $75 this week (est.)' });
+    expect(budgetMeter(32.4, 75)).toEqual({
+      spend: 32.4,
+      spent: 0,
+      budget: 75,
+      share: 32.4 / 75,
+      spentShare: 0,
+      over: false,
+      label: 'About $32 of $75 this week (est.)',
+    });
     const over = budgetMeter(90, 75);
     expect(over.share).toBe(1);
     expect(over.over).toBe(true);
@@ -143,6 +151,23 @@ describe('labels and the budget bar', () => {
   });
 
   it('with no budget, just the estimate', () => {
-    expect(budgetMeter(18)).toEqual({ spend: 18, share: 0, over: false, label: 'About $18 to buy (est.)' });
+    expect(budgetMeter(18)).toEqual({ spend: 18, spent: 0, share: 0, spentShare: 0, over: false, label: 'About $18 to buy (est.)' });
+  });
+
+  it('starts from what your receipts say you spent this week', () => {
+    const m = budgetMeter(18.2, 75, 62);
+    expect(m.label).toBe('Spent $62 of $75 this week · about $18 more on the list');
+    expect(m.spentShare).toBeCloseTo(62 / 75);
+    expect(m.share).toBe(1);
+    expect(budgetMeter(8, 75, 40).share).toBeCloseTo(48 / 75);
+    expect(m.over).toBe(true);
+    expect(budgetMeter(0, 75, 41.5).label).toBe('Spent $41.50 of $75 this week');
+    expect(budgetMeter(0, 75, 41.5).over).toBe(false);
+    expect(budgetMeter(10, 75, 80).share).toBe(1);
+  });
+
+  it('with receipts and no budget, just what was spent and what is left', () => {
+    expect(budgetMeter(12, undefined, 30)).toEqual({ spend: 12, spent: 30, share: 0, spentShare: 0, over: false, label: 'Spent $30 this week · about $12 more on the list' });
+    expect(budgetMeter(0, undefined, 30).label).toBe('Spent $30 this week');
   });
 });

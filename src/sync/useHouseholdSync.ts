@@ -14,7 +14,7 @@ import { prepareForHousehold, sqliteLocalStore } from './localStore';
 import { saveMembers } from '../db/householdMembers';
 import type { Member } from '../domain/household';
 import type { Profile } from '../domain/types';
-import { syncTables, tableFor, type ShareKey } from '../domain/sharing';
+import { syncTables, tablesFor, type ShareKey } from '../domain/sharing';
 import { sameData } from '../lib/keepUnchanged';
 import { t } from '../i18n';
 
@@ -243,6 +243,11 @@ export function useHouseholdSync(
       .channel(`household-people-${household.id}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'household_people', filter }, () => scheduleSync())
       .subscribe();
+    // Prices you paid, on their own channel too, for a household database without them yet (0023).
+    const pricesChannel = sb
+      .channel(`household-prices-${household.id}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'prices', filter }, () => scheduleSync())
+      .subscribe();
     const appState = AppState.addEventListener('change', (st) => {
       if (st === 'active') catchUp();
     });
@@ -250,6 +255,7 @@ export function useHouseholdSync(
     return () => {
       sb.removeChannel(channel);
       sb.removeChannel(peopleChannel);
+      sb.removeChannel(pricesChannel);
       appState.remove();
       stopOnline();
     };
@@ -328,7 +334,7 @@ export function useHouseholdSync(
       syncNow,
       sharingChanged: async (key, on) => {
         // Start sharing: upload everything on this phone and read the household's from the start.
-        if (on) await prepareForHousehold(db, [tableFor(key)]);
+        if (on) await prepareForHousehold(db, tablesFor(key));
         scheduleSync();
       },
       sendCode: (email) => api.sendCode(need(), email),

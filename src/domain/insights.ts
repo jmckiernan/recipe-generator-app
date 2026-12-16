@@ -32,6 +32,8 @@ export interface LogEvent {
   count?: number;
   qtyLevel?: QtyLevel;
   reason?: TossReason;
+  /** The receipt line the item came off (domain/prices): tossed food then costs what was paid. */
+  priceId?: string;
 }
 
 export interface CookEvent {

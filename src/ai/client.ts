@@ -14,6 +14,7 @@ import { violatesAllergies } from '../domain/taste';
 import { getSupabase } from '../sync/supabase';
 import { describeTypes } from '../domain/recipeTypes';
 import { cleanPhotoItems, type PhotoFoodItem } from '../domain/foodReview';
+import { cleanCurrency, cleanPrice, cleanText, cleanWeight, MAX_TEXT } from '../domain/prices';
 import { checkRecipe, webLink } from '../domain/recipeCheck';
 import { getLanguage, t } from '../i18n';
 import { track } from '../lib/analytics';
@@ -313,17 +314,44 @@ function fromServer(raw: unknown, id: string, source: Recipe['source']): Recipe 
   return recipe;
 }
 
-/** Photo of a grocery receipt → food items (Claude reads it on the server). */
-export async function scanReceipt(
-  imageBase64: string,
-  mediaType: 'image/jpeg' | 'image/png' | 'image/webp',
-): Promise<{ store: string; items: { name: string; count: number }[] }> {
-  const r = await post<{ store?: unknown; items?: unknown }>('/receipt', { imageBase64, mediaType });
+/** A food line on a receipt: what it is, how many, and what it cost when the AI could read it. */
+export interface ReceiptItem {
+  name: string;
+  count: number;
+  /** Dollars (or the receipt's currency) for the line, after any coupon on it, before tax. */
+  price?: number;
+  /** Pounds, for food sold by weight. */
+  weightLb?: number;
+  brand?: string;
+  size?: string;
+}
+
+export interface ReadReceipt {
+  store: string;
+  /** YYYY-MM-DD, when printed. */
+  date?: string;
+  /** 3-letter code; missing means dollars. */
+  currency?: string;
+  items: ReceiptItem[];
+}
+
+/** Photo of a grocery receipt → food items and their prices (Claude reads it on the server). */
+export async function scanReceipt(imageBase64: string, mediaType: 'image/jpeg' | 'image/png' | 'image/webp'): Promise<ReadReceipt> {
+  const r = await post<{ store?: unknown; date?: unknown; currency?: unknown; items?: unknown }>('/receipt', { imageBase64, mediaType });
   return {
     store: typeof r.store === 'string' ? r.store : '',
+    date: typeof r.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.date) ? r.date : undefined,
+    currency: cleanCurrency(r.currency),
     items: list(r.items)
-      .filter((i): i is { name: string; count?: unknown } => isObj(i) && typeof i.name === 'string')
-      .map((i) => ({ name: normalizeName(i.name), count: Math.max(1, Math.round(Number(i.count)) || 1) }))
+      .filter((i): i is Record<string, unknown> & { name: string } => isObj(i) && typeof i.name === 'string')
+      .map((i) => ({
+        name: normalizeName(i.name),
+        count: Math.max(1, Math.round(Number(i.count)) || 1),
+        price: cleanPrice(i.price),
+        weightLb: cleanWeight(i.weightLb),
+        brand: cleanText(i.brand, MAX_TEXT.brand),
+        size: cleanText(i.size, MAX_TEXT.size),
+      }))
       .filter((i) => i.name),
   };
 }

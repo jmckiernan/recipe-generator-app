@@ -5,7 +5,9 @@
 // plan (server/features.ts keeps the same list; a test checks that the two agree). The
 // app only shows the lock: it never decides who pays.
 //
-// Every feature here costs money each time it runs (Claude, or YouTube's search quota).
+// Every feature here costs money each time it runs (Claude, or YouTube's search quota),
+// apart from the Spending page (your receipts' totals and prices, worked out on the phone):
+// a paid extra the admin can make free. The server never sees it, so only the app locks it.
 
 import { t, type TKey } from '../i18n';
 
@@ -18,7 +20,8 @@ export type FeatureId =
   | 'item_reader'
   | 'site_search'
   | 'video_recipe'
-  | 'youtube_search';
+  | 'youtube_search'
+  | 'spending';
 
 export type Access = 'free' | 'paid';
 export type FeatureAccess = Record<FeatureId, Access>;
@@ -34,9 +37,10 @@ export const FEATURE_IDS: FeatureId[] = [
   'site_search',
   'video_recipe',
   'youtube_search',
+  'spending',
 ];
 
-/** Until the admin saves a choice: everything free except the AI high-protein rewrite. */
+/** Until the admin saves a choice: everything free except the AI high-protein rewrite and the Spending page. */
 export const DEFAULT_FEATURE_ACCESS: FeatureAccess = {
   ai_high_protein: 'paid',
   ai_ideas: 'free',
@@ -47,6 +51,7 @@ export const DEFAULT_FEATURE_ACCESS: FeatureAccess = {
   site_search: 'free',
   video_recipe: 'free',
   youtube_search: 'free',
+  spending: 'paid',
 };
 
 const isAccess = (v: unknown): v is Access => v === 'free' || v === 'paid';
@@ -101,6 +106,7 @@ export const DEFAULT_FEATURE_SWITCHES: FeatureSwitches = {
   site_search: 'on',
   video_recipe: 'on',
   youtube_search: 'on',
+  spending: 'on',
 };
 
 const isSwitch = (v: unknown): v is Switch => v === 'on' || v === 'testers' || v === 'off';
@@ -138,7 +144,8 @@ export function featureBlock(
   flags: AccountFlags | undefined,
 ): FeatureBlock | undefined {
   if (switches[id] === 'off') return 'off';
-  if (flags?.aiBlocked) return 'blocked';
+  // Blocked from AI: the Spending page uses none.
+  if (flags?.aiBlocked && id !== 'spending') return 'blocked';
   if (switches[id] === 'testers') return flags?.tester ? undefined : 'testers';
   return featureLocked(access, id, plan) ? 'paid' : undefined;
 }

@@ -175,7 +175,7 @@ export function parseBillingSettings(v: unknown): BillingSettings {
 // ---------- The AI model for each feature (Admin → AI) ----------
 
 /** The features that call Claude, and which group of server defaults each follows (server/aiModels.ts). */
-export type AiFeatureId = Exclude<FeatureId, 'youtube_search'>;
+export type AiFeatureId = Exclude<FeatureId, 'youtube_search' | 'spending'>;
 export const AI_FEATURE_TASK: Record<AiFeatureId, AiTask> = {
   ai_ideas: 'recipes',
   ai_recipe: 'recipes',

@@ -46,6 +46,8 @@ export interface InventoryItem {
   notes?: string;
   /** User said to use it soon (e.g. "frostbite"). Counts as expiring. */
   useSoon?: boolean;
+  /** The receipt line it came off (domain/prices), so tossing it counts what you paid. */
+  priceId?: string;
 }
 
 /** How much of an ingredient a recipe uses. */
