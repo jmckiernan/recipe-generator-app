@@ -1876,6 +1876,12 @@ one built into the app.
 
   `STRIPE_SECRET_KEY` and `YOUTUBE_API_KEY` are already Functions scope only, but they're
   set for deploy previews and branch deploys too, so step 3 applies to them as well.
+- **To do, maybe: a Baby-friendly review of the older bank recipes.** 726 published recipes
+  (December 2026, mostly the 870 dishes added that month) passed the app's baby rules but
+  never had the one-time review, so they keep the label on the rules alone, with no tips. The
+  weekly run reviews only what it publishes. To catch up, follow "Baby-friendly review" in
+  `scripts/recipe-bank/README.md` (`baby --submit`, `--collect`, `--load`): about $14 at the
+  high guess, likely under $10 (December's weekly reviews cost under a cent each).
 - **To do: the recipe bank in Spanish.** Today every bank and built-in recipe shows in English
   to Spanish readers; only the measure words are translated ("2 tazas"). The plan: a one-time
   batch that adds Spanish text (title, steps, amounts, ingredient names to show) to all
