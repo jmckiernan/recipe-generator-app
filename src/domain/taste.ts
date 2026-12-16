@@ -2,7 +2,7 @@
 // become per-ingredient and per-tag scores. No ML model needed for v1.
 
 import type { Profile, Rating, Recipe, RecipeMark } from './types';
-import { coreName, ingredientMatches, ingredientMentions, matchName, normalizeName, own } from './normalize';
+import { coreName, ingredientMatches, ingredientMentions, isFormOf, matchName, normalizeName, own } from './normalize';
 import { memoString } from './memo';
 import { hiddenAllergens } from './packagedAllergens';
 import type { TablePrefs } from './household';
@@ -443,7 +443,8 @@ const SAME_FOOD: Record<string, readonly string[]> = {
  */
 function sameFood(name: string, word: string): boolean {
   if (word.includes(' ') && !(coreName(name).includes(' ') && coreName(word).includes(' '))) return false;
-  return ingredientMatches(name, word);
+  // However it was cooked or made: "precooked octopus" is octopus, "smoked salmon" salmon.
+  return isFormOf(name, word);
 }
 
 const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');

@@ -3,11 +3,11 @@
 // something you don't (you find out halfway through the recipe). Each table is
 // [what you have, what the recipe asks for, does it count].
 
-import { ingredientMatches, matchName, SAID_AFTER, staplesCover } from '../src/domain/normalize';
+import { ingredientMatches, ingredientMentions, isFormOf, matchName, SAID_AFTER, staplesCover } from '../src/domain/normalize';
 import { itemMatches } from '../src/domain/inventory';
-import { isAllergen } from '../src/domain/taste';
+import { isAllergen, recipeHasFood } from '../src/domain/taste';
 import { DEFAULT_STAPLES } from '../src/data/recipes';
-import type { Location } from '../src/domain/types';
+import type { Location, Recipe } from '../src/domain/types';
 
 type Pair = [string, string, boolean];
 
@@ -377,5 +377,36 @@ describe('names made only of words said after a food', () => {
         }
       }
     });
+  });
+});
+
+describe('allergies and dislikes count the food however it was made', () => {
+  // The fridge says precooked octopus won't stand in for raw, but it's still shellfish
+  // to someone allergic, and powdered peanut butter is still peanut butter to someone
+  // who dislikes it. ("octopu" is how the recipe bank spells it.)
+  test.each(['precooked octopu', 'cooked octopu', 'smoked octopu', 'octopu', 'precooked octopus', 'grilled octopus'])(
+    '%s is shellfish',
+    (name) => {
+      for (const allergy of ['shellfish', 'seafood', 'crustacean', 'mollusk', 'shell fish', 'mariscos']) {
+        expect([allergy, isAllergen(name, [allergy])]).toEqual([allergy, true]);
+      }
+    },
+  );
+
+  test.each(['powdered peanut butter', 'pb2 powdered peanut butter'])('a recipe with %s has peanut butter', (name) => {
+    const recipe = { tags: [], ingredients: [{ name, use: 'some' }] } as unknown as Recipe;
+    expect(recipeHasFood(recipe, 'peanut butter')).toBe(true);
+    expect(ingredientMentions(name, 'peanut butter')).toBe(true);
+  });
+
+  test('what it is still counts', () => {
+    expect(isFormOf('precooked octopus', 'octopus')).toBe(true);
+    expect(isFormOf('smoked salmon', 'salmon')).toBe(true);
+    expect(isFormOf('powdered peanut butter', 'peanut butter')).toBe(true);
+    expect(isFormOf('peanut butter', 'butter')).toBe(false);
+    expect(isFormOf('chickpea pasta', 'chickpea')).toBe(false);
+    expect(ingredientMentions('powdered peanut butter', 'butter')).toBe(false);
+    // The fridge is unchanged: precooked octopus doesn't cover a recipe's raw octopus.
+    expect(ingredientMatches('smoked salmon', 'salmon')).toBe(false);
   });
 });

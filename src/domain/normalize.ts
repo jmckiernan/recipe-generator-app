@@ -645,12 +645,25 @@ export const coversAnyKind = memoPair((food: string, ingredientName: string): bo
 });
 
 /**
+ * True when the name is this food however it was made or prepared, for allergies and
+ * dislikes: "precooked octopus" is octopus and "powdered peanut butter" peanut butter,
+ * though neither stands in for it in a recipe (ingredientMatches). What it is still
+ * counts: "peanut butter" isn't butter, nor "chickpea pasta" chickpeas.
+ */
+export const isFormOf = memoPair((name: string, food: string): boolean => {
+  if (ingredientMatches(name, food)) return true;
+  const words = matchName(name).split(' ');
+  const plain = words.filter((w, i) => i === words.length - 1 || !MADE_HOW.has(w)).join(' ');
+  return plain !== '' && plain !== words.join(' ') && ingredientMatches(plain, food);
+});
+
+/**
  * True when an ingredient has this food in it, for dislikes: "lemon curd" has lemon and
  * "pork sausage" has pork, though neither stands in for it (ingredientMatches). A food
  * named after another one still doesn't have it: "peanut butter" has no butter.
  */
 export const ingredientMentions = memoPair((ingredientName: string, food: string): boolean => {
-  if (ingredientMatches(ingredientName, food) || ingredientMatches(food, ingredientName)) return true;
+  if (isFormOf(ingredientName, food) || ingredientMatches(food, ingredientName)) return true;
   const a = matchName(ingredientName);
   const b = matchName(food);
   return !compoundOf(a) && !compoundOf(b) && ` ${a} `.includes(` ${b} `);
@@ -756,6 +769,12 @@ const PRODUCT = new Set([
 
 /** Coated and cooked: fried mozzarella sticks aren't mozzarella for a recipe. */
 const BREADED = new Set(['fried', 'breaded', 'battered', 'stuffed', 'crispy']);
+
+/** How a food was made, kept or prepared, not which food it is (isFormOf). */
+const MADE_HOW = new Set([
+  ...ANY_OF_IT, ...COOKED_ASKS, ...COOKED_FORMS, ...PRODUCT, ...SAID_AFTER,
+  'dried', 'dry', 'ground', 'fresh', 'raw', 'frozen', 'canned',
+]);
 
 /** Meat a recipe names bare ("turkey" in a sandwich): cooked or raw, it's the meat. */
 const MEATS = new Set(['chicken', 'turkey', 'beef', 'pork', 'shrimp', 'salmon', 'lamb', 'duck', 'crab', 'lobster', 'fish', 'steak', 'bacon']);
