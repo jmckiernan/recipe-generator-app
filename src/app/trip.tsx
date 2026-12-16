@@ -5,7 +5,7 @@
 
 import { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Link } from 'expo-router';
+import { Link, router } from 'expo-router';
 import { useSQLiteContext } from '../db/context';
 import { useAppData } from '../state';
 import * as repo from '../db/repo';
@@ -32,9 +32,13 @@ import { track } from '../lib/analytics';
 import { joinList } from '../i18n';
 import { useT } from '../i18n/LanguageProvider';
 
+/** Groups whose food you could still cook with before you go. */
+const COOK_WITH: readonly TripGroup[] = ['freeze', 'cook', 'giveAway'];
 /** Leave-day choices: today and the next six days. */
 const LEAVE_DAYS = 7;
 const DEFAULT_NIGHTS = 4;
+/** Dinners before a trip may need one thing from the store: with nothing, few dinners fit. Its "Buy:" line says what. */
+const CAN_BUY = 1;
 
 export default function TripScreen() {
   return (
@@ -60,7 +64,6 @@ function Trip({ saved, initial }: { saved: TripDates | null; initial: TripDates 
 
   const [leave, setLeave] = useState(initial?.leave ?? today);
   const [nights, setNights] = useState(initial ? Math.max(1, tripNights(initial)) : DEFAULT_NIGHTS);
-  const [canBuy, setCanBuy] = useState(1);
   const [note, setNote] = useState<string>();
   const [showFine, setShowFine] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -69,8 +72,8 @@ function Trip({ saved, initial }: { saved: TripDates | null; initial: TripDates 
   const isSaved = !!saved && saved.leave === trip.leave && saved.back === trip.back;
   const underway = tripUnderway(trip);
   const plan = useMemo(
-    () => planTrip(allRecipes, items, profile, ratings, trip, { canBuy, versions: bankVersions }),
-    [allRecipes, items, profile, ratings, trip, canBuy, bankVersions],
+    () => planTrip(allRecipes, items, profile, ratings, trip, { canBuy: CAN_BUY, versions: bankVersions }),
+    [allRecipes, items, profile, ratings, trip, bankVersions],
   );
   const todo = needsAction(plan);
 
@@ -101,6 +104,10 @@ function Trip({ saved, initial }: { saved: TripDates | null; initial: TripDates 
       setBusy(false);
     }
   }
+  /** Recipes that use these foods (Cook with these, as from My food). */
+  function cookWith(list: InventoryItem[]) {
+    router.push({ pathname: '/cook-with', params: { ids: list.map((i) => i.id).join(',') } });
+  }
   async function finish(item: InventoryItem, outcome: 'used' | 'tossed') {
     setBusy(true);
     try {
@@ -118,7 +125,17 @@ function Trip({ saved, initial }: { saved: TripDates | null; initial: TripDates 
       <View key={item.id} style={{ gap: 2, paddingVertical: 4 }}>
         <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
           <Text style={{ fontSize: 15, color: C.text, flexShrink: 1 }}>{item.name}</Text>
-          <Row style={{ flexWrap: 'nowrap' }}>
+          <ExpiryBadge expiresAt={item.expiresAt} estimated={item.expiryEstimated} dateKind={item.dateKind} />
+        </Row>
+        {group !== 'use' && meals.length > 0 && <Muted>{t('trip.usedSome', { meals: joinList(meals) })}</Muted>}
+        {tip ? <Muted>{tip}</Muted> : null}
+        {group !== 'use' && group !== 'fine' && (
+          <Row style={{ gap: 16 }}>
+            {COOK_WITH.includes(group) && (
+              <Pressable onPress={() => cookWith([item])} accessibilityRole="link" hitSlop={6}>
+                <Text style={{ color: C.primary, fontWeight: '600' }}>{t('trip.recipes')}</Text>
+              </Pressable>
+            )}
             {group === 'freeze' && (
               <Pressable onPress={() => freeze([item])} disabled={busy} accessibilityRole="button" hitSlop={6}>
                 <Text style={{ color: C.primary, fontWeight: '600' }}>{t('trip.freezeIt')}</Text>
@@ -134,11 +151,8 @@ function Trip({ saved, initial }: { saved: TripDates | null; initial: TripDates 
                 <Text style={{ color: C.muted, fontWeight: '600' }}>{t('trip.tossed')}</Text>
               </Pressable>
             )}
-            <ExpiryBadge expiresAt={item.expiresAt} estimated={item.expiryEstimated} dateKind={item.dateKind} />
           </Row>
-        </Row>
-        {group !== 'use' && meals.length > 0 && <Muted>{t('trip.usedSome', { meals: joinList(meals) })}</Muted>}
-        {tip ? <Muted>{tip}</Muted> : null}
+        )}
       </View>
     );
   };
@@ -165,6 +179,7 @@ function Trip({ saved, initial }: { saved: TripDates | null; initial: TripDates 
         <H2>{t(`trip.groups.${g}` as const)}</H2>
         <Muted>{t(`trip.hints.${g}` as const)}</Muted>
         {list.map(row)}
+        {COOK_WITH.includes(g) && list.length > 1 && <Button kind="secondary" label={t('trip.recipesAll')} onPress={() => cookWith(list.map((e) => e.item))} />}
         {g === 'freeze' && list.length > 1 && <Button kind="secondary" label={t('trip.freezeAll')} onPress={() => freeze(list.map((e) => e.item))} busy={busy} />}
       </Card>
     );
@@ -195,16 +210,6 @@ function Trip({ saved, initial }: { saved: TripDates | null; initial: TripDates 
           </Text>
           <Chip label="+" onPress={() => setNights(Math.min(MAX_NIGHTS, nights + 1))} />
         </Row>
-        {plan.daysBefore > 0 && (
-          <>
-            <H2>{t('trip.willingToBuy')}</H2>
-            <Row>
-              {[0, 1, 2].map((n) => (
-                <Chip key={n} label={n === 0 ? t('plan.shopping.nothing') : t('plan.shopping.upTo', { count: n })} active={canBuy === n} onPress={() => setCanBuy(n)} />
-              ))}
-            </Row>
-          </>
-        )}
         <Row>
           {!isSaved && <Button label={t('trip.save')} onPress={save} />}
           {saved && tripCurrent(saved) && <Button kind="secondary" label={t('trip.clear')} onPress={clear} />}

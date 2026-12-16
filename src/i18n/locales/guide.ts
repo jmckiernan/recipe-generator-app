@@ -987,7 +987,7 @@ export const en = {
       how: {
         h1: 'Pick the day you leave (today or the next six days) and how many nights you\'re away.',
         h2: 'Food in the fridge or pantry that won\'t last until the day after you\'re back is sorted: cooked before you go, Freeze it, Cook it then freeze, Give it away, or Past its date. The freezer is left alone.',
-        h3: 'Dinners before you go use the food that won\'t last first. Freeze it shows how to freeze each food (blanch, slice, portion), with Freeze it and Freeze all buttons.',
+        h3: 'Dinners before you go use the food that won\'t last first. Freeze it shows how to freeze each food (blanch, slice, portion), with Freeze it and Freeze all buttons. Recipes, on any food to freeze, cook or give away, opens recipes that use it.',
         h4: '"Save my trip" keeps it, and Tonight shows the trip and how many foods need something done until you\'re back.',
       },
       check: {
@@ -2398,7 +2398,7 @@ export const es: typeof en = {
       how: {
         h1: 'Elige el día en que te vas (hoy o los próximos seis días) y cuántas noches estarás fuera.',
         h2: 'La comida del refri o la despensa que no aguantará hasta el día después de tu regreso se ordena: se cocina antes de irte, Congélalo, Cocínalo y luego congélalo, Regálalo o Ya pasó su fecha. El congelador no se toca.',
-        h3: 'Las cenas antes de irte usan primero lo que no aguantará. Congélalo explica cómo congelar cada alimento (escaldar, rebanar, porcionar), con los botones Congelar y Congelar todo.',
+        h3: 'Las cenas antes de irte usan primero lo que no aguantará. Congélalo explica cómo congelar cada alimento (escaldar, rebanar, porcionar), con los botones Congelar y Congelar todo. Recetas, en cualquier alimento para congelar, cocinar o regalar, abre recetas que lo usan.',
         h4: '"Guardar mi viaje" lo guarda, y Esta noche muestra el viaje y cuántos alimentos necesitan algo hasta que regreses.',
       },
       check: {

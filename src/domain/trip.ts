@@ -80,9 +80,9 @@ export function tripCurrent(trip: Trip | null | undefined, today: Date = new Dat
   return !!trip && daysUntil(trip.back, today) >= 0;
 }
 
-/** You've left and aren't back yet. */
+/** You've left (before today: on the day you leave you're still home) and aren't back yet. */
 export function tripUnderway(trip: Trip, today: Date = new Date()): boolean {
-  return daysUntil(trip.leave, today) <= 0 && daysUntil(trip.back, today) > 0;
+  return daysUntil(trip.leave, today) < 0 && daysUntil(trip.back, today) > 0;
 }
 
 /** The first day food has to last to: the day after you're back. */

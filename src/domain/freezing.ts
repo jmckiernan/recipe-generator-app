@@ -47,10 +47,11 @@ export interface FreezeInfo {
 
 const R = (raw: boolean, cooked: boolean, tip?: FreezeTip): FreezeInfo => ({ raw, cooked, tip });
 
-/** Food → how it freezes. First match wins, so specific words come first. Matched on the core name. */
+/** Food → how it freezes. The match nearest the end of the name wins (ruleFor); on a tie, the one listed first. */
 const RULES: [RegExp, FreezeInfo][] = [
   // Don't freeze at all: watery, crisp, or emulsions that split.
   [/\b(lettuce|romaine|arugula|spring mix|mixed green|salad|cucumber|radish|sprout|jicama|watercress|endive)s?\b/, R(false, false, 'noFreeze')],
+  [/\b(dip|queso|guacamole|pico de gallo|tzatziki)s?\b/, R(false, false, 'noFreeze')],
   [/\b(mayo|mayonnaise|aioli|hard[- ]boiled egg|deviled egg|custard|meringue|jello|gelatin)s?\b/, R(false, false, 'noFreeze')],
   // Bread, cooked dishes and drinks first: "corn tortilla", "tomato sauce", "egg noodles" and "chicken broth" go by what they are.
   [/\b(bread|bun|roll|bagel|tortilla|pita|naan|english muffin|croissant|muffin|baguette)s?\b/, R(true, true, 'sliceBread')],
@@ -120,8 +121,27 @@ export function freezeInfo(item: Pick<InventoryItem, 'name' | 'category'>): Free
     return R(true, true, 'portion');
   }
   const name = spanishDish(item.name) ?? coreName(item.name);
-  for (const [re, info] of RULES) if (re.test(name) || re.test(lower)) return info;
-  return BY_CATEGORY[item.category];
+  return ruleFor(name) ?? ruleFor(lower) ?? BY_CATEGORY[item.category];
+}
+
+/**
+ * The rule for the food a name is: the match nearest the end, since the last word says
+ * what it is ("artichoke and jalapeño dip" is a dip, "guava yogurt" is yogurt). On a tie,
+ * the first rule listed ("cream cheese" before "cheese").
+ */
+function ruleFor(name: string): FreezeInfo | undefined {
+  let best: FreezeInfo | undefined;
+  let bestEnd = -1;
+  for (const [re, info] of RULES) {
+    for (const m of name.matchAll(new RegExp(re.source, 'g'))) {
+      const end = m.index + m[0].length;
+      if (end > bestEnd) {
+        bestEnd = end;
+        best = info;
+      }
+    }
+  }
+  return best;
 }
 
 /** Days it keeps in the freezer once frozen. */

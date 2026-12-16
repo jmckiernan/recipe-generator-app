@@ -1,6 +1,6 @@
 // Trip mode (going away): pick when you leave and how long, and food that won't last
 // is sorted into what to freeze, what to cook then freeze, and what to give away.
-// Freeze it moves a food to the freezer; a saved trip shows on Tonight.
+// Recipes opens recipes that use a food; Freeze it moves it to the freezer; a saved trip shows on Tonight.
 
 import { expect, test } from '../support/fixtures';
 
@@ -29,6 +29,12 @@ test.describe('going away', () => {
     await app.button(t('trip.freezeIt')).click();
     await expect(page.getByText(t('trip.frozen', { count: 1 }))).toBeVisible();
     await expect(page.getByText(t('trip.atRisk', { count: 2 }))).toBeVisible();
+
+    // Lettuce doesn't freeze, but it can still go in a recipe before you leave.
+    await group('giveAway').getByRole('link', { name: t('trip.recipes'), exact: true }).click();
+    await expect(page).toHaveURL(/\/cook-with\?ids=\d+$/);
+    await expect(page.getByText(t('library.cookWith.using'), { exact: true }).filter({ visible: true })).toBeVisible();
+    await page.goBack();
 
     // Save it: Tonight shows the trip.
     await app.button(t('trip.save')).click();

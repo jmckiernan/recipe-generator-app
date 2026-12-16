@@ -48,6 +48,18 @@ describe('how food freezes', () => {
     expect(freeze('pepperoni').tip).toBe('portion');
   });
 
+  it('the last word says what the food is', () => {
+    expect(freeze('artichoke and jalapeno dip').raw).toBe(false);
+    expect(freeze('dill cucumber yogurt dip').raw).toBe(false);
+    expect(freeze('guava passion fruit yogurt').tip).toBe('forCooking');
+    expect(freeze('roasted garlic marinara sauce').tip).toBe('leaveRoom');
+    expect(freeze('banana bread').tip).toBe('sliceBread');
+    expect(freeze('chicken salad').raw).toBe(false);
+    expect(freeze('peanut butter').tip).toBe('butter');
+    expect(freeze('cream cheese').raw).toBe(false);
+    expect(freeze('pepper jack').tip).toBe('shredCheese');
+  });
+
   it('leftovers freeze as a dish, but not a salad', () => {
     expect(freeze('leftover chili', 'leftovers').raw).toBe(true);
     expect(freeze('leftover potato salad', 'leftovers').raw).toBe(false);
@@ -76,6 +88,7 @@ describe('trip dates', () => {
   it('knows when a trip is coming, underway or over', () => {
     expect(tripCurrent(trip, TODAY)).toBe(true);
     expect(tripUnderway(trip, TODAY)).toBe(false);
+    expect(tripUnderway(trip, new Date('2026-12-19T09:00:00'))).toBe(false); // leaving today: still home
     expect(tripUnderway(trip, new Date('2026-12-20T09:00:00'))).toBe(true);
     expect(tripCurrent(trip, new Date('2026-12-24T09:00:00'))).toBe(false);
     expect(tripCurrent(null, TODAY)).toBe(false);
