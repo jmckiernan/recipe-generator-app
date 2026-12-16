@@ -42,6 +42,7 @@ import { useFeatureLocked } from '../../sync/usePlan';
 import { MoreByCategory } from '../../components/MoreByCategory';
 import { useSimpleMeals } from '../../components/useSimpleMeals';
 import { Button, useColors, Card, Chip, ExpiryBadge, H2, Input, Muted, Row } from '../../components/ui';
+import { TripCard } from '../../components/TripCard';
 import { Columns, Grid, LinkCard, Page, Segmented, SectionTitle, useMainColumns, useWide, type PressState } from '../../components/layout';
 import { AnnouncementBanner } from '../../components/AnnouncementBanner';
 import { joinList, localeTag, t as tr } from '../../i18n';
@@ -605,6 +606,7 @@ export default function Tonight() {
       />
       <LinkCard href="/plan" title={tr('tonight.shortcuts.planTitle')} body={tr('tonight.shortcuts.planBody')} />
       <LinkCard href="/meal-prep" title={tr('tonight.shortcuts.prepTitle')} body={tr('tonight.shortcuts.prepBody')} />
+      <LinkCard href="/trip" title={tr('trip.linkTitle')} body={tr('trip.linkBody')} />
       <LinkCard
         href="/store-meals"
         title={tr('tonight.shortcuts.storeTitle')}
@@ -677,6 +679,7 @@ export default function Tonight() {
         <AnnouncementBanner />
         <TonightCook />
         <PlanReminderCard />
+        <TripCard />
         {leftoversCard}
         <LeftoverRemixCard />
         {expiringCard}
@@ -719,6 +722,7 @@ export default function Tonight() {
         side={
           <>
             <PlanReminderCard />
+            <TripCard />
             {leftoversCard}
             <LeftoverRemixCard />
             {expiringCard}

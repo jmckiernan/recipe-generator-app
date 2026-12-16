@@ -131,6 +131,7 @@ const GUIDE: { id: GroupId; features: { id: FeatureId; href?: Href }[] }[] = [
     features: [
       { id: 'week-plan', href: '/plan' },
       { id: 'meal-prep', href: '/meal-prep' },
+      { id: 'trip', href: '/trip' },
     ],
   },
   {

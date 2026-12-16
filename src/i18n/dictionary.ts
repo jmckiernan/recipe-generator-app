@@ -10,6 +10,7 @@ import * as guide from './locales/guide';
 import * as lang from './locales/lang';
 import * as groups from './locales/groups';
 import * as drinks from './locales/drinks';
+import * as trip from './locales/trip';
 
 export const en = {
   common: common.en,
@@ -23,6 +24,7 @@ export const en = {
   lang: lang.en,
   groups: groups.en,
   drinks: drinks.en,
+  trip: trip.en,
 };
 
 export type Dictionary = typeof en;
@@ -39,4 +41,5 @@ export const es: Dictionary = {
   lang: lang.es,
   groups: groups.es,
   drinks: drinks.es,
+  trip: trip.es,
 };

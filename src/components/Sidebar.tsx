@@ -31,6 +31,7 @@ const MORE: { href: Href; path: string; label: TKey }[] = [
   { href: '/import', path: '/import', label: 'nav.sidebar.webRecipes' },
   { href: '/videos', path: '/videos', label: 'nav.sidebar.recipeVideos' },
   { href: '/meal-prep', path: '/meal-prep', label: 'nav.sidebar.mealPrep' },
+  { href: '/trip', path: '/trip', label: 'nav.sidebar.trip' },
   { href: '/store-meals', path: '/store-meals', label: 'nav.sidebar.storeMeals' },
   { href: '/scan', path: '/scan', label: 'nav.sidebar.scanGroceries' },
   { href: '/profile', path: '/profile', label: 'nav.sidebar.tasteSettings' },

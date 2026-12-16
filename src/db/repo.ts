@@ -759,3 +759,32 @@ export async function saveWeekPlan(db: SQLiteDatabase, plan: WeekPlanState | nul
   }
   weekPlanListeners.forEach((f) => f());
 }
+
+// ---------- Trip mode (domain/trip) ----------
+
+/** The trip you saved, if any. A trip you're back from is still returned: callers check tripCurrent. */
+export async function getTrip(db: SQLiteDatabase): Promise<import('../domain/trip').Trip | null> {
+  const row = await db.getFirstAsync<{ value: string }>("SELECT value FROM settings WHERE key = 'trip'");
+  if (!row) return null;
+  try {
+    const t = JSON.parse(row.value) as { leave?: unknown; back?: unknown };
+    return typeof t.leave === 'string' && typeof t.back === 'string' ? { leave: t.leave, back: t.back } : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Called after the trip is saved or cleared (Tonight's trip card listens). */
+export const tripListeners = new Set<() => void>();
+
+export async function saveTrip(db: SQLiteDatabase, trip: import('../domain/trip').Trip | null): Promise<void> {
+  if (!trip) {
+    await db.runAsync("DELETE FROM settings WHERE key = 'trip'");
+  } else {
+    await db.runAsync(
+      "INSERT INTO settings (key, value) VALUES ('trip', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+      JSON.stringify(trip),
+    );
+  }
+  tripListeners.forEach((f) => f());
+}

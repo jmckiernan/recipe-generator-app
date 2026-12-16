@@ -3,7 +3,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
-import { router } from 'expo-router';
+import { Link, router } from 'expo-router';
 import { useSQLiteContext } from '../../db/context';
 import { useAppData } from '../../state';
 import { findDate } from '../../domain/noteParser';
@@ -294,6 +294,11 @@ export default function Fridge() {
           />
           <Chip label={selecting ? t('common.cancel') : t('food.fridge.select')} active={selecting} onPress={() => (selecting ? stopSelecting() : setSelecting(true))} />
         </Row>
+      )}
+      {items.length > 0 && (
+        <Link href="/trip" accessibilityRole="link" style={{ color: C.primary, fontWeight: '600' }}>
+          {t('trip.fridgeLink')}
+        </Link>
       )}
       {soonItems.length > 0 && (
         <View style={{ gap: 8 }}>
