@@ -80,6 +80,7 @@ function AppStack() {
       />
       <Stack.Screen name="recipe/[id]" options={{ title: t('nav.stack.recipe') }} />
       <Stack.Screen name="meal-prep" options={{ title: t('nav.stack.mealPrep') }} />
+      <Stack.Screen name="trip" options={{ title: t('nav.stack.trip') }} />
       <Stack.Screen name="scan" options={{ title: t('nav.stack.scan') }} />
       <Stack.Screen name="import" options={{ title: t('nav.stack.webRecipes') }} />
       <Stack.Screen name="videos" options={{ title: t('nav.stack.recipeVideos') }} />

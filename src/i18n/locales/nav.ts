@@ -13,6 +13,7 @@ export const en = {
   stack: {
     recipe: 'Recipe',
     mealPrep: 'Meal prep',
+    trip: 'Going away',
     scan: 'Scan',
     webRecipes: 'Web recipes',
     recipeVideos: 'Recipe videos',
@@ -46,6 +47,7 @@ export const en = {
     webRecipes: 'Web recipes',
     recipeVideos: 'Recipe videos',
     mealPrep: 'Meal prep',
+    trip: 'Going away',
     storeMeals: 'Store meals',
     scanGroceries: 'Scan groceries',
     tasteSettings: 'Taste & settings',
@@ -75,6 +77,7 @@ export const es: typeof en = {
   stack: {
     recipe: 'Receta',
     mealPrep: 'Preparación de comidas',
+    trip: 'Me voy de viaje',
     scan: 'Escanear',
     webRecipes: 'Recetas de la web',
     recipeVideos: 'Videos de recetas',
@@ -108,6 +111,7 @@ export const es: typeof en = {
     webRecipes: 'Recetas de la web',
     recipeVideos: 'Videos de recetas',
     mealPrep: 'Preparación de comidas',
+    trip: 'Me voy de viaje',
     storeMeals: 'Comidas de la tienda',
     scanGroceries: 'Escanear compras',
     tasteSettings: 'Gustos y ajustes',

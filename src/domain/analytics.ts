@@ -52,6 +52,14 @@ export interface AnalyticsEvents {
     /** How many foods were in their kitchen. */
     food_count: number;
   };
+  /** A trip was saved in Trip mode (src/app/trip.tsx). */
+  trip_saved: {
+    nights: number;
+    /** Dinners planned before leaving. */
+    days_before: number;
+    /** Foods that won't last the trip. */
+    at_risk: number;
+  };
   /**
    * A recipe went out from the share menu (components/ShareMenu): to an app or site
    * (messages, whatsapp, email, facebook, pinterest, x), the system share sheet, or copied.

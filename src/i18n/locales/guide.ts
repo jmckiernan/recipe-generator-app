@@ -981,6 +981,21 @@ export const en = {
         c2: 'Turn on "🧁 Make-ahead treat". A treat card says how long it keeps, and its ingredients join "To buy".',
       },
     },
+    trip: {
+      name: 'Going away (Trip mode)',
+      where: 'Tonight → Going away? (sidebar: Going away; My food → "Going away? Plan your food")',
+      how: {
+        h1: 'Pick the day you leave (today or the next six days) and how many nights you\'re away.',
+        h2: 'Food in the fridge or pantry that won\'t last until the day after you\'re back is sorted: cooked before you go, Freeze it, Cook it then freeze, Give it away, or Past its date. The freezer is left alone.',
+        h3: 'Dinners before you go use the food that won\'t last first. Freeze it shows how to freeze each food (blanch, slice, portion), with Freeze it and Freeze all buttons.',
+        h4: '"Save my trip" keeps it, and Tonight shows the trip and how many foods need something done until you\'re back.',
+      },
+      check: {
+        c1: 'Add chicken, lettuce and mushrooms dated in 2 days. Pick Today, 5 nights: chicken is under Freeze it, lettuce under Give it away, mushrooms under Cook it, then freeze.',
+        c2: 'Tap Freeze it on the chicken: it moves to the freezer with a new date and leaves the list.',
+        c3: 'Pick a day three days ahead and tap "Save my trip". Tonight shows the trip card.',
+      },
+    },
     'shopping-list': {
       name: 'Shopping list',
       where: 'List tab (sidebar: Shopping list)',
@@ -2375,6 +2390,21 @@ export const es: typeof en = {
       check: {
         c1: 'Elige 3 platillos, "Hasta 2". Aparecen tres platillos distintos y un plan de trabajo.',
         c2: 'Activa "🧁 Postre para la semana". Una tarjeta dice cuánto dura el postre y sus ingredientes se suman a "Para comprar".',
+      },
+    },
+    trip: {
+      name: 'Me voy de viaje (modo viaje)',
+      where: 'Esta noche → ¿Te vas de viaje? (barra lateral: Me voy de viaje; Mi comida → "¿Te vas de viaje? Planea tu comida")',
+      how: {
+        h1: 'Elige el día en que te vas (hoy o los próximos seis días) y cuántas noches estarás fuera.',
+        h2: 'La comida del refri o la despensa que no aguantará hasta el día después de tu regreso se ordena: se cocina antes de irte, Congélalo, Cocínalo y luego congélalo, Regálalo o Ya pasó su fecha. El congelador no se toca.',
+        h3: 'Las cenas antes de irte usan primero lo que no aguantará. Congélalo explica cómo congelar cada alimento (escaldar, rebanar, porcionar), con los botones Congelar y Congelar todo.',
+        h4: '"Guardar mi viaje" lo guarda, y Esta noche muestra el viaje y cuántos alimentos necesitan algo hasta que regreses.',
+      },
+      check: {
+        c1: 'Agrega pollo, lechuga y champiñones con fecha en 2 días. Elige Hoy, 5 noches: el pollo sale en Congélalo, la lechuga en Regálalo y los champiñones en Cocínalo y luego congélalo.',
+        c2: 'Toca Congelar en el pollo: pasa al congelador con una nueva fecha y sale de la lista.',
+        c3: 'Elige un día dentro de tres días y toca "Guardar mi viaje". Esta noche muestra la tarjeta del viaje.',
       },
     },
     'shopping-list': {
