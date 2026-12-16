@@ -415,6 +415,10 @@ test.describe('Spending report', () => {
       row('ground beef', 6, 2, 'Safeway', { weight_lb: 1 }),
       row('ground beef', 9.6, 1, 'Safeway · Instacart', { weight_lb: 1.5 }),
       row('ground beef', 6.6, 2, 'Safeway · Instacart', { weight_lb: 1 }),
+      // Eggs: only one price at Aldi, so no store is named cheaper.
+      row('eggs', 5, 1, 'Safeway', { size: '12 ct' }),
+      row('eggs', 5.2, 2, 'Safeway', { size: '12 ct' }),
+      row('eggs', 4, 1, 'Aldi', { size: '12 ct' }),
       // Bread with no size: never compared.
       row('bread', 3, 1, 'Safeway'),
       row('bread', 3, 2, 'Safeway'),
@@ -422,20 +426,23 @@ test.describe('Spending report', () => {
       row('bread', 2, 2, 'Aldi'),
     ]);
     await app.open('/spending');
-
+    // The comparison follows the period: over the last 12 months each store has 2 prices.
     await expect(page.getByText(t('food.spending.report.dealsTitle'), { exact: true })).toBeVisible();
-    await expect(page.getByText(t('food.spending.report.dealsWinner', { store: 'Aldi', count: 1, total: 1 }), { exact: true })).toBeVisible();
+    await app.button(t('food.spending.report.period12')).click();
+    await expect(page.getByText(t('food.spending.report.dealsWinner', { store: 'Aldi', count: 1, total: 2 }), { exact: true })).toBeVisible();
     await expect(page.getByText('milk · 1 gal', { exact: true })).toBeVisible();
     await expect(page.getByText(t('food.spending.report.dealSave', { pct: 28, store: 'Aldi' }), { exact: true })).toBeVisible();
     await expect(page.getByText('Aldi: $3.30; Safeway: $4.60', { exact: true })).toBeVisible();
     await expect(page.getByText(`ground beef · ${t('food.spending.report.dealPerLb')}`, { exact: true })).toBeVisible();
     await expect(page.getByText(t('food.spending.report.dealSave', { pct: 15, store: 'Safeway' }), { exact: true })).toBeVisible();
-    await expect(page.getByText('Safeway: $5.50/lb; Safeway · Instacart: $6.50/lb', { exact: true })).toBeVisible();
+    await expect(page.getByText(`Safeway: $5.50/lb; Safeway · Instacart: $6.50/lb (${t('food.spending.report.dealDelivery')})`, { exact: true })).toBeVisible();
+    await expect(page.getByText('eggs · 12 ct', { exact: true })).toBeVisible();
+    await expect(page.getByText(t('food.spending.report.dealFew'), { exact: true })).toBeVisible();
+    await expect(page.getByText(`Aldi: $4.00 (${t('food.spending.report.dealOnePrice')}); Safeway: $5.10`, { exact: true })).toBeVisible();
     await expect(page.getByText(/^bread · /)).toHaveCount(0);
 
     // Where most of the money goes, and that online orders are a store of their own.
-    await app.button(t('food.spending.report.period12')).click();
-    await expect(page.getByText(t('food.spending.report.storesTop', { store: 'Safeway', amount: '$31.20', share: 54 }), { exact: true })).toBeVisible();
+    await expect(page.getByText(t('food.spending.report.storesTop', { store: 'Safeway', amount: '$41.40', share: 57 }), { exact: true })).toBeVisible();
     await expect(page.getByText(t('food.spending.report.storesLead'), { exact: true })).toBeVisible();
   });
 });

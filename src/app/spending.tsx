@@ -101,7 +101,7 @@ export default function SpendingScreen() {
   const notes = useMemo(() => (log ? observations(ix, log, new Date(`${day}T12:00:00`)) : []), [ix, log, day]);
   const tossed = useMemo(() => (log ? tossedBySection(log, lastMonths(new Date(`${day}T12:00:00`), 3)) : []), [log, day]);
   const foods = useMemo(() => pricesByFood(purchases), [purchases]);
-  const deals = useMemo(() => storeDeals(ix), [ix]);
+  const deals = useMemo(() => storeDeals(ix, period), [ix, period]);
 
   if (locked) {
     return (
@@ -294,7 +294,14 @@ export default function SpendingScreen() {
   const dealsCard = hasPrices && (
     <Card>
       <H2>{t('food.spending.report.dealsTitle')}</H2>
-      <Muted>{t('food.spending.report.dealsLead')}</Muted>
+      <Muted>
+        {t('food.spending.report.dealsLead', {
+          period:
+            period.kind === 'month'
+              ? longMonth(period.month)
+              : t(period.months === 3 ? 'food.spending.report.period3Words' : 'food.spending.report.period12Words'),
+        })}
+      </Muted>
       {deals.length === 0 ? (
         <Muted>{t('food.spending.report.dealsEmpty')}</Muted>
       ) : (
@@ -304,7 +311,7 @@ export default function SpendingScreen() {
             <Muted>
               {d.winners.length
                 ? d.winners.map((w) => t('food.spending.report.dealsWinner', { store: w.name, count: w.wins, total: d.items.length })).join(' · ')
-                : t('food.spending.report.dealsNoWinner')}
+                : t('food.spending.report.dealsNoWinner', { count: d.items.length })}
             </Muted>
             {d.items.slice(0, DEAL_ROWS).map((it) => (
               <DealRow key={`${it.food}|${it.perLb ? 'lb' : it.size ?? ''}`} deal={it} />
@@ -535,10 +542,20 @@ function DealRow({ deal }: { deal: ItemDeal }) {
       <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap', gap: 12 }}>
         <Text style={{ color: C.text, flexShrink: 1 }}>{[deal.name, unit].filter(Boolean).join(' · ')}</Text>
         <Text style={{ color: C.text, fontWeight: '600' }}>
-          {deal.cheapest ? t('food.spending.report.dealSave', { pct: deal.savePct ?? 0, store: cheapest.name }) : t('food.spending.report.dealSame')}
+          {deal.verdict === 'cheaper'
+            ? t('food.spending.report.dealSave', { pct: deal.savePct ?? 0, store: cheapest.name })
+            : t(deal.verdict === 'same' ? 'food.spending.report.dealSame' : 'food.spending.report.dealFew')}
         </Text>
       </Row>
-      <Muted>{deal.stores.map((s) => t('food.spending.report.dealPrice', { store: s.name, price: price(s.price) })).join('; ')}</Muted>
+      <Muted>
+        {deal.stores
+          .map((s) => {
+            const notes = [s.delivery ? t('food.spending.report.dealDelivery') : '', s.prices === 1 ? t('food.spending.report.dealOnePrice') : ''].filter(Boolean);
+            const line = t('food.spending.report.dealPrice', { store: s.name, price: price(s.price) });
+            return notes.length ? `${line} (${notes.join(', ')})` : line;
+          })
+          .join('; ')}
+      </Muted>
     </View>
   );
 }

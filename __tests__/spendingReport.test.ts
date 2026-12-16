@@ -379,6 +379,7 @@ describe('which store is cheaper', () => {
       food: 'milk',
       perLb: false,
       size: '128 fl oz',
+      verdict: 'cheaper',
       cheapest: 'aldi',
       savePct: 28,
       stores: [
@@ -389,12 +390,55 @@ describe('which store is cheaper', () => {
     expect(dairy.winners).toEqual([{ key: 'aldi', name: 'ALDI', wins: 1 }]);
   });
 
-  it('never decides from a single price, different sizes, no size or no store', () => {
+  it('shows a store with a single price, marked, but never names a cheaper store from it', () => {
     const one = buildSpendIndex(
       [at2('milk', 4.5, 'Safeway', '2026-10-01', { size: '1 gal' }), at2('milk', 4.6, 'Safeway', '2026-11-01', { size: '1 gal' }), at2('milk', 3, 'Aldi', '2026-11-02', { size: '1 gal' })],
       today,
     );
-    expect(storeDeals(one)).toEqual([]);
+    const [dairy] = storeDeals(one);
+    expect(dairy.items[0]).toMatchObject({ verdict: 'few', stores: [{ name: 'Aldi', price: 3, prices: 1 }, { name: 'Safeway', price: 4.55, prices: 2 }] });
+    expect(dairy.items[0].cheapest).toBeUndefined();
+    expect(dairy.winners).toEqual([]);
+  });
+
+  it('takes the middle of a store’s prices, so one sale doesn’t decide it', () => {
+    const ix = buildSpendIndex(
+      [
+        at2('milk', 4.5, 'Safeway', '2026-09-01', { size: '1 gal' }),
+        at2('milk', 1.99, 'Safeway', '2026-10-01', { size: '1 gal' }), // a sale
+        at2('milk', 4.7, 'Safeway', '2026-11-01', { size: '1 gal' }),
+        at2('milk', 3.5, 'Aldi', '2026-10-02', { size: '1 gal' }),
+        at2('milk', 3.7, 'Aldi', '2026-11-02', { size: '1 gal' }),
+      ],
+      today,
+    );
+    expect(storeDeals(ix)[0].items[0]).toMatchObject({
+      verdict: 'cheaper',
+      cheapest: 'aldi',
+      stores: [{ name: 'Aldi', price: 3.6, prices: 2 }, { name: 'Safeway', price: 4.5, prices: 3 }],
+    });
+  });
+
+  it('matches stores by name whatever the case or punctuation, and keeps to the period chosen', () => {
+    const ix = buildSpendIndex(
+      [
+        at2('milk', 4.5, "Trader Joe's", '2026-11-01', { size: '1 gal' }),
+        at2('milk', 4.5, 'TRADER JOES', '2026-11-08', { size: '1 gal' }),
+        at2('milk', 3.5, 'Aldi', '2026-06-02', { size: '1 gal' }), // only in the 12 months
+        at2('milk', 3.5, 'Aldi', '2026-07-02', { size: '1 gal' }),
+      ],
+      today,
+    );
+    const year = storeDeals(ix, { kind: 'last', months: 12 });
+    expect(year[0].items[0].stores.map((s) => [s.key, s.prices])).toEqual([
+      ['aldi', 2],
+      ['trader joes', 2],
+    ]);
+    expect(storeDeals(ix, { kind: 'last', months: 3 })).toEqual([]);
+    expect(storeDeals(ix, { kind: 'month', month: '2026-11' })).toEqual([]);
+  });
+
+  it('never compares different sizes, no size or no store', () => {
     const sizes = buildSpendIndex(
       [
         at2('yogurt', 5, 'Safeway', '2026-10-01', { size: '32 oz' }),
@@ -442,6 +486,7 @@ describe('which store is cheaper', () => {
     ]);
     expect(beef.size).toBeUndefined();
     const chicken = meat.items.find((i) => i.food === 'chicken breast')!;
+    expect(chicken.verdict).toBe('same');
     expect(chicken.cheapest).toBeUndefined();
     expect(chicken.stores.map((s) => s.name)).toEqual(['Safeway', 'Aldi']);
     expect(meat.winners).toEqual([{ key: 'safeway', name: 'Safeway', wins: 1 }]);

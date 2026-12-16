@@ -489,12 +489,14 @@ export function tossedBySection(log: LogEvent[], months: MonthKey[]): TossedSpen
 // ---------- Which store is cheaper ----------
 //
 // Like with like only: the same food (matchName) in the same unit, per pound or the same
-// pack size (unitOf), any brand. A store needs DEAL_MIN_PRICES of those over the report's
-// months, and its price is their middle one, so one sale or one misread doesn't decide it.
-// Prices with no store, or no size known, aren't compared. Online orders keep their own
-// store name ("Safeway · Instacart"), so delivery is compared as a store of its own.
+// pack size (unitOf), any brand, over the period chosen. Each store's price is the middle
+// of its prices; a store with a single price is shown, marked as such, but a cheaper store
+// is named only when it and the next both have DEAL_MIN_PRICES, so one sale or one misread
+// doesn't decide it. Prices with no store, or no size known, aren't compared. Stores match
+// as in byStore (plainWords: case and punctuation don't matter). Online orders keep their
+// own store name ("Safeway · Instacart"), so delivery is compared as a store of its own.
 
-/** Prices of the same food and unit a store needs before it's compared. */
+/** Prices each of the two cheapest stores needs before one is named the cheaper. */
 export const DEAL_MIN_PRICES = 2;
 /** Cheaper by at least this share to name a cheaper store; closer is "about the same". */
 export const DEAL_MIN_SHARE = 0.05;
@@ -521,7 +523,12 @@ export interface ItemDeal {
   size?: string;
   /** Cheapest first. */
   stores: StorePrice[];
-  /** The cheapest store's key, when it's cheaper than the next by DEAL_MIN_SHARE or more. */
+  /**
+   * cheaper: the first store is cheaper than the next by DEAL_MIN_SHARE or more; same:
+   * closer than that; few: the first two stores don't both have DEAL_MIN_PRICES yet.
+   */
+  verdict: 'cheaper' | 'same' | 'few';
+  /** The cheapest store's key, when the verdict is cheaper. */
   cheapest?: string;
   /** How much less the cheapest is than the next, 0–100. */
   savePct?: number;
@@ -536,21 +543,22 @@ export interface StoreWins {
 
 export interface SectionDeals {
   section: SectionId;
-  /** Items compared in this section, most-bought first. */
+  /** Foods bought at more than one store in this section, most-bought first. */
   items: ItemDeal[];
   /** Stores that were cheapest for at least one item, most wins first. */
   winners: StoreWins[];
 }
 
 /** Which store is cheaper for the same items, by kind of food, over the report's months. */
-export function storeDeals(ix: SpendIndex): SectionDeals[] {
+export function storeDeals(ix: SpendIndex, period: Period = { kind: 'last', months: 12 }): SectionDeals[] {
+  const months = new Set(periodMonths(ix, period));
   const sections = new Map<SectionId, (ItemDeal & { bought: number })[]>();
   const delivery = new Map<string, boolean>();
   for (const b of ix.buckets.values()) for (const [k, st] of b.stores) delivery.set(k, st.delivery);
   for (const [food, list] of ix.units) {
     const byUnit = new Map<string, UnitPrice[]>();
     for (const u of list) {
-      if (u.unit === 'none' || !u.store) continue;
+      if (u.unit === 'none' || !u.store || !months.has(u.day.slice(0, 7))) continue;
       const l = byUnit.get(u.unit);
       if (l) l.push(u);
       else byUnit.set(u.unit, [u]);
@@ -563,7 +571,6 @@ export function storeDeals(ix: SpendIndex): SectionDeals[] {
         else byStore.set(u.store, [u]);
       }
       const stores: StorePrice[] = [...byStore]
-        .filter(([, l]) => l.length >= DEAL_MIN_PRICES)
         .map(([key, l]) => ({ key, name: l[l.length - 1].storeName, delivery: delivery.get(key) ?? false, price: round2(median(l.map((u) => u.price))), prices: l.length }))
         .sort((a, b) => a.price - b.price || a.name.localeCompare(b.name));
       if (stores.length < 2) continue;
@@ -578,7 +585,11 @@ export function storeDeals(ix: SpendIndex): SectionDeals[] {
         perLb: unit === 'lb',
         ...(unit === 'lb' || !last.size ? {} : { size: last.size }),
         stores,
-        ...(save >= DEAL_MIN_SHARE ? { cheapest: first.key, savePct: Math.round(save * 100) } : {}),
+        ...(first.prices < DEAL_MIN_PRICES || second.prices < DEAL_MIN_PRICES
+          ? { verdict: 'few' as const }
+          : save >= DEAL_MIN_SHARE
+            ? { verdict: 'cheaper' as const, cheapest: first.key, savePct: Math.round(save * 100) }
+            : { verdict: 'same' as const }),
         bought: prices.length,
       };
       const l = sections.get(section);
