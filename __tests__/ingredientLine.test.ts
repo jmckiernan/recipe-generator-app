@@ -1,6 +1,7 @@
 import { parseIngredientLine, parseIngredientLines } from '../src/domain/ingredientLine';
 import { ingredientMatches } from '../src/domain/normalize';
 import { isStaple } from '../src/domain/matcher';
+import { itemMatches } from '../src/domain/inventory';
 import { parseUserIngredients } from '../src/domain/userRecipe';
 import { swapsListedFor } from '../src/domain/swaps';
 import { classify } from '../src/domain/taxonomy';
@@ -240,16 +241,26 @@ describe('the names work with the fridge and staples', () => {
   });
 
   it('a plain one-word food in the fridge still covers the named kind', () => {
-    expect(ingredientMatches('cranberry', name('1/2 cup dried cranberries')!)).toBe(true);
-    expect(ingredientMatches('ginger', name('1 tsp ground ginger')!)).toBe(true);
     expect(ingredientMatches('milk', name('1 cup whole milk')!)).toBe(true);
     expect(ingredientMatches('egg', name('4 egg whites')!)).toBe(true);
+    // Fresh cranberries and a ginger root aren't the dried fruit or the ground spice.
+    expect(ingredientMatches('cranberry', name('1/2 cup dried cranberries')!)).toBe(false);
+    expect(ingredientMatches('ginger', name('1 tsp ground ginger')!)).toBe(false);
+    // In the pantry they are.
+    expect(itemMatches({ name: 'cranberry', location: 'pantry' }, name('1/2 cup dried cranberries')!)).toBe(true);
+    expect(itemMatches({ name: 'cranberry', location: 'pantry' }, 'fresh cranberries')).toBe(false);
+    expect(itemMatches({ name: 'ginger', location: 'pantry' }, name('1 tsp ground ginger')!)).toBe(true);
+    expect(itemMatches({ name: 'ginger', location: 'fridge' }, name('1 tsp ground ginger')!)).toBe(false);
   });
 
   it('staples still count', () => {
     const staples = ['salt', 'pepper', 'olive oil', 'sugar', 'flour'];
-    for (const line of ['6 whole black peppercorns', '1/4 tsp white pepper', '3 tbsp white sugar', '2 cups whole wheat flour', '2 tbsp extra-virgin olive oil']) {
+    for (const line of ['6 whole black peppercorns', '1/4 tsp ground black pepper', '3 tbsp white sugar', '2 cups all-purpose flour', '2 tbsp extra-virgin olive oil']) {
       expect(isStaple(name(line)!, staples)).toBe(true);
+    }
+    // White pepper is another spice, and whole wheat flour bakes differently.
+    for (const line of ['1/4 tsp white pepper', '2 cups whole wheat flour']) {
+      expect(isStaple(name(line)!, staples)).toBe(false);
     }
   });
 

@@ -4,7 +4,7 @@
 import type { InventoryItem, Location, QtyLevel, Recipe, UseAmount } from './types';
 import { classify, GROUPS, type GroupId } from './taxonomy';
 import { t } from '../i18n';
-import { ingredientMatches, matchName, wholeFood } from './normalize';
+import { ingredientMatches, matchName, SAYS_DRIED, SAYS_FRESH, wholeFood } from './normalize';
 import { daysUntil } from './shelfLife';
 
 const LEVEL_VALUE: Record<QtyLevel, number> = { full: 1, half: 0.5, little: 0.25 };
@@ -42,21 +42,46 @@ export type InventoryChange =
 /**
  * Does this item count as the recipe's ingredient? The names must match, and
  * it has to be the same kind of food: "pickled onion" and "onion salt" are not
- * an onion, "buffalo sauce with avocado oil" is not an avocado.
+ * an onion, "buffalo sauce with avocado oil" is not an avocado, and canned
+ * tomatoes are not the fresh tomatoes a recipe's plain "tomatoes" means.
  */
-export function itemMatches(item: Pick<InventoryItem, 'name' | 'group'>, ingredientName: string): boolean {
-  if (!ingredientMatches(item.name, ingredientName)) return false;
+export function itemMatches(item: Pick<InventoryItem, 'name' | 'group'> & { location?: Location }, ingredientName: string): boolean {
+  const gi = (item.group && item.group in GROUPS ? item.group : classify(item.name)) as GroupId;
+  const have = item.name.toLowerCase();
+  const want = ingredientName.toLowerCase();
+  // Herbs in the spice rack (or the pantry) are dried; herbs in the fridge are fresh. So
+  // is fruit that's usually dried, in the pantry: "cranberries" there are dried ones.
+  const shelf = item.location === 'pantry' ? matchName(item.name) : '';
+  const jar = GROUPS[gi].section === 'spices' || (gi === 'herbs' && item.location === 'pantry') || DRIED_ON_SHELF.has(shelf);
+  if (SAYS_FRESH.test(want) && jar && !SAYS_FRESH.test(have)) return false;
+  if (/\b(?:dried|dry)\b/.test(want) && gi === 'herbs' && item.location !== 'pantry' && !SAYS_DRIED.test(have)) return false;
+  if (!ingredientMatches(item.name, ingredientName)) {
+    // A jar in the spice rack is the dried, ground spice: "ground turmeric" is the turmeric
+    // there. Ginger in the pantry is the jar too, or a root on the counter: either will do.
+    const plain = want.replace(/\b(?:ground|dried|dry)\b/g, ' ').replace(/\s+/g, ' ').trim();
+    return (jar || ROOT_SPICES.has(shelf)) && plain !== want.trim() && plain !== '' && itemMatches(item, plain);
+  }
   // The same food by name is the same food, whatever its group: "tortilla chips" in the
   // pantry are filed as chips, a recipe's singular "tortilla chip" as tortillas.
   if (matchName(item.name) === matchName(ingredientName)) return true;
-  const gi = (item.group && item.group in GROUPS ? item.group : classify(item.name)) as GroupId;
   const gr = classify(ingredientName);
   if (gi === 'other' || gr === 'other' || gi === gr || GROUPS[gi].section === GROUPS[gr].section) return true;
+  // Canned tomatoes for crushed or diced ones (a plain "tomato" is fresh), and frozen corn
+  // or peas for canned.
+  if (gi === 'canned' && GROUPS[gr].section === 'vegetables' && CANNED_CUES.test(want)) return true;
+  if (gr === 'canned' && item.location === 'freezer' && GROUPS[gi].section === 'vegetables') return true;
   // A part is checked as the food it comes from: lemons count for "lemon juice", though
   // bottled lemon juice is filed with condiments.
   const whole = wholeFood(ingredientName);
   return whole !== '' && itemMatches(item, whole);
 }
+
+/** Fruit that, kept in the pantry, is the dried kind. */
+const DRIED_ON_SHELF = new Set(['cranberry', 'apricot', 'fig', 'cherry', 'blueberry', 'currant', 'goji berry', 'mango', 'prune', 'date']);
+/** Roots that, kept in the pantry, may be the ground spice. */
+const ROOT_SPICES = new Set(['ginger', 'turmeric']);
+/** How a recipe names vegetables that usually come in a can: "crushed tomatoes", "whole peeled tomatoes". */
+const CANNED_CUES = /\b(?:crushed|diced|stewed|peeled|pureed?|cream[- ]style)\b/;
 
 export function findItemFor(
   inventory: InventoryItem[],

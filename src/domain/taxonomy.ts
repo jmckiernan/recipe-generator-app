@@ -261,7 +261,7 @@ const RULES: [RegExp, GroupId][] = [
   [/\b(seasoning|spice blend|rub|salute|everything but the bagel|pumpkin pie spice|curry powder|taco seasoning|italian seasoning|onion salt|garlic salt|seasoned salt)\b/, 'blends'],
   [/\b(paprika|cumin|turmeric|oregano|cinnamon|nutmeg|ground cloves|whole cloves|ginger powder|ground ginger|chili powder|garlic powder|onion powder|parsley flakes|basil leaves|dried basil|dried thyme|bay leaf|bay leaves|cayenne|red pepper flake|peppercorn|black pepper|allspice|cardamom|coriander|dill weed|rosemary dried|sage|thyme|spice|spices)\b/, 'spices'],
   [/\b(peanut butter|almond butter|sunbutter|sun butter|cashew butter|nut butter|nutella|cookie butter|biscoff)\b/, 'nut_butters'],
-  [/\b(dip|hummus|salsa|pico de gallo|guacamole|tzatziki|queso)\b/, 'dips'],
+  [/\b(dip|hummus|salsa|pico de gallo|guacamole|tzatziki|queso(?! fresco))\b/, 'dips'],
   // Chips named for their flavor are chips: "salt and vinegar chips" aren't vinegar, nor are
   // "sour cream and onion chips" sour cream. Sour cream and onion dip is a dip (above).
   [/\b(?:salt (?:and|&) (?:vinegar|pepper)|sour cream (?:and|&) onion|cheddar (?:and|&) sour cream)\b.*\b(?:chips?|crisps?)\b/, 'chips'],
