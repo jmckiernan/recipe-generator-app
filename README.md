@@ -1850,6 +1850,28 @@ one built into the app.
 
 ## Roadmap
 
+- **Security to do: keep the server keys out of builds and branch previews.** The table in
+  "Netlify settings" says Functions scope only, but in Netlify today (checked December 2026)
+  `ANTHROPIC_API_KEY` and `SUPABASE_SECRET_KEY` are set for **Builds, Functions and
+  Runtime**. So the build step can read them, and so can anything a branch adds to it (an npm
+  script, a config plugin, a new dependency). Both are also set for **deploy previews and
+  branch deploys**, so every branch's preview runs with keys that can spend on the Claude
+  account and read or change every user's data in Supabase (the secret key bypasses row-level
+  security). Previews sit behind the team login, which limits who can open them but not what
+  a branch's own code does. To fix it:
+  1. Check again that the web build doesn't need them. In December 2026 nothing in the build
+     (`npx expo export --platform web`, `netlify.toml`, `app.json`, `metro.config.js`) read
+     either name; only the functions (`netlify/functions/`, `server/`) and the recipe-bank
+     scripts you run by hand do. The web bundle only mentions the names in help text.
+  2. In Netlify → Project configuration → Environment variables, set both to the
+     **Functions** scope only.
+  3. For deploy previews and branch deploys, either leave them unset (AI and daily limits are
+     then off on previews) or give them their own keys: a separate Claude API key with a low
+     spending limit, and the secret key of a separate staging Supabase project.
+  4. Redeploy main, then check that AI ideas, daily limits and Admin still work in production.
+
+  `STRIPE_SECRET_KEY` and `YOUTUBE_API_KEY` are already Functions scope only, but they're
+  set for deploy previews and branch deploys too, so step 3 applies to them as well.
 - **To do: turn on over-the-air updates** before the first store build. It's a one-time setup
   on your computer that needs your Expo account: log in, `eas update:configure`, add the
   `EXPO_PUBLIC_` variables on expo.dev, then a preview build. See "Shipping updates without a
