@@ -271,8 +271,9 @@ test.describe('Spending page', () => {
     await expect(page.getByText(t('food.spending.monthTitle'), { exact: true })).toBeVisible();
     await expect(page.getByText(`${t('food.spending.lines', { count: 1 })} · ${t('food.spending.trips', { count: 1 })}`, { exact: true })).toBeVisible();
     await expect(page.getByText(t('food.spending.pricesTitle'), { exact: true })).toBeVisible();
-    await expect(page.getByText('chicken breast', { exact: true })).toBeVisible();
-    await expect(page.getByText('$9.50', { exact: true })).toHaveCount(2); // this month, and the food's last price
+    // Under Your prices, and under What you spend the most on.
+    await expect(page.getByText('chicken breast', { exact: true })).toHaveCount(2);
+    await expect(page.getByText('$9.50', { exact: true })).toHaveCount(3); // this month, the in-store total, and the food's last price
 
     // The Food report's Spending card says the same and opens the page.
     await app.open('/report');
@@ -286,12 +287,167 @@ test.describe('Spending page', () => {
     await expect(price).toHaveValue('9.50');
     await price.fill('8.75');
     await app.button(t('food.spending.savePrice')).click();
-    await expect(page.getByText('$8.75', { exact: true })).toHaveCount(2);
+    await expect(page.getByText('$8.75', { exact: true })).toHaveCount(3);
     await expect(page.getByText('$9.50', { exact: true })).toHaveCount(0);
 
     // Take it out: back to empty.
     await app.button(t('food.spending.removeOf', { name: 'chicken breast' })).click();
     await expect(page.getByText(t('food.spending.emptyTitle'), { exact: true })).toBeVisible();
+  });
+});
+
+test.describe('Spending report', () => {
+  /** "2026-12-05" for a day of the month `ago` months back, local time. */
+  const dayOf = (ago: number, d: number) => {
+    const now = new Date();
+    const x = new Date(now.getFullYear(), now.getMonth() - ago, d);
+    return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+  };
+  const monthName = (ago: number, lang: string, opts: Intl.DateTimeFormatOptions) => {
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth() - ago, 1).toLocaleDateString(lang === 'es' ? 'es-MX' : 'en-US', opts);
+  };
+
+  test('months, kinds of food against the usual month, groups, stores, habits and what isn’t counted @desktop @es', async ({ app, page, t, control, lang }) => {
+    const email = 'reporter@e2e.test';
+    await app.injectSession(email);
+    await control.setPlan(email, 'paid', new Date(Date.now() + 30 * 864e5).toISOString());
+    await app.start('/spending');
+    await app.createHousehold('Report house');
+    const household = String((await control.rows('households'))[0].id);
+
+    // Three past months of $100 ground beef and $20 milk at Safeway; this month $142 of beef.
+    // One past month also has a $30 delivery order, and there's a price in Canadian dollars.
+    let id = 0;
+    const row = (name: string, paid: number, bought_at: string, store: string, extra: Record<string, unknown> = {}) => ({
+      id: `00000000-0000-4000-8000-${String(++id).padStart(12, '0')}`,
+      household_id: household,
+      name,
+      paid,
+      count: 1,
+      bought_at,
+      store,
+      source: 'receipt',
+      currency: 'USD',
+      receipt: `r-${bought_at}-${store}`,
+      ...extra,
+    });
+    await control.insert('prices', [
+      ...[1, 2, 3].flatMap((ago) => [row('ground beef', 100, dayOf(ago, 5), 'Safeway'), row('milk', 20, dayOf(ago, 5), 'Safeway')]),
+      row('milk', 30, dayOf(2, 9), 'Safeway · Instacart'),
+      row('ground beef', 142, dayOf(0, 1), 'Safeway'),
+      row('milk', 20, dayOf(0, 1), 'Safeway'),
+      row('lait', 5.25, dayOf(0, 1), 'Metro', { currency: 'CAD' }),
+    ]);
+    await app.open('/spending');
+
+    // Month by month: a bar for each month, the usual month, and a table to read.
+    await expect(page.getByText(t('food.spending.report.monthsTitle'), { exact: true })).toBeVisible();
+    const thisMonth = monthName(0, lang, { month: 'long', year: 'numeric' });
+    await expect(app.button(t('food.spending.report.monthBarSelected', { month: thisMonth, amount: '$162.00' }))).toBeVisible();
+    await expect(page.getByText(new RegExp(`^${t('food.spending.report.average', { amount: '$130.00', count: 3 }).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`))).toBeVisible();
+    await app.button(t('food.spending.report.showTable')).click();
+    await expect(page.getByText(monthName(2, lang, { month: 'long', year: 'numeric' }), { exact: true })).toBeVisible();
+    await expect(page.getByText('$150.00', { exact: true })).toBeVisible();
+    await app.button(t('food.spending.report.hideTable')).click();
+
+    // Where it went this month, against the usual month.
+    await expect(page.getByText(t('food.spending.report.leadMonth', { total: '$162.00', month: thisMonth }), { exact: false })).toBeVisible();
+    await expect(page.getByText(t('food.spending.report.moreThanUsual', { amount: '$42.00' }), { exact: true })).toBeVisible();
+    // This month isn't over: dairy is $10 under the usual month so far, which isn't said.
+    await expect(page.getByText(t('food.spending.report.lessThanUsual', { amount: '$10.00' }), { exact: true })).toHaveCount(0);
+
+    // Drill into meat: its groups.
+    await app.button(new RegExp(`^${t('groups.sections.meat')}: \\$142\\.00`), false).click();
+    await expect(page.getByText(t('groups.groups.beef_pork'), { exact: true })).toBeVisible();
+
+    // Another month: tap its bar.
+    const twoAgo = monthName(2, lang, { month: 'long', year: 'numeric' });
+    await app.button(t('food.spending.report.monthBar', { month: twoAgo, amount: '$150.00' })).click();
+    await expect(page.getByText(t('food.spending.report.leadMonth', { total: '$150.00', month: twoAgo }), { exact: true })).toBeVisible();
+    // A past month is compared in full: dairy $50 against the other past months' $20.
+    await expect(page.getByText(t('food.spending.report.moreThanUsual', { amount: '$30.00' }), { exact: true })).toBeVisible();
+
+
+    // The last 12 months.
+    await app.button(t('food.spending.report.period12')).click();
+    await expect(page.getByText(t('food.spending.report.leadPeriod', { total: '$552.00', perMonth: '$138.00' }), { exact: true })).toBeVisible();
+
+    // Stores: in the store and delivery apart; foods; habits.
+    await expect(page.getByText(t('food.spending.report.delivery'), { exact: true })).toBeVisible();
+    await expect(page.getByText('Safeway · Instacart', { exact: true })).toBeVisible();
+    await expect(page.getByText(t('food.spending.report.storeRow', { amount: '$522.00', count: 4, perTrip: '$130.50' }), { exact: true })).toBeVisible();
+    await expect(page.getByText(t('food.spending.report.foodsTitle'), { exact: true })).toBeVisible();
+    await expect(page.getByText(t('food.spending.report.times', { count: 4 }), { exact: true }).first()).toBeVisible();
+    await expect(page.getByText(t('food.spending.report.habitsTitle'), { exact: true })).toBeVisible();
+
+    // What isn't counted: the Canadian price, and before tax.
+    const cad = t('food.spending.report.currencyLine', { count: 1, currency: 'CAD', amount: '5.25 CAD' });
+    await expect(page.getByText(t('food.spending.report.notCounted', { list: cad }), { exact: true })).toBeVisible();
+    await expect(page.getByText(t('food.spending.report.coverage'), { exact: true })).toBeVisible();
+  });
+
+  test('which store is cheaper for the same item, and where most of the money goes @desktop @es', async ({ app, page, t, control }) => {
+    const email = 'comparer@e2e.test';
+    await app.injectSession(email);
+    await control.setPlan(email, 'paid', new Date(Date.now() + 30 * 864e5).toISOString());
+    await app.start('/spending');
+    await app.createHousehold('Compare house');
+    const household = String((await control.rows('households'))[0].id);
+    let id = 0;
+    const row = (name: string, paid: number, ago: number, store: string, extra: Record<string, unknown> = {}) => ({
+      id: `00000000-0000-4000-9000-${String(++id).padStart(12, '0')}`,
+      household_id: household,
+      name,
+      paid,
+      count: 1,
+      bought_at: dayOf(ago, 4),
+      store,
+      source: 'receipt',
+      currency: 'USD',
+      receipt: `r-${ago}-${store}`,
+      ...extra,
+    });
+    await control.insert('prices', [
+      // Milk by the gallon: 2 prices at each store. Aldi's middle is $3.30, Safeway's $4.60.
+      row('milk', 4.5, 1, 'Safeway', { size: '1 gal' }),
+      row('milk', 4.7, 2, 'Safeway', { size: '1 gal' }),
+      row('milk', 3.2, 1, 'Aldi', { size: '1 gal' }),
+      row('milk', 3.4, 2, 'Aldi', { size: '1 gal' }),
+      // Ground beef by the pound: Safeway $5.50/lb, its Instacart orders $6.50/lb.
+      row('ground beef', 10, 1, 'Safeway', { weight_lb: 2 }),
+      row('ground beef', 6, 2, 'Safeway', { weight_lb: 1 }),
+      row('ground beef', 9.6, 1, 'Safeway · Instacart', { weight_lb: 1.5 }),
+      row('ground beef', 6.6, 2, 'Safeway · Instacart', { weight_lb: 1 }),
+      // Eggs: only one price at Aldi, so no store is named cheaper.
+      row('eggs', 5, 1, 'Safeway', { size: '12 ct' }),
+      row('eggs', 5.2, 2, 'Safeway', { size: '12 ct' }),
+      row('eggs', 4, 1, 'Aldi', { size: '12 ct' }),
+      // Bread with no size: never compared.
+      row('bread', 3, 1, 'Safeway'),
+      row('bread', 3, 2, 'Safeway'),
+      row('bread', 2, 1, 'Aldi'),
+      row('bread', 2, 2, 'Aldi'),
+    ]);
+    await app.open('/spending');
+    // The comparison follows the period: over the last 12 months each store has 2 prices.
+    await expect(page.getByText(t('food.spending.report.dealsTitle'), { exact: true })).toBeVisible();
+    await app.button(t('food.spending.report.period12')).click();
+    await expect(page.getByText(t('food.spending.report.dealsWinner', { store: 'Aldi', count: 1, total: 2 }), { exact: true })).toBeVisible();
+    await expect(page.getByText('milk · 1 gal', { exact: true })).toBeVisible();
+    await expect(page.getByText(t('food.spending.report.dealSave', { pct: 28, store: 'Aldi' }), { exact: true })).toBeVisible();
+    await expect(page.getByText('Aldi: $3.30; Safeway: $4.60', { exact: true })).toBeVisible();
+    await expect(page.getByText(`ground beef · ${t('food.spending.report.dealPerLb')}`, { exact: true })).toBeVisible();
+    await expect(page.getByText(t('food.spending.report.dealSave', { pct: 15, store: 'Safeway' }), { exact: true })).toBeVisible();
+    await expect(page.getByText(`Safeway: $5.50/lb; Safeway · Instacart: $6.50/lb (${t('food.spending.report.dealDelivery')})`, { exact: true })).toBeVisible();
+    await expect(page.getByText('eggs · 12 ct', { exact: true })).toBeVisible();
+    await expect(page.getByText(t('food.spending.report.dealFew'), { exact: true })).toBeVisible();
+    await expect(page.getByText(`Aldi: $4.00 (${t('food.spending.report.dealOnePrice')}); Safeway: $5.10`, { exact: true })).toBeVisible();
+    await expect(page.getByText(/^bread · /)).toHaveCount(0);
+
+    // Where most of the money goes, and that online orders are a store of their own.
+    await expect(page.getByText(t('food.spending.report.storesTop', { store: 'Safeway', amount: '$41.40', share: 57 }), { exact: true })).toBeVisible();
+    await expect(page.getByText(t('food.spending.report.storesLead'), { exact: true })).toBeVisible();
   });
 });
 

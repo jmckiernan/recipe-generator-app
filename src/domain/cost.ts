@@ -491,17 +491,21 @@ export function wasteCost(log: LogEvent[], today: Date = new Date()): WasteCost 
   const out: WasteCost = { total: 0, month: 0, lastMonth: 0 };
   for (const e of log) {
     if (e.outcome !== 'tossed') continue;
-    // Off a receipt: what you paid for it, by how much was left.
-    const bought = e.priceId ? book.byUid.get(e.priceId) : undefined;
-    const cost = bought
-      ? paidFor(bought, totalAmount({ count: e.count ?? bought.count, qtyLevel: e.qtyLevel ?? 'full' }))
-      : amountCost(e.name, e.count, e.qtyLevel);
+    const cost = tossedCost(e);
     out.total += cost;
     const ago = monthsAgo(e.loggedAt, today);
     if (ago === 0) out.month += cost;
     else if (ago === 1) out.lastMonth += cost;
   }
   return out;
+}
+
+/** What one tossed entry cost: what you paid when it came off a receipt (by how much was left), else your price or the typical one. */
+export function tossedCost(e: Pick<LogEvent, 'name' | 'count' | 'qtyLevel' | 'priceId'>): number {
+  const bought = e.priceId ? book.byUid.get(e.priceId) : undefined;
+  return bought
+    ? paidFor(bought, totalAmount({ count: e.count ?? bought.count, qtyLevel: e.qtyLevel ?? 'full' }))
+    : amountCost(e.name, e.count, e.qtyLevel);
 }
 
 /** The "how this is worked out" note shown with money figures. */

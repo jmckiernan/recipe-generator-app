@@ -369,12 +369,51 @@ off My food and the recipe screens: they live on their own **Spending** page.
 - **Recipe cards** no longer show a cost all the time (budget mode still does). The recipe
   page keeps its "≈$2.40 a serving" line.
 - **The Spending page** (the sidebar's **Spending** on wide screens; Food report → See
-  spending; or See spending on the Scan screen after adding a receipt or online order): spent this month, things bought and
-  shopping trips, what tossed food cost and its share of what you spent, last month's total;
-  the meals you cooked this month with their cost a serving and for the whole recipe; and
-  **Your prices** by food, where you can fix a price, take one out, or type one in for food
-  bought without a receipt. It's a paid feature by default (Admin → Features); receipt prices
-  are saved, and the budget bar uses them, on every plan.
+  spending; or See spending on the Scan screen after adding a receipt or online order) is a
+  report on grocery money, worked out on the device from the prices (`src/domain/spendingReport.ts`, no AI):
+  - **This month:** spent, things bought and shopping trips, what tossed food cost and its
+    share of what you spent, last month's total.
+  - **Month by month:** a bar for each of the last 12 months (from the first with prices),
+    with a dashed line at your usual month: the average of past months that have prices
+    (empty months and this unfinished one are left out). Tap a bar to see that month below;
+    "Show as a table" lists the figures.
+  - **Where it went:** spend and share by section of My food (Meat & seafood, Dairy &
+    eggs, …, the same sections and groups as the Food report) for the chosen month or the
+    last 3 / 12 months. For one month each section says how it compares with your usual
+    month ("$42.00 more than your usual month") once there are 2 other past months with
+    prices; for 3 / 12 months, what it comes to a month. Tap a section for its groups.
+    This month isn't over, so it's never called less than usual (only more, or about the
+    same), and Month by month never names it the least.
+  - **What you spend the most on** (foods) and **Where you shop**: the store most of the
+    money goes to, then each store with its trips and what a trip comes to, in-store and
+    delivery apart. An online order is a store of its own ("Safeway · Instacart", or a
+    delivery app's name) under Delivery.
+  - **Which store is cheaper**, by kind of food, for the period chosen under Where it
+    went: for each food bought at two or more stores, each store's price (the middle of its
+    prices) and how much less the cheapest is, and per kind which store was cheapest for
+    how many of the foods bought at more than one store. Like with like only: the same food
+    (`matchName`) in the same pack size (`parseSize`, so "2 lb" and "32 oz" match) or per
+    pound, any brand. Stores match as in Where you shop (case and punctuation don't
+    matter). A store's figure from a single price says "based on 1 price", and a cheaper
+    store is named only when the two cheapest both have 2 or more prices ("Too few prices
+    to say" until then); within 5% reads "About the same". Prices with no store or no known
+    size aren't compared, and online orders are compared as their own store, marked
+    delivery.
+  - **Habits worth a look:** up to 4 plain observations from your own data: the section
+    that grew the most lately (last 3 past months against before), a food bought and tossed
+    again and again, a food whose latest price is well above what you usually pay for the
+    same size (or per pound), delivery's share of the year, and the section most money
+    goes to. Each needs enough data behind it before it shows.
+  - **What tossed food cost, by kind** (the last 3 months, from the used/tossed log, the
+    same costs as the Food report) and **Meals you cooked this month** with their cost a
+    serving.
+  - **Your prices** by food, where you can fix a price, take one out, or type one in for
+    food bought without a receipt.
+  - **About these figures:** only what was scanned or typed counts, before tax; how many
+    prices were typed; prices in other currencies are named and left out.
+  It's a paid feature by default (Admin → Features); receipt prices are saved, and the
+  budget bar uses them, on every plan. The figures are built in one pass over the prices
+  per change, so a year of receipts stays quick.
 - **Shared with the household** along with My food (the Food sharing choice covers both). It
   needs `supabase/migrations/0023_prices.sql`; until it's run, prices stay on the phone they
   were added on, and food syncs without its `price_id`.
