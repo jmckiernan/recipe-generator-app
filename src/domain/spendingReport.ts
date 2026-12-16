@@ -16,7 +16,7 @@ import { classify, GROUPS, SECTIONS, type GroupId, type SectionId } from './taxo
 import { matchName } from './normalize';
 import { tossedCost } from './cost';
 import type { LogEvent } from './insights';
-import { counts, formatMoney, plainWords, type Purchase } from './prices';
+import { counts, formatMoney, parseSize, plainWords, type Purchase } from './prices';
 import { t as tr } from '../i18n';
 
 /** "2026-12". */
@@ -99,8 +99,28 @@ interface MonthBucket extends Tally {
 interface UnitPrice {
   day: string;
   name: string;
+  /** 'lb', a pack size ("weight|32"), or 'none' when the size isn't known (never compared). */
   unit: string;
+  /** The size as printed, for showing which pack is compared. */
+  size?: string;
   price: number;
+  /** plainWords of the store ('' when none was given), and as printed. */
+  store: string;
+  storeName: string;
+}
+
+/**
+ * What one purchase is compared by: per pound for food sold by weight, else its pack size
+ * in base units (domain/prices parseSize: "32 oz" and "2 lb" are both ounces, rounded so
+ * "32 oz" and "32oz" match). 'none' when the size can't be told: such prices are never
+ * compared with others, since two packs of unknown size may not be the same amount.
+ */
+export function unitOf(p: Pick<Purchase, 'weightLb' | 'size'>): string {
+  if (p.weightLb) return 'lb';
+  const size = parseSize(p.size);
+  if (size) return `${size.family}|${Math.round(size.value * 10) / 10}`;
+  const words = plainWords(p.size ?? '');
+  return words ? `text|${words}` : 'none';
 }
 
 export interface OtherCurrency {
@@ -179,10 +199,10 @@ export function buildSpendIndex(purchases: Purchase[], today: Date = new Date(),
     s.lines += 1;
     s.trips.add(trip);
 
-    const unit = p.weightLb ? 'lb' : `pack|${plainWords(p.size ?? '')}`;
+    // A line of 3 tubs at "32 oz" each: the price of one tub.
     const price = p.weightLb ? p.paid / p.weightLb : p.paid / Math.max(1, p.count);
     const list = units.get(key);
-    const u = { day: p.boughtAt, name: p.name, unit, price };
+    const u: UnitPrice = { day: p.boughtAt, name: p.name, unit: unitOf(p), size: p.size, price, store: storeKey, storeName: s.name };
     if (list) list.push(u);
     else units.set(key, [u]);
   }
@@ -466,6 +486,125 @@ export function tossedBySection(log: LogEvent[], months: MonthKey[]): TossedSpen
   return [...out.values()].map((s) => ({ ...s, cost: round2(s.cost) })).sort((a, b) => b.cost - a.cost || a.section.localeCompare(b.section));
 }
 
+// ---------- Which store is cheaper ----------
+//
+// Like with like only: the same food (matchName) in the same unit, per pound or the same
+// pack size (unitOf), any brand. A store needs DEAL_MIN_PRICES of those over the report's
+// months, and its price is their middle one, so one sale or one misread doesn't decide it.
+// Prices with no store, or no size known, aren't compared. Online orders keep their own
+// store name ("Safeway · Instacart"), so delivery is compared as a store of its own.
+
+/** Prices of the same food and unit a store needs before it's compared. */
+export const DEAL_MIN_PRICES = 2;
+/** Cheaper by at least this share to name a cheaper store; closer is "about the same". */
+export const DEAL_MIN_SHARE = 0.05;
+
+export interface StorePrice {
+  /** plainWords of the store. */
+  key: string;
+  name: string;
+  delivery: boolean;
+  /** The middle of its prices: per pound, or per pack of this size. */
+  price: number;
+  /** Prices behind it. */
+  prices: number;
+}
+
+export interface ItemDeal {
+  /** The food (matchName). */
+  food: string;
+  /** As last bought. */
+  name: string;
+  section: SectionId;
+  perLb: boolean;
+  /** The pack size as printed, for a pack. */
+  size?: string;
+  /** Cheapest first. */
+  stores: StorePrice[];
+  /** The cheapest store's key, when it's cheaper than the next by DEAL_MIN_SHARE or more. */
+  cheapest?: string;
+  /** How much less the cheapest is than the next, 0–100. */
+  savePct?: number;
+}
+
+export interface StoreWins {
+  key: string;
+  name: string;
+  /** Items it was cheapest for. */
+  wins: number;
+}
+
+export interface SectionDeals {
+  section: SectionId;
+  /** Items compared in this section, most-bought first. */
+  items: ItemDeal[];
+  /** Stores that were cheapest for at least one item, most wins first. */
+  winners: StoreWins[];
+}
+
+/** Which store is cheaper for the same items, by kind of food, over the report's months. */
+export function storeDeals(ix: SpendIndex): SectionDeals[] {
+  const sections = new Map<SectionId, (ItemDeal & { bought: number })[]>();
+  const delivery = new Map<string, boolean>();
+  for (const b of ix.buckets.values()) for (const [k, st] of b.stores) delivery.set(k, st.delivery);
+  for (const [food, list] of ix.units) {
+    const byUnit = new Map<string, UnitPrice[]>();
+    for (const u of list) {
+      if (u.unit === 'none' || !u.store) continue;
+      const l = byUnit.get(u.unit);
+      if (l) l.push(u);
+      else byUnit.set(u.unit, [u]);
+    }
+    for (const [unit, prices] of byUnit) {
+      const byStore = new Map<string, UnitPrice[]>();
+      for (const u of prices) {
+        const l = byStore.get(u.store);
+        if (l) l.push(u);
+        else byStore.set(u.store, [u]);
+      }
+      const stores: StorePrice[] = [...byStore]
+        .filter(([, l]) => l.length >= DEAL_MIN_PRICES)
+        .map(([key, l]) => ({ key, name: l[l.length - 1].storeName, delivery: delivery.get(key) ?? false, price: round2(median(l.map((u) => u.price))), prices: l.length }))
+        .sort((a, b) => a.price - b.price || a.name.localeCompare(b.name));
+      if (stores.length < 2) continue;
+      const last = prices[prices.length - 1];
+      const [first, second] = stores;
+      const save = second.price > 0 ? (second.price - first.price) / second.price : 0;
+      const section = GROUPS[classify(last.name)].section;
+      const deal: ItemDeal & { bought: number } = {
+        food,
+        name: last.name,
+        section,
+        perLb: unit === 'lb',
+        ...(unit === 'lb' || !last.size ? {} : { size: last.size }),
+        stores,
+        ...(save >= DEAL_MIN_SHARE ? { cheapest: first.key, savePct: Math.round(save * 100) } : {}),
+        bought: prices.length,
+      };
+      const l = sections.get(section);
+      if (l) l.push(deal);
+      else sections.set(section, [deal]);
+    }
+  }
+  return [...sections]
+    .map(([section, items]) => {
+      const wins = new Map<string, StoreWins>();
+      for (const it of items) {
+        if (!it.cheapest) continue;
+        const st = it.stores[0];
+        const w = wins.get(st.key) ?? { key: st.key, name: st.name, wins: 0 };
+        w.wins += 1;
+        wins.set(st.key, w);
+      }
+      return {
+        section,
+        items: items.sort((a, b) => b.bought - a.bought || a.name.localeCompare(b.name)).map(({ bought: _b, ...it }) => it),
+        winners: [...wins.values()].sort((a, b) => b.wins - a.wins || a.name.localeCompare(b.name)),
+      };
+    })
+    .sort((a, b) => b.items.length - a.items.length || a.section.localeCompare(b.section));
+}
+
 // ---------- Observations ----------
 
 export type Observation =
@@ -493,11 +632,11 @@ const DELIVERY_MIN = 10;
 
 const daysBetween = (from: string, to: string) => Math.round((Date.parse(`${to}T12:00:00`) - Date.parse(`${from}T12:00:00`)) / 86_400_000);
 
-const median = (xs: number[]) => {
+function median(xs: number[]): number {
   const s = [...xs].sort((a, b) => a - b);
   const m = s.length >> 1;
   return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
-};
+}
 
 /** The section spending has grown the most in, lately against before, if any grew by enough. */
 function growing(ix: SpendIndex): Observation | undefined {
@@ -567,7 +706,7 @@ function pricier(ix: SpendIndex, today: Date): Observation | undefined {
   let bestRise = 0;
   for (const list of ix.units.values()) {
     const last = list[list.length - 1];
-    if (daysBetween(last.day, day) > PRICIER_MIN.days) continue;
+    if (last.unit === 'none' || daysBetween(last.day, day) > PRICIER_MIN.days) continue;
     const earlier = list.slice(0, -1).filter((u) => u.unit === last.unit && u.day < last.day);
     if (earlier.length < PRICIER_MIN.earlier) continue;
     const usual = median(earlier.map((u) => u.price));

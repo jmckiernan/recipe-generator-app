@@ -30,10 +30,12 @@ import {
   observations,
   observationText,
   sectionName,
+  storeDeals,
   topFoods,
   tossedBySection,
   usualText,
   type CategorySpend,
+  type ItemDeal,
   type MonthKey,
   type Period,
   type StoreSpend,
@@ -51,6 +53,8 @@ import { useT } from '../i18n/LanguageProvider';
 const FOOD_ROWS = 25;
 /** Foods listed under What you spend the most on. */
 const TOP_FOODS = 8;
+/** Items listed for each kind of food under Which store is cheaper. */
+const DEAL_ROWS = 4;
 
 type PeriodChoice = 'month' | 3 | 12;
 
@@ -97,6 +101,7 @@ export default function SpendingScreen() {
   const notes = useMemo(() => (log ? observations(ix, log, new Date(`${day}T12:00:00`)) : []), [ix, log, day]);
   const tossed = useMemo(() => (log ? tossedBySection(log, lastMonths(new Date(`${day}T12:00:00`), 3)) : []), [log, day]);
   const foods = useMemo(() => pricesByFood(purchases), [purchases]);
+  const deals = useMemo(() => storeDeals(ix), [ix]);
 
   if (locked) {
     return (
@@ -269,15 +274,44 @@ export default function SpendingScreen() {
     </Card>
   );
 
+  const topStore = [...stores.inStore, ...stores.delivery].filter((r) => r.key !== '').sort((a, b) => b.spent - a.spent)[0];
   const storesCard = (stores.inStore.length > 0 || stores.delivery.length > 0) && (
     <Card>
       <H2>{t('food.spending.report.storesTitle')}</H2>
-      {stores.delivery.length > 0 && <Muted>{t('food.spending.report.storesLead')}</Muted>}
+      {topStore && (
+        <Muted>{t('food.spending.report.storesTop', { store: topStore.name, amount: formatMoney(topStore.spent), share: topStore.share })}</Muted>
+      )}
+      <Muted>{t('food.spending.report.storesLead')}</Muted>
       {stores.inStore.length > 0 && (
         <StoreGroup title={t('food.spending.report.inStore')} total={stores.inStoreTotal} rows={stores.inStore} />
       )}
       {stores.delivery.length > 0 && (
         <StoreGroup title={t('food.spending.report.delivery')} total={stores.deliveryTotal} rows={stores.delivery} />
+      )}
+    </Card>
+  );
+
+  const dealsCard = hasPrices && (
+    <Card>
+      <H2>{t('food.spending.report.dealsTitle')}</H2>
+      <Muted>{t('food.spending.report.dealsLead')}</Muted>
+      {deals.length === 0 ? (
+        <Muted>{t('food.spending.report.dealsEmpty')}</Muted>
+      ) : (
+        deals.map((d) => (
+          <View key={d.section} style={{ gap: 6, borderTopWidth: 1, borderTopColor: C.border, paddingTop: 8 }}>
+            <Text style={{ color: C.text, fontWeight: '700' }}>{sectionLabel(d.section)}</Text>
+            <Muted>
+              {d.winners.length
+                ? d.winners.map((w) => t('food.spending.report.dealsWinner', { store: w.name, count: w.wins, total: d.items.length })).join(' · ')
+                : t('food.spending.report.dealsNoWinner')}
+            </Muted>
+            {d.items.slice(0, DEAL_ROWS).map((it) => (
+              <DealRow key={`${it.food}|${it.perLb ? 'lb' : it.size ?? ''}`} deal={it} />
+            ))}
+            {d.items.length > DEAL_ROWS && <Muted>{t('food.spending.report.dealsMore', { count: d.items.length - DEAL_ROWS })}</Muted>}
+          </View>
+        ))
       )}
     </Card>
   );
@@ -409,6 +443,7 @@ export default function SpendingScreen() {
           <>
             {foodsCard}
             {storesCard}
+            {dealsCard}
             {tossedCard}
             <AddPrice onAdded={refresh} />
             {about}
@@ -484,6 +519,26 @@ function StoreGroup({ title, total, rows }: { title: string; total: number; rows
           <Muted>{t('food.spending.report.storeRow', { amount: formatMoney(r.spent), count: r.trips, perTrip: formatMoney(r.perTrip) })}</Muted>
         </View>
       ))}
+    </View>
+  );
+}
+
+/** One item compared between stores: each store's price, cheapest first, and how much less the cheapest is. */
+function DealRow({ deal }: { deal: ItemDeal }) {
+  const { t } = useT();
+  const C = useColors();
+  const unit = deal.perLb ? t('food.spending.report.dealPerLb') : deal.size;
+  const price = (n: number) => (deal.perLb ? `${formatMoney(n)}/lb` : formatMoney(n));
+  const cheapest = deal.stores[0];
+  return (
+    <View style={{ gap: 2, paddingLeft: 8 }}>
+      <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap', gap: 12 }}>
+        <Text style={{ color: C.text, flexShrink: 1 }}>{[deal.name, unit].filter(Boolean).join(' · ')}</Text>
+        <Text style={{ color: C.text, fontWeight: '600' }}>
+          {deal.cheapest ? t('food.spending.report.dealSave', { pct: deal.savePct ?? 0, store: cheapest.name }) : t('food.spending.report.dealSame')}
+        </Text>
+      </Row>
+      <Muted>{deal.stores.map((s) => t('food.spending.report.dealPrice', { store: s.name, price: price(s.price) })).join('; ')}</Muted>
     </View>
   );
 }

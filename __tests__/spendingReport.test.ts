@@ -18,8 +18,10 @@ import {
   observations,
   observationText,
   shiftMonth,
+  storeDeals,
   topFoods,
   tossedBySection,
+  unitOf,
   usualText,
 } from '../src/domain/spendingReport';
 import { addTypedPrice, deletePurchase, listPurchases } from '../src/db/prices';
@@ -345,6 +347,123 @@ describe('observations', () => {
   });
 });
 
+describe('which store is cheaper', () => {
+  const at2 = (name: string, paid: number, store: string, day: string, extra: Partial<Purchase> = {}) =>
+    buy(name, paid, day, { store, receipt: `${store}-${day}`, ...extra });
+
+  it('compares like with like: the same pack size, or per pound', () => {
+    expect(unitOf({ size: '32 oz' })).toBe(unitOf({ size: '32oz' }));
+    expect(unitOf({ size: '2 lb' })).toBe(unitOf({ size: '32 oz' }));
+    expect(unitOf({ size: '16 oz' })).not.toBe(unitOf({ size: '32 oz' }));
+    expect(unitOf({ size: '1 gal' })).toBe('volume|768');
+    expect(unitOf({ weightLb: 1.4, size: '1 lb' })).toBe('lb');
+    expect(unitOf({})).toBe('none');
+    expect(unitOf({ size: 'family pack' })).toBe('text|family pack');
+  });
+
+  it('names the cheaper store from at least 2 prices at each, by the middle price', () => {
+    const ix = buildSpendIndex(
+      [
+        at2('milk', 4.5, 'Safeway', '2026-10-01', { size: '1 gal' }),
+        at2('milk', 4.7, 'Safeway', '2026-11-01', { size: '1 gal' }),
+        at2('milk', 3.2, 'Aldi', '2026-10-08', { size: '1 gal' }),
+        at2('whole milk', 3.4, 'ALDI', '2026-11-08', { size: '128 fl oz' }),
+        at2('milk', 1.0, 'Aldi', '2026-11-09', { size: 'half gallon' }), // another size: not in this comparison
+      ],
+      today,
+    );
+    const [dairy] = storeDeals(ix);
+    expect(dairy.section).toBe('dairy');
+    expect(dairy.items).toHaveLength(1);
+    expect(dairy.items[0]).toMatchObject({
+      food: 'milk',
+      perLb: false,
+      size: '128 fl oz',
+      cheapest: 'aldi',
+      savePct: 28,
+      stores: [
+        { key: 'aldi', price: 3.3, prices: 2 },
+        { key: 'safeway', name: 'Safeway', price: 4.6, prices: 2 },
+      ],
+    });
+    expect(dairy.winners).toEqual([{ key: 'aldi', name: 'ALDI', wins: 1 }]);
+  });
+
+  it('never decides from a single price, different sizes, no size or no store', () => {
+    const one = buildSpendIndex(
+      [at2('milk', 4.5, 'Safeway', '2026-10-01', { size: '1 gal' }), at2('milk', 4.6, 'Safeway', '2026-11-01', { size: '1 gal' }), at2('milk', 3, 'Aldi', '2026-11-02', { size: '1 gal' })],
+      today,
+    );
+    expect(storeDeals(one)).toEqual([]);
+    const sizes = buildSpendIndex(
+      [
+        at2('yogurt', 5, 'Safeway', '2026-10-01', { size: '32 oz' }),
+        at2('yogurt', 5, 'Safeway', '2026-11-01', { size: '32 oz' }),
+        at2('yogurt', 1.5, 'Aldi', '2026-10-02', { size: '5.3 oz' }),
+        at2('yogurt', 1.5, 'Aldi', '2026-11-02', { size: '5.3 oz' }),
+      ],
+      today,
+    );
+    expect(storeDeals(sizes)).toEqual([]);
+    const unknown = buildSpendIndex(
+      [
+        at2('bread', 3, 'Safeway', '2026-10-01'),
+        at2('bread', 3, 'Safeway', '2026-11-01'),
+        at2('bread', 2, 'Aldi', '2026-10-02'),
+        at2('bread', 2, 'Aldi', '2026-11-02'),
+        buy('bread', 1, '2026-11-03', { size: '20 oz', receipt: undefined, source: 'typed' }),
+        buy('bread', 1, '2026-11-04', { size: '20 oz', receipt: undefined, source: 'typed' }),
+      ],
+      today,
+    );
+    expect(storeDeals(unknown)).toEqual([]);
+  });
+
+  it('per pound for food sold by weight, a close call as about the same, delivery as its own store', () => {
+    const ix = buildSpendIndex(
+      [
+        at2('ground beef', 10, 'Safeway', '2026-10-01', { weightLb: 2 }),
+        at2('ground beef', 6, 'Safeway', '2026-11-01', { weightLb: 1 }),
+        at2('ground beef', 9.6, 'Safeway · Instacart', '2026-10-05', { weightLb: 1.5 }),
+        at2('ground beef', 6.6, 'Safeway · Instacart', '2026-11-05', { weightLb: 1 }),
+        at2('chicken breast', 9, 'Safeway', '2026-10-01', { size: '2 lb' }),
+        at2('chicken breast', 9.1, 'Safeway', '2026-11-01', { size: '2 lb' }),
+        at2('chicken breast', 9.2, 'Aldi', '2026-10-02', { size: '32 oz' }),
+        at2('chicken breast', 9.2, 'Aldi', '2026-11-02', { size: '32 oz' }),
+      ],
+      today,
+    );
+    const [meat] = storeDeals(ix);
+    const beef = meat.items.find((i) => i.food === 'ground beef')!;
+    expect(beef).toMatchObject({ perLb: true, cheapest: 'safeway', savePct: 15 });
+    expect(beef.stores.map((s) => [s.name, s.price, s.delivery])).toEqual([
+      ['Safeway', 5.5, false],
+      ['Safeway · Instacart', 6.5, true],
+    ]);
+    expect(beef.size).toBeUndefined();
+    const chicken = meat.items.find((i) => i.food === 'chicken breast')!;
+    expect(chicken.cheapest).toBeUndefined();
+    expect(chicken.stores.map((s) => s.name)).toEqual(['Safeway', 'Aldi']);
+    expect(meat.winners).toEqual([{ key: 'safeway', name: 'Safeway', wins: 1 }]);
+  });
+
+  it('counts the units of a line: 3 tubs on one line are 3 at a third of it', () => {
+    const ix = buildSpendIndex(
+      [
+        at2('yogurt', 15, 'Safeway', '2026-10-01', { size: '32 oz', count: 3 }),
+        at2('yogurt', 5, 'Safeway', '2026-11-01', { size: '32 oz' }),
+        at2('yogurt', 4, 'Aldi', '2026-10-02', { size: '32 oz' }),
+        at2('yogurt', 8, 'Aldi', '2026-11-02', { size: '32 oz', count: 2 }),
+      ],
+      today,
+    );
+    expect(storeDeals(ix)[0].items[0].stores.map((s) => [s.name, s.price])).toEqual([
+      ['Aldi', 4],
+      ['Safeway', 5],
+    ]);
+  });
+});
+
 describe('a year of receipts', () => {
   it('builds the index and every figure quickly', () => {
     const foods = ['chicken breast', 'ground beef', 'milk', 'eggs', 'spinach', 'apples', 'bread', 'rice', 'cheddar cheese', 'yogurt', 'salmon', 'bananas', 'onions', 'pasta', 'coffee'];
@@ -365,6 +484,7 @@ describe('a year of receipts', () => {
     topFoods(ix, { kind: 'last', months: 12 });
     byStore(ix, { kind: 'last', months: 12 });
     observations(ix, [], today);
+    storeDeals(ix);
     const ms = performance.now() - t0;
     expect(rows).toHaveLength(12);
     expect(rows.reduce((s, r) => s + r.lines, 0)).toBe(6000);

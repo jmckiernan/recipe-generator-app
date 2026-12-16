@@ -382,9 +382,17 @@ off My food and the recipe screens: they live on their own **Spending** page.
     last 3 / 12 months. For one month each section says how it compares with your usual
     month ("$42.00 more than your usual month") once there are 2 other past months with
     prices; for 3 / 12 months, what it comes to a month. Tap a section for its groups.
-  - **What you spend the most on** (foods) and **Where you shop**, with in-store and
-    delivery apart (an order saved as "Store · App", or a delivery app's name), trips and
-    what a trip comes to.
+  - **What you spend the most on** (foods) and **Where you shop**: the store most of the
+    money goes to, then each store with its trips and what a trip comes to, in-store and
+    delivery apart. An online order is a store of its own ("Safeway · Instacart", or a
+    delivery app's name) under Delivery.
+  - **Which store is cheaper**, by kind of food: for each food bought at two or more
+    stores, each store's price and how much less the cheapest is, and per kind which store
+    was cheaper for how many items. Like with like only: the same food (`matchName`) in the
+    same pack size (`parseSize`, so "2 lb" and "32 oz" match) or per pound, any brand. A
+    store needs 2 or more such prices over the 12 months, and its price is their middle
+    one; within 5% reads "About the same". Prices with no store or no known size aren't
+    compared, and online orders are compared as their own store.
   - **Habits worth a look:** up to 4 plain observations from your own data: the section
     that grew the most lately (last 3 past months against before), a food bought and tossed
     again and again, a food whose latest price is well above what you usually pay for the
