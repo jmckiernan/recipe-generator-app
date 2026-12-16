@@ -92,6 +92,23 @@ and Claude for fresh recipe ideas.
     prep day and thaw it midweek". Puddings, cream pies, toppings and treats made to eat at
     once (sundaes, mug cakes) never qualify. The card says how it keeps, Swap offers
     another, and its shopping joins the list. Desserts are never one of the dishes.
+- **Trip mode** (going out of town: "🧳 Going away?" on Tonight, **Going away** in the
+  sidebar, or "Going away? Plan your food →" on My food). Pick the day you leave (today or
+  the next six days) and how many nights you're away. Food in the fridge or pantry that
+  won't last until the day after you're back (or is marked Use soon) is sorted; the freezer
+  is left alone.
+  - **Dinners before you go** are planned like the week plan, using that food first, with
+    "Add to list" for what they need.
+  - The rest goes under **Freeze it** (with how: blanch, slice, portion, wrap flat),
+    **Cook it, then freeze** (mushrooms, potatoes, sour cream), **Give it away** (lettuce,
+    cucumbers, mayo, dips), **Past its date** (check it first) or **Fine until you're back**.
+    **Freeze it** and **Freeze all** move food to the freezer with a new date, **Gave it
+    away** and **Tossed** take it off My food, and **Recipes** opens recipes that use it.
+  - How each food freezes is a hand-checked table (`src/domain/freezing.ts`), going by the
+    last word of its name ("spinach dip" is a dip, "chicken broth" is broth). No AI: it's
+    food-safety advice, so it's the same every time.
+  - **Save my trip** keeps the dates on this device only (not shared with your household).
+    Tonight then shows "Trip Fri 12/19: 6 foods to use or freeze" until you're back.
 - **AI ideas** take a Lighter/Classic/Hearty style too.
 - **Running low soon** (List tab): learns how often you buy each food ("milk about every 6
   days") from this device's history and suggests it a day or two before you usually run out:
