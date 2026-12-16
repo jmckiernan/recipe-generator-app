@@ -159,6 +159,26 @@ Already in the app:
 
 ---
 
+## Worth paying for later, once revenue covers it
+
+### 27. Read recipes from video captions
+- The problem: many cooking videos say the recipe out loud but never write it in the description, so "Get recipe" finds nothing.
+- Today (built December 15, 2026): video cards show whether a written recipe is likely, and "Write one with AI" covers videos without one.
+- Captions would fix most of these. The spoken steps would go into the same AI read the app already does, at about $0.0005 per video on Haiku.
+- The free route doesn't work. Tested December 16, 2026: YouTube refused caption requests from Netlify's servers ("Sign in to confirm you're not a bot") for every cooking video tried. The official YouTube API only gives captions to the video's owner.
+- Paid routes (listed prices, December 2026; check before buying):
+  - **Transcript API service** (preferred), e.g. Supadata or an Apify transcript scraper: roughly $1–10 per 1,000 transcripts. Many charge nothing when a video has no captions, and the vendor deals with YouTube's blocks.
+  - **Residential proxy**, so the server's requests look like a home connection: roughly $1–15 per GB. This takes more setup, and some low-cost proxy networks ran into legal trouble in 2026, so use a reputable provider.
+  - Both still use unofficial access to YouTube. They can break when YouTube changes something, and they carry some terms-of-service risk.
+- Rough cost: 10,000 caption reads a month would be about $10–100 for transcripts plus about $5 of AI.
+- Keep the cost down:
+  - fetch captions only when the description has no recipe;
+  - cache each video's transcript;
+  - consider making it a paid-plan feature.
+- When it makes sense: "no written recipe" is a common complaint, and subscription revenue comfortably covers the monthly bill.
+
+---
+
 ## Cost side (profit too)
 - Serve from the recipe bank before calling the AI. Every bank hit is nearly free compared with a live generation.
 - Done: every AI feature runs on Claude Haiku 5.5 by default, about a fortieth of the Opus price; Admin → Stats shows the measured cost per feature and per person.
