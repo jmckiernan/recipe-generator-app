@@ -392,10 +392,28 @@ async function rewriteHighProtein(r: HighProteinRequest, tally?: AiTally, pick: 
 
 // ---------- Receipt scanning (Claude vision) ----------
 
-const ReceiptRequestSchema = z.object({
+const ImageSchema = z.object({
   imageBase64: z.string().min(100),
   mediaType: z.enum(['image/jpeg', 'image/png', 'image/webp']),
 });
+
+/** Most screenshots one online order is read from: a long order runs to several screens. */
+export const MAX_ORDER_SCREENSHOTS = 6;
+
+// A paper receipt is one photo. An online order (Instacart, Walmart, Amazon Fresh…) is
+// one to six screenshots of it, with the person's own date so "Delivered Dec 3" gets
+// the right year.
+const ReceiptRequestSchema = z.union([
+  ImageSchema.extend({ kind: z.literal('receipt').optional() }),
+  z.object({
+    kind: z.literal('order'),
+    images: z.array(ImageSchema).min(1).max(MAX_ORDER_SCREENSHOTS),
+    today: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/)
+      .optional(),
+  }),
+]);
 
 /** What the AI must send back for a receipt. Exported so tests can check fixture replies. */
 export const ReceiptSchema = z.object({
@@ -421,30 +439,70 @@ Keep the name generic, without the brand; put the brand and pack size in their o
 Prices: the amount charged for the line, before tax. "2 @ 1.99" is count 2, price 3.98. A coupon or discount line right under an item comes off that item's price; leave out discounts on the whole order. For food sold by weight ("1.32 lb @ 5.99/lb"), give the weight and the line's price.
 If a line is unreadable, leave it out rather than guessing. If only its price is unreadable, give price 0.`;
 
-async function readReceipt(r: z.infer<typeof ReceiptRequestSchema>, tally?: AiTally, pick: AiModelChoice = aiModelFor('reading')) {
+/** What the AI must send back for an online order: a receipt, plus the app it was ordered on. */
+export const OrderSchema = ReceiptSchema.extend({
+  store: z.string().describe('the store the food came from, e.g. "Safeway" or "Costco"; empty string if not shown'),
+  service: z
+    .string()
+    .describe('the app or website the order was placed on, e.g. "Instacart", "Walmart", "Amazon Fresh"; empty string if not shown'),
+  date: z.string().describe('delivery or pickup date as YYYY-MM-DD, or the order date if that is all that is shown; else empty string'),
+});
+
+const ORDER_SYSTEM = `You read online grocery orders for a kitchen inventory app, from screenshots of the order in a store's or delivery service's app or website (Instacart, Walmart, Amazon Fresh, Kroger, Target, Shipt and the like).
+The screenshots are in order and may overlap: an item repeated or cut off where one screenshot ends and the next begins is one item. List each item once.
+Return only food and drink items. Skip household goods and toiletries, and every fee: delivery, service, bag, small-order, tip, tax, and deposit. Leave out promotions and credits on the whole order.
+List what was delivered. When an item was replaced, give the replacement and its price, not the item first ordered. Leave out items marked refunded, out of stock, unavailable, not found, or removed.
+Keep the name generic, without the brand ("Kirkland Signature Organic Large Brown Eggs, 24 ct" → "egg"); put the brand and pack size in their own fields.
+Count: "Qty 2" is count 2. For eggs, count the eggs: a 12-count carton bought twice is count 24.
+Prices: what was charged for the line, after any discount on that item, before tax. If only the price of one is shown, multiply by the quantity. For food sold by weight, give the final weight and price when they're shown, else the estimate.
+If an item's name is unreadable, leave it out rather than guessing. If only its price is unreadable, give price 0.`;
+
+type ReceiptRequest = z.infer<typeof ReceiptRequestSchema>;
+
+/** The order's images, and what the AI is asked about them. */
+function readingRequest(r: ReceiptRequest) {
+  if (r.kind !== 'order') {
+    return { system: RECEIPT_SYSTEM, schema: ReceiptSchema, images: [r], ask: 'List the food items on this receipt.' };
+  }
+  const today = r.today ?? new Date().toISOString().slice(0, 10);
+  const shots = r.images.length === 1 ? 'This screenshot shows' : `These ${r.images.length} screenshots show`;
+  return {
+    system: ORDER_SYSTEM,
+    schema: OrderSchema,
+    images: r.images,
+    ask: `${shots} one online grocery order. Today is ${today}: a date shown without a year is the latest one on or before today. List the food items in the order.`,
+  };
+}
+
+async function readReceipt(r: ReceiptRequest, tally?: AiTally, pick: AiModelChoice = aiModelFor('reading')) {
   const { model, effort } = pick;
+  const { system, schema, images, ask } = readingRequest(r);
+  const order = r.kind === 'order';
   const response = await track(
     tally,
     model,
     anthropic().beta.messages.parse({
       model,
-      max_tokens: 8000,
+      // A big order runs to many more lines than a paper receipt.
+      max_tokens: order ? 16000 : 8000,
       ...fallbackParams(model),
-      system: RECEIPT_SYSTEM,
-      output_config: { effort, format: outputFormat(ReceiptSchema) },
+      system,
+      output_config: { effort, format: outputFormat(schema) },
       messages: [
         {
           role: 'user',
           content: [
-            { type: 'image', source: { type: 'base64', media_type: r.mediaType, data: r.imageBase64 } },
-            { type: 'text', text: 'List the food items on this receipt.' },
+            ...images.map((i) => ({ type: 'image' as const, source: { type: 'base64' as const, media_type: i.mediaType, data: i.imageBase64 } })),
+            { type: 'text', text: ask },
           ],
         },
       ],
     }),
   );
   if (response.stop_reason === 'refusal') throw new HttpError(422, 'Could not read this image.');
-  if (!response.parsed_output) throw new HttpError(502, 'Could not read the receipt. Try again with a clearer, flatter photo.');
+  if (!response.parsed_output) {
+    throw new HttpError(502, order ? 'Could not read the order. Try again with clearer screenshots of its list of items.' : 'Could not read the receipt. Try again with a clearer, flatter photo.');
+  }
   return response.parsed_output;
 }
 

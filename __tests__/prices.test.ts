@@ -9,6 +9,7 @@ import {
   formatMoney,
   isoDay,
   monthStart,
+  orderStore,
   parseSize,
   parseTypedPrice,
   receiptDate,
@@ -82,6 +83,16 @@ describe('reading a receipt', () => {
     expect(cleanText('x'.repeat(100), 30)).toHaveLength(30);
     expect(cleanCurrency('usd')).toBe('USD');
     expect(cleanCurrency('dollars')).toBeUndefined();
+  });
+
+  it('names an online order by the store and the app it came through', () => {
+    expect(orderStore('Safeway', 'Instacart')).toBe('Safeway · Instacart');
+    expect(orderStore('Walmart', 'Walmart')).toBe('Walmart');
+    expect(orderStore('Amazon Fresh', 'Amazon')).toBe('Amazon Fresh');
+    expect(orderStore('', 'Instacart')).toBe('Instacart');
+    expect(orderStore(' Kroger ', '')).toBe('Kroger');
+    expect(orderStore(undefined, 3)).toBe('');
+    expect(orderStore('A'.repeat(50), 'Instacart').length).toBeLessThanOrEqual(60);
   });
 
   it('takes the receipt date only when it is a real, recent day', () => {

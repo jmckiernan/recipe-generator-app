@@ -195,6 +195,35 @@ describe('the AI client and odd answers', () => {
     expect(await client.scanReceipt('abc', 'image/jpeg')).toEqual({ store: 'Shop', items: [] });
   });
 
+  test('an online order sends every screenshot (six at most) and today, and names the store and the app', async () => {
+    let sent: { url: string; body: Record<string, unknown> } | undefined;
+    const before = global.fetch;
+    global.fetch = (async (url: string, init?: RequestInit) => {
+      sent = { url: String(url), body: JSON.parse(String(init?.body)) };
+      return new Response(
+        JSON.stringify({ store: 'Safeway', service: 'Instacart', date: '2026-12-03', currency: 'USD', items: [{ name: 'Bananas', count: 6, price: 1.74 }] }),
+        { status: 200 },
+      );
+    }) as typeof fetch;
+    try {
+      const shot = (n: number) => ({ imageBase64: `shot${n}`, mediaType: 'image/jpeg' as const });
+      const out = await client.scanOrder([1, 2, 3, 4, 5, 6, 7].map(shot), new Date(2026, 11, 16, 9));
+      expect(sent?.url).toMatch(/\/receipt$/);
+      expect(sent?.body).toMatchObject({ kind: 'order', today: '2026-12-16' });
+      expect((sent?.body.images as unknown[]).length).toBe(6);
+      expect(out).toEqual({ store: 'Safeway · Instacart', date: '2026-12-03', currency: 'USD', items: [{ name: 'banana', count: 6, price: 1.74 }] });
+    } finally {
+      global.fetch = before;
+    }
+    answer({ store: '', service: 'Walmart', items: null });
+    expect(await client.scanOrder([{ imageBase64: 'x', mediaType: 'image/png' }])).toEqual({ store: 'Walmart', items: [] });
+  });
+
+  test('the app sends no more screenshots than the server reads', () => {
+    const server = jest.requireActual('../server/core') as typeof import('../server/core');
+    expect(client.MAX_ORDER_SCREENSHOTS).toBe(server.MAX_ORDER_SCREENSHOTS);
+  });
+
   test('a recipe page answer without the page is unexpected', async () => {
     answer({ url: 'https://example.com/soup' });
     await expect(client.fetchRecipeHtml('https://example.com/soup')).rejects.toThrow(UNEXPECTED);

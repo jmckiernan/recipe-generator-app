@@ -9,6 +9,7 @@ Already in the app:
 - gear affiliate links (Amazon first, "or Walmart"), plus the new Kitchen gear wishlist;
 - budget mode and seasonal picks;
 - receipt prices, real spending in budget mode, and the Spending page (built December 16, 2026);
+- online orders read from screenshots (built December 16, 2026);
 - a free trial and a yearly plan;
 - a 2,180-recipe bank with appliance, no-cook, no-bake and microwave collections;
 - search with a "Made with" filter;
@@ -181,7 +182,7 @@ Already in the app:
 ### 28. Online orders: read an order screenshot or email
 - Many people shop on Instacart, Walmart or Amazon Fresh and never get a paper receipt. Their order confirmation has the same lines and prices.
 - Built on: the receipt reader already returns each line's price, weight, brand and size, and the prices table keeps them (December 16, 2026).
-- Screenshot first: the same AI request as a receipt, with a prompt that counts what was delivered (substitutions), skips refunded and out-of-stock lines, and leaves out delivery fees, service fees and tips. Small.
+- Screenshots: built December 16, 2026. Scan → Online order takes up to 6 screenshots of one order in one AI request; the prompt counts what was delivered (replacements), skips refunded and out-of-stock lines, and leaves out fees, tips and taxes. The store is saved as "Safeway · Instacart".
 - Email later: forward the order email to a per-account address. Needs an inbound email service (for example Postmark or SES inbound) and care with what's kept. Medium.
 - Pairs with #17: a list sent to Instacart could come back as prices once the order arrives.
 

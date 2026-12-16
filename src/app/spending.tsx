@@ -70,6 +70,7 @@ export default function SpendingScreen() {
       <H2>{t('food.spending.emptyTitle')}</H2>
       <Muted>{t('food.spending.emptyBody')}</Muted>
       <Button label={t('food.spending.scanReceipt')} onPress={() => router.push({ pathname: '/scan', params: { mode: 'receipt' } })} />
+      <Button label={t('food.spending.readOrder')} kind="secondary" onPress={() => router.push({ pathname: '/scan', params: { mode: 'order' } })} />
     </Card>
   );
 

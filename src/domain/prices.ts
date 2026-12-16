@@ -78,6 +78,21 @@ export function cleanText(v: unknown, max: number): string | undefined {
   return s || undefined;
 }
 
+/**
+ * Where an online order came from: "Safeway · Instacart". Delivery prices usually run
+ * higher than the shelf's, so they get their own store name and never mix with the
+ * store's own receipts. One name when the store delivers its own ("Walmart").
+ */
+export function orderStore(store: unknown, service: unknown): string {
+  const s = cleanText(store, MAX_TEXT.store) ?? '';
+  const via = cleanText(service, MAX_TEXT.store) ?? '';
+  if (!s || !via) return s || via;
+  const a = s.toLowerCase();
+  const b = via.toLowerCase();
+  if (a.includes(b) || b.includes(a)) return s.length >= via.length ? s : via;
+  return `${s} · ${via}`.slice(0, MAX_TEXT.store).trim();
+}
+
 /** A 3-letter currency code, upper case; undefined when it isn't one. */
 export function cleanCurrency(v: unknown): string | undefined {
   return typeof v === 'string' && /^[a-z]{3}$/i.test(v.trim()) ? v.trim().toUpperCase() : undefined;
