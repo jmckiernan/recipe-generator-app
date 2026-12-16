@@ -114,7 +114,8 @@ and Claude for fresh recipe ideas.
     abbreviations ("BNLS CHKN BRST" → chicken breast) and skips non-food lines. You
     untick anything you don't want, then add the rest in one tap. It also reads each
     line's price (see [Prices and spending](#prices-and-spending-new)), which you can fix
-    before adding.
+    before adding. Once added, the Scan screen stays and says how many foods went to My
+    Food, with **See spending ›** (to the Spending page) and **Go to My food**.
   - **Online order:** for groceries ordered on Instacart, Walmart, Amazon Fresh and the
     like. Screenshot the order's list of items and pick up to 6 screenshots at once; they
     may overlap. Claude lists what was delivered (a replacement with its own price; refunded
@@ -367,8 +368,9 @@ off My food and the recipe screens: they live on their own **Spending** page.
   far from typical (under a third or over 3×) is taken as a misread pack size and skipped.
 - **Recipe cards** no longer show a cost all the time (budget mode still does). The recipe
   page keeps its "≈$2.40 a serving" line.
-- **The Spending page** (Food report → See spending) is a report on grocery money, worked
-  out on the device from the prices (`src/domain/spendingReport.ts`, no AI):
+- **The Spending page** (the sidebar's **Spending** on wide screens; Food report → See
+  spending; or See spending on the Scan screen after adding a receipt or online order) is a
+  report on grocery money, worked out on the device from the prices (`src/domain/spendingReport.ts`, no AI):
   - **This month:** spent, things bought and shopping trips, what tossed food cost and its
     share of what you spent, last month's total.
   - **Month by month:** a bar for each of the last 12 months (from the first with prices),
@@ -986,7 +988,9 @@ Walmart's program.
   they're in the mood for), `food_count`.
 - `recipe_shared`: `recipe_id`, `how` (`share_sheet` or `copied`).
 - `checkout_started`: `period`, `tier`.
-- On the web, PostHog's autocapture records clicks with no code.
+- On the web, PostHog's autocapture records clicks with no code: the page, and which kind
+  of element was clicked and where it sits on the page (e.g. "a `button`, 2nd child of a
+  `div`"), never its words or attributes (see Privacy).
 
 To add an event, add it to `AnalyticsEvents` in `src/domain/analytics.ts` and call
 `track()` from `src/lib/analytics`.
@@ -999,6 +1003,16 @@ PostHog is separate from Admin → Stats' own counts (the Desserts and baking ca
   starts a new anonymous visitor. Anonymous visitors don't get a person profile.
 - Email addresses are removed from every event and from session replay text. What's typed
   into fields is never recorded.
+- Clicks never record what was clicked on: no text (an allergy chip, a household member's
+  name, a food) and no attributes (aria-label, title, alt, placeholder, value, link
+  address, class, test id). Each click keeps only the page, the element types and their
+  positions, which is enough to count clicks per page and for heatmaps, but not to tell
+  two buttons apart by their label in PostHog. posthog-js is set to mask element text and
+  attributes (`mask_all_text`, `mask_all_element_attributes` in `client.web.ts`), and
+  `before_send` strips them again from every event (`scrubEventProperties`), so rage
+  clicks, dead clicks and copy events are covered too. To count a particular button, add a
+  named event rather than relying on its label. Phones don't autocapture taps; if that's
+  ever turned on, the same stripping applies.
 - In web session replays, all text is hidden on Taste & settings, Household and the setup
   screens (allergies, likes, household names, the invite code): pages with
   `<Page replayPrivate>`, or any element whose `testID` starts with `replay-private`.
@@ -1750,7 +1764,7 @@ AI high-protein version and the Spending page.
 | Recipe site search | Import → "Find on your sites" |
 | Recipes from videos | The AI reading a recipe out of a video's caption or transcript |
 | YouTube search | Searching YouTube in the app (your creators' latest videos stay free) |
-| Spending page | Food report → See spending (no AI; receipt prices are saved on every plan) |
+| Spending page | Sidebar → Spending, Food report → See spending, Scan → See spending after a receipt (no AI; receipt prices are saved on every plan). Switched off or testers only: those links are left out for the people it's shut to |
 
 - **On the free plan, a paid feature** shows a lock with "See plans" in the app, and the
   server answers "This is part of the paid plan" (HTTP 402) without using an AI request.

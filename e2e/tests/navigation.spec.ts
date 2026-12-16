@@ -121,6 +121,7 @@ test.describe('getting around', () => {
       ['nav.sidebar.simpleMeals', 'nav.stack.simpleMeals', /\/simple-meals$/],
       ['nav.sidebar.importList', 'nav.stack.importList', /\/import-list$/],
       ['nav.sidebar.foodReport', 'nav.stack.foodReport', /\/report$/],
+      ['nav.sidebar.spending', 'nav.stack.spending', /\/spending$/],
       ['nav.sidebar.webRecipes', 'nav.stack.webRecipes', /\/import$/],
       ['nav.sidebar.recipeVideos', 'nav.stack.recipeVideos', /\/videos$/],
       ['nav.sidebar.mealPrep', 'nav.stack.mealPrep', /\/meal-prep$/],
@@ -135,6 +136,20 @@ test.describe('getting around', () => {
       await expect(page).toHaveURL(url);
       await expect(app.title(t(title))).toBeVisible();
     }
+  });
+
+  test('the sidebar\'s Spending item is marked current there, and left out once Spending is switched off @desktop @es', async ({ app, page, t, wide, control }) => {
+    test.skip(!wide, 'sidebar is the wide layout');
+    await app.start();
+    const spending = page.getByRole('link', { name: named(t('nav.sidebar.spending')) });
+    await spending.click();
+    await expect(page).toHaveURL(/\/spending$/);
+    await expect(spending).toHaveAttribute('aria-current', /^(true|page)$/);
+    await expect(page.getByRole('link', { name: named(t('nav.sidebar.foodReport')) })).not.toHaveAttribute('aria-current', /.*/);
+    // Admin → Features switches it off: the item goes (settings reach an open app live).
+    await control.setting('feature_switches', { spending: 'off' });
+    await expect(spending).toHaveCount(0, { timeout: 15_000 });
+    await expect(page.getByRole('link', { name: named(t('nav.sidebar.foodReport')) })).toBeVisible();
   });
 
   test('stack screens opened from Taste go back to Taste', async ({ app, page, t }) => {

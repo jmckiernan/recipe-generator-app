@@ -24,7 +24,7 @@ import { photoRows, type ReviewRow } from '../domain/foodReview';
 import { aiRequestsLeft } from '../domain/quota';
 import { FoodReview } from '../components/FoodReview';
 import { PaidLock } from '../components/PaidLock';
-import { useFeatureLocked } from '../sync/usePlan';
+import { useFeatureHidden, useFeatureLocked } from '../sync/usePlan';
 import * as repo from '../db/repo';
 import { Button, useColors, Card, Chip, H2, Input, Muted, Row } from '../components/ui';
 import { Page } from '../components/layout';
@@ -235,8 +235,11 @@ function ReceiptScan({ kind }: { kind: Reading }) {
   const db = useSQLiteContext();
   const { refresh } = useAppData();
   const locked = useFeatureLocked('receipt_scan');
+  const spendingHidden = useFeatureHidden('spending');
   const order = kind === 'order';
   const [busy, setBusy] = useState(false);
+  // How many foods the last save added: the screen then says so, with the way to Spending.
+  const [saved, setSaved] = useState<number>();
   const [error, setError] = useState<string>();
   const [note, setNote] = useState<string>();
   const [store, setStore] = useState('');
@@ -317,7 +320,13 @@ function ReceiptScan({ kind }: { kind: Reading }) {
       lines: keep.map(({ name, count, weightLb, brand, size, priceText }) => ({ name, count, weightLb, brand, size, price: cleanPrice(priceText) })),
     });
     await refresh();
-    router.replace('/fridge');
+    // Stay here: what was paid is now on the Spending page, and this is where people look for it.
+    setItems([]);
+    setStore('');
+    setReceipt({});
+    setNote(undefined);
+    setError(undefined);
+    setSaved(keep.length);
   }
 
   const setPrice = (idx: number, priceText: string) => setItems(items.map((x, j) => (j === idx ? { ...x, priceText } : x)));
@@ -336,6 +345,33 @@ function ReceiptScan({ kind }: { kind: Reading }) {
     return (
       <Card>
         <PaidLock feature="receipt_scan" />
+      </Card>
+    );
+  }
+
+  if (saved !== undefined) {
+    return (
+      <Card>
+        <View accessibilityLiveRegion="polite">
+          <H2>{t('food.list.movedToFood', { count: saved })}</H2>
+        </View>
+        {!spendingHidden && (
+          <>
+            <Muted>{t('food.scan.pricesSaved')}</Muted>
+            {/* Back to Spending when you came from it (its Scan a receipt / Read an online order), else in place of Scan. */}
+            <Pressable onPress={() => router.dismissTo('/spending')} accessibilityRole="link">
+              <Text style={{ color: C.primary, fontWeight: '600' }}>{`${t('food.report.seeSpending')} ›`}</Text>
+            </Pressable>
+          </>
+        )}
+        <Row>
+          <View style={{ flex: 1 }}>
+            <Button label={t('library.cookWith.goToFood')} onPress={() => router.replace('/fridge')} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Button label={t('food.scan.scanAnother')} kind="secondary" onPress={() => setSaved(undefined)} />
+          </View>
+        </Row>
       </Card>
     );
   }

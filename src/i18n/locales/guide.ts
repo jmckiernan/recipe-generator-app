@@ -421,7 +421,7 @@ export const en = {
       where: 'My Food → Scan barcode, receipt or photo of food → Receipt',
       how: {
         h1: 'Take a photo of a receipt (or pick one). AI reads it, expands abbreviations ("BNLS CHKN BRST" → chicken breast), and skips things that aren\'t food.',
-        h2: 'Untick anything you aren\'t keeping, then add the rest in one tap.',
+        h2: 'Untick anything you aren\'t keeping, then add the rest in one tap. The screen then says how many were added, with See spending and Go to My food.',
         h3: 'Counts as one AI request toward the daily limit.',
         h4: 'Each line\'s price comes back too: after a coupon on that line, before tax, with the weight for food sold by the pound. Fix a misread price before adding. Prices go to the Spending page and the cost estimates; My food looks the same.',
       },
@@ -1333,7 +1333,7 @@ export const en = {
     },
     spending: {
       name: 'Spending',
-      where: 'Food report → See spending',
+      where: 'Sidebar → Spending (wide screens), Food report → See spending, or See spending after scanning a receipt',
       how: {
         h1: 'This month: what your receipts add up to (before tax), how many things and shopping trips, what tossed food cost and its share of what you spent, and last month\'s total.',
         h2: 'Month by month: a bar for each of the last 12 months with a dashed line at your usual month (the average of past months with prices). Tap a bar to see that month; Show as a table lists the figures.',
@@ -1816,7 +1816,7 @@ export const es: typeof en = {
       where: 'Mi comida → Escanear código de barras, ticket o foto de comida → Ticket',
       how: {
         h1: 'Tómale una foto a un ticket (o elige una). La IA lo lee, descifra las abreviaturas ("BNLS CHKN BRST" → pechuga de pollo) y se salta lo que no es comida.',
-        h2: 'Desmarca lo que no te vas a quedar y agrega el resto con un toque.',
+        h2: 'Desmarca lo que no te vas a quedar y agrega el resto con un toque. Luego la pantalla dice cuántos se agregaron, con Ver gastos e Ir a Mi comida.',
         h3: 'Cuenta como una solicitud de IA del límite diario.',
         h4: 'También vuelve el precio de cada línea: después del cupón de esa línea, antes de impuestos, con el peso para lo que se vende por libra. Corrige un precio mal leído antes de agregar. Los precios van a la página de Gastos y a las estimaciones de costo; Mi comida se ve igual.',
       },
@@ -2728,7 +2728,7 @@ export const es: typeof en = {
     },
     spending: {
       name: 'Gastos',
-      where: 'Reporte de comida → Ver gastos',
+      where: 'Barra lateral → Gastos (pantallas anchas), Reporte de comida → Ver gastos, o Ver gastos después de escanear un ticket',
       how: {
         h1: 'Este mes: cuánto suman tus tickets (antes de impuestos), cuántas cosas y visitas al súper, cuánto costó la comida tirada y qué parte es de lo que gastaste, y el total del mes pasado.',
         h2: 'Mes a mes: una barra por cada uno de los últimos 12 meses con una línea punteada en tu mes típico (el promedio de los meses pasados con precios). Toca una barra para ver ese mes; Ver como tabla muestra las cifras.',

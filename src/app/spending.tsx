@@ -3,7 +3,8 @@
 // that month or the last 3 / 12 months, against your usual month; the foods and stores the
 // money goes to; a few observations from your own data; what tossed food cost by kind; what
 // the meals you cooked cost; and the prices you've paid by food, where a misread price can
-// be fixed or one typed in. Opened from the Food report. A paid extra (domain/features).
+// be fixed or one typed in. Opened from the sidebar (wide screens), the Food report, and the
+// Scan screen after a receipt or order is added. A paid extra (domain/features).
 // The figures come from domain/spendingReport; this screen only draws them.
 
 import { useEffect, useMemo, useState } from 'react';
