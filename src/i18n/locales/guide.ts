@@ -92,7 +92,7 @@ export const en = {
       name: 'Free and paid features',
       where: 'Admin → Features',
       how: {
-        h1: 'Each costly feature is Free or Paid: AI high-protein versions, AI recipe ideas, AI-written recipes, receipt scanning, food photos, the AI item reader, recipe site search, recipes from videos, and YouTube search. Until you save, only the AI high-protein version is paid.',
+        h1: 'Each costly feature is Free or Paid: AI high-protein versions, AI recipe ideas, AI-written recipes, receipt scanning, food photos, the AI item reader, recipe site search, recipes from videos, YouTube search, and the Spending page. Until you save, only the AI high-protein version and the Spending page are paid.',
         h2: 'On the free plan, a paid feature shows a lock with "See plans", and the server answers "This is part of the paid plan" without using an AI request. The Individual and Family plans (including a Family plan someone in your household pays for), a free trial, paid time you gave someone and a free week from an invite count as paid.',
         h3: 'Saved in Supabase (app_settings, paid_features). The server reads it within a minute; apps that are open within seconds. Your plan lists the paid-only features under "Go paid".',
       },
@@ -423,9 +423,11 @@ export const en = {
         h1: 'Take a photo of a receipt (or pick one). AI reads it, expands abbreviations ("BNLS CHKN BRST" → chicken breast), and skips things that aren\'t food.',
         h2: 'Untick anything you aren\'t keeping, then add the rest in one tap.',
         h3: 'Counts as one AI request toward the daily limit.',
+        h4: 'Each line\'s price comes back too: after a coupon on that line, before tax, with the weight for food sold by the pound. Fix a misread price before adding. Prices go to the Spending page and the cost estimates; My food looks the same.',
       },
       check: {
         c1: 'Photograph a grocery receipt. The foods on it come back as a list you can tick.',
+        c2: 'Each line shows its price and the food total. Change one, add the food, and the Spending page shows the price you typed.',
       },
       needs: '{ai}',
     },
@@ -661,11 +663,13 @@ export const en = {
         h2: 'Suggestions and the week plan rank cheaper dinners higher. Only what you would still have to buy counts, so recipes that use up your fridge count as cheaper (src/domain/budget.ts, on top of the price table in cost.ts). The boost is capped, so food about to expire still comes first.',
         h3: '"💵 Cheap eats" on Tonight and My recipes sorts by cost per serving, low to high (what you would spend first, then the full cost).',
         h4: 'Recipe cards show "about $2.40/serving (est.)". The week plan\'s "To buy this week" and the shopping list show "About $32 of $75 this week (est.)" with a calm bar: a typical pack of each item, counted once. Going over turns the bar amber, with no warnings.',
+        h5: 'With receipts scanned this week (since Sunday), the bar starts from what you really spent: "Spent $62 of $75 this week · about $18 more on the list". The darker part is spent, the lighter part still to buy.',
       },
       check: {
         c1: 'Taste & settings → Budget mode → On, then pick $75.',
         c2: 'Tonight: cards show "about $X/serving (est.)", and the 💵 Cheap eats chip puts the cheapest first.',
         c3: 'Week plan and Shopping list: the "About $X of $75 this week (est.)" bar appears. Turn Budget mode off: it goes away.',
+        c4: 'Scan a receipt (or type a price on the Spending page). The bar now reads "Spent $X of $75 this week".',
       },
     },
     'recipe-page': {
@@ -1301,7 +1305,7 @@ export const en = {
       how: {
         h1: 'Counts what you marked Used it vs Tossed, and the share eaten, not wasted. This month\'s numbers, and whether waste is up or down from last month.',
         h2: 'Use these soon: food at or near its date, what it\'s worth, and Find recipes that use them.',
-        h3: 'Money saved: what cooking saved this month minus what tossed food cost, so you see whether you came out ahead. Tossed food is priced by how much of it was left.',
+        h3: 'Money saved: what cooking saved this month minus what tossed food cost, so you see whether you came out ahead. Tossed food is priced by how much of it was left, at what you paid when it came off a receipt. Below it, Spending shows this month\'s receipts and opens the Spending page.',
         h4: 'Why food gets tossed: past its date vs. went bad before it, where it was kept, opened or sealed, how much was left, and the reasons you gave. Food tossed before this update has no details.',
         h5: 'What you toss by kind of food, Tossed most, Cooking (meals this month, last month, made most, average calories and protein), tips with "Add to shopping list" or "Open recipe", and the full history.',
       },
@@ -1311,6 +1315,23 @@ export const en = {
         c3: 'Mark an item Use soon on My food: it shows under Use these soon with its value, and Find recipes that use them opens Cook with these.',
       },
       needs: 'To share the details (where it was, its date, how much was left, the reason) with the household: migration 0022_food_report_details.sql. Until then the history is shared without them.',
+    },
+    spending: {
+      name: 'Spending',
+      where: 'Food report → See spending',
+      how: {
+        h1: 'This month: what your receipts add up to (before tax), how many things and shopping trips, what tossed food cost and its share of what you spent, and last month\'s total.',
+        h2: 'Meals you cooked this month (from "I made this"): each one\'s cost a serving and for the whole recipe, using your prices where you have them.',
+        h3: 'Your prices: what you paid, by food, newest first, with how your price compares with typical. Tap a food to fix a misread price or take one out. Add a price types one in for food bought without a receipt.',
+        h4: 'Your price for a food is the middle of your last 3 purchases from the past 6 months: the same brand and size first, then the same store, then any. Recipe costs, tossed food and the budget bar use it; foods you have no price for use the typical-price table. Prices are matched strictly, so chicken breast never prices rotisserie chicken.',
+        h5: 'Paid by default (Admin → Features). Receipt prices are still saved on the free plan, and the budget bar uses them.',
+      },
+      check: {
+        c1: 'Scan a receipt and add the food. Spending shows the receipt\'s total under This month and each food under Your prices.',
+        c2: 'Tap a food, change its price and save: This month\'s total changes. Remove it: it\'s gone, and the food stays on My food.',
+        c3: 'Add a price for "chicken breast" at twice the typical price. A recipe with chicken breast costs more a serving than before.',
+      },
+      needs: 'To share prices with the household: migration 0023_prices.sql. Until then prices stay on the phone they were added on.',
     },
     'first-run': {
       name: 'First-run setup',
@@ -1447,7 +1468,7 @@ export const es: typeof en = {
       name: 'Funciones gratis y de pago',
       where: 'Admin → Features',
       how: {
-        h1: 'Cada función costosa es gratis o de pago: versiones altas en proteína con IA, ideas de recetas con IA, recetas escritas con IA, escaneo de tickets, fotos de comida, el lector de artículos con IA, la búsqueda en sitios de recetas, recetas de videos y la búsqueda en YouTube. Hasta que guardes, solo la versión alta en proteína con IA es de pago.',
+        h1: 'Cada función costosa es gratis o de pago: versiones altas en proteína con IA, ideas de recetas con IA, recetas escritas con IA, escaneo de tickets, fotos de comida, el lector de artículos con IA, la búsqueda en sitios de recetas, recetas de videos, la búsqueda en YouTube y la página de Gastos. Hasta que guardes, solo la versión alta en proteína con IA y la página de Gastos son de pago.',
         h2: 'En el plan gratis, una función de pago muestra un candado con "Ver planes", y el servidor responde "Esto es parte del plan de pago" sin usar una solicitud de IA. Los planes Individual y Familiar (también un plan Familiar que paga alguien de tu hogar), una prueba gratis, el tiempo de pago que regalaste y una semana gratis por invitación cuentan como de pago.',
         h3: 'Se guarda en Supabase (app_settings, paid_features). El servidor lo lee en menos de un minuto; las apps abiertas, en segundos. Tu plan muestra las funciones solo de pago en "Pásate al plan de pago".',
       },
@@ -1778,9 +1799,11 @@ export const es: typeof en = {
         h1: 'Tómale una foto a un ticket (o elige una). La IA lo lee, descifra las abreviaturas ("BNLS CHKN BRST" → pechuga de pollo) y se salta lo que no es comida.',
         h2: 'Desmarca lo que no te vas a quedar y agrega el resto con un toque.',
         h3: 'Cuenta como una solicitud de IA del límite diario.',
+        h4: 'También vuelve el precio de cada línea: después del cupón de esa línea, antes de impuestos, con el peso para lo que se vende por libra. Corrige un precio mal leído antes de agregar. Los precios van a la página de Gastos y a las estimaciones de costo; Mi comida se ve igual.',
       },
       check: {
         c1: 'Tómale una foto a un ticket del súper. Los alimentos vuelven como una lista que puedes marcar.',
+        c2: 'Cada línea muestra su precio y el total de comida. Cambia uno, agrega la comida, y la página de Gastos muestra el precio que escribiste.',
       },
       needs: '{ai}',
     },
@@ -2016,11 +2039,13 @@ export const es: typeof en = {
         h2: 'Las sugerencias y el plan de la semana suben las cenas más baratas. Solo cuenta lo que todavía tendrías que comprar, así que las recetas que aprovechan tu refri cuentan como más baratas (src/domain/budget.ts, sobre la tabla de precios de cost.ts). El impulso tiene un tope, así que la comida por vencer sigue yendo primero.',
         h3: '"💵 Comer barato" en Esta noche y Mis recetas ordena por costo por porción, de menor a mayor (primero lo que gastarías, luego el costo total).',
         h4: 'Las tarjetas de receta muestran "como $2.40/porción (est.)". En el plan de la semana, "Para comprar esta semana" y la lista de compras muestran "Como $32 de $75 esta semana (est.)" con una barra tranquila: un paquete típico de cada artículo, contado una vez. Si te pasas, la barra se pone ámbar, sin advertencias.',
+        h5: 'Con tickets escaneados esta semana (desde el domingo), la barra empieza por lo que de verdad gastaste: "Gastado $62 de $75 esta semana · aprox. $18 más en la lista". La parte oscura es lo gastado; la clara, lo que falta comprar.',
       },
       check: {
         c1: 'Gustos y ajustes → Modo presupuesto → Activado, y elige $75.',
         c2: 'Esta noche: las tarjetas muestran "como $X/porción (est.)", y la opción 💵 Comer barato pone primero lo más barato.',
         c3: 'Plan de la semana y Lista de compras: aparece la barra "Como $X de $75 esta semana (est.)". Apaga el Modo presupuesto: desaparece.',
+        c4: 'Escanea un ticket (o escribe un precio en la página de Gastos). La barra ahora dice "Gastado $X de $75 esta semana".',
       },
     },
     'recipe-page': {
@@ -2656,7 +2681,7 @@ export const es: typeof en = {
       how: {
         h1: 'Cuenta lo que marcaste como Lo usé vs. Lo tiré, y qué parte se comió en vez de desperdiciarse. Los números de este mes, y si el desperdicio subió o bajó desde el mes pasado.',
         h2: 'Úsalos pronto: la comida en su fecha o cerca, cuánto vale, y Buscar recetas que los usen.',
-        h3: 'Dinero ahorrado: lo que ahorraste al cocinar este mes menos lo que costó la comida tirada, para ver si quedaste a favor. La comida tirada se calcula según cuánto quedaba.',
+        h3: 'Dinero ahorrado: lo que ahorraste al cocinar este mes menos lo que costó la comida tirada, para ver si quedaste a favor. La comida tirada se calcula según cuánto quedaba, con lo que pagaste si venía de un ticket. Debajo, Gastos muestra los tickets de este mes y abre la página de Gastos.',
         h4: 'Por qué se tira la comida: se pasó de su fecha vs. se echó a perder antes, dónde estaba, abierta o cerrada, cuánto quedaba, y las razones que diste. La comida tirada antes de esta actualización no tiene detalles.',
         h5: 'Lo que tiras por tipo de comida, Lo que más tiras, Cocina (comidas este mes, el mes pasado, lo que más haces, calorías y proteína promedio), consejos con "Agregar a la lista de compras" o "Abrir receta", y el historial completo.',
       },
@@ -2666,6 +2691,23 @@ export const es: typeof en = {
         c3: 'Marca un artículo como Úsalo pronto en Mi comida: aparece en Úsalos pronto con su valor, y Buscar recetas que los usen abre Cocinar con estos.',
       },
       needs: 'Para compartir los detalles (dónde estaba, su fecha, cuánto quedaba, la razón) con el hogar: la migración 0022_food_report_details.sql. Hasta entonces el historial se comparte sin ellos.',
+    },
+    spending: {
+      name: 'Gastos',
+      where: 'Reporte de comida → Ver gastos',
+      how: {
+        h1: 'Este mes: cuánto suman tus tickets (antes de impuestos), cuántas cosas y visitas al súper, cuánto costó la comida tirada y qué parte es de lo que gastaste, y el total del mes pasado.',
+        h2: 'Comidas que cocinaste este mes (con "Lo cociné"): el costo de cada una por porción y por la receta completa, con tus precios cuando los tienes.',
+        h3: 'Tus precios: lo que pagaste, por alimento, lo más reciente primero, y cómo se compara tu precio con el típico. Toca un alimento para corregir un precio mal leído o quitarlo. Agregar un precio sirve para comida comprada sin ticket.',
+        h4: 'Tu precio de un alimento es el del medio de tus últimas 3 compras de los últimos 6 meses: primero la misma marca y tamaño, luego la misma tienda, luego cualquiera. El costo de las recetas, la comida tirada y la barra de presupuesto lo usan; los alimentos sin precio usan la tabla de precios típicos. Los precios se emparejan de forma estricta, así que la pechuga de pollo nunca le pone precio al pollo rostizado.',
+        h5: 'De pago por defecto (Admin → Features). En el plan gratis los precios de los tickets se guardan igual, y la barra de presupuesto los usa.',
+      },
+      check: {
+        c1: 'Escanea un ticket y agrega la comida. Gastos muestra el total del ticket en Este mes y cada alimento en Tus precios.',
+        c2: 'Toca un alimento, cambia su precio y guarda: el total de Este mes cambia. Quítalo: desaparece, y la comida sigue en Mi comida.',
+        c3: 'Agrega un precio de "pechuga de pollo" al doble del precio típico. Una receta con pechuga de pollo cuesta más por porción que antes.',
+      },
+      needs: 'Para compartir los precios con el hogar: la migración 0023_prices.sql. Hasta entonces los precios se quedan en el teléfono donde se agregaron.',
     },
     'first-run': {
       name: 'Configuración inicial',

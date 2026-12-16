@@ -13,7 +13,6 @@ import { violatesAllergies } from '../domain/taste';
 import { STORE_MEALS } from '../data/storeMeals';
 import { recipeSourceLabel } from '../domain/social';
 import { isIdea, minutesLabel } from '../domain/userRecipe';
-import { costLabel } from '../domain/cost';
 import { missingGear, needsTag } from '../domain/equipment';
 import { budgetModeOn, perServingLabel, recipesCheapestFirst } from '../domain/budget';
 import type { Recipe } from '../domain/types';
@@ -48,9 +47,9 @@ function RecipeRow({
   unsafe?: boolean;
 }) {
   const { t } = useT();
-  // Budget mode: "about $2.40/serving (est.)" instead of the plain cost.
+  // Budget mode only: "about $2.40/serving (est.)". Otherwise money stays on the recipe page and Spending.
   const C = useColors();
-  const cost = budget ? (perServingLabel(r) ? t('library.recipes.costEst', { cost: perServingLabel(r) }) : '') : costLabel(r);
+  const cost = budget && perServingLabel(r) ? t('library.recipes.costEst', { cost: perServingLabel(r) }) : '';
   const gear = useAppData().profile.gear;
   const meta = [minutesLabel(r), cost, origin(r), needsTag(missingGear(r, gear))].filter(Boolean).join(' · ');
   return (

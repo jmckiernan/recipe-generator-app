@@ -401,9 +401,11 @@ export const en = {
     label: '{cost} a serving',
     explainer:
       'Each meal you log with “I made this” counts as one serving. Its home cost is estimated from typical US grocery prices ' +
-      'for the ingredients (optional ones left out). We compare it with a takeout meal at {takeout} ' +
+      'for the ingredients (optional ones left out), or from what you paid where you have your own prices. We compare it with a takeout meal at {takeout} ' +
       '({quick} for quick no-recipe meals, {bakery} for desserts and baking, like a bakery treat), or with the restaurant\'s or bakery\'s price ' +
-      'for copycat recipes. These are rough estimates, not your receipts.',
+      'for copycat recipes. These are rough estimates.',
+    yourPrices: { one: 'Your own prices are used for {count} food.', other: 'Your own prices are used for {count} foods.' },
+    noPrices: 'Scan a grocery receipt and estimates use what you actually pay.',
   },
   notFound: {
     loading: 'Loading recipe…',
@@ -1034,9 +1036,11 @@ export const es: typeof en = {
     label: '{cost} por porción',
     explainer:
       'Cada comida que registras con “Lo cociné” cuenta como una porción. Su costo en casa se estima con precios típicos del súper en EE. UU. ' +
-      'para los ingredientes (sin contar los opcionales). Lo comparamos con una comida para llevar de {takeout} ' +
+      'para los ingredientes (sin contar los opcionales), o con lo que pagaste cuando tienes tus propios precios. Lo comparamos con una comida para llevar de {takeout} ' +
       '({quick} para comidas rápidas sin receta, {bakery} para postres y horneados, como en una panadería), o con el precio del restaurante o la panadería ' +
-      'en las recetas que los imitan. Son estimaciones aproximadas, no tus tickets.',
+      'en las recetas que los imitan. Son estimaciones aproximadas.',
+    yourPrices: { one: 'Se usan tus propios precios para {count} alimento.', other: 'Se usan tus propios precios para {count} alimentos.' },
+    noPrices: 'Escanea un ticket del súper y las estimaciones usarán lo que de verdad pagas.',
   },
   notFound: {
     loading: 'Cargando receta…',

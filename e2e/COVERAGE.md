@@ -40,7 +40,7 @@ Fixed settings:
 | First launch opens setup; Skip lands on Tonight | smoke › first launch… | mobile, desktop, es | ✓ |
 | A link opened on a first launch (a shared recipe) shows its page; setup waits until you go back to Tonight | smoke › a link opened on a first launch… | mobile, desktop, es | ✓ (was a regression from Tonight being mounted under linked screens) |
 | README quick-add line fills My Food and survives a reload | smoke | mobile | ✓ |
-| Every route by URL draws its screen: the tab screens, `/recipe/<id>`, meal prep, scan, import, videos, household, recipes, new-recipe, import-list, cook-with, report, all 12 admin pages (Recipe bank aside), store-meals, simple-meals, drinks, collections, my-plan, setup, `/i/<code>` | navigation › routes by URL (34 tests) | mobile, desktop, es | ✓ |
+| Every route by URL draws its screen: the tab screens, `/recipe/<id>`, meal prep, scan, import, videos, household, recipes, new-recipe, import-list, cook-with, report, spending, all 12 admin pages (Recipe bank aside), store-meals, simple-meals, drinks, collections, my-plan, setup, `/i/<code>` | navigation › routes by URL (35 tests) | mobile, desktop, es | ✓ |
 | `/cook/<id>` opens cook mode, and Exit leaves it; `/cook/<bad id>` says not found and Back works | navigation | mobile | ✓ |
 | `/recipe/<id>` for unknown, emoji, `<b>`, quoted, `../..`, Arabic and very long ids: waits, then says not found with a way to Tonight | navigation (6 tests) | mobile | ✓ (was E2E-023) |
 | Unknown route: an in-app not-found screen | navigation | mobile, es | ✓ (was E2E-006) |

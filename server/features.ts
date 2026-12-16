@@ -16,7 +16,8 @@ export type FeatureId =
   | 'item_reader'
   | 'site_search'
   | 'video_recipe'
-  | 'youtube_search';
+  | 'youtube_search'
+  | 'spending';
 
 export type Access = 'free' | 'paid';
 export type FeatureAccess = Record<FeatureId, Access>;
@@ -33,9 +34,10 @@ export const FEATURE_IDS: FeatureId[] = [
   'site_search',
   'video_recipe',
   'youtube_search',
+  'spending',
 ];
 
-/** Until the admin saves a choice: everything free except the AI high-protein rewrite. */
+/** Until the admin saves a choice: everything free except the AI high-protein rewrite and the Spending page. */
 export const DEFAULT_FEATURE_ACCESS: FeatureAccess = {
   ai_high_protein: 'paid',
   ai_ideas: 'free',
@@ -46,6 +48,7 @@ export const DEFAULT_FEATURE_ACCESS: FeatureAccess = {
   site_search: 'free',
   video_recipe: 'free',
   youtube_search: 'free',
+  spending: 'paid',
 };
 
 const isAccess = (v: unknown): v is Access => v === 'free' || v === 'paid';
@@ -118,6 +121,7 @@ export const DEFAULT_FEATURE_SWITCHES: FeatureSwitches = {
   site_search: 'on',
   video_recipe: 'on',
   youtube_search: 'on',
+  spending: 'on',
 };
 
 const isSwitch = (v: unknown): v is Switch => v === 'on' || v === 'testers' || v === 'off';

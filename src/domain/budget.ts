@@ -1,12 +1,14 @@
 // Budget mode: an optional weekly grocery budget, and a preference for cheaper
-// recipes. Everything here is an estimate built on domain/cost.ts (a static table
-// of typical US grocery prices), so the wording always says "about" / "est.".
+// recipes. The costs are estimates built on domain/cost.ts (typical US grocery prices,
+// or yours from receipts), so the wording says "about" / "est.". What you spent this
+// week comes from your receipts (domain/prices) and is shown as it is.
 //
 // Food you already have counts as free: a recipe only costs what you'd still
 // have to buy for it. Settings live in the profile on this device only.
 
 import type { Profile, Recipe } from './types';
 import { costPerServing, formatEstimate, ingredientCost, itemCost } from './cost';
+import { formatMoney } from './prices';
 import { coreName } from './normalize';
 import { t } from '../i18n';
 
@@ -103,29 +105,47 @@ export function perServingLabel(recipe: Pick<Recipe, 'ingredients' | 'kind' | 's
 }
 
 export interface BudgetMeter {
+  /** Estimated cost of what's still to buy. */
   spend: number;
+  /** What your receipts say you spent this week (since Sunday). */
+  spent: number;
   budget?: number;
-  /** 0–1, how full the bar is. Capped at 1. */
+  /** 0–1, how full the bar is: spent plus still to buy. Capped at 1. */
   share: number;
+  /** 0–1, the part of the bar that's already spent. */
+  spentShare: number;
   over: boolean;
-  /** "About $32 of $75 this week (est.)" */
+  /** "About $32 of $75 this week (est.)", or "Spent $62 of $75 this week · about $18 more on the list" */
   label: string;
 }
 
-/** The calm "about $X of $Y" bar. No budget set → just the estimate. */
-export function budgetMeter(spend: number, weekly?: number): BudgetMeter {
+/**
+ * The calm "about $X of $Y" bar. With receipts this week, it starts from what you really
+ * spent and adds the estimate for what's left on the list. No budget set → just the figures.
+ */
+export function budgetMeter(spend: number, weekly?: number, spent = 0): BudgetMeter {
   const s = Math.max(0, spend);
-  const head = about(s);
-  const cap = head.charAt(0).toUpperCase() + head.slice(1);
-  if (!weekly || weekly <= 0) {
-    return { spend: s, share: 0, over: false, label: t('food.budget.toBuy', { amount: cap }) };
+  const paid = Math.max(0, spent);
+  const budget = weekly && weekly > 0 ? weekly : undefined;
+  const money = (n: number) => formatEstimate(n).replace(/^≈/, '');
+  let label: string;
+  if (paid > 0) {
+    const vars = { spent: formatMoney(paid).replace(/\.00$/, ''), budget: budget ? money(budget) : '', toBuy: money(s) };
+    const key = budget ? (s > 0 ? 'food.budget.spentOfWeek' : 'food.budget.spentOfWeekOnly') : s > 0 ? 'food.budget.spentWeek' : 'food.budget.spentWeekOnly';
+    label = t(key, vars);
+  } else {
+    const head = about(s);
+    const cap = head.charAt(0).toUpperCase() + head.slice(1);
+    label = budget ? t('food.budget.ofWeek', { amount: cap, budget: money(budget) }) : t('food.budget.toBuy', { amount: cap });
   }
-  const over = s > weekly;
+  if (!budget) return { spend: s, spent: paid, share: 0, spentShare: 0, over: false, label };
   return {
     spend: s,
-    budget: weekly,
-    share: Math.min(1, s / weekly),
-    over,
-    label: t('food.budget.ofWeek', { amount: cap, budget: formatEstimate(weekly).replace(/^≈/, '') }),
+    spent: paid,
+    budget,
+    share: Math.min(1, (paid + s) / budget),
+    spentShare: Math.min(1, paid / budget),
+    over: paid + s > budget,
+    label,
   };
 }

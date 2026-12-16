@@ -159,18 +159,26 @@ export function supabaseRemote(sb: SupabaseClient): RemoteStore {
       const clean = rows.map(({ updated_at: _u, ...r }) => r);
       // Recipe ids are the app's own (e.g. "web-…"), so they're unique per household, not globally.
       const onConflict = table === 'recipes' || table === 'bookmarks' ? 'household_id,id' : 'id';
-      const { error } = await sb.from(table).upsert(clean, { onConflict });
+      let { error } = await sb.from(table).upsert(clean, { onConflict });
       if (error && missingTable(error.message)) throw new MissingTableError(error.message);
+      const columnMissing = (e: { message: string } | null) => !!e && /column|schema cache/i.test(e.message);
+      // Household database not updated for prices yet (0023_prices not run): send items and
+      // the history without the receipt line they came off. Each phone still prices them.
+      const noPriceId = clean.map(({ price_id: _p, ...r }) => r);
+      if (columnMissing(error) && (table === 'items' || table === 'waste_log') && clean.some((r) => 'price_id' in r)) {
+        ({ error } = await sb.from(table).upsert(noPriceId, { onConflict }));
+        if (!error) return;
+      }
       // Household database not updated for food details yet (0002 not run): send the basics.
-      if (error && table === 'items' && /column|schema cache/i.test(error.message)) {
-        const basic = clean.map(({ grp: _g, brand: _b, size: _s, opened: _o, date_kind: _d, notes: _n, use_soon: _us, ...r }) => r);
+      if (columnMissing(error) && table === 'items') {
+        const basic = noPriceId.map(({ grp: _g, brand: _b, size: _s, opened: _o, date_kind: _d, notes: _n, use_soon: _us, ...r }) => r);
         const retry = await sb.from(table).upsert(basic, { onConflict });
         fail(retry.error);
         return;
       }
       // Household database not updated for the Food report details yet (0022_food_report_details not run): send the basics.
-      if (error && table === 'waste_log' && /column|schema cache/i.test(error.message)) {
-        const basic = clean.map(({ location: _l, opened: _o, expires_at: _e, count: _c, qty_level: _q, reason: _r, ...r }) => r);
+      if (columnMissing(error) && table === 'waste_log') {
+        const basic = noPriceId.map(({ location: _l, opened: _o, expires_at: _e, count: _c, qty_level: _q, reason: _r, ...r }) => r);
         const retry = await sb.from(table).upsert(basic, { onConflict });
         fail(retry.error);
         return;

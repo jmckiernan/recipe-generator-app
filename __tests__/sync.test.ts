@@ -22,6 +22,7 @@ function fakeServer() {
     waste_log: new Map(),
     bookmarks: new Map(),
     household_people: new Map(),
+    prices: new Map(),
   };
   let clock = Date.parse('2026-11-08T12:00:00.000Z');
   const remote: RemoteStore & { tables: typeof tables; offline: boolean } = {
@@ -341,7 +342,7 @@ describe('choosing what to share', () => {
   const liked = async (db: SQLiteDatabase) => (await repo.listMarks(db)).filter((m) => m.liked).map((m) => m.recipeId);
 
   it('defaults to sharing everything except the Want to cook list', () => {
-    expect(sharedTables(undefined)).toEqual(['items', 'shopping', 'recipes', 'waste_log']);
+    expect(sharedTables(undefined)).toEqual(['items', 'prices', 'shopping', 'recipes', 'waste_log']);
     expect(sharedTables({ bookmarks: true, food: false })).toEqual(['shopping', 'recipes', 'waste_log', 'bookmarks']);
     expect(DEFAULT_SHARE.bookmarks).toBe(false);
     expect(sharingSummary(undefined)).toBe('Sharing my food, shopping list, saved recipes and food history');

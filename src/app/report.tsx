@@ -8,7 +8,8 @@ import { useSQLiteContext } from '../db/context';
 import { useAppData } from '../state';
 import * as repo from '../db/repo';
 import { buildReport, reasonLabel, TOSS_REASONS, type LogEvent, type Report, type Tip } from '../domain/insights';
-import { amountCost, DEFAULT_TAKEOUT, formatEstimate, moneySaved, savingsExplainer, wasteCost } from '../domain/cost';
+import { DEFAULT_TAKEOUT, formatEstimate, itemValue, moneySaved, savingsExplainer, wasteCost } from '../domain/cost';
+import { formatMoney, spentByMonth } from '../domain/prices';
 import { isUseSoon, placeWord } from '../domain/inventory';
 import { SECTIONS } from '../domain/taxonomy';
 import type { Location } from '../domain/types';
@@ -26,7 +27,7 @@ export default function ReportScreen() {
   const { t } = useT();
   const C = useColors();
   const db = useSQLiteContext();
-  const { ratings, allRecipes, items, findRecipe, profile } = useAppData();
+  const { ratings, allRecipes, items, findRecipe, profile, purchases } = useAppData();
   const [report, setReport] = useState<Report | null>(null);
   const [log, setLog] = useState<repo.LogEntry[]>([]);
   const [cooks, setCooks] = useState<repo.CookEntry[]>([]);
@@ -62,7 +63,8 @@ export default function ReportScreen() {
   const tossedFoods = report.foods.filter((f) => f.tossed > 0).slice(0, 12);
   const maxTossed = Math.max(1, ...tossedFoods.map((f) => f.tossed));
   const soon = items.filter((i) => isUseSoon(i)).sort((a, b) => a.expiresAt.localeCompare(b.expiresAt));
-  const soonValue = soon.reduce((s, i) => s + amountCost(i.name, i.count, i.qtyLevel), 0);
+  const soonValue = soon.reduce((s, i) => s + itemValue(i), 0);
+  const spentMonth = spentByMonth(purchases).month.spent;
   const { trend, why, cooking } = report;
 
   const summary = (
@@ -109,7 +111,7 @@ export default function ReportScreen() {
             <Text style={{ color: C.text, flexShrink: 1 }}>{i.name}</Text>
             <ExpiryBadge expiresAt={i.expiresAt} estimated={i.expiryEstimated} dateKind={i.dateKind} />
           </Row>
-          <Muted>{formatEstimate(amountCost(i.name, i.count, i.qtyLevel), true)}</Muted>
+          <Muted>{formatEstimate(itemValue(i), true)}</Muted>
         </Row>
       ))}
       {soon.length > SOON_ROWS && <Muted>{t('food.report.useSoonMore', { count: soon.length - SOON_ROWS })}</Muted>}
@@ -133,6 +135,17 @@ export default function ReportScreen() {
       <Muted>
         {savingsExplainer(takeout)} {t('food.report.wastePriced')}
       </Muted>
+    </Card>
+  );
+
+  // The way to Spending (what receipts add up to, prices you paid). Always shown: it's how people find it.
+  const spending = (
+    <Card>
+      <H2>{t('food.report.spendingTitle')}</H2>
+      <Muted>{spentMonth > 0 ? t('food.report.spendingLead', { amount: formatMoney(spentMonth) }) : t('food.report.spendingEmpty')}</Muted>
+      <Pressable onPress={() => router.push('/spending')} accessibilityRole="link">
+        <Text style={{ color: C.primary, fontWeight: '600' }}>{`${t('food.report.seeSpending')} ›`}</Text>
+      </Pressable>
     </Card>
   );
 
@@ -291,6 +304,7 @@ export default function ReportScreen() {
             {summary}
             {useSoon}
             {money}
+            {spending}
             {tips}
             {cookingCard}
           </>

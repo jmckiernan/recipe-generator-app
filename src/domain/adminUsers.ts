@@ -127,6 +127,10 @@ export const ADMIN_FEATURES: Record<FeatureId, { name: string; what: string }> =
   site_search: { name: 'Recipe site search', what: 'Import → "Find on your sites" (searches the recipe sites you picked).' },
   video_recipe: { name: 'Recipes from videos', what: 'Importing a YouTube or Instagram video: the AI writes the recipe out of its caption or transcript.' },
   youtube_search: { name: 'YouTube search', what: 'Videos → searching YouTube in the app (the latest from your creators stays free).' },
+  spending: {
+    name: 'Spending page',
+    what: 'Food report → Spending: what receipts add up to each month, waste as a share of it, meals cooked and their cost, and the prices list. No AI; receipt prices improve every estimate on any plan.',
+  },
 };
 
 /** The kinds the server counts (plan_limits / usage_daily): each day, or each month for site searches. */

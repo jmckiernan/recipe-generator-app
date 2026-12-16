@@ -31,6 +31,25 @@ function toWire(table: Table, r: Row, householdId: string): WireRow {
       date_kind: r.date_kind ?? null,
       notes: r.notes ?? null,
       use_soon: r.use_soon === 1,
+      price_id: priceId(r.price_id),
+      deleted: r.deleted === 1,
+    };
+  }
+  if (table === 'prices') {
+    return {
+      id: String(r.uid),
+      household_id: householdId,
+      name: r.name,
+      brand: r.brand ?? null,
+      size: r.size ?? null,
+      store: r.store ?? null,
+      paid: r.paid,
+      count: r.count,
+      weight_lb: r.weight_lb ?? null,
+      bought_at: r.bought_at,
+      source: oneOf(r.source, ['receipt', 'typed']) ?? 'receipt',
+      currency: r.currency,
+      receipt: r.receipt ?? null,
       deleted: r.deleted === 1,
     };
   }
@@ -48,6 +67,7 @@ function toWire(table: Table, r: Row, householdId: string): WireRow {
       count: typeof r.count === 'number' && Number.isInteger(r.count) && r.count >= 0 ? r.count : null,
       qty_level: oneOf(r.qty_level, ['full', 'half', 'little']),
       reason: typeof r.reason === 'string' && r.reason.length <= 20 ? r.reason : null,
+      price_id: priceId(r.price_id),
       deleted: r.deleted === 1,
     };
   }
@@ -92,7 +112,13 @@ function toWire(table: Table, r: Row, householdId: string): WireRow {
   };
 }
 
+/** A text column from the server: null when empty or not text. */
+const text = (v: unknown) => (typeof v === 'string' && v ? v : null);
+
 const oneOf = (v: unknown, allowed: string[]): string | null => (typeof v === 'string' && allowed.includes(v) ? v : null);
+
+/** A price's id as the household database takes it (0023 allows up to 40 characters). */
+const priceId = (v: unknown): string | null => (typeof v === 'string' && v && v.length <= 40 ? v : null);
 
 function jsonList(v: unknown): string[] {
   try {
@@ -119,6 +145,7 @@ const LOCAL: Record<Table, { table: string; key: string }> = {
   recipes: { table: 'recipes', key: 'id' },
   bookmarks: { table: 'recipe_marks', key: 'recipe_id' },
   household_people: { table: 'household_people', key: 'id' },
+  prices: { table: 'prices', key: 'uid' },
 };
 
 export function sqliteLocalStore(db: Db): LocalStore {
@@ -179,10 +206,11 @@ export function sqliteLocalStore(db: Db): LocalStore {
             if (action === 'insert') {
               await tx.runAsync(
                 `INSERT INTO items (name, category, location, count, qty_level, purchased_at, expires_at, expiry_estimated,
-                   grp, brand, size, opened, date_kind, notes, use_soon, updated_at, uid, dirty, deleted)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0)`,
+                   grp, brand, size, opened, date_kind, notes, use_soon, updated_at, uid, dirty, deleted, price_id)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, ?)`,
                 ...vals,
                 w.id,
+                priceId(w.price_id),
               );
             } else {
               await tx.runAsync(
@@ -192,10 +220,36 @@ export function sqliteLocalStore(db: Db): LocalStore {
                 ...vals,
                 w.id,
               );
+              // A household database without prices (0023 not run) sends no price_id: keep ours.
+              if ('price_id' in w) await tx.runAsync('UPDATE items SET price_id = ? WHERE uid = ?', priceId(w.price_id), w.id);
             }
+          } else if (table === 'prices') {
+            const vals = [
+              String(w.name ?? ''),
+              text(w.brand),
+              text(w.size),
+              text(w.store),
+              Number(w.paid) || 0,
+              Math.max(1, Math.round(Number(w.count)) || 1),
+              Number(w.weight_lb) > 0 ? Number(w.weight_lb) : null,
+              day(w.bought_at),
+              w.source === 'typed' ? 'typed' : 'receipt',
+              typeof w.currency === 'string' && w.currency ? w.currency : 'USD',
+              text(w.receipt),
+              ts,
+            ] as (string | number | null)[];
+            await tx.runAsync(
+              `INSERT INTO prices (name, brand, size, store, paid, count, weight_lb, bought_at, source, currency, receipt, updated_at, uid, dirty, deleted)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0)
+               ON CONFLICT(uid) DO UPDATE SET name = excluded.name, brand = excluded.brand, size = excluded.size, store = excluded.store,
+                 paid = excluded.paid, count = excluded.count, weight_lb = excluded.weight_lb, bought_at = excluded.bought_at,
+                 source = excluded.source, currency = excluded.currency, receipt = excluded.receipt, updated_at = excluded.updated_at,
+                 dirty = 0, deleted = 0`,
+              ...vals,
+              w.id,
+            );
           } else if (table === 'waste_log') {
             // A household database without the Food report details (0022_food_report_details not run) sends none.
-            const text = (v: unknown) => (typeof v === 'string' && v ? v : null);
             const vals = [
               w.name,
               w.outcome,
@@ -210,10 +264,11 @@ export function sqliteLocalStore(db: Db): LocalStore {
             ] as (string | number | null)[];
             if (action === 'insert') {
               await tx.runAsync(
-                `INSERT INTO waste_log (name, outcome, logged_at, location, opened, expires_at, count, qty_level, reason, updated_at, uid, dirty, deleted)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0)`,
+                `INSERT INTO waste_log (name, outcome, logged_at, location, opened, expires_at, count, qty_level, reason, updated_at, uid, dirty, deleted, price_id)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, ?)`,
                 ...vals,
                 w.id,
+                priceId(w.price_id),
               );
             } else if (!('qty_level' in w)) {
               // Without those columns the server knows nothing of the details: keep ours.
@@ -232,6 +287,8 @@ export function sqliteLocalStore(db: Db): LocalStore {
                 ...vals,
                 w.id,
               );
+              // Without prices (0023 not run) the server sends no price_id: keep ours.
+              if ('price_id' in w) await tx.runAsync('UPDATE waste_log SET price_id = ? WHERE uid = ?', priceId(w.price_id), w.id);
             }
           } else if (table === 'shopping') {
             // A household database without the store column (0006_shopping_store not run) sends no store.

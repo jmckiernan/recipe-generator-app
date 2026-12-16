@@ -397,20 +397,29 @@ const ReceiptRequestSchema = z.object({
   mediaType: z.enum(['image/jpeg', 'image/png', 'image/webp']),
 });
 
-const ReceiptSchema = z.object({
+/** What the AI must send back for a receipt. Exported so tests can check fixture replies. */
+export const ReceiptSchema = z.object({
   store: z.string().describe('store name if visible, else empty string'),
+  date: z.string().describe('purchase date as YYYY-MM-DD if printed, else empty string'),
+  currency: z.string().describe('3-letter currency code of the prices, e.g. "USD"; "USD" for $ when unsure'),
   items: z.array(
     z.object({
       name: z.string().describe('plain food name, singular, lowercase, e.g. "chicken breast" for "BNLS CHKN BRST"'),
       count: z.number().describe('how many units were bought; 1 if unclear or sold by weight'),
+      price: z.number().describe('what this line cost after any coupon or discount on it, before tax; 0 if unreadable'),
+      weightLb: z.number().describe('pounds bought when sold by weight (convert kg), else 0'),
+      brand: z.string().describe('brand if printed or clear from a store-brand abbreviation ("KS" → "Kirkland Signature"), else empty string'),
+      size: z.string().describe('pack size if printed, e.g. "32 oz", "1 gal", "12 ct", else empty string'),
     }),
   ),
 });
 
 const RECEIPT_SYSTEM = `You read grocery receipts for a kitchen inventory app.
-Return only food and drink items. Skip bags, taxes, discounts, coupons, deposits, totals, household goods, and toiletries.
+Return only food and drink items. Skip bags, taxes, deposits, totals, household goods, and toiletries.
 Expand store abbreviations into plain names ("ORG BNNA" → "banana", "GRND BF 80/20" → "ground beef", "KS EGGS 24CT" → "egg" with count 24).
-Use generic names without brands. If a line is unreadable, leave it out rather than guessing.`;
+Keep the name generic, without the brand; put the brand and pack size in their own fields when the receipt shows them.
+Prices: the amount charged for the line, before tax. "2 @ 1.99" is count 2, price 3.98. A coupon or discount line right under an item comes off that item's price; leave out discounts on the whole order. For food sold by weight ("1.32 lb @ 5.99/lb"), give the weight and the line's price.
+If a line is unreadable, leave it out rather than guessing. If only its price is unreadable, give price 0.`;
 
 async function readReceipt(r: z.infer<typeof ReceiptRequestSchema>, tally?: AiTally, pick: AiModelChoice = aiModelFor('reading')) {
   const { model, effort } = pick;
@@ -897,7 +906,7 @@ async function featureGate(route: Route, body: unknown, ctx: ApiContext): Promis
 /** The model and effort for this AI request: the admin's pick for its feature (Admin → AI), else the server's. */
 async function modelPick(route: Route, body: unknown, ctx: ApiContext): Promise<AiModelChoice | undefined> {
   const feature = featureFor(route, body);
-  if (!feature || feature === 'youtube_search') return undefined;
+  if (!feature || feature === 'youtube_search' || feature === 'spending') return undefined;
   const task = AI_FEATURE_TASK[feature];
   const settings = ctx.settings ? await ctx.settings() : undefined;
   return aiModelFor(task, process.env, settings?.aiModels[feature as AiFeatureId]);

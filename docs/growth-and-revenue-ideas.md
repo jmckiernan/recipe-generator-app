@@ -8,6 +8,7 @@ Already in the app:
 - recipe share pages with recipe markup;
 - gear affiliate links (Amazon first, "or Walmart"), plus the new Kitchen gear wishlist;
 - budget mode and seasonal picks;
+- receipt prices, real spending in budget mode, and the Spending page (built December 16, 2026);
 - a free trial and a yearly plan;
 - a 2,180-recipe bank with appliance, no-cook, no-bake and microwave collections;
 - search with a "Made with" filter;
@@ -176,6 +177,20 @@ Already in the app:
   - cache each video's transcript;
   - consider making it a paid-plan feature.
 - When it makes sense: "no written recipe" is a common complaint, and subscription revenue comfortably covers the monthly bill.
+
+### 28. Online orders: read an order screenshot or email
+- Many people shop on Instacart, Walmart or Amazon Fresh and never get a paper receipt. Their order confirmation has the same lines and prices.
+- Built on: the receipt reader already returns each line's price, weight, brand and size, and the prices table keeps them (December 16, 2026).
+- Screenshot first: the same AI request as a receipt, with a prompt that counts what was delivered (substitutions), skips refunded and out-of-stock lines, and leaves out delivery fees, service fees and tips. Small.
+- Email later: forward the order email to a per-account address. Needs an inbound email service (for example Postmark or SES inbound) and care with what's kept. Medium.
+- Pairs with #17: a list sent to Instacart could come back as prices once the order arrives.
+
+### 29. Price comparisons
+- **Your own stores first:** with a household's receipts from more than one store, "Eggs: $2.99 at Aldi, $4.49 at Safeway last month" on the Spending page. Uses only your own receipts, no outside data. Small–medium.
+- **Price-rise alerts:** "Milk is up 18% from what you usually pay", on the Spending page only (never on My food or recipes).
+- **Later, across users:** pooled, anonymous store prices by area, or a grocery price partner. Needs consent, enough people per area to keep it anonymous, and a privacy review. Ties into #26 (grocery deal partnerships). Large.
+- Compare like with like: the same pack size, or the price per pound or ounce (the app already reads pack sizes). Sales and coupons make single prices noisy, so use the middle of recent purchases, as "your price" already does.
+- Could be part of the paid Spending page.
 
 ---
 

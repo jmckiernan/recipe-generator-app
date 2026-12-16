@@ -255,7 +255,7 @@ describe('members from the household database', () => {
 describe('people without an account on this device and in the household', () => {
   function fakeServer() {
     const tables = Object.fromEntries(
-      (['items', 'shopping', 'recipes', 'waste_log', 'bookmarks', 'household_people'] as Table[]).map((t) => [t, new Map<string, WireRow>()]),
+      (['items', 'shopping', 'recipes', 'waste_log', 'bookmarks', 'household_people', 'prices'] as Table[]).map((t) => [t, new Map<string, WireRow>()]),
     ) as Record<Table, Map<string, WireRow>>;
     let clock = Date.parse('2026-12-13T12:00:00.000Z');
     const server: RemoteStore & { tables: typeof tables; missingPeople: boolean } = {

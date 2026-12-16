@@ -180,6 +180,7 @@ const GUIDE: { id: GroupId; features: { id: FeatureId; href?: Href }[] }[] = [
     id: 'report',
     features: [
       { id: 'food-report', href: '/report' },
+      { id: 'spending', href: '/spending' },
     ],
   },
   {

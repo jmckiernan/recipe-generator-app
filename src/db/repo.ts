@@ -47,6 +47,7 @@ interface ItemRow {
   date_kind: string | null;
   notes: string | null;
   use_soon: number;
+  price_id: string | null;
 }
 
 const toItem = (r: ItemRow): InventoryItem => ({
@@ -66,6 +67,7 @@ const toItem = (r: ItemRow): InventoryItem => ({
   dateKind: (r.date_kind as InventoryItem['dateKind']) ?? (r.expiry_estimated === 1 ? 'estimated' : undefined),
   notes: r.notes ?? undefined,
   useSoon: r.use_soon === 1,
+  priceId: r.price_id ?? undefined,
 });
 
 // ---------- Inventory ----------
@@ -94,6 +96,8 @@ export interface NewItem {
   dateKind?: DateKind;
   notes?: string;
   useSoon?: boolean;
+  /** The receipt line it came off (addReceipt). */
+  priceId?: string;
 }
 
 export async function addItem(db: Statements, n: NewItem): Promise<void> {
@@ -117,8 +121,8 @@ export async function addItem(db: Statements, n: NewItem): Promise<void> {
   }
   await db.runAsync(
     `INSERT INTO items (uid, name, category, location, count, qty_level, purchased_at, expires_at, expiry_estimated,
-       grp, brand, size, opened, date_kind, notes, use_soon, updated_at, dirty)
-     VALUES (${UUID_SQL}, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`,
+       grp, brand, size, opened, date_kind, notes, use_soon, price_id, updated_at, dirty)
+     VALUES (${UUID_SQL}, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`,
     n.name,
     category,
     location,
@@ -134,6 +138,7 @@ export async function addItem(db: Statements, n: NewItem): Promise<void> {
     dateKind ?? null,
     n.notes ?? null,
     n.useSoon ? 1 : 0,
+    n.priceId ?? null,
     now(),
   );
 }
@@ -258,16 +263,20 @@ export async function removeItem(
 ): Promise<string> {
   let uid = '';
   await inTransaction(db, async (tx) => {
-    const row = await tx.getFirstAsync<{ location: string; opened: number | null; expires_at: string; count: number; qty_level: string }>(
-      'SELECT location, opened, expires_at, count, qty_level FROM items WHERE id = ?',
-      item.id,
-    );
+    const row = await tx.getFirstAsync<{
+      location: string;
+      opened: number | null;
+      expires_at: string;
+      count: number;
+      qty_level: string;
+      price_id: string | null;
+    }>('SELECT location, opened, expires_at, count, qty_level, price_id FROM items WHERE id = ?', item.id);
     uid = (await tx.getFirstAsync<{ uid: string }>(`SELECT ${UUID_SQL} AS uid`))!.uid;
     // Soft delete so the removal can sync to the rest of the household.
     await tx.runAsync('UPDATE items SET deleted = 1, dirty = 1, updated_at = ? WHERE id = ?', now(), item.id);
     await tx.runAsync(
-      `INSERT INTO waste_log (uid, name, outcome, logged_at, updated_at, dirty, location, opened, expires_at, count, qty_level)
-       VALUES (?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?)`,
+      `INSERT INTO waste_log (uid, name, outcome, logged_at, updated_at, dirty, location, opened, expires_at, count, qty_level, price_id)
+       VALUES (?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?, ?)`,
       uid,
       item.name,
       outcome,
@@ -278,6 +287,7 @@ export async function removeItem(
       row?.expires_at || null,
       row?.count ?? null,
       row?.qty_level ?? null,
+      row?.price_id ?? null,
     );
   });
   return uid;
@@ -336,8 +346,9 @@ export async function wasteLog(db: SQLiteDatabase): Promise<LogEntry[]> {
     count: number | null;
     qty_level: string | null;
     reason: string | null;
+    price_id: string | null;
   }>(
-    `SELECT name, outcome, logged_at, location, opened, expires_at, count, qty_level, reason FROM waste_log
+    `SELECT name, outcome, logged_at, location, opened, expires_at, count, qty_level, reason, price_id FROM waste_log
      WHERE deleted = 0 AND outcome IN ('used', 'tossed') ORDER BY logged_at DESC`,
   );
   return rows.map((r) => {
@@ -348,6 +359,7 @@ export async function wasteLog(db: SQLiteDatabase): Promise<LogEntry[]> {
     if (r.count !== null && r.count > 0) e.count = r.count;
     if (r.qty_level && LEVELS.includes(r.qty_level)) e.qtyLevel = r.qty_level as QtyLevel;
     if (r.reason && (TOSS_REASONS as string[]).includes(r.reason)) e.reason = r.reason as TossReason;
+    if (r.price_id) e.priceId = r.price_id;
     return e;
   });
 }

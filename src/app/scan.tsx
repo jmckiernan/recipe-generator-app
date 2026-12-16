@@ -12,7 +12,9 @@ import { useAppData } from '../state';
 import { lookupBarcode, productPlace, type Product } from '../domain/barcode';
 import { categorize, estimateExpiry, toISODate } from '../domain/shelfLife';
 import type { Location } from '../domain/types';
-import { aiConfigured, scanFoodPhoto, scanReceipt, type Quota } from '../ai/client';
+import { aiConfigured, scanFoodPhoto, scanReceipt, type Quota, type ReceiptItem } from '../ai/client';
+import { addReceipt } from '../db/prices';
+import { cleanPrice, formatMoney, HOME_CURRENCY } from '../domain/prices';
 import { STORE_MEALS, storeForBrand, storeName } from '../data/storeMeals';
 import { mealsUsing } from '../domain/storeMeals';
 import { shrinkForUpload } from '../lib/shrinkImage';
@@ -227,7 +229,9 @@ function ReceiptScan() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const [store, setStore] = useState('');
-  const [items, setItems] = useState<{ name: string; count: number; keep: boolean }[]>([]);
+  const [receipt, setReceipt] = useState<{ date?: string; currency?: string }>({});
+  // Each line's price as typed: what the AI read, which you can fix (a misread) or clear.
+  const [items, setItems] = useState<(ReceiptItem & { keep: boolean; priceText: string })[]>([]);
 
   async function pick(fromCamera: boolean) {
     setError(undefined);
@@ -252,7 +256,8 @@ function ReceiptScan() {
       if (!base64) throw new Error(t('food.couldNotReadPhoto'));
       const r = await scanReceipt(base64, mediaType);
       setStore(r.store);
-      setItems(r.items.map((i) => ({ ...i, keep: true })));
+      setReceipt({ date: r.date, currency: r.currency });
+      setItems(r.items.map((i) => ({ ...i, keep: true, priceText: i.price ? i.price.toFixed(2) : '' })));
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -262,13 +267,19 @@ function ReceiptScan() {
 
   async function addAll() {
     const keep = items.filter((i) => i.keep);
-    await repo.addItems(
-      db,
-      keep.map((i) => ({ name: i.name, count: i.count })),
-    );
+    await addReceipt(db, {
+      store,
+      date: receipt.date,
+      currency: receipt.currency,
+      lines: keep.map(({ name, count, weightLb, brand, size, priceText }) => ({ name, count, weightLb, brand, size, price: cleanPrice(priceText) })),
+    });
     await refresh();
     router.replace('/fridge');
   }
+
+  const setPrice = (idx: number, priceText: string) => setItems(items.map((x, j) => (j === idx ? { ...x, priceText } : x)));
+  const otherCurrency = !!receipt.currency && receipt.currency !== HOME_CURRENCY;
+  const total = items.filter((i) => i.keep).reduce((sum, i) => sum + (cleanPrice(i.priceText) ?? 0), 0);
 
   if (!aiConfigured()) {
     return (
@@ -311,20 +322,32 @@ function ReceiptScan() {
           <H2>{store ? t('food.scan.fromStore', { store }) : t('food.scan.foundOnReceipt')}</H2>
           <Muted>{t('food.scan.untickReceipt')}</Muted>
           {items.map((i, idx) => (
-            <Pressable
-              key={`${i.name}-${idx}`}
-              accessibilityRole="checkbox"
-              aria-checked={i.keep}
-              onPress={() => setItems(items.map((x, j) => (j === idx ? { ...x, keep: !x.keep } : x)))}
-              style={{ flexDirection: 'row', gap: 10, alignItems: 'center', paddingVertical: 3 }}
-            >
-              <Text aria-hidden style={{ fontSize: 20, color: i.keep ? C.primary : C.border }}>{i.keep ? '☑' : '☐'}</Text>
-              <Text style={{ fontSize: 16, color: C.text }}>
-                {i.name}
-                {i.count > 1 ? ` ×${i.count}` : ''}
-              </Text>
-            </Pressable>
+            <View key={`${i.name}-${idx}`} style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
+              <Pressable
+                accessibilityRole="checkbox"
+                aria-checked={i.keep}
+                onPress={() => setItems(items.map((x, j) => (j === idx ? { ...x, keep: !x.keep } : x)))}
+                style={{ flexDirection: 'row', gap: 10, alignItems: 'center', paddingVertical: 3, flex: 1 }}
+              >
+                <Text aria-hidden style={{ fontSize: 20, color: i.keep ? C.primary : C.border }}>{i.keep ? '☑' : '☐'}</Text>
+                <Text style={{ fontSize: 16, color: C.text, flexShrink: 1 }}>
+                  {i.name}
+                  {i.count > 1 ? ` ×${i.count}` : ''}
+                  {i.weightLb ? <Text style={{ color: C.muted }}>{` · ${t('food.scan.pounds', { lb: i.weightLb })}`}</Text> : null}
+                </Text>
+              </Pressable>
+              <Input
+                value={i.priceText}
+                onChangeText={(v) => setPrice(idx, v)}
+                placeholder={t('food.scan.pricePlaceholder')}
+                keyboardType="decimal-pad"
+                accessibilityLabel={t('food.scan.priceOf', { name: i.name })}
+                style={{ width: 84, textAlign: 'right', opacity: i.keep ? 1 : 0.5 }}
+              />
+            </View>
           ))}
+          {total > 0 && !otherCurrency && <Muted>{t('food.scan.receiptTotal', { amount: formatMoney(total) })}</Muted>}
+          <Muted>{otherCurrency ? t('food.scan.otherCurrency', { currency: receipt.currency! }) : t('food.scan.pricesHint')}</Muted>
           <Button label={t('food.addCount', { count: items.filter((i) => i.keep).length })} onPress={addAll} />
         </Card>
       )}

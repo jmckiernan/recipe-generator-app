@@ -38,8 +38,8 @@ describe('the feature list', () => {
     }
   });
 
-  test('only the AI high-protein version is paid by default', () => {
-    expect(app.paidFeatures(app.DEFAULT_FEATURE_ACCESS)).toEqual(['ai_high_protein']);
+  test('only the AI high-protein version and the Spending page are paid by default', () => {
+    expect(app.paidFeatures(app.DEFAULT_FEATURE_ACCESS)).toEqual(['ai_high_protein', 'spending']);
   });
 
   test('every feature has a name in the app', () => {

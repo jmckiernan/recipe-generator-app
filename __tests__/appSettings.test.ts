@@ -96,9 +96,12 @@ describe('app settings', () => {
 });
 
 describe('free and paid features (paid_features)', () => {
-  it('only the AI high-protein version is paid until the admin chooses', () => {
+  it('only the AI high-protein version and the Spending page are paid until the admin chooses', () => {
     expect(DEFAULT_APP_SETTINGS.featureAccess).toEqual(DEFAULT_FEATURE_ACCESS);
-    expect(Object.entries(DEFAULT_FEATURE_ACCESS).filter(([, a]) => a === 'paid')).toEqual([['ai_high_protein', 'paid']]);
+    expect(Object.entries(DEFAULT_FEATURE_ACCESS).filter(([, a]) => a === 'paid')).toEqual([
+      ['ai_high_protein', 'paid'],
+      ['spending', 'paid'],
+    ]);
   });
 
   it('reads the saved choice; unknown features and odd values are ignored', () => {

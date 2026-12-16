@@ -135,6 +135,24 @@ export const TABLES: Record<string, TableDef> = {
               ? 'meal_plan_daytime_cooks_cook_name_check'
               : undefined,
   }),
+  // 0023: prices you paid, one row per receipt line or typed price.
+  prices: householdTable(['id'], {
+    check: (r) => {
+      const n = (v: unknown) => Number(v);
+      const text = (v: unknown, max: number) => v != null && len(v) > max;
+      if (len(r.name) < 1 || len(r.name) > 80) return 'prices_name_check';
+      if (text(r.brand, 60)) return 'prices_brand_check';
+      if (text(r.size, 30)) return 'prices_size_check';
+      if (text(r.store, 60)) return 'prices_store_check';
+      if (!(n(r.paid) > 0 && n(r.paid) < 10000)) return 'prices_paid_check';
+      if (r.count != null && !(n(r.count) >= 1 && n(r.count) <= 10000)) return 'prices_count_check';
+      if (r.weight_lb != null && !(n(r.weight_lb) > 0 && n(r.weight_lb) < 1000)) return 'prices_weight_lb_check';
+      if (r.source != null && r.source !== 'receipt' && r.source !== 'typed') return 'prices_source_check';
+      if (r.currency != null && !/^[A-Z]{3}$/.test(String(r.currency))) return 'prices_currency_check';
+      if (text(r.receipt, 40)) return 'prices_receipt_check';
+      return undefined;
+    },
+  }),
   // 0016: admins may insert / update limits (RLS is_admin()), up to 100,000.
   plan_limits: {
     pk: ['plan', 'kind'],
@@ -883,7 +901,7 @@ function deleteRows(ctx: Ctx, table: string, params: URLSearchParams): Row[] {
 // ---------- RPCs (as in supabase/migrations) ----------
 
 const INVITE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-const HOUSEHOLD_TABLES = ['items', 'shopping', 'recipes', 'waste_log', 'bookmarks', 'household_people', 'meal_plan_cooks', 'meal_plan_daytime_cooks'];
+const HOUSEHOLD_TABLES = ['items', 'shopping', 'recipes', 'waste_log', 'bookmarks', 'household_people', 'meal_plan_cooks', 'meal_plan_daytime_cooks', 'prices'];
 
 function raise(message: string, code = 'P0001', status = 400): never {
   throw new PgError(status, code, message);

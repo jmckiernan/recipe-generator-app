@@ -35,6 +35,9 @@ import type { Macros } from './domain/nutrition';
 import { useHouseholdSync, type HouseholdSync } from './sync/useHouseholdSync';
 import { planTable, type Member, type Person } from './domain/household';
 import { listPeople } from './db/people';
+import { listPurchases } from './db/prices';
+import type { Purchase } from './domain/prices';
+import { setPriceBook } from './domain/cost';
 import { loadSavedMembers, type SavedMembers } from './db/householdMembers';
 import { listUserCollections } from './db/userCollections';
 import type { UserCollection } from './domain/userCollections';
@@ -108,6 +111,8 @@ interface AppData {
   shopping: ShoppingItem[];
   usedCounts: Map<string, number>;
   today: Macros & { meals: number };
+  /** Prices you (or the household) paid, newest first (domain/prices). Every cost estimate uses them. */
+  purchases: Purchase[];
   refresh: () => Promise<void>;
   /** A food recipe by id (or a version of one). Never a drink: see findDrink. */
   findRecipe: (id: string) => Recipe | undefined;
@@ -141,6 +146,7 @@ interface Loaded {
   people: Person[];
   /** The household's members as last seen (db/householdMembers): their allergies before the list arrives. */
   savedMembers: SavedMembers | null;
+  purchases: Purchase[];
 }
 
 /**
@@ -150,7 +156,7 @@ interface Loaded {
 const APP_RECIPE_IDS = new Set([...BUILTIN_RECIPES, ...BUILTIN_DRINKS, ...COCKTAILS, ...STORE_MEALS].map((r) => r.id));
 
 async function loadAll(db: SQLiteDatabase): Promise<Loaded> {
-  const [items, profile, ratings, marks, userCollections, mealPrepChoices, savedRecipes, recentCooks, stats, shopping, usedCounts, today, appSettings, people, savedMembers] = await Promise.all([
+  const [items, profile, ratings, marks, userCollections, mealPrepChoices, savedRecipes, recentCooks, stats, shopping, usedCounts, today, appSettings, people, savedMembers, purchases] = await Promise.all([
     repo.listItems(db),
     repo.getProfile(db),
     repo.listRatings(db),
@@ -166,8 +172,9 @@ async function loadAll(db: SQLiteDatabase): Promise<Loaded> {
     loadAppSettings(db),
     listPeople(db),
     loadSavedMembers(db),
+    listPurchases(db),
   ]);
-  return { items, profile, ratings, marks, userCollections, mealPrepChoices, savedRecipes, recentCooks, stats, shopping, usedCounts, today, appSettings, people, savedMembers };
+  return { items, profile, ratings, marks, userCollections, mealPrepChoices, savedRecipes, recentCooks, stats, shopping, usedCounts, today, appSettings, people, savedMembers, purchases };
 }
 
 const NOTHING_LOADED: Loaded = {
@@ -186,6 +193,7 @@ const NOTHING_LOADED: Loaded = {
   today: { kcal: 0, protein: 0, carbs: 0, fat: 0, meals: 0 },
   people: [],
   savedMembers: null,
+  purchases: [],
 };
 const NO_BANK: BankRecipes = { recipes: [], variants: new Map<string, Recipe>() };
 const NO_MEMBERS: Member[] = [];
@@ -203,6 +211,8 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
     const d = await loadAll(db);
     if (n < reads.current.shown) return;
     reads.current.shown = n;
+    // Every cost estimate reads your prices; set them before anything shows the new data.
+    setPriceBook(d.purchases);
     setLoaded((prev) => keepUnchanged(prev, d));
     rescheduleNudges(d.items, d.profile).catch(() => {});
   }, [db]);

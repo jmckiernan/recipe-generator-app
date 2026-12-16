@@ -13,15 +13,18 @@ export type ShareSettings = Record<ShareKey, boolean>;
 export interface ShareOption {
   key: ShareKey;
   table: Table;
+  /** Tables shared along with it: what you paid for your food goes with My food. */
+  also: Table[];
   readonly label: string;
   readonly hint: string;
   /** The label as it reads inside a sentence ("Sharing my food"). */
   readonly inline: string;
 }
 
-const option = (key: ShareKey, table: Table): ShareOption => ({
+const option = (key: ShareKey, table: Table, also: Table[] = []): ShareOption => ({
   key,
   table,
+  also,
   get label() {
     return t(`account.share.options.${key}.label` as TKey);
   },
@@ -34,7 +37,7 @@ const option = (key: ShareKey, table: Table): ShareOption => ({
 });
 
 export const SHARE_OPTIONS: ShareOption[] = [
-  option('food', 'items'),
+  option('food', 'items', ['prices']),
   option('shopping', 'shopping'),
   option('recipes', 'recipes'),
   option('history', 'waste_log'),
@@ -58,7 +61,7 @@ export function shareSettings(saved: Partial<ShareSettings> | undefined): ShareS
 /** The sync tables for what's shared. */
 export function sharedTables(saved: Partial<ShareSettings> | undefined): Table[] {
   const s = shareSettings(saved);
-  return SHARE_OPTIONS.filter((o) => s[o.key]).map((o) => o.table);
+  return SHARE_OPTIONS.filter((o) => s[o.key]).flatMap((o) => [o.table, ...o.also]);
 }
 
 /**
@@ -70,8 +73,10 @@ export function syncTables(saved: Partial<ShareSettings> | undefined): Table[] {
   return [...sharedTables(saved), 'household_people'];
 }
 
-export function tableFor(key: ShareKey): Table {
-  return SHARE_OPTIONS.find((o) => o.key === key)!.table;
+/** The sync tables a share choice covers. */
+export function tablesFor(key: ShareKey): Table[] {
+  const o = SHARE_OPTIONS.find((x) => x.key === key)!;
+  return [o.table, ...o.also];
 }
 
 /** "Sharing my food, shopping list and saved recipes". */
