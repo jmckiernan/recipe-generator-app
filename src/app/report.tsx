@@ -17,6 +17,7 @@ import { Button, useColors, Card, ExpiryBadge, H2, Muted, Row } from '../compone
 import { Columns, Page, SectionTitle } from '../components/layout';
 import { localeTag } from '../i18n';
 import { useT } from '../i18n/LanguageProvider';
+import { useFeatureHidden } from '../sync/usePlan';
 
 const TIP_ICON: Record<Tip['kind'], string> = { 'buy-less': '🛑', 'use-sooner': '⏰', 'keep-stocked': '✅', 'cook-again': '⭐' };
 const PLACES: Location[] = ['fridge', 'freezer', 'pantry'];
@@ -32,6 +33,7 @@ export default function ReportScreen() {
   const [log, setLog] = useState<repo.LogEntry[]>([]);
   const [cooks, setCooks] = useState<repo.CookEntry[]>([]);
   const [added, setAdded] = useState<Set<string>>(new Set());
+  const spendingHidden = useFeatureHidden('spending');
 
   useEffect(() => {
     let alive = true;
@@ -138,8 +140,9 @@ export default function ReportScreen() {
     </Card>
   );
 
-  // The way to Spending (what receipts add up to, prices you paid). Always shown: it's how people find it.
-  const spending = (
+  // The way to Spending (what receipts add up to, prices you paid). Shown on the free plan too
+  // (the page shows its lock): it's how people find it. Left out only when it's switched off for you.
+  const spending = !spendingHidden && (
     <Card>
       <H2>{t('food.report.spendingTitle')}</H2>
       <Muted>{spentMonth > 0 ? t('food.report.spendingLead', { amount: formatMoney(spentMonth) }) : t('food.report.spendingEmpty')}</Muted>

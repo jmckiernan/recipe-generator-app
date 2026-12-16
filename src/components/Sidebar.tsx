@@ -4,6 +4,7 @@ import { Pressable, Text, View } from 'react-native';
 import { router, usePathname, type Href } from 'expo-router';
 import { useAppData } from '../state';
 import { useIsAdmin } from '../sync/useIsAdmin';
+import { useFeatureHidden } from '../sync/usePlan';
 import { expiringItems } from '../domain/matcher';
 import { makeStyles } from './useTheme';
 import { FridgeIcon } from './FridgeIcon';
@@ -26,6 +27,7 @@ const MAIN: { href: Href; path: string; label: TKey; icon: string }[] = [
 const MORE: { href: Href; path: string; label: TKey }[] = [
   { href: '/import-list', path: '/import-list', label: 'nav.sidebar.importList' },
   { href: '/report', path: '/report', label: 'nav.sidebar.foodReport' },
+  { href: '/spending', path: '/spending', label: 'nav.sidebar.spending' },
   { href: '/import', path: '/import', label: 'nav.sidebar.webRecipes' },
   { href: '/videos', path: '/videos', label: 'nav.sidebar.recipeVideos' },
   { href: '/meal-prep', path: '/meal-prep', label: 'nav.sidebar.mealPrep' },
@@ -68,10 +70,12 @@ export function Sidebar() {
   const { items, profile, shopping, household: hh, drinksSetting } = useAppData();
   // Only admins (app_admins in Supabase) see the Admin link.
   const admin = useIsAdmin();
+  // Spending shows for everyone (free accounts see its lock there) unless it's switched off for you.
+  const spendingHidden = useFeatureHidden('spending');
   const more: { href: Href; path: string; label: string }[] = [
     // Drinks only once it's turned on in Taste & settings.
     ...(drinksSetting !== 'off' ? [{ href: '/drinks' as Href, path: '/drinks', label: t('nav.sidebar.drinks') }] : []),
-    ...MORE.map((m) => ({ ...m, label: t(m.label) })),
+    ...MORE.filter((m) => !(spendingHidden && m.path === '/spending')).map((m) => ({ ...m, label: t(m.label) })),
     ...(admin
  ? [{ href: '/admin' as Href, path: '/admin', label: 'Admin' }] : []),
   ];
