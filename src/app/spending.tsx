@@ -1,6 +1,7 @@
 // Spending: what your receipts add up to this month and how much of it was tossed, what
 // the meals you cooked cost, and the prices you've paid by food, where a misread price can
-// be fixed or one typed in. Opened from the Food report. A paid extra (domain/features).
+// be fixed or one typed in. Opened from the sidebar (wide screens), the Food report, and the
+// Scan screen after a receipt or order is added. A paid extra (domain/features).
 
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';

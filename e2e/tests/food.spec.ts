@@ -1,7 +1,9 @@
 // My Food: quick add (the README's example and every awkward input we could think of),
 // changing, using and tossing food, search, and that it all survives a reload.
 
-import { bug, expect, test } from '../support/fixtures';
+import type { Page } from '@playwright/test';
+import type { App } from '../support/app';
+import { bug, expect, test, type T } from '../support/fixtures';
 
 const rowNamed = (name: string) => new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} · `);
 
@@ -320,12 +322,52 @@ test.describe('Online order', () => {
     await expect(page.getByText(t('food.scan.receiptTotal', { amount: '$16.20' }), { exact: true })).toBeVisible();
     await expect(page.getByText(t('food.scan.orderPricesHint'), { exact: true })).toBeVisible();
 
+    // Saved: the Scan screen stays, says so, and offers the way to Spending.
     await app.button(t('food.addCount', { count: 3 })).click();
-    await expect(page).toHaveURL(/\/fridge$/);
-    await expect(app.foodRows()).toHaveCount(3);
-
-    await app.open('/spending');
+    await expect(page.getByText(t('food.list.movedToFood', { count: 3 }), { exact: true })).toBeVisible();
+    await app.link(`${t('food.report.seeSpending')} ›`).click();
+    await expect(page).toHaveURL(/\/spending$/);
     await expect(page.getByText(`${t('food.spending.lines', { count: 3 })} · ${t('food.spending.trips', { count: 1 })}`, { exact: true })).toBeVisible();
     await expect(page.getByText(/Safeway · Instacart/).first()).toBeVisible();
+
+    await app.open('/fridge');
+    await expect(app.foodRows()).toHaveCount(3);
+  });
+});
+
+test.describe('Receipt saved', () => {
+  const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+
+  /** Read the test receipt (E2E Mart: milk, eggs, bananas) and add all three. */
+  async function saveReceipt(app: App, page: Page, t: T) {
+    await app.start('/scan?mode=receipt');
+    const chooser = page.waitForEvent('filechooser');
+    await app.button(t('food.fromPhotos')).click();
+    await (await chooser).setFiles([{ name: 'receipt.png', mimeType: 'image/png', buffer: PNG }]);
+    await expect(page.getByText(t('food.scan.fromStore', { store: 'E2E Mart' }), { exact: true })).toBeVisible();
+    await app.button(t('food.addCount', { count: 3 })).click();
+  }
+
+  test('the Scan screen says what was added and offers See spending; on the free plan Spending shows its lock @es', async ({ app, page, t }) => {
+    await app.injectSession('receipt-saver@e2e.test');
+    await saveReceipt(app, page, t);
+    await expect(page).toHaveURL(/\/scan\?mode=receipt$/);
+    await expect(page.getByText(t('food.list.movedToFood', { count: 3 }), { exact: true })).toBeVisible();
+    await expect(page.getByText(t('food.scan.pricesSaved'), { exact: true })).toBeVisible();
+    await app.link(`${t('food.report.seeSpending')} ›`).click();
+    await expect(page).toHaveURL(/\/spending$/);
+    await expect(page.getByText(t('food.spending.lockedHint'), { exact: true })).toBeVisible();
+  });
+
+  test('switched off for everyone: no link to Spending; Go to My food opens the food', async ({ app, page, t, control }) => {
+    await control.setting('feature_switches', { spending: 'off' });
+    await app.injectSession('receipt-off@e2e.test');
+    await saveReceipt(app, page, t);
+    await expect(page.getByText(t('food.list.movedToFood', { count: 3 }), { exact: true })).toBeVisible();
+    await expect(app.link(`${t('food.report.seeSpending')} ›`)).toHaveCount(0);
+    await expect(page.getByText(t('food.scan.pricesSaved'), { exact: true })).toHaveCount(0);
+    await app.button(t('library.cookWith.goToFood')).click();
+    await expect(page).toHaveURL(/\/fridge$/);
+    await expect(app.foodRows()).toHaveCount(3);
   });
 });

@@ -114,7 +114,8 @@ and Claude for fresh recipe ideas.
     abbreviations ("BNLS CHKN BRST" → chicken breast) and skips non-food lines. You
     untick anything you don't want, then add the rest in one tap. It also reads each
     line's price (see [Prices and spending](#prices-and-spending-new)), which you can fix
-    before adding.
+    before adding. Once added, the Scan screen stays and says how many foods went to My
+    Food, with **See spending ›** (to the Spending page) and **Go to My food**.
   - **Online order:** for groceries ordered on Instacart, Walmart, Amazon Fresh and the
     like. Screenshot the order's list of items and pick up to 6 screenshots at once; they
     may overlap. Claude lists what was delivered (a replacement with its own price; refunded
@@ -367,7 +368,8 @@ off My food and the recipe screens: they live on their own **Spending** page.
   far from typical (under a third or over 3×) is taken as a misread pack size and skipped.
 - **Recipe cards** no longer show a cost all the time (budget mode still does). The recipe
   page keeps its "≈$2.40 a serving" line.
-- **The Spending page** (Food report → See spending): spent this month, things bought and
+- **The Spending page** (the sidebar's **Spending** on wide screens; Food report → See
+  spending; or See spending on the Scan screen after adding a receipt or online order): spent this month, things bought and
   shopping trips, what tossed food cost and its share of what you spent, last month's total;
   the meals you cooked this month with their cost a serving and for the whole recipe; and
   **Your prices** by food, where you can fix a price, take one out, or type one in for food
@@ -1737,7 +1739,7 @@ AI high-protein version and the Spending page.
 | Recipe site search | Import → "Find on your sites" |
 | Recipes from videos | The AI reading a recipe out of a video's caption or transcript |
 | YouTube search | Searching YouTube in the app (your creators' latest videos stay free) |
-| Spending page | Food report → See spending (no AI; receipt prices are saved on every plan) |
+| Spending page | Sidebar → Spending, Food report → See spending, Scan → See spending after a receipt (no AI; receipt prices are saved on every plan). Switched off or testers only: those links are left out for the people it's shut to |
 
 - **On the free plan, a paid feature** shows a lock with "See plans" in the app, and the
   server answers "This is part of the paid plan" (HTTP 402) without using an AI request.

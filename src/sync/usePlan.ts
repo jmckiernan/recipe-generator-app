@@ -155,3 +155,13 @@ export function useFeatureBlock(id: FeatureId): FeatureBlock | undefined {
 export function useFeatureLocked(id: FeatureId): boolean {
   return useFeatureBlock(id) !== undefined;
 }
+
+/**
+ * Should links to this feature be left out for you? Only when there's nothing behind them:
+ * switched off, or testers only and you're not (yet known as) a tester. A paid feature on
+ * the free plan keeps its links: its page shows the lock and the way to the plans.
+ */
+export function useFeatureHidden(id: FeatureId): boolean {
+  const why = useFeatureBlock(id);
+  return why === 'off' || why === 'testers';
+}
