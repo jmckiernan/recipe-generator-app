@@ -27,6 +27,7 @@ import type { InventoryItem } from '../domain/types';
 import { Button, Card, Chip, ExpiryBadge, H2, Muted, Row, useColors } from '../components/ui';
 import { Page } from '../components/layout';
 import { WhenReady } from '../components/WhenReady';
+import { DateField } from '../components/DateField';
 import { tripDay, useSavedTrip } from '../components/useTrip';
 import { track } from '../lib/analytics';
 import { joinList } from '../i18n';
@@ -36,6 +37,8 @@ import { useT } from '../i18n/LanguageProvider';
 const COOK_WITH: readonly TripGroup[] = ['freeze', 'cook', 'giveAway'];
 /** Leave-day choices: today and the next six days. */
 const LEAVE_DAYS = 7;
+/** The furthest ahead a trip can start, in days. */
+const MAX_LEAVE_AHEAD = 90;
 const DEFAULT_NIGHTS = 4;
 /** Dinners before a trip may need one thing from the store: with nothing, few dinners fit. Its "Buy:" line says what. */
 const CAN_BUY = 1;
@@ -65,6 +68,8 @@ function Trip({ saved, initial }: { saved: TripDates | null; initial: TripDates 
   const [leave, setLeave] = useState(initial?.leave ?? today);
   const [nights, setNights] = useState(initial ? Math.max(1, tripNights(initial)) : DEFAULT_NIGHTS);
   const [note, setNote] = useState<string>();
+  /** What "Add to shopping list" did, shown under it. */
+  const [shopNote, setShopNote] = useState<string>();
   const [showFine, setShowFine] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -187,7 +192,7 @@ function Trip({ saved, initial }: { saved: TripDates | null; initial: TripDates 
 
   async function addShopping() {
     const n = await repo.addToShopping(db, plan.shopping.map((name) => ({ name, reason: t('trip.shoppingReason') })));
-    setNote(n ? t('plan.shopping.added', { count: n }) : t('plan.shopping.already'));
+    setShopNote(n ? t('plan.shopping.added', { count: n }) : t('plan.shopping.already'));
     await refresh();
   }
 
@@ -202,7 +207,18 @@ function Trip({ saved, initial }: { saved: TripDates | null; initial: TripDates 
             <Chip key={d} label={leaveLabel(d)} active={leave === d} onPress={() => setLeave(d)} />
           ))}
         </Row>
-        <H2>{t('trip.howLong')}</H2>
+        <Row style={{ alignItems: 'center' }}>
+          <Muted>{t('trip.otherDay')}</Muted>
+          <DateField value={leave} onChange={setLeave} min={today} max={addDays(today, MAX_LEAVE_AHEAD)} label={t('trip.leaveDate')} />
+        </Row>
+        <H2>{t('trip.backWhen')}</H2>
+        <DateField
+          value={trip.back}
+          onChange={(back) => setNights(Math.max(1, Math.min(MAX_NIGHTS, tripNights({ leave, back }))))}
+          min={addDays(leave, 1)}
+          max={addDays(leave, MAX_NIGHTS)}
+          label={t('trip.backDate')}
+        />
         <Row style={{ alignItems: 'center' }}>
           <Chip label="−" onPress={() => setNights(Math.max(1, nights - 1))} />
           <Text style={{ fontSize: 16, fontWeight: '600', color: C.text, minWidth: 90, textAlign: 'center' }} accessibilityLiveRegion="polite">
@@ -247,7 +263,22 @@ function Trip({ saved, initial }: { saved: TripDates | null; initial: TripDates 
               </Row>
             ),
           )}
-          {plan.shopping.length > 0 && <Button kind="secondary" label={t('plan.shopping.addToList')} onPress={addShopping} />}
+          {plan.shopping.length > 0 && (
+            <>
+              <Muted>{t('trip.toBuy', { foods: joinList(plan.shopping) })}</Muted>
+              <Button kind="secondary" label={t('plan.shopping.addToList')} onPress={addShopping} />
+            </>
+          )}
+          {shopNote ? (
+            <Row>
+              <Text style={{ color: C.primary, fontWeight: '600' }}>{shopNote}</Text>
+              <Link href="/list" asChild>
+                <Pressable accessibilityRole="link" hitSlop={6}>
+                  <Text style={{ color: C.primary, fontWeight: '600', textDecorationLine: 'underline' }}>{t('trip.seeList')}</Text>
+                </Pressable>
+              </Link>
+            </Row>
+          ) : null}
         </Card>
       )}
 
