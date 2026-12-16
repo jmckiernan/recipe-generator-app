@@ -3,6 +3,9 @@
 // (__tests__/analytics.test.ts). The SDKs and the on/off switch live in lib/analytics.
 //
 // Never sent:
+// - the words on a tapped element (an allergy chip, a household member's name, a food) or
+//   its text-bearing attributes (aria-label, title, alt, placeholder, value…): web clicks
+//   record only the element types and positions (scrubEventProperties);
 // - email addresses: scrubbed from every text property, and from session replays;
 // - anything typed into a field (session replay masks inputs), and text marked private
 //   (a testID starting with REPLAY_PRIVATE, e.g. the household invite code);
@@ -182,4 +185,86 @@ export function scrubProperties<T>(value: T): T {
     return v;
   };
   return walk(value as Json) as T;
+}
+
+// ---------- Clicks ----------
+
+/**
+ * PostHog's click events (posthog-js autocapture, rage clicks, dead clicks and swipes, copy;
+ * posthog-react-native touch autocapture). Their elements are stripped like any other
+ * event's; this list is for tests and docs.
+ */
+export const CLICK_EVENTS = ['$autocapture', '$rageclick', '$dead_click', '$dead_swipe', '$copy_autocapture'] as const;
+
+/**
+ * Event properties that carry what's on or in an element: its text, copied text, a field's
+ * value, or the link it goes to. Never sent.
+ */
+const ELEMENT_CONTENT = ['$el_text', '$selected_content', '$input_value', '$external_click_url'];
+
+// An HTML tag ("button") or a React Native component name ("Pressable"): code, not text.
+const TAG = /^[A-Za-z][A-Za-z0-9-]{0,63}$/;
+
+type Props = Record<string, unknown>;
+
+/** One element of `$elements`, down to its tag and position: no text, classes or attributes. */
+function bareElement(el: unknown): Props {
+  const e = (el && typeof el === 'object' ? el : {}) as Props;
+  const out: Props = { tag_name: typeof e.tag_name === 'string' && TAG.test(e.tag_name) ? e.tag_name : '' };
+  for (const k of ['nth_child', 'nth_of_type']) if (Number.isInteger(e[k])) out[k] = e[k];
+  return out;
+}
+
+/**
+ * `$elements_chain` down to each element's tag and position. The chain is
+ * `tag.class:key="value"key="value";tag…` (posthog-js elementsToString, quotes in values
+ * escaped as \"). Only a tag that looks like one and the numeric nth-child / nth-of-type
+ * are kept, so a chain that can't be read cleanly gives "" rather than any of its text.
+ */
+export function bareElementsChain(chain: string): string {
+  const out: string[] = [];
+  let i = 0;
+  while (i < chain.length) {
+    const colon = chain.indexOf(':', i);
+    if (colon < 0) return '';
+    const tag = chain.slice(i, colon).split('.')[0];
+    const attrs: Record<string, string> = {};
+    i = colon + 1;
+    while (i < chain.length && chain[i] !== ';') {
+      const eq = chain.indexOf('="', i);
+      if (eq < 0) return '';
+      const key = chain.slice(i, eq);
+      let j = eq + 2;
+      let value = '';
+      while (j < chain.length && chain[j] !== '"') {
+        if (chain[j] === '\\' && chain[j + 1] === '"') {
+          value += '"';
+          j += 2;
+        } else value += chain[j++];
+      }
+      if (j >= chain.length) return '';
+      attrs[key] = value;
+      i = j + 1;
+    }
+    i++; // the ';'
+    let el = `${TAG.test(tag) ? tag : ''}:`;
+    for (const k of ['nth-child', 'nth-of-type']) if (/^\d+$/.test(attrs[k] ?? '')) el += `${k}="${attrs[k]}"`;
+    out.push(el);
+  }
+  return out.join(';');
+}
+
+/** A click's elements down to tags and positions, and its text-bearing properties removed. */
+export function stripElementText<T>(props: T): T {
+  if (!props || typeof props !== 'object') return props;
+  const out: Props = { ...(props as Props) };
+  for (const k of ELEMENT_CONTENT) delete out[k];
+  if ('$elements' in out) out.$elements = Array.isArray(out.$elements) ? out.$elements.map(bareElement) : [];
+  if ('$elements_chain' in out) out.$elements_chain = typeof out.$elements_chain === 'string' ? bareElementsChain(out.$elements_chain) : '';
+  return out as T;
+}
+
+/** What `before_send` does to every event's properties on the web and phones. */
+export function scrubEventProperties<T>(props: T): T {
+  return stripElementText(scrubProperties(props));
 }

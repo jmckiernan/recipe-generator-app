@@ -961,7 +961,9 @@ Walmart's program.
   they're in the mood for), `food_count`.
 - `recipe_shared`: `recipe_id`, `how` (`share_sheet` or `copied`).
 - `checkout_started`: `period`, `tier`.
-- On the web, PostHog's autocapture records clicks with no code.
+- On the web, PostHog's autocapture records clicks with no code: the page, and which kind
+  of element was clicked and where it sits on the page (e.g. "a `button`, 2nd child of a
+  `div`"), never its words or attributes (see Privacy).
 
 To add an event, add it to `AnalyticsEvents` in `src/domain/analytics.ts` and call
 `track()` from `src/lib/analytics`.
@@ -974,6 +976,16 @@ PostHog is separate from Admin → Stats' own counts (the Desserts and baking ca
   starts a new anonymous visitor. Anonymous visitors don't get a person profile.
 - Email addresses are removed from every event and from session replay text. What's typed
   into fields is never recorded.
+- Clicks never record what was clicked on: no text (an allergy chip, a household member's
+  name, a food) and no attributes (aria-label, title, alt, placeholder, value, link
+  address, class, test id). Each click keeps only the page, the element types and their
+  positions, which is enough to count clicks per page and for heatmaps, but not to tell
+  two buttons apart by their label in PostHog. posthog-js is set to mask element text and
+  attributes (`mask_all_text`, `mask_all_element_attributes` in `client.web.ts`), and
+  `before_send` strips them again from every event (`scrubEventProperties`), so rage
+  clicks, dead clicks and copy events are covered too. To count a particular button, add a
+  named event rather than relying on its label. Phones don't autocapture taps; if that's
+  ever turned on, the same stripping applies.
 - In web session replays, all text is hidden on Taste & settings, Household and the setup
   screens (allergies, likes, household names, the invite code): pages with
   `<Page replayPrivate>`, or any element whose `testID` starts with `replay-private`.
