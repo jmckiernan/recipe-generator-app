@@ -5,7 +5,7 @@ import { BUILTIN_RECIPES } from '../../src/data/recipes';
 import { addRound, countPlan, describeCounts, remaining, slugify, targetsFor, timeBucket, titleKey } from './coverage';
 import { applyChanges, editsBySlug } from './edits';
 import { dishFromAiDraft } from './fromAi';
-import { dollars, type ModelClient, type SetOutcome } from './claude';
+import { budgetCheck, dollars, type ModelClient, type SetOutcome } from './claude';
 import type { Brief, PlannedDish } from './schema';
 import type { GeneratedLine, Store } from './store';
 import type { BankTable } from './supabase';
@@ -430,19 +430,29 @@ export async function loadStep(
 
 /**
  * Add recipes people asked the app's AI for (saved as drafts by the server) to
- * the plan, oldest first, skipping dishes already planned or built in. The next
- * `submit` writes them as full bank recipes. Free: no Claude call.
+ * the plan, oldest first, skipping dishes already in the bank, built in or
+ * planned. The next `submit` writes them as full bank recipes. Free: no Claude call.
+ * `inBank` lists the drafts skipped because the bank or the app already has the
+ * dish: they'll never be needed, so the caller may delete them.
  */
 export async function importAiStep(
   store: Store,
   table: BankTable,
   opts: { limit?: number } = {},
-): Promise<{ added: Brief[]; repeats: number; broken: number }> {
+): Promise<{ added: Brief[]; repeats: number; broken: number; inBank: string[] }> {
   const plan = store.readPlan() ?? { total: 0, briefs: [] };
-  const keys = new Set([...plan.briefs.map((b) => titleKey(b.title)), ...BUILTIN_RECIPES.map((r) => titleKey(r.title))]);
+  const rows = await table.allRows();
+  // In the bank: anything but the rough AI-request drafts themselves. Retired dishes
+  // count too: someone took them out on purpose.
+  const live = rows.filter((r) => !(r.status === 'draft' && r.origin === 'ai-request'));
+  const known = new Set([...live.map((r) => titleKey(r.title)), ...BUILTIN_RECIPES.map((r) => titleKey(r.title))].filter(Boolean));
+  const keys = new Set([...known, ...plan.briefs.map((b) => titleKey(b.title))]);
   const imported = new Set(plan.briefs.map((b) => b.fromDraft).filter(Boolean));
-  const slugs = new Set(plan.briefs.map((b) => b.slug));
+  // A new dish needs an id the bank doesn't use, for itself and for its versions.
+  const taken = new Set([...plan.briefs.map((b) => b.slug), ...rows.map((r) => r.id)]);
+  const free = (slug: string) => !taken.has(slug) && !taken.has(`${slug}-quick`) && !taken.has(`${slug}-high-protein`);
   const added: Brief[] = [];
+  const inBank: string[] = [];
   let repeats = 0;
   let broken = 0;
   for (const d of await table.aiDrafts()) {
@@ -456,11 +466,13 @@ export async function importAiStep(
     const key = titleKey(dish.title);
     if (keys.has(key)) {
       repeats += 1;
+      if (known.has(key)) inBank.push(d.id);
       continue;
     }
-    let slug = slugify(dish.title);
-    for (let n = 2; slugs.has(slug); n += 1) slug = `${slugify(dish.title).slice(0, 56)}-${n}`;
-    slugs.add(slug);
+    const base = slugify(dish.title);
+    let slug = base;
+    for (let n = 2; !free(slug); n += 1) slug = `${base.slice(0, 56)}-${n}`;
+    taken.add(slug);
     keys.add(key);
     added.push({ ...dish, slug });
   }
@@ -468,11 +480,170 @@ export async function importAiStep(
     const briefs = [...plan.briefs, ...added];
     store.writePlan({ total: Math.max(plan.total, briefs.length), briefs });
   }
-  return { added, repeats, broken };
+  return { added, repeats, broken, inBank };
 }
 
 /** Publish drafts: the given ids, or every generated draft. */
 export async function publishStep(table: BankTable, ids?: string[]): Promise<number> {
   const list = ids?.length ? ids : await table.drafts('generated');
   return table.publish(list);
+}
+
+/** How often the weekly run sends one dish: a first try and one retry. */
+export const WEEKLY_TRIES = 2;
+
+export interface WeeklyOptions {
+  /** Most new dishes to take from AI requests in one run, oldest first. */
+  limit?: number;
+  /** Most this run may spend, in dollars (checked with BUDGET_MARGIN headroom before each batch). */
+  budget: number;
+  /** About what writing `n` dishes as a batch costs, in dollars; undefined if the model's price isn't known. */
+  estimate: (n: number) => number | undefined;
+  /** Stop waiting for batches after this long. Running again carries on. */
+  waitMs: number;
+  /** How often to check a running batch. */
+  pollMs: number;
+  sleep?: (ms: number) => Promise<void>;
+  clock?: () => number;
+  log?: Log;
+}
+
+export interface WeeklyResult {
+  /** A batch was still running when the wait ran out: run `weekly` again to finish. */
+  waiting: boolean;
+  /** AI-request drafts deleted because the bank or the app already has the dish. */
+  repeats: number;
+  /** Dishes sent to Claude in this call, retries included. */
+  sent: number;
+  /** Dishes not sent because of the budget. Their drafts stay, for next week. */
+  later: number;
+  /** Dishes published, with the versions that passed. */
+  published: { id: string; title: string; versions: ('quick' | 'high-protein')[] }[];
+  /** Dishes that failed the checks on every try, or can't be retried. Their drafts are deleted. */
+  dropped: { title: string; why: string }[];
+  /** Dollars spent in this run so far. */
+  usd: number;
+}
+
+/**
+ * The weekly run: every dish people asked the AI for since last time is written in
+ * full (checked nutrition, plus a 20-minute and a high-protein version where they
+ * make sense), and the ones that pass the checks are published. One that fails is
+ * tried once more; failing again, its draft is deleted. Drafts for dishes the bank
+ * already has are deleted too.
+ *
+ * Works in a folder of its own and can be stopped: running it again carries on
+ * (waits for the batch, loads, publishes) until the run finishes. The next call
+ * after that starts a new run from a clean folder.
+ */
+export async function weeklyStep(store: Store, table: BankTable, model: ModelClient, opts: WeeklyOptions): Promise<WeeklyResult> {
+  const log = opts.log ?? (() => {});
+  const sleep = opts.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
+  const clock = opts.clock ?? Date.now;
+  let state = store.readWeekly();
+  if (!state && store.readPlan()) {
+    throw new Error("This folder has a plan but isn't a weekly run's folder. Give `weekly` a folder of its own (the default is recipe-bank-weekly).");
+  }
+  let repeats = 0;
+  if (!state || state.finishedAt) {
+    store.clear();
+    state = { startedAt: now() };
+    store.writeWeekly(state);
+    const imp = await importAiStep(store, table, { limit: opts.limit });
+    repeats = imp.inBank.length ? await table.deleteDrafts(imp.inBank) : 0;
+    log(
+      `New run: ${imp.added.length} new dishes from AI requests` +
+        `${repeats ? `; deleted ${repeats} drafts the bank already has` : ''}` +
+        `${imp.broken ? `; ${imp.broken} drafts too broken to use` : ''}.`,
+    );
+  } else log(`Carrying on with the run started ${state.startedAt}.`);
+
+  /** How many batches in this run held each dish. */
+  const tries = () => {
+    const n = new Map<string, number>();
+    for (const b of store.readBatches()) for (const slug of b.slugs) n.set(slug, (n.get(slug) ?? 0) + 1);
+    return n;
+  };
+  let sent = 0;
+  const deadline = clock() + opts.waitMs;
+  for (;;) {
+    // First tries, and one more for a dish that failed or was rejected.
+    const t = tries();
+    const wanted = dishesToSend(store, { retry: true }).filter((b) => (t.get(b.slug) ?? 0) < WEEKLY_TRIES);
+    let batch = wanted;
+    if (wanted.length) {
+      const est = opts.estimate(wanted.length);
+      if (est === undefined) throw new Error("No known price for this model, so the budget can't be checked.");
+      const check = budgetCheck(spending(store).usd, est, wanted.length, opts.budget);
+      if (!check.ok) batch = wanted.slice(0, check.fits);
+    }
+    if (batch.length) {
+      const id = await submitStep(store, model, batch);
+      sent += batch.length;
+      const over = wanted.length - batch.length;
+      log(`Sent batch ${id} with ${batch.length} dishes${over ? ` (${over} more don't fit the $${opts.budget} budget)` : ''}.`);
+    }
+    // Results that came in can need a retry: go round again until nothing is sent or collected.
+    let progressed = batch.length > 0;
+    for (;;) {
+      const { waiting, collected } = await collectStep(store, model, log);
+      if (collected) progressed = true;
+      if (!waiting) break;
+      if (clock() >= deadline) {
+        log('Stopped waiting. Run `weekly` again to carry on: the batch keeps running without us.');
+        return { waiting: true, repeats, sent, later: 0, published: [], dropped: [], usd: spending(store).usd };
+      }
+      await sleep(opts.pollMs);
+    }
+    if (!progressed) break;
+  }
+
+  buildStep(store);
+  const loaded = await loadStep(store, table);
+  log(`Loaded ${loaded.inserted} new rows${loaded.replaced ? `, replacing ${loaded.replaced} AI-request drafts` : ''}.`);
+  // Publish what passed: main recipes first, since a version points at its main recipe.
+  const entries = readBank(store);
+  const mains = entries.filter((e) => !e.variant_of);
+  await table.publish(mains.map((e) => e.id));
+  await table.publish(entries.filter((e) => e.variant_of).map((e) => e.id));
+  // For the Baby-friendly review of just these: `baby --ids "$(cat <folder>/published.txt)"`.
+  store.writeText('published.txt', entries.map((e) => e.id).join(','));
+  const published = mains.map((m) => ({
+    id: m.id,
+    title: m.recipe.title,
+    versions: entries.filter((e) => e.variant_of === m.id && e.variant).map((e) => e.variant!),
+  }));
+
+  // Dishes out of tries, or that can't be retried: give up on them and delete their drafts.
+  const t = tries();
+  const latest = latestBySlug(store.readGenerated());
+  const dropped: { title: string; why: string; draft?: string }[] = [];
+  let later = 0;
+  for (const b of store.readPlan()?.briefs ?? []) {
+    const l = latest.get(b.slug);
+    const n = t.get(b.slug) ?? 0;
+    if (!l) {
+      if (!n) later += 1;
+      continue;
+    }
+    if (!l.ok) {
+      if (!l.retry || n >= WEEKLY_TRIES) dropped.push({ title: b.title, why: l.error, draft: b.fromDraft });
+      continue;
+    }
+    const why = validateSet(b, l.set).rejected;
+    if (why.length && n >= WEEKLY_TRIES) dropped.push({ title: b.title, why: why.join('; '), draft: b.fromDraft });
+  }
+  const gone = dropped.map((d) => d.draft).filter((id): id is string => !!id);
+  if (gone.length) await table.deleteDrafts(gone);
+
+  store.writeWeekly({ ...state, finishedAt: now() });
+  return {
+    waiting: false,
+    repeats,
+    sent,
+    later,
+    published,
+    dropped: dropped.map(({ title, why }) => ({ title, why })),
+    usd: spending(store).usd,
+  };
 }

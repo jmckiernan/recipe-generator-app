@@ -6,8 +6,10 @@
 //   bank.jsonl       rows that passed the checks, ready to load into Supabase
 //   report.md        what was rejected or dropped and why, and the coverage
 //   review.md        every recipe written out for a person to read
+//   weekly.json      the weekly run (`weekly`): when it started and whether it finished
+//   published.txt    the ids the weekly run published, comma-separated (for `baby --ids`)
 
-import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { SetOutcome } from './claude';
 import { EditsFileSchema, type DishEdit } from './edits';
@@ -25,6 +27,12 @@ export interface BatchRecord {
   collected: boolean;
 }
 
+/** The weekly run in this folder: resumed until it finishes, then the next one starts clean. */
+export interface WeeklyState {
+  startedAt: string;
+  finishedAt?: string;
+}
+
 /** One received result, as stored. */
 export type GeneratedLine = SetOutcome & { at: string; via: 'batch' | 'sample' };
 
@@ -36,9 +44,16 @@ export interface Store {
   appendGenerated(lines: GeneratedLine[]): void;
   readGenerated(): GeneratedLine[];
   readEdits(): DishEdit[];
-  writeText(name: 'bank.jsonl' | 'report.md' | 'review.md', text: string): void;
+  writeText(name: 'bank.jsonl' | 'report.md' | 'review.md' | 'published.txt', text: string): void;
   readText(name: 'bank.jsonl'): string | undefined;
+  readWeekly(): WeeklyState | undefined;
+  writeWeekly(s: WeeklyState): void;
+  /** Delete every working file but edits.json: for the weekly run's own folder only. */
+  clear(): void;
 }
+
+/** The files clear() removes. */
+const WORKING_FILES = ['plan.json', 'batches.json', 'generated.jsonl', 'bank.jsonl', 'report.md', 'review.md', 'published.txt', 'weekly.json'];
 
 export function fileStore(dir: string): Store {
   mkdirSync(dir, { recursive: true });
@@ -69,6 +84,11 @@ export function fileStore(dir: string): Store {
     },
     writeText: (name, text) => writeFileSync(path(name), text),
     readText: (name) => (existsSync(path(name)) ? readFileSync(path(name), 'utf8') : undefined),
+    readWeekly: () => readJson<WeeklyState>('weekly.json'),
+    writeWeekly: (w) => writeJson('weekly.json', w),
+    clear() {
+      for (const name of WORKING_FILES) rmSync(path(name), { force: true });
+    },
   };
 }
 
@@ -76,6 +96,7 @@ export function fileStore(dir: string): Store {
 export function memoryStore(): Store & { files: Record<string, string>; edits: DishEdit[] } {
   let plan: Plan | undefined;
   let batches: BatchRecord[] = [];
+  let weekly: WeeklyState | undefined;
   const generated: GeneratedLine[] = [];
   const files: Record<string, string> = {};
   const edits: DishEdit[] = [];
@@ -99,5 +120,16 @@ export function memoryStore(): Store & { files: Record<string, string>; edits: D
       files[name] = text;
     },
     readText: (name) => files[name],
+    readWeekly: () => (weekly ? structuredClone(weekly) : undefined),
+    writeWeekly: (w) => {
+      weekly = structuredClone(w);
+    },
+    clear() {
+      plan = undefined;
+      batches = [];
+      weekly = undefined;
+      generated.length = 0;
+      for (const k of Object.keys(files)) delete files[k];
+    },
   };
 }
