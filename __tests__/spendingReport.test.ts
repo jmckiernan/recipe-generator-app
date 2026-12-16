@@ -12,6 +12,7 @@ import {
   defaultMonth,
   isDelivery,
   lastMonths,
+  monthExtremes,
   monthlyAverage,
   monthOfTimestamp,
   monthRows,
@@ -96,6 +97,25 @@ describe('months', () => {
     expect(observations(ix, [], today)).toEqual([]);
   });
 
+  it('never calls this month, which isn’t over, the least', () => {
+    const rows = (prices: Purchase[]) => monthRows(buildSpendIndex(prices, today));
+    // This month is lowest so far: the least is the lowest past month.
+    const early = rows([buy('milk', 300, '2026-10-05'), buy('milk', 250, '2026-11-05'), buy('milk', 40, '2026-12-02')]);
+    expect(monthExtremes(early, '2026-12')).toEqual({ most: early[0], least: early[1] });
+    // A past month is lowest.
+    const past = rows([buy('milk', 300, '2026-10-05'), buy('milk', 90, '2026-11-05'), buy('milk', 200, '2026-12-02')]);
+    expect(monthExtremes(past, '2026-12')).toMatchObject({ most: { month: '2026-10' }, least: { month: '2026-11', spent: 90 } });
+    // This month can be the most.
+    const big = rows([buy('milk', 100, '2026-11-05'), buy('milk', 400, '2026-12-02')]);
+    expect(monthExtremes(big, '2026-12')).toMatchObject({ most: { month: '2026-12' }, least: { month: '2026-11' } });
+    // Fewer than 2 months, or only this month in the past side: no line.
+    expect(monthExtremes(rows([buy('milk', 40, '2026-12-02')]), '2026-12')).toBeUndefined();
+    expect(monthExtremes(rows([buy('milk', 40, '2026-11-02')]), '2026-12')).toBeUndefined();
+    // Only past months, with an empty month between: the empty one isn't the least.
+    const gap = rows([buy('milk', 100, '2026-09-05'), buy('milk', 150, '2026-11-05')]);
+    expect(monthExtremes(gap, '2026-12')).toMatchObject({ most: { month: '2026-11' }, least: { month: '2026-09' } });
+  });
+
   it('opens on the latest month with prices when this month has none', () => {
     const ix = buildSpendIndex([buy('milk', 4, '2026-10-03')], today);
     expect(defaultMonth(ix)).toBe('2026-10');
@@ -149,6 +169,19 @@ describe('kinds of food against your usual month', () => {
     const nov = byCategory(ix, { kind: 'month', month: '2026-11' }).categories.find((c) => c.section === 'meat')!;
     expect(nov).toMatchObject({ spent: 100, usual: 100, diff: 0 });
     expect(byCategory(ix, { kind: 'month', month: '2026-11' }).partial).toBe(false);
+  });
+
+  it('doesn’t say this month, which isn’t over, is less than usual, but does say more', () => {
+    const ix = buildSpendIndex([...prices.slice(0, 6), buy('ground beef', 142, '2026-12-05'), buy('milk', 5, '2026-12-05')], today);
+    const cats = byCategory(ix, { kind: 'month', month: '2026-12' });
+    const meat = cats.categories.find((c) => c.section === 'meat')!;
+    const dairy = cats.categories.find((c) => c.section === 'dairy')!;
+    expect(dairy.diff).toBe(-15);
+    expect(usualText(dairy, true)).toBeUndefined();
+    expect(usualText(meat, true)).toBe('$42.00 more than your usual month');
+    expect(usualText({ diff: 0.5, usual: 20 }, true)).toBe('about your usual month');
+    // A past month still says less.
+    expect(usualText(dairy)).toBe('$15.00 less than your usual month');
   });
 
   it('keeps a kind you usually buy but didn’t this month, at $0', () => {

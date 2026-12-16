@@ -354,7 +354,8 @@ test.describe('Spending report', () => {
     // Where it went this month, against the usual month.
     await expect(page.getByText(t('food.spending.report.leadMonth', { total: '$162.00', month: thisMonth }), { exact: false })).toBeVisible();
     await expect(page.getByText(t('food.spending.report.moreThanUsual', { amount: '$42.00' }), { exact: true })).toBeVisible();
-    await expect(page.getByText(t('food.spending.report.lessThanUsual', { amount: '$10.00' }), { exact: true })).toBeVisible();
+    // This month isn't over: dairy is $10 under the usual month so far, which isn't said.
+    await expect(page.getByText(t('food.spending.report.lessThanUsual', { amount: '$10.00' }), { exact: true })).toHaveCount(0);
 
     // Drill into meat: its groups.
     await app.button(new RegExp(`^${t('groups.sections.meat')}: \\$142\\.00`), false).click();
@@ -364,6 +365,9 @@ test.describe('Spending report', () => {
     const twoAgo = monthName(2, lang, { month: 'long', year: 'numeric' });
     await app.button(t('food.spending.report.monthBar', { month: twoAgo, amount: '$150.00' })).click();
     await expect(page.getByText(t('food.spending.report.leadMonth', { total: '$150.00', month: twoAgo }), { exact: true })).toBeVisible();
+    // A past month is compared in full: dairy $50 against the other past months' $20.
+    await expect(page.getByText(t('food.spending.report.moreThanUsual', { amount: '$30.00' }), { exact: true })).toBeVisible();
+
 
     // The last 12 months.
     await app.button(t('food.spending.report.period12')).click();

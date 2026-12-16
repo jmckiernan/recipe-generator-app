@@ -382,6 +382,8 @@ off My food and the recipe screens: they live on their own **Spending** page.
     last 3 / 12 months. For one month each section says how it compares with your usual
     month ("$42.00 more than your usual month") once there are 2 other past months with
     prices; for 3 / 12 months, what it comes to a month. Tap a section for its groups.
+    This month isn't over, so it's never called less than usual (only more, or about the
+    same), and Month by month never names it the least.
   - **What you spend the most on** (foods) and **Where you shop**: the store most of the
     money goes to, then each store with its trips and what a trip comes to, in-store and
     delivery apart. An online order is a store of its own ("Safeway · Instacart", or a

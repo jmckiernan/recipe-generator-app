@@ -25,6 +25,7 @@ import {
   formatOther,
   groupName,
   lastMonths,
+  monthExtremes,
   monthlyAverage,
   monthRows,
   observations,
@@ -152,9 +153,7 @@ export default function SpendingScreen() {
   );
 
   // ---- Month by month ----
-  const withPrices = months.filter((m) => m.spent > 0);
-  const high = withPrices.reduce((a, b) => (b.spent > a.spent ? b : a), withPrices[0]);
-  const low = withPrices.reduce((a, b) => (b.spent < a.spent ? b : a), withPrices[0]);
+  const extremes = monthExtremes(months, ix.thisMonth);
   const monthsCard = hasPrices && (
     <Card>
       <H2>{t('food.spending.report.monthsTitle')}</H2>
@@ -186,13 +185,13 @@ export default function SpendingScreen() {
       ) : (
         <Muted>{t('food.spending.report.noAverage')}</Muted>
       )}
-      {withPrices.length > 1 && high !== low && (
+      {extremes && (
         <Muted>
           {t('food.spending.report.highLow', {
-            high: longMonth(high.month),
-            highAmount: formatMoney(high.spent),
-            low: longMonth(low.month),
-            lowAmount: formatMoney(low.spent),
+            high: longMonth(extremes.most.month),
+            highAmount: formatMoney(extremes.most.spent),
+            low: longMonth(extremes.least.month),
+            lowAmount: formatMoney(extremes.least.spent),
           })}
         </Muted>
       )}
@@ -244,6 +243,7 @@ export default function SpendingScreen() {
               key={c.section}
               c={c}
               monthly={period.kind !== 'month'}
+              partial={period.kind === 'month' && period.month === ix.thisMonth}
               share={c.spent / maxCategory}
               open={openSection === c.section}
               onToggle={() => setOpenSection(openSection === c.section ? null : c.section)}
@@ -471,11 +471,26 @@ function sectionLabel(id: SectionId): string {
 }
 
 /** A kind of food: what it cost and its share, against your usual month; tap for its groups. */
-function CategoryRow({ c, monthly, share, open, onToggle }: { c: CategorySpend; monthly: boolean; share: number; open: boolean; onToggle: () => void }) {
+function CategoryRow({
+  c,
+  monthly,
+  partial,
+  share,
+  open,
+  onToggle,
+}: {
+  c: CategorySpend;
+  monthly: boolean;
+  /** This month, which isn't over: no "less than usual". */
+  partial: boolean;
+  share: number;
+  open: boolean;
+  onToggle: () => void;
+}) {
   const { t } = useT();
   const C = useColors();
   const amount = formatMoney(c.spent);
-  const compare = monthly ? t('food.spending.report.perMonth', { amount: formatMoney(c.perMonth) }) : usualText(c);
+  const compare = monthly ? t('food.spending.report.perMonth', { amount: formatMoney(c.perMonth) }) : usualText(c, partial);
   return (
     <View style={{ gap: 4 }}>
       <Pressable

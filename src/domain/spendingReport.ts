@@ -259,6 +259,26 @@ export function monthlyAverage(ix: SpendIndex): MonthlyAverage | undefined {
   return { average: round2(sum / past.length), months: past.length };
 }
 
+export interface MonthExtremes {
+  most: MonthRow;
+  least: MonthRow;
+}
+
+/**
+ * The month with the most spent and the one with the least, among months with prices.
+ * This month can be the most (it only goes up) but never the least: it isn't over, so
+ * early on it would nearly always be. Undefined with fewer than 2 months to pick from, or
+ * when the most and the least are the same month.
+ */
+export function monthExtremes(rows: MonthRow[], thisMonth: MonthKey): MonthExtremes | undefined {
+  const withPrices = rows.filter((r) => r.spent > 0);
+  const past = withPrices.filter((r) => r.month !== thisMonth);
+  if (withPrices.length < 2 || !past.length) return undefined;
+  const most = withPrices.reduce((a, b) => (b.spent > a.spent ? b : a));
+  const least = past.reduce((a, b) => (b.spent < a.spent ? b : a));
+  return most.month === least.month ? undefined : { most, least };
+}
+
 /** The month the report opens on: this one when it has prices, else the latest that does. */
 export function defaultMonth(ix: SpendIndex): MonthKey {
   for (let i = ix.months.length - 1; i >= 0; i--) if (ix.buckets.has(ix.months[i])) return ix.months[i];
@@ -782,13 +802,16 @@ export function observationText(o: Observation): string {
   }
 }
 
-/** "Meat: $142 more than your usual month" style comparison, or undefined with no usual yet. */
-export function usualText(c: Pick<CategorySpend, 'diff' | 'usual'>): string | undefined {
+/**
+ * "$42.00 more than your usual month", or undefined with no usual yet. For this month,
+ * which isn't over (`partial`), "less than usual" isn't said: early on it nearly always
+ * would be. More than usual still means something, and so does about the same.
+ */
+export function usualText(c: Pick<CategorySpend, 'diff' | 'usual'>, partial = false): string | undefined {
   if (c.diff === undefined || c.usual === undefined) return undefined;
   if (Math.abs(c.diff) < 1 || (c.usual > 0 && Math.abs(c.diff) / c.usual < 0.05)) return tr('food.spending.report.aboutUsual');
-  return c.diff > 0
-    ? tr('food.spending.report.moreThanUsual', { amount: formatMoney(c.diff) })
-    : tr('food.spending.report.lessThanUsual', { amount: formatMoney(-c.diff) });
+  if (c.diff > 0) return tr('food.spending.report.moreThanUsual', { amount: formatMoney(c.diff) });
+  return partial ? undefined : tr('food.spending.report.lessThanUsual', { amount: formatMoney(-c.diff) });
 }
 
 /** "12.40 CAD": an amount in another currency, which formatMoney ($) doesn't cover. */
