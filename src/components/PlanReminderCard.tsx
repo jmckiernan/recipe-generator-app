@@ -4,7 +4,7 @@
 
 import { Platform, Pressable, Text } from 'react-native';
 import { router } from 'expo-router';
-import { useSQLiteContext } from 'expo-sqlite';
+import { useSQLiteContext } from '../db/context';
 import { useAppData } from '../state';
 import { getProfile, saveProfile } from '../db/repo';
 import { planReminderOf, showPlanCard, summaryLine } from '../domain/planReminder';

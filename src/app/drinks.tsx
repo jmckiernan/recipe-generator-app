@@ -6,7 +6,7 @@
 import { useMemo, useState } from 'react';
 import { Pressable, Text } from 'react-native';
 import { Link, router } from 'expo-router';
-import { useSQLiteContext } from 'expo-sqlite';
+import { useSQLiteContext } from '../db/context';
 import { useAppData } from '../state';
 import { drinkShelf, glassLabel, isZeroProof } from '../domain/drinks';
 import type { Recipe } from '../domain/types';

@@ -6,7 +6,7 @@
 
 import { useState } from 'react';
 import { Text, View } from 'react-native';
-import { useSQLiteContext } from 'expo-sqlite';
+import { useSQLiteContext } from '../db/context';
 import { useAppData } from '../state';
 import { removePerson, savePerson } from '../db/people';
 import { parseFoodList, portionLabel, type Person, type PortionSize } from '../domain/household';

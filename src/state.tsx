@@ -11,10 +11,15 @@
 //
 // Drinks are kept apart from food (domain/drinks): allRecipes, savedRecipes and
 // findRecipe never hold one. `drinks` has the ones the Drinks setting shows.
+//
+// On the web, FridgeChef can be open in several tabs on one database (db/tabs.ts): when
+// another tab changes something, this tab reads it again, so food added in one shows
+// in the other.
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState } from 'react-native';
-import { useSQLiteContext, type SQLiteDatabase } from 'expo-sqlite';
+import type { SQLiteDatabase } from 'expo-sqlite';
+import { useOtherTabChanges, useSQLiteContext } from './db/context';
 import type { DrinksSetting, InventoryItem, Profile, Rating, Recipe, RecipeMark, ShoppingItem } from './domain/types';
 import * as repo from './db/repo';
 import { BUILTIN_RECIPES } from './data/recipes';
@@ -209,6 +214,17 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
     reads.current.bankShown = n;
     setBank(b);
   }, [db]);
+
+  // Another tab changed something: read it again (the bank only when it changed: it's big).
+  const otherTabChanged = useCallback(
+    (tables: string[]) => {
+      // A failed read (that tab closing mid-way) is retried by the next change.
+      if (tables.some((t) => t === '*' || t === 'bank_recipes')) reloadBank().catch(() => {});
+      if (tables.some((t) => t !== 'bank_recipes')) reload().catch(() => {});
+    },
+    [reload, reloadBank],
+  );
+  useOtherTabChanges(otherTabChanged);
 
   const household = useHouseholdSync(db, loaded?.profile ?? null, reload);
   const { scheduleSync } = household;

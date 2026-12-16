@@ -2,7 +2,7 @@
 // become per-ingredient and per-tag scores. No ML model needed for v1.
 
 import type { Profile, Rating, Recipe, RecipeMark } from './types';
-import { coreName, ingredientMatches, ingredientMentions, matchName, normalizeName, own } from './normalize';
+import { coreName, ingredientMatches, ingredientMentions, isFormOf, matchName, normalizeName, own } from './normalize';
 import { memoString } from './memo';
 import { hiddenAllergens } from './packagedAllergens';
 import type { TablePrefs } from './household';
@@ -443,7 +443,8 @@ const SAME_FOOD: Record<string, readonly string[]> = {
  */
 function sameFood(name: string, word: string): boolean {
   if (word.includes(' ') && !(coreName(name).includes(' ') && coreName(word).includes(' '))) return false;
-  return ingredientMatches(name, word);
+  // However it was cooked or made: "precooked octopus" is octopus, "smoked salmon" salmon.
+  return isFormOf(name, word);
 }
 
 const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -664,12 +665,18 @@ const FISH = [
   'kipper', 'imitation crab', 'surimi', 'kamaboko', 'furikake', 'unagi',
   // Hake, eel and corvina by their Spanish names: "hake" and "eel" would take in milkshakes and orange peel.
   'merluza', 'anguila', 'corvina',
+  // Fermented fish pastes of Southeast Asia (Cambodian prahok, Lao padaek, Burmese ngapi), and Filipino bagoong.
+  'prahok', 'padaek', 'ngapi', 'bagoong',
+  // Sprats, and the Swedish tinned sprats called ansjovis.
+  'sprat', 'ansjovi',
 ];
 
 // Crustaceans and molluscs.
 const SHELLFISH = [
   'shellfish', 'shrimp', 'prawn', 'crab', 'lobster', 'crayfish', 'crawfish', 'langoustine', 'langostino', 'scampi', 'krill', 'scallop',
   'clam', 'mussel', 'oyster', 'squid', 'calamari', 'octopus', 'cuttlefish', 'abalone', 'cockle', 'whelk', 'conch',
+  // Shrimp pastes: Malaysian belacan, Indonesian terasi, and Filipino bagoong alamang.
+  'belacan', 'terasi', 'trassi', 'bagoong',
 ];
 
 const SOY = [

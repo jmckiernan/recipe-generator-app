@@ -14,10 +14,11 @@ export const en = {
     reloadPage: 'Reload the page',
   },
   tabs: {
-    movedTitle: 'FridgeChef moved to another tab',
     elsewhereTitle: 'FridgeChef is open in another tab',
-    body: 'Your kitchen data can only be open in one tab at a time. Use it here instead (the other tab will pause), or close this tab.',
+    body: "That tab can't share your kitchen data with this one, probably because it has an older version of FridgeChef. Use FridgeChef here: the other tab reloads with the new version, and then both work.",
     useHere: 'Use FridgeChef here',
+    outdatedBody: 'Another tab has the new version of FridgeChef. Reload this tab to keep using FridgeChef in both.',
+    lost: 'Not saved: the other FridgeChef tab closed just then. Try again.',
   },
   badge: {
     checkIt: 'check it',
@@ -36,7 +37,7 @@ export const en = {
     allergiesHint: 'Hard rule. Never suggested. Groups like dairy, gluten, nuts are expanded.',
     portionTitle: 'Your portion',
     portionHint: 'How much you eat, for working out how many servings to make. "Prefers mild" puts spicy recipes lower.',
-    portionSizesHint: 'Adults differ by size and how active they are: smaller ≈ 1,500 calories a day, adult ≈ 2,000, larger ≈ 2,500, very large ≈ 3,000 or more.',
+    portionSizesHint: 'Adults differ by size and how active they are: smaller is under 1,700 calories a day, adult 1,700 to 2,650 (most women and men), larger 2,650 to 3,000, very large 3,000 or more.',
     sizeHelper: {
       open: 'Not sure? Work it out from height and weight',
       close: 'Hide',
@@ -630,10 +631,11 @@ export const es: typeof en = {
     reloadPage: 'Recargar la página',
   },
   tabs: {
-    movedTitle: 'FridgeChef se pasó a otra pestaña',
     elsewhereTitle: 'FridgeChef está abierto en otra pestaña',
-    body: 'Los datos de tu cocina solo pueden estar abiertos en una pestaña a la vez. Usa FridgeChef aquí (la otra pestaña se pausará) o cierra esta pestaña.',
+    body: 'Esa pestaña no puede compartir los datos de tu cocina con esta, probablemente porque tiene una versión anterior de FridgeChef. Usa FridgeChef aquí: la otra pestaña se recarga con la versión nueva y luego funcionan las dos.',
     useHere: 'Usar FridgeChef aquí',
+    outdatedBody: 'Otra pestaña tiene la versión nueva de FridgeChef. Recarga esta pestaña para seguir usando FridgeChef en las dos.',
+    lost: 'No se guardó: la otra pestaña de FridgeChef se cerró justo en ese momento. Inténtalo de nuevo.',
   },
   badge: {
     checkIt: 'revísalo',
@@ -652,7 +654,7 @@ export const es: typeof en = {
     allergiesHint: 'Regla estricta: nunca se sugieren. Grupos como lácteos, gluten o nueces se amplían a todo lo que incluyen.',
     portionTitle: 'Tu porción',
     portionHint: 'Cuánto comes, para calcular cuántas porciones preparar. "Prefiere suave" pone más abajo las recetas picantes.',
-    portionSizesHint: 'Los adultos varían según su tamaño y actividad: pequeño ≈ 1500 calorías al día, adulto ≈ 2000, grande ≈ 2500, muy grande ≈ 3000 o más.',
+    portionSizesHint: 'Los adultos varían según su tamaño y actividad: pequeño, menos de 1700 calorías al día; adulto, de 1700 a 2650 (la mayoría de las mujeres y los hombres); grande, de 2650 a 3000; muy grande, 3000 o más.',
     sizeHelper: {
       open: '¿No sabes cuál? Calcúlalo con la estatura y el peso',
       close: 'Ocultar',

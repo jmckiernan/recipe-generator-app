@@ -7,7 +7,7 @@
 
 import { useMemo, useRef, useState } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
-import { useSQLiteContext } from 'expo-sqlite';
+import { useSQLiteContext } from '../../db/context';
 import { useAppData } from '../../state';
 import { listSuggestions } from '../../domain/shopping';
 import { groupByStore } from '../../domain/storeMeals';

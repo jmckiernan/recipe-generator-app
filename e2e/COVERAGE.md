@@ -46,7 +46,7 @@ Fixed settings:
 | Unknown route: an in-app not-found screen | navigation | mobile, es | ✓ (was E2E-006) |
 | Each tab opens its screen and keeps its place; sidebar entries on wide screens | navigation › getting around | mobile, desktop | ✓ |
 | Stack screens opened from Taste go back to Taste; header back button names its target | navigation | mobile | ✓ (was E2E-022) |
-| A stack screen opened by URL in a new tab has a way back | navigation | mobile | ✓ (was E2E-005) |
+| A stack screen opened by URL in a new tab (the first still open) has a way back | navigation | mobile | ✓ (was E2E-005) |
 | Wide screens: headings and tab titles | navigation | desktop | ✓ (was E2E-021) |
 | Tab buttons named once, without emoji | navigation | mobile | ✓ (was E2E-024) |
 | Chips, tabs and sidebar say which one is chosen; steppers say when they can't go further | navigation, settings | mobile, desktop | ✓ (was E2E-051) |
@@ -202,11 +202,11 @@ All plan tests run with the clock fixed at Wed 2027-03-10 15:00 UTC.
 | Leave asks first (the last one out deletes everything shared) | household | ✓ (was E2E-035) |
 | Share invite without the Web Share API | household | ✓ (was E2E-036) |
 | Portion sizes: a very large adult (you) and a smaller adult without an account need 2.3 servings on a recipe; the other member sees both sizes | household › portion sizes | ✓ |
-| Size helper: 6'5", 250 lb, 35, light exercise → about 3,000 calories, Very large adult; Use picks it and it's kept after a reload (what was typed isn't); losing weight → 2,500, Larger adult; a typo is questioned; metric asks for cm and kg | settings | ✓ |
+| Size helper: 6'5", 250 lb, 35, light exercise → about 3,000 calories, Very large adult; Use picks it and it's kept after a reload (what was typed isn't); losing weight → 2,500, Adult; an average-size man (5'10", 180 lb) → 2,400, Adult; a typo is questioned; metric asks for cm and kg | settings | ✓ |
 | Owner and member: cook assignments sync | plan | ✓ |
 | Offline in a household: nothing lost, the next change uploads it | offline | ✓ (mobile, desktop) |
 | Offline in a household: uploads when the connection comes back | offline | ✓ (was E2E-054) |
-| Two tabs: the second asks before taking over; each can take the data back | data-safety | ✓ |
+| Two tabs at once: both work, food added in either shows in the other without a reload; the first closes and the second carries on with everything | data-safety | ✓ |
 | Sharing toggles, kids' portions, "your turn" rotation, joining a second household, sessions expiring mid-use | – | ~ Token refresh runs in the plan tests (a fixed clock ahead of the session makes supabase-js refresh at once); the rest isn't driven. |
 
 ## 11. Plans, billing, invites (`billing`, `ai`)

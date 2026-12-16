@@ -13,7 +13,7 @@ const ALIASES: [RegExp, string][] = [
   [/^nutella( spread)?$/, 'chocolate hazelnut spread'],
   [/^velveeta( cheese)?$/, 'processed cheese'],
   [/^ro ?tel( tomatoes)?$/, 'diced tomato with green chile'],
-  [/^diced tomatoes? (and|with) green chiles?$/, 'diced tomato with green chile'],
+  [/^(canned )?(fire roasted )?diced tomatoes? (and|with) (green )?chil(e|es|ies|is)$/, 'diced tomato with green chile'],
   [/^old bay( seasoning)?$/, 'seafood seasoning'],
   [/^tajin( seasoning| clasico)?$/, 'chili-lime seasoning'],
   [/^(marmite|vegemite)$/, 'yeast extract spread'],

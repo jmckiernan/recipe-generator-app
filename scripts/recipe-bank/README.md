@@ -338,3 +338,59 @@ npm run bank -- publish --ids new-dish-a,new-dish-a-quick,new-dish-b
 Desserts and baking share the `dessert` meal in the plan, but only sweets get the
 `dessert` tag: a focaccia or dinner rolls planned there come out as `baking` and `side`,
 so the app doesn't offer them as dessert.
+
+## World cuisines
+
+`recipe-bank-cuisines/` holds 900 dishes that bring 87 cuisines to 12 dishes each, enough
+for each to get its own Collections row (`MIN_CUISINE` in `src/domain/collections.ts`).
+Cuisines include Peruvian, Ecuadorian, Guatemalan, Haitian, Persian, Georgian, Somali,
+Burmese and Nepali. Give every command `--dir recipe-bank-cuisines`.
+
+The plan wasn't written with `plan`. Each dish was chosen by web research, region by region:
+the cuisine's best-loved everyday dishes, checked against cooks from that culture, tourism
+and cultural sites, and food media. The research also confirmed each dish's defining
+ingredients and a realistic time, and named a stand-in for anything specialty. The brief's
+`idea` carries that, since it's all the writer sees. `research.md` lists the sources behind
+every dish. Nothing is copied from them: the recipes are written from the briefs.
+
+Rules the research followed, so that the recipes work in a US kitchen:
+- no deep fryer, pit, spit, tandoor or outdoor-only grill; at most one shallow- or
+  pot-fried dish per cuisine
+- no whole animals, offal-centered dishes or hard-to-get meats
+- goat and mutton written as lamb ("traditionally goat"); salt cod and oxtail named plainly
+
+A cuisine's 12 counts what was already in the bank. Dishes shared across borders went to one
+cuisine only.
+
+Before the batch, the same 8 dishes were written at high and at medium effort. Both passed
+every check and read equally well; medium cost about a quarter less. The other 892 went as
+one batch at medium effort (`--effort medium`). Writing all 900 cost $50.67, including
+writing again the 3 the checks rejected.
+
+Every dish was then read, with its quick and high-protein versions, before publishing
+(December 2026). 206 dishes have fixes in `edits.json`, each with its reason:
+- **Safety.** Cured raw pork cooked through, pasteurized eggs where they aren't
+  cooked, yuca peeled and cooked tender, frying pots sized and never more than half
+  full, and a longer boil for cassava leaves.
+- **Times.** Honest times where the steps took longer.
+- **Kitchen fit.** Pans that fit, with batches and bigger pots.
+- **Amounts.** Amounts that match the steps.
+- **Quick versions.** 40 that couldn't be done in 20 minutes were dropped.
+
+Quick versions that run a few minutes over 20 once chopping is counted were left as they are.
+
+One dish is loaded but not published: sopa de caracol (Honduran conch soup). App versions
+from before these meat and fish lists would call it vegetarian, since conch is its only
+seafood. Publish it once phones have the app update. That also gives Honduran its 12th
+dish and its own row:
+
+```bash
+npm run bank -- publish --dir recipe-bank-cuisines --ids sopa-de-caracol-honduran-conch-and-coconut-soup,sopa-de-caracol-honduran-conch-and-coconut-soup-quick,sopa-de-caracol-honduran-conch-and-coconut-soup-high-protein
+```
+
+Meat and fish names from these cuisines are in the app's lists (`MEAT` and `FISH` in
+`src/domain/recipeTypes.ts`): goat, mutton, oxtail, saltfish, bacalao, belacan, prahok and
+so on. The vegetarian tag and the app's own vegetarian test read those lists, so a curry goat
+is never vegetarian. Basturma, barramundi and Swedish ansjovis are named in those recipes
+("beef basturma", "barramundi fish fillet", "swedish anchovy fillet") so that the app on
+phones before this update reads them as meat and fish too.

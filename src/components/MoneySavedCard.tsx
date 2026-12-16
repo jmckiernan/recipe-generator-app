@@ -3,7 +3,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, Text } from 'react-native';
-import { useSQLiteContext } from 'expo-sqlite';
+import { useSQLiteContext } from '../db/context';
 import { useAppData } from '../state';
 import * as repo from '../db/repo';
 import { DEFAULT_TAKEOUT, formatEstimate, moneySaved, savingsExplainer } from '../domain/cost';

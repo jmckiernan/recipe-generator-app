@@ -4,7 +4,7 @@
 
 import { useState } from 'react';
 import { ActivityIndicator, Platform, Text, View } from 'react-native';
-import { useSQLiteContext } from 'expo-sqlite';
+import { useSQLiteContext } from '../db/context';
 import { useAppData } from '../state';
 import { getProfile, saveProfile } from '../db/repo';
 import { isValidInviteCode, portionLabel } from '../domain/household';

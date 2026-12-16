@@ -496,15 +496,18 @@ Likes, ratings, nutrition, and the week plan stay personal.
   only rank recipes lower, with a note ("Sam doesn't like mushrooms"). Portions set a recipe's
   default batch size and the leftovers estimate. Sharing them (and members' dislikes) needs
   `supabase/migrations/0010_household_people.sql`; until then they stay on each device.
-- **Portion sizes**, in servings (one serving is an average adult's, about 2,000 calories a
-  day): adults by size, since a 6'5", 250 lb adult eats far more than a 110 lb one —
-  smaller adult 0.75 (≈1,500), adult 1, larger adult 1.25 (≈2,500), very large adult 1.5
-  (≈3,000+) — and kids by age: teen 1.25, child 0.6, small child 0.4
-  (`src/domain/household.ts`). **Not sure? Work it out** under the sizes suggests one from
-  height, weight, age, sex (optional), how active and the goal (maintain, lose or gain):
-  Mifflin-St Jeor resting calories × activity (1.2 / 1.375 / 1.55 / 1.725), 500 a day less to
-  lose or more to gain, never under 1,200, then the nearest size
-  (`src/domain/portionEstimate.ts`). Feet, inches and pounds or centimeters and kilograms, by
+- **Portion sizes**, in servings (one serving is an average-size woman's or man's): adults by
+  size, since a 6'5", 250 lb adult eats far more than a 110 lb one — smaller adult 0.75
+  (under 1,700 calories a day), adult 1 (1,700 to 2,650: most women and men), larger adult
+  1.25 (2,650 to 3,000), very large adult 1.5 (3,000 or more) — and kids by age: teen 1.25,
+  child 0.6, small child 0.4 (`src/domain/household.ts`). **Not sure? Work it out** under the
+  sizes suggests one from height, weight, age, sex (optional), how active and the goal
+  (maintain, lose or gain): Mifflin-St Jeor resting calories × activity (1.2 / 1.375 / 1.55 /
+  1.725), 500 a day less to lose or more to gain, never under 1,200, then the size for those
+  calories (`src/domain/portionEstimate.ts`). With light exercise, a 5'4" 170 lb woman (about
+  2,000), a 5'10" 180 lb man (about 2,400) and a 6'0" 200 lb man (about 2,600) are Adult; a
+  6'5" 250 lb man (about 3,000) is Very
+  large. Feet, inches and pounds or centimeters and kilograms, by
   your units; on Your portion the goal starts from Your goal. Nothing typed there is saved.
   Sharing the adult sizes needs
   `supabase/migrations/0021_adult_portions.sql`; until it runs they reach the household as
@@ -1359,7 +1362,9 @@ the front, at most every 6 hours, signed in or not (`src/sync/bank.ts`).
 - To fill the bank, see `scripts/recipe-bank/README.md`.
 - Collections (`/collections`) group bank, built-in and saved recipes into curated sets
   (Weeknight in 20, High-protein, Desserts, Baking day, No-cook, No-bake desserts, Microwave meals, each cuisine
-  with 12+ dishes, …), each showing how many you can make now. No-cook, No-bake and
+  with 12+ dishes, …), each showing how many you can make now. Each cuisine with 12 or more dishes has a
+  row of its own (Peruvian, Haitian, Persian…); smaller ones share their region's row (Latin American,
+  Caribbean, Nordic…), and other names for a cuisine count with it (Tex-Mex with Mexican). No-cook, No-bake and
   Microwave come from the bank recipe's tags (`no-cook`, `no-bake`, `microwave`), then the
   title ("No-Cook …", "No-Bake …", "Microwave …", "Mug …"), never the steps, so a recipe
   that says "microwave to reheat" isn't a microwave meal. They're also chips under "Kind of
@@ -1845,6 +1850,28 @@ one built into the app.
 
 ## Roadmap
 
+- **Security to do: keep the server keys out of builds and branch previews.** The table in
+  "Netlify settings" says Functions scope only, but in Netlify today (checked December 2026)
+  `ANTHROPIC_API_KEY` and `SUPABASE_SECRET_KEY` are set for **Builds, Functions and
+  Runtime**. So the build step can read them, and so can anything a branch adds to it (an npm
+  script, a config plugin, a new dependency). Both are also set for **deploy previews and
+  branch deploys**, so every branch's preview runs with keys that can spend on the Claude
+  account and read or change every user's data in Supabase (the secret key bypasses row-level
+  security). Previews sit behind the team login, which limits who can open them but not what
+  a branch's own code does. To fix it:
+  1. Check again that the web build doesn't need them. In December 2026 nothing in the build
+     (`npx expo export --platform web`, `netlify.toml`, `app.json`, `metro.config.js`) read
+     either name; only the functions (`netlify/functions/`, `server/`) and the recipe-bank
+     scripts you run by hand do. The web bundle only mentions the names in help text.
+  2. In Netlify → Project configuration → Environment variables, set both to the
+     **Functions** scope only.
+  3. For deploy previews and branch deploys, either leave them unset (AI and daily limits are
+     then off on previews) or give them their own keys: a separate Claude API key with a low
+     spending limit, and the secret key of a separate staging Supabase project.
+  4. Redeploy main, then check that AI ideas, daily limits and Admin still work in production.
+
+  `STRIPE_SECRET_KEY` and `YOUTUBE_API_KEY` are already Functions scope only, but they're
+  set for deploy previews and branch deploys too, so step 3 applies to them as well.
 - **To do: turn on over-the-air updates** before the first store build. It's a one-time setup
   on your computer that needs your Expo account: log in, `eas update:configure`, add the
   `EXPO_PUBLIC_` variables on expo.dev, then a preview build. See "Shipping updates without a

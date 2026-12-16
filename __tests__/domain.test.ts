@@ -291,7 +291,8 @@ describe('compound ingredient names', () => {
       expect([have, recipe, ingredientMatches(have, recipe)]).toEqual([have, recipe, false]);
     }
     expect(ingredientMatches('sesame oil', 'toasted sesame oil')).toBe(true);
-    expect(ingredientMatches('cheese', 'goat cheese')).toBe(true);
+    // Goat cheese is its own cheese: a block of cheddar doesn't stand in for it.
+    expect(ingredientMatches('cheese', 'goat cheese')).toBe(false);
     expect(ingredientMatches('rice', 'jasmine rice')).toBe(true);
   });
   it('a food named after another food is not it', () => {

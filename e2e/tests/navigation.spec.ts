@@ -164,13 +164,11 @@ test.describe('getting around', () => {
     await expect(back).not.toHaveAccessibleName(/\(tabs\)/);
   });
 
-  test('a stack screen opened from a link in a new tab has a way back to the app', async ({ app, page, t, context }) => {
+  test('a stack screen opened from a link in a new tab has a way back to the app', async ({ app, t, context }) => {
     // Was E2E-005: no back button and no tab bar on a screen opened by URL (phone layout), e.g.
     // Stripe's return to /my-plan, a shared /recipe/<id> link, an /i/<code> invite.
     await app.start();
-    // Only one tab at a time holds the kitchen (TabGuard): close this one, as a person
-    // following the link would have, so the new tab opens the screen itself.
-    await page.close();
+    // The first tab stays open: the new one uses the data through it (src/db/tabs.ts).
     const fresh = await context.newPage();
     await fresh.goto('/my-plan');
     await expect(fresh.getByRole('heading', { name: t('nav.stack.yourPlan') })).toBeVisible();
