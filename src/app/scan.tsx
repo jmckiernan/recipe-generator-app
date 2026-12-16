@@ -1,5 +1,6 @@
-// Scan groceries in: barcode (camera + Open Food Facts), receipt photo (Claude reads it),
-// or a photo of the fridge, pantry or a grocery haul (Claude lists the food it sees).
+// Scan groceries in: barcode (camera + Open Food Facts), receipt photo or screenshots of an
+// online order (Claude reads them, prices too), or a photo of the fridge, pantry or a
+// grocery haul (Claude lists the food it sees).
 // A scanned product also shows the store meals that use it.
 
 import { useRef, useState } from 'react';
@@ -12,7 +13,7 @@ import { useAppData } from '../state';
 import { lookupBarcode, productPlace, type Product } from '../domain/barcode';
 import { categorize, estimateExpiry, toISODate } from '../domain/shelfLife';
 import type { Location } from '../domain/types';
-import { aiConfigured, scanFoodPhoto, scanReceipt, type Quota, type ReceiptItem } from '../ai/client';
+import { aiConfigured, MAX_ORDER_SCREENSHOTS, scanFoodPhoto, scanOrder, scanReceipt, type Quota, type ReadReceipt, type ReceiptItem } from '../ai/client';
 import { addReceipt } from '../db/prices';
 import { cleanPrice, formatMoney, HOME_CURRENCY } from '../domain/prices';
 import { STORE_MEALS, storeForBrand, storeName } from '../data/storeMeals';
@@ -30,20 +31,22 @@ import { Page } from '../components/layout';
 import { placeWord } from '../domain/inventory';
 import { useT } from '../i18n/LanguageProvider';
 
-type Mode = 'barcode' | 'receipt' | 'photo';
+type Mode = 'barcode' | Reading | 'photo';
+const MODES: Mode[] = ['barcode', 'receipt', 'order', 'photo'];
 
 export default function Scan() {
   const { t } = useT();
   const params = useLocalSearchParams<{ mode?: string }>();
-  const [mode, setMode] = useState<Mode>(params.mode === 'photo' || params.mode === 'receipt' ? params.mode : 'barcode');
+  const [mode, setMode] = useState<Mode>(MODES.find((m) => m === params.mode) ?? 'barcode');
   return (
     <Page title={t('food.scan.title')} subtitle={t('food.scan.subtitle')} maxWidth={820}>
       <Row>
         <Chip label={t('food.scan.barcode')} active={mode === 'barcode'} onPress={() => setMode('barcode')} />
         <Chip label={t('food.scan.receipt')} active={mode === 'receipt'} onPress={() => setMode('receipt')} />
+        <Chip label={t('food.scan.order')} active={mode === 'order'} onPress={() => setMode('order')} />
         <Chip label={t('food.scan.photo')} active={mode === 'photo'} onPress={() => setMode('photo')} />
       </Row>
-      {mode === 'barcode' ? <BarcodeScan /> : mode === 'receipt' ? <ReceiptScan /> : <FoodPhotoScan />}
+      {mode === 'barcode' ? <BarcodeScan /> : mode === 'photo' ? <FoodPhotoScan /> : <ReceiptScan key={mode} kind={mode} />}
     </Page>
   );
 }
@@ -218,20 +221,44 @@ function MealsWithProduct({ product }: { product: Product }) {
   );
 }
 
-// ---------- Receipt ----------
+// ---------- Receipt, or screenshots of an online order ----------
 
-function ReceiptScan() {
+type Reading = 'receipt' | 'order';
+
+/**
+ * A paper receipt (one photo) or an online order (up to six screenshots of it): Claude
+ * lists the food and what each line cost, and you check the list before it's added.
+ */
+function ReceiptScan({ kind }: { kind: Reading }) {
   const { t } = useT();
   const C = useColors();
   const db = useSQLiteContext();
   const { refresh } = useAppData();
   const locked = useFeatureLocked('receipt_scan');
+  const order = kind === 'order';
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
+  const [note, setNote] = useState<string>();
   const [store, setStore] = useState('');
   const [receipt, setReceipt] = useState<{ date?: string; currency?: string }>({});
   // Each line's price as typed: what the AI read, which you can fix (a misread) or clear.
   const [items, setItems] = useState<(ReceiptItem & { keep: boolean; priceText: string })[]>([]);
+
+  /** Read it, then show the list to check. */
+  async function read(go: () => Promise<ReadReceipt>) {
+    setBusy(true);
+    try {
+      const r = await go();
+      setStore(r.store);
+      setReceipt({ date: r.date, currency: r.currency });
+      setItems(r.items.map((i) => ({ ...i, keep: true, priceText: i.price ? i.price.toFixed(2) : '' })));
+      if (!r.items.length) setError(order ? t('food.scan.noOrderFood') : t('food.scan.noReceiptFood'));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function pick(fromCamera: boolean) {
     setError(undefined);
@@ -243,8 +270,7 @@ function ReceiptScan() {
     const res = fromCamera ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
     const asset = res.canceled ? undefined : res.assets[0];
     if (!asset) return;
-    setBusy(true);
-    try {
+    await read(async () => {
       let base64 = asset.base64 ?? '';
       let mediaType: 'image/jpeg' | 'image/png' | 'image/webp' =
         asset.mimeType === 'image/png' ? 'image/png' : asset.mimeType === 'image/webp' ? 'image/webp' : 'image/jpeg';
@@ -254,15 +280,32 @@ function ReceiptScan() {
         mediaType = 'image/jpeg';
       }
       if (!base64) throw new Error(t('food.couldNotReadPhoto'));
-      const r = await scanReceipt(base64, mediaType);
-      setStore(r.store);
-      setReceipt({ date: r.date, currency: r.currency });
-      setItems(r.items.map((i) => ({ ...i, keep: true, priceText: i.price ? i.price.toFixed(2) : '' })));
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
-    } finally {
-      setBusy(false);
-    }
+      return scanReceipt(base64, mediaType);
+    });
+  }
+
+  /** Several screenshots at once, in the order they were picked; each is shrunk before upload. */
+  async function pickScreenshots() {
+    setError(undefined);
+    setNote(undefined);
+    const res = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      allowsMultipleSelection: true,
+      selectionLimit: MAX_ORDER_SCREENSHOTS,
+      orderedSelection: true,
+      quality: 1,
+    });
+    const assets = res.canceled ? [] : res.assets;
+    if (!assets.length) return;
+    // The web's file picker has no limit: read the first six and say so.
+    if (assets.length > MAX_ORDER_SCREENSHOTS) setNote(t('food.scan.firstScreenshots', { max: MAX_ORDER_SCREENSHOTS }));
+    await read(async () => {
+      const images = [];
+      for (const a of assets.slice(0, MAX_ORDER_SCREENSHOTS)) {
+        images.push({ imageBase64: await compressPhoto(a, 1600, 0.8), mediaType: 'image/jpeg' as const });
+      }
+      return scanOrder(images);
+    });
   }
 
   async function addAll() {
@@ -284,7 +327,7 @@ function ReceiptScan() {
   if (!aiConfigured()) {
     return (
       <Card>
-        <H2>{t('food.scan.receiptNeedsAi')}</H2>
+        <H2>{order ? t('food.scan.orderNeedsAi') : t('food.scan.receiptNeedsAi')}</H2>
         <Muted>{t('food.needsAiUrl')}</Muted>
       </Card>
     );
@@ -300,26 +343,36 @@ function ReceiptScan() {
   return (
     <>
       <Card>
-        <Muted>{t('food.scan.layFlat')}</Muted>
-        <Row>
-          <View style={{ flex: 1 }}>
-            <Button label={t('food.takePhoto')} onPress={() => pick(true)} disabled={busy} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Button label={t('food.fromPhotos')} kind="secondary" onPress={() => pick(false)} disabled={busy} />
-          </View>
-        </Row>
+        {order ? (
+          <>
+            <Muted>{t('food.scan.orderHint', { max: MAX_ORDER_SCREENSHOTS })}</Muted>
+            <Button label={t('food.scan.pickScreenshots')} onPress={pickScreenshots} disabled={busy} />
+          </>
+        ) : (
+          <>
+            <Muted>{t('food.scan.layFlat')}</Muted>
+            <Row>
+              <View style={{ flex: 1 }}>
+                <Button label={t('food.takePhoto')} onPress={() => pick(true)} disabled={busy} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Button label={t('food.fromPhotos')} kind="secondary" onPress={() => pick(false)} disabled={busy} />
+              </View>
+            </Row>
+          </>
+        )}
         {busy && (
           <Row>
             <ActivityIndicator color={C.primary} />
-            <Muted>{t('food.scan.readingReceipt')}</Muted>
+            <Muted>{order ? t('food.scan.readingOrder') : t('food.scan.readingReceipt')}</Muted>
           </Row>
         )}
+        {note && <Muted>{note}</Muted>}
         {error && <Text style={{ color: C.danger }}>{error}</Text>}
       </Card>
       {items.length > 0 && (
         <Card>
-          <H2>{store ? t('food.scan.fromStore', { store }) : t('food.scan.foundOnReceipt')}</H2>
+          <H2>{store ? t('food.scan.fromStore', { store }) : order ? t('food.scan.foundInOrder') : t('food.scan.foundOnReceipt')}</H2>
           <Muted>{t('food.scan.untickReceipt')}</Muted>
           {items.map((i, idx) => (
             <View key={`${i.name}-${idx}`} style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
@@ -347,7 +400,13 @@ function ReceiptScan() {
             </View>
           ))}
           {total > 0 && !otherCurrency && <Muted>{t('food.scan.receiptTotal', { amount: formatMoney(total) })}</Muted>}
-          <Muted>{otherCurrency ? t('food.scan.otherCurrency', { currency: receipt.currency! }) : t('food.scan.pricesHint')}</Muted>
+          <Muted>
+            {otherCurrency
+              ? t('food.scan.otherCurrency', { currency: receipt.currency! })
+              : order
+                ? t('food.scan.orderPricesHint')
+                : t('food.scan.pricesHint')}
+          </Muted>
           <Button label={t('food.addCount', { count: items.filter((i) => i.keep).length })} onPress={addAll} />
         </Card>
       )}

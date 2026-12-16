@@ -431,6 +431,21 @@ export const en = {
       },
       needs: '{ai}',
     },
+    'online-order': {
+      name: 'Read an online order',
+      where: 'My Food → Scan barcode, receipt or photo of food → Online order (or Spending → Read an online order)',
+      how: {
+        h1: 'For groceries ordered online (Instacart, Walmart, Amazon Fresh...): open the order in that app, screenshot its list of items, and pick up to 6 screenshots at once. Overlapping screenshots are fine; each item is listed once.',
+        h2: 'AI lists what was delivered: a replacement comes in with its own price, and refunded or out-of-stock items, fees, tips and taxes are left out.',
+        h3: 'The store reads like "Safeway · Instacart", so delivery prices stay apart from what the same store charges in person.',
+        h4: 'The screenshots are shrunk on your device first, and all of them count as one AI request. Then it works like a receipt: fix any price, untick what you aren\'t keeping, and add the rest.',
+      },
+      check: {
+        c1: 'Tap "Online order", then "Pick screenshots", and pick two screenshots of one order that overlap. Each food comes back once, with its price.',
+        c2: 'Add them. The Spending page counts the order as one shopping trip under the store and the delivery app.',
+      },
+      needs: '{ai}',
+    },
     'photo-of-food': {
       name: 'Photo of food',
       where: 'My Food → Scan barcode, receipt or photo of food → Photo of food',
@@ -1804,6 +1819,21 @@ export const es: typeof en = {
       check: {
         c1: 'Tómale una foto a un ticket del súper. Los alimentos vuelven como una lista que puedes marcar.',
         c2: 'Cada línea muestra su precio y el total de comida. Cambia uno, agrega la comida, y la página de Gastos muestra el precio que escribiste.',
+      },
+      needs: '{ai}',
+    },
+    'online-order': {
+      name: 'Leer un pedido en línea',
+      where: 'Mi comida → Escanear código de barras, ticket o foto de comida → Pedido en línea (o Gastos → Leer un pedido en línea)',
+      how: {
+        h1: 'Para el súper pedido en línea (Instacart, Walmart, Amazon Fresh...): abre el pedido en esa app, haz capturas de pantalla de la lista de productos y elige hasta 6 a la vez. No importa si las capturas se repiten; cada producto sale una vez.',
+        h2: 'La IA enumera lo que se entregó: un reemplazo entra con su propio precio, y se dejan fuera los productos reembolsados o agotados, las tarifas, las propinas y los impuestos.',
+        h3: 'La tienda se lee como "Safeway · Instacart", así los precios a domicilio quedan aparte de lo que cobra la misma tienda en persona.',
+        h4: 'Las capturas se reducen primero en tu dispositivo, y todas juntas cuentan como una solicitud de IA. Luego funciona como un ticket: corrige cualquier precio, desmarca lo que no te vas a quedar y agrega el resto.',
+      },
+      check: {
+        c1: 'Toca "Pedido en línea", luego "Elegir capturas", y elige dos capturas de un mismo pedido que se repitan en parte. Cada alimento vuelve una sola vez, con su precio.',
+        c2: 'Agrégalos. La página de Gastos cuenta el pedido como una sola compra, bajo la tienda y la app de entregas.',
       },
       needs: '{ai}',
     },

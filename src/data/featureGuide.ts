@@ -79,6 +79,7 @@ const GUIDE: { id: GroupId; features: { id: FeatureId; href?: Href }[] }[] = [
       { id: 'import-list', href: '/import-list' },
       { id: 'scan-barcode', href: '/scan' },
       { id: 'scan-receipt', href: '/scan' },
+      { id: 'online-order', href: '/scan' },
       { id: 'photo-of-food', href: '/scan' },
       { id: 'voice-add', href: '/fridge' },
       { id: 'leftovers', href: '/' },

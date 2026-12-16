@@ -14,7 +14,7 @@ import { violatesAllergies } from '../domain/taste';
 import { getSupabase } from '../sync/supabase';
 import { describeTypes } from '../domain/recipeTypes';
 import { cleanPhotoItems, type PhotoFoodItem } from '../domain/foodReview';
-import { cleanCurrency, cleanPrice, cleanText, cleanWeight, MAX_TEXT } from '../domain/prices';
+import { cleanCurrency, cleanPrice, cleanText, cleanWeight, MAX_TEXT, orderStore } from '../domain/prices';
 import { checkRecipe, webLink } from '../domain/recipeCheck';
 import { getLanguage, t } from '../i18n';
 import { track } from '../lib/analytics';
@@ -335,11 +335,13 @@ export interface ReadReceipt {
   items: ReceiptItem[];
 }
 
-/** Photo of a grocery receipt → food items and their prices (Claude reads it on the server). */
-export async function scanReceipt(imageBase64: string, mediaType: 'image/jpeg' | 'image/png' | 'image/webp'): Promise<ReadReceipt> {
-  const r = await post<{ store?: unknown; date?: unknown; currency?: unknown; items?: unknown }>('/receipt', { imageBase64, mediaType });
+type MediaType = 'image/jpeg' | 'image/png' | 'image/webp';
+type RawReceipt = { store?: unknown; service?: unknown; date?: unknown; currency?: unknown; items?: unknown };
+
+/** What the server read off a receipt or an order, cleaned: nothing odd reaches the screen. */
+function cleanReceipt(r: RawReceipt, store: string): ReadReceipt {
   return {
-    store: typeof r.store === 'string' ? r.store : '',
+    store,
     date: typeof r.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.date) ? r.date : undefined,
     currency: cleanCurrency(r.currency),
     items: list(r.items)
@@ -354,6 +356,25 @@ export async function scanReceipt(imageBase64: string, mediaType: 'image/jpeg' |
       }))
       .filter((i) => i.name),
   };
+}
+
+/** Photo of a grocery receipt → food items and their prices (Claude reads it on the server). */
+export async function scanReceipt(imageBase64: string, mediaType: MediaType): Promise<ReadReceipt> {
+  const r = await post<RawReceipt>('/receipt', { imageBase64, mediaType });
+  return cleanReceipt(r, typeof r.store === 'string' ? r.store : '');
+}
+
+/** Most screenshots of one online order the server reads at once (server/core.ts). */
+export const MAX_ORDER_SCREENSHOTS = 6;
+
+/**
+ * Screenshots of an online grocery order (Instacart, Walmart, Amazon Fresh…) → what was
+ * delivered and what each line cost. One AI request, whatever the number of screenshots.
+ * The store is "Safeway · Instacart": delivery prices are kept apart from the shelf's.
+ */
+export async function scanOrder(images: { imageBase64: string; mediaType: MediaType }[], today: Date = new Date()): Promise<ReadReceipt> {
+  const r = await post<RawReceipt>('/receipt', { kind: 'order', images: images.slice(0, MAX_ORDER_SCREENSHOTS), today: toISODate(today) });
+  return cleanReceipt(r, orderStore(r.store, r.service));
 }
 
 /**

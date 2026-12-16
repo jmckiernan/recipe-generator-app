@@ -115,6 +115,12 @@ and Claude for fresh recipe ideas.
     untick anything you don't want, then add the rest in one tap. It also reads each
     line's price (see [Prices and spending](#prices-and-spending-new)), which you can fix
     before adding.
+  - **Online order:** for groceries ordered on Instacart, Walmart, Amazon Fresh and the
+    like. Screenshot the order's list of items and pick up to 6 screenshots at once; they
+    may overlap. Claude lists what was delivered (a replacement with its own price; refunded
+    and out-of-stock items, fees, tips and taxes left out), then it's the same review as a
+    receipt. The store is saved as "Safeway · Instacart", so delivery prices stay apart from
+    the store's shelf prices. One AI request, under the receipt-scanning switch.
   - **Photo of food:** photograph a fridge shelf, the pantry or a grocery haul. The photo
     is shrunk on the device, Claude lists the foods it sees (with rough amounts), and you
     review the list (untick, rename, set fridge/freezer/pantry) before anything is added.
@@ -345,6 +351,9 @@ off My food and the recipe screens: they live on their own **Spending** page.
   Whole-order discounts are left out. The review list shows each price in a box to fix a
   misread; an unreadable price is left empty and the food is still added. A receipt in
   another currency is saved but left out of every figure for now.
+- **Online orders.** Screenshots of an online order go to the same `/receipt` route with
+  `kind: 'order'` (up to 6 images, shrunk on the device, one AI request). An order is one
+  shopping trip, saved under the store and the delivery app ("Safeway · Instacart").
 - **Price history.** One row per line bought, in the `prices` table (`src/db/prices.ts`,
   `src/domain/prices.ts`). Food added from a receipt remembers its line (`price_id`), so
   tossing half of it counts half of what you actually paid. Brand and size stay with the
@@ -367,7 +376,7 @@ off My food and the recipe screens: they live on their own **Spending** page.
 - **Shared with the household** along with My food (the Food sharing choice covers both). It
   needs `supabase/migrations/0023_prices.sql`; until it's run, prices stay on the phone they
   were added on, and food syncs without its `price_id`.
-- Later: reading online orders and comparing stores, in
+- Later: forwarding order emails and comparing stores, in
   [docs/growth-and-revenue-ideas.md](docs/growth-and-revenue-ideas.md).
 
 ## High protein (new)

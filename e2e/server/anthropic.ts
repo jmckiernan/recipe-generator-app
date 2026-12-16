@@ -9,7 +9,7 @@
 import { isAllergen } from '../../src/domain/taste';
 import { MEAL_ASKED } from '../support/control';
 
-export type AiRoute = 'recipes' | 'idea' | 'high-protein' | 'receipt' | 'food-photo' | 'parse-items' | 'read-recipe-text' | 'find-recipes';
+export type AiRoute = 'recipes' | 'idea' | 'high-protein' | 'receipt' | 'order' | 'food-photo' | 'parse-items' | 'read-recipe-text' | 'find-recipes';
 
 export type Scripted =
   | { json: unknown; delayMs?: number }
@@ -25,6 +25,8 @@ export interface AiCall {
   prompt: string;
   model: string;
   at: number;
+  /** Images sent with the prompt (a receipt photo, an order's screenshots). */
+  images: number;
 }
 
 const queues = new Map<string, Scripted[]>();
@@ -60,6 +62,7 @@ function routeOf(body: MessagesBody, prompt: string): AiRoute | undefined {
   if (sys.startsWith('You are the recipe engine inside FridgeChef')) return prompt.startsWith('Write ONE complete home recipe') ? 'idea' : 'recipes';
   if (sys.startsWith('You rewrite home recipes into high-protein')) return 'high-protein';
   if (sys.startsWith('You read grocery receipts')) return 'receipt';
+  if (sys.startsWith('You read online grocery orders')) return 'order';
   if (sys.startsWith('You list the food in a photo')) return 'food-photo';
   if (sys.startsWith("You read lines from someone's kitchen inventory notes")) return 'parse-items';
   if (sys.startsWith('You read recipe text that a cook wrote')) return 'read-recipe-text';
@@ -212,6 +215,19 @@ export const RECEIPT_REPLY = {
   ],
 };
 
+/** The online order every test reads unless it scripts another: Safeway through Instacart. */
+export const ORDER_REPLY = {
+  store: 'Safeway',
+  service: 'Instacart',
+  date: '',
+  currency: 'USD',
+  items: [
+    { name: 'banana', count: 6, price: 1.74, weightLb: 0, brand: '', size: '' },
+    { name: 'greek yogurt', count: 1, price: 5.99, weightLb: 0, brand: 'Fage', size: '32 oz' },
+    { name: 'chicken thigh', count: 1, price: 8.47, weightLb: 2.1, brand: '', size: '' },
+  ],
+};
+
 const msg = (model: string, content: unknown[], stop_reason = 'end_turn') => ({
   id: `msg_e2e_${++seq}`,
   type: 'message',
@@ -234,7 +250,9 @@ export async function fakeMessages(ns: string, request: Request): Promise<Respon
   const prompt = textOf(body.messages[0]?.content);
   const route = routeOf(body, prompt);
   if (!route) return json(400, { type: 'error', error: { type: 'invalid_request_error', message: 'fake anthropic: unknown call' } });
-  calls.set(ns, [...aiCalls(ns), { route, system: textOf(body.system), prompt, model: body.model, at: Date.now() }]);
+  const content = body.messages[0]?.content;
+  const images = typeof content === 'string' ? 0 : (content ?? []).filter((b) => b.type === 'image').length;
+  calls.set(ns, [...aiCalls(ns), { route, system: textOf(body.system), prompt, model: body.model, at: Date.now(), images }]);
 
   const q = queues.get(`${ns}|${route}`);
   const scripted = q?.shift();
@@ -270,6 +288,8 @@ export async function fakeMessages(ns: string, request: Request): Promise<Respon
         200,
         msg(body.model, [{ type: 'text', text: JSON.stringify(RECEIPT_REPLY) }]),
       );
+    case 'order':
+      return json(200, msg(body.model, [{ type: 'text', text: JSON.stringify(ORDER_REPLY) }]));
     case 'food-photo':
       return json(
         200,

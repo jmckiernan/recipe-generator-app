@@ -4,7 +4,7 @@
 export const WEB = 'http://localhost:8100';
 export const SUPABASE = 'http://localhost:8101';
 
-export type AiRoute = 'recipes' | 'idea' | 'high-protein' | 'receipt' | 'food-photo' | 'parse-items' | 'read-recipe-text' | 'find-recipes';
+export type AiRoute = 'recipes' | 'idea' | 'high-protein' | 'receipt' | 'order' | 'food-photo' | 'parse-items' | 'read-recipe-text' | 'find-recipes';
 export type AiReply =
   | { json: unknown; delayMs?: number }
   | { text: string; delayMs?: number }
@@ -71,7 +71,7 @@ export class Control {
   gate = (hold: string, until: string, thenDelayMs = 300, timeoutMs = 15_000) => this.call('gate', { hold, until, thenDelayMs, timeoutMs });
   env = (vars: Record<string, string | null>) => this.call('env', { vars });
   ai = (route: AiRoute, replies: AiReply[]) => this.call('ai', { route, replies });
-  aiCalls = () => this.call<{ route: AiRoute; system: string; prompt: string }[]>('ai-calls');
+  aiCalls = () => this.call<{ route: AiRoute; system: string; prompt: string; images: number }[]>('ai-calls');
   site = (url: string, page: { status?: number; headers?: Record<string, string>; body: string; location?: string }) => this.call('site', { url, page });
   social = (script: { youtubeError?: { status: number; reason: string }; instagram?: { status?: number; body: string }; instacart?: { status: number; body: unknown } }) =>
     this.call('social', { script });

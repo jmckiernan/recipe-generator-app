@@ -78,6 +78,8 @@ Fixed settings:
 | A date just before New Year | food › dates | ✓ (was E2E-047) |
 | After Tossed, "What happened?": a reason, Skip; the Food report's Why food gets tossed (past/before its date, where it was, how much was left, what you said), by kind of food, and History | food › Food report | ✓ (mobile, desktop, es) |
 | Food report's Use these soon: food near its date only, and Find recipes that use them opens Cook with these | food › Food report | ✓ |
+| Spending page: locked on the free plan with See plans; a paid account types a price, sees it this month and on the Food report, fixes it and takes it out | food › Spending page | ✓ (mobile, desktop, es) |
+| Online order: Spending → Read an online order, pick 2 screenshots → one AI request with both, store "Safeway · Instacart", prices and food total to check, add → 3 foods on My food and one trip on Spending | food › Online order | ✓ (mobile, es) |
 | Food added just before a reload is kept | data-safety | ✓ (mobile, es) |
 | Food added while the first launch is still saving the recipe bank | data-safety | ✓ (was E2E-045) |
 | Used up / tossed survive a reload | data-safety | ✓ |
@@ -306,7 +308,7 @@ Switches reaching the app and the server are in §4 and §12: a feature switched
 ## Not covered, and why
 
 - **Native builds (iOS/Android).** The suite runs the web export. Native-only paths aren't exercised: camera and barcode scanning, the share sheet, notifications, "manage on the web" notices, SQLite on device.
-- **Scan.** Barcode (needs a camera), receipt photo, food photo: the screen opens. The receipt and food-photo routes are covered at the API (§12).
+- **Scan.** Barcode (needs a camera), receipt photo, food photo: the screen opens. The receipt and food-photo routes are covered at the API (§12). Online order screenshots are driven end to end (food › Online order).
 - **Web recipes and videos.** Find on my sites, fetch a recipe page, YouTube and Instagram: the screens open, Find on my sites' food chips are driven (§7), and find-recipes is covered at the API. YouTube search, its written-recipe hints and the AI-written fallback are driven (`videos`, §12). The site search itself, page-fetching, a successful "Get recipe" and Instagram aren't driven.
 - **Import a list, the rest of the Food report** (trend, money, cooking, tips: unit-tested in `__tests__/insights.test.ts`), **New recipe, Meal prep's servings, buy-per-dish and treat options, cook mode steps and timers, recipe actions** (rate, favorite, notes, I made this, swaps). Not driven (time). Their screens open by URL and from the sidebar.
 - **Shopping list actions** (check off, clear, move to My Food, Send to…) and **Running low**. Not driven (time).

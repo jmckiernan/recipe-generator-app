@@ -292,3 +292,40 @@ test.describe('Spending page', () => {
     await expect(page.getByText(t('food.spending.emptyTitle'), { exact: true })).toBeVisible();
   });
 });
+
+test.describe('Online order', () => {
+  // A real 1×1 picture: the browser shrinks each screenshot on a canvas before it's sent.
+  const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+  const shot = (name: string) => ({ name, mimeType: 'image/png', buffer: PNG });
+
+  test('screenshots of one order: one AI request with all of them, prices to check, one trip on Spending @es', async ({ app, page, t, control }) => {
+    const email = 'orderer@e2e.test';
+    await app.injectSession(email);
+    await control.setPlan(email, 'paid', new Date(Date.now() + 30 * 864e5).toISOString());
+    await app.start('/spending');
+    await app.button(t('food.spending.readOrder')).click();
+    await expect(page).toHaveURL(/\/scan\?mode=order$/);
+    await expect(page.getByText(t('food.scan.orderHint', { max: 6 }), { exact: true })).toBeVisible();
+
+    const chooser = page.waitForEvent('filechooser');
+    await app.button(t('food.scan.pickScreenshots')).click();
+    await (await chooser).setFiles([shot('order-1.png'), shot('order-2.png')]);
+
+    await expect(page.getByText(t('food.scan.fromStore', { store: 'Safeway · Instacart' }), { exact: true })).toBeVisible();
+    const calls = await control.aiCalls();
+    expect(calls.map((c) => [c.route, c.images])).toEqual([['order', 2]]);
+    expect(calls[0].prompt).toMatch(/These 2 screenshots show one online grocery order\. Today is \d{4}-\d{2}-\d{2}/);
+    await expect(page.getByLabel(t('food.scan.priceOf', { name: 'banana' }), { exact: true })).toHaveValue('1.74');
+    await expect(page.getByLabel(t('food.scan.priceOf', { name: 'chicken thigh' }), { exact: true })).toHaveValue('8.47');
+    await expect(page.getByText(t('food.scan.receiptTotal', { amount: '$16.20' }), { exact: true })).toBeVisible();
+    await expect(page.getByText(t('food.scan.orderPricesHint'), { exact: true })).toBeVisible();
+
+    await app.button(t('food.addCount', { count: 3 })).click();
+    await expect(page).toHaveURL(/\/fridge$/);
+    await expect(app.foodRows()).toHaveCount(3);
+
+    await app.open('/spending');
+    await expect(page.getByText(`${t('food.spending.lines', { count: 3 })} · ${t('food.spending.trips', { count: 1 })}`, { exact: true })).toBeVisible();
+    await expect(page.getByText(/Safeway · Instacart/).first()).toBeVisible();
+  });
+});
