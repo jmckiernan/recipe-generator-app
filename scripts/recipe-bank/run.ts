@@ -606,6 +606,8 @@ export async function weeklyStep(store: Store, table: BankTable, model: ModelCli
   const mains = entries.filter((e) => !e.variant_of);
   await table.publish(mains.map((e) => e.id));
   await table.publish(entries.filter((e) => e.variant_of).map((e) => e.id));
+  // For the Baby-friendly review of just these: `baby --ids "$(cat <folder>/published.txt)"`.
+  store.writeText('published.txt', entries.map((e) => e.id).join(','));
   const published = mains.map((m) => ({
     id: m.id,
     title: m.recipe.title,

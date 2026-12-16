@@ -310,6 +310,7 @@ function weeklySummary(r: WeeklyResult, dir: string): string {
   }
   if (r.later) lines.push(`Left ${r.later} for next week: over this run's budget. Their drafts stay.`);
   lines.push(`Spent about $${r.usd.toFixed(2)}. Details: ${dir}/report.md and ${dir}/review.md.`);
+  if (r.published.length) lines.push(`The published ids are in ${dir}/published.txt, for \`baby --dir ${dir} --submit --ids "$(cat ${dir}/published.txt)"\`.`);
   return lines.join('\n');
 }
 
@@ -378,6 +379,8 @@ async function babyCommand(
   }
 
   const ids = list(flags.ids);
+  // An empty --ids (say, from an empty file) means none, never "everything".
+  if (flags.ids !== undefined && !ids?.length) return log('No recipe ids given (--ids is empty): nothing to review.');
   const queue = babyQueue(rows, store, { retry: flags.retry === true, ids });
 
   if (flags.sample !== undefined) {

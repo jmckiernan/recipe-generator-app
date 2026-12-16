@@ -7,6 +7,7 @@
 //   report.md        what was rejected or dropped and why, and the coverage
 //   review.md        every recipe written out for a person to read
 //   weekly.json      the weekly run (`weekly`): when it started and whether it finished
+//   published.txt    the ids the weekly run published, comma-separated (for `baby --ids`)
 
 import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -43,7 +44,7 @@ export interface Store {
   appendGenerated(lines: GeneratedLine[]): void;
   readGenerated(): GeneratedLine[];
   readEdits(): DishEdit[];
-  writeText(name: 'bank.jsonl' | 'report.md' | 'review.md', text: string): void;
+  writeText(name: 'bank.jsonl' | 'report.md' | 'review.md' | 'published.txt', text: string): void;
   readText(name: 'bank.jsonl'): string | undefined;
   readWeekly(): WeeklyState | undefined;
   writeWeekly(s: WeeklyState): void;
@@ -52,7 +53,7 @@ export interface Store {
 }
 
 /** The files clear() removes. */
-const WORKING_FILES = ['plan.json', 'batches.json', 'generated.jsonl', 'bank.jsonl', 'report.md', 'review.md', 'weekly.json'];
+const WORKING_FILES = ['plan.json', 'batches.json', 'generated.jsonl', 'bank.jsonl', 'report.md', 'review.md', 'published.txt', 'weekly.json'];
 
 export function fileStore(dir: string): Store {
   mkdirSync(dir, { recursive: true });

@@ -200,13 +200,19 @@ writes them again.
 
 A Claude Code scheduled task runs it every Monday in a fresh cloud session (in the
 "recipe generator app" environment, which has the keys) and sends the summary as a
-notification. Then it runs the Baby-friendly review for the newly published recipes:
+notification. Then it runs the Baby-friendly review for just the recipes it published,
+whose ids `weekly` writes to `recipe-bank-weekly/published.txt` (skip this when the file is
+empty or missing; an empty `--ids` reviews nothing):
 
 ```bash
-npm run bank -- baby --dir recipe-bank-weekly --submit --limit 300 --yes
+npm run bank -- baby --dir recipe-bank-weekly --submit --ids "$(cat recipe-bank-weekly/published.txt)" --yes
 npm run bank -- baby --dir recipe-bank-weekly --collect --wait
 npm run bank -- baby --dir recipe-bank-weekly --load --yes
 ```
+
+Recipes published before the weekly run without a review (726 in December 2026, mostly
+the 870 dishes added that month) aren't part of it: review them once with the steps in
+[Baby-friendly review](#baby-friendly-review-one-time).
 
 ## Simple meals
 

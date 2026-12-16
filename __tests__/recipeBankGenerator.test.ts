@@ -591,6 +591,10 @@ describe('weekly run', () => {
     for (const id of ['miso-salmon-bowl', 'miso-salmon-bowl-quick', 'miso-salmon-bowl-high-protein', 'flaky-dish']) expect(status(id)).toBe('published');
     expect([...table.rows.values()].filter((x) => x.origin === 'ai-request')).toEqual([]);
     expect(store.readWeekly()?.finishedAt).toBeDefined();
+    // Their ids, for the Baby-friendly review of just these.
+    expect(store.files['published.txt']).toBe(
+      'miso-salmon-bowl,miso-salmon-bowl-quick,miso-salmon-bowl-high-protein,flaky-dish,flaky-dish-quick,flaky-dish-high-protein',
+    );
 
     // The next run starts clean: only what was asked for since.
     table.rows.set('ai-zesty-lime-noodle-salad', aiRow('Zesty lime noodle salad'));
