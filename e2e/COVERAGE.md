@@ -79,6 +79,7 @@ Fixed settings:
 | After Tossed, "What happened?": a reason, Skip; the Food report's Why food gets tossed (past/before its date, where it was, how much was left, what you said), by kind of food, and History | food › Food report | ✓ (mobile, desktop, es) |
 | Food report's Use these soon: food near its date only, and Find recipes that use them opens Cook with these | food › Food report | ✓ |
 | Spending page: locked on the free plan with See plans; a paid account types a price, sees it this month and on the Food report, fixes it and takes it out | food › Spending page | ✓ (mobile, desktop, es) |
+| Spending report: a year of household prices (synced in) → bars by month with the usual month and a table, this month by kind against the usual month (more / less), a kind's groups, another month by tapping its bar, the last 12 months, in-store vs delivery with trips and a trip's cost, top foods, habits, a price in another currency named as not counted, the coverage note | food › Spending report | ✓ (mobile, desktop, es) |
 | Online order: Spending → Read an online order, pick 2 screenshots → one AI request with both, store "Safeway · Instacart", prices and food total to check, add → 3 foods on My food and one trip on Spending | food › Online order | ✓ (mobile, es) |
 | Food added just before a reload is kept | data-safety | ✓ (mobile, es) |
 | Food added while the first launch is still saving the recipe bank | data-safety | ✓ (was E2E-045) |
