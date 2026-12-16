@@ -9,8 +9,18 @@ import type { BabyTable } from './baby';
 
 export type BankStatus = 'draft' | 'published' | 'retired';
 
+/** One row of the bank, without its recipe. */
+export interface BankRowInfo {
+  id: string;
+  title: string;
+  status: BankStatus;
+  origin: string;
+}
+
 export interface BankTable {
   statuses(ids: string[]): Promise<Map<string, BankStatus>>;
+  /** Every row's id, title, status and origin (no recipes): what's in the bank already. */
+  allRows(): Promise<BankRowInfo[]>;
   insert(rows: { entry: BankEntry; origin: string }[]): Promise<void>;
   updateRecipe(entry: BankEntry): Promise<void>;
   publish(ids: string[]): Promise<number>;
@@ -106,6 +116,10 @@ export function supabaseBankTable(): BankTable {
         for (const r of data ?? []) out.set(r.id as string, r.status as BankStatus);
       }
       return out;
+    },
+    async allRows() {
+      const rows = await allPages((from, to) => sb.from('recipe_bank').select('id, title, status, origin').order('id').range(from, to));
+      return rows as BankRowInfo[];
     },
     async insert(rows) {
       for (let i = 0; i < rows.length; i += CHUNK) {

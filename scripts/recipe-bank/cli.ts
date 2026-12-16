@@ -14,7 +14,11 @@
 //   load      [--update-published] [--slugs a,b] put bank.jsonl in Supabase as drafts
 //                                                (--slugs: only those dishes and their versions)
 //   publish   [--ids a,b]                        publish drafts so phones download them
-//   retag     --dry-run [--json out.json]        list published rows that are wrongly 'quick' (reads only)
+//   weekly    [--budget 10] [--limit N] [--wait-minutes 100] --yes
+//                                                the weekly run: write every dish people asked the AI for
+//                                                since last time, publish the ones that pass the checks
+//                                                (own folder, default recipe-bank-weekly; run again to carry on)
+//   retag    --dry-run [--json out.json]        list published rows that are wrongly 'quick' (reads only)
 //   retag     --desserts [--dry-run]             tag published sweets 'dessert' (and 'baking'), not 'side'
 //   baby                                         the one-time Baby-friendly review (baby.ts): what it
 //                                                would review and cost. Then, one at a time:
@@ -28,11 +32,27 @@
 // Paid commands only print what they would do unless you add --yes.
 //
 // Credentials: Claude via `ant auth login` or ANTHROPIC_API_KEY. Supabase via
-// SUPABASE_URL and SUPABASE_SECRET_KEY (import-ai, load, publish, retag and baby only).
+// SUPABASE_URL and SUPABASE_SECRET_KEY (import-ai, load, publish, weekly, retag and baby only).
 
 import { anthropicClient, BUDGET_MARGIN, budgetCheck, DEFAULT_MODEL, estimateCost, estimateUsd, type Effort } from './claude';
-import { coverageReport, buildStep, DEFAULT_PLAN_ROUND, collectStep, dishesToSend, importAiStep, loadStep, planStep, publishStep, sampleStep, spending, submitList, submitStep } from './run';
-import { fileStore } from './store';
+import {
+  coverageReport,
+  buildStep,
+  DEFAULT_PLAN_ROUND,
+  collectStep,
+  dishesToSend,
+  importAiStep,
+  loadStep,
+  planStep,
+  publishStep,
+  sampleStep,
+  spending,
+  submitList,
+  submitStep,
+  weeklyStep,
+  type WeeklyResult,
+} from './run';
+import { fileStore, memoryStore } from './store';
 import { supabaseBabyTable, supabaseBankTable } from './supabase';
 import { applySweetRetags, formatReport, formatSweetRetags, readPublished, retagReport, sweetRetags } from './retag';
 import {
@@ -74,7 +94,7 @@ const list = (v: string | true | undefined) => (typeof v === 'string' ? v.split(
 const keepFiles = (dir: string) =>
   `Commit ${dir}/plan.json and ${dir}/batches.json now${dir === 'recipe-bank' ? '' : ' (git add -f: other folders are git-ignored)'}: ` +
   'with them, a wiped machine (like a restarted cloud session) can download the results again with `collect`.';
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 async function main() {
   const { cmd, flags } = parseArgs(process.argv.slice(2));
@@ -194,7 +214,7 @@ async function main() {
       const r = await importAiStep(store, supabaseBankTable(), { limit: flags.limit ? num(flags.limit, 0) : undefined });
       log(
         `Added ${r.added.length} dishes people asked the AI for to plan.json` +
-          `${r.repeats ? ` (skipped ${r.repeats} already planned or built in)` : ''}${r.broken ? `, ${r.broken} unusable` : ''}.` +
+          `${r.repeats ? ` (skipped ${r.repeats} already in the bank, planned or built in)` : ''}${r.broken ? `, ${r.broken} unusable` : ''}.` +
           (r.added.length ? ` Run \`submit\` to write them as full bank recipes.` : ''),
       );
       return;
@@ -202,6 +222,43 @@ async function main() {
     case 'publish': {
       const n = await publishStep(supabaseBankTable(), list(flags.ids));
       log(`Published ${n} recipes. Phones pick them up on their next check (within 6 hours).`);
+      return;
+    }
+    case 'weekly': {
+      // Its own folder: a new run clears it, so never the main plan's.
+      const wdir = typeof flags.dir === 'string' ? flags.dir : 'recipe-bank-weekly';
+      if (wdir === 'recipe-bank') return log('`weekly` needs a folder of its own: leave out --dir, or name another folder.');
+      const wstore = fileStore(wdir);
+      const table = supabaseBankTable();
+      const m = model ?? DEFAULT_MODEL;
+      const budget = num(flags.budget, 10);
+      const limit = flags.limit ? num(flags.limit, 0) : undefined;
+      const estimate = (n: number) => estimateUsd(n, { batch: true, model: m, perDish: spending(wstore, m).perDish });
+      if (!yes) {
+        // Reads only: what a new run would do now.
+        const state = wstore.readWeekly();
+        if (state && !state.finishedAt) log(`A run started ${state.startedAt} isn't finished: --yes carries it on.`);
+        const r = await importAiStep(memoryStore(), table, { limit });
+        const usd = estimate(r.added.length);
+        log(
+          `AI requests waiting: ${r.added.length} new dishes to write` +
+            `${r.inBank.length ? `, ${r.inBank.length} the bank already has (their drafts would be deleted)` : ''}` +
+            `${r.broken ? `, ${r.broken} too broken to use` : ''}.` +
+            (r.added.length ? ` Writing them as a batch with ${m}: about $${usd?.toFixed(2) ?? '?'} (budget $${budget}).` : '') +
+            ' Add --yes to go ahead.',
+        );
+        return;
+      }
+      const r = await weeklyStep(wstore, table, claude(), {
+        limit,
+        budget,
+        estimate,
+        waitMs: num(flags['wait-minutes'], 100) * 60_000,
+        pollMs: 120_000,
+        sleep,
+        log,
+      });
+      log(`\n${weeklySummary(r, wdir)}`);
       return;
     }
     case 'retag': {
@@ -229,9 +286,31 @@ async function main() {
       return babyCommand(flags, { dir, model, yes, log });
     default:
       log(
-        'Commands: plan, coverage, cost, import-ai, sample, submit, collect, build, load, publish, retag, baby. See scripts/recipe-bank/README.md.',
+        'Commands: plan, coverage, cost, import-ai, sample, submit, collect, build, load, publish, weekly, retag, baby. See scripts/recipe-bank/README.md.',
       );
   }
+}
+
+/** What a weekly run did, for whoever reads the log. */
+function weeklySummary(r: WeeklyResult, dir: string): string {
+  if (r.waiting) {
+    return `A batch is still running. Run the same command again later to finish: it carries on where it stopped (${dir}/weekly.json). Spent so far: about $${r.usd.toFixed(2)}.`;
+  }
+  const label = { quick: '20-minute', 'high-protein': 'high-protein' } as const;
+  const lines = [
+    r.published.length
+      ? `Published ${r.published.length} new dishes (phones get them within 6 hours):`
+      : 'Nothing new to publish this week.',
+    ...r.published.map((p) => `  - ${p.title}${p.versions.length ? ` (+ ${p.versions.map((v) => label[v]).join(' and ')} version)` : ''}`),
+  ];
+  if (r.repeats) lines.push(`Deleted ${r.repeats} AI-request drafts for dishes the bank already has.`);
+  if (r.dropped.length) {
+    lines.push(`Didn't pass the checks after a retry, so their drafts were deleted (${r.dropped.length}):`);
+    lines.push(...r.dropped.map((d) => `  - ${d.title}: ${d.why}`));
+  }
+  if (r.later) lines.push(`Left ${r.later} for next week: over this run's budget. Their drafts stay.`);
+  lines.push(`Spent about $${r.usd.toFixed(2)}. Details: ${dir}/report.md and ${dir}/review.md.`);
+  return lines.join('\n');
 }
 
 /** The one-time Baby-friendly review of the published bank (baby.ts). */

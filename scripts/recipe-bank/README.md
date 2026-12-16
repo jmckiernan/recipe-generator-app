@@ -160,7 +160,53 @@ npm run bank -- publish
 ```
 
 `import-ai` adds on top of the plan and doesn't follow the coverage targets: these are
-dishes people actually wanted. Add `--limit N` to take only the oldest N.
+dishes people actually wanted. It skips a dish the bank already has (published, retired or
+a draft of ours), built in or already planned, and never reuses a bank id. Add `--limit N`
+to take only the oldest N.
+
+### The weekly run
+
+`weekly` does all of the above in one go, with no one reading the recipes first:
+
+```bash
+npm run bank -- weekly                # free: what a run would do now and about what it costs
+npm run bank -- weekly --yes          # write, check and publish
+```
+
+1. Takes every AI-request draft. A draft for a dish the bank or the app already has is
+   deleted.
+2. Sends the rest as one batch, written in full like any bank dish: checked nutrition, a
+   20-minute version and a high-protein version. A version is only kept when it makes
+   sense and passes its checks: none for a dish that takes 20 minutes already, or for one
+   with no real shortcut, and none for a dish that's already high in protein.
+3. A dish that fails the checks (or gets no usable reply) is sent once more. Failing again,
+   it's dropped and its draft deleted; the summary says why.
+4. Loads what passed, publishes it (phones get it within 6 hours), and deletes the rough
+   drafts it replaces.
+
+It works in its own folder, `recipe-bank-weekly/` (git-ignored), and starts each run there
+from a clean slate. If it stops before the end (the wait ran out, or the session ended),
+run the same command again on the same machine: it carries on where it stopped. A run left
+unfinished on a lost machine costs that batch; its drafts are still there, so the next run
+writes them again.
+
+- `--budget 10` (default $10): the most a run spends. Dishes that don't fit wait for next
+  week, drafts kept. Before results are in, the estimate is the generous planning guess
+  (about 8 cents a dish), so the real cost is usually lower.
+- `--limit N`: take only the oldest N drafts.
+- `--wait-minutes 100` (default): how long to wait for the batch before stopping.
+- The dishes it writes aren't added to `recipe-bank/plan.json`. That's fine: `import-ai`
+  and `weekly` check the live bank, not the plan.
+
+A Claude Code scheduled task runs it every Monday in a fresh cloud session (in the
+"recipe generator app" environment, which has the keys) and sends the summary as a
+notification. Then it runs the Baby-friendly review for the newly published recipes:
+
+```bash
+npm run bank -- baby --dir recipe-bank-weekly --submit --limit 300 --yes
+npm run bank -- baby --dir recipe-bank-weekly --collect --wait
+npm run bank -- baby --dir recipe-bank-weekly --load --yes
+```
 
 ## Simple meals
 

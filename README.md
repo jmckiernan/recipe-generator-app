@@ -1359,6 +1359,10 @@ the front, at most every 6 hours, signed in or not (`src/sync/bank.ts`).
   Tonight offers fresh AI ideas (`src/domain/bankFirst.ts`). With `SUPABASE_SECRET_KEY`
   set on the AI server (the same key as daily limits; Netlify environment variable, marked secret), what the AI writes is
   saved to the bank as drafts for review (`server/bank.ts`).
+- **Every week**, `npm run bank -- weekly --yes` writes those drafts in full (checked
+  nutrition, plus a 20-minute and a high-protein version where they make sense) and publishes
+  the ones that pass the checks. A scheduled Claude Code session runs it. See "The weekly run"
+  in `scripts/recipe-bank/README.md`.
 - To fill the bank, see `scripts/recipe-bank/README.md`.
 - Collections (`/collections`) group bank, built-in and saved recipes into curated sets
   (Weeknight in 20, High-protein, Desserts, Baking day, No-cook, No-bake desserts, Microwave meals, each cuisine
@@ -1872,6 +1876,13 @@ one built into the app.
 
   `STRIPE_SECRET_KEY` and `YOUTUBE_API_KEY` are already Functions scope only, but they're
   set for deploy previews and branch deploys too, so step 3 applies to them as well.
+- **To do: the recipe bank in Spanish.** Today every bank and built-in recipe shows in English
+  to Spanish readers; only the measure words are translated ("2 tazas"). The plan: a one-time
+  batch that adds Spanish text (title, steps, amounts, ingredient names to show) to all
+  published recipes, then the same translation in the weekly run for new ones, and the recipe
+  and cooking screens showing it when the app is in Spanish. Ingredient names stay in English
+  underneath, so matching your food and unit conversion keep working. Once that's in,
+  recipes people ask the AI for in Spanish can be saved to the bank too (today they aren't).
 - **To do: turn on over-the-air updates** before the first store build. It's a one-time setup
   on your computer that needs your Expo account: log in, `eas update:configure`, add the
   `EXPO_PUBLIC_` variables on expo.dev, then a preview build. See "Shipping updates without a

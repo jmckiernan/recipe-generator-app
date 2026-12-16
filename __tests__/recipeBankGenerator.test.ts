@@ -4,8 +4,23 @@
 
 import { addRound, apportion, countPlan, slugify, targetsFor, timeBucket, titleKey } from '../scripts/recipe-bank/coverage';
 import { checkRecipe, deriveTags, methodTags, matchMainProtein, sweetTags, validateSet } from '../scripts/recipe-bank/validate';
-import { dollars, estimateCost, outcomeFromMessage, type BatchInfo, type ModelClient, type SetOutcome } from '../scripts/recipe-bank/claude';
-import { buildStep, collectStep, dishesToSend, importAiStep, loadStep, planStep, publishStep, readBank, sampleStep, spending, submitList, submitStep } from '../scripts/recipe-bank/run';
+import { DEFAULT_MODEL, dollars, estimateCost, outcomeFromMessage, type BatchInfo, type ModelClient, type SetOutcome } from '../scripts/recipe-bank/claude';
+import {
+  buildStep,
+  collectStep,
+  dishesToSend,
+  importAiStep,
+  loadStep,
+  planStep,
+  publishStep,
+  readBank,
+  sampleStep,
+  spending,
+  submitList,
+  submitStep,
+  weeklyStep,
+  type WeeklyOptions,
+} from '../scripts/recipe-bank/run';
 import { memoryStore } from '../scripts/recipe-bank/store';
 import { applyChanges, EditsFileSchema } from '../scripts/recipe-bank/edits';
 import { allPages, apikeyOnly, type BankStatus, type BankTable } from '../scripts/recipe-bank/supabase';
@@ -301,6 +316,9 @@ function fakeTable() {
     async statuses(ids) {
       return new Map(ids.filter((id) => rows.has(id)).map((id) => [id, rows.get(id)!.status]));
     },
+    async allRows() {
+      return [...rows].map(([id, r]) => ({ id, title: String((r.recipe as { title?: unknown } | null)?.title ?? ''), status: r.status, origin: r.origin }));
+    },
     async insert(list) {
       for (const { entry, origin } of list) {
         if (rows.has(entry.id)) throw new Error(`duplicate ${entry.id}`);
@@ -488,7 +506,7 @@ describe('generator flow', () => {
     expect(r.added).toEqual([
       expect.objectContaining({ title: 'Miso salmon bowl', slug: 'miso-salmon-bowl', protein: 'seafood', meal: 'dinner', cuisine: 'japanese', minutes: 25, fromDraft: 'ai-miso-salmon-bowl' }),
     ]);
-    expect(r).toMatchObject({ repeats: 1, broken: 1 });
+    expect(r).toMatchObject({ repeats: 1, broken: 1, inBank: ['ai-builtin'] });
     // Importing again adds nothing.
     expect((await importAiStep(store, table)).added).toHaveLength(0);
 
@@ -502,6 +520,23 @@ describe('generator flow', () => {
     expect(await table.deleteDrafts(['published-one'])).toBe(0);
   });
 
+  test('AI-request drafts skip dishes already in the bank, and never reuse a bank id', async () => {
+    const table = fakeTable();
+    const aiRow = (recipe: unknown) => ({ status: 'draft' as const, variant_of: null, recipe, origin: 'ai-request' });
+    const dish = (title: string) => aiRow({ title, minutes: 20, tags: ['dinner'], ingredients: [{ name: 'salmon', use: 'all' }] });
+    table.rows.set('chicken-stir-fry', { status: 'published', variant_of: null, recipe: { title: 'Chicken stir-fry' }, origin: 'generated' });
+    table.rows.set('old-soup', { status: 'retired', variant_of: null, recipe: { title: 'Old soup' }, origin: 'generated' });
+    // Same id as a new dish would get, but another dish.
+    table.rows.set('miso-salmon-bowl', { status: 'published', variant_of: null, recipe: { title: 'Miso-glazed salmon over rice' }, origin: 'generated' });
+    table.rows.set('ai-chicken-stir-fry', dish('Easy Chicken Stir-Fries'));
+    table.rows.set('ai-old-soup', dish('Old Soup'));
+    table.rows.set('ai-miso-salmon-bowl', dish('Miso Salmon Bowl'));
+
+    const r = await importAiStep(memoryStore(), table);
+    expect(r.inBank.sort()).toEqual(['ai-chicken-stir-fry', 'ai-old-soup']);
+    expect(r.added.map((b) => b.slug)).toEqual(['miso-salmon-bowl-2']);
+  });
+
   test('guesses the protein family and meal from an AI recipe', () => {
     expect(guessProtein([{ name: 'tortilla' }, { name: 'black beans' }, { name: 'cheese' }])).toBe('legume');
     expect(guessProtein([{ name: 'bacon', optional: true }, { name: 'spinach' }])).toBe('vegetable');
@@ -510,6 +545,110 @@ describe('generator flow', () => {
     expect(guessMeal(['side'])).toBe('side');
     expect(guessMeal([])).toBe('dinner');
   });
+});
+
+describe('weekly run', () => {
+  const aiRow = (title: string) => ({
+    status: 'draft' as const,
+    variant_of: null,
+    recipe: { title, minutes: 30, cuisine: 'American', tags: ['dinner'], ingredients: [{ name: 'chicken thigh', use: 'all' }] },
+    origin: 'ai-request',
+  });
+  const opts = (over: Partial<WeeklyOptions> = {}): WeeklyOptions => ({ budget: 10, estimate: () => 0.1, waitMs: 0, pollMs: 0, sleep: async () => {}, ...over });
+
+  test('writes every waiting dish, retries once, publishes what passes and clears the drafts', async () => {
+    const table = fakeTable();
+    table.rows.set('chicken-stir-fry', { status: 'published', variant_of: null, recipe: { title: 'Chicken stir-fry' }, origin: 'generated' });
+    for (const t of ['Miso salmon bowl', 'Bad dish', 'Flaky dish', 'Lemon chicken', 'Chicken Stir-Fry']) {
+      table.rows.set(`ai-${slugify(t)}`, aiRow(t));
+    }
+    // Bad dish never passes the checks; Flaky dish passes on its retry. The fake
+    // Claude also fails the last dish of every batch (Lemon chicken, twice).
+    const bad = new Set(['bad-dish', 'flaky-dish']);
+    const claude = fakeClaude({ bad });
+    const submit = claude.submitBatch.bind(claude);
+    let batches = 0;
+    claude.submitBatch = async (briefs) => {
+      batches += 1;
+      if (batches === 2) bad.delete('flaky-dish');
+      return submit(briefs);
+    };
+
+    const store = memoryStore();
+    const r = await weeklyStep(store, table, claude, opts());
+    expect(batches).toBe(2);
+    expect(r).toMatchObject({ waiting: false, repeats: 1, sent: 7, later: 0 });
+    expect(r.published.map((p) => [p.id, p.versions])).toEqual([
+      ['miso-salmon-bowl', ['quick', 'high-protein']],
+      ['flaky-dish', ['quick', 'high-protein']],
+    ]);
+    expect(r.dropped.map((d) => d.title)).toEqual(['Bad dish', 'Lemon chicken']);
+    expect(r.dropped[0].why).toMatch(/steps/);
+    expect(r.dropped[1].why).toMatch(/overloaded/);
+
+    // Published with their versions; every AI-request draft is gone: written, repeated or dropped.
+    const status = (id: string) => table.rows.get(id)?.status;
+    for (const id of ['miso-salmon-bowl', 'miso-salmon-bowl-quick', 'miso-salmon-bowl-high-protein', 'flaky-dish']) expect(status(id)).toBe('published');
+    expect([...table.rows.values()].filter((x) => x.origin === 'ai-request')).toEqual([]);
+    expect(store.readWeekly()?.finishedAt).toBeDefined();
+
+    // The next run starts clean: only what was asked for since.
+    table.rows.set('ai-zesty-lime-noodle-salad', aiRow('Zesty lime noodle salad'));
+    const next = await weeklyStep(store, table, fakeClaude(), opts());
+    expect(next.published.map((p) => p.id)).toEqual([]);
+    expect(next.dropped.map((d) => d.title)).toEqual(['Zesty lime noodle salad']); // the fake fails a batch's last dish
+    expect(store.readPlan()?.briefs.map((b) => b.slug)).toEqual(['zesty-lime-noodle-salad']);
+  });
+
+  test('stops waiting when told, and carries on where it stopped', async () => {
+    const table = fakeTable();
+    table.rows.set('ai-miso-salmon-bowl', aiRow('Miso salmon bowl'));
+    table.rows.set('ai-lemon-chicken', aiRow('Lemon chicken'));
+    const claude = fakeClaude();
+    claude.finish = false;
+    const store = memoryStore();
+    const first = await weeklyStep(store, table, claude, opts());
+    expect(first).toMatchObject({ waiting: true, sent: 2, published: [] });
+    expect(status(table, 'ai-miso-salmon-bowl')).toBe('draft');
+
+    // A request that arrives meanwhile waits for the next run.
+    table.rows.set('ai-zesty-lime-noodle-salad', aiRow('Zesty lime noodle salad'));
+    claude.finish = true;
+    const second = await weeklyStep(store, table, claude, opts());
+    expect(second.waiting).toBe(false);
+    expect(second.published.map((p) => p.id)).toEqual(['miso-salmon-bowl']);
+    expect(store.readPlan()?.briefs.map((b) => b.slug)).toEqual(['miso-salmon-bowl', 'lemon-chicken']);
+    expect(status(table, 'ai-zesty-lime-noodle-salad')).toBe('draft');
+  });
+
+  test('keeps to the budget and leaves the rest for next week', async () => {
+    const table = fakeTable();
+    for (const t of ['Miso salmon bowl', 'Lemon chicken', 'Zesty lime noodle salad']) table.rows.set(`ai-${slugify(t)}`, aiRow(t));
+    // Every dish is written well and costs the same, as the estimate says.
+    const claude = fakeClaude();
+    const results = claude.batchResults.bind(claude);
+    const usage = { input: 0, output: 100_000, model: DEFAULT_MODEL };
+    const perDish = dollars(usage, DEFAULT_MODEL, true)!;
+    claude.batchResults = async function* (id) {
+      for await (const o of results(id)) yield { slug: o.slug, ok: true as const, set: goodSet(), usage };
+    };
+    // With 20% headroom, a budget of three dishes fits two.
+    const r = await weeklyStep(memoryStore(), table, claude, opts({ budget: 3 * perDish, estimate: (n) => n * perDish }));
+    expect(claude.calls.submitted).toBe(2);
+    expect(r).toMatchObject({ later: 1, dropped: [] });
+    expect(r.published).toHaveLength(2);
+    expect(r.usd).toBeCloseTo(2 * perDish);
+    expect(status(table, 'ai-zesty-lime-noodle-salad')).toBe('draft');
+  });
+
+  test("won't touch a folder that holds another plan", async () => {
+    const store = memoryStore();
+    store.writePlan({ total: 1, briefs: [brief()] });
+    await expect(weeklyStep(store, fakeTable(), fakeClaude(), opts())).rejects.toThrow(/folder of its own/);
+    expect(store.readPlan()?.briefs).toHaveLength(1);
+  });
+
+  const status = (table: ReturnType<typeof fakeTable>, id: string) => table.rows.get(id)?.status;
 });
 
 describe('hand corrections (edits.json)', () => {
@@ -731,6 +870,9 @@ describe('long waits are never quick', () => {
 
   test('the prompt asks for waits in the steps and honest minutes', () => {
     expect(RECIPE_SYSTEM).toMatch(/active \+ cook time/);
+    // A 20-minute version only when there's a real shortcut to the same dish.
+    expect(RECIPE_SYSTEM).toMatch(/already takes 20 minutes or less, set quick to null/);
+    expect(RECIPE_SYSTEM).toMatch(/no real shortcut gets the dish to 20 minutes/);
     expect(RECIPE_SYSTEM).toMatch(/freeze on a level surface for 24 hours/);
   });
 });
