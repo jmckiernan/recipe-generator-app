@@ -178,14 +178,17 @@ test.describe('households', () => {
     await expect(page.getByText(t('account.household.inviteCode'), { exact: true })).toBeVisible();
   });
 
-  test('Share invite does something on a browser without the Web Share API', async ({ app, page, t }) => {
+  test('Share invite opens the share menu with the invite, even without the Web Share API', async ({ app, page, t }) => {
     // Was E2E-036: RN-web's Share.share rejects when navigator.share is missing (most desktop
-    // browsers): nothing happens and the rejection is unhandled.
+    // browsers): nothing happened. Now it opens FridgeChef's own share menu.
     await app.injectSession(EMAIL);
     await app.start();
     await app.createHousehold('Maple St');
     await app.button(t('account.household.shareInvite')).click();
-    await expect(page.getByText(/copied/i).first()).toBeVisible();
+    await expect(page.getByTestId('share-menu')).toBeVisible();
+    // The invite code stays out of session replays.
+    await expect(page.getByTestId(/replay-private-share-menu-preview/)).toContainText(/\w{3}-\w{3}/);
+    await expect(page.getByTestId('share-email')).toBeVisible();
   });
 });
 

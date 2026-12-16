@@ -12,7 +12,7 @@ import { REPLAY_PRIVATE } from '../domain/analytics';
 import { Button, useColors, Card, Chip, H2, Input, Muted, Row } from '../components/ui';
 import { Page } from '../components/layout';
 import { confirm } from '../components/confirm';
-import { shareOrCopy } from '../lib/shareText';
+import { ShareMenu } from '../components/ShareMenu';
 import { ShareChoices } from '../components/ShareChoices';
 import { HouseholdPeople } from '../components/HouseholdPeople';
 import { useT } from '../i18n/LanguageProvider';
@@ -206,7 +206,7 @@ function InHousehold() {
   const { household: hh } = useAppData();
   const { t } = useT();
   const { busy, error, run } = useAction();
-  const [note, setNote] = useState<string>();
+  const [shareOpen, setShareOpen] = useState(false);
   const h = hh.household!;
   const code = `${h.inviteCode.slice(0, 3)}-${h.inviteCode.slice(3)}`;
 
@@ -222,13 +222,6 @@ function InHousehold() {
     if (ok) await run(hh.leaveHousehold);
   };
 
-  // Phones open the share sheet; browsers without one copy the invite.
-  const shareInvite = async () => {
-    setNote(undefined);
-    const outcome = await shareOrCopy(t('account.household.inviteMessage', { code }));
-    if (outcome !== 'shared') setNote(t(outcome === 'copied' ? 'account.household.inviteCopied' : 'account.household.inviteCopyFailed'));
-  };
-
   return (
     <>
       <Card>
@@ -238,8 +231,15 @@ function InHousehold() {
         <Text testID={`${REPLAY_PRIVATE}-household-code`} style={{ fontSize: 32, fontWeight: '700', letterSpacing: 4, color: C.text }}>
           {code}
         </Text>
-        <Button label={t('account.household.shareInvite')} onPress={() => void shareInvite()} />
-        {note && <Text style={{ color: C.primary, fontSize: 14 }}>{note}</Text>}
+        {/* FridgeChef's own share menu (components/ShareMenu), the same one recipes use. */}
+        <Button label={t('account.household.shareInvite')} onPress={() => setShareOpen(true)} />
+        <ShareMenu
+          open={shareOpen}
+          onClose={() => setShareOpen(false)}
+          heading={t('account.household.shareInvite')}
+          subject={{ title: t('account.shareMenu.householdSubject', { name: h.name }), text: t('account.household.inviteMessage', { code }) }}
+          privatePreview
+        />
       </Card>
 
       <Card>

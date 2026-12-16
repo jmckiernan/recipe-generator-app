@@ -1,32 +1,40 @@
-// Share buttons: on a browser without the Web Share API (most desktop browsers, and this
-// headless Chromium) lists are copied instead, and the screen says so. Recipes open
-// FridgeChef's own share menu (components/ShareMenu).
+// Every Share button opens FridgeChef's own share menu (components/ShareMenu), not the
+// browser's share sheet: recipes, what's in the kitchen and the shopping list.
 
 import { expect, test } from '../support/fixtures';
 
-test.describe('sharing without the Web Share API', () => {
+test.describe('lists share through the share menu', () => {
   test.beforeEach(async ({ page }) => {
     await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
   });
 
-  test("Share what's in my kitchen copies the list @desktop", async ({ app, page, t }) => {
+  test("Share what's in my kitchen opens the share menu and copies the list @desktop", async ({ app, page, t }) => {
     await app.start();
     await app.addFood('milk, eggs');
     await app.button(t('food.fridge.share')).click();
-    await expect(page.getByText(t('food.fridge.shareCopied'), { exact: true })).toBeVisible();
+    const menu = page.getByTestId('share-menu');
+    await expect(menu.getByText(t('account.shareMenu.kitchenTitle'), { exact: true })).toBeVisible();
+    // Text only: no social sites, which only take links.
+    await expect(page.getByTestId('share-whatsapp')).toBeVisible();
+    await expect(page.getByTestId('share-facebook')).toHaveCount(0);
+    await page.getByTestId('share-copy').click();
+    await expect(menu.getByText(t('account.shareMenu.copied'), { exact: false })).toBeVisible();
     const copied = await page.evaluate(() => navigator.clipboard.readText());
     expect(copied).toContain(t('food.fridge.shareHeader'));
     expect(copied).toMatch(/milk/i);
   });
 
-  test('Share on the shopping list copies the list @desktop', async ({ app, page, t }) => {
+  test('Share on the shopping list opens the share menu and copies the list @desktop', async ({ app, page, t }) => {
     await app.start();
     await app.nav('list');
     await page.getByPlaceholder(t('food.list.addPlaceholder')).fill('lemons');
     await app.button(t('common.add')).first().click();
     await app.button(t('food.delivery.sendTo')).click();
     await app.button(t('food.delivery.share')).click();
-    await expect(page.getByText(t('food.delivery.copied'), { exact: true })).toBeVisible();
+    const menu = page.getByTestId('share-menu');
+    await expect(menu.getByText(t('account.shareMenu.listTitle'), { exact: true })).toBeVisible();
+    await expect(page.getByTestId('share-menu-preview')).toContainText(/lemon/i);
+    await page.getByTestId('share-copy').click();
     expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/lemon/i);
   });
 });
