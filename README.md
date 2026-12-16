@@ -93,12 +93,14 @@ and Claude for fresh recipe ideas.
     once (sundaes, mug cakes) never qualify. The card says how it keeps, Swap offers
     another, and its shopping joins the list. Desserts are never one of the dishes.
 - **Trip mode** (going out of town: "🧳 Going away?" on Tonight, **Going away** in the
-  sidebar, or "Going away? Plan your food →" on My food). Pick the day you leave (today or
-  the next six days) and how many nights you're away. Food in the fridge or pantry that
+  sidebar, or "Going away? Plan your food →" on My food). Pick the day you leave (a chip for
+  today or the next six days, or a date up to 90 days ahead) and the day you're back (a date,
+  or − and + for nights away, up to 60). Food in the fridge or pantry that
   won't last until the day after you're back (or is marked Use soon) is sorted; the freezer
   is left alone.
-  - **Dinners before you go** are planned like the week plan, using that food first, with
-    "Add to list" for what they need.
+  - **Dinners before you go** are planned like the week plan, using that food first. A line
+    lists what to buy for them, and "Add to shopping list" says what it added, with a link to
+    the list.
   - The rest goes under **Freeze it** (with how: blanch, slice, portion, wrap flat),
     **Cook it, then freeze** (mushrooms, potatoes, sour cream), **Give it away** (lettuce,
     cucumbers, mayo, dips), **Past its date** (check it first) or **Fine until you're back**.

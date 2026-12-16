@@ -168,7 +168,7 @@ All plan tests run with the clock fixed at Wed 2027-03-10 15:00 UTC.
 | Meal prep plans from the 🥡 Meal prep collection (it says so); ✕ on a dish takes it out and the plan picks another, Undo puts it back | meal-prep | ✓ (mobile, desktop, es) |
 | Meal prep page: search the collection card, a dish already in shows as in, add one ("Added by you (1)"), kept after a reload; See all opens it on Collections with no Edit or Delete; take it out there; Plan a prep day goes back | meal-prep | ✓ (mobile, desktop, es) |
 | Collections: 🥡 Meal prep leads Your collections and the "Make your own" invitation stays; a recipe page puts a dish in it from Add to collection | meal-prep | ✓ |
-| Trip mode: leave today for 7 nights with chicken, lettuce, mushrooms and rice → chicken under Freeze it with its how-to, mushrooms under Cook it then freeze, lettuce under Give it away, 3 won't last; Freeze it moves the chicken (2 left); Save my trip → Tonight shows the trip | trip | ✓ (mobile, desktop, es) |
+| Trip mode: leave today for 7 nights with chicken, lettuce, mushrooms and rice; the day you're back shows 7 days on, and picking 9 days on sets 9 nights → chicken under Freeze it with its how-to, mushrooms under Cook it then freeze, lettuce under Give it away, 3 won't last; Freeze it moves the chicken (2 left); Save my trip → Tonight shows the trip | trip | ✓ (mobile, desktop, es) |
 | Web recipes, Find on my sites: the two foods expiring soonest start on; each food chip turns only itself on and off, down to none ("Using: anything") | library | ✓ (mobile, es) |
 
 ## 8. Shopping list
