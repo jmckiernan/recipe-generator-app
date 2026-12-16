@@ -82,6 +82,24 @@ describe('app settings', () => {
     expect(await appSettingsCheckDue(d, new Date('2026-12-12T09:00:00Z'))).toBe(true);
   });
 
+  it('a refresh cut off before the copy is saved is not counted as a check', async () => {
+    // The app closing or reloading between the two writes: the save never happens.
+    const d = await db();
+    const cutOff: typeof d = {
+      ...d,
+      runAsync: ((sql: string, ...args: unknown[]) =>
+        args[0] === 'app_settings' ? Promise.reject(new Error('closed')) : d.runAsync(sql, ...(args as never[]))) as typeof d.runAsync,
+    };
+    const t0 = new Date('2026-12-12T10:00:00Z');
+    const remote = fakeRemote([{ key: KEY, value: 6 }]);
+    await expect(pullAppSettings(cutOff, remote, t0)).rejects.toThrow('closed');
+    expect(await loadAppSettings(d)).toEqual(withAi(3));
+    // The next start reads again at once and gets the new value.
+    expect(await appSettingsCheckDue(d, new Date('2026-12-12T10:00:01Z'))).toBe(true);
+    expect(await pullAppSettings(d, remote)).toBe(true);
+    expect(await loadAppSettings(d)).toEqual(withAi(6));
+  });
+
   it('an admin saves for everyone; anyone else is refused and nothing changes locally', async () => {
     const d = await db();
     const remote = fakeRemote([{ key: KEY, value: 3 }]);

@@ -134,14 +134,18 @@ export async function appSettingsCheckDue(db: Db, now = new Date()): Promise<boo
   return Number.isNaN(last) || now.getTime() - last >= CHECK_EVERY_MS || now.getTime() < last;
 }
 
-/** Refresh the local copy. Returns true when something changed. */
+/**
+ * Refresh the local copy. Returns true when something changed. The check is marked done
+ * only once the copy is saved: if the app closes or reloads in between, the next start
+ * reads again instead of keeping the old switches for 5 minutes.
+ */
 export async function pullAppSettings(db: Db, remote: SettingsRemote, now = new Date()): Promise<boolean> {
   const before = await loadAppSettings(db);
   const next = parseAppSettings(await remote.fetch());
+  const changed = JSON.stringify(before) !== JSON.stringify(next);
+  if (changed) await saveLocalAppSettings(db, next);
   await setSetting(db, CHECKED_KEY, now.toISOString());
-  if (JSON.stringify(before) === JSON.stringify(next)) return false;
-  await saveLocalAppSettings(db, next);
-  return true;
+  return changed;
 }
 
 /** Save a new value for everyone, then keep it locally too. */
