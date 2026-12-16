@@ -16,6 +16,15 @@ test.describe('going away', () => {
     await app.button(t('trip.today')).click();
     for (let i = 0; i < 3; i++) await app.button('+').click();
     await expect(page.getByText(t('trip.nights', { count: 7 }))).toBeVisible();
+    // The day you're back follows the nights, and picking it sets them.
+    const back = page.getByLabel(t('trip.backDate'));
+    const leave = await page.getByLabel(t('trip.leaveDate')).inputValue();
+    const plus = (d: number) => new Date(new Date(`${leave}T12:00:00`).getTime() + d * 86_400_000).toLocaleDateString('en-CA');
+    await expect(back).toHaveValue(plus(7));
+    await back.fill(plus(9));
+    await expect(page.getByText(t('trip.nights', { count: 9 }))).toBeVisible();
+    await back.fill(plus(7));
+    await expect(page.getByText(t('trip.nights', { count: 7 }))).toBeVisible();
 
     const group = (key: 'freeze' | 'cook' | 'giveAway' | 'fine') =>
       page.getByText(t(`trip.groups.${key}`), { exact: key !== 'fine' }).locator('xpath=..');
