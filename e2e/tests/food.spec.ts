@@ -645,6 +645,25 @@ test.describe('Receipt saved', () => {
     await expect(page).toHaveURL(/\/fridge$/);
     await expect(app.foodRows()).toHaveCount(3);
   });
+
+  test('Not groceries takes a food off My food and its price off Spending; Delete keeps the price', async ({ app, page, t, control }) => {
+    const email = 'not-groceries@e2e.test';
+    await app.injectSession(email);
+    await control.setPlan(email, 'paid', new Date(Date.now() + 30 * 864e5).toISOString());
+    await saveReceipt(app, page, t);
+    await expect(page.getByText(t('food.list.movedToFood', { count: 3 }), { exact: true })).toBeVisible();
+    await app.open('/fridge');
+    await page.getByRole('button', { name: rowNamed('milk') }).click();
+    await app.button(t('food.fridge.notGroceries')).click();
+    await expect(page.getByRole('button', { name: rowNamed('milk') })).toHaveCount(0);
+    // Plain Delete (eaten, say): the food goes, what was paid stays.
+    await page.getByRole('button', { name: rowNamed('banana') }).click();
+    await expect(app.button(t('food.fridge.notGroceries'))).toBeVisible();
+    await app.button(t('common.delete')).click();
+    await expect(app.foodRows()).toHaveCount(1);
+    await app.open('/spending');
+    await expect(page.getByText(`${t('food.spending.lines', { count: 2 })} · ${t('food.spending.trips', { count: 1 })}`, { exact: true })).toBeVisible();
+  });
 });
 
 test.describe('Restaurant receipt', () => {

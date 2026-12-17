@@ -13,6 +13,7 @@ import { classify, GROUPS, SECTIONS, type GroupId } from '../../domain/taxonomy'
 import { describeAmount, amountAfterUse, isUseSoon, placeLabel, placeWord } from '../../domain/inventory';
 import type { InventoryItem, Location, QtyLevel } from '../../domain/types';
 import * as repo from '../../db/repo';
+import { deletePurchase } from '../../db/prices';
 import { reasonLabel, TOSS_REASONS, type TossReason } from '../../domain/insights';
 import { ensurePermission } from '../../notifications';
 import { FridgeIcon } from '../../components/FridgeIcon';
@@ -429,7 +430,10 @@ function ItemRow({
   const f2 = useEditStyles();
   const C = useColors();
   const db = useSQLiteContext();
-  const { refresh } = useAppData();
+  const { refresh, purchases } = useAppData();
+  // Came off a receipt and its price is still on Spending: it can go with it, for a receipt
+  // that wasn't groceries (a meal out scanned as groceries).
+  const pricedFrom = item.priceId ? purchases.find((p) => p.uid === item.priceId) : undefined;
   const [date, setDate] = useState(item.expiresAt);
   const [kindPick, setKindPick] = useState<'best-by' | 'use-by'>(item.dateKind === 'use-by' ? 'use-by' : 'best-by');
   const [editing, setEditing] = useState(false);
@@ -447,6 +451,13 @@ function ItemRow({
   async function del() {
     if (!(await confirm(t('food.fridge.deleteOneTitle', { name: item.name }), t('food.fridge.deleteOneBody'), t('common.delete')))) return;
     await repo.deleteItems(db, [item.id]);
+    await refresh();
+  }
+  async function notGroceries() {
+    if (!pricedFrom) return;
+    if (!(await confirm(t('food.fridge.notGroceriesTitle', { name: item.name }), t('food.fridge.notGroceriesBody'), t('common.delete')))) return;
+    await repo.deleteItems(db, [item.id]);
+    await deletePurchase(db, pricedFrom.uid);
     await refresh();
   }
   async function saveDate() {
@@ -516,6 +527,7 @@ function ItemRow({
             <Chip label={t('food.fridge.usedIt')} onPress={() => use('all')} />
             <Chip label={t('food.fridge.tossed')} onPress={toss} />
             <Chip label={t('common.delete')} onPress={del} />
+            {pricedFrom && <Chip label={t('food.fridge.notGroceries')} onPress={notGroceries} />}
           </Row>
           <Row>
             {item.opened !== true && <Chip label={t('food.fridge.openedIt')} onPress={() => setOpened(true)} />}
