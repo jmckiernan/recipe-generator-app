@@ -212,6 +212,44 @@ function coreNameNow(name: string): string {
   return words.join(' ') || normalizeName(name);
 }
 
+/** A count in figures, which may touch its unit ("2g"): "2", "1/2", "1 1/2", "½", "2-3". */
+const NUM = String.raw`(?:\d+(?:[.,]\d+)?|\d+\/\d+|[½⅓⅔¼¾⅛])`;
+const NUM_COUNT = String.raw`${NUM}(?:\s*(?:\d+\/\d+|[½⅓⅔¼¾⅛]))?(?:\s*(?:-|–|to)\s*${NUM})?\s*`;
+/** A count in words, apart from its unit: "a", "an", "one", "a few", "a couple of". */
+const WORD_COUNT = String.raw`(?:an?|one|two|three|four|(?:a\s+)?(?:few|couple(?:\s+of)?)|unas?|un)\s+`;
+/** A count, with the package's size if it says one: "1 (14 oz) can". */
+const COUNT = String.raw`(?:${NUM_COUNT}|${WORD_COUNT})(?:\([^)]*\)\s*)?`;
+/** Amounts that never start a food's name, so they go even with no count: "pinch paprika", "tsp salt". */
+const VAGUE_UNIT = String.raw`pinch(?:es)?|dash(?:es)?(?!\s+seasoning\b)|splash(?:es)?|handfuls?|sprinkles?|drizzles?|squeezes?|knobs?|dollops?|scoops?|smidgens?|teaspoons?|tsps?|tablespoons?|tbsps?|tbs|cups|ounces?|oz|pounds?|lbs?|grams?|kilograms?|kg|milliliters?|millilitres?|liters?|litres?|fl\.?\s*oz|sprigs?|pizcas?|chorritos?|puñados?|cucharadas?|cucharaditas?|tazas?`;
+/** Units that also start foods' names ("cup noodles", "can" never, "cloves" the spice), so they go only after a count or before "of". */
+const COUNT_UNIT = String.raw`cups?|g|ml|l|cloves?|cans?|jars?|bunch(?:es)?|heads?|slices?|sticks?|pieces?|stalks?|bags?|packages?|boxes?|box`;
+const LEADING_AMOUNT = new RegExp(
+  String.raw`^\s*((?:${COUNT})?(?:${VAGUE_UNIT})\.?(?:\s+(?:of|de))?|${COUNT}(?:${COUNT_UNIT})\.?(?:\s+(?:of|de))?|(?:${COUNT_UNIT})\s+(?:of|de))\s+(?=\S)`,
+  'i',
+);
+/** How it's used, said after the food: "paprika, to taste", "parsley for garnish", "salt (optional)". */
+const SAID_AFTER_FOOD =
+  /\s*[,(]?\s*\b(?:to taste|as needed|if needed|for (?:garnish|garnishing|serving|dusting|sprinkling|topping|drizzling|the pan)|optional|al gusto|(?:or|plus) more(?: to taste| as needed)?)\b\)?\s*$/i;
+
+/**
+ * An amount written into an ingredient's name, taken out: "pinch paprika" is paprika (a
+ * pinch), "2 cloves garlic" garlic (2 cloves) and "salt, to taste" salt. The amount is ''
+ * when the name has none. A name that's only an amount ("a pinch") is left as written.
+ */
+export function splitAmount(written: string): { name: string; amount: string } {
+  let name = written.trim();
+  let amount = '';
+  const lead = LEADING_AMOUNT.exec(name);
+  if (lead) {
+    amount = lead[1].replace(/\s+(?:of|de)$/i, '').trim();
+    name = name.slice(lead[0].length);
+  }
+  for (let after = SAID_AFTER_FOOD.exec(name); after && after.index > 0; after = SAID_AFTER_FOOD.exec(name)) {
+    name = name.slice(0, after.index).replace(/[\s,(]+$/, '');
+  }
+  return name ? { name, amount } : { name: written.trim(), amount: '' };
+}
+
 /** Whole birds keep "whole" for matching (see matchName). */
 const WHOLE_BIRD = /\bwhole (chicken|turkey|duck|hen)\b/;
 
@@ -220,7 +258,9 @@ const WHOLE_BIRD = /\bwhole (chicken|turkey|duck|hen)\b/;
  * ("Boursin" → garlic and herb cheese spread, "mayo" → mayonnaise). For matching food
  * to recipes only: what a food is filed under, and how long it keeps, use coreName.
  */
-export const matchName = memoString((name: string): string => {
+export const matchName = memoString((written: string): string => {
+  // "a pinch of paprika" and "paprika, to taste" are paprika.
+  const name = splitAmount(written).name;
   const english = englishFood(name);
   const alias = aliasFood(english ?? name);
   const core = matchCore(alias ?? english ?? name);
