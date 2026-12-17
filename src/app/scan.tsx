@@ -365,7 +365,7 @@ function ReceiptScan({ kind }: { kind: Reading }) {
   }
 
   async function addAll() {
-    const keep = items.filter((i) => i.keep);
+    const keep = adding;
     await addReceipt(db, {
       store,
       date: receipt.date,
@@ -379,8 +379,11 @@ function ReceiptScan({ kind }: { kind: Reading }) {
   }
 
   const setPrice = (idx: number, priceText: string) => setItems(items.map((x, j) => (j === idx ? { ...x, priceText } : x)));
+  const setName = (idx: number, name: string) => setItems(items.map((x, j) => (j === idx ? { ...x, name } : x)));
+  // A line whose name was cleared isn't added (there'd be nothing to call it).
+  const adding = items.filter((i) => i.keep && i.name.trim());
   const otherCurrency = !!receipt.currency && receipt.currency !== HOME_CURRENCY;
-  const total = items.filter((i) => i.keep).reduce((sum, i) => sum + (cleanPrice(i.priceText) ?? 0), 0);
+  const total = adding.reduce((sum, i) => sum + (cleanPrice(i.priceText) ?? 0), 0);
 
   if (!aiConfigured()) {
     return (
@@ -505,27 +508,38 @@ function ReceiptScan({ kind }: { kind: Reading }) {
           <H2>{store ? t('food.scan.fromStore', { store }) : order ? t('food.scan.foundInOrder') : t('food.scan.foundOnReceipt')}</H2>
           <Muted>{t('food.scan.untickReceipt')}</Muted>
           {items.map((i, idx) => (
-            <View key={`${i.name}-${idx}`} style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
+            // Keyed by position, not name: the name is editable, and a changing key would drop focus mid-typing.
+            <View key={idx} style={{ flexDirection: 'row', gap: 10, alignItems: 'center', opacity: i.keep ? 1 : 0.55 }}>
               <Pressable
                 accessibilityRole="checkbox"
+                accessibilityLabel={t('food.review.keep', { name: i.name })}
                 aria-checked={i.keep}
                 onPress={() => setItems(items.map((x, j) => (j === idx ? { ...x, keep: !x.keep } : x)))}
-                style={{ flexDirection: 'row', gap: 10, alignItems: 'center', paddingVertical: 3, flex: 1 }}
+                hitSlop={8}
+                style={{ paddingVertical: 3 }}
               >
                 <Text aria-hidden style={{ fontSize: 20, color: i.keep ? C.primary : C.border }}>{i.keep ? '☑' : '☐'}</Text>
-                <Text style={{ fontSize: 16, color: C.text, flexShrink: 1 }}>
-                  {i.name}
-                  {i.count > 1 ? ` ×${i.count}` : ''}
-                  {i.weightLb ? <Text style={{ color: C.muted }}>{` · ${t('food.scan.pounds', { lb: i.weightLb })}`}</Text> : null}
-                </Text>
               </Pressable>
+              {/* The name is what you're adding: fix it when the receipt only gave a brand (TILLAMOOK → ice cream). */}
+              <Input
+                value={i.name}
+                onChangeText={(v) => setName(idx, v)}
+                accessibilityLabel={t('food.review.foodName')}
+                style={{ flex: 1, minWidth: 0 }}
+              />
+              {(i.count > 1 || !!i.weightLb) && (
+                <Text style={{ color: C.muted }}>
+                  {i.count > 1 ? `×${i.count}` : ''}
+                  {i.weightLb ? `${i.count > 1 ? ' · ' : ''}${t('food.scan.pounds', { lb: i.weightLb })}` : ''}
+                </Text>
+              )}
               <Input
                 value={i.priceText}
                 onChangeText={(v) => setPrice(idx, v)}
                 placeholder={t('food.scan.pricePlaceholder')}
                 keyboardType="decimal-pad"
                 accessibilityLabel={t('food.scan.priceOf', { name: i.name })}
-                style={{ width: 84, textAlign: 'right', opacity: i.keep ? 1 : 0.5 }}
+                style={{ width: 84, textAlign: 'right' }}
               />
             </View>
           ))}
@@ -537,7 +551,7 @@ function ReceiptScan({ kind }: { kind: Reading }) {
                 ? t('food.scan.orderPricesHint')
                 : t('food.scan.pricesHint')}
           </Muted>
-          <Button label={t('food.addCount', { count: items.filter((i) => i.keep).length })} onPress={addAll} />
+          <Button label={t('food.addCount', { count: adding.length })} onPress={addAll} disabled={!adding.length} />
           {!eatingOutHidden && (
             <Pressable onPress={() => saveAs('restaurant')} accessibilityRole="button">
               <Text style={{ color: C.primary, fontWeight: '600' }}>{t('food.scan.meal.isMealOut')}</Text>
