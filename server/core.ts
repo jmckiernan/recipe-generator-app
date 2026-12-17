@@ -964,7 +964,7 @@ async function featureGate(route: Route, body: unknown, ctx: ApiContext): Promis
 /** The model and effort for this AI request: the admin's pick for its feature (Admin → AI), else the server's. */
 async function modelPick(route: Route, body: unknown, ctx: ApiContext): Promise<AiModelChoice | undefined> {
   const feature = featureFor(route, body);
-  if (!feature || feature === 'youtube_search' || feature === 'spending') return undefined;
+  if (!feature || feature === 'youtube_search' || feature === 'spending' || feature === 'eating_out') return undefined;
   const task = AI_FEATURE_TASK[feature];
   const settings = ctx.settings ? await ctx.settings() : undefined;
   return aiModelFor(task, process.env, settings?.aiModels[feature as AiFeatureId]);

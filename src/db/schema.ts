@@ -207,6 +207,30 @@ export async function ensureSchema(db: SchemaDb): Promise<void> {
     `);
     await addColumn('items', 'price_id', 'TEXT');
     await addColumn('waste_log', 'price_id', 'TEXT');
+    // Meals out (domain/mealsOut): one row per restaurant meal, kept apart from the grocery
+    // prices above so a burrito bowl never lands on My food or in a recipe's cost. Shared
+    // with the household along with My food. Here rather than a numbered step, like prices.
+    await tx.execAsync(`
+      CREATE TABLE IF NOT EXISTS meals_out (
+        uid TEXT PRIMARY KEY NOT NULL,
+        place TEXT NOT NULL,
+        eaten_at TEXT NOT NULL,
+        total REAL NOT NULL,
+        subtotal REAL,
+        tax REAL,
+        tip REAL,
+        category TEXT NOT NULL DEFAULT 'restaurant',
+        how TEXT,
+        people INTEGER NOT NULL DEFAULT 1,
+        dishes TEXT NOT NULL DEFAULT '[]',
+        source TEXT NOT NULL DEFAULT 'typed',
+        currency TEXT NOT NULL DEFAULT 'USD',
+        receipt TEXT,
+        updated_at TEXT NOT NULL DEFAULT '',
+        dirty INTEGER NOT NULL DEFAULT 1,
+        deleted INTEGER NOT NULL DEFAULT 0
+      );
+    `);
     // v8: bookmarks and likes.
     await tx.execAsync(`
       CREATE TABLE IF NOT EXISTS recipe_marks (

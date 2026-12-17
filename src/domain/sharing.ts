@@ -13,7 +13,7 @@ export type ShareSettings = Record<ShareKey, boolean>;
 export interface ShareOption {
   key: ShareKey;
   table: Table;
-  /** Tables shared along with it: what you paid for your food goes with My food. */
+  /** Tables shared along with it: what you paid for your food, and your meals out, go with My food. */
   also: Table[];
   readonly label: string;
   readonly hint: string;
@@ -37,7 +37,7 @@ const option = (key: ShareKey, table: Table, also: Table[] = []): ShareOption =>
 });
 
 export const SHARE_OPTIONS: ShareOption[] = [
-  option('food', 'items', ['prices']),
+  option('food', 'items', ['prices', 'meals_out']),
   option('shopping', 'shopping'),
   option('recipes', 'recipes'),
   option('history', 'waste_log'),

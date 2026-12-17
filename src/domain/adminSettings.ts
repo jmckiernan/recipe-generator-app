@@ -168,7 +168,7 @@ export function offeredPlans(
 
 /** Which group of the server's defaults (AI_MODEL_RECIPES / AI_MODEL_READING) each AI feature follows. */
 export type AiTask = 'recipes' | 'reading';
-export type AiFeatureId = Exclude<FeatureId, 'youtube_search' | 'spending'>;
+export type AiFeatureId = Exclude<FeatureId, 'youtube_search' | 'spending' | 'eating_out'>;
 export const AI_FEATURE_TASK: Record<AiFeatureId, AiTask> = {
   ai_ideas: 'recipes',
   ai_recipe: 'recipes',

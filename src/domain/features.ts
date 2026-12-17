@@ -7,7 +7,9 @@
 //
 // Every feature here costs money each time it runs (Claude, or YouTube's search quota),
 // apart from the Spending page (your receipts' totals and prices, worked out on the phone):
-// a paid extra the admin can make free. The server never sees it, so only the app locks it.
+// a paid extra the admin can make free, and Eating out on it (meals out against groceries),
+// free to start with and its own switch so the admin can make it paid. The server never
+// sees those two, so only the app locks them.
 
 import { t, type TKey } from '../i18n';
 
@@ -21,7 +23,8 @@ export type FeatureId =
   | 'site_search'
   | 'video_recipe'
   | 'youtube_search'
-  | 'spending';
+  | 'spending'
+  | 'eating_out';
 
 export type Access = 'free' | 'paid';
 export type FeatureAccess = Record<FeatureId, Access>;
@@ -38,9 +41,10 @@ export const FEATURE_IDS: FeatureId[] = [
   'video_recipe',
   'youtube_search',
   'spending',
+  'eating_out',
 ];
 
-/** Until the admin saves a choice: everything free except the AI high-protein rewrite and the Spending page. */
+/** Until the admin saves a choice: everything free except the AI high-protein rewrite and the Spending page (eating out on it is free). */
 export const DEFAULT_FEATURE_ACCESS: FeatureAccess = {
   ai_high_protein: 'paid',
   ai_ideas: 'free',
@@ -52,6 +56,7 @@ export const DEFAULT_FEATURE_ACCESS: FeatureAccess = {
   video_recipe: 'free',
   youtube_search: 'free',
   spending: 'paid',
+  eating_out: 'free',
 };
 
 const isAccess = (v: unknown): v is Access => v === 'free' || v === 'paid';
@@ -107,6 +112,7 @@ export const DEFAULT_FEATURE_SWITCHES: FeatureSwitches = {
   video_recipe: 'on',
   youtube_search: 'on',
   spending: 'on',
+  eating_out: 'on',
 };
 
 const isSwitch = (v: unknown): v is Switch => v === 'on' || v === 'testers' || v === 'off';
@@ -121,6 +127,9 @@ export function parseFeatureSwitches(value: unknown): FeatureSwitches {
   }
   return out;
 }
+
+/** Features that never call the AI: an account blocked from AI keeps them. */
+export const NO_AI: FeatureId[] = ['spending', 'eating_out'];
 
 /** The admin's switches on your own account (my_account_flags(), migration 0019). */
 export interface AccountFlags {
@@ -144,8 +153,8 @@ export function featureBlock(
   flags: AccountFlags | undefined,
 ): FeatureBlock | undefined {
   if (switches[id] === 'off') return 'off';
-  // Blocked from AI: the Spending page uses none.
-  if (flags?.aiBlocked && id !== 'spending') return 'blocked';
+  // Blocked from AI: the Spending page and Eating out use none.
+  if (flags?.aiBlocked && !NO_AI.includes(id)) return 'blocked';
   if (switches[id] === 'testers') return flags?.tester ? undefined : 'testers';
   return featureLocked(access, id, plan) ? 'paid' : undefined;
 }

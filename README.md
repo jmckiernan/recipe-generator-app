@@ -436,6 +436,19 @@ off My food and the recipe screens: they live on their own **Spending** page.
 - **Shared with the household** along with My food (the Food sharing choice covers both). It
   needs `supabase/migrations/0023_prices.sql`; until it's run, prices stay on the phone they
   were added on, and food syncs without its `price_id`.
+- **Groceries vs eating out** (Spending): meals out typed in with **Add a meal out** (where,
+  what you paid with tax and tip, the day, the kind of place, and optionally dine-in,
+  takeout or delivery), next to grocery money this month and for each month since there was
+  any, with the share of food money that went to eating out and whether it's heading down
+  against your earlier months. Fix a meal's total or take it out from Recent meals out.
+  Meals out live in their own `meals_out` table (`src/db/mealsOut.ts`,
+  `src/domain/mealsOut.ts`), never in prices: they're never food on My food, never a
+  recipe's cost, and never count toward the weekly grocery budget. Its own feature
+  (`eating_out`, Admin → Features), free by default: a free account sees this card and the
+  form while the rest of Spending shows its lock. Shared with the household along with My
+  food; needs `supabase/migrations/0024_meals_out.sql`, and until it's run meals out stay on
+  the phone they were added on. Scanning restaurant receipts (paper, email or text
+  screenshots, delivery orders) comes next.
 - Later: forwarding order emails and comparing stores, in
   [docs/growth-and-revenue-ideas.md](docs/growth-and-revenue-ideas.md).
 
@@ -640,7 +653,7 @@ Likes, ratings, nutrition, and the week plan stay personal.
    `0011_meal_plan_cooks.sql` for shared cooks, … `0015_meal_plan_daytime_cooks.sql` for
    breakfast and lunch cooks, `0020_household_join_guard.sql` for invite codes and the
    activity log, … `0022_food_report_details.sql` for the Food report's details,
-   `0023_prices.sql` for receipt prices). Each is safe
+   `0023_prices.sql` for receipt prices, `0024_meals_out.sql` for meals out). Each is safe
    to run again, except that running `0014_family_plan.sql` again puts the plan limits back
    to its numbers. Run `0020_household_join_guard.sql` only once the app version that comes
    with it is live: it answers a wrong invite code in a way older versions don't expect.
@@ -1899,6 +1912,7 @@ cd supabase/tests && createdb fc_family_test && psql -v ON_ERROR_STOP=1 -d fc_fa
 cd supabase/tests && createdb fc_cooks_test && psql -v ON_ERROR_STOP=1 -d fc_cooks_test -f auth_stub.sql -f ../migrations/0001_household.sql -f ../migrations/0011_meal_plan_cooks.sql -f ../migrations/0015_meal_plan_daytime_cooks.sql -f meal_plan_cooks_test.sql
 cd supabase/tests && createdb fc_join_test && psql -v ON_ERROR_STOP=1 -d fc_join_test -f auth_stub.sql -f ../migrations/0001_household.sql -f ../migrations/0020_household_join_guard.sql -f household_join_test.sql
 cd supabase/tests && createdb fc_prices_test && psql -v ON_ERROR_STOP=1 -d fc_prices_test -f auth_stub.sql -f ../migrations/0001_household.sql -f ../migrations/0002_item_details.sql -f ../migrations/0003_food_history.sql -f ../migrations/0022_food_report_details.sql -f ../migrations/0023_prices.sql -f ../migrations/0023_prices.sql -f prices_test.sql
+cd supabase/tests && createdb fc_meals_out_test && psql -v ON_ERROR_STOP=1 -d fc_meals_out_test -f auth_stub.sql -f ../migrations/0001_household.sql -f ../migrations/0024_meals_out.sql -f ../migrations/0024_meals_out.sql -f meals_out_test.sql
 ```
 
 And the Admin controls (every migration, then the test):

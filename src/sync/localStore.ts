@@ -3,6 +3,7 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 import { decideMerge, EPOCH, TABLES, type LocalStore, type PendingRow, type Table, type WireRow } from './engine';
 import { inTransaction } from '../db/transaction';
+import { cleanAmount, cleanDishes, cleanPeople, mealCategory, mealHow, mealSource } from '../domain/mealsOut';
 
 /** The subset of expo-sqlite we use (lets tests run the same code on Node's SQLite). */
 export type Db = Pick<SQLiteDatabase, 'runAsync' | 'getAllAsync' | 'getFirstAsync' | 'execAsync'>;
@@ -48,6 +49,26 @@ function toWire(table: Table, r: Row, householdId: string): WireRow {
       weight_lb: r.weight_lb ?? null,
       bought_at: r.bought_at,
       source: oneOf(r.source, ['receipt', 'typed']) ?? 'receipt',
+      currency: r.currency,
+      receipt: r.receipt ?? null,
+      deleted: r.deleted === 1,
+    };
+  }
+  if (table === 'meals_out') {
+    return {
+      id: String(r.uid),
+      household_id: householdId,
+      place: r.place,
+      eaten_at: r.eaten_at,
+      total: r.total,
+      subtotal: r.subtotal ?? null,
+      tax: r.tax ?? null,
+      tip: r.tip ?? null,
+      category: mealCategory(r.category),
+      how: mealHow(r.how) ?? null,
+      people: cleanPeople(r.people),
+      dishes: jsonList(r.dishes),
+      source: mealSource(r.source),
       currency: r.currency,
       receipt: r.receipt ?? null,
       deleted: r.deleted === 1,
@@ -146,6 +167,7 @@ const LOCAL: Record<Table, { table: string; key: string }> = {
   bookmarks: { table: 'recipe_marks', key: 'recipe_id' },
   household_people: { table: 'household_people', key: 'id' },
   prices: { table: 'prices', key: 'uid' },
+  meals_out: { table: 'meals_out', key: 'uid' },
 };
 
 export function sqliteLocalStore(db: Db): LocalStore {
@@ -246,6 +268,31 @@ export function sqliteLocalStore(db: Db): LocalStore {
                  source = excluded.source, currency = excluded.currency, receipt = excluded.receipt, updated_at = excluded.updated_at,
                  dirty = 0, deleted = 0`,
               ...vals,
+              w.id,
+            );
+          } else if (table === 'meals_out') {
+            const amount = (v: unknown) => cleanAmount(Number(v)) ?? null;
+            await tx.runAsync(
+              `INSERT INTO meals_out (place, eaten_at, total, subtotal, tax, tip, category, how, people, dishes, source, currency, receipt, updated_at, uid, dirty, deleted)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0)
+               ON CONFLICT(uid) DO UPDATE SET place = excluded.place, eaten_at = excluded.eaten_at, total = excluded.total,
+                 subtotal = excluded.subtotal, tax = excluded.tax, tip = excluded.tip, category = excluded.category, how = excluded.how,
+                 people = excluded.people, dishes = excluded.dishes, source = excluded.source, currency = excluded.currency,
+                 receipt = excluded.receipt, updated_at = excluded.updated_at, dirty = 0, deleted = 0`,
+              String(w.place ?? ''),
+              day(w.eaten_at),
+              Number(w.total) || 0,
+              amount(w.subtotal),
+              amount(w.tax),
+              amount(w.tip),
+              mealCategory(w.category),
+              mealHow(w.how) ?? null,
+              cleanPeople(w.people),
+              JSON.stringify(cleanDishes(w.dishes)),
+              mealSource(w.source),
+              typeof w.currency === 'string' && w.currency ? w.currency : 'USD',
+              text(w.receipt),
+              ts,
               w.id,
             );
           } else if (table === 'waste_log') {

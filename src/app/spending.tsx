@@ -4,7 +4,9 @@
 // money goes to; a few observations from your own data; what tossed food cost by kind; what
 // the meals you cooked cost; and the prices you've paid by food, where a misread price can
 // be fixed or one typed in. Opened from the sidebar (wide screens), the Food report, and the
-// Scan screen after a receipt or order is added. A paid extra (domain/features).
+// Scan screen after a receipt or order is added. A paid extra (domain/features), apart from
+// Groceries vs eating out (components/EatingOut), which has its own switch and starts free:
+// a free account sees that card and "Add a meal out", with the lock for the rest.
 // The figures come from domain/spendingReport; this screen only draws them.
 
 import { useEffect, useMemo, useState } from 'react';
@@ -46,7 +48,8 @@ import { Button, Card, H2, Input, Muted, Row, useColors } from '../components/ui
 import { Columns, Page, Segmented } from '../components/layout';
 import { MonthChart, ShareBar } from '../components/SpendingCharts';
 import { PaidLock } from '../components/PaidLock';
-import { useFeatureLocked } from '../sync/usePlan';
+import { AddMealOut, EatingOutCard } from '../components/EatingOut';
+import { useFeatureBlock, useFeatureLocked } from '../sync/usePlan';
 import { localeTag } from '../i18n';
 import { useT } from '../i18n/LanguageProvider';
 
@@ -63,8 +66,10 @@ export default function SpendingScreen() {
   const { t } = useT();
   const C = useColors();
   const db = useSQLiteContext();
-  const { purchases, findRecipe, items, refresh } = useAppData();
-  const locked = useFeatureLocked('spending');
+  const { purchases, mealsOut, findRecipe, items, refresh } = useAppData();
+  const spendingBlock = useFeatureBlock('spending');
+  const locked = spendingBlock !== undefined;
+  const eatingOutOpen = !useFeatureLocked('eating_out');
   const [log, setLog] = useState<repo.LogEntry[] | null>(null);
   const [cooks, setCooks] = useState<repo.CookEntry[]>([]);
   const [open, setOpen] = useState<string | null>(null);
@@ -105,11 +110,27 @@ export default function SpendingScreen() {
   const deals = useMemo(() => storeDeals(ix, period), [ix, period]);
 
   if (locked) {
+    // Paid, on the free plan: eating out can still be open. Switched off or blocked: nothing here.
+    const eatingOut = spendingBlock === 'paid' && eatingOutOpen;
     return (
       <Page title={t('food.spending.title')} subtitle={t('food.spending.subtitle')} maxWidth={1100}>
-        <Card>
-          <PaidLock feature="spending" hint={t('food.spending.lockedHint')} />
-        </Card>
+        {eatingOut ? (
+          <Columns
+            main={
+              <>
+                <EatingOutCard purchases={purchases} meals={mealsOut} onChanged={refresh} lockedRest />
+                <Card>
+                  <PaidLock feature="spending" hint={t('food.spending.lockedHint')} />
+                </Card>
+              </>
+            }
+            side={<AddMealOut onAdded={refresh} />}
+          />
+        ) : (
+          <Card>
+            <PaidLock feature="spending" hint={t('food.spending.lockedHint')} />
+          </Card>
+        )}
       </Page>
     );
   }
@@ -439,6 +460,7 @@ export default function SpendingScreen() {
           <>
             {start}
             {monthCard}
+            {eatingOutOpen && <EatingOutCard purchases={purchases} meals={mealsOut} onChanged={refresh} />}
             {monthsCard}
             {categoryCard}
             {habitsCard}
@@ -452,6 +474,7 @@ export default function SpendingScreen() {
             {storesCard}
             {dealsCard}
             {tossedCard}
+            {eatingOutOpen && <AddMealOut onAdded={refresh} />}
             <AddPrice onAdded={refresh} />
             {about}
           </>

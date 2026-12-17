@@ -248,6 +248,11 @@ export function useHouseholdSync(
       .channel(`household-prices-${household.id}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'prices', filter }, () => scheduleSync())
       .subscribe();
+    // Meals out, likewise on their own channel (0024).
+    const mealsOutChannel = sb
+      .channel(`household-meals-out-${household.id}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'meals_out', filter }, () => scheduleSync())
+      .subscribe();
     const appState = AppState.addEventListener('change', (st) => {
       if (st === 'active') catchUp();
     });
@@ -256,6 +261,7 @@ export function useHouseholdSync(
       sb.removeChannel(channel);
       sb.removeChannel(peopleChannel);
       sb.removeChannel(pricesChannel);
+      sb.removeChannel(mealsOutChannel);
       appState.remove();
       stopOnline();
     };
