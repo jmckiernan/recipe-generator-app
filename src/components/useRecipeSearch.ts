@@ -1,9 +1,13 @@
 // The one recipe search the app uses (Collections, Tonight, Week plan): the query is
 // debounced, then matched locally against every recipe (domain/search). Recipes with
 // an allergen for whoever you're cooking for are left out, as everywhere else.
+// A search over every recipe that finds nothing is counted for "What people look for"
+// (sync/searchInterest): only once it has stayed on screen a moment, so the words typed on
+// the way ("glu", "glute") aren't.
 
 import { useEffect, useMemo, useState } from 'react';
 import { useAppData } from '../state';
+import { countInterest } from '../sync/searchInterest';
 import { hasQuery, searchRecipes, type SearchHit } from '../domain/search';
 import { violatesAllergies } from '../domain/taste';
 import type { RecipeTypeId } from '../domain/recipeTypes';
@@ -53,5 +57,16 @@ export function useRecipeSearch(
     // eslint-disable-next-line react-hooks/exhaustive-deps -- keys stand for the arrays
     [pool, searched, gearKey, typeKey, active],
   );
+  // Nothing found for words alone (no filters, every recipe): count the words once they've
+  // been on screen a moment.
+  const emptyWords = hasQuery(searched) && !hits.length && !gear?.length && !types?.length && !opts.pool ? searched : '';
+  useEffect(() => {
+    if (!emptyWords) return;
+    const id = setTimeout(() => countInterest('search', emptyWords), EMPTY_SEARCH_SETTLE_MS);
+    return () => clearTimeout(id);
+  }, [emptyWords]);
   return { hits, searched, active, pending: searched !== query.trim() };
 }
+
+/** How long a search that found nothing stays on screen before it's counted. */
+export const EMPTY_SEARCH_SETTLE_MS = 1500;

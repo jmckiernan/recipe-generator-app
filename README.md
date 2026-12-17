@@ -653,7 +653,8 @@ Likes, ratings, nutrition, and the week plan stay personal.
    `0011_meal_plan_cooks.sql` for shared cooks, … `0015_meal_plan_daytime_cooks.sql` for
    breakfast and lunch cooks, `0020_household_join_guard.sql` for invite codes and the
    activity log, … `0022_food_report_details.sql` for the Food report's details,
-   `0023_prices.sql` for receipt prices, `0024_meals_out.sql` for meals out). Each is safe
+   `0023_prices.sql` for receipt prices, `0024_meals_out.sql` for meals out,
+   `0025_search_interest.sql` for Admin → Stats' What people look for). Each is safe
    to run again, except that running `0014_family_plan.sql` again puts the plan limits back
    to its numbers. Run `0020_household_join_guard.sql` only once the app version that comes
    with it is live: it answers a wrong invite code in a way older versions don't expect.
@@ -1042,13 +1043,32 @@ To add an event, add it to `AnalyticsEvents` in `src/domain/analytics.ts` and ca
 `track()` from `src/lib/analytics`.
 
 PostHog is separate from Admin → Stats' own counts (the Desserts and baking card's
-`feature_use` table). Those stay in Supabase and keep working with or without PostHog.
+`feature_use` table, and What people look for's `interest_terms`). Those stay in Supabase
+and keep working with or without PostHog.
 
 **Privacy.**
 - Signed-in people are known by their account id only, never their email. Signing out
   starts a new anonymous visitor. Anonymous visitors don't get a person profile.
 - Email addresses are removed from every event and from session replay text. What's typed
   into fields is never recorded.
+- Page addresses sent to PostHog have typed text, links and codes removed (`scrubUrl` in
+  `src/domain/analytics.ts`): a search (`/collections?q=…`), a restaurant (`/?ask=…`), a
+  pasted link (`/import?url=…`, `/videos?url=…`), recipe swaps and servings, and the invite
+  code (`/i/<code>` becomes `/i/[code]`). An app address keeps its path and only
+  fixed-choice parameters (`SAFE_QUERY`: e.g. `mode`, `meal`, `kind`, `count`, `from`);
+  another site's address (a referrer) keeps only its origin, and a search engine's
+  keywords are dropped. This covers every address posthog-js sends (`$current_url`,
+  `$pathname`, `$referrer`, their `$initial_` and `$session_entry_` forms,
+  `$prev_pageview_pathname`, in the event and in `$set` / `$set_once`, and heatmap data),
+  session replay's page addresses and its links and forms (`maskCapturedNetworkRequestFn`,
+  `maskAttributeFn`), and the network requests replay records, which keep their scrubbed
+  address and timing but never headers or bodies. Phones send the screen's route
+  (`/i/[code]`), never the raw path. `e2e/tests/analytics-privacy.spec.ts` runs the real
+  posthog-js and checks that none of it leaves the browser.
+- Feature flags are off on the web (`advanced_disable_feature_flags`): the app uses none,
+  and posthog-js sends the first page's full address and referrer with the flags request,
+  past `before_send`. Session replay's settings still come from the project. Don't give
+  replay a "linked flag" in PostHog: it would never turn on.
 - Clicks never record what was clicked on: no text (an allergy chip, a household member's
   name, a food) and no attributes (aria-label, title, alt, placeholder, value, link
   address, class, test id). Each click keeps only the page, the element types and their
@@ -1070,8 +1090,14 @@ PostHog is separate from Admin → Stats' own counts (the Desserts and baking ca
   the app knows; the first page view of a visit can still count).
 - Session replay on phones is off: it needs a development build and PostHog's native plugin.
 - Before the App Store release, the privacy policy and the App Store privacy questions must
-  mention analytics (usage data, linked to the account id, not used for advertising). If
-  many visitors are in the EU, add a cookie banner or turn on PostHog's cookieless mode.
+  mention analytics (usage data, linked to the account id, not used for advertising; page
+  addresses have typed text, links and codes removed) and the anonymous counts on Admin →
+  Stats (What people look for: searches that found nothing, restaurants asked about, and
+  the sites of pasted links, never linked to the account and shown only once 3+ people
+  asked). The line the owner approved for the privacy policy: "We count what people search
+  for and which restaurants they ask about, without linking it to your account, to decide
+  which recipes to add." If many visitors are in the EU, add a cookie banner or turn on
+  PostHog's cookieless mode.
 
 Code: `src/domain/analytics.ts` (events and scrubbing, tested in
 `__tests__/analytics.test.ts`), `src/lib/analytics/` (`client.web.ts` is posthog-js,
@@ -1885,6 +1911,30 @@ households, and recipe bank size, plus a 30-day chart of daily active people and
   - **Turning it on:** run `0018_feature_use.sql` in the Supabase SQL Editor (safe to run
     again). Until then the card says the table isn't there, and the app stops trying to
     count for the session.
+- **What people look for** (a third card): which recipes to add. For the last 30 days, the
+  recipe searches that found nothing, the restaurants people asked for copycat ideas of,
+  and the sites of recipe links and video links people pasted (`allrecipes.com`,
+  `youtube.com`, never the link), each with how many people and how many times.
+  - **The rules:** a term is never linked to a person and shows only once 3 or more
+    different people asked for it. Terms are cleaned on the phone
+    (`src/domain/interest.ts`: lowercase, single spaces, at most 40 characters) and dropped
+    if they have a digit, an `@`, a link, or look like an email or phone number; sites are
+    a domain only, and one with a digit (`food52.com`) isn't counted. Only signed-in people
+    are counted, at most 30 terms a day each, and each term once per session. A search is
+    counted once it has found nothing for a moment (1.5 s), so the words typed on the way
+    aren't.
+  - **How:** `supabase/migrations/0025_search_interest.sql`. `count_interest()` stores the
+    kind, the term and a keyed hash of (account, kind, term), so different people can be
+    counted without knowing who: the hashing secret is in `private.interest_secret`, which
+    no API key can read, the server's secret key included. `interest_counts()` returns only
+    terms 3+ people asked for, and only the server's secret key can call it; nobody can read
+    the table itself, people's own terms included. A term nobody has asked for in 180 days
+    is deleted by the next `count_interest()` call. Each row's hash is tied to its term, so
+    a person's different searches can't be put together, and deleting an account leaves
+    nothing that points back to it.
+  - **Turning it on:** run `0025_search_interest.sql` in the Supabase SQL Editor (safe to
+    run again; it keeps its secret). Until then the card says `interest_counts` isn't there,
+    and the app stops trying to count for the session (`src/sync/searchInterest.ts`).
 - Load in batches of a few hundred rows per transaction.
 
 ## Checks
@@ -1913,6 +1963,7 @@ cd supabase/tests && createdb fc_cooks_test && psql -v ON_ERROR_STOP=1 -d fc_coo
 cd supabase/tests && createdb fc_join_test && psql -v ON_ERROR_STOP=1 -d fc_join_test -f auth_stub.sql -f ../migrations/0001_household.sql -f ../migrations/0020_household_join_guard.sql -f household_join_test.sql
 cd supabase/tests && createdb fc_prices_test && psql -v ON_ERROR_STOP=1 -d fc_prices_test -f auth_stub.sql -f ../migrations/0001_household.sql -f ../migrations/0002_item_details.sql -f ../migrations/0003_food_history.sql -f ../migrations/0022_food_report_details.sql -f ../migrations/0023_prices.sql -f ../migrations/0023_prices.sql -f prices_test.sql
 cd supabase/tests && createdb fc_meals_out_test && psql -v ON_ERROR_STOP=1 -d fc_meals_out_test -f auth_stub.sql -f ../migrations/0001_household.sql -f ../migrations/0024_meals_out.sql -f ../migrations/0024_meals_out.sql -f meals_out_test.sql
+cd supabase/tests && createdb fc_interest_test && psql -v ON_ERROR_STOP=1 -d fc_interest_test -f auth_stub.sql -f ../migrations/0025_search_interest.sql -f ../migrations/0025_search_interest.sql -f search_interest_test.sql
 ```
 
 And the Admin controls (every migration, then the test):
