@@ -148,6 +148,8 @@ export function RunningLow({ onShown }: { onShown?: (names: string[]) => void } 
           accessibilityLabel={t('food.restock.autoLabel')}
           trackColor={{ true: C.primary, false: C.border }}
           thumbColor={C.thumb}
+          // react-native-web colors the "on" knob separately (its default is teal).
+          {...({ activeThumbColor: C.thumb } as object)}
         />
       </Row>
 

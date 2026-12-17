@@ -75,6 +75,7 @@ Fixed settings:
 | Enter adds; the chosen place is used (Freezer) | food | ✓ |
 | Pasting a multi-line list | food | ✓ (was E2E-032) |
 | Used it, Tossed, Delete stay off after a reload; move to freezer pushes the date out; search by part of a name, and no match | food › changing food | ✓ |
+| Yes/no questions on the web use the app's own dialog, never the browser's: Delete on a food asks; Escape and a tap outside keep it; the dialog's Delete deletes it | food › changing food | ✓ (mobile) |
 | Dates: "use by Jan 9", "best by 1/20" with a fixed clock | food › dates | ✓ |
 | A date just before New Year | food › dates | ✓ (was E2E-047) |
 | After Tossed, "What happened?": a reason, Skip; the Food report's Why food gets tossed (past/before its date, where it was, how much was left, what you said), by kind of food, and History | food › Food report | ✓ (mobile, desktop, es) |

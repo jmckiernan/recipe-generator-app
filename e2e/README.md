@@ -89,7 +89,7 @@ All run in the America/New_York time zone.
   - `KNOWN_NOISE` in `fixtures.ts`, where each entry names its finding;
   - messages a test provokes on purpose and allows with `allow(/…/)`, with a comment saying why.
 - **No outside requests.** Requests to anything but ports 8100/8101 are answered by the fixture (images, linked pages, Open Food Facts) and recorded in `watch.external`. A request to the live Supabase project fails the test.
-- **Dialogs** (`window.confirm`/`alert`) are accepted and recorded in `watch.dialogs`. Set `watch.dialogAnswer = 'dismiss'` to say no.
+- **Dialogs** are answered yes and recorded in `watch.dialogs`. That covers the app's own yes/no dialog on the web (`components/ConfirmHost`, recorded as `confirm: <title>\n\n<message>`) and any browser `window.alert`/`confirm`/`prompt`. Set `watch.dialogAnswer = 'dismiss'` to say no, or `'leave'` to answer the app's dialog in the test. The app's dialog is answered as soon as it shows, so check `watch.dialogs` with `expect.poll` or after what the answer changes.
 
 ## Writing tests
 
