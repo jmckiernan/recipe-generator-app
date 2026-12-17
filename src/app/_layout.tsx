@@ -24,6 +24,7 @@ import { LanguageProvider, useT } from '../i18n/LanguageProvider';
 import type { TKey } from '../i18n/core';
 import { rescheduleNudges } from '../notifications';
 import { ThemeProvider } from '../components/useTheme';
+import { ConfirmHost } from '../components/ConfirmHost';
 import { NavigationTheme, ThemedStatusBar, ThemePrefSync } from '../components/ThemeChrome';
 import { ADMIN_SCREENS } from '../components/admin/screens';
 
@@ -302,6 +303,7 @@ export default function RootLayout() {
                 <DocumentTitle />
                 <ActiveCounter />
                 <AnalyticsSync />
+                <ConfirmHost />
                 <Shell>
                   <AppStack />
                 </Shell>
