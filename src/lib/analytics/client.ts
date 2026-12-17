@@ -16,7 +16,13 @@ export function createClient({ key, host, allow }: AnalyticsSetup): AnalyticsCli
     captureAppLifecycleEvents: true,
     before_send: (e) => {
       if (!e || !allow()) return null;
-      return { ...e, properties: e.properties && scrubEventProperties(e.properties) };
+      // Screens are sent by route ("/i/[code]"), never the raw path; scrubbed again here.
+      return {
+        ...e,
+        properties: e.properties && scrubEventProperties(e.properties),
+        ...(e.$set ? { $set: scrubEventProperties(e.$set) } : {}),
+        ...(e.$set_once ? { $set_once: scrubEventProperties(e.$set_once) } : {}),
+      };
     },
   });
   return {

@@ -7,7 +7,7 @@
 // no SDK and no React Native: the AI client, billing and sharing call track() and stay
 // importable in unit tests.
 
-import { type AnalyticsEvent, type AnalyticsEvents, isPrivatePath, screenName } from '../../domain/analytics';
+import { type AnalyticsEvent, type AnalyticsEvents, isPrivatePath, screenName, scrubUrl } from '../../domain/analytics';
 import type { AnalyticsClient, AnalyticsSetup, EventProps } from './types';
 
 // Expo inlines EXPO_PUBLIC_* only when written out in full like this.
@@ -51,11 +51,14 @@ export function track<E extends AnalyticsEvent>(event: E, props: AnalyticsEvents
   }
 }
 
-/** A screen view on phones (Expo Router's path). The web client counts page views by itself. */
+/**
+ * A screen view on phones (Expo Router's path). The web client counts page views by itself.
+ * Sent as the route ("/i/[code]") and the scrubbed path, never the invite code.
+ */
 export function trackScreen(pathname: string): void {
   phonePath = pathname;
   try {
-    client?.screen(screenName(pathname), { path: pathname });
+    client?.screen(screenName(pathname), { path: scrubUrl(pathname) });
   } catch {}
 }
 

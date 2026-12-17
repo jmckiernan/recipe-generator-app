@@ -2,7 +2,7 @@
 // really builds, screens group by route, private things are scrubbed, and lib/analytics
 // sends nothing without a key, for admins, or on admin pages.
 
-import { storeClick, isPrivatePath, isTagged, screenName, scrubProperties, scrubText, storeOf } from '../src/domain/analytics';
+import { storeClick, isPrivatePath, isTagged, screenName, scrubProperties, scrubText, scrubUrl, scrubUrlProperties, storeOf } from '../src/domain/analytics';
 import { amazonUrl, proteinPowderLink, walmartUrl } from '../src/domain/affiliate';
 import { INSTACART_HOME, walmartSearchUrl } from '../src/domain/delivery';
 import type { AnalyticsClient, AnalyticsSetup } from '../src/lib/analytics/types';
@@ -114,6 +114,199 @@ describe('scrubbing', () => {
   });
 });
 
+// Text people typed or pasted, and an invite code, as they'd appear in the app's addresses.
+const TYPED = ['gluten free brownies', 'gluten+free', 'gluten%20free', 'Olive Garden', 'Olive+Garden', 'Olive%20Garden', 'allrecipes', 'tiktok', 'ZX81QK', 'swap-me', 'oat'];
+const typedIn = (value: unknown) => {
+  const text = JSON.stringify(value);
+  return TYPED.filter((w) => text.includes(w));
+};
+const SITE = 'https://fridgechef.test';
+
+describe('page addresses', () => {
+  it('keeps an app page and its path, without typed text', () => {
+    expect(scrubUrl(`${SITE}/collections?q=gluten+free+brownies&gear=air-fryer`, SITE)).toBe(`${SITE}/collections`);
+    expect(scrubUrl(`${SITE}/?ask=Cheaper%20home%20versions%20from%20Olive%20Garden&buy=3&meal=dessert`, SITE)).toBe(`${SITE}/?buy=3&meal=dessert`);
+    expect(scrubUrl(`${SITE}/import?url=https%3A%2F%2Fwww.allrecipes.com%2Frecipe%2F1`, SITE)).toBe(`${SITE}/import`);
+    expect(scrubUrl(`${SITE}/videos?url=https%3A%2F%2Fwww.tiktok.com%2F%40me%2Fvideo%2F1`, SITE)).toBe(`${SITE}/videos`);
+    expect(scrubUrl(`${SITE}/recipe/r1?servings=4&swaps=oat~swap-me&batch=2&leftover=12`, SITE)).toBe(`${SITE}/recipe/r1`);
+    expect(scrubUrl(`${SITE}/cook/r1?style=classic&servings=4&swaps=oat~swap-me`, SITE)).toBe(`${SITE}/cook/r1?style=classic`);
+    expect(scrubUrl(`${SITE}/recipe/r1#gluten-free`, SITE)).toBe(`${SITE}/recipe/r1`);
+  });
+
+  it('replaces the invite code', () => {
+    expect(scrubUrl(`${SITE}/i/ZX81QK`, SITE)).toBe(`${SITE}/i/[code]`);
+    expect(scrubUrl(`${SITE}/i/ZX81QK/?x=1`, SITE)).toBe(`${SITE}/i/[code]/`);
+    expect(scrubUrl('/i/ZX81QK')).toBe('/i/[code]');
+    expect(scrubUrl('/household')).toBe('/household');
+  });
+
+  it('keeps only fixed-choice parameters, with values that look like one', () => {
+    expect(scrubUrl('/scan?mode=photo&from=setup')).toBe('/scan?mode=photo&from=setup');
+    expect(scrubUrl('/simple-meals?count=3&kind=bowl')).toBe('/simple-meals?count=3&kind=bowl');
+    expect(scrubUrl('/collections?type=soup,salad&sort=quick&seasonal=1&c=my-collection&panel=add')).toBe('/collections?type=soup%2Csalad&sort=quick&seasonal=1&panel=add');
+    // A free-text value in an allowed name is still dropped.
+    expect(scrubUrl('/?meal=gluten free brownies&mode=a@b.com&count=12345')).toBe('/');
+    expect(scrubUrl('/my-plan?checkout=success')).toBe('/my-plan?checkout=success');
+  });
+
+  it('keeps only the origin of another site', () => {
+    expect(scrubUrl('https://www.google.com/search?q=gluten+free+brownies', SITE)).toBe('https://www.google.com');
+    expect(scrubUrl('https://l.facebook.com/l.php?u=https%3A%2F%2Ffridgechef.test%2Fi%2FZX81QK', SITE)).toBe('https://l.facebook.com');
+    // Without knowing the app's origin, any full address is treated as another site.
+    expect(scrubUrl(`${SITE}/collections?q=oat`)).toBe(SITE);
+    expect(scrubUrl('$direct', SITE)).toBe('$direct');
+    expect(scrubUrl('android-app://com.google.android.gm/', SITE)).toBe('');
+    expect(scrubUrl('not a url', SITE)).toBe('');
+    expect(scrubUrl('', SITE)).toBe('');
+  });
+
+  // What posthog-js 1.461 sends for a page view on /collections?q=… reached from a Google
+  // search, in a session that started on an invite link: properties, $set and $set_once.
+  it('scrubs every address in a posthog-js page view', () => {
+    const pageview = {
+      event: '$pageview',
+      properties: {
+        $current_url: `${SITE}/collections?q=gluten+free+brownies&gear=air-fryer`,
+        $host: 'fridgechef.test',
+        $pathname: '/collections',
+        $referrer: 'https://www.google.com/search?q=gluten+free+brownies',
+        $referring_domain: 'www.google.com',
+        $search_engine: 'google',
+        ph_keyword: 'gluten free brownies',
+        $session_entry_url: `${SITE}/i/ZX81QK`,
+        $session_entry_pathname: '/i/ZX81QK',
+        $session_entry_referrer: '$direct',
+        $session_entry_ph_keyword: 'gluten free brownies',
+        $prev_pageview_pathname: '/i/ZX81QK',
+        $prev_pageview_duration: 4.2,
+        title: 'FridgeChef',
+        $web_vitals_LCP_event: { $current_url: `${SITE}/videos?url=https%3A%2F%2Fwww.tiktok.com%2Fx` },
+      },
+      $set: { $current_url: `${SITE}/collections?q=gluten+free+brownies`, $pathname: '/collections', $referrer: '$direct' },
+      $set_once: {
+        $initial_current_url: `${SITE}/i/ZX81QK?ref=Olive+Garden`,
+        $initial_pathname: '/i/ZX81QK',
+        $initial_referrer: 'https://www.google.com/search?q=Olive+Garden',
+        $initial_referring_domain: 'www.google.com',
+        $initial_ph_keyword: 'Olive Garden',
+      },
+    };
+    const out = scrubUrlProperties(pageview, SITE);
+    expect(typedIn(out)).toEqual([]);
+    expect(out.properties).toEqual({
+      $current_url: `${SITE}/collections`,
+      $host: 'fridgechef.test',
+      $pathname: '/collections',
+      $referrer: 'https://www.google.com',
+      $referring_domain: 'www.google.com',
+      $search_engine: 'google',
+      $session_entry_url: `${SITE}/i/[code]`,
+      $session_entry_pathname: '/i/[code]',
+      $session_entry_referrer: '$direct',
+      $prev_pageview_pathname: '/i/[code]',
+      $prev_pageview_duration: 4.2,
+      title: 'FridgeChef',
+      $web_vitals_LCP_event: { $current_url: `${SITE}/videos` },
+    });
+    expect(out.$set_once).toEqual({
+      $initial_current_url: `${SITE}/i/[code]`,
+      $initial_pathname: '/i/[code]',
+      $initial_referrer: 'https://www.google.com',
+      $initial_referring_domain: 'www.google.com',
+    });
+  });
+
+  it('regroups heatmap points under the scrubbed address', () => {
+    const heatmap = {
+      $heatmap_data: {
+        [`${SITE}/collections?q=oat`]: [{ x: 1, y: 2 }],
+        [`${SITE}/collections?q=gluten+free`]: [{ x: 3, y: 4 }],
+        [`${SITE}/i/ZX81QK`]: [{ x: 5, y: 6 }],
+      },
+    };
+    expect(scrubUrlProperties(heatmap, SITE)).toEqual({
+      $heatmap_data: { [`${SITE}/collections`]: [{ x: 1, y: 2 }, { x: 3, y: 4 }], [`${SITE}/i/[code]`]: [{ x: 5, y: 6 }] },
+    });
+  });
+});
+
+describe('web client page addresses (posthog-js)', () => {
+  type Init = { before_send: (e: unknown) => any; session_recording: Record<string, any>; advanced_disable_feature_flags?: boolean };
+  let init: Init;
+  let maskReplayRequest: typeof import('../src/lib/analytics/client.web').maskReplayRequest;
+  let maskReplayAttribute: typeof import('../src/lib/analytics/client.web').maskReplayAttribute;
+  const g = globalThis as { window?: unknown };
+
+  beforeAll(() => {
+    jest.resetModules();
+    jest.doMock('posthog-js', () => ({
+      posthog: {
+        init: (_key: string, options: Init) => {
+          init = options;
+        },
+      },
+    }));
+    const web = require('../src/lib/analytics/client.web') as typeof import('../src/lib/analytics/client.web');
+    maskReplayRequest = web.maskReplayRequest;
+    maskReplayAttribute = web.maskReplayAttribute;
+    web.createClient({ key: 'phc_test', host: 'https://us.i.posthog.com', allow: () => true });
+    g.window = { location: { pathname: '/collections', origin: SITE } };
+  });
+
+  afterAll(() => {
+    delete g.window;
+    jest.dontMock('posthog-js');
+  });
+
+  it('sends page views without typed text or codes, in properties, $set and $set_once', () => {
+    const sent = init.before_send({
+      event: '$pageview',
+      properties: { $current_url: `${SITE}/collections?q=gluten+free+brownies`, $pathname: '/collections', $referrer: `${SITE}/i/ZX81QK` },
+      $set: { $current_url: `${SITE}/?ask=Olive+Garden` },
+      $set_once: { $initial_current_url: `${SITE}/import?url=https%3A%2F%2Fallrecipes.com%2Fx`, $initial_ph_keyword: 'oat' },
+    });
+    expect(typedIn(sent)).toEqual([]);
+    expect(sent.properties).toEqual({ $current_url: `${SITE}/collections`, $pathname: '/collections', $referrer: `${SITE}/i/[code]` });
+    expect(sent.$set).toEqual({ $current_url: `${SITE}/` });
+    expect(sent.$set_once).toEqual({ $initial_current_url: `${SITE}/import` });
+  });
+
+  it('never asks for feature flags (that request carries the first page and referrer, past before_send)', () => {
+    expect(init.advanced_disable_feature_flags).toBe(true);
+  });
+
+  it("scrubs the addresses of links and forms on replay's recorded page, and nothing else", () => {
+    expect(init.session_recording.maskAttributeFn).toBe(maskReplayAttribute);
+    expect(maskReplayAttribute('href', '/i/ZX81QK')).toBe('/i/[code]');
+    expect(maskReplayAttribute('href', `${SITE}/collections?q=oat`)).toBe(`${SITE}/collections`);
+    expect(maskReplayAttribute('action', 'https://www.allrecipes.com/search?q=oat')).toBe('https://www.allrecipes.com');
+    expect(maskReplayAttribute('class', 'css-view-175oi2r')).toBe('css-view-175oi2r');
+  });
+
+  it('scrubs replay page addresses and network requests, and never keeps headers or bodies', () => {
+    expect(init.session_recording).toMatchObject({ maskCapturedNetworkRequestFn: maskReplayRequest, recordHeaders: false, recordBody: false });
+    // The replay's page address (posthog-js passes it as { name: url }).
+    expect(maskReplayRequest({ name: `${SITE}/collections?q=gluten+free` } as never)).toEqual({ name: `${SITE}/collections` });
+    expect(maskReplayRequest({ name: `${SITE}/i/ZX81QK` } as never)).toEqual({ name: `${SITE}/i/[code]` });
+    // A request the page made, to the app's functions and to another site.
+    const request = {
+      name: `${SITE}/api/import?url=https%3A%2F%2Fwww.allrecipes.com%2Frecipe%2F1`,
+      method: 'GET',
+      initiatorType: 'fetch',
+      status: 200,
+      requestHeaders: { 'x-q': 'oat' },
+      requestBody: '{"q":"gluten free brownies"}',
+      responseHeaders: {},
+      responseBody: '{"title":"Olive Garden"}',
+    };
+    const masked = maskReplayRequest(request as never);
+    expect(typedIn(masked)).toEqual([]);
+    expect(masked).toEqual({ name: `${SITE}/api/import`, method: 'GET', initiatorType: 'fetch', status: 200 });
+    expect(maskReplayRequest({ name: 'https://db.supabase.test/rest/v1/items?name=eq.oat' } as never)).toEqual({ name: 'https://db.supabase.test' });
+    expect(maskReplayRequest({ name: 'not a url' } as never)).toBeNull();
+  });
+});
+
 describe('lib/analytics', () => {
   type Lib = typeof import('../src/lib/analytics');
   const g = globalThis as { __DEV__?: boolean };
@@ -169,11 +362,14 @@ describe('lib/analytics', () => {
     expect(lib.analyticsOn()).toBe(true);
     lib.track('store_link_clicked', click);
     lib.trackScreen('/recipe/r1');
+    lib.trackScreen('/i/ZX81QK');
     lib.identifyUser('u1');
     lib.forgetUser();
     expect(fake.sent).toEqual([
       { kind: 'capture', name: 'store_link_clicked', props: click },
       { kind: 'screen', name: '/recipe/[id]', props: { path: '/recipe/r1' } },
+      // Phones never send the invite code.
+      { kind: 'screen', name: '/i/[code]', props: { path: '/i/[code]' } },
       { kind: 'identify', name: 'u1' },
       { kind: 'reset' },
     ]);
