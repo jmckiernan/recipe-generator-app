@@ -2,6 +2,7 @@
 // old saved copy) are checked before any screen uses them: the right shapes, so one
 // odd row can't break a screen, and only web links that go where they say.
 
+import { splitAmount } from './normalize';
 import { parseSocialUrl } from './social';
 import type { DrinkInfo, Recipe, RecipeIngredient, VideoPlatform } from './types';
 
@@ -39,11 +40,14 @@ function put<T extends object, K extends keyof T>(out: T, key: K, value: T[K] | 
 
 function checkIngredient(raw: unknown): RecipeIngredient | null {
   if (!isObj(raw)) return null;
-  const name = str(raw.name)?.trim();
-  if (!name) return null;
+  const written = str(raw.name)?.trim();
+  if (!written) return null;
+  // An amount written into the name ("pinch paprika") goes to the amount, so the name is the
+  // food the matcher and the shopping list read.
+  const { name, amount } = splitAmount(written);
   const out = { ...raw, name, use: oneOf(raw.use, ['all', 'half', 'some'] as const) ?? 'some' } as RecipeIngredient;
   put(out, 'optional', typeof raw.optional === 'boolean' ? raw.optional : undefined);
-  put(out, 'amount', str(raw.amount));
+  put(out, 'amount', str(raw.amount)?.trim() || amount || str(raw.amount));
   put(out, 'product', str(raw.product));
   put(out, 'aisle', str(raw.aisle) as RecipeIngredient['aisle']);
   put(out, 'brand', str(raw.brand));

@@ -3,7 +3,7 @@
 
 import type { InventoryItem, Profile, Recipe, RecipeIngredient, ShoppingItem, StoreId } from './types';
 import { findItemFor } from './inventory';
-import { ingredientMatches } from './normalize';
+import { ingredientMatches, splitAmount } from './normalize';
 import { isStaple } from './matcher';
 import { violatesAllergies } from './taste';
 import { t } from '../i18n';
@@ -56,7 +56,8 @@ export function rankStoreMeals(
 
 /** How a shopping list entry reads: the product as it's labeled in the store, or the plain ingredient. */
 export function listName(ing: RecipeIngredient): string {
-  return (ing.product ?? ing.name).toLowerCase();
+  // "pinch paprika" goes on the list as paprika.
+  return (ing.product ?? splitAmount(ing.name).name).toLowerCase();
 }
 
 /**
