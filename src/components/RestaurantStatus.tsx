@@ -6,6 +6,7 @@ import { router } from 'expo-router';
 import { useAppData } from '../state';
 import { isFavoriteRestaurant } from '../domain/matcher';
 import { copycatIdeasLink } from '../domain/copycats';
+import { countInterest } from '../sync/searchInterest';
 import { BUILTIN_RECIPES } from '../data/recipes';
 import { aiConfigured } from '../ai/client';
 import { useT } from '../i18n/LanguageProvider';
@@ -48,7 +49,11 @@ export function RestaurantStatus({ onAdd, onRemove }: { onAdd: (name: string) =>
                 <Chip
                   label={t('tonight.restaurants.getIdeas')}
                   // A bakery's ideas open at Dessert, so the AI isn't asked for its treats "for dinner".
-                  onPress={() => router.navigate({ pathname: '/', params: { ...copycatIdeasLink(name, allRecipes) } })}
+                  onPress={() => {
+                    // Counted anonymously for "What people look for" (sync/searchInterest).
+                    countInterest('restaurant', name);
+                    router.navigate({ pathname: '/', params: { ...copycatIdeasLink(name, allRecipes) } });
+                  }}
                 />
               </Row>
             )}

@@ -188,6 +188,7 @@ const billingHandler: Handler = async (req, context) => {
 
 /** admin.mts keeps Revenue for 2 minutes per function instance; here, per test. */
 const revenueCaches = new Map<string, ReturnType<typeof memoryCache>>();
+const statsCaches = new Map<string, ReturnType<typeof memoryCache>>();
 
 const adminHandler: Handler = async (req, context) => {
   const { handleAdminBilling } = await import('../../server/adminBilling');
@@ -213,7 +214,10 @@ const adminHandler: Handler = async (req, context) => {
   if (!cache) revenueCaches.set(ns, (cache = memoryCache(4)));
   try {
     if (action === 'stats') {
-      const { status, body } = await handleAdminStats(req, { ...supabase, stripeTrialDays: trialEnvDays });
+      // Each test's own stats cache, so one test's numbers never show in another's.
+      let stats = statsCaches.get(ns);
+      if (!stats) statsCaches.set(ns, (stats = memoryCache(4)));
+      const { status, body } = await handleAdminStats(req, { ...supabase, stripeTrialDays: trialEnvDays, cache: stats });
       return json(status, body);
     }
     const stripeKey = env('STRIPE_SECRET_KEY');

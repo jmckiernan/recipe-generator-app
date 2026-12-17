@@ -9,6 +9,11 @@
 // - email addresses: scrubbed from every text property, and from session replays;
 // - anything typed into a field (session replay masks inputs), and text marked private
 //   (a testID starting with REPLAY_PRIVATE, e.g. the household invite code);
+// - what's typed, pasted or private in a page address: a search (/collections?q=…), a
+//   restaurant (/?ask=…), a pasted link (/import?url=…), recipe swaps, the invite code in
+//   /i/<code>. Addresses keep their path and only fixed-choice parameters (SAFE_QUERY), and
+//   other sites (a referrer) only their origin (scrubUrl). Session replay's page addresses
+//   and network requests go through the same scrubber (lib/analytics/client.web.ts);
 // - admin pages, and anything while an admin is signed in (the owner's own testing
 //   would skew the numbers, and admin pages show other people's accounts).
 // Signed-in people are known by their account id only, never their email.
@@ -272,7 +277,111 @@ export function stripElementText<T>(props: T): T {
   return out as T;
 }
 
+// ---------- Page addresses ----------
+
+/**
+ * The only query parameters a page address keeps, each with the values it may have. They're
+ * fixed choices the app itself puts in links (a scan mode, a meal, a sort order), never
+ * anything typed or pasted: a search (`q`), a restaurant (`ask`), a pasted link (`url`),
+ * recipe swaps, a collection or food id and the like are all dropped.
+ */
+const WORD = /^[a-z][a-z_-]{0,23}$/;
+const SMALL_NUMBER = /^\d{1,2}$/;
+export const SAFE_QUERY: Readonly<Record<string, RegExp>> = {
+  mode: WORD, // /scan?mode=photo
+  from: WORD, // ?from=setup
+  meal: WORD, // /?meal=dessert
+  kind: WORD, // /simple-meals?kind=…
+  count: SMALL_NUMBER, // /simple-meals?count=3
+  buy: SMALL_NUMBER, // /?buy=3
+  sort: WORD, // /collections?sort=…
+  panel: WORD, // /collections?panel=add
+  type: /^[a-z][a-z_-]{0,23}(?:,[a-z][a-z_-]{0,23}){0,9}$/, // /collections?type=…
+  seasonal: SMALL_NUMBER, // /collections?seasonal=1
+  style: WORD, // /cook/[id]?style=…
+  checkout: WORD, // /my-plan?checkout=success
+  store: WORD, // /store-meals?store=<store id>
+};
+
+// Parts of an app path that identify someone: the household invite code.
+const PRIVATE_SEGMENTS: [RegExp, string][] = [[/^\/i\/[^/?#]+/, '/i/[code]']];
+
+/** An app path with private segments replaced: "/i/AB12CD" → "/i/[code]". */
+function scrubPath(pathname: string): string {
+  let path = pathname || '/';
+  for (const [re, name] of PRIVATE_SEGMENTS) path = path.replace(re, name);
+  return path;
+}
+
+/** The allow-listed, fixed-choice query parameters of a URL, as "?a=b&c=d" (or ""). */
+function safeQuery(params: URLSearchParams): string {
+  const kept = new URLSearchParams();
+  for (const [k, v] of params) if (Object.prototype.hasOwnProperty.call(SAFE_QUERY, k) && SAFE_QUERY[k].test(v) && !kept.has(k)) kept.set(k, v);
+  const q = kept.toString();
+  return q ? `?${q}` : '';
+}
+
+/**
+ * A page address made safe to send to PostHog.
+ * - The app's own pages (a path, or a URL on `appOrigin`) keep their path, with the invite
+ *   code in `/i/<code>` replaced, and only SAFE_QUERY parameters; the hash is dropped.
+ * - Any other site (a referrer, a link out) keeps only its origin: "https://www.google.com".
+ * - PostHog's "$direct" (no referrer) stays; anything that isn't a URL becomes "".
+ */
+export function scrubUrl(value: string, appOrigin?: string): string {
+  if (typeof value !== 'string' || !value) return value;
+  if (value === '$direct') return value;
+  const relative = value.startsWith('/') && !value.startsWith('//');
+  let u: URL;
+  try {
+    u = new URL(value, relative ? 'http://app.invalid' : undefined);
+  } catch {
+    return '';
+  }
+  const own = relative || (!!appOrigin && u.origin === appOrigin);
+  if (!own) return /^https?:$/.test(u.protocol) ? u.origin : '';
+  const path = scrubPath(u.pathname) + safeQuery(u.searchParams);
+  return relative ? path : u.origin + path;
+}
+
+/**
+ * Event properties that hold a page address or path: posthog-js 1.461's $current_url,
+ * $pathname, $referrer, their $initial_ and $session_entry_ forms ($session_entry_url),
+ * and $prev_pageview_pathname. $referring_domain and $host are a host only, and stay.
+ */
+const URL_PROPERTY = /^\$(?:initial_|session_entry_)?(?:current_url|url|pathname|referrer)$|^\$prev_pageview_pathname$/;
+/** The search words posthog-js reads from a search engine referrer (ph_keyword, $initial_ph_keyword…). */
+const DROPPED_PROPERTY = /^(?:\$(?:initial_|session_entry_))?ph_keyword$/;
+
+/**
+ * scrubUrl on every page address in an event's properties (or its $set / $set_once), however
+ * deep, and the search words from a referrer removed. Heatmap points ($heatmap_data, keyed
+ * by page address) are regrouped under the scrubbed address.
+ */
+export function scrubUrlProperties<T>(value: T, appOrigin?: string): T {
+  const walk = (v: unknown, key?: string): unknown => {
+    if (typeof v === 'string') return key && URL_PROPERTY.test(key) ? scrubUrl(v, appOrigin) : v;
+    if (Array.isArray(v)) return v.map((x) => walk(x));
+    if (!v || typeof v !== 'object') return v;
+    const out: Props = {};
+    for (const [k, x] of Object.entries(v)) {
+      if (DROPPED_PROPERTY.test(k)) continue;
+      if (k === '$heatmap_data' && x && typeof x === 'object' && !Array.isArray(x)) {
+        const byPage: Record<string, unknown[]> = {};
+        for (const [url, points] of Object.entries(x)) {
+          const page = scrubUrl(url, appOrigin);
+          if (!page) continue;
+          byPage[page] = [...(byPage[page] ?? []), ...(Array.isArray(points) ? points : [points])];
+        }
+        out[k] = byPage;
+      } else out[k] = walk(x, k);
+    }
+    return out;
+  };
+  return walk(value) as T;
+}
+
 /** What `before_send` does to every event's properties on the web and phones. */
-export function scrubEventProperties<T>(props: T): T {
-  return stripElementText(scrubProperties(props));
+export function scrubEventProperties<T>(props: T, appOrigin?: string): T {
+  return stripElementText(scrubUrlProperties(scrubProperties(props), appOrigin));
 }

@@ -22,6 +22,9 @@
 // Feature use: counts only, from public.feature_use (0018_feature_use.sql): how many
 // people used each counted feature in the window, and how many times. The Desserts card
 // compares them with the recipe bank's share of desserts and bakes.
+//
+// What people look for: from public.interest_counts() (0025_search_interest.sql), which
+// only ever returns terms 3 or more different people asked for, never who asked.
 
 import { AI_PRICE_USD_PER_MTOK, AI_TOKENS_PER_REQUEST_ESTIMATE, EST_AI_COST_PER_REQUEST_USD, estimateAiCostUsd } from './aiEstimate.js';
 import { signedInUser } from './auth.js';
@@ -104,6 +107,8 @@ export interface AdminStats {
   featureUse: Metric<FeatureUse>;
   /** Published recipes (not their quick or high-protein versions), and how many are desserts or bakes. */
   dessertBank: Metric<{ published: number; desserts: number }>;
+  /** What people look for over the last `windowDays` days, only terms 3+ people asked for (missing before 0025_search_interest.sql). */
+  interest: Metric<Interest>;
   /** Server settings the admin can't change in the app, shown next to the ones they can. */
   /** Set on the server (Netlify), never a key: the trial from STRIPE_TRIAL_DAYS and the AI models from AI_MODEL_*. */
   /** braveSearchKey: whether BRAVE_SEARCH_API_KEY is set (never the key), for Admin → Features. */
@@ -122,6 +127,23 @@ export interface FeatureUse {
   /** The first day anything was counted in the window: counting may have started inside it. */
   since: string | null;
 }
+
+/** What's counted in 0025_search_interest.sql. */
+export const INTEREST_KINDS = ['search', 'restaurant', 'import_site', 'video_site'] as const;
+export type InterestKind = (typeof INTEREST_KINDS)[number];
+
+/** A term 3 or more different people asked for: how many people, and how many times in all. */
+export interface InterestTerm {
+  term: string;
+  people: number;
+  asks: number;
+}
+
+/** By kind, most asked first. */
+export type Interest = Record<InterestKind, InterestTerm[]>;
+
+/** The fewest different people a term needs before it's shown (enforced in interest_counts()). */
+export const INTEREST_MIN_PEOPLE = 3;
 
 // ---------- Reading Supabase (GET/HEAD only) ----------
 
@@ -167,8 +189,8 @@ export function supabaseReader(url: string, secretKey: string, fetcher: typeof f
     } catch {
       // HEAD responses and errors without a body.
     }
-    // PGRST205: table not in the schema cache; 42P01: relation does not exist.
-    const missing = res.status === 404 || code === 'PGRST205' || code === '42P01';
+    // PGRST205: table not in the schema cache; PGRST202: function not there; 42P01: relation does not exist.
+    const missing = res.status === 404 || code === 'PGRST205' || code === 'PGRST202' || code === '42P01';
     throw new ReadError(`${what} ${res.status}${code ? ` ${code}` : ''}`, missing);
   }
 
@@ -395,6 +417,28 @@ export function featureUseFromRows(rows: FeatureRow[]): FeatureUse {
   return { features, since };
 }
 
+interface InterestRow {
+  kind: string;
+  term: string;
+  people: number;
+  asks: number;
+}
+
+/**
+ * interest_counts() rows grouped by kind. The database already leaves out terms fewer than 3
+ * people asked for; they're dropped here too, so a change there can't show one.
+ */
+export function interestFromRows(rows: InterestRow[]): Interest {
+  const out: Interest = { search: [], restaurant: [], import_site: [], video_site: [] };
+  for (const r of rows) {
+    const people = Number(r.people) || 0;
+    if (!(INTEREST_KINDS as readonly string[]).includes(r.kind) || people < INTEREST_MIN_PEOPLE || typeof r.term !== 'string') continue;
+    out[r.kind as InterestKind].push({ term: r.term, people, asks: Math.max(people, Number(r.asks) || 0) });
+  }
+  for (const k of INTEREST_KINDS) out[k].sort((a, b) => b.people - a.people || b.asks - a.asks || a.term.localeCompare(b.term));
+  return out;
+}
+
 async function featureRows(reader: Reader, from: string): Promise<FeatureRow[]> {
   const all: FeatureRow[] = [];
   for (let page = 0; page < MAX_USAGE_PAGES; page++) {
@@ -432,7 +476,7 @@ export async function computeStats(reader: Reader, now = new Date(), serverConfi
   const live = `or=(paid_until.is.null,paid_until.gt.${encodeURIComponent(nowIso)})`;
   // Individual ('paid') and Family ('family', 0014_family_plan.sql) both pay.
   const paidFilter = `plan=in.(paid,family)&${live}`;
-  const [signups, daily, paid, subscriptions, households, recipeBank, viaInvite, viaGift, aiSpend30, featureUse, dessertBank] = await Promise.all([
+  const [signups, daily, paid, subscriptions, households, recipeBank, viaInvite, viaGift, aiSpend30, featureUse, dessertBank, interest] = await Promise.all([
     metric('auth users', async () => {
       const { times, truncated } = await reader.signupTimes();
       const since = (d: number) => times.filter((t) => Date.parse(t) >= now.getTime() - d * DAY_MS).length;
@@ -474,6 +518,8 @@ export async function computeStats(reader: Reader, now = new Date(), serverConfi
       const [published, desserts] = await Promise.all([reader.count('recipe_bank', BANK_MAINS), reader.count('recipe_bank', BANK_SWEETS)]);
       return { published, desserts };
     }),
+    // A stable function, read with GET like the tables (PostgREST /rpc).
+    metric('interest_counts', async () => interestFromRows(await reader.rows<InterestRow>('rpc/interest_counts', `p_days=${WINDOW_DAYS}`))),
   ]);
 
   // A free week from an invite and paid time from the admin count as paid. Before
@@ -519,6 +565,7 @@ export async function computeStats(reader: Reader, now = new Date(), serverConfi
     recipeBank,
     featureUse,
     dessertBank,
+    interest,
     serverConfig,
   };
 }

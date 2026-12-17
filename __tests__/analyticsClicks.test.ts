@@ -124,9 +124,9 @@ describe('click text and attributes', () => {
 
   it("leaves the app's own events and page views alone, apart from emails", () => {
     const named = { recipe_id: 'r1', how: 'copied', $current_url: 'https://site.test/recipe/r1?u=a@b.com' };
-    expect(scrubEventProperties(named)).toEqual({ ...named, $current_url: 'https://site.test/recipe/r1?u=[email]' });
+    expect(scrubEventProperties(named, 'https://site.test')).toEqual({ ...named, $current_url: 'https://site.test/recipe/r1' });
     const pageview = { $current_url: 'https://site.test/household', $pathname: '/household', title: 'FridgeChef' };
-    expect(scrubEventProperties(pageview)).toEqual(pageview);
+    expect(scrubEventProperties(pageview, 'https://site.test')).toEqual(pageview);
   });
 });
 
@@ -150,7 +150,7 @@ describe('web client (posthog-js)', () => {
     const { createClient } = require('../src/lib/analytics/client.web') as typeof import('../src/lib/analytics/client.web');
     const setup: AnalyticsSetup = { key: 'phc_test', host: 'https://us.i.posthog.com', allow: () => true };
     createClient(setup);
-    g.window = { location: { pathname: '/household' } };
+    g.window = { location: { pathname: '/household', origin: 'https://site.test' } };
   });
 
   afterAll(() => {

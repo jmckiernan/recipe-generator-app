@@ -15,6 +15,7 @@ import { fetchPageHtml, importSocial, NeedCaptionError, NoRecipeError, writeForV
 import { aiConfigured } from '../ai/client';
 import * as repo from '../db/repo';
 import { useFeatureLocked } from '../sync/usePlan';
+import { countInterest } from '../sync/searchInterest';
 import { PaidLock } from './PaidLock';
 import { Button, useColors, Card, Chip, H2, Input, Muted, Row } from './ui';
 import type { TKey } from '../i18n';
@@ -134,6 +135,11 @@ export function ImportByLink({
   const { t } = useT();
   const C = useColors();
   const { url, setUrl, busy, error, importUrl } = imp;
+  // A pasted link: its site (never the link) is counted for "What people look for".
+  const submit = () => {
+    if (/^https?:\/\//i.test(url.trim())) countInterest(parseSocialUrl(url.trim()) ? 'video_site' : 'import_site', url);
+    void importUrl(url);
+  };
   return (
     <>
       <Card>
@@ -146,9 +152,9 @@ export function ImportByLink({
           autoCapitalize="none"
           autoCorrect={false}
           keyboardType="url"
-          onSubmitEditing={() => importUrl(url)}
+          onSubmitEditing={submit}
         />
-        <Button label={busy ? t('library.importByLink.reading') : t('library.importByLink.import')} onPress={() => importUrl(url)} disabled={busy || !url.trim()} />
+        <Button label={busy ? t('library.importByLink.reading') : t('library.importByLink.import')} onPress={submit} disabled={busy || !url.trim()} />
         {showStatus && error && !imp.needCaption && <Text style={{ color: C.danger }}>{error}</Text>}
         {showStatus && imp.watchUrl && error && !imp.needCaption && (
           <Row>

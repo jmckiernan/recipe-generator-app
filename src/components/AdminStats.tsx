@@ -7,6 +7,7 @@ import { ActivityIndicator, Text, View } from 'react-native';
 import { type AdminStats, AI_ROUTE_LABELS, type AiSpend, type DayStats, loadAdminStats, type Metric, money, usd } from '../sync/adminStats';
 import { Button, useColors, Card, H2, Muted } from './ui';
 import { DessertStatsCard } from './admin/DessertStats';
+import { InterestStatsCard } from './admin/InterestStats';
 
 export function AdminStatsSection() {
   const C = useColors();
@@ -46,6 +47,7 @@ export function AdminStatsSection() {
         <Button label={busy ? 'Loading…' : 'Refresh'} kind="secondary" onPress={refresh} disabled={busy} />
       </Card>
       {stats && <DessertStatsCard stats={stats} />}
+      {stats && <InterestStatsCard stats={stats} />}
     </>
   );
 }

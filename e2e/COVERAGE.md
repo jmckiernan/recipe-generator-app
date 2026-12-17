@@ -14,7 +14,7 @@ What the Playwright suite drives, where, and what it doesn't. Checked against be
 | Project | What runs | Tests |
 |---|---|---|
 | `logic` | Pure domain code from `src/domain`, no browser (`e2e/logic`) | 158 |
-| `mobile` | Every UI and API test, 390×844, English (`e2e/tests`, all but `@full`) | 342 |
+| `mobile` | Every UI and API test, 390×844, English (`e2e/tests`, all but `@full`) | 352 |
 | `desktop` | Tests tagged `@desktop`, 1280×800 sidebar layout | 64 |
 | `es` | Tests tagged `@es`, phone, `es-MX` browser | 62 |
 | `full` | Tests tagged `@full`, only with `E2E_FULL=1` (`npm run e2e:full`) | 20 |
@@ -301,6 +301,8 @@ Not covered at the API: the non-AI outside routes (fetch-recipe, youtube-search,
 | Invites: a bad number is refused; turning invites off is saved | ✓ |
 | Billing and Revenue load from (fake) Stripe (mobile, desktop) | ✓ |
 | Activity log: empty, then lists a change with who made it | ✓ |
+| Stats → What people look for (`interest`): a search that finds nothing is counted once it stays on screen, not the words typed on the way, nothing with a digit, and the stored row has no account id or email; the card shows a term 3 people asked for and hides one 2 people did | ✓ |
+| Stats → What people look for before migration 0025: the app asks once, then stops for the session; the card says to run it | ✓ |
 
 Switches reaching the app and the server are in §4 and §12: a feature switched off or open to testers only while the app is open (it updates without a reload), a blocked account, and every AI route refusing each before anything is counted.
 
@@ -327,5 +329,5 @@ Switches reaching the app and the server are in §4 and §12: a feature switched
 - **Taste settings without a visible effect elsewhere**: likes, staples, restaurants, sites, creators, gear, reminders, takeout cost, protein target, weigh when baking. Not driven.
 - **Setup's other steps.** Not driven.
 - **Real outside services** (Claude, Stripe, Supabase, Netlify, YouTube, Instagram, Instacart, Open Food Facts). Always faked: the suite is hermetic by design.
-- **Newer admin and analytics features.** Admin → Recipe bank and the Testers list on Admin → Features aren't driven, and Admin → Content only opens. Feature counts (0018) are recorded by the fake Supabase but not checked. Analytics is off in the test build (no PostHog key), so what it sends isn't checked here; `__tests__/analytics.test.ts` covers the scrubbing and `__tests__/analyticsClicks.test.ts` that clicks never send element text or attributes.
+- **Newer admin and analytics features.** Admin → Recipe bank and the Testers list on Admin → Features aren't driven, and Admin → Content only opens. Feature counts (0018) are recorded by the fake Supabase but not checked. Analytics is off in the test build (no PostHog key), so the app's own pages don't send to PostHog here. `analytics-privacy.spec.ts` instead runs the app's real web client with the installed posthog-js on a page of its own, answers PostHog's endpoints itself, and checks that page views, `$identify` and session replay (its page addresses, recorded links and network requests) never carry a search, a restaurant, a pasted link or an invite code. `__tests__/analytics.test.ts` covers the scrubbing and `__tests__/analyticsClicks.test.ts` that clicks never send element text or attributes.
 - **Visual regressions, performance, and a full accessibility audit.** Not in scope. Accessibility findings came from what the tests needed to find (E2E-021, 022, 024, 051).

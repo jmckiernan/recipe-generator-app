@@ -14,6 +14,7 @@ import { isoToMicros, stamp } from './clock';
 import { acceptWebSocket, type WsConn } from './ws';
 import { BANK_SEED } from '../fixtures/bank';
 import { clearSettingsCache } from '../../server/settings';
+import { INTEREST_KINDS, interestTerm, type InterestKind } from '../../src/domain/interest';
 
 export type Row = Record<string, unknown>;
 
@@ -221,6 +222,8 @@ export const TABLES: Record<string, TableDef> = {
   feature_use: { pk: ['user_id', 'day', 'feature'], read: own, grants: { authenticated: ['select'] } },
   // 0019: no API access; my_account_flags() and the admin_ functions read and change it.
   account_flags: { pk: ['user_id'], grants: {} },
+  // 0025: no API access, not even the server's key; count_interest() writes, interest_counts() reads.
+  interest_terms: { pk: ['kind', 'term', 'asker'], grants: {} },
 };
 
 // ---------- Namespaces ----------
@@ -1288,6 +1291,55 @@ function countFeature(ctx: Ctx, feature: unknown) {
   else if (Number(row.used) < 500) row.used = Number(row.used) + 1;
 }
 
+// ---------- What people look for (0025) ----------
+
+const INTEREST_SECRET = randomBytes(32);
+
+/** count_interest(): a clean term, once per person (by keyed hash), 30 a day per person. */
+function countInterest(ctx: Ctx, args: Row) {
+  if (ctx.role === 'anon') throw new PgError(401, '42501', 'permission denied for function count_interest');
+  const uid = ctx.uid;
+  if (!uid) return;
+  const kind = args.p_kind;
+  if (typeof kind !== 'string' || !(INTEREST_KINDS as readonly string[]).includes(kind)) raise(`Unknown kind: ${kind}`, '22023');
+  const term = args.p_term;
+  // The migration's rules: the term must already be clean (domain/interest).
+  if (typeof term !== 'string' || interestTerm(kind as InterestKind, term) !== term) return;
+  const day = utcDay();
+  const hash = (what: string) => createHmac('sha256', INTEREST_SECRET).update(what).digest('hex');
+  const quota = ctx.ns.rows('interest_quota');
+  const who = hash(`quota:${uid}:${day}`);
+  const q = quota.find((r) => r.who === who && r.day === day);
+  if (q && Number(q.used) >= 30) return;
+  if (q) q.used = Number(q.used) + 1;
+  else quota.push({ who, day, used: 1 });
+  const asker = hash(`term:${uid}:${kind}:${term}`);
+  const rows = ctx.ns.rows('interest_terms');
+  const row = rows.find((r) => r.kind === kind && r.term === term && r.asker === asker);
+  if (row) {
+    row.last_day = day;
+    row.asks = Math.min(Number(row.asks) + 1, 1000);
+  } else rows.push({ kind, term, asker, first_day: day, last_day: day, asks: 1 });
+}
+
+/** interest_counts(): terms 3+ different people asked for in the last p_days days. */
+function interestCounts(n: Ns, args: Row) {
+  const days = Math.min(Math.max(Number(args.p_days) || 30, 1), 180);
+  const from = new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10);
+  const groups = new Map<string, { kind: string; term: string; people: number; asks: number }>();
+  for (const r of n.rows('interest_terms')) {
+    if (String(r.last_day) < from) continue;
+    const key = `${r.kind}\u0000${r.term}`;
+    const g = groups.get(key) ?? { kind: String(r.kind), term: String(r.term), people: 0, asks: 0 };
+    g.people += 1;
+    g.asks += Number(r.asks);
+    groups.set(key, g);
+  }
+  return [...groups.values()]
+    .filter((g) => g.people >= 3)
+    .sort((a, b) => a.kind.localeCompare(b.kind) || b.people - a.people || b.asks - a.asks || a.term.localeCompare(b.term));
+}
+
 /** account_flags_of(): admins are testers. */
 function accountFlagsOf(n: Ns, user: string | null) {
   const f = n.rows('account_flags').find((r) => r.user_id === user);
@@ -1499,6 +1551,12 @@ function rpc(ctx: Ctx, fn: string, args: Row): { status: number; body?: unknown 
     case 'count_feature':
       countFeature(ctx, args.p_feature);
       return { status: 204 };
+    case 'count_interest':
+      countInterest(ctx, args);
+      return { status: 204 };
+    case 'interest_counts':
+      serviceOnly(ctx, fn);
+      return { status: 200, body: interestCounts(n, args) };
     case 'my_account_flags':
       if (ctx.role === 'anon') throw new PgError(401, '42501', 'permission denied for function my_account_flags');
       return { status: 200, body: accountFlagsOf(n, ctx.uid) };

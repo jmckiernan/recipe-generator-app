@@ -4,6 +4,7 @@
 
 import { getSupabase } from './supabase';
 import type { FeatureCount } from '../domain/dessertStats';
+import type { InterestKind } from '../domain/interest';
 
 const AI_URL = process.env.EXPO_PUBLIC_AI_URL;
 
@@ -41,6 +42,13 @@ export interface AiSpend {
   byModel: { model: string; requests: number; costUsd: number }[];
 }
 
+/** A term 3 or more different people asked for: how many people, and how many times in all. */
+export interface InterestTerm {
+  term: string;
+  people: number;
+  asks: number;
+}
+
 export interface AdminStats {
   generatedAt: string;
   cacheSeconds: number;
@@ -60,6 +68,8 @@ export interface AdminStats {
   featureUse?: Metric<{ features: Record<string, FeatureCount>; since: string | null }>;
   /** Published recipes, not counting versions, and how many are desserts or bakes. Missing on an older server. */
   dessertBank?: Metric<{ published: number; desserts: number }>;
+  /** What people look for: only terms 3+ people asked for (0025_search_interest.sql). Missing on an older server. */
+  interest?: Metric<Record<InterestKind, InterestTerm[]>>;
   /** Settings the server reads from Netlify (none of them secret). Missing on an older server. */
   serverConfig?: {
     stripeTrialDays: number;
