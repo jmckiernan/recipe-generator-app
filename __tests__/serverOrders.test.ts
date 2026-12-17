@@ -26,6 +26,15 @@ const ORDER_REPLY = {
   date: '2026-12-03',
   currency: 'USD',
   items: [{ name: 'banana', count: 6, price: 1.74, weightLb: 0, brand: '', size: '' }],
+  kind: 'grocery',
+  sure: true,
+  subtotal: 1.74,
+  tax: 0,
+  tip: 0,
+  total: 1.74,
+  category: 'other',
+  how: 'delivery',
+  people: 0,
 };
 
 type Sent = { system: string; max_tokens: number; messages: { content: { type: string; text?: string; source?: { data: string } }[] }[] };
@@ -47,13 +56,15 @@ describe('reading an online order', () => {
     expect(out).toEqual({ status: 200, body: ORDER_REPLY });
     expect(mockParse).toHaveBeenCalledTimes(1);
     const { system, messages } = sent();
-    expect(system).toMatch(/^You read online grocery orders/);
+    expect(system).toMatch(/^You read online food orders/);
+    expect(system).toMatch(/restaurant/);
     expect(system).toMatch(/List each item once/);
     expect(system).toMatch(/replacement/);
     const content = messages[0].content;
     expect(content.filter((c) => c.type === 'image').map((c) => c.source?.data[0])).toEqual(['1', '2', '3']);
     const ask = content.find((c) => c.type === 'text')?.text ?? '';
-    expect(ask).toMatch(/These 3 screenshots show one online grocery order/);
+    expect(ask).toMatch(/These 3 screenshots show one online order/);
+    expect(ask).toMatch(/groceries or a meal out/);
     expect(ask).toMatch(/Today is 2026-12-16/);
   });
 
@@ -70,9 +81,49 @@ describe('reading an online order', () => {
     mockParse.mockResolvedValue({ stop_reason: 'end_turn', parsed_output: reply });
     const out = await handleApi('receipt', { imageBase64: 'x'.repeat(200), mediaType: 'image/jpeg' });
     expect(out).toEqual({ status: 200, body: reply });
-    expect(sent().system).toMatch(/^You read grocery receipts/);
+    expect(sent().system).toMatch(/^You read receipts for a kitchen app: grocery receipts and restaurant receipts/);
     expect(sent().max_tokens).toBe(8000);
     expect(sent().messages[0].content.filter((c) => c.type === 'image')).toHaveLength(1);
+  });
+
+  test('a restaurant receipt comes back as a meal out, with its totals', async () => {
+    const chipotle = {
+      ...ORDER_REPLY,
+      store: 'Chipotle',
+      service: '',
+      date: '2026-12-16',
+      items: [{ name: 'smoked brisket bowl', count: 2, price: 29.7, weightLb: 0, brand: '', size: '' }],
+      kind: 'restaurant',
+      sure: true,
+      subtotal: 32.65,
+      tax: 2.3,
+      tip: 0,
+      total: 34.95,
+      category: 'fast_food',
+      how: 'takeout',
+      people: 0,
+    };
+    expect(ReceiptSchema.safeParse(chipotle).success).toBe(true);
+    expect(ReceiptSchema.safeParse({ ...chipotle, kind: 'takeout' }).success).toBe(false);
+    mockParse.mockResolvedValue({ stop_reason: 'end_turn', parsed_output: chipotle });
+    const out = await handleApi('receipt', { imageBase64: 'x'.repeat(200), mediaType: 'image/jpeg' });
+    expect(out).toEqual({ status: 200, body: chipotle });
+    const { system } = sent();
+    // What tells a meal out from groceries, and the store name hidden in a web address
+    expect(system).toMatch(/ChipotleFeedback\.com/);
+    expect(system).toMatch(/sure/);
+  });
+
+  test('screenshots of an emailed or texted receipt are read together, as one receipt', async () => {
+    mockParse.mockResolvedValue({ stop_reason: 'end_turn', parsed_output: { ...ORDER_REPLY, service: undefined } });
+    await handleApi('receipt', { kind: 'receipt', images: [shot(1), shot(2)] });
+    const { system, max_tokens, messages } = sent();
+    expect(system).toMatch(/^You read receipts/);
+    expect(system).toMatch(/email|text message/i);
+    expect(max_tokens).toBe(16000);
+    const content = messages[0].content;
+    expect(content.filter((c) => c.type === 'image').map((c) => c.source?.data[0])).toEqual(['1', '2']);
+    expect(content.find((c) => c.type === 'text')?.text).toMatch(/These 2 screenshots show one receipt/);
   });
 
   test.each([
@@ -80,6 +131,7 @@ describe('reading an online order', () => {
     ['no screenshots', { kind: 'order', images: [] }],
     ['a receipt sent as an order', { kind: 'order', imageBase64: 'x'.repeat(200), mediaType: 'image/jpeg' }],
     ['a date that is not one', { kind: 'order', images: [shot(1)], today: 'Dec 16' }],
+    ['too many receipt screenshots', { kind: 'receipt', images: Array.from({ length: MAX_ORDER_SCREENSHOTS + 1 }, (_, i) => shot(i)) }],
   ])('%s is turned away before the AI is asked', async (_, body) => {
     const out = await handleApi('receipt', body);
     expect(out.status).toBe(400);

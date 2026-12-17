@@ -14,7 +14,9 @@ import {
   cleanDishes,
   cleanPeople,
   foodMonths,
+  likelySaved,
   mealCategory,
+  samePlace,
   newestFirst,
   otherCurrencyMeals,
   shareTrend,
@@ -189,6 +191,25 @@ describe('a meal out on the phone', () => {
     await addMealOut(db, { place: 'Cafe', total: 4.5, eatenAt: '2031-01-01' }, today);
     const [m] = await listMealsOut(db);
     expect(m).toMatchObject({ place: 'Cafe', eatenAt: '2026-12-16', category: 'restaurant', people: 1, dishes: [], source: 'typed' });
+  });
+});
+
+describe('the same meal twice', () => {
+  it('knows a place by its name, whatever the store number or capitals', () => {
+    expect(samePlace('CHIPOTLE #1234', 'Chipotle')).toBe(true);
+    expect(samePlace('Chipotle Mexican Grill', 'chipotle')).toBe(true);
+    expect(samePlace('Chipotle', 'Panera')).toBe(false);
+    expect(samePlace('', '')).toBe(false);
+  });
+
+  it('finds a meal saved on the same day at the same place for about the same total', () => {
+    const saved = [meal('2026-12-16', 34.95), meal('2026-12-10', 12)];
+    expect(likelySaved(saved, { place: 'CHIPOTLE 1234', eatenAt: '2026-12-16', total: 34.95 })?.total).toBe(34.95);
+    // The emailed copy with the tip added
+    expect(likelySaved(saved, { place: 'Chipotle', eatenAt: '2026-12-16', total: 35.5 })).toBeTruthy();
+    expect(likelySaved(saved, { place: 'Chipotle', eatenAt: '2026-12-15', total: 34.95 })).toBeUndefined();
+    expect(likelySaved(saved, { place: 'Chipotle', eatenAt: '2026-12-16', total: 50 })).toBeUndefined();
+    expect(likelySaved(saved, { place: 'Panera', eatenAt: '2026-12-16', total: 34.95 })).toBeUndefined();
   });
 });
 

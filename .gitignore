@@ -56,3 +56,6 @@ server/node_modules/
 !/recipe-bank/edits.json
 !/recipe-bank/baby-batches.json
 /recipe-bank-*/
+
+# Receipt accuracy set photos (addresses, names): scripts/evals/receipts.ts
+scripts/evals/receipts/images/

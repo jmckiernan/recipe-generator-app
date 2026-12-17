@@ -587,7 +587,7 @@ test.describe('Online order', () => {
     await expect(page.getByText(t('food.scan.fromStore', { store: 'Safeway · Instacart' }), { exact: true })).toBeVisible();
     const calls = await control.aiCalls();
     expect(calls.map((c) => [c.route, c.images])).toEqual([['order', 2]]);
-    expect(calls[0].prompt).toMatch(/These 2 screenshots show one online grocery order\. Today is \d{4}-\d{2}-\d{2}/);
+    expect(calls[0].prompt).toMatch(/These 2 screenshots show one online order\. Today is \d{4}-\d{2}-\d{2}/);
     await expect(page.getByLabel(t('food.scan.priceOf', { name: 'banana' }), { exact: true })).toHaveValue('1.74');
     await expect(page.getByLabel(t('food.scan.priceOf', { name: 'chicken thigh' }), { exact: true })).toHaveValue('8.47');
     await expect(page.getByText(t('food.scan.receiptTotal', { amount: '$16.20' }), { exact: true })).toBeVisible();
@@ -644,5 +644,86 @@ test.describe('Receipt saved', () => {
     await app.button(t('library.cookWith.goToFood')).click();
     await expect(page).toHaveURL(/\/fridge$/);
     await expect(app.foodRows()).toHaveCount(3);
+  });
+});
+
+test.describe('Restaurant receipt', () => {
+  const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+  const KIND = { subtotal: 0, tax: 0, tip: 0, total: 0, category: 'other', how: 'unknown', people: 0 };
+  const line = (name: string, count: number, price: number) => ({ name, count, price, weightLb: 0, brand: '', size: '' });
+  /** The Chipotle receipt: the name is only in its feedback web address. */
+  const CHIPOTLE = {
+    store: 'Chipotle',
+    date: '',
+    currency: 'USD',
+    items: [line('smoked brisket bowl', 2, 29.7), line('guacamole', 1, 2.95)],
+    ...KIND,
+    kind: 'restaurant',
+    sure: true,
+    subtotal: 32.65,
+    tax: 2.3,
+    total: 34.95,
+    category: 'fast_food',
+    how: 'takeout',
+  };
+  const GROCERIES = { store: 'E2E Mart', date: '', currency: 'USD', items: [line('milk', 1, 3.49)], ...KIND, kind: 'grocery', sure: true };
+
+  async function scan(app: App, page: Page, t: T, files = 1) {
+    await app.start('/scan?mode=receipt');
+    const chooser = page.waitForEvent('filechooser');
+    await app.button(t('food.fromPhotos')).click();
+    await (await chooser).setFiles(Array.from({ length: files }, (_, i) => ({ name: `receipt-${i}.png`, mimeType: 'image/png', buffer: PNG })));
+  }
+
+  test('goes to Eating out with its total, tax included, and nothing goes on My food', async ({ app, page, t, control }) => {
+    await app.injectSession('chipotle@e2e.test');
+    await control.ai('receipt', [{ json: CHIPOTLE }, { json: CHIPOTLE }]);
+    await scan(app, page, t);
+    await expect(page.getByText(t('food.scan.meal.title', { place: 'Chipotle' }), { exact: true })).toBeVisible();
+    await expect(page.getByLabel(t('food.spending.eatingOut.totalLabel'), { exact: true })).toHaveValue('34.95');
+    await expect(app.button(t('food.addCount', { count: 2 }))).toHaveCount(0);
+    await app.button(t('food.scan.meal.save')).click();
+    await expect(page.getByText(t('food.scan.meal.saved', { place: 'Chipotle', amount: '$34.95' }), { exact: true })).toBeVisible();
+
+    // The same receipt again (its emailed copy): it says it's saved already.
+    await app.button(t('food.scan.scanAnother')).click();
+    const chooser = page.waitForEvent('filechooser');
+    await app.button(t('food.fromPhotos')).click();
+    await (await chooser).setFiles([{ name: 'again.png', mimeType: 'image/png', buffer: PNG }]);
+    await expect(page.getByText(/^Already saved: Chipotle|^Ya guardada: Chipotle/)).toBeVisible();
+
+    await app.open('/fridge');
+    await expect(app.foodRows()).toHaveCount(0);
+    await app.open('/spending');
+    await expect(page.getByText(/Chipotle/).first()).toBeVisible();
+  });
+
+  test('screenshots of an emailed receipt are read together, as one receipt', async ({ app, page, t, control }) => {
+    await app.injectSession('emailed@e2e.test');
+    await control.ai('receipt', [{ json: CHIPOTLE }]);
+    await scan(app, page, t, 2);
+    await expect(page.getByText(t('food.scan.meal.title', { place: 'Chipotle' }), { exact: true })).toBeVisible();
+    const calls = await control.aiCalls();
+    expect(calls.map((c) => [c.route, c.images])).toEqual([['receipt', 2]]);
+    expect(calls[0].prompt).toMatch(/These 2 screenshots show one receipt/);
+  });
+
+  test('when the AI is not sure it asks, and either way can be switched in one tap', async ({ app, page, t, control }) => {
+    await app.injectSession('unsure@e2e.test');
+    await control.ai('receipt', [{ json: { ...GROCERIES, store: 'Corner Deli', sure: false } }, { json: GROCERIES }]);
+    await scan(app, page, t);
+    await expect(page.getByText(t('food.scan.meal.ask'), { exact: true })).toBeVisible();
+    await app.button(t('food.scan.meal.eatingOut')).click();
+    await expect(page.getByText(t('food.scan.meal.title', { place: 'Corner Deli' }), { exact: true })).toBeVisible();
+    // No total printed: the food is the starting total.
+    await expect(page.getByLabel(t('food.spending.eatingOut.totalLabel'), { exact: true })).toHaveValue('3.49');
+    await app.button(t('food.scan.meal.isGroceries')).click();
+    await expect(app.button(t('food.addCount', { count: 1 }))).toBeVisible();
+
+    // A grocery receipt that was really a meal out
+    await scan(app, page, t);
+    await expect(page.getByText(t('food.scan.fromStore', { store: 'E2E Mart' }), { exact: true })).toBeVisible();
+    await app.button(t('food.scan.meal.isMealOut')).click();
+    await expect(page.getByText(t('food.scan.meal.title', { place: 'E2E Mart' }), { exact: true })).toBeVisible();
   });
 });
