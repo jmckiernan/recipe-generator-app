@@ -774,9 +774,12 @@ function paidLabel(p: Purchase, t: T): string {
   return p.count > 1 ? t('food.spending.paidFor', { amount: formatMoney(p.paid), count: p.count }) : formatMoney(p.paid);
 }
 
-/** How your price for this food compares with typical, or nothing when there's no recent one. */
+/**
+ * How your price for this food compares with typical, or nothing when there's no recent
+ * one or no real typical price to hold it against (a food the table doesn't list).
+ */
 function compared(f: FoodPrices, t: T): string | undefined {
-  if (!f.yours) return undefined;
+  if (!f.yours?.comparable) return undefined;
   const pct = Math.round((f.yours.factor - 1) * 100);
   if (Math.abs(pct) < 5) return t('food.spending.aboutTypical');
   return pct < 0 ? t('food.spending.belowTypical', { pct: String(-pct) }) : t('food.spending.aboveTypical', { pct: String(pct) });

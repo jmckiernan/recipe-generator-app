@@ -575,17 +575,24 @@ export function typicalCostOf(p: Pick<Purchase, 'name' | 'count' | 'size' | 'wei
 
 /** Your price over typical for one purchase; undefined when it can't be compared or looks misread. */
 export function purchaseFactor(p: Purchase): number | undefined {
-  if (!counts(p) || !(p.paid > 0)) return undefined;
+  return priced(p).factor;
+}
+
+/** A purchase's factor, and whether it was set against the table or only a food group's rough guess. */
+function priced(p: Purchase): PricedPurchase {
+  if (!counts(p) || !(p.paid > 0)) return { p };
   const typical = typicalCostOf(p);
-  if (!typical || !(typical.cost > 0)) return undefined;
+  if (!typical || !(typical.cost > 0)) return { p };
   const f = p.paid / typical.cost;
   const range = typical.table ? FACTOR_RANGE : GROUP_FACTOR_RANGE;
-  return f >= range.min && f <= range.max ? f : undefined;
+  return f >= range.min && f <= range.max ? { p, factor: f, table: typical.table } : { p };
 }
 
 interface PricedPurchase {
   p: Purchase;
   factor?: number;
+  /** The factor is against the typical-price table, not a food group's rough guess. */
+  table?: boolean;
 }
 
 export interface PriceBook {
@@ -607,6 +614,12 @@ export interface YourPrice {
   factor: number;
   /** The purchases it comes from, newest first. */
   from: Purchase[];
+  /**
+   * False when the food isn't in the typical-price table, or a purchase's pack size
+   * couldn't be read against it: the factor still scales estimates, but "71% above
+   * typical" would be comparing a receipt with a food group's rough guess, so don't say it.
+   */
+  comparable: boolean;
 }
 
 const foodKey = (name: string) => matchName(name) || name.toLowerCase();
@@ -619,7 +632,7 @@ export function buildPriceBook(purchases: Purchase[]): PriceBook {
     byUid.set(p.uid, p);
     const k = foodKey(p.name);
     const list = foods.get(k) ?? [];
-    list.push({ p, factor: purchaseFactor(p) });
+    list.push(priced(p));
     foods.set(k, list);
   }
   for (const list of foods.values()) list.sort((a, b) => b.p.boughtAt.localeCompare(a.p.boughtAt));
@@ -663,7 +676,9 @@ export function yourPrice(name: string, ctx: PriceContext = {}, today: Date = ne
     recent,
   ];
   const last = (tiers.find((tier) => tier.length) ?? []).slice(0, RECENT_PURCHASES);
-  const out = last.length ? { factor: median(last.map((x) => x.factor!)), from: last.map((x) => x.p) } : undefined;
+  const out = last.length
+    ? { factor: median(last.map((x) => x.factor!)), from: last.map((x) => x.p), comparable: last.every((x) => x.table) }
+    : undefined;
   book.cache.set(cacheKey, out ?? null);
   return out;
 }
