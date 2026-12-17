@@ -59,7 +59,8 @@ export function MealOutReview({
   const otherCurrency = !!read.currency && read.currency !== HOME_CURRENCY;
   const ready = place.trim().length > 0 && total !== undefined && total > 0;
   const dup = useMemo(() => (total ? likelySaved(mealsOut, { place, eatenAt: day, total }) : undefined), [mealsOut, place, day, total]);
-  const dishes = items.map((i) => (i.count > 1 ? `${i.name} ×${i.count}` : i.name));
+  // What was on the receipt, line by line, with what each cost: "smoked brisket bowl ×2 · $29.70".
+  const dishes = items.map((i) => [i.count > 1 ? `${i.name} ×${i.count}` : i.name, i.price ? formatMoney(i.price) : ''].filter(Boolean).join(' · '));
 
   async function save() {
     if (!ready || total === undefined) return;

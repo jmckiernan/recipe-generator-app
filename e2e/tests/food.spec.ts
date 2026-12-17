@@ -301,7 +301,12 @@ test.describe('Spending page', () => {
     await expect(page.getByText('$24.85', { exact: true })).toBeVisible();
     await expect(page.getByText('100%', { exact: true })).toBeVisible();
     await expect(page.getByText(t('food.spending.eatingOut.mealsCount', { count: 1 }), { exact: true })).toBeVisible();
-    await expect(page.getByText('Chipotle', { exact: true })).toBeVisible();
+    // Where it went: Chipotle, all of it; its visit opens to fix the total or take it out.
+    await expect(page.getByText(t('food.spending.eatingOut.whereTitle'), { exact: true })).toBeVisible();
+    const chipotle = page.getByRole('button', { name: new RegExp(`^Chipotle: \\$24\\.85, 100%`) });
+    await chipotle.click();
+    await page.getByRole('button', { name: new RegExp(`^Chipotle, .*: \\$24\\.85$`) }).click();
+    await expect(page.getByText(t('food.spending.eatingOut.noDishes'), { exact: true })).toBeVisible();
     // Still no grocery prices for the free plan.
     await expect(app.button(t('food.spending.addButton'))).toHaveCount(0);
 
@@ -309,7 +314,7 @@ test.describe('Spending page', () => {
     const total = page.getByLabel(t('food.spending.eatingOut.totalOf', { place: 'Chipotle' }), { exact: true });
     await total.fill('26.85');
     await app.button(t('food.spending.savePrice')).click();
-    await expect(page.getByText('$26.85', { exact: true })).toBeVisible();
+    await expect(page.getByText('$26.85', { exact: true }).first()).toBeVisible();
     await app.button(t('food.spending.eatingOut.removeOf', { place: 'Chipotle' })).click();
     await expect(page.getByText(t('food.spending.eatingOut.noneYet'), { exact: true })).toBeVisible();
   });
@@ -470,7 +475,7 @@ test.describe('Spending report', () => {
 
 
     // The last 12 months.
-    await app.button(t('food.spending.report.period12')).click();
+    await app.button(t('food.spending.report.period12')).first().click();
     await expect(page.getByText(t('food.spending.report.leadPeriod', { total: '$552.00', perMonth: '$138.00' }), { exact: true })).toBeVisible();
 
     // Stores: in the store and delivery apart; foods; habits.
@@ -531,9 +536,18 @@ test.describe('Spending report', () => {
     await app.button(t('food.spending.eatingOut.showTable')).click();
     await expect(page.getByText(lastMonth, { exact: true }).last()).toBeVisible();
     await expect(page.getByText('26%', { exact: true })).toBeVisible();
-    // The recent meals out, newest first, with how many each was for.
-    await expect(page.getByText('Thai Basil', { exact: true })).toBeVisible();
-    await expect(page.getByText(t('food.spending.eatingOut.people', { count: 2 }), { exact: false }).first()).toBeVisible();
+    // Where it went, by restaurant: over 12 months Chipotle is 79% over 3 visits; a visit opens to what was bought.
+    await expect(page.getByText(t('food.spending.eatingOut.whereTitle'), { exact: true })).toBeVisible();
+    await app.button(t('food.spending.report.period12')).last().click();
+    const chipotle = page.getByRole('button', { name: new RegExp(`^Chipotle: \\$440\\.00, 79%.*${t('food.spending.eatingOut.visits', { count: 3 })}$`) });
+    await expect(chipotle).toBeVisible();
+    await expect(page.getByRole('button', { name: new RegExp(`^Thai Basil: \\$120\\.00, 21%`) })).toBeVisible();
+    await chipotle.click();
+    const visits = page.getByRole('button', { name: /^Chipotle, / });
+    await expect(visits).toHaveCount(3);
+    await expect(visits.first()).toContainText(t('food.spending.eatingOut.people', { count: 2 }));
+    await visits.first().click();
+    await expect(page.getByText('burrito bowl', { exact: true })).toBeVisible();
   });
 
   test('which store is cheaper for the same item, and where most of the money goes @desktop @es', async ({ app, page, t, control }) => {
@@ -581,7 +595,7 @@ test.describe('Spending report', () => {
     await app.open('/spending');
     // The comparison follows the period: over the last 12 months each store has 2 prices.
     await expect(page.getByText(t('food.spending.report.dealsTitle'), { exact: true })).toBeVisible();
-    await app.button(t('food.spending.report.period12')).click();
+    await app.button(t('food.spending.report.period12')).first().click();
     await expect(page.getByText(t('food.spending.report.dealsWinner', { store: 'Aldi', count: 1, total: 2 }), { exact: true })).toBeVisible();
     await expect(page.getByText('milk · 1 gal', { exact: true })).toBeVisible();
     await expect(page.getByText(t('food.spending.report.dealSave', { pct: 28, store: 'Aldi' }), { exact: true })).toBeVisible();
@@ -748,7 +762,11 @@ test.describe('Restaurant receipt', () => {
     await app.open('/fridge');
     await expect(app.foodRows()).toHaveCount(0);
     await app.open('/spending');
-    await expect(page.getByText(/Chipotle/).first()).toBeVisible();
+    // What was on the receipt, line by line, under Chipotle's visit.
+    await page.getByRole('button', { name: /^Chipotle: \$34\.95, 100%/ }).click();
+    await page.getByRole('button', { name: /^Chipotle, .*: \$34\.95$/ }).click();
+    await expect(page.getByText('smoked brisket bowl ×2 · $29.70', { exact: true })).toBeVisible();
+    await expect(page.getByText('guacamole · $2.95', { exact: true })).toBeVisible();
   });
 
   test('screenshots of an emailed receipt are read together, as one receipt', async ({ app, page, t, control }) => {

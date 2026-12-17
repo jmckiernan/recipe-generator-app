@@ -48,7 +48,7 @@ import { Button, Card, H2, Input, Muted, Row, useColors } from '../components/ui
 import { Columns, Page, Segmented } from '../components/layout';
 import { MonthChart, ShareBar } from '../components/SpendingCharts';
 import { PaidLock } from '../components/PaidLock';
-import { AddMealOut, EatingOutCard } from '../components/EatingOut';
+import { AddMealOut, EatingOutCard, EatingOutWhere } from '../components/EatingOut';
 import { useFeatureBlock, useFeatureLocked } from '../sync/usePlan';
 import { localeTag } from '../i18n';
 import { useT } from '../i18n/LanguageProvider';
@@ -119,6 +119,7 @@ export default function SpendingScreen() {
             main={
               <>
                 <EatingOutCard purchases={purchases} meals={mealsOut} onChanged={refresh} lockedRest />
+                <EatingOutWhere meals={mealsOut} onChanged={refresh} />
                 <Card>
                   <PaidLock feature="spending" hint={t('food.spending.lockedHint')} />
                 </Card>
@@ -463,6 +464,7 @@ export default function SpendingScreen() {
             {eatingOutOpen && <EatingOutCard purchases={purchases} meals={mealsOut} onChanged={refresh} />}
             {monthsCard}
             {categoryCard}
+            {eatingOutOpen && <EatingOutWhere meals={mealsOut} onChanged={refresh} />}
             {habitsCard}
             {mealsCard}
             {pricesCard}

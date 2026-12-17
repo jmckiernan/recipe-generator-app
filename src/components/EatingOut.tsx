@@ -14,20 +14,21 @@ import {
   foodMonths,
   MEAL_CATEGORIES,
   MEAL_HOWS,
-  newestFirst,
+  mealCounts,
+  mealsByPlace,
   otherCurrencyMeals,
   shareTrend,
   type MealCategory,
   type MealHow,
   type MealOut,
+  type PlaceSpend,
 } from '../domain/mealsOut';
 import { Button, Card, Chip, H2, Input, Muted, Row, useColors } from './ui';
-import { PairChart } from './SpendingCharts';
+import { PairChart, ShareBar } from './SpendingCharts';
+import { Segmented } from './layout';
+import { lastMonths, monthKey } from '../domain/spendingReport';
 import { localeTag } from '../i18n';
 import { useT } from '../i18n/LanguageProvider';
-
-/** Meals out listed before "Show all". */
-const RECENT_ROWS = 5;
 
 /** "Dec", "December 2026" for a month, in the app's language. */
 function monthName(m: string, opts: Intl.DateTimeFormatOptions): string {
@@ -57,14 +58,11 @@ export function EatingOutCard({
   const { t } = useT();
   const C = useColors();
   const [table, setTable] = useState(false);
-  const [all, setAll] = useState(false);
   const day = isoDay(new Date());
   const rows = useMemo(() => foodMonths(purchases, meals, new Date(`${day}T12:00:00`)), [purchases, meals, day]);
   const trend = useMemo(() => shareTrend(rows), [rows]);
-  const sorted = useMemo(() => newestFirst(meals), [meals]);
   const others = useMemo(() => otherCurrencyMeals(meals), [meals]);
   const now = rows[rows.length - 1];
-  const shown = all ? sorted : sorted.slice(0, RECENT_ROWS);
   // The chart starts at the first month with anything in it, so a new account isn't a row of empty months.
   const first = rows.findIndex((r) => r.groceries > 0 || r.eatingOut > 0);
   const chartRows = first < 0 ? [] : rows.slice(first);
@@ -145,19 +143,6 @@ export function EatingOutCard({
           )}
         </>
       )}
-      {shown.length > 0 && (
-        <View style={{ gap: 8 }}>
-          <Text style={{ color: C.text, fontWeight: '600' }}>{t('food.spending.eatingOut.recentTitle')}</Text>
-          {shown.map((m) => (
-            <MealRow key={m.uid} meal={m} onChanged={onChanged} />
-          ))}
-          {!all && sorted.length > RECENT_ROWS && (
-            <Pressable onPress={() => setAll(true)} accessibilityRole="button">
-              <Text style={{ color: C.primary, fontWeight: '600' }}>{t('food.spending.eatingOut.showAll', { count: sorted.length })}</Text>
-            </Pressable>
-          )}
-        </View>
-      )}
       {meals.length > 0 && <Muted>{t('food.spending.eatingOut.inclTax')}</Muted>}
       {others.length > 0 && (
         <Muted>{t('food.spending.eatingOut.otherCurrency', { count: others.reduce((s, o) => s + o.meals, 0) })}</Muted>
@@ -166,11 +151,119 @@ export function EatingOutCard({
   );
 }
 
-/** One meal out: where, when, what kind; fix its total or take it out. */
-function MealRow({ meal, onChanged }: { meal: MealOut; onChanged: () => Promise<void> }) {
+type PeriodChoice = 'month' | 3 | 12;
+
+/**
+ * Where the eating-out money went: each restaurant's total and share for this month or the
+ * last 3 / 12 months, most first. Tap a restaurant for its visits, and a visit for what was
+ * on the receipt (fix its total or take it out there).
+ */
+export function EatingOutWhere({ meals, onChanged }: { meals: MealOut[]; onChanged: () => Promise<void> }) {
+  const { t } = useT();
+  const [period, setPeriod] = useState<PeriodChoice>('month');
+  const [open, setOpen] = useState<string | null>(null);
+  const day = isoDay(new Date());
+  const today = new Date(`${day}T12:00:00`);
+  const report = useMemo(() => {
+    const at = new Date(`${day}T12:00:00`);
+    return mealsByPlace(meals, period === 'month' ? [monthKey(at)] : lastMonths(at, period));
+  }, [meals, period, day]);
+  if (!meals.some(mealCounts)) return null;
+  const max = Math.max(1, ...report.places.map((p) => p.spent));
+  return (
+    <Card>
+      <H2>{t('food.spending.eatingOut.whereTitle')}</H2>
+      <Segmented<PeriodChoice>
+        label={t('food.spending.report.periodLabel')}
+        options={[
+          { label: monthName(monthKey(today), { month: 'short' }), value: 'month' },
+          { label: t('food.spending.report.period3'), value: 3 },
+          { label: t('food.spending.report.period12'), value: 12 },
+        ]}
+        value={period}
+        onChange={(v) => {
+          setPeriod(v);
+          setOpen(null);
+        }}
+      />
+      {report.places.length ? (
+        <>
+          <Muted>
+            {period === 'month'
+              ? t('food.spending.eatingOut.whereLeadMonth', { total: formatMoney(report.total), month: monthName(monthKey(today), { month: 'long', year: 'numeric' }) })
+              : t('food.spending.eatingOut.whereLeadPeriod', { total: formatMoney(report.total), months: period })}
+          </Muted>
+          {report.places.map((p) => (
+            <PlaceRow
+              key={p.place}
+              place={p}
+              share={p.spent / max}
+              open={open === p.place}
+              onToggle={() => setOpen(open === p.place ? null : p.place)}
+              onChanged={onChanged}
+            />
+          ))}
+        </>
+      ) : (
+        <Muted>{t('food.spending.eatingOut.whereNone')}</Muted>
+      )}
+    </Card>
+  );
+}
+
+/** A restaurant: what it came to and its share; tap for each visit. */
+function PlaceRow({
+  place,
+  share,
+  open,
+  onToggle,
+  onChanged,
+}: {
+  place: PlaceSpend;
+  share: number;
+  open: boolean;
+  onToggle: () => void;
+  onChanged: () => Promise<void>;
+}) {
+  const { t } = useT();
+  const C = useColors();
+  const amount = formatMoney(place.spent);
+  const visits = t('food.spending.eatingOut.visits', { count: place.meals.length });
+  return (
+    <View style={{ gap: 4 }}>
+      <Pressable
+        onPress={onToggle}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        accessibilityLabel={t('food.spending.eatingOut.placeA11y', { place: place.place, amount, share: place.share, visits })}
+        style={{ gap: 3 }}
+      >
+        <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap', gap: 12 }}>
+          <Text style={{ color: C.text, fontWeight: '600', flexShrink: 1 }}>
+            {open ? '▾' : '▸'} {place.place}
+          </Text>
+          <Text style={{ color: C.text }}>{t('food.spending.report.categoryRow', { amount, share: place.share })}</Text>
+        </Row>
+        <ShareBar share={share} />
+        <Muted>{visits}</Muted>
+      </Pressable>
+      {open && (
+        <View style={{ paddingLeft: 16, gap: 4 }}>
+          {place.meals.map((m) => (
+            <VisitRow key={m.uid} meal={m} onChanged={onChanged} />
+          ))}
+        </View>
+      )}
+    </View>
+  );
+}
+
+/** One visit: when, how, what it came to; tap for what was on the receipt, fix its total or take it out. */
+function VisitRow({ meal, onChanged }: { meal: MealOut; onChanged: () => Promise<void> }) {
   const { t } = useT();
   const C = useColors();
   const db = useSQLiteContext();
+  const [open, setOpen] = useState(false);
   const [text, setText] = useState(meal.total.toFixed(2));
   const [busy, setBusy] = useState(false);
   const value = parseTypedPrice(text);
@@ -203,30 +296,60 @@ function MealRow({ meal, onChanged }: { meal: MealOut; onChanged: () => Promise<
     meal.how ? t(`food.spending.eatingOut.hows.${meal.how}`) : undefined,
     meal.people > 1 ? t('food.spending.eatingOut.people', { count: meal.people }) : undefined,
   ].filter(Boolean);
+  const sums = [
+    meal.subtotal ? t('food.scan.meal.subtotal', { amount: formatMoney(meal.subtotal) }) : undefined,
+    meal.tax ? t('food.scan.meal.tax', { amount: formatMoney(meal.tax) }) : undefined,
+    meal.tip ? t('food.scan.meal.tip', { amount: formatMoney(meal.tip) }) : undefined,
+  ].filter(Boolean);
   return (
-    <View style={{ gap: 6, borderTopWidth: 1, borderTopColor: C.border, paddingTop: 8 }}>
-      <Text style={{ color: C.text, fontWeight: '600' }}>{meal.place}</Text>
-      <Muted>{details.join(' · ')}</Muted>
-      <Row style={{ gap: 8, alignItems: 'center' }}>
-        <Input
-          value={text}
-          onChangeText={setText}
-          onSubmitEditing={save}
-          keyboardType="decimal-pad"
-          inputMode="decimal"
-          accessibilityLabel={t('food.spending.eatingOut.totalOf', { place: meal.place })}
-          style={{ width: 96 }}
-        />
-        {changed && <Button label={t('food.spending.savePrice')} onPress={save} busy={busy} />}
-        <Pressable
-          onPress={remove}
-          disabled={busy}
-          accessibilityRole="button"
-          accessibilityLabel={t('food.spending.eatingOut.removeOf', { place: meal.place })}
-        >
-          <Text style={{ color: C.danger }}>{t('food.spending.remove')}</Text>
-        </Pressable>
-      </Row>
+    <View style={{ gap: 6, borderTopWidth: 1, borderTopColor: C.border, paddingTop: 6 }}>
+      <Pressable
+        onPress={() => setOpen(!open)}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        accessibilityLabel={t('food.spending.eatingOut.visitA11y', { place: meal.place, day: dayLabel(meal.eatenAt), amount: formatMoney(meal.total) })}
+      >
+        <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap', gap: 12 }}>
+          <Text style={{ color: C.text, flexShrink: 1 }}>
+            {open ? '▾' : '▸'} {details.join(' · ')}
+          </Text>
+          <Text style={{ color: C.text }}>{formatMoney(meal.total)}</Text>
+        </Row>
+      </Pressable>
+      {open && (
+        <View style={{ gap: 6, paddingLeft: 16 }}>
+          {meal.dishes.length > 0 ? (
+            meal.dishes.map((d, i) => (
+              <Text key={`${d}-${i}`} style={{ color: C.text }}>
+                {d}
+              </Text>
+            ))
+          ) : (
+            <Muted>{t('food.spending.eatingOut.noDishes')}</Muted>
+          )}
+          {sums.length > 0 && <Muted>{sums.join(' · ')}</Muted>}
+          <Row style={{ gap: 8, alignItems: 'center' }}>
+            <Input
+              value={text}
+              onChangeText={setText}
+              onSubmitEditing={save}
+              keyboardType="decimal-pad"
+              inputMode="decimal"
+              accessibilityLabel={t('food.spending.eatingOut.totalOf', { place: meal.place })}
+              style={{ width: 96 }}
+            />
+            {changed && <Button label={t('food.spending.savePrice')} onPress={save} busy={busy} />}
+            <Pressable
+              onPress={remove}
+              disabled={busy}
+              accessibilityRole="button"
+              accessibilityLabel={t('food.spending.eatingOut.removeOf', { place: meal.place })}
+            >
+              <Text style={{ color: C.danger }}>{t('food.spending.remove')}</Text>
+            </Pressable>
+          </Row>
+        </View>
+      )}
     </View>
   );
 }

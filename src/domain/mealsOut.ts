@@ -197,3 +197,43 @@ export function likelySaved(meals: MealOut[], m: Pick<MealOut, 'place' | 'eatenA
   return meals.find((x) => x.eatenAt === m.eatenAt && Math.abs(x.total - m.total) <= 1 && samePlace(x.place, m.place));
 }
 
+
+// ---------- Where the eating-out money went: by restaurant ----------
+
+export interface PlaceSpend {
+  /** The name as most recently saved ("Chipotle"). */
+  place: string;
+  spent: number;
+  /** Percent of the eating-out money in the period, whole number. */
+  share: number;
+  /** The visits, newest first. */
+  meals: MealOut[];
+}
+
+export interface PlacesReport {
+  total: number;
+  places: PlaceSpend[];
+}
+
+/**
+ * Meals out in the given months (YYYY-MM), grouped by restaurant, most spent first. Names
+ * that are the same place ("CHIPOTLE #1234", "Chipotle") are one restaurant. Meals in
+ * another currency aren't counted.
+ */
+export function mealsByPlace(meals: MealOut[], months: string[]): PlacesReport {
+  const inPeriod = newestFirst(meals.filter((m) => mealCounts(m) && months.includes(m.eatenAt.slice(0, 7))));
+  const groups: { place: string; meals: MealOut[] }[] = [];
+  for (const m of inPeriod) {
+    const g = groups.find((x) => samePlace(x.place, m.place));
+    if (g) g.meals.push(m);
+    else groups.push({ place: m.place, meals: [m] });
+  }
+  const total = round2(inPeriod.reduce((s, m) => s + m.total, 0));
+  const places = groups
+    .map((g) => {
+      const spent = round2(g.meals.reduce((s, m) => s + m.total, 0));
+      return { place: g.place, spent, share: total ? Math.round((spent / total) * 100) : 0, meals: g.meals };
+    })
+    .sort((a, b) => b.spent - a.spent || a.place.localeCompare(b.place));
+  return { total, places };
+}

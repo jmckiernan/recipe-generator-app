@@ -440,7 +440,9 @@ off My food and the recipe screens: they live on their own **Spending** page.
   what you paid with tax and tip, the day, the kind of place, and optionally dine-in,
   takeout or delivery), next to grocery money this month and for each month since there was
   any, with the share of food money that went to eating out and whether it's heading down
-  against your earlier months. Fix a meal's total or take it out from Recent meals out.
+  against your earlier months. **Where it went: eating out** groups meals out by restaurant
+  (this month, 3 or 12 months); a restaurant opens to its visits, and a visit to what was
+  on the receipt with each line's price, where its total can be fixed or the visit taken out.
   Scan → Receipt also reads restaurant receipts (a paper one, or up to 6 screenshots of an
   emailed or texted one): the AI says whether it's groceries or a meal out, and a meal out
   gets its own review card (place, total with tax and tip, kind, how, people) and is saved
