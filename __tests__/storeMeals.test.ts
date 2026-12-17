@@ -222,7 +222,7 @@ function nodeDb(): Db & SQLiteDatabase {
 }
 
 function fakeServer(): RemoteStore & { tables: Record<Table, Map<string, WireRow>> } {
-  const tables: Record<Table, Map<string, WireRow>> = { items: new Map(), shopping: new Map(), recipes: new Map(), waste_log: new Map(), bookmarks: new Map(), household_people: new Map(), prices: new Map() };
+  const tables: Record<Table, Map<string, WireRow>> = { items: new Map(), shopping: new Map(), recipes: new Map(), waste_log: new Map(), bookmarks: new Map(), household_people: new Map(), prices: new Map(), meals_out: new Map() };
   let clock = Date.parse('2026-11-08T12:00:00.000Z');
   return {
     tables,

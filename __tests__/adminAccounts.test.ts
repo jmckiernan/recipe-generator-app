@@ -330,7 +330,7 @@ describe('the AI model for each feature', () => {
   });
 
   test('every AI feature belongs to a group, and YouTube search and Spending (no AI) to none', () => {
-    expect([...adminSettings.AI_FEATURE_IDS].sort()).toEqual(app.FEATURE_IDS.filter((id) => id !== 'youtube_search' && id !== 'spending').sort());
+    expect([...adminSettings.AI_FEATURE_IDS].sort()).toEqual(app.FEATURE_IDS.filter((id) => id !== 'youtube_search' && id !== 'spending' && id !== 'eating_out').sort());
   });
 });
 

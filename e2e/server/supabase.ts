@@ -153,6 +153,26 @@ export const TABLES: Record<string, TableDef> = {
       return undefined;
     },
   }),
+  // 0024: meals out, one row per restaurant meal.
+  meals_out: householdTable(['id'], {
+    check: (r) => {
+      const n = (v: unknown) => Number(v);
+      const amount = (v: unknown) => v != null && !(n(v) > 0 && n(v) < 10000);
+      if (len(r.place) < 1 || len(r.place) > 60) return 'meals_out_place_check';
+      if (!(n(r.total) > 0 && n(r.total) < 10000)) return 'meals_out_total_check';
+      if (amount(r.subtotal)) return 'meals_out_subtotal_check';
+      if (amount(r.tax)) return 'meals_out_tax_check';
+      if (amount(r.tip)) return 'meals_out_tip_check';
+      if (r.category != null && !['fast_food', 'restaurant', 'cafe', 'bar', 'other'].includes(String(r.category))) return 'meals_out_category_check';
+      if (r.how != null && !['dine_in', 'takeout', 'delivery'].includes(String(r.how))) return 'meals_out_how_check';
+      if (r.people != null && !(n(r.people) >= 1 && n(r.people) <= 50)) return 'meals_out_people_check';
+      if (r.dishes != null && (!Array.isArray(r.dishes) || r.dishes.length > 30)) return 'meals_out_dishes_check';
+      if (r.source != null && !['receipt', 'screenshot', 'order', 'typed'].includes(String(r.source))) return 'meals_out_source_check';
+      if (r.currency != null && !/^[A-Z]{3}$/.test(String(r.currency))) return 'meals_out_currency_check';
+      if (r.receipt != null && len(r.receipt) > 40) return 'meals_out_receipt_check';
+      return undefined;
+    },
+  }),
   // 0016: admins may insert / update limits (RLS is_admin()), up to 100,000.
   plan_limits: {
     pk: ['plan', 'kind'],
@@ -901,7 +921,7 @@ function deleteRows(ctx: Ctx, table: string, params: URLSearchParams): Row[] {
 // ---------- RPCs (as in supabase/migrations) ----------
 
 const INVITE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-const HOUSEHOLD_TABLES = ['items', 'shopping', 'recipes', 'waste_log', 'bookmarks', 'household_people', 'meal_plan_cooks', 'meal_plan_daytime_cooks', 'prices'];
+const HOUSEHOLD_TABLES = ['items', 'shopping', 'recipes', 'waste_log', 'bookmarks', 'household_people', 'meal_plan_cooks', 'meal_plan_daytime_cooks', 'prices', 'meals_out'];
 
 function raise(message: string, code = 'P0001', status = 400): never {
   throw new PgError(status, code, message);

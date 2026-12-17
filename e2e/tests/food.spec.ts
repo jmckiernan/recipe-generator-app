@@ -250,6 +250,71 @@ test.describe('Spending page', () => {
     await expect(page).toHaveURL(/\/my-plan$/);
   });
 
+  test('eating out stays free: the free plan adds a meal out and sees it against groceries @es', async ({ app, page, t }) => {
+    await app.start('/spending');
+    await expect(page.getByText(t('food.spending.lockedHint'), { exact: true })).toBeVisible();
+    await expect(page.getByText(t('food.spending.eatingOut.lockedLead'), { exact: true })).toBeVisible();
+    await expect(page.getByText(t('food.spending.eatingOut.noneYet'), { exact: true })).toBeVisible();
+
+    const save = app.button(t('food.spending.eatingOut.addButton'));
+    await expect(save).toBeDisabled();
+    await page.getByLabel(t('food.spending.eatingOut.placeLabel'), { exact: true }).fill('Chipotle');
+    await page.getByLabel(t('food.spending.eatingOut.totalLabel'), { exact: true }).fill('24.85');
+    await app.button(t('food.spending.eatingOut.categories.fast_food')).click();
+    await app.button(t('food.spending.eatingOut.hows.takeout')).click();
+    await save.click();
+    await expect(page.getByText(t('food.spending.eatingOut.added', { place: 'Chipotle', amount: '$24.85' }), { exact: true })).toBeVisible();
+    await expect(page.getByText('$24.85', { exact: true })).toBeVisible();
+    await expect(page.getByText('100%', { exact: true })).toBeVisible();
+    await expect(page.getByText(t('food.spending.eatingOut.mealsCount', { count: 1 }), { exact: true })).toBeVisible();
+    await expect(page.getByText('Chipotle', { exact: true })).toBeVisible();
+    // Still no grocery prices for the free plan.
+    await expect(app.button(t('food.spending.addButton'))).toHaveCount(0);
+
+    // Fix its total, then take it out.
+    const total = page.getByLabel(t('food.spending.eatingOut.totalOf', { place: 'Chipotle' }), { exact: true });
+    await total.fill('26.85');
+    await app.button(t('food.spending.savePrice')).click();
+    await expect(page.getByText('$26.85', { exact: true })).toBeVisible();
+    await app.button(t('food.spending.eatingOut.removeOf', { place: 'Chipotle' })).click();
+    await expect(page.getByText(t('food.spending.eatingOut.noneYet'), { exact: true })).toBeVisible();
+  });
+
+  test('the admin can make eating out paid or switch it off', async ({ app, page, t, control }) => {
+    await control.setting('paid_features', { eating_out: 'paid' });
+    await app.start('/spending');
+    await expect(page.getByText(t('food.spending.lockedHint'), { exact: true })).toBeVisible();
+    await expect(page.getByText(t('food.spending.eatingOut.title'), { exact: true })).toHaveCount(0);
+
+    const email = 'diner@e2e.test';
+    await app.injectSession(email);
+    await control.setPlan(email, 'paid', new Date(Date.now() + 30 * 864e5).toISOString());
+    await app.open('/spending');
+    await expect(page.getByText(t('food.spending.eatingOut.title'), { exact: true })).toBeVisible();
+
+    // Switched off: the card goes (settings reach an open app live).
+    await control.setting('feature_switches', { eating_out: 'off' });
+    await expect(page.getByText(t('food.spending.eatingOut.title'), { exact: true })).toHaveCount(0, { timeout: 15_000 });
+    await expect(page.getByText(t('food.spending.emptyTitle'), { exact: true })).toBeVisible();
+    await expect(app.button(t('food.spending.eatingOut.addButton'))).toHaveCount(0);
+  });
+
+  test('groceries vs eating out: this month’s share against the groceries @desktop', async ({ app, page, t, control }) => {
+    const email = 'cook@e2e.test';
+    await app.injectSession(email);
+    await control.setPlan(email, 'paid', new Date(Date.now() + 30 * 864e5).toISOString());
+    await app.start('/spending');
+    await page.getByLabel(t('food.spending.nameLabel'), { exact: true }).fill('Ground beef');
+    await page.getByLabel(t('food.spending.priceLabel'), { exact: true }).fill('60');
+    await app.button(t('food.spending.addButton')).click();
+    await page.getByLabel(t('food.spending.eatingOut.placeLabel'), { exact: true }).fill('Thai Basil');
+    await page.getByLabel(t('food.spending.eatingOut.totalLabel'), { exact: true }).fill('20');
+    await app.button(t('food.spending.eatingOut.addButton')).click();
+    await expect(page.getByText(t('food.spending.eatingOut.added', { place: 'Thai Basil', amount: '$20.00' }), { exact: true })).toBeVisible();
+    await expect(page.getByText('25%', { exact: true })).toBeVisible();
+    await expect(page.getByText(t('food.spending.eatingOut.inclTax'), { exact: true })).toBeVisible();
+  });
+
   test('type a price, see it this month and on the report, fix it, take it out @desktop @es', async ({ app, page, t, control }) => {
     const email = 'spender@e2e.test';
     await app.injectSession(email);
@@ -273,7 +338,8 @@ test.describe('Spending page', () => {
     await expect(page.getByText(t('food.spending.pricesTitle'), { exact: true })).toBeVisible();
     // Under Your prices, and under What you spend the most on.
     await expect(page.getByText('chicken breast', { exact: true })).toHaveCount(2);
-    await expect(page.getByText('$9.50', { exact: true })).toHaveCount(3); // this month, the in-store total, and the food's last price
+    // This month, groceries vs eating out, the in-store total, and the food's last price.
+    await expect(page.getByText('$9.50', { exact: true })).toHaveCount(4);
 
     // The Food report's Spending card says the same and opens the page.
     await app.open('/report');
@@ -287,7 +353,7 @@ test.describe('Spending page', () => {
     await expect(price).toHaveValue('9.50');
     await price.fill('8.75');
     await app.button(t('food.spending.savePrice')).click();
-    await expect(page.getByText('$8.75', { exact: true })).toHaveCount(3);
+    await expect(page.getByText('$8.75', { exact: true })).toHaveCount(4);
     await expect(page.getByText('$9.50', { exact: true })).toHaveCount(0);
 
     // Take it out: back to empty.
@@ -385,6 +451,55 @@ test.describe('Spending report', () => {
     const cad = t('food.spending.report.currencyLine', { count: 1, currency: 'CAD', amount: '5.25 CAD' });
     await expect(page.getByText(t('food.spending.report.notCounted', { list: cad }), { exact: true })).toBeVisible();
     await expect(page.getByText(t('food.spending.report.coverage'), { exact: true })).toBeVisible();
+  });
+
+  test('groceries vs eating out over the months, shared from the household, heading down @desktop @es', async ({ app, page, t, control, lang }) => {
+    const email = 'trends@e2e.test';
+    await app.injectSession(email);
+    await control.setPlan(email, 'paid', new Date(Date.now() + 30 * 864e5).toISOString());
+    await app.start('/spending');
+    await app.createHousehold('Trend house');
+    const household = String((await control.rows('households'))[0].id);
+    let id = 0;
+    const uuid = () => `00000000-0000-4000-8000-${String(++id).padStart(12, '0')}`;
+    // Groceries go up as meals out come down: 40%, 33%, 26% of food money, and 18% this month.
+    const groceries: [number, number][] = [[3, 300], [2, 320], [1, 350], [0, 360]];
+    const out: [number, number, string][] = [[3, 200, 'Chipotle'], [2, 160, 'Chipotle'], [1, 120, 'Thai Basil'], [0, 80, 'Chipotle']];
+    await control.insert(
+      'prices',
+      groceries.map(([ago, paid]) => ({ id: uuid(), household_id: household, name: 'ground beef', paid, count: 1, bought_at: dayOf(ago, 2), store: 'Safeway', source: 'receipt', currency: 'USD' })),
+    );
+    await control.insert(
+      'meals_out',
+      out.map(([ago, total, place]) => ({
+        id: uuid(),
+        household_id: household,
+        place,
+        eaten_at: dayOf(ago, 1),
+        total,
+        category: 'fast_food',
+        how: 'takeout',
+        people: 2,
+        dishes: ['burrito bowl'],
+        source: 'receipt',
+        currency: 'USD',
+      })),
+    );
+    await app.open('/spending');
+
+    await expect(page.getByText(t('food.spending.eatingOut.title'), { exact: true })).toBeVisible();
+    await expect(page.getByText('18%', { exact: true })).toBeVisible();
+    await expect(page.getByText(t('food.spending.eatingOut.trendDown', { before: 33, months: 3 }), { exact: true })).toBeVisible();
+    await expect(page.getByText(t('food.spending.eatingOut.mealsCount', { count: 1 }), { exact: true })).toBeVisible();
+    // The chart reads out each month; the table says the same.
+    const lastMonth = monthName(1, lang, { month: 'long', year: 'numeric' });
+    await expect(page.getByRole('img', { name: new RegExp(t('food.spending.eatingOut.chartLabel')) })).toBeVisible();
+    await app.button(t('food.spending.eatingOut.showTable')).click();
+    await expect(page.getByText(lastMonth, { exact: true }).last()).toBeVisible();
+    await expect(page.getByText('26%', { exact: true })).toBeVisible();
+    // The recent meals out, newest first, with how many each was for.
+    await expect(page.getByText('Thai Basil', { exact: true })).toBeVisible();
+    await expect(page.getByText(t('food.spending.eatingOut.people', { count: 2 }), { exact: false }).first()).toBeVisible();
   });
 
   test('which store is cheaper for the same item, and where most of the money goes @desktop @es', async ({ app, page, t, control }) => {

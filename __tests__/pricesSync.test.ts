@@ -13,7 +13,7 @@ import { supabaseRemote } from '../src/sync/householdApi';
 
 function fakeServer() {
   const tables = Object.fromEntries(
-    (['items', 'shopping', 'recipes', 'waste_log', 'bookmarks', 'household_people', 'prices'] as Table[]).map((t) => [t, new Map<string, WireRow>()]),
+    (['items', 'shopping', 'recipes', 'waste_log', 'bookmarks', 'household_people', 'prices', 'meals_out'] as Table[]).map((t) => [t, new Map<string, WireRow>()]),
   ) as Record<Table, Map<string, WireRow>>;
   let clock = Date.parse('2026-12-16T12:00:00.000Z');
   const server: RemoteStore & { tables: typeof tables } = {

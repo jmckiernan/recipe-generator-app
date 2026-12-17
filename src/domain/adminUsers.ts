@@ -131,6 +131,10 @@ export const ADMIN_FEATURES: Record<FeatureId, { name: string; what: string }> =
     name: 'Spending page',
     what: 'Food report → Spending: what receipts add up to each month, waste as a share of it, meals cooked and their cost, and the prices list. No AI; receipt prices improve every estimate on any plan.',
   },
+  eating_out: {
+    name: 'Eating out',
+    what: 'Spending → Groceries vs eating out: meals out against grocery money, month by month, and "Add a meal out". No AI. When this is free, free accounts see this part of Spending even while the rest of the page is paid.',
+  },
 };
 
 /** The kinds the server counts (plan_limits / usage_daily): each day, or each month for site searches. */

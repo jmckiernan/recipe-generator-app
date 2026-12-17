@@ -36,6 +36,8 @@ import { useHouseholdSync, type HouseholdSync } from './sync/useHouseholdSync';
 import { planTable, type Member, type Person } from './domain/household';
 import { listPeople } from './db/people';
 import { listPurchases } from './db/prices';
+import { listMealsOut } from './db/mealsOut';
+import type { MealOut } from './domain/mealsOut';
 import type { Purchase } from './domain/prices';
 import { setPriceBook } from './domain/cost';
 import { loadSavedMembers, type SavedMembers } from './db/householdMembers';
@@ -113,6 +115,8 @@ interface AppData {
   today: Macros & { meals: number };
   /** Prices you (or the household) paid, newest first (domain/prices). Every cost estimate uses them. */
   purchases: Purchase[];
+  /** Meals out you (or the household) saved, newest first (domain/mealsOut). Never in a cost estimate. */
+  mealsOut: MealOut[];
   refresh: () => Promise<void>;
   /** A food recipe by id (or a version of one). Never a drink: see findDrink. */
   findRecipe: (id: string) => Recipe | undefined;
@@ -147,6 +151,7 @@ interface Loaded {
   /** The household's members as last seen (db/householdMembers): their allergies before the list arrives. */
   savedMembers: SavedMembers | null;
   purchases: Purchase[];
+  mealsOut: MealOut[];
 }
 
 /**
@@ -156,7 +161,7 @@ interface Loaded {
 const APP_RECIPE_IDS = new Set([...BUILTIN_RECIPES, ...BUILTIN_DRINKS, ...COCKTAILS, ...STORE_MEALS].map((r) => r.id));
 
 async function loadAll(db: SQLiteDatabase): Promise<Loaded> {
-  const [items, profile, ratings, marks, userCollections, mealPrepChoices, savedRecipes, recentCooks, stats, shopping, usedCounts, today, appSettings, people, savedMembers, purchases] = await Promise.all([
+  const [items, profile, ratings, marks, userCollections, mealPrepChoices, savedRecipes, recentCooks, stats, shopping, usedCounts, today, appSettings, people, savedMembers, purchases, mealsOut] = await Promise.all([
     repo.listItems(db),
     repo.getProfile(db),
     repo.listRatings(db),
@@ -173,8 +178,9 @@ async function loadAll(db: SQLiteDatabase): Promise<Loaded> {
     listPeople(db),
     loadSavedMembers(db),
     listPurchases(db),
+    listMealsOut(db),
   ]);
-  return { items, profile, ratings, marks, userCollections, mealPrepChoices, savedRecipes, recentCooks, stats, shopping, usedCounts, today, appSettings, people, savedMembers, purchases };
+  return { items, profile, ratings, marks, userCollections, mealPrepChoices, savedRecipes, recentCooks, stats, shopping, usedCounts, today, appSettings, people, savedMembers, purchases, mealsOut };
 }
 
 const NOTHING_LOADED: Loaded = {
@@ -194,6 +200,7 @@ const NOTHING_LOADED: Loaded = {
   people: [],
   savedMembers: null,
   purchases: [],
+  mealsOut: [],
 };
 const NO_BANK: BankRecipes = { recipes: [], variants: new Map<string, Recipe>() };
 const NO_MEMBERS: Member[] = [];
