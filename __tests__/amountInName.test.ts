@@ -35,6 +35,10 @@ describe('splitAmount', () => {
     ['salt (optional)', 'salt', ''],
     ['cilantro for garnish', 'cilantro', ''],
     ['black pepper, plus more to taste', 'black pepper', ''],
+    ['2 pounds chicken thighs', 'chicken thighs', '2 pounds'],
+    ['1/2 pound ground pork', 'ground pork', '1/2 pound'],
+    ['200 grams flour', 'flour', '200 grams'],
+    ['1 gram saffron', 'saffron', '1 gram'],
   ])('%s → %s', (written, name, amount) => {
     expect(splitAmount(written)).toEqual({ name, amount });
   });
@@ -45,6 +49,9 @@ describe('splitAmount', () => {
     'ground cloves',
     'cup noodles',
     'dash seasoning',
+    'pound cake',
+    'gram flour',
+    'a pound cake',
     'a green pepper',
     'half and half',
     'canned tuna',
