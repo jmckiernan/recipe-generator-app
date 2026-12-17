@@ -400,13 +400,13 @@ const ImageSchema = z.object({
 /** Most screenshots one online order is read from: a long order runs to several screens. */
 export const MAX_ORDER_SCREENSHOTS = 6;
 
-// A paper receipt is one photo. An online order (Instacart, Walmart, Amazon Fresh…) is
-// one to six screenshots of it, with the person's own date so "Delivered Dec 3" gets
-// the right year.
+// A paper receipt is one photo; an email or text receipt is one to six screenshots of it.
+// An online order (Instacart, Walmart, Amazon Fresh, DoorDash…) is one to six screenshots
+// of it, with the person's own date so "Delivered Dec 3" gets the right year.
 const ReceiptRequestSchema = z.union([
   ImageSchema.extend({ kind: z.literal('receipt').optional() }),
   z.object({
-    kind: z.literal('order'),
+    kind: z.enum(['receipt', 'order']),
     images: z.array(ImageSchema).min(1).max(MAX_ORDER_SCREENSHOTS),
     today: z
       .string()
@@ -415,14 +415,35 @@ const ReceiptRequestSchema = z.union([
   }),
 ]);
 
+/**
+ * Grocery or eating out: what kind of receipt it is, how sure the AI is, and for a meal
+ * out its totals and the kind of place. Shared by receipts and online orders.
+ */
+const KindFields = {
+  kind: z
+    .enum(['grocery', 'restaurant'])
+    .describe('"restaurant" for a meal bought ready to eat (restaurant, fast food, cafe, bar, food truck, food court, restaurant delivery); "grocery" for food bought to keep or cook'),
+  sure: z.boolean().describe('false when it could be either, e.g. a grocery store hot bar or cafe, a receipt with both, or no clear store name or items'),
+  subtotal: z.number().describe('restaurant: subtotal before tax and tip if shown, else 0; grocery: 0'),
+  tax: z.number().describe('restaurant: tax if shown, else 0; grocery: 0'),
+  tip: z.number().describe('restaurant: tip or gratuity if shown (written in by hand too), else 0; grocery: 0'),
+  total: z.number().describe('restaurant: the amount paid, with tax and tip (the final total), if shown, else 0; grocery: 0'),
+  category: z
+    .enum(['fast_food', 'restaurant', 'cafe', 'bar', 'other'])
+    .describe('restaurant: fast_food for counter service and fast casual (Chipotle, McDonald\'s, Panera), restaurant for table service, cafe for coffee shops and bakeries, bar for bars and pubs; grocery: other'),
+  how: z.enum(['dine_in', 'takeout', 'delivery', 'unknown']).describe('restaurant: as the receipt says ("TAKE OUT", "Dine in", a delivery app), else unknown; grocery: unknown'),
+  people: z.number().describe('restaurant: how many people it fed if the receipt says (guests, covers), else 0; grocery: 0'),
+};
+
 /** What the AI must send back for a receipt. Exported so tests can check fixture replies. */
 export const ReceiptSchema = z.object({
-  store: z.string().describe('store name if visible, else empty string'),
+  store: z.string().describe('store or restaurant name if visible, or clear from the receipt (a web address like ChipotleFeedback.com, a logo, the menu items), else empty string'),
   date: z.string().describe('purchase date as YYYY-MM-DD if printed, else empty string'),
   currency: z.string().describe('3-letter currency code of the prices, e.g. "USD"; "USD" for $ when unsure'),
+  ...KindFields,
   items: z.array(
     z.object({
-      name: z.string().describe('plain food name, singular, lowercase, e.g. "chicken breast" for "BNLS CHKN BRST"'),
+      name: z.string().describe('plain food name, singular, lowercase, e.g. "chicken breast" for "BNLS CHKN BRST"; for a restaurant, the dish as ordered, e.g. "smoked brisket bowl"'),
       count: z.number().describe('how many units were bought; 1 if unclear or sold by weight'),
       price: z.number().describe('what this line cost after any coupon or discount on it, before tax; 0 if unreadable'),
       weightLb: z.number().describe('pounds bought when sold by weight (convert kg), else 0'),
@@ -432,25 +453,37 @@ export const ReceiptSchema = z.object({
   ),
 });
 
-const RECEIPT_SYSTEM = `You read grocery receipts for a kitchen inventory app.
-Return only food and drink items. Skip bags, taxes, deposits, totals, household goods, and toiletries.
+const KIND_RULES = `First decide what kind of receipt it is.
+- restaurant: food bought ready to eat. Restaurants, fast food and fast casual (Chipotle, McDonald's, Panera, Sweetgreen), cafes and coffee shops, bakeries selling to eat now, bars, food trucks, food courts (Costco food court too), and restaurant delivery (DoorDash, Uber Eats, Grubhub, Postmates). Clues: dish names, "Dine in" / "Take out" / "To go", a server or host, tip lines, an order number, a feedback or rewards website.
+- grocery: food bought to keep or cook. Supermarkets, warehouse clubs, markets, grocery delivery.
+The store name may not be printed at the top: look for it in a web address ("ChipotleFeedback.com" means Chipotle), a logo, or the menu items.
+Set sure to false when it could be either: a grocery store's deli, hot bar or cafe, a receipt with both groceries and a meal, or one too unclear to tell. Then still give your best guess.
+For a restaurant: list each dish ordered as an item (with its count and line price), and give the subtotal, tax, tip and the final total paid. If a tip was written in by hand, use it and the handwritten total. Leave weightLb 0 and brand and size empty.
+For groceries: leave subtotal, tax, tip, total and people 0, category "other" and how "unknown".`;
+
+const RECEIPT_SYSTEM = `You read receipts for a kitchen app: grocery receipts and restaurant receipts. A receipt may be a photo of a paper receipt, or screenshots of a receipt sent by email or text message, or of a receipt in an app.
+${KIND_RULES}
+For groceries, return only food and drink items. Skip bags, taxes, deposits, totals, household goods, and toiletries.
 Expand store abbreviations into plain names ("ORG BNNA" → "banana", "GRND BF 80/20" → "ground beef", "KS EGGS 24CT" → "egg" with count 24).
 Keep the name generic, without the brand; put the brand and pack size in their own fields when the receipt shows them.
 Prices: the amount charged for the line, before tax. "2 @ 1.99" is count 2, price 3.98. A coupon or discount line right under an item comes off that item's price; leave out discounts on the whole order. For food sold by weight ("1.32 lb @ 5.99/lb"), give the weight and the line's price.
+Several screenshots are of one receipt, in order, and may overlap: list each item once.
 If a line is unreadable, leave it out rather than guessing. If only its price is unreadable, give price 0.`;
 
 /** What the AI must send back for an online order: a receipt, plus the app it was ordered on. */
 export const OrderSchema = ReceiptSchema.extend({
-  store: z.string().describe('the store the food came from, e.g. "Safeway" or "Costco"; empty string if not shown'),
+  store: z.string().describe('the store or restaurant the food came from, e.g. "Safeway", "Costco" or "Chipotle"; empty string if not shown'),
   service: z
     .string()
-    .describe('the app or website the order was placed on, e.g. "Instacart", "Walmart", "Amazon Fresh"; empty string if not shown'),
+    .describe('the app or website the order was placed on, e.g. "Instacart", "Walmart", "Amazon Fresh", "DoorDash"; empty string if not shown'),
   date: z.string().describe('delivery or pickup date as YYYY-MM-DD, or the order date if that is all that is shown; else empty string'),
 });
 
-const ORDER_SYSTEM = `You read online grocery orders for a kitchen inventory app, from screenshots of the order in a store's or delivery service's app or website (Instacart, Walmart, Amazon Fresh, Kroger, Target, Shipt and the like).
+const ORDER_SYSTEM = `You read online food orders for a kitchen app, from screenshots of the order in a store's, restaurant's or delivery service's app or website (Instacart, Walmart, Amazon Fresh, Kroger, Target, Shipt, DoorDash, Uber Eats, Grubhub and the like).
+${KIND_RULES}
+For a restaurant delivery order, the final total includes delivery and service fees and the tip; give the tip on its own too.
 The screenshots are in order and may overlap: an item repeated or cut off where one screenshot ends and the next begins is one item. List each item once.
-Return only food and drink items. Skip household goods and toiletries, and every fee: delivery, service, bag, small-order, tip, tax, and deposit. Leave out promotions and credits on the whole order.
+For groceries, return only food and drink items. Skip household goods and toiletries, and every fee: delivery, service, bag, small-order, tip, tax, and deposit. Leave out promotions and credits on the whole order.
 List what was delivered. When an item was replaced, give the replacement and its price, not the item first ordered. Leave out items marked refunded, out of stock, unavailable, not found, or removed.
 Keep the name generic, without the brand ("Kirkland Signature Organic Large Brown Eggs, 24 ct" → "egg"); put the brand and pack size in their own fields.
 Count: "Qty 2" is count 2. For eggs, count the eggs: a 12-count carton bought twice is count 24.
@@ -459,18 +492,23 @@ If an item's name is unreadable, leave it out rather than guessing. If only its 
 
 type ReceiptRequest = z.infer<typeof ReceiptRequestSchema>;
 
-/** The order's images, and what the AI is asked about them. */
+/** The images, and what the AI is asked about them. */
 function readingRequest(r: ReceiptRequest) {
+  const images = 'images' in r ? r.images : [r];
+  const shots = images.length === 1 ? 'This screenshot shows' : `These ${images.length} screenshots show`;
   if (r.kind !== 'order') {
-    return { system: RECEIPT_SYSTEM, schema: ReceiptSchema, images: [r], ask: 'List the food items on this receipt.' };
+    const ask =
+      images.length === 1
+        ? 'Read this receipt: is it groceries or a meal out, and what is on it?'
+        : `These ${images.length} screenshots show one receipt. Read it: is it groceries or a meal out, and what is on it?`;
+    return { system: RECEIPT_SYSTEM, schema: ReceiptSchema, images, ask };
   }
   const today = r.today ?? new Date().toISOString().slice(0, 10);
-  const shots = r.images.length === 1 ? 'This screenshot shows' : `These ${r.images.length} screenshots show`;
   return {
     system: ORDER_SYSTEM,
     schema: OrderSchema,
-    images: r.images,
-    ask: `${shots} one online grocery order. Today is ${today}: a date shown without a year is the latest one on or before today. List the food items in the order.`,
+    images,
+    ask: `${shots} one online order. Today is ${today}: a date shown without a year is the latest one on or before today. Is it groceries or a meal out, and what is in it?`,
   };
 }
 
@@ -484,7 +522,7 @@ async function readReceipt(r: ReceiptRequest, tally?: AiTally, pick: AiModelChoi
     anthropic().beta.messages.parse({
       model,
       // A big order runs to many more lines than a paper receipt.
-      max_tokens: order ? 16000 : 8000,
+      max_tokens: order || images.length > 1 ? 16000 : 8000,
       ...fallbackParams(model),
       system,
       output_config: { effort, format: outputFormat(schema) },
@@ -501,7 +539,7 @@ async function readReceipt(r: ReceiptRequest, tally?: AiTally, pick: AiModelChoi
   );
   if (response.stop_reason === 'refusal') throw new HttpError(422, 'Could not read this image.');
   if (!response.parsed_output) {
-    throw new HttpError(502, order ? 'Could not read the order. Try again with clearer screenshots of its list of items.' : 'Could not read the receipt. Try again with a clearer, flatter photo.');
+    throw new HttpError(502, order ? 'Could not read the order. Try again with clearer screenshots of its list of items.' : 'Could not read the receipt. Try again with a clearer, flatter photo or screenshot.');
   }
   return response.parsed_output;
 }

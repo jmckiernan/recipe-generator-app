@@ -1,0 +1,11 @@
+[
+  {
+    "files": ["chipotle-mira-mesa-2026-12-16.jpg"],
+    "kind": "restaurant",
+    "place": "chipotle",
+    "total": 34.95,
+    "how": "takeout",
+    "category": "fast_food",
+    "note": "The name is only in ChipotleFeedback.com; the header says Build-your-own happiness. Half in shadow. Scanned as groceries before detection existed."
+  }
+]

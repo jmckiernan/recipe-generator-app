@@ -86,6 +86,9 @@ Fixed settings:
 | Eating out made paid in Admin → Features hides the card on the free plan, a paid account sees it; switched off, the card goes live | food › Spending page | ✓ (mobile, desktop, es) |
 | A price and a meal out typed on a paid account → this month's eating-out share and the tax-and-tip note | food › Spending page | ✓ (mobile, desktop, es) |
 | Four months of household prices and meals out (synced in) → this month's share, "down from" the earlier months' average, the chart read out, the month table, recent meals with how many each fed | food › Spending report | ✓ (mobile, desktop, es) |
+| Restaurant receipt: the Chipotle receipt → Eating out card with $34.95 (tax included), no Add to My food; saved; the same receipt again warns it's saved; My food stays empty | food › Restaurant receipt | ✓ (mobile) |
+| Two screenshots of an emailed receipt → one AI request with both | food › Restaurant receipt | ✓ (mobile) |
+| AI not sure → asks groceries or eating out; switches both ways in one tap | food › Restaurant receipt | ✓ (mobile) |
 | Online order: Spending → Read an online order, pick 2 screenshots → one AI request with both, store "Safeway · Instacart", prices and food total to check, add → "Added 3 items", See spending back to Spending with one trip, 3 foods on My food | food › Online order | ✓ (mobile, es) |
 | Receipt saved: the Scan screen stays, says how many were added and offers See spending (free plan: Spending shows its lock); Spending switched off: no link, Go to My food opens the 3 foods | food › Receipt saved | ✓ (mobile, es) |
 | Food added just before a reload is kept | data-safety | ✓ (mobile, es) |

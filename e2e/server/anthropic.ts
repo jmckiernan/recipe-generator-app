@@ -61,8 +61,8 @@ function routeOf(body: MessagesBody, prompt: string): AiRoute | undefined {
   if (body.tools?.some((t) => t.name === 'report_recipes')) return 'find-recipes';
   if (sys.startsWith('You are the recipe engine inside FridgeChef')) return prompt.startsWith('Write ONE complete home recipe') ? 'idea' : 'recipes';
   if (sys.startsWith('You rewrite home recipes into high-protein')) return 'high-protein';
-  if (sys.startsWith('You read grocery receipts')) return 'receipt';
-  if (sys.startsWith('You read online grocery orders')) return 'order';
+  if (sys.startsWith('You read receipts')) return 'receipt';
+  if (sys.startsWith('You read online food orders')) return 'order';
   if (sys.startsWith('You list the food in a photo')) return 'food-photo';
   if (sys.startsWith("You read lines from someone's kitchen inventory notes")) return 'parse-items';
   if (sys.startsWith('You read recipe text that a cook wrote')) return 'read-recipe-text';
@@ -203,6 +203,29 @@ function findRecipesUse(body: MessagesBody, prompt: string) {
 }
 
 let seq = 0;
+/** What a grocery answer says about the kind of receipt: groceries, for sure, no meal totals. */
+export const GROCERY_KIND = { kind: 'grocery', sure: true, subtotal: 0, tax: 0, tip: 0, total: 0, category: 'other', how: 'unknown', people: 0 };
+
+/** A restaurant receipt: the Chipotle one whose name is only in its feedback web address. */
+export const MEAL_REPLY = {
+  store: 'Chipotle',
+  date: '',
+  currency: 'USD',
+  items: [
+    { name: 'smoked brisket bowl', count: 2, price: 29.7, weightLb: 0, brand: '', size: '' },
+    { name: 'guacamole', count: 1, price: 2.95, weightLb: 0, brand: '', size: '' },
+  ],
+  kind: 'restaurant',
+  sure: true,
+  subtotal: 32.65,
+  tax: 2.3,
+  tip: 0,
+  total: 34.95,
+  category: 'fast_food',
+  how: 'takeout',
+  people: 0,
+};
+
 /** The receipt every test reads unless it scripts another: prices, one sold by weight, a brand and size. */
 export const RECEIPT_REPLY = {
   store: 'E2E Mart',
@@ -213,6 +236,7 @@ export const RECEIPT_REPLY = {
     { name: 'egg', count: 12, price: 3.99, weightLb: 0, brand: 'Kirkland Signature', size: '12 ct' },
     { name: 'banana', count: 6, price: 1.62, weightLb: 2.7, brand: '', size: '' },
   ],
+  ...GROCERY_KIND,
 };
 
 /** The online order every test reads unless it scripts another: Safeway through Instacart. */
@@ -226,6 +250,7 @@ export const ORDER_REPLY = {
     { name: 'greek yogurt', count: 1, price: 5.99, weightLb: 0, brand: 'Fage', size: '32 oz' },
     { name: 'chicken thigh', count: 1, price: 8.47, weightLb: 2.1, brand: '', size: '' },
   ],
+  ...GROCERY_KIND,
 };
 
 const msg = (model: string, content: unknown[], stop_reason = 'end_turn') => ({
