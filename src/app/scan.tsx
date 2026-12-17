@@ -23,6 +23,8 @@ import { compressPhoto } from '../lib/compressPhoto';
 import { photoRows, type ReviewRow } from '../domain/foodReview';
 import { aiRequestsLeft } from '../domain/quota';
 import { FoodReview } from '../components/FoodReview';
+import { MealOutReview } from '../components/MealOutReview';
+import type { MealSource } from '../domain/mealsOut';
 import { PaidLock } from '../components/PaidLock';
 import { useFeatureHidden, useFeatureLocked } from '../sync/usePlan';
 import * as repo from '../db/repo';
@@ -246,16 +248,27 @@ function ReceiptScan({ kind }: { kind: Reading }) {
   const [receipt, setReceipt] = useState<{ date?: string; currency?: string }>({});
   // Each line's price as typed: what the AI read, which you can fix (a misread) or clear.
   const [items, setItems] = useState<(ReceiptItem & { keep: boolean; priceText: string })[]>([]);
+  // Restaurant receipts (and delivery orders from one) go to Eating out, not My food.
+  const eatingOutHidden = useFeatureHidden('eating_out');
+  const [reading, setReading] = useState<{ read: ReadReceipt; source: MealSource }>();
+  // What it's saved as: undefined asks when the AI wasn't sure.
+  const [as, setAs] = useState<'grocery' | 'restaurant'>();
+  const [mealSaved, setMealSaved] = useState<{ place: string; total: number }>();
 
-  /** Read it, then show the list to check. */
-  async function read(go: () => Promise<ReadReceipt>) {
+  /** Read it, then show the list (groceries) or the meal (eating out) to check. */
+  async function read(go: () => Promise<ReadReceipt>, source: MealSource) {
     setBusy(true);
+    setReading(undefined);
+    setAs(undefined);
     try {
       const r = await go();
       setStore(r.store);
       setReceipt({ date: r.date, currency: r.currency });
       setItems(r.items.map((i) => ({ ...i, keep: true, priceText: i.price ? i.price.toFixed(2) : '' })));
-      if (!r.items.length) setError(order ? t('food.scan.noOrderFood') : t('food.scan.noReceiptFood'));
+      setReading({ read: r, source });
+      const kind = eatingOutHidden ? 'grocery' : r.sure ? r.kind : undefined;
+      setAs(kind);
+      if (kind === 'grocery' && !r.items.length) setError(order ? t('food.scan.noOrderFood') : t('food.scan.noReceiptFood'));
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -263,16 +276,40 @@ function ReceiptScan({ kind }: { kind: Reading }) {
     }
   }
 
+  /**
+   * A paper receipt: one photo. From the library, up to six screenshots of an emailed or
+   * texted receipt (one long receipt in parts), read together.
+   */
   async function pick(fromCamera: boolean) {
     setError(undefined);
-    const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], base64: true, quality: 0.6 };
+    setNote(undefined);
     if (fromCamera && Platform.OS !== 'web') {
       const perm = await ImagePicker.requestCameraPermissionsAsync();
       if (!perm.granted) return setError(t('food.scan.cameraReceipt'));
     }
-    const res = fromCamera ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
-    const asset = res.canceled ? undefined : res.assets[0];
-    if (!asset) return;
+    const res = fromCamera
+      ? await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], base64: true, quality: 0.6 })
+      : await ImagePicker.launchImageLibraryAsync({
+          mediaTypes: ['images'],
+          allowsMultipleSelection: true,
+          selectionLimit: MAX_ORDER_SCREENSHOTS,
+          orderedSelection: true,
+          base64: true,
+          quality: 0.6,
+        });
+    const assets = res.canceled ? [] : res.assets;
+    if (!assets.length) return;
+    if (assets.length > 1) {
+      if (assets.length > MAX_ORDER_SCREENSHOTS) setNote(t('food.scan.firstScreenshots', { max: MAX_ORDER_SCREENSHOTS }));
+      return read(async () => {
+        const images = [];
+        for (const a of assets.slice(0, MAX_ORDER_SCREENSHOTS)) {
+          images.push({ imageBase64: await compressPhoto(a, 1600, 0.8), mediaType: 'image/jpeg' as const });
+        }
+        return scanReceipt(images);
+      }, 'screenshot');
+    }
+    const asset = assets[0];
     await read(async () => {
       let base64 = asset.base64 ?? '';
       let mediaType: 'image/jpeg' | 'image/png' | 'image/webp' =
@@ -283,8 +320,8 @@ function ReceiptScan({ kind }: { kind: Reading }) {
         mediaType = 'image/jpeg';
       }
       if (!base64) throw new Error(t('food.couldNotReadPhoto'));
-      return scanReceipt(base64, mediaType);
-    });
+      return scanReceipt([{ imageBase64: base64, mediaType }]);
+    }, fromCamera ? 'receipt' : 'screenshot');
   }
 
   /** Several screenshots at once, in the order they were picked; each is shrunk before upload. */
@@ -308,7 +345,23 @@ function ReceiptScan({ kind }: { kind: Reading }) {
         images.push({ imageBase64: await compressPhoto(a, 1600, 0.8), mediaType: 'image/jpeg' as const });
       }
       return scanOrder(images);
-    });
+    }, 'order');
+  }
+
+  function clear() {
+    setItems([]);
+    setStore('');
+    setReceipt({});
+    setNote(undefined);
+    setError(undefined);
+    setReading(undefined);
+    setAs(undefined);
+  }
+
+  /** Switch what it's saved as (the AI guessed wrong, or wasn't sure). */
+  function saveAs(kind: 'grocery' | 'restaurant') {
+    setAs(kind);
+    setError(kind === 'grocery' && !items.length ? (order ? t('food.scan.noOrderFood') : t('food.scan.noReceiptFood')) : undefined);
   }
 
   async function addAll() {
@@ -321,11 +374,7 @@ function ReceiptScan({ kind }: { kind: Reading }) {
     });
     await refresh();
     // Stay here: what was paid is now on the Spending page, and this is where people look for it.
-    setItems([]);
-    setStore('');
-    setReceipt({});
-    setNote(undefined);
-    setError(undefined);
+    clear();
     setSaved(keep.length);
   }
 
@@ -348,6 +397,25 @@ function ReceiptScan({ kind }: { kind: Reading }) {
     return (
       <Card>
         <PaidLock feature="receipt_scan" />
+      </Card>
+    );
+  }
+
+  if (mealSaved) {
+    return (
+      <Card>
+        <View accessibilityLiveRegion="polite">
+          <H2>{t('food.scan.meal.saved', { place: mealSaved.place, amount: formatMoney(mealSaved.total) })}</H2>
+        </View>
+        <Muted>{t('food.scan.meal.savedHint')}</Muted>
+        <Row>
+          <View style={{ flex: 1 }}>
+            <Button label={t('food.report.seeSpending')} onPress={() => router.dismissTo('/spending')} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Button label={t('food.scan.scanAnother')} kind="secondary" onPress={() => setMealSaved(undefined)} />
+          </View>
+        </Row>
       </Card>
     );
   }
@@ -389,7 +457,7 @@ function ReceiptScan({ kind }: { kind: Reading }) {
           </>
         ) : (
           <>
-            <Muted>{t('food.scan.layFlat')}</Muted>
+            <Muted>{t('food.scan.layFlat', { max: MAX_ORDER_SCREENSHOTS })}</Muted>
             <Row>
               <View style={{ flex: 1 }}>
                 <Button label={t('food.takePhoto')} onPress={() => pick(true)} disabled={busy} />
@@ -409,7 +477,33 @@ function ReceiptScan({ kind }: { kind: Reading }) {
         {note && <Muted>{note}</Muted>}
         {error && <Text style={{ color: C.danger }}>{error}</Text>}
       </Card>
-      {items.length > 0 && (
+      {reading && !as && (
+        <Card>
+          <H2>{t('food.scan.meal.ask')}</H2>
+          <Muted>{t('food.scan.meal.askHint', { place: reading.read.place || store || t('food.scan.meal.aRestaurant') })}</Muted>
+          <Row>
+            <View style={{ flex: 1 }}>
+              <Button label={t('food.scan.meal.groceries')} kind="secondary" onPress={() => saveAs('grocery')} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Button label={t('food.scan.meal.eatingOut')} kind="secondary" onPress={() => saveAs('restaurant')} />
+            </View>
+          </Row>
+        </Card>
+      )}
+      {reading && as === 'restaurant' && (
+        <MealOutReview
+          read={reading.read}
+          items={reading.read.items}
+          source={reading.source}
+          onSaved={(place, total) => {
+            clear();
+            setMealSaved({ place, total });
+          }}
+          onGroceries={() => saveAs('grocery')}
+        />
+      )}
+      {as === 'grocery' && items.length > 0 && (
         <Card>
           <H2>{store ? t('food.scan.fromStore', { store }) : order ? t('food.scan.foundInOrder') : t('food.scan.foundOnReceipt')}</H2>
           <Muted>{t('food.scan.untickReceipt')}</Muted>
@@ -458,6 +552,11 @@ function ReceiptScan({ kind }: { kind: Reading }) {
                 : t('food.scan.pricesHint')}
           </Muted>
           <Button label={t('food.addCount', { count: adding.length })} onPress={addAll} disabled={!adding.length} />
+          {!eatingOutHidden && (
+            <Pressable onPress={() => saveAs('restaurant')} accessibilityRole="button">
+              <Text style={{ color: C.primary, fontWeight: '600' }}>{t('food.scan.meal.isMealOut')}</Text>
+            </Pressable>
+          )}
         </Card>
       )}
     </>

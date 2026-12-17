@@ -142,8 +142,8 @@ describe('AI answers in the app language', () => {
     [
       'receipt',
       { imageBase64: 'x'.repeat(200), mediaType: 'image/jpeg' },
-      'Could not read the receipt. Try again with a clearer, flatter photo.',
-      'No se pudo leer el ticket. Intenta de nuevo con una foto más nítida y con el ticket bien estirado.',
+      'Could not read the receipt. Try again with a clearer, flatter photo or screenshot.',
+      'No se pudo leer el ticket. Intenta de nuevo con una foto más nítida y con el ticket bien estirado, o una captura de pantalla.',
     ],
   ] as const)('an unreadable answer to %s says to try again, in both languages', async (route, request, en, es) => {
     for (const [lang, error] of [

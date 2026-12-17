@@ -173,3 +173,27 @@ export function otherCurrencyMeals(meals: MealOut[]): { currency: string; meals:
   for (const m of meals) if (!mealCounts(m)) by.set(m.currency, (by.get(m.currency) ?? 0) + 1);
   return [...by].map(([currency, n]) => ({ currency, meals: n }));
 }
+
+// ---------- The same meal twice ----------
+
+/** Place names compared loosely: "CHIPOTLE #1234" and "Chipotle" are the same place. */
+export function samePlace(a: string, b: string): boolean {
+  const plain = (s: string) =>
+    s
+      .toLowerCase()
+      .replace(/#\s*\d+/g, ' ')
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim();
+  const x = plain(a);
+  const y = plain(b);
+  return !!x && !!y && (x === y || x.startsWith(`${y} `) || y.startsWith(`${x} `));
+}
+
+/**
+ * A meal out already saved that looks like this one (same place and day, total within a
+ * dollar: a paper receipt and its email copy, or a tip added later), or undefined.
+ */
+export function likelySaved(meals: MealOut[], m: Pick<MealOut, 'place' | 'eatenAt' | 'total'>): MealOut | undefined {
+  return meals.find((x) => x.eatenAt === m.eatenAt && Math.abs(x.total - m.total) <= 1 && samePlace(x.place, m.place));
+}
+

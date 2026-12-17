@@ -11,6 +11,11 @@ type Client = typeof import('../src/ai/client');
 
 const UNEXPECTED = 'The AI sent back something unexpected. Try again.';
 
+/** One photo of a paper receipt. */
+const ONE = [{ imageBase64: 'abc', mediaType: 'image/jpeg' as const }];
+/** What an answer without a kind (an older server) reads as. */
+const GROCERY = { kind: 'grocery', sure: true };
+
 describe('the AI client and odd answers', () => {
   const realFetch = global.fetch;
   let client: Client;
@@ -163,9 +168,9 @@ describe('the AI client and odd answers', () => {
 
   test('a receipt without a list of items reads as no items', async () => {
     answer({ store: 'Shop', items: null });
-    expect(await client.scanReceipt('abc', 'image/jpeg')).toEqual({ store: 'Shop', items: [] });
+    expect(await client.scanReceipt(ONE)).toEqual({ ...GROCERY, store: 'Shop', items: [] });
     answer({ store: 3, items: [{ name: 'Bananas', count: '2' }, { count: 1 }] });
-    expect(await client.scanReceipt('abc', 'image/jpeg')).toEqual({ store: '', items: [{ name: 'banana', count: 2 }] });
+    expect(await client.scanReceipt(ONE)).toEqual({ ...GROCERY, store: '', items: [{ name: 'banana', count: 2 }] });
   });
 
   test('a receipt keeps each line\'s price, weight, brand and size, and drops what isn\'t one', async () => {
@@ -180,7 +185,8 @@ describe('the AI client and odd answers', () => {
         { name: 'bread', count: 1, price: 99999 },
       ],
     });
-    expect(await client.scanReceipt('abc', 'image/jpeg')).toEqual({
+    expect(await client.scanReceipt(ONE)).toEqual({
+      ...GROCERY,
       store: 'Safeway',
       date: '2026-12-14',
       currency: 'USD',
@@ -192,7 +198,66 @@ describe('the AI client and odd answers', () => {
       ],
     });
     answer({ store: 'Shop', date: 'Dec 14', currency: 'dollars', items: [] });
-    expect(await client.scanReceipt('abc', 'image/jpeg')).toEqual({ store: 'Shop', items: [] });
+    expect(await client.scanReceipt(ONE)).toEqual({ ...GROCERY, store: 'Shop', items: [] });
+  });
+
+  test('a restaurant receipt reads as a meal out: the place, the totals with tax and tip, how', async () => {
+    answer({
+      store: 'Chipotle',
+      date: '2026-12-16',
+      currency: 'USD',
+      kind: 'restaurant',
+      sure: true,
+      subtotal: 32.65,
+      tax: 2.304,
+      tip: 0,
+      total: 34.95,
+      category: 'fast_food',
+      how: 'takeout',
+      people: 0,
+      items: [
+        { name: 'Smoked Brisket Bowl', count: 2, price: 29.7 },
+        { name: 'Guacamole', count: 1, price: 2.95 },
+      ],
+    });
+    const out = await client.scanReceipt(ONE);
+    expect(out).toMatchObject({
+      kind: 'restaurant',
+      sure: true,
+      place: 'Chipotle',
+      date: '2026-12-16',
+      meal: { total: 34.95, subtotal: 32.65, tax: 2.3, category: 'fast_food', how: 'takeout' },
+    });
+    expect(out.meal?.tip).toBeUndefined();
+    expect(out.meal?.people).toBeUndefined();
+    expect(out.items.map((i) => i.price)).toEqual([29.7, 2.95]);
+  });
+
+  test('a receipt the AI is unsure of says so, and keeps any totals in case it was a meal out', async () => {
+    answer({ store: 'Whole Foods', kind: 'grocery', sure: false, total: 14.2, category: 'nonsense', how: 'unknown', items: [] });
+    const out = await client.scanReceipt(ONE);
+    expect(out).toMatchObject({ kind: 'grocery', sure: false, place: 'Whole Foods', meal: { total: 14.2, category: 'restaurant' } });
+    expect(out.meal?.how).toBeUndefined();
+    answer({ store: 'Safeway', kind: 'grocery', sure: true, total: 50, items: [] });
+    expect((await client.scanReceipt(ONE)).meal).toBeUndefined();
+  });
+
+  test('screenshots of an emailed receipt go together as one receipt', async () => {
+    let body: Record<string, unknown> | undefined;
+    const before = global.fetch;
+    global.fetch = (async (_url: string, init?: RequestInit) => {
+      body = JSON.parse(String(init?.body));
+      return new Response(JSON.stringify({ store: 'Panera', kind: 'restaurant', sure: true, total: 18, items: [] }), { status: 200 });
+    }) as typeof fetch;
+    try {
+      const shots = [1, 2, 3, 4, 5, 6, 7].map((n) => ({ imageBase64: `s${n}`, mediaType: 'image/png' as const }));
+      const out = await client.scanReceipt(shots);
+      expect(body).toMatchObject({ kind: 'receipt' });
+      expect((body?.images as unknown[]).length).toBe(6);
+      expect(out).toMatchObject({ kind: 'restaurant', place: 'Panera', meal: { total: 18 } });
+    } finally {
+      global.fetch = before;
+    }
   });
 
   test('an online order sends every screenshot (six at most) and today, and names the store and the app', async () => {
@@ -211,12 +276,12 @@ describe('the AI client and odd answers', () => {
       expect(sent?.url).toMatch(/\/receipt$/);
       expect(sent?.body).toMatchObject({ kind: 'order', today: '2026-12-16' });
       expect((sent?.body.images as unknown[]).length).toBe(6);
-      expect(out).toEqual({ store: 'Safeway · Instacart', date: '2026-12-03', currency: 'USD', items: [{ name: 'banana', count: 6, price: 1.74 }] });
+      expect(out).toEqual({ ...GROCERY, store: 'Safeway · Instacart', date: '2026-12-03', currency: 'USD', items: [{ name: 'banana', count: 6, price: 1.74 }] });
     } finally {
       global.fetch = before;
     }
     answer({ store: '', service: 'Walmart', items: null });
-    expect(await client.scanOrder([{ imageBase64: 'x', mediaType: 'image/png' }])).toEqual({ store: 'Walmart', items: [] });
+    expect(await client.scanOrder([{ imageBase64: 'x', mediaType: 'image/png' }])).toEqual({ ...GROCERY, store: 'Walmart', items: [] });
   });
 
   test('the app sends no more screenshots than the server reads', () => {

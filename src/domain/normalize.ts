@@ -219,8 +219,11 @@ const NUM_COUNT = String.raw`${NUM}(?:\s*(?:\d+\/\d+|[½⅓⅔¼¾⅛]))?(?:\s*(
 const WORD_COUNT = String.raw`(?:an?|one|two|three|four|(?:a\s+)?(?:few|couple(?:\s+of)?)|unas?|un)\s+`;
 /** A count, with the package's size if it says one: "1 (14 oz) can". */
 const COUNT = String.raw`(?:${NUM_COUNT}|${WORD_COUNT})(?:\([^)]*\)\s*)?`;
-/** Amounts that never start a food's name, so they go even with no count: "pinch paprika", "tsp salt". */
-const VAGUE_UNIT = String.raw`pinch(?:es)?|dash(?:es)?(?!\s+seasoning\b)|splash(?:es)?|handfuls?|sprinkles?|drizzles?|squeezes?|knobs?|dollops?|scoops?|smidgens?|teaspoons?|tsps?|tablespoons?|tbsps?|tbs|cups|ounces?|oz|pounds?|lbs?|grams?|kilograms?|kg|milliliters?|millilitres?|liters?|litres?|fl\.?\s*oz|sprigs?|pizcas?|chorritos?|puñados?|cucharadas?|cucharaditas?|tazas?`;
+/**
+ * Amounts that never start a food's name, so they go even with no count: "pinch paprika", "tsp salt".
+ * Except two foods: pound cake, and gram flour (chickpea flour, not wheat).
+ */
+const VAGUE_UNIT = String.raw`pinch(?:es)?|dash(?:es)?(?!\s+seasoning\b)|splash(?:es)?|handfuls?|sprinkles?|drizzles?|squeezes?|knobs?|dollops?|scoops?|smidgens?|teaspoons?|tsps?|tablespoons?|tbsps?|tbs|cups|ounces?|oz|pound(?!\s+cakes?\b)|pounds|lbs?|gram(?!\s+flour\b)|grams|kilograms?|kg|milliliters?|millilitres?|liters?|litres?|fl\.?\s*oz|sprigs?|pizcas?|chorritos?|puñados?|cucharadas?|cucharaditas?|tazas?`;
 /** Units that also start foods' names ("cup noodles", "can" never, "cloves" the spice), so they go only after a count or before "of". */
 const COUNT_UNIT = String.raw`cups?|g|ml|l|cloves?|cans?|jars?|bunch(?:es)?|heads?|slices?|sticks?|pieces?|stalks?|bags?|packages?|boxes?|box`;
 const LEADING_AMOUNT = new RegExp(

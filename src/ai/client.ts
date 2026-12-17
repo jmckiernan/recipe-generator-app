@@ -15,6 +15,7 @@ import { getSupabase } from '../sync/supabase';
 import { describeTypes } from '../domain/recipeTypes';
 import { cleanPhotoItems, type PhotoFoodItem } from '../domain/foodReview';
 import { cleanCurrency, cleanPrice, cleanText, cleanWeight, MAX_TEXT, orderStore } from '../domain/prices';
+import { cleanAmount, cleanPeople, MAX_PLACE, mealCategory, mealHow, type MealCategory, type MealHow } from '../domain/mealsOut';
 import { checkRecipe, webLink } from '../domain/recipeCheck';
 import { getLanguage, t } from '../i18n';
 import { track } from '../lib/analytics';
@@ -326,7 +327,28 @@ export interface ReceiptItem {
   size?: string;
 }
 
+/** What a restaurant receipt adds: kept as one meal out (domain/mealsOut), never as food. */
+export interface ReadMeal {
+  /** Amount paid with tax and tip, when the receipt shows it. */
+  total?: number;
+  subtotal?: number;
+  tax?: number;
+  tip?: number;
+  category: MealCategory;
+  how?: MealHow;
+  /** How many it fed, when the receipt says. */
+  people?: number;
+}
+
 export interface ReadReceipt {
+  /** Groceries, or a meal out (restaurant, fast food, cafe, bar, restaurant delivery). */
+  kind: 'grocery' | 'restaurant';
+  /** False when the AI couldn't tell for sure: the review asks. */
+  sure: boolean;
+  /** Only when kind is restaurant. */
+  meal?: ReadMeal;
+  /** The restaurant alone, for a delivery order ("Chipotle", not "Chipotle · DoorDash"). */
+  place?: string;
   store: string;
   /** YYYY-MM-DD, when printed. */
   date?: string;
@@ -336,11 +358,46 @@ export interface ReadReceipt {
 }
 
 type MediaType = 'image/jpeg' | 'image/png' | 'image/webp';
-type RawReceipt = { store?: unknown; service?: unknown; date?: unknown; currency?: unknown; items?: unknown };
+type RawReceipt = {
+  store?: unknown;
+  service?: unknown;
+  date?: unknown;
+  currency?: unknown;
+  items?: unknown;
+  kind?: unknown;
+  sure?: unknown;
+  subtotal?: unknown;
+  tax?: unknown;
+  tip?: unknown;
+  total?: unknown;
+  category?: unknown;
+  how?: unknown;
+  people?: unknown;
+};
 
 /** What the server read off a receipt or an order, cleaned: nothing odd reaches the screen. */
 function cleanReceipt(r: RawReceipt, store: string): ReadReceipt {
+  const restaurant = r.kind === 'restaurant';
+  const place = cleanText(r.store, MAX_PLACE);
   return {
+    kind: restaurant ? 'restaurant' : 'grocery',
+    // An older server sends no kind: that's a grocery receipt, for sure.
+    sure: r.kind === undefined ? true : r.sure !== false,
+    // A meal out, or maybe one: keep its totals for the review in case it was.
+    ...(restaurant || (r.kind !== undefined && r.sure === false)
+      ? {
+          meal: {
+            total: cleanAmount(r.total),
+            subtotal: cleanAmount(r.subtotal),
+            tax: cleanAmount(r.tax),
+            tip: cleanAmount(r.tip),
+            category: mealCategory(r.category),
+            how: mealHow(r.how),
+            people: typeof r.people === 'number' && r.people >= 1 ? cleanPeople(r.people) : undefined,
+          },
+          place: place ?? (cleanText(r.service, MAX_PLACE) || undefined),
+        }
+      : {}),
     store,
     date: typeof r.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.date) ? r.date : undefined,
     currency: cleanCurrency(r.currency),
@@ -358,9 +415,16 @@ function cleanReceipt(r: RawReceipt, store: string): ReadReceipt {
   };
 }
 
-/** Photo of a grocery receipt → food items and their prices (Claude reads it on the server). */
-export async function scanReceipt(imageBase64: string, mediaType: MediaType): Promise<ReadReceipt> {
-  const r = await post<RawReceipt>('/receipt', { imageBase64, mediaType });
+/**
+ * A receipt → groceries (food items and their prices) or a meal out (the restaurant and
+ * its totals). One photo of a paper receipt, or up to six screenshots of an email or text
+ * receipt. Claude reads it on the server and says which kind it is.
+ */
+export async function scanReceipt(images: { imageBase64: string; mediaType: MediaType }[]): Promise<ReadReceipt> {
+  const r =
+    images.length === 1
+      ? await post<RawReceipt>('/receipt', images[0])
+      : await post<RawReceipt>('/receipt', { kind: 'receipt', images: images.slice(0, MAX_ORDER_SCREENSHOTS) });
   return cleanReceipt(r, typeof r.store === 'string' ? r.store : '');
 }
 

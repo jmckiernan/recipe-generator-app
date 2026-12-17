@@ -441,6 +441,12 @@ off My food and the recipe screens: they live on their own **Spending** page.
   takeout or delivery), next to grocery money this month and for each month since there was
   any, with the share of food money that went to eating out and whether it's heading down
   against your earlier months. Fix a meal's total or take it out from Recent meals out.
+  Scan → Receipt also reads restaurant receipts (a paper one, or up to 6 screenshots of an
+  emailed or texted one): the AI says whether it's groceries or a meal out, and a meal out
+  gets its own review card (place, total with tax and tip, kind, how, people) and is saved
+  to Eating out, never to My food. When the AI isn't sure it asks, and either way can be
+  switched in one tap. Delivery orders from a restaurant go the same way. Accuracy set:
+  `scripts/evals/receipts.ts` (needs an API key; photos are kept out of git).
   Meals out live in their own `meals_out` table (`src/db/mealsOut.ts`,
   `src/domain/mealsOut.ts`), never in prices: they're never food on My food, never a
   recipe's cost, and never count toward the weekly grocery budget. Its own feature
