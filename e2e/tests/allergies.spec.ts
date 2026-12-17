@@ -188,7 +188,7 @@ test.describe('allergies hide food everywhere', () => {
     await app.button(t('common.edit')).first().click();
     watch.dialogAnswer = 'dismiss';
     await app.button(t('common.remove')).click();
-    expect.soft(watch.dialogs.some((d) => d.startsWith('confirm:')), 'a confirm was shown').toBe(true);
+    await expect.poll(() => watch.dialogs.some((d) => d.startsWith('confirm:')), { message: 'a confirm was shown' }).toBe(true);
     // Kept, and still being edited.
     await expect(page.getByPlaceholder(t('account.people.namePlaceholder'))).toHaveValue('Mia');
     await app.button(t('common.cancel')).click();

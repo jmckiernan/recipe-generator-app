@@ -174,7 +174,7 @@ test.describe('households', () => {
     await app.start();
     await app.createHousehold('Maple St');
     await app.button(t('account.household.leaveHousehold')).click();
-    expect(watch.dialogs.length).toBeGreaterThan(0);
+    await expect.poll(() => watch.dialogs.length).toBeGreaterThan(0);
     await expect(page.getByText(t('account.household.inviteCode'), { exact: true })).toBeVisible();
   });
 

@@ -136,6 +136,40 @@ test.describe('changing food', () => {
     await expect(app.foodRows()).toHaveCount(0);
   });
 
+  test('the app asks yes/no in its own dialog, not the browser’s: Escape and a tap outside keep the food, its Delete deletes it', async ({ app, page, t, watch }) => {
+    watch.dialogAnswer = 'leave';
+    let browserBox = false;
+    page.on('dialog', () => (browserBox = true));
+    const row = page.getByRole('button', { name: rowNamed('spinach') });
+    const dialog = page.getByRole('alertdialog');
+    const ask = async () => {
+      await app.button(t('common.delete')).click();
+      await expect(dialog).toBeVisible();
+      await expect(dialog.getByText(t('food.fridge.deleteOneTitle', { name: 'spinach' }), { exact: true })).toBeVisible();
+      await expect(dialog.getByText(t('food.fridge.deleteOneBody'), { exact: true })).toBeVisible();
+      // react-native-web's Modal takes Escape once its fade-in ends; it's marked role=dialog then.
+      await expect(page.getByRole('dialog')).toBeVisible();
+    };
+    await row.click();
+
+    await ask();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(row).toHaveCount(1);
+
+    await ask();
+    await page.mouse.click(4, 4);
+    await expect(dialog).toHaveCount(0);
+    await expect(row).toHaveCount(1);
+
+    await ask();
+    await dialog.getByRole('button', { name: t('common.delete'), exact: true }).click();
+    await expect(row).toHaveCount(0);
+    await expect(app.foodRows()).toHaveCount(2);
+    expect(watch.dialogs).toEqual(Array(3).fill(`confirm: ${t('food.fridge.deleteOneTitle', { name: 'spinach' })}\n\n${t('food.fridge.deleteOneBody')}`));
+    expect(browserBox).toBe(false);
+  });
+
   test('moving food to the freezer changes where it is and pushes its date out', async ({ app, page, t }) => {
     const row = page.getByRole('button', { name: rowNamed('milk') });
     const before = await row.innerText();
