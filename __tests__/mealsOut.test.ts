@@ -15,6 +15,7 @@ import {
   cleanPeople,
   foodMonths,
   likelySaved,
+  mealsByPlace,
   mealCategory,
   samePlace,
   newestFirst,
@@ -210,6 +211,26 @@ describe('the same meal twice', () => {
     expect(likelySaved(saved, { place: 'Chipotle', eatenAt: '2026-12-15', total: 34.95 })).toBeUndefined();
     expect(likelySaved(saved, { place: 'Chipotle', eatenAt: '2026-12-16', total: 50 })).toBeUndefined();
     expect(likelySaved(saved, { place: 'Panera', eatenAt: '2026-12-16', total: 34.95 })).toBeUndefined();
+  });
+});
+
+describe('where the eating-out money went', () => {
+  it('groups visits by restaurant, most spent first, for the months asked', () => {
+    const meals = [
+      meal('2026-12-16', 34.95, { uid: 'a', place: 'CHIPOTLE #1234' }),
+      meal('2026-12-02', 20, { uid: 'b' }),
+      meal('2026-11-20', 15, { uid: 'c' }),
+      meal('2026-12-10', 30, { uid: 'd', place: 'Thai Basil' }),
+      meal('2026-12-11', 99, { uid: 'e', place: 'Paris Bistro', currency: 'EUR' }),
+    ];
+    const dec = mealsByPlace(meals, ['2026-12']);
+    expect(dec.total).toBe(84.95);
+    expect(dec.places.map((p) => [p.place, p.spent, p.share, p.meals.map((m) => m.uid)])).toEqual([
+      ['CHIPOTLE #1234', 54.95, 65, ['a', 'b']],
+      ['Thai Basil', 30, 35, ['d']],
+    ]);
+    expect(mealsByPlace(meals, ['2026-11', '2026-12']).places[0]).toMatchObject({ spent: 69.95, meals: [{ uid: 'a' }, { uid: 'b' }, { uid: 'c' }] });
+    expect(mealsByPlace(meals, ['2026-10'])).toEqual({ total: 0, places: [] });
   });
 });
 

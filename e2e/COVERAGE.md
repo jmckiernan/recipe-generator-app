@@ -87,6 +87,7 @@ Fixed settings:
 | A price and a meal out typed on a paid account → this month's eating-out share and the tax-and-tip note | food › Spending page | ✓ (mobile, desktop, es) |
 | Four months of household prices and meals out (synced in) → this month's share, "down from" the earlier months' average, the chart read out, the month table, recent meals with how many each fed | food › Spending report | ✓ (mobile, desktop, es) |
 | My food → Not groceries on a food from a receipt: the food and its price go (Spending shows 2 lines); plain Delete keeps the price | food › Receipt saved | ✓ (mobile) |
+| Where it went: eating out: restaurants by spend and share (12 months: Chipotle 79% over 3 visits, Thai Basil 21%); a restaurant opens to its visits, a visit to what was bought, its total fix and Remove; a scanned receipt's lines show with their prices | food › Spending report, Spending page, Restaurant receipt | ✓ (mobile, desktop, es) |
 | Restaurant receipt: the Chipotle receipt → Eating out card with $34.95 (tax included), no Add to My food; saved; the same receipt again warns it's saved; My food stays empty | food › Restaurant receipt | ✓ (mobile) |
 | Two screenshots of an emailed receipt → one AI request with both | food › Restaurant receipt | ✓ (mobile) |
 | AI not sure → asks groceries or eating out; switches both ways in one tap | food › Restaurant receipt | ✓ (mobile) |
