@@ -330,8 +330,10 @@ describe('a whole food covers its parts and forms', () => {
     expect(ingredientMatches('garlic cloves', 'garlic')).toBe(true);
     expect(ingredientIs('garlic cloves', 'garlic')).toBe(true);
     expect(ingredientIs('garlic', 'garlic cloves')).toBe(false);
-    // Bottled lemon juice gives no zest, so it doesn't cover a whole lemon.
-    expect(ingredientMatches('lemon juice', 'lemon')).toBe(false);
+    // A recipe's lemon is mostly there for its juice, so bottled lemon juice covers it; it
+    // gives no zest, wedges or slices, though.
+    expect(ingredientMatches('lemon juice', 'lemon')).toBe(true);
+    expect(ingredientMatches('lemon juice', 'lemon zest')).toBe(false);
     // Only eggs as they are give yolks.
     expect(ingredientMatches('hard-boiled eggs', 'egg yolks')).toBe(false);
     expect(ingredientMatches('liquid egg whites', 'egg yolks')).toBe(false);

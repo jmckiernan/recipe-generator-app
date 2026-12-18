@@ -48,6 +48,12 @@ const ALIASES: [RegExp, string][] = [
   [/^(gai lan|kai lan)$/, 'chinese broccoli'],
   [/^rapini$/, 'broccoli rabe'],
   [/^celeriac$/, 'celery root'],
+  [/^(hamburger meat|ground (chuck|round|sirloin))$/, 'ground beef'],
+  [/^((king|tiger|jumbo) )?prawns?$/, 'shrimp'],
+  [/^(tomato ketchup|catsup)$/, 'ketchup'],
+  [/^balsamic$/, 'balsamic vinegar'],
+  [/^romaine( hearts?)?$/, 'romaine lettuce'],
+  [/^sourdough( loaf)?$/, 'sourdough bread'],
   [/^(pork rinds?|chicharrones)$/, 'chicharron'],
 ];
 

@@ -341,6 +341,17 @@ const SAME_FOOD: [RegExp, string][] = [
   [/\bpumpkin puree$/g, 'pumpkin'],
   [/\btomato(?:es)? on the vine$/g, 'vine tomato'],
   [/\b(?:beaten|flattened) rice$/g, 'poha'],
+  // Broth and stock are used the same way: chicken stock does for chicken broth.
+  [/\b(chicken|beef|vegetable|veggie|turkey|bone) stock$/g, '$1 broth'],
+  [/^stock$/g, 'broth'],
+  [/\bchile powder$/g, 'chili powder'],
+  [/\bbbq\b/g, 'barbecue'],
+  [/\bginger root$/g, 'ginger'],
+  [/\bbacon (?:slice|strip|rasher)$/g, 'bacon'],
+  // "Juice of 1 lemon" (the number's gone by now) is lemon juice; "lemon, juiced" too.
+  [/^(?:the )?(juice|zest) of (?:(?:an?|one|half|two|three|a half) )?(lemon|lime|orange)$/g, '$2 $1'],
+  [/\b(lemon|lime|orange) juiced$/g, '$1 juice'],
+  [/\b(lemon|lime|orange) zested$/g, '$1 zest'],
 ];
 
 /** "Chickpeas, canned", "shrimp cooked": how it's kept or made, said after the food. Read as said before it. */
@@ -386,6 +397,8 @@ const matchCore = memoString((name: string): string => {
   const kept = words.filter((w, i) => {
     if (FAT_WORDS.has(w)) return i === words.length - 1;
     if (!DESCRIPTORS.has(w)) return true;
+    // Egg whites are part of the egg, not eggs (PART_OF): a carton of them won't do for eggs.
+    if (w === 'white' && words[i - 1] === 'egg') return true;
     const next = words[i + 1] ?? '';
     if ((w === 'red' || w === 'white' || w === 'yellow') && COLOR_SENSITIVE.has(next)) return true;
     // Deli turkey is cooked, sliced turkey: a recipe asking for it takes roast turkey breast, not raw.
@@ -610,7 +623,25 @@ const GIVES: Record<string, readonly string[]> = {
  * Eggs give a recipe its yolks ("egg white" is already "egg": "white" is a descriptor).
  * Only eggs as they are: hard-boiled, fried and liquid eggs count as eggs, not as yolks.
  */
-const PART_OF: Record<string, string> = { 'egg yolk': 'egg' };
+const PART_OF: Record<string, string> = { 'egg yolk': 'egg', 'egg white': 'egg' };
+
+/** The part PART_OF names, with whatever's said before it: "liquid egg white" is an egg white. */
+function partOf(name: string): string | undefined {
+  for (const part of Object.keys(PART_OF)) if (name === part || name.endsWith(` ${part}`)) return PART_OF[part];
+  return undefined;
+}
+
+/**
+ * Citrus juice does what the fruit is mostly there for: a recipe's lemon or lime is usually
+ * squeezed, so bottled lemon juice covers "lemon" (not its zest, wedges or slices, which name
+ * themselves). Not oranges, which recipes mostly mean to eat.
+ */
+const JUICE_FOR_FRUIT = /^(?:[a-z-]+ )*(lemon|lime) juice$/;
+
+/** True when what you have is lemon or lime juice and the recipe asks for the fruit itself. */
+export function juiceForFruit(inventoryName: string, recipeName: string): boolean {
+  return JUICE_FOR_FRUIT.exec(matchName(inventoryName))?.[1] === matchName(recipeName);
+}
 
 /** The whole food a part comes from, by matching name ("garlic clove" → "garlic", "lemon juice" → "lemon"), or "". */
 function wholeOf(name: string): string {
@@ -639,10 +670,26 @@ export const ingredientMatches = memoPair((inventoryName: string, recipeName: st
   if (freshForDried(inventoryName, recipeName)) return false;
   const a = matchName(inventoryName);
   const b = matchName(recipeName);
-  if (isFood(a, b) || own(PART_OF, b) === a) return true;
+  if (isFood(a, b) || partOf(b) === a) return true;
+  if (juiceForFruit(inventoryName, recipeName)) return true;
   const whole = wholeOf(b);
-  return whole !== '' && isFood(a, whole);
+  if (whole !== '' && isFood(a, whole)) return true;
+  return plainKindOf(a, b);
 });
+
+/**
+ * A staple's everyday kind (STAPLE_KINDS) named in the recipe: olive oil in My Food covers
+ * "extra-virgin olive oil", flour "all-purpose flour" and sugar "granulated sugar", as they
+ * do when they're staples (stapleCovers).
+ */
+function plainKindOf(have: string, want: string): boolean {
+  const words = have.split(' ');
+  const last = words[words.length - 1];
+  const named = want.split(' ');
+  if (!named.includes(last) || compoundOf(want) !== compoundOf(have)) return false;
+  const kinds = [...(own(STAPLE_KINDS, have) ?? []), ...(own(STAPLE_KINDS, last) ?? []), 'pure'];
+  return named.every((w) => words.includes(w) || kinds.includes(w)) && named.length > words.length;
+}
 
 /** "Fresh" in a recipe, not "fresh ground" or "freshly": the herb, not the jar. */
 export const SAYS_FRESH = /\bfresh\b(?! (?:ground|cracked|grated))/;
