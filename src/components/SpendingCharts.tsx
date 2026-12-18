@@ -6,6 +6,7 @@
 
 import { Pressable, Text, View } from 'react-native';
 import { useColors } from './ui';
+import { toggleState } from './a11yState';
 
 export interface MonthBar {
   key: string;
@@ -62,7 +63,7 @@ export function MonthChart({
               onPress={() => onSelect(b.key)}
               accessibilityRole="button"
               accessibilityLabel={b.label}
-              accessibilityState={{ selected: on }}
+              {...toggleState(on)}
               style={{ flex: 1, maxWidth: 56, height: HEIGHT, justifyContent: 'flex-end' }}
             >
               <View
