@@ -217,7 +217,7 @@ export default function SpendingScreen() {
           })}
         </Muted>
       )}
-      <Pressable onPress={() => setTable(!table)} accessibilityRole="button" accessibilityState={{ expanded: table }}>
+      <Pressable onPress={() => setTable(!table)} accessibilityRole="button" aria-expanded={table}>
         <Text style={{ color: C.primary, fontWeight: '600' }}>{t(table ? 'food.spending.report.hideTable' : 'food.spending.report.showTable')}</Text>
       </Pressable>
       {table && (
@@ -521,7 +521,7 @@ function CategoryRow({
       <Pressable
         onPress={onToggle}
         accessibilityRole="button"
-        accessibilityState={{ expanded: open }}
+        aria-expanded={open}
         accessibilityLabel={[t('food.spending.report.categoryA11y', { section: sectionName(c.section), amount, share: c.share }), compare].filter(Boolean).join('. ')}
         style={{ gap: 3 }}
       >
@@ -627,7 +627,7 @@ function FoodRow({ food, open, onToggle, onChanged }: { food: FoodPrices; open: 
   const last = food.purchases[0];
   return (
     <View style={{ gap: 6, borderTopWidth: 1, borderTopColor: C.border, paddingTop: 8 }}>
-      <Pressable onPress={onToggle} accessibilityRole="button" accessibilityState={{ expanded: open }}>
+      <Pressable onPress={onToggle} accessibilityRole="button" aria-expanded={open}>
         <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap', gap: 12 }}>
           <Text style={{ color: C.text, fontWeight: '600', flexShrink: 1 }}>{food.name}</Text>
           <Text style={{ color: C.text }}>{paidLabel(last, t)}</Text>

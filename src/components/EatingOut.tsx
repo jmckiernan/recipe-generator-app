@@ -112,7 +112,7 @@ export function EatingOutCard({
               b: r.eatingOut,
             }))}
           />
-          <Pressable onPress={() => setTable(!table)} accessibilityRole="button" accessibilityState={{ expanded: table }}>
+          <Pressable onPress={() => setTable(!table)} accessibilityRole="button" aria-expanded={table}>
             <Text style={{ color: C.primary, fontWeight: '600' }}>
               {t(table ? 'food.spending.eatingOut.hideTable' : 'food.spending.eatingOut.showTable')}
             </Text>
@@ -234,7 +234,7 @@ function PlaceRow({
       <Pressable
         onPress={onToggle}
         accessibilityRole="button"
-        accessibilityState={{ expanded: open }}
+        aria-expanded={open}
         accessibilityLabel={t('food.spending.eatingOut.placeA11y', { place: place.place, amount, share: place.share, visits })}
         style={{ gap: 3 }}
       >
@@ -306,7 +306,7 @@ function VisitRow({ meal, onChanged }: { meal: MealOut; onChanged: () => Promise
       <Pressable
         onPress={() => setOpen(!open)}
         accessibilityRole="button"
-        accessibilityState={{ expanded: open }}
+        aria-expanded={open}
         accessibilityLabel={t('food.spending.eatingOut.visitA11y', { place: meal.place, day: dayLabel(meal.eatenAt), amount: formatMoney(meal.total) })}
       >
         <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap', gap: 12 }}>
