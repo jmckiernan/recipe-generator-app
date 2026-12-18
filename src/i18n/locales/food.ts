@@ -83,8 +83,6 @@ export const en = {
     expiringSoon: '⏰ Expiring soon',
     report: 'Food report',
     share: "Share what's in my kitchen",
-    shareCopied: 'Copied. Paste it into a message.',
-    shareFailed: 'Couldn’t share or copy the list on this browser.',
     shareHeader: 'In our kitchen:',
     shareLine: '• {name} ({amount}, {place}, use by {date})',
     selected: { one: '{count} item selected', other: '{count} items selected' },
@@ -203,7 +201,6 @@ export const en = {
     copyList: 'Copy list',
     copied: 'List copied.',
     share: 'Share…',
-    shareFailed: 'Couldn’t share or copy the list on this browser.',
   },
   scan: {
     meal: {
@@ -678,8 +675,6 @@ export const es: typeof en = {
     expiringSoon: '⏰ Por vencer',
     report: 'Reporte de comida',
     share: 'Compartir lo que hay en mi cocina',
-    shareCopied: 'Copiado. Pégalo en un mensaje.',
-    shareFailed: 'No se pudo compartir ni copiar la lista en este navegador.',
     shareHeader: 'En nuestra cocina:',
     shareLine: '• {name} ({amount}, {place}, usar antes del {date})',
     selected: { one: '{count} elegido', other: '{count} elegidos' },
@@ -798,7 +793,6 @@ export const es: typeof en = {
     copyList: 'Copiar lista',
     copied: 'Lista copiada.',
     share: 'Compartir…',
-    shareFailed: 'No se pudo compartir ni copiar la lista en este navegador.',
   },
   scan: {
     meal: {

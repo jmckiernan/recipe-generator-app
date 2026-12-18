@@ -21,7 +21,7 @@ import { Button, useColors, Card, Chip, ExpiryBadge, H2, Input, Muted, Row } fro
 import { Columns, Masonry, Page, SectionTitle, Segmented, useMainColumns, useWide } from '../../components/layout';
 import { AnnouncementBanner } from '../../components/AnnouncementBanner';
 import { confirm } from '../../components/confirm';
-import { shareOrCopy } from '../../lib/shareText';
+import { ShareMenu } from '../../components/ShareMenu';
 import { useVoiceAdd } from '../../components/VoiceAdd';
 import { useT } from '../../i18n/LanguageProvider';
 import { makeStyles } from '../../components/useTheme';
@@ -66,7 +66,7 @@ export default function Fridge() {
   const [selecting, setSelecting] = useState(false);
   const [query, setQuery] = useState('');
   const [picked, setPicked] = useState<Set<number>>(new Set());
-  const [shareNote, setShareNote] = useState<string>();
+  const [shareOpen, setShareOpen] = useState(false);
   // After Tossed: an optional "what happened?" for the Food report. Answering or skipping closes it.
   const [tossed, setTossed] = useState<{ uids: string[]; name?: string; count: number; answered?: boolean } | null>(null);
   useEffect(() => {
@@ -132,13 +132,9 @@ export default function Fridge() {
   // while the first launch saves recipes).
   const adding = useRef(false);
   const [saving, setSaving] = useState(false);
-  // Phones open the share sheet; browsers without one copy the list.
-  async function shareKitchen() {
-    setShareNote(undefined);
-    const lines = items.map((i) => t('food.fridge.shareLine', { name: i.name, amount: describeAmount(i), place: placeWord(i.location), date: i.expiresAt }));
-    const outcome = await shareOrCopy(`${t('food.fridge.shareHeader')}\n${lines.join('\n')}`);
-    if (outcome !== 'shared') setShareNote(t(outcome === 'copied' ? 'food.fridge.shareCopied' : 'food.fridge.shareFailed'));
-  }
+  // Share opens FridgeChef's own share menu (components/ShareMenu), the same one recipes use.
+  const kitchenText = () =>
+    [t('food.fridge.shareHeader'), ...items.map((i) => t('food.fridge.shareLine', { name: i.name, amount: describeAmount(i), place: placeWord(i.location), date: i.expiresAt }))].join('\n');
 
   async function add() {
     const typed = text;
@@ -327,8 +323,15 @@ export default function Fridge() {
       />
       {(selecting || tossed) && <View style={{ height: wide ? 90 : 150 }} />}
       {!wide && !selecting && <Button label={t('food.fridge.report')} kind="secondary" onPress={() => router.push('/report')} />}
-      {items.length > 0 && !selecting && <Button label={t('food.fridge.share')} kind="secondary" onPress={() => void shareKitchen()} />}
-      {shareNote && !selecting && <Text style={{ color: C.primary, fontSize: 14 }}>{shareNote}</Text>}
+      {items.length > 0 && !selecting && <Button label={t('food.fridge.share')} kind="secondary" onPress={() => setShareOpen(true)} />}
+      {shareOpen && (
+        <ShareMenu
+          open
+          onClose={() => setShareOpen(false)}
+          heading={t('account.shareMenu.kitchenTitle')}
+          subject={{ title: t('account.shareMenu.kitchenSubject'), text: kitchenText() }}
+        />
+      )}
     </>
   );
 

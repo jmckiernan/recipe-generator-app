@@ -4,6 +4,8 @@
 // link Facebook, Pinterest and X (domain/shareTargets builds those links). "More"
 // still opens the system sheet where there is one, for apps not listed here.
 // The dialog sits in the middle of the screen, like the app's other dialogs.
+// Every Share button in the app opens this menu: recipes, the shopping list, what's in
+// the kitchen, the household invite and the invite-a-friend card.
 
 import { useEffect, useRef, useState } from 'react';
 import { Image, Linking, Modal, Platform, Pressable, Text, View, type ImageSourcePropType } from 'react-native';
@@ -12,6 +14,7 @@ import { canTextFrom, opensWebPage, shareTargets, type ShareSubject, type ShareT
 import type { ShareHow } from '../domain/analytics';
 import { hasSystemShare, systemShare } from '../lib/systemShare';
 import { useT } from '../i18n/LanguageProvider';
+import { REPLAY_PRIVATE } from '../domain/analytics';
 import { Row, useColors } from './ui';
 import type { PressState } from './layout';
 
@@ -40,6 +43,8 @@ type Props = {
   footnote?: string;
   /** Something left the menu: sent to an app or site, the system sheet, or copied. */
   onShared?: (how: ShareHow) => void;
+  /** Hide the preview from web session replays (e.g. a household invite code). */
+  privatePreview?: boolean;
 };
 
 export function ShareMenu(props: Props) {
@@ -51,7 +56,7 @@ export function ShareMenu(props: Props) {
   );
 }
 
-function MenuBody({ onClose, heading, subject, social, footnote, onShared }: Props) {
+function MenuBody({ onClose, heading, subject, social, footnote, onShared, privatePreview }: Props) {
   const { t } = useT();
   const C = useColors();
   const [copied, setCopied] = useState(false);
@@ -149,7 +154,7 @@ function MenuBody({ onClose, heading, subject, social, footnote, onShared }: Pro
             paddingRight: 8,
           }}
         >
-          <Text selectable style={{ flex: 1, fontSize: 14, color: C.textSoft }} numberOfLines={isLink ? 1 : 3} testID="share-menu-preview">
+          <Text selectable style={{ flex: 1, fontSize: 14, color: C.textSoft }} numberOfLines={isLink ? 1 : 3} testID={privatePreview ? `${REPLAY_PRIVATE}-share-menu-preview` : 'share-menu-preview'}>
             {/* Blank lines would waste the preview's three lines. */}
             {isLink ? subject.url!.replace(/^https?:\/\//, '') : subject.text.replace(/\n{2,}/g, '\n')}
           </Text>

@@ -1,12 +1,13 @@
 // "Send to…" on the shopping list (feature 12): hand the unchecked items to a
 // delivery service. Instacart makes one shoppable list page when the server has
 // INSTACART_API_KEY; otherwise the list is copied and Instacart opens to paste it.
-// Walmart gets a search link per item. Copy list and the share sheet always work.
+// Walmart gets a search link per item. Copy list always works; Share opens FridgeChef's
+// own share menu (components/ShareMenu), the same one recipes use.
 
 import { useEffect, useMemo, useState } from 'react';
 import { Linking, Pressable, Text, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
-import { shareOrCopy } from '../lib/shareText';
+import { ShareMenu } from './ShareMenu';
 import { type DeliveryItem, deliveryText, INSTACART_HOME, walmartLinks } from '../domain/delivery';
 import { instacartListUrl, instacartReady } from '../sync/delivery';
 import { useShopLinks } from './useShopLinks';
@@ -35,6 +36,7 @@ export function SendToDelivery({ items, shareText, skipped }: { items: DeliveryI
   // The page made for this exact list; a changed list needs a new page.
   const [made, setMade] = useState<{ text: string; url: string }>();
   const [showWalmart, setShowWalmart] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   // Optional Walmart affiliate ids (Impact), shared with the gear links; Admin → Content can turn these links off.
   const shop = useShopLinks();
   const walmart = shop.ids.walmart;
@@ -50,12 +52,6 @@ export function SendToDelivery({ items, shareText, skipped }: { items: DeliveryI
     const ok = await Clipboard.setStringAsync(text).catch(() => false);
     setNote(ok ? msg : t('food.delivery.copyFailed'));
     return ok;
-  }
-
-  async function share() {
-    setNote(undefined);
-    const outcome = await shareOrCopy(shareText);
-    if (outcome !== 'shared') setNote(t(outcome === 'copied' ? 'food.delivery.copied' : 'food.delivery.shareFailed'));
   }
 
   async function instacart() {
@@ -123,9 +119,22 @@ export function SendToDelivery({ items, shareText, skipped }: { items: DeliveryI
 
       <Row>
         {items.length > 0 && <Button label={t('food.delivery.copyList')} kind="secondary" onPress={() => copy(t('food.delivery.copied'))} />}
-        <Button label={t('food.delivery.share')} kind="secondary" onPress={() => void share()} />
+        <Button
+          label={t('food.delivery.share')}
+          kind="secondary"
+          onPress={() => {
+            setNote(undefined);
+            setShareOpen(true);
+          }}
+        />
       </Row>
       {note && <Text style={{ color: C.primary, fontWeight: '600' }}>{note}</Text>}
+      <ShareMenu
+        open={shareOpen}
+        onClose={() => setShareOpen(false)}
+        heading={t('account.shareMenu.listTitle')}
+        subject={{ title: t('account.shareMenu.listSubject'), text: shareText }}
+      />
     </View>
   );
 }
