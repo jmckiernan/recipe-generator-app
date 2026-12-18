@@ -4,7 +4,7 @@
 import type { InventoryItem, Location, QtyLevel, Recipe, UseAmount } from './types';
 import { classify, GROUPS, type GroupId } from './taxonomy';
 import { t } from '../i18n';
-import { ingredientMatches, matchName, SAYS_DRIED, SAYS_FRESH, wholeFood } from './normalize';
+import { ingredientMatches, juiceForFruit, matchName, SAYS_DRIED, SAYS_FRESH, wholeFood } from './normalize';
 import { daysUntil } from './shelfLife';
 
 const LEVEL_VALUE: Record<QtyLevel, number> = { full: 1, half: 0.5, little: 0.25 };
@@ -64,6 +64,8 @@ export function itemMatches(item: Pick<InventoryItem, 'name' | 'group'> & { loca
   // The same food by name is the same food, whatever its group: "tortilla chips" in the
   // pantry are filed as chips, a recipe's singular "tortilla chip" as tortillas.
   if (matchName(item.name) === matchName(ingredientName)) return true;
+  // Bottled lemon juice is filed with condiments, but it does for a recipe's lemon.
+  if (juiceForFruit(item.name, ingredientName)) return true;
   const gr = classify(ingredientName);
   if (gi === 'other' || gr === 'other' || gi === gr || GROUPS[gi].section === GROUPS[gr].section) return true;
   // Canned tomatoes for crushed or diced ones (a plain "tomato" is fresh), and frozen corn

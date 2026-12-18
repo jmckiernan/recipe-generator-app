@@ -40,7 +40,7 @@ describe('the same food written another way', () => {
     ['jalapeno', 'jalapeno peppers', true],
     ['basil', 'basil leaves', true],
     ['lemon', 'lemon juice', true],
-    ['lemon juice', 'lemon', false],
+    ['lemon juice', 'lemon', true],
   ]);
 });
 

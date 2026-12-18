@@ -4637,6 +4637,29 @@ exports[`golden ranking (en) suggest: high protein, 20 minutes 1`] = `
   },
   {
     "have": [
+      "medium pasta shell",
+      "baby spinach",
+      "parmesan",
+    ],
+    "id": "spinach-ricotta-stuffed-shells-quick",
+    "missing": [
+      "ricotta",
+      "marinara sauce",
+      "shredded mozzarella",
+    ],
+    "reasons": [
+      "Uses up spinach before it expires",
+      "Finishes your leftover parmesan",
+      "Just grab ricotta, marinara sauce, and shredded mozzarella",
+      "Matches what you like",
+    ],
+    "score": 21.166666666666668,
+    "usesExpiring": [
+      "spinach",
+    ],
+  },
+  {
+    "have": [
       "bell pepper",
       "onion",
       "cooked rice",
@@ -12084,6 +12107,29 @@ exports[`golden ranking (es) suggest: high protein, 20 minutes 1`] = `
     "score": 23.5,
     "usesExpiring": [
       "chicken breast",
+    ],
+  },
+  {
+    "have": [
+      "medium pasta shell",
+      "baby spinach",
+      "parmesan",
+    ],
+    "id": "spinach-ricotta-stuffed-shells-quick",
+    "missing": [
+      "ricotta",
+      "marinara sauce",
+      "shredded mozzarella",
+    ],
+    "reasons": [
+      "Aprovecha spinach antes de que venza",
+      "Acaba con lo que te queda de parmesan",
+      "Solo te falta: ricotta, marinara sauce y shredded mozzarella",
+      "Va con tus gustos",
+    ],
+    "score": 21.166666666666668,
+    "usesExpiring": [
+      "spinach",
     ],
   },
   {

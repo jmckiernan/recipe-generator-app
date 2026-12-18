@@ -619,6 +619,8 @@ const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '');
 const INDEX = new Map<string, string>(Object.keys(SPANISH_FOODS).map((k) => [fold(k), k]));
 const FOLDED_DESCRIPTORS = new Set([...DESCRIPTORS].map(fold));
 // Spanish connectors: "pechuga sin piel", "frijoles de lata".
+/** Words that end English food names, never Spanish ones: "chile powder", "jalapeño slices". */
+const ENGLISH_TAIL = /^(?:powder|flakes?|peppers?|sauce|paste|slices?|rings?)$/;
 const ES_GLUE = new Set(['de', 'del', 'la', 'el', 'con', 'sin', 'para']);
 /**
  * Head nouns that are only Spanish, so "queso manchego" or "pollo rostizado" read as Spanish,
@@ -716,6 +718,10 @@ function englishFoodNow(raw: string): string | undefined {
     const rest = words.slice(n).filter((w) => !ES_GLUE.has(w));
     if (!rest.length) return SPANISH_FOODS[head];
     const restKey = lookup(rest);
+    // An English name with a Spanish word in it, only its accent Spanish: "jalapeño pepper" is
+    // a jalapeno pepper, in English order, not "pepper jalapeno".
+    // "Chile powder" and "chile flakes" are English too, though "chile" is also Spanish.
+    if (!restKey && !words.some((w) => ES_GLUE.has(w)) && (!SPANISH_HEADS.has(words[0]) || rest.every((w) => ENGLISH_TAIL.test(w)))) return `${SPANISH_FOODS[head]} ${rest.join(' ')}`;
     const modifier = restKey ? SPANISH_FOODS[restKey] : rest.join(' ');
     return `${modifier} ${SPANISH_FOODS[head]}`;
   }
