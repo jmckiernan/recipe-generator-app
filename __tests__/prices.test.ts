@@ -205,6 +205,26 @@ describe('your price for a food', () => {
     expect(yourPrice('chicken breast')?.from).toHaveLength(3);
   });
 
+  it('says a price is comparable with typical only when the table lists the food', () => {
+    // Trader Joe's, Dec 15: blueberries and cold-pressed juice aren't in the table, so
+    // their "typical" was the berries and juice food groups' rough guesses ($4, $3).
+    setPriceBook([
+      buy({ name: 'blueberry', paid: 6.99, store: "Trader Joe's", boughtAt: daysAgo(2) }),
+      buy({ name: 'cold pressed green juice', paid: 8.58, count: 2, boughtAt: daysAgo(2) }),
+      buy({ name: 'cold pressed green juice', paid: 5.99, boughtAt: daysAgo(2) }),
+      buy({ name: 'milk', paid: 4.49, size: '1 gal', boughtAt: daysAgo(2) }),
+    ]);
+    // Still your price for estimates...
+    expect(yourPrice('blueberry')?.factor).toBeCloseTo(1.75);
+    expect(yourPrice('cold pressed green juice')?.factor).toBeCloseTo(1.715);
+    // ...but not something to call "75% above typical".
+    expect(yourPrice('blueberry')?.comparable).toBe(false);
+    expect(yourPrice('cold pressed green juice')?.comparable).toBe(false);
+    // Milk is in the table, by the cup: a gallon is a fair comparison.
+    expect(yourPrice('milk')).toMatchObject({ comparable: true });
+    expect(yourPrice('milk')?.factor).toBeCloseTo(1.1225);
+  });
+
   it('matches strictly: a chicken breast price never prices rotisserie chicken', () => {
     setPriceBook([buy({ name: 'chicken breast', paid: 13.5, weightLb: 2 })]);
     expect(yourPrice('chicken breast')).toBeDefined();
