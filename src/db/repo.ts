@@ -100,6 +100,13 @@ export interface NewItem {
   priceId?: string;
 }
 
+/** The date we estimate for a food bought on a day, when its package date isn't known. */
+export function estimatedDate(i: { group: GroupId; category: Category; location: Location; opened?: boolean; purchasedAt: string }): string {
+  if (i.group === 'other') return estimateExpiry(i.category, i.location, i.purchasedAt);
+  const today = new Date(i.purchasedAt + 'T12:00:00');
+  return computeExpiry({ group: i.group, location: i.location, opened: i.opened, kind: 'estimated', today }).expiresAt;
+}
+
 export async function addItem(db: Statements, n: NewItem): Promise<void> {
   const group = n.group ?? classify(n.name);
   const g = GROUPS[group];
@@ -110,12 +117,7 @@ export async function addItem(db: Statements, n: NewItem): Promise<void> {
   let estimated = n.expiryEstimated ?? !n.expiresAt;
   let dateKind: DateKind | undefined = n.dateKind;
   if (!expiresAt) {
-    if (group !== 'other') {
-      const r = computeExpiry({ group, location, opened: n.opened, kind: 'estimated', today: new Date(purchasedAt + 'T12:00:00') });
-      expiresAt = r.expiresAt;
-    } else {
-      expiresAt = estimateExpiry(category, location, purchasedAt);
-    }
+    expiresAt = estimatedDate({ group, category, location, opened: n.opened, purchasedAt });
     estimated = true;
     dateKind = 'estimated';
   }

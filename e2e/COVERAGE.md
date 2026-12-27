@@ -74,6 +74,7 @@ Fixed settings:
 | Double-click Add | food | ✓ (was E2E-034) |
 | Enter adds; the chosen place is used (Freezer) | food | ✓ |
 | Pasting a multi-line list | food | ✓ (was E2E-032) |
+| Food bought again is one entry with the total; opened, each purchase has its day and its own date, and is used up on its own | food › changing food | ✓ (mobile, desktop, es) |
 | Used it, Tossed, Delete stay off after a reload; move to freezer pushes the date out; search by part of a name, and no match | food › changing food | ✓ |
 | Yes/no questions on the web use the app's own dialog, never the browser's: Delete on a food asks; Escape and a tap outside keep it; the dialog's Delete deletes it | food › changing food | ✓ (mobile) |
 | Dates: "use by Jan 9", "best by 1/20" with a fixed clock | food › dates | ✓ |

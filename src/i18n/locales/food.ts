@@ -48,6 +48,9 @@ export const en = {
   fridge: {
     title: 'My food',
     toUseSoon: '{count} to use soon',
+    boughtOn: 'Bought {date}',
+    addedOn: 'Added {date}',
+    purchases: { one: '{count} purchase', other: '{count} purchases' },
     tossTitle: 'Toss {items}?',
     tossBody: 'They count as wasted food in your report.',
     toss: 'Toss',
@@ -640,6 +643,9 @@ export const es: typeof en = {
   fridge: {
     title: 'Mi comida',
     toUseSoon: '{count} por usar pronto',
+    boughtOn: 'Comprado el {date}',
+    addedOn: 'Agregado el {date}',
+    purchases: { one: '{count} compra', other: '{count} compras' },
     tossTitle: '¿Tirar {items}?',
     tossBody: 'Cuentan como comida desperdiciada en tu reporte.',
     toss: 'Tirar',

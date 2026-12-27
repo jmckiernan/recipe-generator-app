@@ -119,6 +119,25 @@ test.describe('changing food', () => {
     await expect(app.foodRows()).toHaveCount(3);
   });
 
+  test('food bought again is one entry with the total; open it for each purchase and its own date @desktop @es', async ({ app, page, t }) => {
+    await app.addFood('2 blueberries best by Jan 5 2030');
+    await app.addFood('blueberries');
+    const day = new Date().toLocaleDateString(t('common.cancel') === 'Cancel' ? 'en-US' : 'es-MX', { month: 'short', day: 'numeric', timeZone: 'America/New_York' });
+    const entry = page.getByRole('button', { name: /^(blueberry|blueberries) · 3/ });
+    await expect(entry).toHaveCount(1);
+    await expect(entry).toContainText(t('food.fridge.purchases', { count: 2 }));
+    await expect(app.foodRows()).toHaveCount(4);
+
+    await entry.click();
+    const purchase = page.getByRole('button', { name: new RegExp(`^${t('food.fridge.addedOn', { date: day })} · `) });
+    await expect(purchase).toHaveCount(2);
+    // Using up one purchase leaves the other, now an ordinary row.
+    await purchase.first().click();
+    await app.button(t('food.fridge.tossed')).click();
+    await expect(purchase).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /^(blueberry|blueberries) · 2/ })).toHaveCount(1);
+  });
+
   test('Used it, Tossed and Delete take food off the list, and it stays off after a reload', async ({ app, page, t }) => {
     const steps: [string, string][] = [
       ['milk', t('food.fridge.usedIt')],

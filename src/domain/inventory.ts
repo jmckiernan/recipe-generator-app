@@ -4,7 +4,7 @@
 import type { InventoryItem, Location, QtyLevel, Recipe, UseAmount } from './types';
 import { classify, GROUPS, type GroupId } from './taxonomy';
 import { t } from '../i18n';
-import { ingredientMatches, juiceForFruit, matchName, SAYS_DRIED, SAYS_FRESH, wholeFood } from './normalize';
+import { ingredientMatches, juiceForFruit, matchName, normalizeName, SAYS_DRIED, SAYS_FRESH, wholeFood } from './normalize';
 import { daysUntil } from './shelfLife';
 
 const LEVEL_VALUE: Record<QtyLevel, number> = { full: 1, half: 0.5, little: 0.25 };
@@ -29,6 +29,39 @@ export function fromAmount(total: number): { count: number; qtyLevel: QtyLevel }
   const frac = total - (count - 1);
   const qtyLevel: QtyLevel = frac >= 0.75 ? 'full' : frac >= 0.375 ? 'half' : 'little';
   return { count, qtyLevel };
+}
+
+/** One food on My food, with everything you have of it: each purchase is its own item, with its own dates. */
+export interface FoodEntry {
+  key: string;
+  /** What you called the purchase to use first. */
+  name: string;
+  /** The purchases, in the order given (My food's: soonest date first). Never empty. */
+  items: InventoryItem[];
+}
+
+/**
+ * Food bought more than once is one entry, not one per purchase. The same food in another
+ * place is another entry: frozen blueberries aren't the ones in the fridge.
+ */
+export function foodEntries(items: InventoryItem[]): FoodEntry[] {
+  const byKey = new Map<string, FoodEntry>();
+  for (const i of items) {
+    const key = `${i.location}|${normalizeName(i.name) || i.name}`;
+    const entry = byKey.get(key);
+    if (entry) entry.items.push(i);
+    else byKey.set(key, { key, name: i.name, items: [i] });
+  }
+  return [...byKey.values()];
+}
+
+/** How much there is across purchases: "3", or "2 + ½" when one is half used. */
+export function describeTotal(items: Pick<InventoryItem, 'count' | 'qtyLevel'>[]): string {
+  const partial = items.filter((i) => i.qtyLevel !== 'full');
+  if (partial.length <= 1) {
+    return describeAmount({ count: items.reduce((n, i) => n + i.count, 0), qtyLevel: partial[0]?.qtyLevel ?? 'full' });
+  }
+  return describeAmount(fromAmount(items.reduce((n, i) => n + totalAmount(i), 0)) ?? { count: 1, qtyLevel: 'little' });
 }
 
 export type InventoryChange =
