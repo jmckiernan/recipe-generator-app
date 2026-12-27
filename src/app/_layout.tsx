@@ -6,6 +6,7 @@ import { Stack, useNavigationContainerRef, usePathname, type ErrorBoundaryProps 
 import { SQLiteProvider } from 'expo-sqlite';
 import { FromSQLiteProvider } from '../db/context';
 import { DB_NAME, migrate } from '../db/schema';
+import { repairReceiptDays } from '../db/prices';
 import { repairRefiledItems } from '../db/repo';
 import { gateConnection } from '../db/transaction';
 import { AppDataProvider, useAppData } from '../state';
@@ -166,6 +167,7 @@ function Database({ children }: { children: React.ReactNode }) {
     await migrate(db);
     // Tidying old data must never keep the app from opening.
     await repairRefiledItems(db).catch((e) => console.warn('Could not refile old food', e));
+    await repairReceiptDays(db).catch((e) => console.warn('Could not date food from receipts', e));
     if (Platform.OS === 'web' && typeof window !== 'undefined') sessionStorage.removeItem(RELOADS_KEY);
   }, []);
 

@@ -10,7 +10,7 @@ import { findDate } from '../../domain/noteParser';
 import { addFoodText } from '../../lib/addFoodText';
 import { TYPED_MAX } from '../../domain/typedAmount';
 import { classify, GROUPS, SECTIONS, type GroupId } from '../../domain/taxonomy';
-import { describeAmount, amountAfterUse, isUseSoon, placeLabel, placeWord } from '../../domain/inventory';
+import { describeAmount, describeTotal, amountAfterUse, foodEntries, isUseSoon, placeLabel, placeWord, type FoodEntry } from '../../domain/inventory';
 import type { InventoryItem, Location, QtyLevel } from '../../domain/types';
 import * as repo from '../../db/repo';
 import { deletePurchase } from '../../db/prices';
@@ -24,6 +24,7 @@ import { confirm } from '../../components/confirm';
 import { ShareMenu } from '../../components/ShareMenu';
 import { useVoiceAdd } from '../../components/VoiceAdd';
 import { useT } from '../../i18n/LanguageProvider';
+import { localeTag, t as tr } from '../../i18n';
 import { makeStyles } from '../../components/useTheme';
 
 const LOCATIONS: Location[] = ['fridge', 'freezer', 'pantry'];
@@ -49,7 +50,15 @@ function readDate(t: string): string | undefined {
 const matchesSearch = (i: InventoryItem, q: string) =>
   [i.name, i.brand ?? '', i.notes ?? '', GROUPS[groupId(i)].label, placeLabel(i.location)].some((s) => s.toLowerCase().includes(q));
 
-const isSoon = (i: InventoryItem) => isUseSoon(i);
+const isSoon = (e: FoodEntry) => e.items.some((i) => isUseSoon(i));
+
+/** "Bought Dec 13" off a receipt; "Added Dec 13" for the rest, which you may have had for a while. */
+function sinceLabel(i: InventoryItem): string {
+  const d = new Date(`${i.purchasedAt.slice(0, 10)}T12:00:00`);
+  const thisYear = d.getFullYear() === new Date().getFullYear();
+  const date = d.toLocaleDateString(localeTag(), { month: 'short', day: 'numeric', ...(thisYear ? {} : { year: 'numeric' }) });
+  return tr(i.priceId ? 'food.fridge.boughtOn' : 'food.fridge.addedOn', { date });
+}
 const groupId = (i: InventoryItem) => ((i.group && i.group in GROUPS ? i.group : 'other') as GroupId);
 
 export default function Fridge() {
@@ -62,6 +71,8 @@ export default function Fridge() {
   const voice = useVoiceAdd();
   const [loc, setLoc] = useState<Location | 'auto'>('auto');
   const [open, setOpen] = useState<number | null>(null);
+  /** The food whose purchases are showing. */
+  const [openFood, setOpenFood] = useState<string | null>(null);
   const [view, setView] = useState<'section' | 'place'>('section');
   const [selecting, setSelecting] = useState(false);
   const [query, setQuery] = useState('');
@@ -193,11 +204,20 @@ export default function Fridge() {
     </Card>
   );
 
-  const row = (i: InventoryItem, showPlace: boolean) => (
+  const row = (e: FoodEntry, showPlace: boolean) =>
+    e.items.length === 1 ? (
+      itemRow(e.items[0], showPlace)
+    ) : (
+      <FoodRow key={e.key} entry={e} showPlace={showPlace} open={openFood === e.key} onToggle={() => setOpenFood(openFood === e.key ? null : e.key)}>
+        {e.items.map((i) => itemRow(i, false, true))}
+      </FoodRow>
+    );
+  const itemRow = (i: InventoryItem, showPlace: boolean, purchase = false) => (
     <ItemRow
       key={`${i.id}-${i.expiresAt}`}
       item={i}
       showPlace={showPlace}
+      purchase={purchase}
       open={!selecting && open === i.id}
       selecting={selecting}
       picked={picked.has(i.id)}
@@ -205,32 +225,38 @@ export default function Fridge() {
       onTossed={(uid) => setTossed({ uids: [uid], count: 1, name: i.name })}
     />
   );
-  const header = (title: React.ReactNode, list: InventoryItem[]) => (
-    <SectionTitle
-      right={
-        selecting ? (
-          <Pressable onPress={() => pickAll(list)} accessibilityRole="button" hitSlop={8}>
-            <Text style={{ color: C.primary, fontWeight: '600', fontSize: 14 }}>
-              {list.every((i) => picked.has(i.id)) ? t('common.clear') : t('food.fridge.selectN', { count: list.length })}
-            </Text>
-          </Pressable>
-        ) : (
-          <Muted>{list.length}</Muted>
-        )
-      }
-    >
-      {title}
-    </SectionTitle>
-  );
+  const header = (title: React.ReactNode, entries: FoodEntry[]) => {
+    const list = entries.flatMap((e) => e.items);
+    return (
+      <SectionTitle
+        right={
+          selecting ? (
+            <Pressable onPress={() => pickAll(list)} accessibilityRole="button" hitSlop={8}>
+              <Text style={{ color: C.primary, fontWeight: '600', fontSize: 14 }}>
+                {list.every((i) => picked.has(i.id)) ? t('common.clear') : t('food.fridge.selectN', { count: list.length })}
+              </Text>
+            </Pressable>
+          ) : (
+            <Muted>{entries.length}</Muted>
+          )
+        }
+      >
+        {title}
+      </SectionTitle>
+    );
+  };
   const q = query.trim().toLowerCase();
-  const shown = q ? items.filter((i) => matchesSearch(i, q)) : items;
+  // Selecting picks single purchases (toss last week's, keep today's), so each has its own row then.
+  const foods = selecting ? items.map((i) => ({ key: String(i.id), name: i.name, items: [i] })) : foodEntries(items);
+  const shown = q ? foods.filter((e) => e.items.some((i) => matchesSearch(i, q))) : foods;
   const soonItems = shown.filter(isSoon);
-  const rest = shown.filter((i) => !isSoon(i));
+  const rest = shown.filter((e) => !isSoon(e));
+  const entryGroup = (e: FoodEntry) => groupId(e.items[0]);
 
-  const blocks: { key: string; title: React.ReactNode; content: React.ReactNode; count: number; list: InventoryItem[]; subs: number }[] =
+  const blocks: { key: string; title: React.ReactNode; content: React.ReactNode; count: number; list: FoodEntry[]; subs: number }[] =
     view === 'place'
       ? LOCATIONS.map((l) => {
-          const list = rest.filter((i) => i.location === l);
+          const list = rest.filter((e) => e.items[0].location === l);
           return { key: l, title: (
               <>
                 {LOC_ICON[l]} {placeLabel(l)}
@@ -238,14 +264,14 @@ export default function Fridge() {
             ), count: list.length, list, subs: 0, content: list.map((i) => row(i, false)) };
         }).filter((b) => b.count > 0)
       : SECTIONS.map((sec) => {
-          const list = rest.filter((i) => GROUPS[groupId(i)].section === sec.id);
-          const subs = [...new Set(list.map(groupId))].sort((a, b) => GROUPS[a].label.localeCompare(GROUPS[b].label));
+          const list = rest.filter((e) => GROUPS[entryGroup(e)].section === sec.id);
+          const subs = [...new Set(list.map(entryGroup))].sort((a, b) => GROUPS[a].label.localeCompare(GROUPS[b].label));
           const content =
             subs.length > 1
               ? subs.map((g) => (
                   <View key={g} style={{ gap: 8 }}>
                     <Text style={{ fontSize: 13, fontWeight: '600', color: C.muted, marginTop: 4 }}>{GROUPS[g].label}</Text>
-                    {list.filter((i) => groupId(i) === g).map((i) => row(i, true))}
+                    {list.filter((e) => entryGroup(e) === g).map((e) => row(e, true))}
                   </View>
                 ))
               : list.map((i) => row(i, true));
@@ -303,7 +329,7 @@ export default function Fridge() {
           <Masonry
             columns={Math.max(1, Math.min(2, foodCols))}
             gap={12}
-            blocks={soonItems.map((i) => ({ key: String(i.id), weight: 1, node: row(i, true) }))}
+            blocks={soonItems.map((e) => ({ key: e.items.length > 1 ? e.key : String(e.items[0].id), weight: 1, node: row(e, true) }))}
           />
         </View>
       )}
@@ -341,7 +367,7 @@ export default function Fridge() {
     <View style={{ flex: 1 }}>
       <Page
         title={t('food.fridge.title')}
-        subtitle={items.length ? `${plural(items.length)}${soon ? ` · ${t('food.fridge.toUseSoon', { count: soon })}` : ''}` : undefined}
+        subtitle={items.length ? `${plural(foods.length)}${soon ? ` · ${t('food.fridge.toUseSoon', { count: soon })}` : ''}` : undefined}
         actions={<Button label={t('food.fridge.report')} kind="secondary" onPress={() => router.push('/report')} />}
       >
         <AnnouncementBanner />
@@ -411,11 +437,45 @@ const useFridgeStyles = makeStyles((C) => ({
   barWide: { left: 40, right: 40, bottom: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' },
 }));
 
+/** A food bought more than once: the total, then each purchase when it's open. */
+function FoodRow({ entry, open, onToggle, showPlace, children }: { entry: FoodEntry; open: boolean; onToggle: () => void; showPlace: boolean; children: React.ReactNode }) {
+  const { t } = useT();
+  const C = useColors();
+  // The purchase to use first.
+  const first = entry.items.reduce((a, b) => (b.expiresAt < a.expiresAt ? b : a));
+  const soon = entry.items.filter((i) => isUseSoon(i)).reduce((n, i) => n + i.count, 0);
+  const extra = [
+    showPlace ? placeLabel(first.location) : '',
+    t('food.fridge.purchases', { count: entry.items.length }),
+    soon ? t('food.fridge.toUseSoon', { count: soon }) : '',
+  ];
+  return (
+    <Card>
+      <Pressable onPress={onToggle} accessibilityRole="button" aria-expanded={open}>
+        <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
+          <Text style={{ fontSize: 16, color: C.text, flexShrink: 1, flex: 1 }}>
+            {entry.name} <Text style={{ color: C.muted }}>· {describeTotal(entry.items)}</Text>
+          </Text>
+          <ExpiryBadge expiresAt={first.expiresAt} estimated={first.expiryEstimated} dateKind={first.dateKind} />
+        </Row>
+        <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
+          <Text style={{ fontSize: 13, color: C.muted, flexShrink: 1 }}>{extra.filter(Boolean).join(' · ')}</Text>
+          <Text aria-hidden style={{ color: C.muted }}>
+            {open ? '▴' : '▾'}
+          </Text>
+        </Row>
+      </Pressable>
+      {open && <View style={{ gap: 8, marginTop: 6 }}>{children}</View>}
+    </Card>
+  );
+}
+
 function ItemRow({
   item,
   open,
   onToggle,
   showPlace,
+  purchase,
   selecting,
   picked,
   onTossed,
@@ -424,6 +484,8 @@ function ItemRow({
   open: boolean;
   onToggle: () => void;
   showPlace: boolean;
+  /** One purchase inside its food's entry: named by its day, as the entry has the food's name. */
+  purchase: boolean;
   selecting: boolean;
   picked: boolean;
   /** Tossed: the log entry, for the optional "what happened?". */
@@ -488,6 +550,8 @@ function ItemRow({
   const kind = item.dateKind && item.dateKind !== 'estimated' ? KIND_KEY[item.dateKind] : undefined;
   const extra = [
     showPlace ? placeLabel(item.location) : '',
+    // Off a receipt we know the day it was bought; otherwise it's the day it was added, shown with its buttons.
+    !purchase && (item.priceId || selecting) ? sinceLabel(item) : '',
     item.size ?? '',
     item.brand ?? '',
     item.opened === true ? t('food.state.opened') : item.opened === false ? t('food.state.sealed') : '',
@@ -511,7 +575,7 @@ function ItemRow({
             <View style={[f2.box, picked && f2.boxOn]}>{picked ? <Text aria-hidden style={{ color: C.onPrimary, fontSize: 13, fontWeight: '700' }}>✓</Text> : null}</View>
           )}
           <Text style={{ fontSize: 16, color: C.text, flexShrink: 1, flex: 1 }}>
-            {item.name} <Text style={{ color: C.muted }}>· {describeAmount(item)}</Text>
+            {purchase ? sinceLabel(item) : item.name} <Text style={{ color: C.muted }}>· {describeAmount(item)}</Text>
           </Text>
           <ExpiryBadge expiresAt={item.expiresAt} estimated={item.expiryEstimated} dateKind={item.dateKind} />
         </Row>
@@ -524,6 +588,7 @@ function ItemRow({
       {open && editing && <EditItem item={item} onDone={() => setEditing(false)} />}
       {open && !editing && (
         <View style={{ gap: 8, marginTop: 6 }}>
+          {!purchase && !item.priceId && <Muted>{sinceLabel(item)}</Muted>}
           <Row>
             <Chip label={t('food.fridge.edit')} onPress={() => setEditing(true)} />
             <Chip label={t('food.fridge.usedHalf')} onPress={() => use('half')} />
