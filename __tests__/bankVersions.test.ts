@@ -58,8 +58,10 @@ describe('bank versions', () => {
       id: i + 1, name, category: 'other', location: 'fridge', count: 1, qtyLevel: 'full',
       purchasedAt: '2026-12-08', expiresAt: '2026-12-20', expiryEstimated: true,
     }));
+    // On a fixed day, before the food's expiry: run on a later day, the food is past it and nothing matches.
+    const today = new Date('2026-12-10T18:00:00');
     const pick = (filters: Parameters<typeof suggest>[4]) =>
-      suggest(withVersions([curry], versions, filters), fridge, profile, [], filters).map((s) => s.recipe.id);
+      suggest(withVersions([curry], versions, filters), fridge, profile, [], filters, today).map((s) => s.recipe.id);
     expect(pick({ canBuy: 0 })).toEqual(['chicken-curry']);
     expect(pick({ canBuy: 0, maxMinutes: 30 })).toEqual(['chicken-curry-quick']);
     // 26 g isn't high protein by the recipe's own numbers; the 44 g version is.
