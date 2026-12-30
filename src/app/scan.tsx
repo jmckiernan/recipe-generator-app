@@ -13,16 +13,14 @@ import { useAppData } from '../state';
 import { lookupBarcode, productPlace, type Product } from '../domain/barcode';
 import { categorize, estimateExpiry, toISODate } from '../domain/shelfLife';
 import type { Location } from '../domain/types';
-import { aiConfigured, MAX_ORDER_SCREENSHOTS, scanFoodPhoto, scanOrder, scanReceipt, type Quota, type ReadReceipt, type ReceiptItem } from '../ai/client';
+import { aiConfigured, MAX_ORDER_SCREENSHOTS, scanOrder, scanReceipt, type ReadReceipt, type ReceiptItem } from '../ai/client';
 import { addReceipt } from '../db/prices';
 import { cleanPrice, formatMoney, HOME_CURRENCY } from '../domain/prices';
 import { STORE_MEALS, storeForBrand, storeName } from '../data/storeMeals';
 import { mealsUsing } from '../domain/storeMeals';
 import { shrinkForUpload } from '../lib/shrinkImage';
 import { compressPhoto } from '../lib/compressPhoto';
-import { photoRows, type ReviewRow } from '../domain/foodReview';
-import { aiRequestsLeft } from '../domain/quota';
-import { FoodReview } from '../components/FoodReview';
+import { FoodPhoto } from '../components/FoodPhoto';
 import { MealOutReview } from '../components/MealOutReview';
 import type { MealSource } from '../domain/mealsOut';
 import { PaidLock } from '../components/PaidLock';
@@ -48,7 +46,7 @@ export default function Scan() {
         <Chip label={t('food.scan.order')} active={mode === 'order'} onPress={() => setMode('order')} />
         <Chip label={t('food.scan.photo')} active={mode === 'photo'} onPress={() => setMode('photo')} />
       </Row>
-      {mode === 'barcode' ? <BarcodeScan /> : mode === 'photo' ? <FoodPhotoScan /> : <ReceiptScan key={mode} kind={mode} />}
+      {mode === 'barcode' ? <BarcodeScan /> : mode === 'photo' ? <FoodPhoto /> : <ReceiptScan key={mode} kind={mode} />}
     </Page>
   );
 }
@@ -558,101 +556,6 @@ function ReceiptScan({ kind }: { kind: Reading }) {
             </Pressable>
           )}
         </Card>
-      )}
-    </>
-  );
-}
-
-// ---------- Photo of food (fridge shelf, pantry, grocery haul) ----------
-
-function FoodPhotoScan() {
-  const { t } = useT();
-  // Opened from the first-run setup: go back there after adding.
-  const C = useColors();
-  const fromSetup = useLocalSearchParams<{ from?: string }>().from === 'setup';
-  const locked = useFeatureLocked('food_photo');
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string>();
-  const [rows, setRows] = useState<ReviewRow[]>();
-  const [quota, setQuota] = useState<Quota>();
-  const [round, setRound] = useState(0);
-
-  async function pick(fromCamera: boolean) {
-    setError(undefined);
-    // No base64 here: the photo is shrunk on the device first, then read.
-    const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 1 };
-    if (fromCamera && Platform.OS !== 'web') {
-      const perm = await ImagePicker.requestCameraPermissionsAsync();
-      if (!perm.granted) return setError(t('food.scan.cameraFood'));
-    }
-    const res = fromCamera ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
-    const asset = res.canceled ? undefined : res.assets[0];
-    if (!asset) return;
-    setBusy(true);
-    setRows(undefined);
-    try {
-      const base64 = await compressPhoto(asset);
-      const r = await scanFoodPhoto(base64, 'image/jpeg');
-      if (r.quota) setQuota(r.quota);
-      if (!r.items.length) setError(t('food.scan.noFood'));
-      else {
-        setRows(photoRows(r.items));
-        setRound((n) => n + 1);
-      }
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  if (!aiConfigured()) {
-    return (
-      <Card>
-        <H2>{t('food.scan.photoNeedsAi')}</H2>
-        <Muted>{t('food.needsAiUrl')}</Muted>
-      </Card>
-    );
-  }
-  if (locked) {
-    return (
-      <Card>
-        <PaidLock feature="food_photo" />
-      </Card>
-    );
-  }
-
-  const left = aiRequestsLeft(quota);
-  return (
-    <>
-      <Card>
-        <Muted>{t('food.scan.photoHint')}</Muted>
-        <Row>
-          <View style={{ flex: 1 }}>
-            <Button label={t('food.takePhoto')} onPress={() => pick(true)} disabled={busy} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Button label={t('food.fromPhotos')} kind="secondary" onPress={() => pick(false)} disabled={busy} />
-          </View>
-        </Row>
-        {busy && (
-          <Row>
-            <ActivityIndicator color={C.primary} />
-            <Muted>{t('food.scan.looking')}</Muted>
-          </Row>
-        )}
-        {error && <Text style={{ color: C.danger }}>{error}</Text>}
-        {left && !error && <Muted>{left}</Muted>}
-      </Card>
-      {rows && (
-        <FoodReview
-          key={round}
-          title={t('food.scan.reviewTitle')}
-          hint={t('food.scan.reviewHint')}
-          rows={rows}
-          onAdded={() => (fromSetup && router.canGoBack() ? router.back() : router.replace('/fridge'))}
-          onCancel={() => setRows(undefined)}
-        />
       )}
     </>
   );

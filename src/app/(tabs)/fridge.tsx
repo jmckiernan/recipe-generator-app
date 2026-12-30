@@ -66,7 +66,7 @@ export default function Fridge() {
   const f = useFridgeStyles();
   const C = useColors();
   const db = useSQLiteContext();
-  const { items, refresh } = useAppData();
+  const { items, photoUndo, refresh } = useAppData();
   const [text, setText] = useState('');
   const voice = useVoiceAdd();
   const [loc, setLoc] = useState<Location | 'auto'>('auto');
@@ -278,8 +278,34 @@ export default function Fridge() {
           return { key: sec.id, title: `${sec.icon} ${sec.label}`, count: list.length, list, subs: subs.length > 1 ? subs.length : 0, content };
         }).filter((b) => b.count > 0);
 
+  async function closePhotoUndo(undo: boolean) {
+    await (undo ? repo.undoPhotoFood(db) : repo.forgetPhotoUndo(db));
+    await refresh();
+  }
   const lists = (
     <>
+      {photoUndo && !selecting && (
+        <Card>
+          <View accessibilityLiveRegion="polite" style={{ gap: 4 }}>
+            <Text style={{ color: C.text, fontWeight: '700', fontSize: 15 }}>
+              {photoUndo.replaced.length
+                ? t('food.photo.undoReplaced', { places: photoUndo.replaced.map(placeWord).join(', ') })
+                : t('food.photo.undoCombined')}
+            </Text>
+            <Muted>
+              {[
+                t('food.photo.undoFoods', { count: photoUndo.foods }),
+                ...(photoUndo.removed ? [t('food.photo.undoRemoved', { count: photoUndo.removed })] : []),
+              ].join(' · ')}
+            </Muted>
+            <Muted>{t('food.photo.undoHint')}</Muted>
+          </View>
+          <Row>
+            <Chip label={t('food.photo.undo')} active onPress={() => void closePhotoUndo(true)} />
+            <Chip label={t('food.photo.undoKeep')} onPress={() => void closePhotoUndo(false)} />
+          </Row>
+        </Card>
+      )}
       {items.length === 0 && <Muted>{t('food.fridge.empty')}</Muted>}
       {items.length > 0 && (
         <View style={{ justifyContent: 'center' }}>

@@ -2,7 +2,7 @@
 // change amounts, and pick fridge / freezer / pantry. Adding goes through the
 // same repo.addItems as quick add, so each food gets a category and an estimated expiry.
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useSQLiteContext } from '../db/context';
 import { useAppData } from '../state';
@@ -30,7 +30,6 @@ export function FoodReview({
   onCancel?: () => void;
 }) {
   const { t } = useT();
-  const C = useColors();
   const db = useSQLiteContext();
   const { refresh } = useAppData();
   const [rows, setRows] = useState(initial);
@@ -56,51 +55,60 @@ export function FoodReview({
       <H2>{title}</H2>
       <Muted>{hint ?? t('food.review.hint')}</Muted>
       {rows.map((r) => (
-        <View
-          key={r.key}
-          style={{ gap: 6, paddingVertical: 6, borderTopWidth: 1, borderTopColor: C.border, opacity: r.keep ? 1 : 0.55 }}
-        >
-          <Row style={{ flexWrap: 'nowrap' }}>
-            <Pressable
-              accessibilityRole="checkbox"
-              accessibilityLabel={t('food.review.keep', { name: r.name })}
-              aria-checked={r.keep}
-              onPress={() => set(r.key, { keep: !r.keep })}
-              hitSlop={8}
-            >
-              <Text style={{ fontSize: 22, color: r.keep ? C.primary : C.muted }}>{r.keep ? '☑' : '☐'}</Text>
-            </Pressable>
-            <Input
-              value={r.name}
-              onChangeText={(name) => set(r.key, { name })}
-              accessibilityLabel={t('food.review.foodName')}
-              style={{ flex: 2, minWidth: 0 }}
-            />
-            <Input
-              value={r.amount}
-              onChangeText={(amount) => set(r.key, { amount })}
-              placeholder={t('food.review.amt')}
-              accessibilityLabel={t('food.review.amountOf', { name: r.name })}
-              style={{ flex: 1, minWidth: 0 }}
-            />
-            <Input
-              value={String(r.count)}
-              onChangeText={(v) => set(r.key, { count: parseInt(v.replace(/\D/g, ''), 10) || 1 })}
-              keyboardType="number-pad"
-              accessibilityLabel={t('food.review.howMany', { name: r.name })}
-              style={{ width: 52 }}
-            />
-          </Row>
-          <Row>
-            {PLACES.map((l) => (
-              <Chip key={l} label={placeWord(l)} active={r.location === l} onPress={() => set(r.key, { location: l })} />
-            ))}
-          </Row>
-        </View>
+        <ReviewRowFields key={r.key} row={r} onChange={(patch) => set(r.key, patch)} />
       ))}
       <Button label={busy ? t('food.adding') : t('food.addCount', { count: foods.length })} onPress={add} disabled={!foods.length || busy} />
       {onCancel && <Button label={t('food.review.startOver')} kind="secondary" onPress={onCancel} />}
       <Muted>{t('food.review.expiryNote')}</Muted>
     </Card>
+  );
+}
+
+/** One food to check: keep it or not, its name, amount, count and place. `children` go under it. */
+export function ReviewRowFields({ row: r, onChange, children }: { row: ReviewRow; onChange: (patch: Partial<ReviewRow>) => void; children?: ReactNode }) {
+  const { t } = useT();
+  const C = useColors();
+  return (
+    <View
+      style={{ gap: 6, paddingVertical: 6, borderTopWidth: 1, borderTopColor: C.border, opacity: r.keep ? 1 : 0.55 }}
+    >
+      <Row style={{ flexWrap: 'nowrap' }}>
+        <Pressable
+          accessibilityRole="checkbox"
+          accessibilityLabel={t('food.review.keep', { name: r.name })}
+          aria-checked={r.keep}
+          onPress={() => onChange({ keep: !r.keep })}
+          hitSlop={8}
+        >
+          <Text style={{ fontSize: 22, color: r.keep ? C.primary : C.muted }}>{r.keep ? '☑' : '☐'}</Text>
+        </Pressable>
+        <Input
+          value={r.name}
+          onChangeText={(name) => onChange({ name })}
+          accessibilityLabel={t('food.review.foodName')}
+          style={{ flex: 2, minWidth: 0 }}
+        />
+        <Input
+          value={r.amount}
+          onChangeText={(amount) => onChange({ amount })}
+          placeholder={t('food.review.amt')}
+          accessibilityLabel={t('food.review.amountOf', { name: r.name })}
+          style={{ flex: 1, minWidth: 0 }}
+        />
+        <Input
+          value={String(r.count)}
+          onChangeText={(v) => onChange({ count: parseInt(v.replace(/\D/g, ''), 10) || 1 })}
+          keyboardType="number-pad"
+          accessibilityLabel={t('food.review.howMany', { name: r.name })}
+          style={{ width: 52 }}
+        />
+      </Row>
+      <Row>
+        {PLACES.map((l) => (
+          <Chip key={l} label={placeWord(l)} active={r.location === l} onPress={() => onChange({ location: l })} />
+        ))}
+      </Row>
+      {children}
+    </View>
   );
 }

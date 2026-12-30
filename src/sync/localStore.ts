@@ -419,6 +419,8 @@ export function sqliteLocalStore(db: Db): LocalStore {
  */
 export async function prepareForHousehold(db: Db, tables: Table[] = TABLES): Promise<void> {
   await inTransaction(db, async (tx) => {
+    // Undoing a photo from before would bring back food rows that belong to the old household.
+    if (tables.includes('items')) await tx.runAsync("DELETE FROM settings WHERE key = 'photo_undo'");
     for (const t of tables) {
       if (t === 'bookmarks') {
         // Upload your bookmarks; an un-bookmark (or a like) was never shared, so there's nothing to send for it.

@@ -38,6 +38,7 @@ import { listPeople } from './db/people';
 import { listPurchases } from './db/prices';
 import { listMealsOut } from './db/mealsOut';
 import type { MealOut } from './domain/mealsOut';
+import type { PhotoUndo } from './domain/photoStock';
 import type { Purchase } from './domain/prices';
 import { setPriceBook } from './domain/cost';
 import { loadSavedMembers, type SavedMembers } from './db/householdMembers';
@@ -117,6 +118,8 @@ interface AppData {
   purchases: Purchase[];
   /** Meals out you (or the household) saved, newest first (domain/mealsOut). Never in a cost estimate. */
   mealsOut: MealOut[];
+  /** The last food photo saved, while it can be undone (repo.undoPhotoFood). */
+  photoUndo: PhotoUndo | null;
   refresh: () => Promise<void>;
   /** A food recipe by id (or a version of one). Never a drink: see findDrink. */
   findRecipe: (id: string) => Recipe | undefined;
@@ -152,6 +155,7 @@ interface Loaded {
   savedMembers: SavedMembers | null;
   purchases: Purchase[];
   mealsOut: MealOut[];
+  photoUndo: PhotoUndo | null;
 }
 
 /**
@@ -161,7 +165,7 @@ interface Loaded {
 const APP_RECIPE_IDS = new Set([...BUILTIN_RECIPES, ...BUILTIN_DRINKS, ...COCKTAILS, ...STORE_MEALS].map((r) => r.id));
 
 async function loadAll(db: SQLiteDatabase): Promise<Loaded> {
-  const [items, profile, ratings, marks, userCollections, mealPrepChoices, savedRecipes, recentCooks, stats, shopping, usedCounts, today, appSettings, people, savedMembers, purchases, mealsOut] = await Promise.all([
+  const [items, profile, ratings, marks, userCollections, mealPrepChoices, savedRecipes, recentCooks, stats, shopping, usedCounts, today, appSettings, people, savedMembers, purchases, mealsOut, photoUndo] = await Promise.all([
     repo.listItems(db),
     repo.getProfile(db),
     repo.listRatings(db),
@@ -179,8 +183,9 @@ async function loadAll(db: SQLiteDatabase): Promise<Loaded> {
     loadSavedMembers(db),
     listPurchases(db),
     listMealsOut(db),
+    repo.getPhotoUndo(db),
   ]);
-  return { items, profile, ratings, marks, userCollections, mealPrepChoices, savedRecipes, recentCooks, stats, shopping, usedCounts, today, appSettings, people, savedMembers, purchases, mealsOut };
+  return { items, profile, ratings, marks, userCollections, mealPrepChoices, savedRecipes, recentCooks, stats, shopping, usedCounts, today, appSettings, people, savedMembers, purchases, mealsOut, photoUndo };
 }
 
 const NOTHING_LOADED: Loaded = {
@@ -201,6 +206,7 @@ const NOTHING_LOADED: Loaded = {
   savedMembers: null,
   purchases: [],
   mealsOut: [],
+  photoUndo: null,
 };
 const NO_BANK: BankRecipes = { recipes: [], variants: new Map<string, Recipe>() };
 const NO_MEMBERS: Member[] = [];
