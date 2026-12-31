@@ -673,6 +673,53 @@ test.describe('Online order', () => {
   });
 });
 
+test.describe('Food photo', () => {
+  const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+
+  /** My food has milk and yogurt in the fridge and rice in the pantry; the test photo shows milk, spinach and peas. */
+  async function photo(app: App, page: Page, t: T, email: string) {
+    await app.injectSession(email);
+    await app.start('/fridge');
+    await app.addFood('2 milk\nyogurt\nrice');
+    await expect(app.foodRows()).toHaveCount(3);
+    await app.open('/scan?mode=photo');
+    const chooser = page.waitForEvent('filechooser');
+    await app.button(t('food.fromPhotos')).click();
+    await (await chooser).setFiles([{ name: 'fridge.png', mimeType: 'image/png', buffer: PNG }]);
+    await expect(page.getByLabel(t('food.review.keep', { name: 'spinach' }), { exact: true })).toBeVisible();
+  }
+
+  test('Replace clears only the fridge, and Undo brings it all back @es', async ({ app, page, t }) => {
+    await photo(app, page, t, 'photo-replace@e2e.test');
+    await app.button(t('food.photo.replace')).click();
+    await expect(page.getByText(t('food.photo.replaceHint', { count: 2 }), { exact: true })).toBeVisible();
+    await app.button(t('food.photo.save')).click();
+    await expect(page).toHaveURL(/\/fridge$/);
+    // Milk, spinach and peas from the photo, and the pantry's rice; the yogurt is gone.
+    await expect(app.foodRows()).toHaveCount(4);
+    await expect(app.foodRows().filter({ hasText: 'rice' })).toHaveCount(1);
+    await expect(app.foodRows().filter({ hasText: 'yogurt' })).toHaveCount(0);
+
+    await page.reload();
+    await app.button(t('food.photo.undo')).click();
+    await expect(app.foodRows()).toHaveCount(3);
+    await expect(app.foodRows().filter({ hasText: 'yogurt' })).toHaveCount(1);
+    await expect(app.button(t('food.photo.undo'))).toHaveCount(0);
+  });
+
+  test('Combine asks about food already on the list before it saves', async ({ app, page, t }) => {
+    await photo(app, page, t, 'photo-combine@e2e.test');
+    await expect(page.getByText(t('food.photo.already', { name: 'milk', amount: '2' }), { exact: true })).toBeVisible();
+    await expect(app.button(t('food.photo.save'))).toBeDisabled();
+    await app.button(t('food.photo.replaceOne')).click();
+    await app.button(t('food.photo.save')).click();
+    await expect(page).toHaveURL(/\/fridge$/);
+    await expect(app.foodRows()).toHaveCount(5);
+    await expect(app.foodRows().filter({ hasText: 'milk' })).toHaveCount(1);
+    await expect(app.foodRows().filter({ hasText: 'yogurt' })).toHaveCount(1);
+  });
+});
+
 test.describe('Receipt saved', () => {
   const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 

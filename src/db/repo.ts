@@ -14,6 +14,7 @@ import type {
   StoreId,
 } from '../domain/types';
 import type { InventoryChange } from '../domain/inventory';
+import { PHOTO_UNDO_DAYS, planPhoto, type PhotoRow, type PhotoUndo } from '../domain/photoStock';
 import { TOSS_REASONS, type CookEvent, type LogEvent, type TossReason } from '../domain/insights';
 import { addDays, categorize, defaultLocation, estimateExpiry, toISODate } from '../domain/shelfLife';
 import { bakeKeeping, doughName, DOUGH_FREEZER_DAYS, freezerDaysFor, stored } from '../domain/bakeKeeping';
@@ -72,7 +73,7 @@ const toItem = (r: ItemRow): InventoryItem => ({
 
 // ---------- Inventory ----------
 
-export async function listItems(db: SQLiteDatabase): Promise<InventoryItem[]> {
+export async function listItems(db: Statements): Promise<InventoryItem[]> {
   const rows = await db.getAllAsync<ItemRow>('SELECT * FROM items WHERE deleted = 0 ORDER BY expires_at ASC');
   return rows.map(toItem);
 }
@@ -98,6 +99,8 @@ export interface NewItem {
   useSoon?: boolean;
   /** The receipt line it came off (addReceipt). */
   priceId?: string;
+  /** Its id for household sync; made here when not given. */
+  uid?: string;
 }
 
 /** The date we estimate for a food bought on a day, when its package date isn't known. */
@@ -124,7 +127,8 @@ export async function addItem(db: Statements, n: NewItem): Promise<void> {
   await db.runAsync(
     `INSERT INTO items (uid, name, category, location, count, qty_level, purchased_at, expires_at, expiry_estimated,
        grp, brand, size, opened, date_kind, notes, use_soon, price_id, updated_at, dirty)
-     VALUES (${UUID_SQL}, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`,
+     VALUES (COALESCE(?, ${UUID_SQL}), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`,
+    n.uid ?? null,
     n.name,
     category,
     location,
@@ -310,6 +314,104 @@ export async function deleteItems(db: SQLiteDatabase, ids: number[]): Promise<vo
   const t = now();
   await inTransaction(db, async (tx) => {
     for (const id of ids) await tx.runAsync('UPDATE items SET deleted = 1, dirty = 1, updated_at = ? WHERE id = ?', t, id);
+  });
+}
+
+// ---------- Food photos (domain/photoStock) ----------
+
+const PHOTO_UNDO = 'photo_undo';
+
+/** What undo needs: the rows as they were, and the foods the photo added. */
+interface SavedPhotoUndo extends PhotoUndo {
+  rows: Record<string, string | number | null>[];
+  added: string[];
+}
+
+/**
+ * Save a photo's food, with the places set to Replace cleared first. All or nothing, and the
+ * list as it was is kept for undoPhotoFood. Food that comes off isn't logged as used or tossed.
+ */
+export async function savePhotoFood(db: SQLiteDatabase, rows: PhotoRow[], replaced: Location[]): Promise<void> {
+  await inTransaction(db, async (tx) => {
+    const plan = planPhoto(rows, await listItems(tx), new Set(replaced));
+    const t = now();
+    const before: SavedPhotoUndo['rows'] = [];
+    for (const id of [...plan.update.map((u) => u.id), ...plan.remove]) {
+      const row = await tx.getFirstAsync<SavedPhotoUndo['rows'][number]>('SELECT * FROM items WHERE id = ?', id);
+      if (row) before.push(row);
+    }
+    for (const id of plan.remove) await tx.runAsync('UPDATE items SET deleted = 1, dirty = 1, updated_at = ? WHERE id = ?', t, id);
+    for (const u of plan.update) {
+      await tx.runAsync(
+        'UPDATE items SET count = ?, qty_level = ?, size = COALESCE(?, size), dirty = 1, updated_at = ? WHERE id = ?',
+        u.count,
+        u.qtyLevel,
+        u.size ?? null,
+        t,
+        u.id,
+      );
+    }
+    const added: string[] = [];
+    for (const n of plan.add) {
+      const { uid } = (await tx.getFirstAsync<{ uid: string }>(`SELECT ${UUID_SQL} AS uid`))!;
+      await addItem(tx, { ...n, uid });
+      added.push(uid);
+    }
+    const foods = rows.filter((r) => r.keep && r.name.trim()).length;
+    const undo: SavedPhotoUndo = { at: t, replaced, foods, removed: plan.removedFoods, rows: before, added };
+    await tx.runAsync(
+      'INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value',
+      PHOTO_UNDO,
+      JSON.stringify(undo),
+    );
+  });
+}
+
+async function readPhotoUndo(db: Statements): Promise<SavedPhotoUndo | null> {
+  const row = await db.getFirstAsync<{ value: string }>('SELECT value FROM settings WHERE key = ?', PHOTO_UNDO);
+  if (!row) return null;
+  try {
+    const u = JSON.parse(row.value) as SavedPhotoUndo;
+    const age = Date.now() - Date.parse(u.at);
+    return age < PHOTO_UNDO_DAYS * 864e5 && Array.isArray(u.rows) && Array.isArray(u.added) ? u : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The last photo save, while it can still be undone. */
+export async function getPhotoUndo(db: Statements): Promise<PhotoUndo | null> {
+  const u = await readPhotoUndo(db);
+  return u && { at: u.at, replaced: u.replaced, foods: u.foods, removed: u.removed };
+}
+
+/** Keep the list as the photo left it: the undo goes away. */
+export async function forgetPhotoUndo(db: SQLiteDatabase): Promise<void> {
+  await db.runAsync('DELETE FROM settings WHERE key = ?', PHOTO_UNDO);
+}
+
+/**
+ * Put the list back as it was before the last photo: what it took off or changed returns with
+ * its dates and price, and what it added goes. Food added since by other means stays.
+ */
+export async function undoPhotoFood(db: SQLiteDatabase): Promise<void> {
+  await inTransaction(db, async (tx) => {
+    const u = await readPhotoUndo(tx);
+    if (!u) return;
+    const t = now();
+    for (const uid of u.added) await tx.runAsync('UPDATE items SET deleted = 1, dirty = 1, updated_at = ? WHERE uid = ? AND deleted = 0', t, uid);
+    for (const row of u.rows) {
+      // Household sync may have purged the deleted row by now, so it's put back whole.
+      const { id: _id, ...rest } = row;
+      const values = { ...rest, deleted: 0, dirty: 1, updated_at: t };
+      const cols = Object.keys(values);
+      await tx.runAsync(
+        `INSERT INTO items (${cols.join(', ')}) VALUES (${cols.map(() => '?').join(', ')})
+         ON CONFLICT(uid) DO UPDATE SET ${cols.filter((c) => c !== 'uid').map((c) => `${c} = excluded.${c}`).join(', ')}`,
+        ...Object.values(values),
+      );
+    }
+    await tx.runAsync('DELETE FROM settings WHERE key = ?', PHOTO_UNDO);
   });
 }
 

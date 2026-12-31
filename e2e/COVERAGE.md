@@ -326,7 +326,7 @@ Switches reaching the app and the server are in §4 and §12: a feature switched
 ## Not covered, and why
 
 - **Native builds (iOS/Android).** The suite runs the web export. Native-only paths aren't exercised: camera and barcode scanning, the share sheet, notifications, "manage on the web" notices, SQLite on device.
-- **Scan.** Barcode (needs a camera), receipt photo, food photo: the screen opens. The receipt and food-photo routes are covered at the API (§12). Online order screenshots and a receipt photo are driven end to end (food › Online order, food › Receipt saved).
+- **Scan.** Barcode (needs a camera), receipt photo, food photo: the screen opens. The receipt and food-photo routes are covered at the API (§12). A food photo (Replace, Combine, Undo), online order screenshots and a receipt photo are driven end to end (food › Food photo, food › Online order, food › Receipt saved).
 - **Web recipes and videos.** Find on my sites, fetch a recipe page, YouTube and Instagram: the screens open, Find on my sites' food chips are driven (§7), and find-recipes is covered at the API. YouTube search, its written-recipe hints and the AI-written fallback are driven (`videos`, §12). The site search itself, page-fetching, a successful "Get recipe" and Instagram aren't driven.
 - **Import a list, the rest of the Food report** (trend, money, cooking, tips: unit-tested in `__tests__/insights.test.ts`), **New recipe, Meal prep's servings, buy-per-dish and treat options, cook mode steps and timers, recipe actions** (rate, favorite, notes, I made this, swaps). Not driven (time). Their screens open by URL and from the sidebar.
 - **Shopping list actions** (check off, clear, move to My Food, Send to…) and **Running low**. Not driven (time).
