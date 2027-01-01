@@ -421,14 +421,27 @@ test.describe('Spending page', () => {
 });
 
 test.describe('Spending report', () => {
-  /** "2026-12-05" for a day of the month `ago` months back, local time. */
+  /**
+   * Today as the app sees it: in the browser's time zone, not this test's. On the evening
+   * of the last day of a month in New York it's already next month in UTC, and months
+   * worked out here would be one ahead of the app's.
+   */
+  const appToday = () => {
+    const timeZone = test.info().project.use.timezoneId ?? 'America/New_York';
+    const [y, m, d] = new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' })
+      .format(new Date())
+      .split('-')
+      .map(Number);
+    return new Date(y, m - 1, d);
+  };
+  /** "2026-12-05" for a day of the month `ago` months back, as the app counts months. */
   const dayOf = (ago: number, d: number) => {
-    const now = new Date();
+    const now = appToday();
     const x = new Date(now.getFullYear(), now.getMonth() - ago, d);
     return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
   };
   const monthName = (ago: number, lang: string, opts: Intl.DateTimeFormatOptions) => {
-    const now = new Date();
+    const now = appToday();
     return new Date(now.getFullYear(), now.getMonth() - ago, 1).toLocaleDateString(lang === 'es' ? 'es-MX' : 'en-US', opts);
   };
 
