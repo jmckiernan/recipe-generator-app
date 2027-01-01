@@ -12,7 +12,7 @@
 // Drinks are kept apart from food (domain/drinks): allRecipes, savedRecipes and
 // findRecipe never hold one. `drinks` has the ones the Drinks setting shows.
 //
-// On the web, FridgeChef can be open in several tabs on one database (db/tabs.ts): when
+// On the web, Already Dinner can be open in several tabs on one database (db/tabs.ts): when
 // another tab changes something, this tab reads it again, so food added in one shows
 // in the other.
 

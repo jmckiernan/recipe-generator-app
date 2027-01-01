@@ -37,7 +37,7 @@ import type { BankRow } from './retag';
 
 // ---------- What Claude is asked ----------
 
-export const BABY_SYSTEM = `You review recipes for FridgeChef, a cooking app, for its "Baby-friendly" label.
+export const BABY_SYSTEM = `You review recipes for Already Dinner, a cooking app, for its "Baby-friendly" label.
 
 Baby-friendly means a family can cook the dish and share it with a baby who is 6 months or older and already eats solid food, with at most small changes to the baby's portion. One label covers babies and toddlers, so judge for the youngest: a baby of 6 to 12 months who eats soft, mashed or finger foods.
 

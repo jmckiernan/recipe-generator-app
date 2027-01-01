@@ -142,6 +142,6 @@ export function parseFeatureSwitches(value: unknown): FeatureSwitches {
 }
 
 /** Why a feature was refused. server/language.ts has them in Spanish. */
-export const FEATURE_OFF_MESSAGE = 'This feature is turned off for now. Everything else in FridgeChef still works.';
+export const FEATURE_OFF_MESSAGE = 'This feature is turned off for now. Everything else in Already Dinner still works.';
 export const TESTERS_ONLY_MESSAGE = "This feature is still being tested and isn't open to everyone yet.";
 export const AI_BLOCKED_MESSAGE = 'AI features and YouTube search are turned off for this account.';

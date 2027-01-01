@@ -87,7 +87,7 @@ export function storeRegionOk(locale: string | undefined): boolean {
 }
 
 export const AMAZON_DISCLOSURE = 'As an Amazon Associate we earn from qualifying purchases.';
-export const AFFILIATE_NOTE = 'FridgeChef may earn a small commission from store links, at no extra cost to you.';
+export const AFFILIATE_NOTE = 'Already Dinner may earn a small commission from store links, at no extra cost to you.';
 
 // ---------- Protein powder: the options on Amazon ----------
 // Every recipe with protein powder links to it from its ingredient list: an Amazon search

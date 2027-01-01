@@ -515,7 +515,7 @@ export async function applyEvent(deps: BillingDeps, event: Stripe.Event): Promis
     sub.metadata?.supabase_user_id || target.userId || (customerId ? await deps.store.userForCustomer(customerId) : null);
   if (!userId || !customerId) {
     // Not one of ours (or made outside the app). Nothing to update; don't make Stripe retry.
-    console.warn(`billing: no FridgeChef user for subscription ${sub.id}`);
+    console.warn(`billing: no Already Dinner user for subscription ${sub.id}`);
     return { status: 200, body: { received: true, ignored: 'unknown customer' } };
   }
 

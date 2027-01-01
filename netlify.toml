@@ -1,4 +1,4 @@
-# FridgeChef web app on Netlify.
+# Already Dinner web app on Netlify.
 # The site is the Expo app exported for the web; /api/* runs netlify/functions/api.mts.
 
 [build]

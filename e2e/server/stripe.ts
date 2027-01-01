@@ -180,7 +180,7 @@ export const portalPage = (pid: string) => {
   const p = portals.get(pid);
   if (!p) return '<!doctype html><title>Fake Stripe</title><h1>This portal link expired.</h1>';
   return `<!doctype html><title>Fake Stripe Portal</title><h1>Fake Stripe customer portal</h1>
-<a href="/__e2e/stripe/cancel/${pid}">Cancel subscription</a> <a href="${p.returnUrl}">Return to FridgeChef</a>`;
+<a href="/__e2e/stripe/cancel/${pid}">Cancel subscription</a> <a href="${p.returnUrl}">Return to Already Dinner</a>`;
 };
 
 // ---------- What Admin → Billing and Revenue read (server/adminBilling.ts AdminStripeApi) ----------

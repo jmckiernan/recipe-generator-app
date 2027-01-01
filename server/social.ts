@@ -399,7 +399,7 @@ export async function instagramPost(raw: unknown, fetcher: typeof fetch = fetch)
   const url = `https://www.instagram.com/${p.data.kind}/${p.data.code}/`;
   try {
     const res = await fetcher(url, {
-      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; FridgeChef/1.0; link preview)', Accept: 'text/html' },
+      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; AlreadyDinner/1.0; link preview)', Accept: 'text/html' },
       redirect: 'follow',
       signal: AbortSignal.timeout(10_000),
     });

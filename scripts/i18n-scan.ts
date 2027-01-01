@@ -18,8 +18,8 @@ import ts from 'typescript';
 
 /** Text that's the same in every language. Compared after trimming. */
 export const ALLOW = new Set<string>([
-  'FridgeChef',
-  'FridgeChef Pro',
+  'Already Dinner',
+  'Already Dinner Pro',
   'Pro',
   'OK',
   'YouTube',

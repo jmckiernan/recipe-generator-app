@@ -4,7 +4,7 @@
 //   opens without the app and advertises it. We share that link.
 // - Everything else (your own recipes, AI ideas, built-ins) lives only on this
 //   device, so there's no page to link to. We share the recipe itself as text,
-//   with a link to FridgeChef. Nothing is uploaded and no database is involved.
+//   with a link to Already Dinner. Nothing is uploaded and no database is involved.
 //
 // Pure functions, so they run in tests.
 
@@ -12,7 +12,7 @@ import type { Recipe } from './types';
 import { t } from '../i18n';
 
 /** The hosted web app, for links shared from phones. Set EXPO_PUBLIC_SITE_URL to change it. */
-export const DEFAULT_SITE_URL = 'https://fridgechef-0791.netlify.app';
+export const DEFAULT_SITE_URL = 'https://alreadydinner.com';
 
 /** Same rule as the recipe_bank id check (supabase/migrations/0007_recipe_bank.sql). */
 const BANK_ID = /^[a-z0-9][a-z0-9-]{1,79}$/;
@@ -42,7 +42,7 @@ export interface ShareContent {
 
 /**
  * The recipe written out for a text message or email: title, time and servings,
- * ingredients with amounts, steps, where it came from, and a link to FridgeChef.
+ * ingredients with amounts, steps, where it came from, and a link to Already Dinner.
  * Personal notes and the AI's "why this suits you" stay private.
  */
 export function recipeAsText(r: Recipe, opts: { origin: string; amountOf?: (ingredient: string) => string | undefined; inAppLink?: boolean }): string {

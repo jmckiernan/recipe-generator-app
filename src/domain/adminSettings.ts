@@ -86,10 +86,10 @@ export interface AiPause {
 export const DEFAULT_AI_PAUSE: AiPause = { paused: false, scope: 'ai', message: '', messageEs: '' };
 export const AI_PAUSE_MESSAGE_MAX = 300;
 /** Same words as the server's DEFAULT_PAUSE_MESSAGE. */
-export const DEFAULT_PAUSE_MESSAGE = 'AI features are taking a short break. Everything else in FridgeChef still works. Try again a little later.';
+export const DEFAULT_PAUSE_MESSAGE = 'AI features are taking a short break. Everything else in Already Dinner still works. Try again a little later.';
 /** Same words as the server's DEFAULT_MAINTENANCE_MESSAGE. */
 export const DEFAULT_MAINTENANCE_MESSAGE =
-  'FridgeChef’s online features are taking a short break for maintenance. Your food, recipes and plans on this phone still work. Try again a little later.';
+  'Already Dinner’s online features are taking a short break for maintenance. Your food, recipes and plans on this phone still work. Try again a little later.';
 
 const text = (v: unknown) => (typeof v === 'string' ? v.trim().slice(0, AI_PAUSE_MESSAGE_MAX) : '');
 

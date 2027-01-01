@@ -1,6 +1,6 @@
 # End-to-end tests
 
-Playwright tests for FridgeChef's web build. Everything runs on this machine against local
+Playwright tests for Already Dinner's web build. Everything runs on this machine against local
 fakes: Supabase, the Netlify functions, the Claude API, Stripe, and every other outside
 site. Nothing reaches the internet, and the live Supabase project is refused outright.
 What is covered and what isn't: [COVERAGE.md](COVERAGE.md).

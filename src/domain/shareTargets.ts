@@ -1,4 +1,4 @@
-// Where FridgeChef's own share menu (src/components/ShareMenu.tsx) can send something:
+// Where Already Dinner's own share menu (src/components/ShareMenu.tsx) can send something:
 // a text message, WhatsApp, email, and, for a link, Facebook, Pinterest and X.
 //
 // Each one is a plain link the phone or browser opens (sms:, mailto:, or the site's

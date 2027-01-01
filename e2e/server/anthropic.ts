@@ -59,7 +59,7 @@ const textOf = (c: string | Block[] | undefined): string =>
 function routeOf(body: MessagesBody, prompt: string): AiRoute | undefined {
   const sys = textOf(body.system);
   if (body.tools?.some((t) => t.name === 'report_recipes')) return 'find-recipes';
-  if (sys.startsWith('You are the recipe engine inside FridgeChef')) return prompt.startsWith('Write ONE complete home recipe') ? 'idea' : 'recipes';
+  if (sys.startsWith('You are the recipe engine inside Already Dinner')) return prompt.startsWith('Write ONE complete home recipe') ? 'idea' : 'recipes';
   if (sys.startsWith('You rewrite home recipes into high-protein')) return 'high-protein';
   if (sys.startsWith('You read receipts')) return 'receipt';
   if (sys.startsWith('You read online food orders')) return 'order';

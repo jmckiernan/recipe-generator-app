@@ -108,7 +108,7 @@ function AppStack() {
   );
 }
 
-/** On the web, the browser tab names the screen you're on ("Household · FridgeChef"). */
+/** On the web, the browser tab names the screen you're on ("Household · Already Dinner"). */
 function DocumentTitle() {
   const nav = useNavigationContainerRef();
   const pathname = usePathname();
@@ -117,7 +117,7 @@ function DocumentTitle() {
     if (Platform.OS !== 'web' || typeof document === 'undefined') return;
     const update = () => {
       const title = (nav.getCurrentOptions() as { title?: unknown } | undefined)?.title;
-      document.title = typeof title === 'string' && title ? `${title} · FridgeChef` : 'FridgeChef';
+      document.title = typeof title === 'string' && title ? `${title} · Already Dinner` : 'Already Dinner';
     };
     update();
     const unsubscribe = nav.addListener('state', update);
@@ -135,7 +135,7 @@ const RELOADS_KEY = 'fridgechef-db-reloads';
 const MAX_AUTO_RELOADS = 3;
 
 /**
- * Opens the app database. On the web, every FridgeChef tab uses the one database: the
+ * Opens the app database. On the web, every Already Dinner tab uses the one database: the
  * first tab opens it and the others go through that tab (TabGuard, db/tabs.ts). If the
  * browser's database files are still held (by a window of an older version of the site,
  * say), the engine can't start in this page, and only a fresh page load can try again.

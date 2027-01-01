@@ -59,7 +59,7 @@ export function AdminPage({ title, intro, children }: { title: string; intro?: s
           <H2>Not available</H2>
           <Muted>This page is only for the app&apos;s admin.</Muted>
           <Muted>
-            Signed in as {household.email ?? 'this account'}. If you run FridgeChef, add this account to app_admins in the Supabase SQL Editor
+            Signed in as {household.email ?? 'this account'}. If you run Already Dinner, add this account to app_admins in the Supabase SQL Editor
             (README, &quot;Admin&quot;), then come back here.
           </Muted>
         </Card>

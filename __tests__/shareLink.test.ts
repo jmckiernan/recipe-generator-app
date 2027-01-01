@@ -47,11 +47,11 @@ describe('share links', () => {
       kind: 'link',
       title: 'Spaghetti bolognese',
       url: 'https://x.example/r/spaghetti-bolognese',
-      message: 'Spaghetti bolognese, a recipe on FridgeChef: https://x.example/r/spaghetti-bolognese',
+      message: 'Spaghetti bolognese, a recipe on Already Dinner: https://x.example/r/spaghetti-bolognese',
     });
   });
 
-  it('shares your own recipe as text, without private notes, ending with a FridgeChef link', () => {
+  it('shares your own recipe as text, without private notes, ending with an Already Dinner link', () => {
     const mine: Recipe = { ...base, id: 'user-123', source: 'user', notes: 'Secret family note', why: 'You like beef', sourceUrl: 'https://blog.example/bolo' };
     const c = shareContentFor(mine, { origin: 'https://x.example', amountOf: (n) => (n === 'spaghetti' ? '12 oz' : undefined) });
     expect(c.kind).toBe('text');
@@ -72,7 +72,7 @@ describe('share links', () => {
         '',
         'Original: https://blog.example/bolo',
         '',
-        "Shared from FridgeChef, the app that tells you what to cook with what's in your fridge: https://x.example",
+        "Shared from Already Dinner, the app that tells you what to cook with what's in your fridge: https://x.example",
       ].join('\n'),
     );
     expect(c.message).not.toContain('Secret');
@@ -82,7 +82,7 @@ describe('share links', () => {
   it('built-in recipes link into the app, since every copy has them', () => {
     const text = recipeAsText({ ...base, source: 'builtin', id: 'egg-fried-rice', kind: 'assembly', steps: ['Fry it.'] }, { origin: 'https://x.example', inAppLink: true });
     expect(text).toContain('How\nFry it.');
-    expect(text).toContain('Open it in FridgeChef: https://x.example/recipe/egg-fried-rice');
+    expect(text).toContain('Open it in Already Dinner: https://x.example/recipe/egg-fried-rice');
     expect(shareContentFor({ ...base, source: 'builtin' }, { origin: 'https://x.example' }).message).toContain('/recipe/spaghetti-bolognese');
   });
 });

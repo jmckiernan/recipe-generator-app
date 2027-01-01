@@ -296,7 +296,7 @@ describe('AI stops for everyone when the admin says so', () => {
     expect(yt.status).toBe(503);
     expect(yt.body).toEqual({ error: serverSettings.DEFAULT_MAINTENANCE_MESSAGE, aiPaused: true, maintenance: true });
     const es = await handleApi('fetch-recipe', { url: 'https://example.com', lang: 'es' }, { settings: everything() });
-    expect((es.body as { error: string }).error).toMatch(/^Las funciones en línea de FridgeChef están en una pausa corta/);
+    expect((es.body as { error: string }).error).toMatch(/^Las funciones en línea de Already Dinner están en una pausa corta/);
     const ai = await handleApi('recipes', IDEAS, { settings: everything('Back at 5') });
     expect(ai.body).toEqual({ error: 'Back at 5', aiPaused: true, maintenance: true });
     expect(mockParse).not.toHaveBeenCalled();

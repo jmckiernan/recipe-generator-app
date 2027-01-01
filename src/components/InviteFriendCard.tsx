@@ -1,4 +1,4 @@
-// "Invite a friend" card on My Plan: your link, Share (FridgeChef's share menu) and
+// "Invite a friend" card on My Plan: your link, Share (Already Dinner's share menu) and
 // Copy, and how many friends joined. Hidden until invites are switched on (migration 0012).
 
 import { useState } from 'react';

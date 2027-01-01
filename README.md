@@ -1,4 +1,8 @@
-# FridgeChef
+# Already Dinner
+
+Called FridgeChef until January 2027. The on-device database, browser storage keys, package
+names and the Netlify project (`fridgechef-0791`) keep the old name on purpose: renaming the
+storage would lose people's saved data.
 
 A mobile app that takes away the daily "what do I make?" decision. It knows what's in your
 fridge, what's about to expire, and what you like, and tells you what you can cook tonight.
@@ -670,7 +674,7 @@ Likes, ratings, nutrition, and the week plan stay personal.
    the table exists.
 2. Go to **Authentication → Emails → Templates**. In both **Magic Link** and
    **Confirm signup**, add the code to the message, for example
-   `Your FridgeChef code is {{ .Token }}`. Without this, Supabase emails a link instead
+   `Your Already Dinner code is {{ .Token }}`. Without this, Supabase emails a link instead
    of a code.
 3. Go to **Project Settings → API**. Copy the project URL and the `anon` (publishable)
    key into `.env.local`:
@@ -1014,7 +1018,7 @@ It's off until the build has a project key, and always off in development
 
 **Store link clicks.** Every tap on a link to an outside store sends `store_link_clicked`.
 The links still go straight to amazon.com, walmart.com and instacart.com: nothing is
-redirected through FridgeChef.
+redirected through Already Dinner.
 
 | Property | Values |
 |---|---|
@@ -1163,7 +1167,7 @@ A lot of cooks post recipes as videos and write the recipe underneath. **Recipe 
 - **Search YouTube**, either all of it or just your creators. Your expiring food is offered as
   search words.
 - **Get recipe** on any video, or paste any YouTube or Instagram link into an import box
-  (Recipe videos, Web recipes, or My recipes). FridgeChef finds the written recipe in this order:
+  (Recipe videos, Web recipes, or My recipes). Already Dinner finds the written recipe in this order:
   1. the video description or post caption ("Ingredients:", "Instructions:", numbered steps,
      or just a run of measured lines);
   2. a recipe page the creator links to ("Full recipe: https://…"), read like any recipe site;
@@ -1281,7 +1285,7 @@ paid plan lapses back to free. The local server (`npm start`) has no limits.
 To turn it on (Stripe **test mode** first):
 
 1. Run `supabase/migrations/0009_billing.sql` in the Supabase SQL Editor (needs 0004).
-2. In Stripe → **Product catalog**, add a product "FridgeChef Paid" with a **recurring,
+2. In Stripe → **Product catalog**, add a product "Already Dinner Paid" with a **recurring,
    monthly** price. Copy the price id (`price_…`). Optional: add a second, **yearly**
    price to the same product and copy its id too.
 3. In Stripe → **Developers → Webhooks**, add an endpoint
@@ -1302,7 +1306,7 @@ To turn it on (Stripe **test mode** first):
    With yearly on, also allow switching between the two prices in the Customer portal
    (Products → add both prices) if you want people to change period themselves.
 6. **Family plan** (optional): run `supabase/migrations/0014_family_plan.sql` first. Add a
-   product "FridgeChef Family" with a monthly price (e.g. $6.99) and, optionally, a yearly
+   product "Already Dinner Family" with a monthly price (e.g. $6.99) and, optionally, a yearly
    one (e.g. $69.90). In Netlify (Functions scope) set `STRIPE_PRICE_ID_FAMILY` and
    `STRIPE_PRICE_ID_FAMILY_YEARLY`; optional fallback labels (Builds scope):
    `EXPO_PUBLIC_FAMILY_PLAN_PRICE`, `EXPO_PUBLIC_FAMILY_PLAN_PRICE_YEARLY`. To let people
@@ -1322,7 +1326,7 @@ through it, **both people get a free week of the paid plan**.
   about 49 bits), made by the server the first time you open Your plan. The site is this
   site on the web, `EXPO_PUBLIC_SITE_URL` on phones (same as recipe share links). Opening it
   shows a small "A friend invited you" page and saves the code on that device; in the app,
-  `fridgechef://i/<code>` does the same. After the friend signs up (or signs in), the app
+  `alreadydinner://i/<code>` does the same. After the friend signs up (or signs in), the app
   sends the code to `POST /api/referral/redeem` (`netlify/functions/referral.mts`).
 - **The rules** (checked on the server, `server/referral.ts`, and again inside the database
   by `redeem_referral()` in one transaction, so racing requests can't get round them).
@@ -1384,16 +1388,16 @@ household's phones.
 - **Share a recipe** (↗ Share on any recipe page). A recipe bank dish shares a link to its
   public page, `/r/<id>` (for example `/r/spaghetti-bolognese`): plain server-rendered HTML
   with the title, time, servings, ingredients and steps, link previews (Open Graph / Twitter
-  tags), schema.org `Recipe` data for search results, and a "Get FridgeChef · Open this
+  tags), schema.org `Recipe` data for search results, and a "Get Already Dinner · Open this
   recipe" button into the app. It loads without the app or its in-browser database.
   `/sitemap.xml` lists every published recipe page and `/robots.txt` points to it. All three
   come from `netlify/functions/share.mts` (logic and tests in `server/share.ts`), which reads
   published `recipe_bank` rows with `SUPABASE_URL` and `SUPABASE_ANON_KEY`; pages are cached
   for a day on Netlify's CDN and refreshed by each deploy. Your own recipes and AI ideas
   only exist on your device, so they're shared as text (ingredients, steps, the original
-  link, and a link to FridgeChef), never uploaded. Phones open the share menu; the web uses
+  link, and a link to Already Dinner), never uploaded. Phones open the share menu; the web uses
   the browser's share menu or copies the link. Links shared from phones point to
-  `EXPO_PUBLIC_SITE_URL` (default `https://fridgechef-0791.netlify.app`).
+  `EXPO_PUBLIC_SITE_URL` (default `https://alreadydinner.com`).
 - Reminders don't pop up on the web yet. Tonight's "Use these up soon" card shows the same
   warnings when you open the app.
 
@@ -1430,7 +1434,7 @@ Environment variables**:
 | `EXPO_PUBLIC_WALMART_AFFILIATE_ID`, `…_AD_ID`, `…_CAMPAIGN_ID` | Impact publisher, ad and campaign ids | Optional, public. Walmart affiliate links |
 | `EXPO_PUBLIC_POSTHOG_API_KEY` | PostHog project token (`phc_…`) | Optional, public. Turns on analytics (see "Analytics with PostHog") |
 | `EXPO_PUBLIC_POSTHOG_HOST` | `https://eu.i.posthog.com` | Only for an EU Cloud PostHog project; default US |
-| `EXPO_PUBLIC_SITE_URL` | optional, e.g. `https://fridgechef-0791.netlify.app` | Public; where links shared from phones point. The web uses its own address |
+| `EXPO_PUBLIC_SITE_URL` | optional, e.g. `https://alreadydinner.com` | Public; where links shared from phones point. The web uses its own address |
 
 To test the production build locally: `npx expo export --platform web`, then serve `dist/`.
 

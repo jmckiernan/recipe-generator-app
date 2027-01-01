@@ -90,7 +90,7 @@ describe('hard-coded English in screens', () => {
           <Button label="Delete it" />
           <Stack.Screen options={{ title: 'Recipe' }} />
           <Text>{t('common.save')} · 2×</Text>
-          <Text>FridgeChef</Text>
+          <Text>Already Dinner</Text>
         </View>);
       }`;
     expect(scanSource('x.tsx', src).map((f) => f.text)).toEqual(['Oops', 'Try again', 'Hello there', 'Saving', 'Delete it', 'Recipe']);

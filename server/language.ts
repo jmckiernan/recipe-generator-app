@@ -66,16 +66,16 @@ const EXACT: Record<string, string> = {
   'Could not read the recipe. Try again.': 'No se pudo leer la receta. Intenta de nuevo.',
   'Sign in (Taste → Household) to use AI features.': 'Inicia sesión (Gustos → Hogar) para usar las funciones de IA.',
   'AI features are not enabled for this account.': 'Las funciones de IA no están activadas para esta cuenta.',
-  'This feature is turned off for now. Everything else in FridgeChef still works.':
-    'Esta función está desactivada por ahora. Todo lo demás de FridgeChef sigue funcionando.',
+  'This feature is turned off for now. Everything else in Already Dinner still works.':
+    'Esta función está desactivada por ahora. Todo lo demás de Already Dinner sigue funcionando.',
   "This feature is still being tested and isn't open to everyone yet.": 'Esta función todavía está en pruebas y aún no está abierta para todos.',
   'AI features and YouTube search are turned off for this account.': 'Las funciones de IA y la búsqueda en YouTube están desactivadas para esta cuenta.',
   'This is part of the paid plan. See Taste & settings → Your plan.': 'Esto es parte del plan de pago. Mira Gustos y ajustes → Tu plan.',
   'The AI could not rewrite this recipe.': 'La IA no pudo reescribir esta receta.',
-  'AI features are taking a short break. Everything else in FridgeChef still works. Try again a little later.':
-    'Las funciones de IA están en una pausa corta. Todo lo demás en FridgeChef sigue funcionando. Intenta de nuevo un poco más tarde.',
-  'FridgeChef’s online features are taking a short break for maintenance. Your food, recipes and plans on this phone still work. Try again a little later.':
-    'Las funciones en línea de FridgeChef están en una pausa corta por mantenimiento. Tu comida, recetas y planes en este teléfono siguen funcionando. Intenta de nuevo un poco más tarde.',
+  'AI features are taking a short break. Everything else in Already Dinner still works. Try again a little later.':
+    'Las funciones de IA están en una pausa corta. Todo lo demás en Already Dinner sigue funcionando. Intenta de nuevo un poco más tarde.',
+  'Already Dinner’s online features are taking a short break for maintenance. Your food, recipes and plans on this phone still work. Try again a little later.':
+    'Las funciones en línea de Already Dinner están en una pausa corta por mantenimiento. Tu comida, recetas y planes en este teléfono siguen funcionando. Intenta de nuevo un poco más tarde.',
   "AI features have reached today's limit for the whole app. They start again at midnight UTC; everything else still works.":
     'Las funciones de IA llegaron al límite de hoy para toda la app. Vuelven a la medianoche (UTC); todo lo demás sigue funcionando.',
   'Request too large': 'La solicitud es demasiado grande',

@@ -180,7 +180,7 @@ test.describe('households', () => {
 
   test('Share invite opens the share menu with the invite, even without the Web Share API', async ({ app, page, t }) => {
     // Was E2E-036: RN-web's Share.share rejects when navigator.share is missing (most desktop
-    // browsers): nothing happened. Now it opens FridgeChef's own share menu.
+    // browsers): nothing happened. Now it opens Already Dinner's own share menu.
     await app.injectSession(EMAIL);
     await app.start();
     await app.createHousehold('Maple St');

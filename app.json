@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "FridgeChef",
-    "slug": "fridgechef",
+    "name": "Already Dinner",
+    "slug": "alreadydinner",
     "version": "1.0.0",
     "runtimeVersion": {
       "policy": "fingerprint"
@@ -11,7 +11,7 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.fridgechef.app"
+      "bundleIdentifier": "com.alreadydinner.app"
     },
     "android": {
       "adaptiveIcon": {
@@ -21,14 +21,14 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.fridgechef.app"
+      "package": "com.alreadydinner.app"
     },
     "web": {
       "favicon": "./assets/favicon.png",
       "bundler": "metro",
       "output": "single",
-      "name": "FridgeChef",
-      "shortName": "FridgeChef",
+      "name": "Already Dinner",
+      "shortName": "Already Dinner",
       "themeColor": "#2F7D5B",
       "backgroundColor": "#F7F5F0"
     },
@@ -47,20 +47,20 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "FridgeChef uses the camera to scan grocery barcodes and receipts.",
+          "cameraPermission": "Already Dinner uses the camera to scan grocery barcodes and receipts.",
           "recordAudioAndroid": false
         }
       ],
       [
         "expo-image-picker",
         {
-          "photosPermission": "FridgeChef reads receipt photos you choose to add groceries.",
-          "cameraPermission": "FridgeChef uses the camera to photograph grocery receipts."
+          "photosPermission": "Already Dinner reads receipt photos you choose to add groceries.",
+          "cameraPermission": "Already Dinner uses the camera to photograph grocery receipts."
         }
       ],
       ["expo-localization", { "supportedLocales": ["en", "es"] }]
     ],
-    "scheme": "fridgechef",
+    "scheme": "alreadydinner",
     "experiments": {
       "typedRoutes": true
     }

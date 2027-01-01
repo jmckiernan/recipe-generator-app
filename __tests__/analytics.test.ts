@@ -179,7 +179,7 @@ describe('page addresses', () => {
         $session_entry_ph_keyword: 'gluten free brownies',
         $prev_pageview_pathname: '/i/ZX81QK',
         $prev_pageview_duration: 4.2,
-        title: 'FridgeChef',
+        title: 'Already Dinner',
         $web_vitals_LCP_event: { $current_url: `${SITE}/videos?url=https%3A%2F%2Fwww.tiktok.com%2Fx` },
       },
       $set: { $current_url: `${SITE}/collections?q=gluten+free+brownies`, $pathname: '/collections', $referrer: '$direct' },
@@ -205,7 +205,7 @@ describe('page addresses', () => {
       $session_entry_referrer: '$direct',
       $prev_pageview_pathname: '/i/[code]',
       $prev_pageview_duration: 4.2,
-      title: 'FridgeChef',
+      title: 'Already Dinner',
       $web_vitals_LCP_event: { $current_url: `${SITE}/videos` },
     });
     expect(out.$set_once).toEqual({

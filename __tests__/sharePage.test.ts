@@ -113,7 +113,7 @@ describe('recipe page', () => {
 
   it('links to the in-app recipe page', () => {
     expect(html).toContain(`href="${ORIGIN}/recipe/spaghetti-bolognese"`);
-    expect(html).toContain('Get FridgeChef');
+    expect(html).toContain('Get Already Dinner');
   });
 
   it('has canonical, Open Graph and Twitter tags', () => {
@@ -260,10 +260,10 @@ describe('language', () => {
     expect(es).toContain('<h2>Ingredientes</h2>');
     expect(es).toContain('<h2>Pasos</h2>');
     expect(es).toContain('Por porción ≈ 700 kcal · 38 g de proteína');
-    expect(es).toContain('Descarga FridgeChef · Abre esta receta');
+    expect(es).toContain('Descarga Already Dinner · Abre esta receta');
     expect(es).toContain('Abrir en la app');
     expect(es).toMatch(/<meta name="description" content="Receta \(Italian\) lista en 1 h, rinde 4 porciones\. Con ground beef, spaghetti\.">/);
-    expect(es).not.toMatch(/Get FridgeChef|Ingredients|Per serving/);
+    expect(es).not.toMatch(/Get Already Dinner|Ingredients|Per serving/);
     // Search engines get the English structured data either way.
     const ld = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(es)![1]);
     expect(ld.recipeYield).toBe('4 servings');

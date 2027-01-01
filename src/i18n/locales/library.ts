@@ -185,7 +185,7 @@ export const en = {
   },
   socialImport: {
     needCaption: "Instagram didn't share this post's caption with us. Copy the caption from the post and paste it below.",
-    webNeedsServer: 'Importing on the web needs the FridgeChef server.',
+    webNeedsServer: 'Importing on the web needs the Already Dinner server.',
     siteAnswered: 'The site answered {status}.',
     noRecipeVideo: "This video doesn't have a written recipe in its description that we could find. You can still watch it.",
     noRecipePost: "This post doesn't have a written recipe in its caption that we could find. You can still watch it.",
@@ -223,7 +223,7 @@ export const en = {
     save: 'Save to my recipes',
   },
   recipes: {
-    originAi: 'FridgeChef idea',
+    originAi: 'Already Dinner idea',
     originIdea: 'Your idea',
     originRecipe: 'Your recipe',
     costEst: '{cost} (est.)',
@@ -233,7 +233,7 @@ export const en = {
     removeFromWant: 'Remove {title} from Want to cook',
     title: 'My recipes',
     add: '+ Add a recipe or idea',
-    intro: 'Bookmark what you want to cook, and like what you enjoy. Likes, ratings, and favorites shape what FridgeChef suggests next.',
+    intro: 'Bookmark what you want to cook, and like what you enjoy. Likes, ratings, and favorites shape what Already Dinner suggests next.',
     cheapEats: '💵 Cheap eats',
     cheapestFirst: 'Cheapest per serving first (est.)',
     sortByCost: 'Sort by cost per serving',
@@ -404,7 +404,7 @@ export const en = {
     servings: 'Servings (optional)',
     aiTitle: "Don't know the whole recipe?",
     aiBody:
-      "FridgeChef can write it from the name and anything you listed above, using what's in your kitchen where it fits. You can edit it before saving.",
+      "Already Dinner can write it from the name and anything you listed above, using what's in your kitchen where it fits. You can edit it before saving.",
     writing: 'Writing the recipe…',
     rewrite: 'Rewrite it with AI',
     writeFull: 'Write the full recipe with AI',
@@ -737,7 +737,7 @@ export const es: typeof en = {
   },
   socialImport: {
     needCaption: 'Instagram no nos compartió la descripción de esta publicación. Cópiala de la publicación y pégala abajo.',
-    webNeedsServer: 'Para importar en la web se necesita el servidor de FridgeChef.',
+    webNeedsServer: 'Para importar en la web se necesita el servidor de Already Dinner.',
     siteAnswered: 'El sitio respondió con un error {status}.',
     noRecipeVideo: 'No encontramos una receta escrita en la descripción de este video. Aun así puedes verlo.',
     noRecipePost: 'No encontramos una receta escrita en la descripción de esta publicación. Aun así puedes verla.',
@@ -775,7 +775,7 @@ export const es: typeof en = {
     save: 'Guardar en mis recetas',
   },
   recipes: {
-    originAi: 'Idea de FridgeChef',
+    originAi: 'Idea de Already Dinner',
     originIdea: 'Tu idea',
     originRecipe: 'Tu receta',
     costEst: '{cost} (aprox.)',
@@ -786,7 +786,7 @@ export const es: typeof en = {
     title: 'Mis recetas',
     add: '+ Agregar receta o idea',
     intro:
-      'Guarda lo que quieres cocinar y marca Me gusta en lo que disfrutas. Tus Me gusta, calificaciones y favoritas orientan lo que FridgeChef te sugiere.',
+      'Guarda lo que quieres cocinar y marca Me gusta en lo que disfrutas. Tus Me gusta, calificaciones y favoritas orientan lo que Already Dinner te sugiere.',
     cheapEats: '💵 Comida barata',
     cheapestFirst: 'Lo más barato por porción primero (aprox.)',
     sortByCost: 'Ordenar por costo por porción',
@@ -957,7 +957,7 @@ export const es: typeof en = {
     servings: 'Porciones (opcional)',
     aiTitle: '¿No sabes la receta completa?',
     aiBody:
-      'FridgeChef puede escribirla a partir del nombre y de lo que anotaste arriba, usando lo que tienes en tu cocina cuando se pueda. Puedes editarla antes de guardar.',
+      'Already Dinner puede escribirla a partir del nombre y de lo que anotaste arriba, usando lo que tienes en tu cocina cuando se pueda. Puedes editarla antes de guardar.',
     writing: 'Escribiendo la receta…',
     rewrite: 'Reescribir con IA',
     writeFull: 'Escribir la receta completa con IA',

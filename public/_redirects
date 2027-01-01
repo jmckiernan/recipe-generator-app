@@ -1,0 +1,5 @@
+# The second domain always opens the main one. Everything else is in netlify.toml.
+http://alreadydinner.app/* https://alreadydinner.com/:splat 301!
+https://alreadydinner.app/* https://alreadydinner.com/:splat 301!
+http://www.alreadydinner.app/* https://alreadydinner.com/:splat 301!
+https://www.alreadydinner.app/* https://alreadydinner.com/:splat 301!

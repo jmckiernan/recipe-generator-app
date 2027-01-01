@@ -18,7 +18,7 @@ export const en = {
     blocked: 'The server turned this request away ({status}). The site may be behind a login. Try again later.',
   },
   speech: {
-    blocked: 'Microphone access was blocked. Allow it in your browser’s site settings to talk to FridgeChef.',
+    blocked: 'Microphone access was blocked. Allow it in your browser’s site settings to talk to Already Dinner.',
     noSpeech: 'Didn’t hear anything. Tap 🎤 and try again.',
     noMic: 'No microphone found.',
     network: 'Speech recognition needs an internet connection.',
@@ -45,7 +45,7 @@ export const es: typeof en = {
     blocked: 'El servidor rechazó la solicitud ({status}). Puede que el sitio esté detrás de un inicio de sesión. Intenta más tarde.',
   },
   speech: {
-    blocked: 'Se bloqueó el acceso al micrófono. Permítelo en la configuración del sitio de tu navegador para hablarle a FridgeChef.',
+    blocked: 'Se bloqueó el acceso al micrófono. Permítelo en la configuración del sitio de tu navegador para hablarle a Already Dinner.',
     noSpeech: 'No se escuchó nada. Toca 🎤 e intenta de nuevo.',
     noMic: 'No se encontró ningún micrófono.',
     network: 'El reconocimiento de voz necesita conexión a internet.',

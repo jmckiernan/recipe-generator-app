@@ -45,7 +45,7 @@ export class App {
    */
   async ready() {
     const h1 = this.page.getByRole('heading', { level: 1 }).first();
-    const sidebar = this.page.getByRole('link', { name: /FridgeChef$/ });
+    const sidebar = this.page.getByRole('link', { name: /Already Dinner$/ });
     await expect(this.wide ? sidebar : h1).toBeVisible({ timeout: 30_000 });
   }
 

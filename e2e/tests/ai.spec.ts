@@ -225,7 +225,7 @@ test.describe('admin controls reach the app', () => {
     await control.setting('ai_pause', { paused: true, message: '', messageEs: '' });
     await onTonightWithFood(app);
     await askButton(app).click();
-    await expect(said(page, 'AI features are taking a short break. Everything else in FridgeChef still works. Try again a little later.')).toBeVisible();
+    await expect(said(page, 'AI features are taking a short break. Everything else in Already Dinner still works. Try again a little later.')).toBeVisible();
     expect(await control.aiCalls()).toHaveLength(0);
   });
 

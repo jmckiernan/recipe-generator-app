@@ -140,7 +140,7 @@ describe('Instacart list page (server)', () => {
     expect((init.headers as Record<string, string>).authorization).toBe('Bearer keys.fake');
     const sent = JSON.parse(init.body as string);
     expect(sent).toEqual({
-      title: 'FridgeChef shopping list',
+      title: 'Already Dinner shopping list',
       link_type: 'shopping_list',
       expires_in: 30,
       line_items: [

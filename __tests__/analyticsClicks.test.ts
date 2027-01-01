@@ -125,7 +125,7 @@ describe('click text and attributes', () => {
   it("leaves the app's own events and page views alone, apart from emails", () => {
     const named = { recipe_id: 'r1', how: 'copied', $current_url: 'https://site.test/recipe/r1?u=a@b.com' };
     expect(scrubEventProperties(named, 'https://site.test')).toEqual({ ...named, $current_url: 'https://site.test/recipe/r1' });
-    const pageview = { $current_url: 'https://site.test/household', $pathname: '/household', title: 'FridgeChef' };
+    const pageview = { $current_url: 'https://site.test/household', $pathname: '/household', title: 'Already Dinner' };
     expect(scrubEventProperties(pageview, 'https://site.test')).toEqual(pageview);
   });
 });

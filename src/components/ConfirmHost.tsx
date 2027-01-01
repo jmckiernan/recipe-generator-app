@@ -1,4 +1,4 @@
-// FridgeChef's own yes/no dialog on the web, in place of the browser's "site says" box.
+// Already Dinner's own yes/no dialog on the web, in place of the browser's "site says" box.
 // Mounted once in the root layout; confirm() (components/confirm) asks it a question.
 // Looks like the app's other dialogs (the share menu): a card in the middle of the screen
 // over a dimmed page, Cancel beside a colored answer button. Tapping outside or Escape cancels.

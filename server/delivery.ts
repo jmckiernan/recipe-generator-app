@@ -28,7 +28,7 @@ export interface InstacartConfig {
   apiKey?: string;
   /** Defaults to production. Development keys only work against https://connect.dev.instacart.tools. */
   baseUrl?: string;
-  /** The site's address, sent as partner_linkback_url so the page links back to FridgeChef. */
+  /** The site's address, sent as partner_linkback_url so the page links back to Already Dinner. */
   siteUrl?: string;
 }
 
@@ -60,7 +60,7 @@ export function cleanItems(body: unknown): ListItemIn[] | null {
  */
 export function instacartBody(items: ListItemIn[], siteUrl?: string) {
   return {
-    title: 'FridgeChef shopping list',
+    title: 'Already Dinner shopping list',
     link_type: 'shopping_list',
     expires_in: 30,
     line_items: items.map((i) => ({

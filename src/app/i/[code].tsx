@@ -1,4 +1,4 @@
-// An invite link: <site>/i/<code> on the web, fridgechef://i/<code> in the app.
+// An invite link: <site>/i/<code> on the web, alreadydinner://i/<code> in the app.
 // Saves the code on this device; it's applied on the server after the friend
 // signs up (or, if they're already signed in on a new account, right away).
 

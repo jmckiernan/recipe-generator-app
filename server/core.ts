@@ -1,4 +1,4 @@
-// FridgeChef AI: the logic behind every AI endpoint, shared by
+// Already Dinner AI: the logic behind every AI endpoint, shared by
 //   - server/index.ts            (a plain Node server, for local use)
 //   - netlify/functions/*.mts    (the hosted web app's /api/* routes)
 // The Claude API key is read from the environment (ANTHROPIC_API_KEY) and never
@@ -151,7 +151,7 @@ const ResponseSchema = z.object({
 
 // ---------- Prompt ----------
 
-const SYSTEM = `You are the recipe engine inside FridgeChef, an app that decides what to cook so the user doesn't have to.
+const SYSTEM = `You are the recipe engine inside Already Dinner, an app that decides what to cook so the user doesn't have to.
 
 Goals, in order:
 1. Safety: never include an ingredient that conflicts with the user's allergies, including derived ingredients (e.g. dairy → butter, cheese; gluten → bread, pasta, soy sauce). If a recipe would need one, pick a different recipe.
@@ -330,7 +330,7 @@ const HighProteinResponseSchema = z.object({
   changes: z.array(z.string()).describe('2-5 short lines on what changed, e.g. "1½ lb chicken instead of 1 lb"'),
 });
 
-const HIGH_PROTEIN_SYSTEM = `You rewrite home recipes into high-protein versions for FridgeChef, a cooking app.
+const HIGH_PROTEIN_SYSTEM = `You rewrite home recipes into high-protein versions for Already Dinner, a cooking app.
 
 Rules, in order:
 1. Safety: never include an ingredient that conflicts with the user's allergies, including derived ingredients (e.g. dairy → butter, cheese, yogurt, whey; gluten → bread, pasta, soy sauce). If the original has one, replace it with a safe ingredient.
@@ -775,7 +775,7 @@ export async function fetchRecipePage(raw: unknown, opts: PageFetchOptions = {})
     let res;
     try {
       res = await getPage(target, opts, AbortSignal.timeout(15_000), {
-        'User-Agent': 'Mozilla/5.0 (compatible; FridgeChef/1.0; recipe import)',
+        'User-Agent': 'Mozilla/5.0 (compatible; AlreadyDinner/1.0; recipe import)',
         Accept: 'text/html',
       });
     } catch (e) {

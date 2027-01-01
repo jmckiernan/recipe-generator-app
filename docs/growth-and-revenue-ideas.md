@@ -1,4 +1,4 @@
-# FridgeChef: growth and revenue ideas
+# Already Dinner: growth and revenue ideas
 
 Brainstorm, December 14, 2026. Nothing here is built yet unless it says so. Each idea notes roughly how big it is and what the app already has to build on.
 
@@ -33,7 +33,7 @@ Already in the app:
 - Today the web app is a single page, so search engines see almost nothing.
 - Add a public, pre-rendered page per bank recipe with schema.org Recipe markup; share pages already build this markup.
 - Add collection pages too: "Ninja Creami recipes", "No-cook dinners", "Air fryer chicken", "Vitamix soups", "$5 dinners".
-- Every page gets a clear call to action: "What can I make with what's in my fridge? Try FridgeChef."
+- Every page gets a clear call to action: "What can I make with what's in my fridge? Try Already Dinner."
 - Gear pages carry the affiliate links, so traffic and revenue grow together.
 - Ingredient-combination pages could come later ("chicken, rice and broccoli recipes").
 
@@ -53,7 +53,7 @@ Already in the app:
 
 ### 5. Savings stats people want to share
 - Monthly: "14 meals cooked, $62 saved, 3 lbs of food not wasted."
-- Yearly: "FridgeChef Wrapped". Money saved and less waste are things people like to post.
+- Yearly: "Already Dinner Wrapped". Money saved and less waste are things people like to post.
 
 ### 6. Better referral timing and rewards
 - Ask at good moments: after a 5-star cook, after budget mode saves money, or after the third cooked meal. Don't ask right after install.
@@ -71,7 +71,7 @@ Already in the app:
 - Creators get a personal code that gives followers a free week and pays the creator a share of subscriptions.
 - The app's favorite-creators feature is a starting point.
 
-### 10. Share recipes into FridgeChef from other apps
+### 10. Share recipes into Already Dinner from other apps
 - Saving TikTok or Instagram recipes into the app builds a daily habit, which feeds every other loop.
 
 ---

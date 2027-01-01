@@ -1,4 +1,4 @@
-// Under "Favorite restaurants & bakeries": what FridgeChef does with each one, so
+// Under "Favorite restaurants & bakeries": what Already Dinner does with each one, so
 // you can tell it's being used. Built-in and saved copycat recipes count; for any
 // restaurant or bakery, the AI can make home versions of its menu.
 import { Text, View } from 'react-native';
