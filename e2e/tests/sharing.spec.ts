@@ -1,4 +1,4 @@
-// Every Share button opens FridgeChef's own share menu (components/ShareMenu), not the
+// Every Share button opens Already Dinner's own share menu (components/ShareMenu), not the
 // browser's share sheet: recipes, what's in the kitchen and the shopping list.
 
 import { expect, test } from '../support/fixtures';
@@ -39,7 +39,7 @@ test.describe('lists share through the share menu', () => {
   });
 });
 
-// The recipe page's Share opens FridgeChef's own share menu, not the browser's share sheet.
+// The recipe page's Share opens Already Dinner's own share menu, not the browser's share sheet.
 test.describe('share menu', () => {
   test.beforeEach(async ({ page }) => {
     await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);

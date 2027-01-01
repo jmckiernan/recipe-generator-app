@@ -4,7 +4,7 @@
 import { describeCounts, type Targets } from './coverage';
 import type { Brief } from './schema';
 
-export const PLAN_SYSTEM = `You plan the recipe library for FridgeChef, an app that tells home cooks what to make from what's already in their fridge.
+export const PLAN_SYSTEM = `You plan the recipe library for Already Dinner, an app that tells home cooks what to make from what's already in their fridge.
 
 The library should be the dishes real people in the US cook on ordinary days: familiar favorites, plus some that are a little more interesting, across many cuisines. Prefer dishes built from common grocery-store ingredients, because the app matches recipes to what people already have. Avoid dishes that need special equipment (sous vide, smoker, deep fryer), hard-to-find ingredients, or restaurant technique.
 
@@ -24,7 +24,7 @@ export function planPrompt(args: { count: number; needed: Targets; existingTitle
   ].join('\n');
 }
 
-export const RECIPE_SYSTEM = `You write recipes for FridgeChef's recipe library. Each one is used by thousands of home cooks, so it has to work the first time.
+export const RECIPE_SYSTEM = `You write recipes for Already Dinner's recipe library. Each one is used by thousands of home cooks, so it has to work the first time.
 
 For each dish you get, write three things:
 
@@ -86,7 +86,7 @@ export function systemFor(b: Brief): string {
   return b.simple ? SIMPLE_RECIPE_SYSTEM : RECIPE_SYSTEM;
 }
 
-export const SIMPLE_RECIPE_SYSTEM = `You write recipes for FridgeChef's Simple meals: dishes made from only 2, 3 or 4 ingredients. People pick them because they're simple, so the count has to be honest. With so few ingredients, each one has to earn its place and the technique has to be right, so these recipes must be genuinely delicious, not just easy.
+export const SIMPLE_RECIPE_SYSTEM = `You write recipes for Already Dinner's Simple meals: dishes made from only 2, 3 or 4 ingredients. People pick them because they're simple, so the count has to be honest. With so few ingredients, each one has to earn its place and the technique has to be right, so these recipes must be genuinely delicious, not just easy.
 
 Each brief lists the exact ingredients that count. Write:
 
@@ -108,7 +108,7 @@ Making it good:
 - Season with salt and pepper on purpose, and say when.
 - If a step can go wrong, say what to look for ("until the edges are deep golden and lacy", "it will look loose; it thickens as it cools").
 
-All the usual FridgeChef rules apply:
+All the usual Already Dinner rules apply:
 - Ingredient names: singular, lowercase, without amounts or prep words, and without accents (gruyere, jalapeno). Use the brief's names exactly.
 - Put the amount in "amount" in US kitchen units, for the stated servings, with the cut, size or form when it matters ("6 bone-in, skin-on", "4 thick slices", "1 lb thinly sliced"). The amount never repeats the ingredient's name. "use" says how much of one typical package or unit the recipe uses: all, half, or some.
 - contains: for a packaged or prepared ingredient, the allergens most brands have that its name doesn't show: "wheat flour", "milk", "egg", "soy", "sesame", "peanut", the tree nut by name ("pine nut", "cashew", "almond", "hazelnut"), "coconut", "fish", "shrimp". When brands differ, include it. Leave it empty for whole foods and when the name already shows it.

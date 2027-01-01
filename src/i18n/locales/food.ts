@@ -235,7 +235,7 @@ export const en = {
     receipt: 'Receipt',
     order: 'Online order',
     photo: 'Photo of food',
-    needCamera: 'FridgeChef needs the camera to scan barcodes.',
+    needCamera: 'Already Dinner needs the camera to scan barcodes.',
     allowCamera: 'Allow camera',
     pointOrType: 'Point at the barcode, or type the number:',
     typeNumber: 'Type the barcode number:',
@@ -342,7 +342,7 @@ export const en = {
   import: {
     aiError: 'Could not reach the AI.',
     title: 'Import a list',
-    subtitle: 'Paste your kitchen notes and FridgeChef sorts them out.',
+    subtitle: 'Paste your kitchen notes and Already Dinner sorts them out.',
     pasteTitle: 'Paste your list',
     pasteHint:
       'Copy everything from Google Keep, Google Docs, or Notes and paste it below. Put “Fridge”, “Freezer”, and “Pantry” on their own lines to say where things are. Write whatever you know: “unopened”, sizes, “best by Jan 4th 2027”, “expires 12/20/26”, “use soon”.',
@@ -859,7 +859,7 @@ export const es: typeof en = {
     receipt: 'Ticket',
     order: 'Pedido en línea',
     photo: 'Foto de comida',
-    needCamera: 'FridgeChef necesita la cámara para escanear códigos de barras.',
+    needCamera: 'Already Dinner necesita la cámara para escanear códigos de barras.',
     allowCamera: 'Permitir cámara',
     pointOrType: 'Apunta al código de barras o escribe el número:',
     typeNumber: 'Escribe el número del código de barras:',
@@ -966,7 +966,7 @@ export const es: typeof en = {
   import: {
     aiError: 'No se pudo conectar con la IA.',
     title: 'Importar una lista',
-    subtitle: 'Pega tus notas de cocina y FridgeChef las ordena.',
+    subtitle: 'Pega tus notas de cocina y Already Dinner las ordena.',
     pasteTitle: 'Pega tu lista',
     pasteHint:
       'Copia todo de Google Keep, Google Docs o Notas y pégalo abajo. Escribe “Refri”, “Congelador” y “Despensa” cada uno en su propia línea para decir dónde está cada cosa. Pon lo que sepas: “sin abrir”, tamaños, “consumir antes del 4 de enero de 2027”, “vence 2026-12-20”, “úsalo pronto”.',

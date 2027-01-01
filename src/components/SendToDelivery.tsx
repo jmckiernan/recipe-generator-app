@@ -1,7 +1,7 @@
 // "Send to…" on the shopping list (feature 12): hand the unchecked items to a
 // delivery service. Instacart makes one shoppable list page when the server has
 // INSTACART_API_KEY; otherwise the list is copied and Instacart opens to paste it.
-// Walmart gets a search link per item. Copy list always works; Share opens FridgeChef's
+// Walmart gets a search link per item. Copy list always works; Share opens Already Dinner's
 // own share menu (components/ShareMenu), the same one recipes use.
 
 import { useEffect, useMemo, useState } from 'react';

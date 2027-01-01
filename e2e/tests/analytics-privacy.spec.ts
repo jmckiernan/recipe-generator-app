@@ -133,7 +133,7 @@ test('PostHog never receives typed text, pasted links or the invite code', async
     if (url.pathname.startsWith('/api/')) return route.fulfill({ json: { ok: true } });
     return route.fulfill({
       contentType: 'text/html',
-      body: `<!doctype html><html><head><title>FridgeChef</title></head><body>
+      body: `<!doctype html><html><head><title>Already Dinner</title></head><body>
         <main><h1>Recipes</h1><button id="b">Search</button><a href="/i/${CODE}">invite</a></main>
         <script>${bundle.replace(/<\/script/gi, '<\\/script')}</script>
         <script>window.__startAnalytics()</script>

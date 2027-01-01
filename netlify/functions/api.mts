@@ -3,7 +3,7 @@
 // /api/read-recipe-text. Same logic as the local server (server/core.ts).
 // Features the admin made paid (server/features.ts) answer 402 to the free plan.
 //
-// Only signed-in FridgeChef users can call these, so a stranger who finds the
+// Only signed-in Already Dinner users can call these, so a stranger who finds the
 // site can't spend your Claude credit. The caller sends their Supabase login
 // token; we ask Supabase who it belongs to.
 //

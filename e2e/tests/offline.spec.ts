@@ -1,4 +1,4 @@
-// No connection. FridgeChef keeps your kitchen on the device, so everything but AI and
+// No connection. Already Dinner keeps your kitchen on the device, so everything but AI and
 // household sync should keep working offline; what you change offline should reach the
 // household once the connection is back.
 //

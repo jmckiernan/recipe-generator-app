@@ -1,4 +1,4 @@
-// FridgeChef's own share menu, used instead of the phone's or browser's share sheet
+// Already Dinner's own share menu, used instead of the phone's or browser's share sheet
 // (which on a Mac is a bare list of system apps). It shows what's being shared, a
 // Copy button, and a row of places to send it: Messages, WhatsApp, Email, and for a
 // link Facebook, Pinterest and X (domain/shareTargets builds those links). "More"
@@ -87,7 +87,7 @@ function MenuBody({ onClose, heading, subject, social, footnote, onShared, priva
     setProblem(undefined);
     try {
       if (Platform.OS === 'web') {
-        // Web pages open in a new tab; sms: and mailto: hand off to an app without leaving FridgeChef.
+        // Web pages open in a new tab; sms: and mailto: hand off to an app without leaving Already Dinner.
         if (opensWebPage(target.href)) window.open(target.href, '_blank', 'noopener,noreferrer');
         else window.location.assign(target.href);
       } else {

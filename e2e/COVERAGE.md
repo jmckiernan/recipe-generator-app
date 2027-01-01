@@ -134,7 +134,7 @@ Fixed settings:
 | "Add N missing to shopping list" (recipe, drink, store meal, simple meal) | offline, library | ✓ |
 | Allergen notice on a saved recipe with an allergen | allergies | ✓ (was E2E-053) |
 | Cook mode open / Exit | navigation | ✓ |
-| Share opens FridgeChef's own share menu: a bank recipe's public link (Copy link, Facebook opens with the link; Messages and More hidden on Linux Chromium), a built-in recipe as text (Copy, no social sites), Escape closes | sharing | ✓ |
+| Share opens Already Dinner's own share menu: a bank recipe's public link (Copy link, Facebook opens with the link; Messages and More hidden on Linux Chromium), a built-in recipe as text (Copy, no social sites), Escape closes | sharing | ✓ |
 | Rate, favorite, Want to cook, notes, "I made this", swaps, AI high-protein rewrite in the UI, cook mode steps and timers | – | – Not driven (time). The high-protein route is covered at the API (§12). |
 
 ## 6. Week plan (`plan`), daytime plans, Who's cooking

@@ -1,8 +1,8 @@
-// Web: FridgeChef works in several tabs at once (My Food in one, a recipe in another).
+// Web: Already Dinner works in several tabs at once (My Food in one, a recipe in another).
 // The browser lets only one tab open the database's files, so the first tab opens it
 // and the others use it through that tab (db/tabs.ts). This opens the database in the
 // tab that holds it, hands every tab the shared one, and covers the rare tab that
-// can't share: one running another version of FridgeChef (before an update reached it).
+// can't share: one running another version of Already Dinner (before an update reached it).
 
 import React, { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { ActivityIndicator, Platform, Text, View } from 'react-native';

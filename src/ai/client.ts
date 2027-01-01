@@ -1,4 +1,4 @@
-// Calls the FridgeChef AI server. The Claude API key lives on that server, never in the app.
+// Calls the Already Dinner AI server. The Claude API key lives on that server, never in the app.
 // - Hosted web app: EXPO_PUBLIC_AI_URL=/api (Netlify functions on the same site, set in netlify.toml).
 // - Local server (see /server): EXPO_PUBLIC_AI_URL=http://<computer-ip>:8787, optional EXPO_PUBLIC_AI_TOKEN.
 // When signed in, requests carry your Supabase login so the hosted server knows it's you.

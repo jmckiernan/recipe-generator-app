@@ -89,7 +89,7 @@ export function Sidebar() {
     <View style={n.bar}>
       <Pressable onPress={() => router.navigate('/')} style={n.brand} accessibilityRole="link">
         <Text style={n.logo}>🥕</Text>
-        <Text style={n.brandText}>FridgeChef</Text>
+        <Text style={n.brandText}>Already Dinner</Text>
       </Pressable>
 
       <View style={{ gap: 2 }}>

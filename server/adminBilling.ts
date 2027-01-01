@@ -296,7 +296,7 @@ export function collected(invoices: Stripe.Invoice[], refunds: Stripe.Refund[], 
 export interface FailedPayment {
   invoiceId: string;
   customerId: string | null;
-  /** The FridgeChef account, when billing_customers knows this customer. */
+  /** The Already Dinner account, when billing_customers knows this customer. */
   userId: string | null;
   email: string | null;
   name: string | null;
@@ -375,7 +375,7 @@ export function cancellingSoon(subs: Stripe.Subscription[], users: Map<string, s
     .sort((a, b) => (a.endsAt ?? '9').localeCompare(b.endsAt ?? '9'));
 }
 
-/** FridgeChef accounts for these Stripe customers (billing_customers, read with the secret key). */
+/** Already Dinner accounts for these Stripe customers (billing_customers, read with the secret key). */
 export async function usersFor(reader: Reader, customerIds: (string | null)[]): Promise<Map<string, string>> {
   const ids = [...new Set(customerIds.filter((id): id is string => Boolean(id && STRIPE_ID.test(id))))];
   const out = new Map<string, string>();

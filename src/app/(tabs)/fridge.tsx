@@ -143,7 +143,7 @@ export default function Fridge() {
   // while the first launch saves recipes).
   const adding = useRef(false);
   const [saving, setSaving] = useState(false);
-  // Share opens FridgeChef's own share menu (components/ShareMenu), the same one recipes use.
+  // Share opens Already Dinner's own share menu (components/ShareMenu), the same one recipes use.
   const kitchenText = () =>
     [t('food.fridge.shareHeader'), ...items.map((i) => t('food.fridge.shareLine', { name: i.name, amount: describeAmount(i), place: placeWord(i.location), date: i.expiresAt }))].join('\n');
 

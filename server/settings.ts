@@ -107,10 +107,10 @@ export const DEFAULT_AI_PAUSE: AiPause = { paused: false, scope: 'ai', message: 
 export const AI_PAUSE_MESSAGE_MAX = 300;
 
 /** What people see while AI is paused and no message is set. language.ts has it in Spanish. */
-export const DEFAULT_PAUSE_MESSAGE = 'AI features are taking a short break. Everything else in FridgeChef still works. Try again a little later.';
+export const DEFAULT_PAUSE_MESSAGE = 'AI features are taking a short break. Everything else in Already Dinner still works. Try again a little later.';
 /** The same when every online feature is paused. language.ts has it in Spanish. */
 export const DEFAULT_MAINTENANCE_MESSAGE =
-  'FridgeChef’s online features are taking a short break for maintenance. Your food, recipes and plans on this phone still work. Try again a little later.';
+  'Already Dinner’s online features are taking a short break for maintenance. Your food, recipes and plans on this phone still work. Try again a little later.';
 
 const text = (v: unknown) => (typeof v === 'string' ? v.trim().slice(0, AI_PAUSE_MESSAGE_MAX) : '');
 

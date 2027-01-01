@@ -1,5 +1,5 @@
 // The app's database, for every screen. Use useSQLiteContext from here, not from
-// expo-sqlite: on the web the database may be open in another FridgeChef tab, and
+// expo-sqlite: on the web the database may be open in another Already Dinner tab, and
 // this tab reaches it through that one (db/tabs.ts, components/TabGuard.tsx).
 
 import React, { createContext, useContext, useEffect, useMemo } from 'react';
@@ -23,7 +23,7 @@ export function useSQLiteContext(): SQLiteDatabase {
   return value.db;
 }
 
-/** Calls `listener` with the tables another FridgeChef tab changed (the web). Pass a stable function. */
+/** Calls `listener` with the tables another Already Dinner tab changed (the web). Pass a stable function. */
 export function useOtherTabChanges(listener: (tables: string[]) => void): void {
   const subscribe = useContext(DatabaseContext)?.onOtherTabs;
   useEffect(() => subscribe?.(listener), [subscribe, listener]);

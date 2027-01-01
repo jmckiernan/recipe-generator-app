@@ -22,7 +22,7 @@ export const E2E_PUBLIC_ENV: Record<string, string> = {
 };
 
 /** Hosts that must never be in the e2e build. */
-const FORBIDDEN = ['zmniyjspojmgrxslxxsp', 'fridgechef-0791.netlify.app/api'];
+const FORBIDDEN = ['zmniyjspojmgrxslxxsp', 'fridgechef-0791.netlify.app/api', 'alreadydinner.com/api'];
 
 function files(dir: string): string[] {
   return readdirSync(dir).flatMap((f) => {

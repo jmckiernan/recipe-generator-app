@@ -912,9 +912,9 @@ export const en = {
       name: 'Share a recipe (public recipe pages)',
       where: 'Any recipe → ↗ Share',
       how: {
-        h1: 'Recipe bank dishes share a link to their public page, /r/<id>: title, time, servings, ingredients, steps, and a "Get FridgeChef · Open this recipe" button. It opens fast without loading the app, and search engines can read it (sitemap.xml lists every published recipe).',
+        h1: 'Recipe bank dishes share a link to their public page, /r/<id>: title, time, servings, ingredients, steps, and a "Get Already Dinner · Open this recipe" button. It opens fast without loading the app, and search engines can read it (sitemap.xml lists every published recipe).',
         h2: 'Phones open the share menu. On the web, the browser\'s share menu where there is one, otherwise the link is copied.',
-        h3: 'Your own recipes and AI ideas live only on this device, so they\'re shared as text (ingredients with amounts, steps, the original link) with a link to FridgeChef. Personal notes stay private. Nothing is uploaded.',
+        h3: 'Your own recipes and AI ideas live only on this device, so they\'re shared as text (ingredients with amounts, steps, the original link) with a link to Already Dinner. Personal notes stay private. Nothing is uploaded.',
         h4: 'Pages are made by netlify/functions/share.mts from published recipe_bank rows, read with the public anon key. Cached for a day by Netlify; a new deploy refreshes them.',
       },
       check: {
@@ -923,7 +923,7 @@ export const en = {
         c3: 'Open /sitemap.xml and /robots.txt.',
         c4: 'Share one of your own recipes: the share menu (or clipboard) gets the recipe as text.',
       },
-      needs: 'Public pages need SUPABASE_URL and SUPABASE_ANON_KEY on Netlify (Functions scope), and published recipes. Phones link to EXPO_PUBLIC_SITE_URL (default https://fridgechef-0791.netlify.app). The live site must be public: while Netlify Visitor access (team login) covers production, anyone outside your Netlify team, and search engines, get a login page instead of the recipe.',
+      needs: 'Public pages need SUPABASE_URL and SUPABASE_ANON_KEY on Netlify (Functions scope), and published recipes. Phones link to EXPO_PUBLIC_SITE_URL (default https://alreadydinner.com). The live site must be public: while Netlify Visitor access (team login) covers production, anyone outside your Netlify team, and search engines, get a login page instead of the recipe.',
     },
     copycats: {
       name: 'Restaurant and bakery copycats',
@@ -1319,7 +1319,7 @@ export const en = {
       where: 'Taste & settings → Your plan → Invite a friend  ·  invite links open /i/<code>',
       how: {
         h1: 'Everyone signed in gets a personal link, <site>/i/<code> (a random 10-character code). Share and Copy link are on the Invite a friend card, with "2 friends joined · 2 free weeks earned".',
-        h2: 'Opening the link saves the code on that device and asks the friend to sign up. In the app, fridgechef://i/<code> does the same. After they sign in, the app sends the code to the server.',
+        h2: 'Opening the link saves the code on that device and asks the friend to sign up. In the app, alreadydinner://i/<code> does the same. After they sign in, the app sends the code to the server.',
         h3: 'The server (POST /api/referral/redeem) decides who is redeeming from their login, then checks: the code exists and isn’t yours, the account is under 7 days old and has never used an invite, and the email is confirmed. Redeeming twice does nothing extra.',
         h4: 'Both people get 7 days of the paid plan, stacking. A referrer earns at most 10 weeks a year; after that the friend still gets theirs. Free weeks are kept apart from Stripe (referral_rewards), so a subscription change never wipes them. Subscribers get the week recorded but no Stripe credit.',
         h5: 'Your plan shows "Free week from inviting a friend: until …". Until migration 0012 is run, the card is hidden and nothing changes.',
@@ -1392,7 +1392,7 @@ export const en = {
       how: {
         h1: 'The same app runs as a website. Data lives in the browser and, once signed in, in Supabase.',
         h2: 'On wide screens (900 px and up) a sidebar replaces the bottom tabs, with multiple columns. Phones keep the mobile layout.',
-        h3: 'It works in several tabs at once: the first tab holds the data and the others use it through that tab. A change in one tab shows in the others, and if the first tab closes, another takes over. After an update, a tab with the old version offers "Use FridgeChef here" or "Reload".',
+        h3: 'It works in several tabs at once: the first tab holds the data and the others use it through that tab. A change in one tab shows in the others, and if the first tab closes, another takes over. After an update, a tab with the old version offers "Use Already Dinner here" or "Reload".',
       },
       check: {
         c1: 'Open the site on a computer: the sidebar shows. Narrow the window: bottom tabs come back.',
@@ -2325,9 +2325,9 @@ export const es: typeof en = {
       name: 'Compartir una receta (páginas públicas de recetas)',
       where: 'Cualquier receta → ↗ Compartir',
       how: {
-        h1: 'Los platillos del banco de recetas comparten un enlace a su página pública, /r/<id>: título, tiempo, porciones, ingredientes, pasos y un botón "Descarga FridgeChef · Abre esta receta". Abre rápido sin cargar la app, y los buscadores la pueden leer (sitemap.xml incluye todas las recetas publicadas).',
+        h1: 'Los platillos del banco de recetas comparten un enlace a su página pública, /r/<id>: título, tiempo, porciones, ingredientes, pasos y un botón "Descarga Already Dinner · Abre esta receta". Abre rápido sin cargar la app, y los buscadores la pueden leer (sitemap.xml incluye todas las recetas publicadas).',
         h2: 'En el teléfono se abre el menú para compartir. En la web, el menú para compartir del navegador si lo tiene; si no, se copia el enlace.',
-        h3: 'Tus propias recetas y las ideas de la IA solo viven en este dispositivo, así que se comparten como texto (ingredientes con cantidades, pasos, el enlace original) con un enlace a FridgeChef. Las notas personales quedan privadas. No se sube nada.',
+        h3: 'Tus propias recetas y las ideas de la IA solo viven en este dispositivo, así que se comparten como texto (ingredientes con cantidades, pasos, el enlace original) con un enlace a Already Dinner. Las notas personales quedan privadas. No se sube nada.',
         h4: 'Las páginas las hace netlify/functions/share.mts a partir de filas publicadas de recipe_bank, leídas con la clave pública anon. Netlify las guarda en caché un día; un nuevo deploy las actualiza.',
       },
       check: {
@@ -2336,7 +2336,7 @@ export const es: typeof en = {
         c3: 'Abre /sitemap.xml y /robots.txt.',
         c4: 'Comparte una de tus propias recetas: el menú para compartir (o el portapapeles) recibe la receta como texto.',
       },
-      needs: 'Las páginas públicas necesitan SUPABASE_URL y SUPABASE_ANON_KEY en Netlify (alcance Functions) y recetas publicadas. Los teléfonos enlazan a EXPO_PUBLIC_SITE_URL (por defecto https://fridgechef-0791.netlify.app). El sitio en vivo debe ser público: mientras Netlify Visitor access (team login) proteja producción, quien no esté en tu equipo de Netlify, y los buscadores, ven una página de inicio de sesión en lugar de la receta.',
+      needs: 'Las páginas públicas necesitan SUPABASE_URL y SUPABASE_ANON_KEY en Netlify (alcance Functions) y recetas publicadas. Los teléfonos enlazan a EXPO_PUBLIC_SITE_URL (por defecto https://alreadydinner.com). El sitio en vivo debe ser público: mientras Netlify Visitor access (team login) proteja producción, quien no esté en tu equipo de Netlify, y los buscadores, ven una página de inicio de sesión en lugar de la receta.',
     },
     copycats: {
       name: 'Imitaciones de restaurantes y panaderías',
@@ -2732,7 +2732,7 @@ export const es: typeof en = {
       where: 'Gustos y ajustes → Tu plan → Invita a un amigo  ·  los enlaces de invitación abren /i/<code>',
       how: {
         h1: 'Todos los que tienen sesión iniciada reciben un enlace personal, <site>/i/<code> (un código aleatorio de 10 caracteres). Compartir y Copiar enlace están en la tarjeta Invita a un amigo, con "Se unieron 2 amigos · 2 semanas gratis ganadas".',
-        h2: 'Al abrir el enlace, el código se guarda en ese dispositivo y se le pide al amigo que se registre. En la app, fridgechef://i/<code> hace lo mismo. Cuando inicia sesión, la app envía el código al servidor.',
+        h2: 'Al abrir el enlace, el código se guarda en ese dispositivo y se le pide al amigo que se registre. En la app, alreadydinner://i/<code> hace lo mismo. Cuando inicia sesión, la app envía el código al servidor.',
         h3: 'El servidor (POST /api/referral/redeem) sabe quién canjea por su sesión, y revisa: que el código exista y no sea tuyo, que la cuenta tenga menos de 7 días y nunca haya usado una invitación, y que el correo esté confirmado. Canjear dos veces no da nada extra.',
         h4: 'Las dos personas reciben 7 días del plan de pago, que se acumulan. Quien invita gana como máximo 10 semanas al año; después de eso, el amigo igual recibe las suyas. Las semanas gratis se guardan aparte de Stripe (referral_rewards), así que un cambio de suscripción nunca las borra. A quienes ya están suscritos se les registra la semana, pero sin crédito en Stripe.',
         h5: 'Tu plan muestra "Semana gratis por invitar a un amigo: hasta el …". Hasta que se corra la migración 0012, la tarjeta está oculta y nada cambia.',
@@ -2805,7 +2805,7 @@ export const es: typeof en = {
       how: {
         h1: 'La misma app funciona como sitio web. Los datos viven en el navegador y, con sesión iniciada, en Supabase.',
         h2: 'En pantallas anchas (900 px o más), una barra lateral reemplaza las pestañas de abajo, con varias columnas. Los teléfonos conservan el diseño móvil.',
-        h3: 'Funciona en varias pestañas a la vez: la primera pestaña tiene los datos y las demás los usan a través de ella. Un cambio en una pestaña se ve en las demás, y si la primera se cierra, otra toma su lugar. Después de una actualización, una pestaña con la versión vieja ofrece "Usar FridgeChef aquí" o "Recargar".',
+        h3: 'Funciona en varias pestañas a la vez: la primera pestaña tiene los datos y las demás los usan a través de ella. Un cambio en una pestaña se ve en las demás, y si la primera se cierra, otra toma su lugar. Después de una actualización, una pestaña con la versión vieja ofrece "Usar Already Dinner aquí" o "Recargar".',
       },
       check: {
         c1: 'Abre el sitio en una computadora: aparece la barra lateral. Haz la ventana angosta: vuelven las pestañas de abajo.',

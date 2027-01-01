@@ -1,5 +1,5 @@
 // Yes/no question. Phones show the system alert (which looks right there). The web shows
-// FridgeChef's own dialog (components/ConfirmHost), never the browser's "site says" box.
+// Already Dinner's own dialog (components/ConfirmHost), never the browser's "site says" box.
 
 import { Alert, Platform } from 'react-native';
 import { t } from '../i18n';

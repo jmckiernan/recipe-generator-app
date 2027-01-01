@@ -101,7 +101,7 @@ export function parseOpenFoodFacts(barcode: string, json: OffResponse): Product 
 export async function lookupBarcode(barcode: string, fetchImpl: typeof fetch = fetch): Promise<Product | null> {
   const res = await fetchImpl(
     `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(barcode)}.json?fields=product_name,product_name_en,generic_name,brands,categories_tags,nutriments`,
-    { headers: { 'User-Agent': 'FridgeChef/1.0 (mobile app)' } },
+    { headers: { 'User-Agent': 'AlreadyDinner/1.0 (mobile app)' } },
   );
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(t('food.scan.lookupFailed', { status: res.status }));

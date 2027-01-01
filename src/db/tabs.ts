@@ -1,4 +1,4 @@
-// Several FridgeChef tabs, one database (the web).
+// Several Already Dinner tabs, one database (the web).
 //
 // On the web the database lives in the browser's private file storage, and expo-sqlite
 // opens it with file handles that only one tab can hold. So one tab, the host, opens
@@ -19,7 +19,7 @@
 //   (the older one reloads), the older one offers to reload. Of two builds, the tab
 //   loaded earlier runs the older one.
 // - Tabs from before this file hold the same lock but don't answer: the new tab says
-//   FridgeChef is open in another tab and offers to take over ("take-over" on their
+//   Already Dinner is open in another tab and offers to take over ("take-over" on their
 //   channel makes them reload, and they come back as guests).
 //
 // No React or browser globals here: the browser's locks and channels are passed in,
@@ -321,7 +321,7 @@ export class SharedDatabase {
   }
 
   private lost(): Error {
-    return this.opts.lostError?.() ?? new Error('The FridgeChef tab holding your data closed. Try again.');
+    return this.opts.lostError?.() ?? new Error('The Already Dinner tab holding your data closed. Try again.');
   }
 
   /** Send a request to the host, or serve it here if this tab is the host. */

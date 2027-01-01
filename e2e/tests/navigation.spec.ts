@@ -193,7 +193,7 @@ test.describe('getting around', () => {
   });
 
   test('wide screens give each screen a heading and a tab title @desktop', async ({ app, page, t, wide }) => {
-    // Was E2E-021: on wide screens the screen's title is plain text and every tab says "FridgeChef".
+    // Was E2E-021: on wide screens the screen's title is plain text and every tab says "Already Dinner".
     test.skip(!wide, 'the sidebar layout');
     await app.start();
     for (const [path, key] of [
@@ -248,7 +248,7 @@ test.describe('getting around', () => {
     await app.start();
     await expect(page.getByRole('tab', { name: /Tonight$/ })).toBeVisible();
     await page.setViewportSize({ width: 1280, height: 800 });
-    await expect(page.getByRole('link', { name: /FridgeChef$/ })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Already Dinner$/ })).toBeVisible();
     await expect(page.getByRole('tab', { name: /Tonight$/ })).toBeHidden();
     await page.getByRole('link', { name: named(t('nav.sidebar.myFood')) }).click();
     await expect(page).toHaveURL(/\/fridge$/);

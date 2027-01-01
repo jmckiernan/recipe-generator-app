@@ -187,7 +187,7 @@ describe('the server', () => {
     expect(log).toEqual([]);
     expect(mockParse).not.toHaveBeenCalled();
     const es = await handleApi('high-protein', { ...REWRITE, lang: 'es' }, { meter, settings });
-    expect((es.body as { error: string }).error).toBe('Esta función está desactivada por ahora. Todo lo demás de FridgeChef sigue funcionando.');
+    expect((es.body as { error: string }).error).toBe('Esta función está desactivada por ahora. Todo lo demás de Already Dinner sigue funcionando.');
   });
 
   test('a blocked account is refused every costly feature, YouTube search included', async () => {

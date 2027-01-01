@@ -138,6 +138,7 @@ export const MIGRATIONS: string[] = [
   `,
 ];
 
+/** Keeps the app's first name (FridgeChef), like the browser storage keys: a new name would lose everyone's saved data. */
 export const DB_NAME = 'fridgechef.db';
 
 export async function migrate(db: SQLiteDatabase): Promise<void> {

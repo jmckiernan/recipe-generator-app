@@ -1,4 +1,4 @@
-// Several FridgeChef tabs sharing one database (src/db/tabs.ts), each "tab" a
+// Several Already Dinner tabs sharing one database (src/db/tabs.ts), each "tab" a
 // SharedDatabase in this process: an in-memory BroadcastChannel and Web Locks, and a
 // database file on Node's SQLite that only the host tab opens.
 

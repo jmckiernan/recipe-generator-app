@@ -26,7 +26,7 @@ export default async (req: Request, context: Context) => {
   if (action !== 'instacart' || req.method !== 'POST') return json({ status: 404, body: { error: 'Not found' } });
   if (!cfg.apiKey) return json({ status: 503, body: { error: NOT_SET_UP } });
 
-  // Only FridgeChef users can make list pages with the key.
+  // Only Already Dinner users can make list pages with the key.
   const user = await signedInUser(req, env('SUPABASE_URL'), env('SUPABASE_ANON_KEY'));
   if (!user) return json({ status: 401, body: { error: 'Sign in (Taste → Household) to send your list to Instacart.' } });
 

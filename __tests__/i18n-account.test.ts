@@ -111,9 +111,9 @@ test('shared recipe text: the frame is Spanish, the recipe stays as written', ()
   expect(text).toContain('Egg fried rice\n15 min · 1 porción');
   expect(text).toContain('Ingredientes\n• 2 cups rice\n• scallion (opcional)');
   expect(text).toContain('Pasos\n1. Fry it.');
-  expect(text).toContain('Compartida desde FridgeChef');
+  expect(text).toContain('Compartida desde Already Dinner');
   const bank = { ...r, id: 'egg-fried-rice', source: 'bank' } as Recipe;
-  expect(shareContentFor(bank, { origin: 'https://x.example' }).message).toBe('Egg fried rice, una receta en FridgeChef: https://x.example/r/egg-fried-rice');
+  expect(shareContentFor(bank, { origin: 'https://x.example' }).message).toBe('Egg fried rice, una receta en Already Dinner: https://x.example/r/egg-fried-rice');
 });
 
 test('navigation titles', () => {

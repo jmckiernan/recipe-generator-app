@@ -231,7 +231,7 @@ function InHousehold() {
         <Text testID={`${REPLAY_PRIVATE}-household-code`} style={{ fontSize: 32, fontWeight: '700', letterSpacing: 4, color: C.text }}>
           {code}
         </Text>
-        {/* FridgeChef's own share menu (components/ShareMenu), the same one recipes use. */}
+        {/* Already Dinner's own share menu (components/ShareMenu), the same one recipes use. */}
         <Button label={t('account.household.shareInvite')} onPress={() => setShareOpen(true)} />
         <ShareMenu
           open={shareOpen}

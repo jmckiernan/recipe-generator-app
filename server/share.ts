@@ -154,8 +154,8 @@ export function recipeJsonLd(r: PublicRecipe, origin: string): Record<string, un
     description: describe(r),
     url: publicRecipeUrl(origin, r.id),
     ...(r.image ? { image: [r.image] } : {}),
-    author: { '@type': 'Organization', name: 'FridgeChef', url: origin },
-    publisher: { '@type': 'Organization', name: 'FridgeChef', url: origin },
+    author: { '@type': 'Organization', name: 'Already Dinner', url: origin },
+    publisher: { '@type': 'Organization', name: 'Already Dinner', url: origin },
     ...(r.updatedAt ? { dateModified: r.updatedAt } : {}),
     totalTime: isoDuration(r.minutes),
     ...(r.activeMinutes && r.activeMinutes <= r.minutes ? { prepTime: isoDuration(Math.round(r.activeMinutes)) } : {}),
@@ -237,7 +237,7 @@ export function renderRecipePage(r: PublicRecipe, origin: string, lang: ShareLan
   const text = SHARE_TEXT[lang];
   const url = publicRecipeUrl(origin, r.id);
   const app = appRecipeUrl(origin, r.id);
-  const title = `${r.title} · FridgeChef`;
+  const title = `${r.title} · Already Dinner`;
   const description = describe(r, lang);
   const e = escapeHtml;
   const meta = [minutesText(r.minutes, lang), text.servings(r.servings), r.cuisine ? cap(r.cuisine) : '']
@@ -247,7 +247,7 @@ export function renderRecipePage(r: PublicRecipe, origin: string, lang: ShareLan
     `<meta name="description" content="${e(description)}">`,
     `<link rel="canonical" href="${e(url)}">`,
     `<meta property="og:type" content="article">`,
-    `<meta property="og:site_name" content="FridgeChef">`,
+    `<meta property="og:site_name" content="Already Dinner">`,
     `<meta property="og:title" content="${e(r.title)}">`,
     `<meta property="og:description" content="${e(description)}">`,
     `<meta property="og:url" content="${e(url)}">`,
@@ -269,7 +269,7 @@ export function renderRecipePage(r: PublicRecipe, origin: string, lang: ShareLan
     ? `<p class="nut">${e(text.perServing(r.nutrition.kcal, r.nutrition.protein, r.nutrition.carbs, r.nutrition.fat))}</p>`
     : '';
   const body = `<header class="top">
-<a class="brand" href="/">🥕 FridgeChef</a>
+<a class="brand" href="/">🥕 Already Dinner</a>
 <a class="btn small" href="${e(app)}">${e(text.openInApp)}</a>
 </header>
 <main>
@@ -298,7 +298,7 @@ ${steps}
 </div>
 </article>
 </main>
-<footer>${e(text.footerFrom)} <a href="${e(app)}">${e(text.footerOpen)}</a> · <a href="fridgechef://recipe/${e(encodeURIComponent(r.id))}">${e(text.footerPhone)}</a></footer>`;
+<footer>${e(text.footerFrom)} <a href="${e(app)}">${e(text.footerOpen)}</a> · <a href="alreadydinner://recipe/${e(encodeURIComponent(r.id))}">${e(text.footerPhone)}</a></footer>`;
   return shell({ title, head, body, lang });
 }
 
@@ -306,9 +306,9 @@ export function renderNotFoundPage(lang: ShareLang = 'en'): string {
   const text = SHARE_TEXT[lang];
   return shell({
     lang,
-    title: `${text.notFoundTitle} · FridgeChef`,
+    title: `${text.notFoundTitle} · Already Dinner`,
     head: '<meta name="robots" content="noindex">',
-    body: `<header class="top"><a class="brand" href="/">🥕 FridgeChef</a></header>
+    body: `<header class="top"><a class="brand" href="/">🥕 Already Dinner</a></header>
 <main class="center">
 <h1>${escapeHtml(text.notFoundTitle)}</h1>
 <p class="meta">${escapeHtml(text.notFoundText)}</p>
@@ -322,7 +322,7 @@ export function renderErrorPage(lang: ShareLang = 'en'): string {
   const e = escapeHtml;
   return shell({
     lang,
-    title: 'FridgeChef',
+    title: 'Already Dinner',
     head: '<meta name="robots" content="noindex">',
     body: `<main class="center"><h1>${e(text.errorTitle)}</h1><p class="meta">${e(text.errorText)}</p><p><a class="btn" href="/">${e(text.errorButton)}</a></p></main>`,
   });

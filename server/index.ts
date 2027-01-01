@@ -1,4 +1,4 @@
-// FridgeChef AI server for local use: a plain Node HTTP server around core.ts.
+// Already Dinner AI server for local use: a plain Node HTTP server around core.ts.
 // The hosted web app uses the same core through netlify/functions instead.
 //
 //   ANTHROPIC_API_KEY=... npm start        # listens on PORT (default 8787)
@@ -66,7 +66,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, () => {
-  console.log(`FridgeChef AI server on :${PORT}`);
+  console.log(`Already Dinner AI server on :${PORT}`);
   if (!APP_TOKEN) {
     console.warn(
       'APP_TOKEN is not set: anyone on your network can use this server and your Claude key. ' +

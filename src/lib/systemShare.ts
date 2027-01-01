@@ -1,4 +1,4 @@
-// The phone's or browser's own share sheet, behind "More" in FridgeChef's share menu
+// The phone's or browser's own share sheet, behind "More" in Already Dinner's share menu
 // (components/ShareMenu). Phones: React Native's Share. Web: the Web Share API, which
 // only some browsers have (Safari, most phone browsers), so the menu hides "More" without it.
 

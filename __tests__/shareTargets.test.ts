@@ -1,12 +1,12 @@
-// domain/shareTargets.ts: the links behind FridgeChef's own share menu.
+// domain/shareTargets.ts: the links behind Already Dinner's own share menu.
 
 import { canTextFrom, isWebLink, opensWebPage, shareTargets } from '../src/domain/shareTargets';
 
 const link = {
   title: 'Banana chips',
-  text: 'Banana chips, a recipe on FridgeChef: https://x.example/r/banana-chips',
+  text: 'Banana chips, a recipe on Already Dinner: https://x.example/r/banana-chips',
   url: 'https://x.example/r/banana-chips',
-  lead: 'Banana chips, a recipe on FridgeChef',
+  lead: 'Banana chips, a recipe on Already Dinner',
 };
 
 const ids = (list: { id: string }[]) => list.map((x) => x.id);
